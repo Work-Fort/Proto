@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#MISE description="Install the packed @workfort/proto into a fresh pnpm project and smoke-test it (needs network)"
+#MISE depends=["install"]
+#
+# Usage: mise run check:ts-consumer [<tarball>]
+#
+# Without a tarball, packs one with check:ts-pack first. Then creates a temp
+# pnpm project depending on "file:<tarball>" plus @bufbuild/protobuf, runs
+# `pnpm install` (from the registry), `tsc --noEmit` and a Node ESM import.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+ts="$root/ts"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+if [[ $# -ge 1 ]]; then
+  tarball="$(realpath "$1")"
+else
+  tarball="$tmp/workfort-proto.tgz"
+  TS_PACK_OUT="$tarball" "$root/.mise/tasks/check/ts-pack"
+fi
+
+typescript="$(node -p 'require(process.argv[1]).devDependencies.typescript' "$ts/package.json")"
+consumer="$tmp/consumer"
+mkdir -p "$consumer"
+cp "$ts/smoke/consumer.mjs" "$ts/smoke/consumer.ts" "$ts/smoke/tsconfig.json" "$consumer/"
+cat >"$consumer/package.json" <<JSON
+{
+  "name": "proto-consumer-smoke",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@workfort/proto": "file:$tarball",
+    "@bufbuild/protobuf": "^2.17.0"
+  },
+  "devDependencies": {
+    "typescript": "$typescript"
+  }
+}
+JSON
+
+# Stay in the repo so mise shims resolve node and pnpm.
+pnpm --dir "$consumer" install --no-frozen-lockfile
+pnpm --dir "$consumer" exec tsc -p tsconfig.json
+node "$consumer/consumer.mjs"
+echo "check:ts-consumer: pnpm consumer install ok"
