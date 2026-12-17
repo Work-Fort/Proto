@@ -189,6 +189,7 @@ mod tests {
     use crate::workfort::hive::v1::{
         AgentDisabled, AgentProvisioningChanged, MemoryUpdated, ReplacementStatus, RolloutStatus,
     };
+    use crate::workfort::sharkfin::v1::{A2uiResponded, HandleChanged, MessagePosted};
     use chrono::TimeZone;
     use serde_json::json;
 
@@ -727,5 +728,147 @@ mod tests {
                 "tool_set": {"name": "t", "env": {"A": "b"}}
             })
         );
+    }
+
+    fn sharkfin_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix = format!(
+            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
+        );
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in [
+            "messageId",
+            "channelUuid",
+            "sizeBytes",
+            "a2uiSurfaces",
+            "previousHolder",
+            "replySeq",
+            "otherText",
+            "sentAt",
+            "respondedAt",
+        ] {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn sharkfin_webhooks_round_trip() {
+        let sender = json!({"id": "u_1", "username": "kaz", "kind": "user", "subject": "sub_1"});
+        let surfaces = json!([{"surfaceUpdate": {"surfaceId": "q1"}}]);
+        let posted: MessagePosted = sharkfin_round_trip(
+            "message.posted",
+            json!({
+                "meta": {"source": "sharkfin", "subject": "msg_1"},
+                "message_id": "msg_1",
+                "seq": "9007199254740993",
+                "channel": "workfort",
+                "channel_uuid": "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+                "channel_type": "channel",
+                "channel_public": true,
+                "sender": sender,
+                "body": "hello @flow-dev",
+                "mentions": ["flow-dev"],
+                "mention_identity_ids": ["idn_1"],
+                "mentions_explicit": true,
+                "thread_id": "msg_0",
+                "attachments": [
+                    {"id": "att_1", "filename": "a.png", "content_type": "image/png", "size_bytes": "1024", "width": 640, "height": 480},
+                    {"id": "att_2", "filename": "b.ogg", "content_type": "audio/ogg", "size_bytes": "2048", "duration_ms": "9007199254740993"}
+                ],
+                "sent_at": "2026-12-17T08:30:00+00:00",
+                "metadata": {"sender_metadata": {"bot": true}},
+                "a2ui_surfaces": surfaces,
+                "labels": {"source": "cli"}
+            }),
+        );
+        assert_eq!(posted.seq, 9_007_199_254_740_993);
+        assert_eq!(posted.thread_id.as_deref(), Some("msg_0"));
+        assert_eq!(posted.attachments[0].size_bytes, 1024);
+        assert_eq!(posted.attachments[0].width, Some(640));
+        assert_eq!(posted.attachments[0].duration_ms, None);
+        assert_eq!(posted.attachments[1].duration_ms, Some(9_007_199_254_740_993));
+        assert_eq!(posted.a2ui_surfaces.as_ref().unwrap().values.len(), 1);
+        assert_eq!(posted.labels.get("source").map(String::as_str), Some("cli"));
+
+        let handle: HandleChanged = sharkfin_round_trip(
+            "handle.changed",
+            json!({
+                "meta": {"source": "sharkfin", "subject": "sharkfin"},
+                "slug": "sharkfin",
+                "mode": "exclusive",
+                "holder": "sharkfin-lead",
+                "previous_holder": "old-lead",
+                "changed": true,
+                "action": "handed_off",
+                "actor": sender,
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "metadata": {"reason": "rotation"}
+            }),
+        );
+        assert!(handle.changed);
+        assert_eq!(handle.previous_holder, "old-lead");
+
+        let responded: A2uiResponded = sharkfin_round_trip(
+            "a2ui.responded",
+            json!({
+                "meta": {"source": "sharkfin", "subject": "msg_2"},
+                "channel": "workfort",
+                "channel_uuid": "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+                "channel_type": "dm",
+                "message_id": "msg_2",
+                "seq": "42",
+                "responder": sender,
+                "choices": ["A"],
+                "other_text": "maybe",
+                "summary": "A - Ship it",
+                "reply_message_id": "msg_3",
+                "reply_seq": "43",
+                "responded_at": "2026-12-17T08:30:00+00:00",
+                "a2ui_surfaces": surfaces,
+                "metadata": {"locked": true}
+            }),
+        );
+        assert_eq!(responded.seq, 42);
+        assert_eq!(responded.reply_seq, Some(43));
+        assert_eq!(responded.other_text.as_deref(), Some("maybe"));
+    }
+
+    #[test]
+    fn sharkfin_tolerates_unknown_fields() {
+        let decoded: StandardWebhook<MessagePosted> = from_standard_webhook(
+            r#"{"type":"message.posted","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"message_id":"msg_1","seq":7,"attachments":[{"id":"att_1","size_bytes":"5","signed_url":"https://example.invalid/x"}],"future":{"a":[1]}}}"#,
+        )
+        .unwrap();
+        assert_eq!(decoded.data.message_id, "msg_1");
+        assert_eq!(decoded.data.seq, 7);
+        assert_eq!(decoded.data.thread_id, None);
+        assert_eq!(decoded.data.attachments[0].width, None);
+        assert_eq!(
+            to_wire_value(&decoded.data).unwrap(),
+            json!({
+                "message_id": "msg_1",
+                "seq": "7",
+                "attachments": [{"id": "att_1", "size_bytes": "5"}]
+            })
+        );
+        let answered: StandardWebhook<A2uiResponded> = from_standard_webhook(
+            r#"{"type":"a2ui.responded","timestamp":"2026-12-17T08:30:00Z","data":{"messageId":"msg_2","choices":["B"],"extra":true}}"#,
+        )
+        .unwrap();
+        assert_eq!(answered.data.message_id, "msg_2");
+        assert_eq!(answered.data.choices, vec!["B".to_string()]);
+        assert_eq!(answered.data.other_text, None);
+        assert_eq!(answered.data.reply_seq, None);
     }
 }

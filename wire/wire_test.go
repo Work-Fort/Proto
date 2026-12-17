@@ -14,6 +14,7 @@ import (
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	hivev1 "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1"
+	sharkfinv1 "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -570,5 +571,133 @@ func TestHiveWebhooksRoundTrip(t *testing.T) {
 	}
 	if string(out) != `{"model":"m","profile_revision":2}` {
 		t.Fatalf("profile: %s", out)
+	}
+}
+
+func TestSharkfinWebhooksRoundTrip(t *testing.T) {
+	sender := &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user", Subject: "sub_1"}
+	width, height := int32(640), int32(480)
+	duration := int64(9007199254740993)
+	thread := "msg_0"
+	surfaces, err := structpb.NewList([]any{map[string]any{"surfaceUpdate": map[string]any{"surfaceId": "q1"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	posted := &sharkfinv1.MessagePosted{
+		Meta:               &commonv1.EventMeta{Source: "sharkfin", Subject: "msg_1"},
+		MessageId:          "msg_1",
+		Seq:                9007199254740993,
+		Channel:            "workfort",
+		ChannelUuid:        "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+		ChannelType:        "channel",
+		ChannelPublic:      true,
+		Sender:             sender,
+		Body:               "hello @flow-dev",
+		Mentions:           []string{"flow-dev"},
+		MentionIdentityIds: []string{"idn_1"},
+		MentionsExplicit:   true,
+		ThreadId:           &thread,
+		Attachments: []*sharkfinv1.AttachmentBrief{
+			{Id: "att_1", Filename: "a.png", ContentType: "image/png", SizeBytes: 1024, Width: &width, Height: &height},
+			{Id: "att_2", Filename: "b.ogg", ContentType: "audio/ogg", SizeBytes: 2048, DurationMs: &duration},
+		},
+		SentAt:       timestamppb.New(firedAt),
+		Metadata:     mustStruct(t, map[string]any{"sender_metadata": map[string]any{"bot": true}}),
+		A2UiSurfaces: surfaces,
+		Labels:       map[string]string{"source": "cli"},
+	}
+	handle := &sharkfinv1.HandleChanged{
+		Meta:           &commonv1.EventMeta{Source: "sharkfin", Subject: "sharkfin"},
+		Slug:           "sharkfin",
+		Mode:           "exclusive",
+		Holder:         "sharkfin-lead",
+		PreviousHolder: "old-lead",
+		Changed:        true,
+		Action:         "handed_off",
+		Actor:          sender,
+		OccurredAt:     timestamppb.New(firedAt),
+		Metadata:       mustStruct(t, map[string]any{"reason": "rotation"}),
+	}
+	other, replyID, replySeq := "maybe", "msg_3", int64(43)
+	responded := &sharkfinv1.A2UIResponded{
+		Meta:           &commonv1.EventMeta{Source: "sharkfin", Subject: "msg_2"},
+		Channel:        "workfort",
+		ChannelUuid:    "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+		ChannelType:    "dm",
+		MessageId:      "msg_2",
+		Seq:            42,
+		Responder:      sender,
+		Choices:        []string{"A"},
+		OtherText:      &other,
+		Summary:        "A - Ship it",
+		ReplyMessageId: &replyID,
+		ReplySeq:       &replySeq,
+		RespondedAt:    timestamppb.New(firedAt),
+		A2UiSurfaces:   surfaces,
+		Metadata:       mustStruct(t, map[string]any{"locked": true}),
+	}
+
+	cases := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+	}{
+		{"message.posted", posted, []string{
+			`"message_id":"msg_1"`, `"seq":"9007199254740993"`, `"channel_uuid":"6f1c7a3e-`, `"channel_type":"channel"`, `"channel_public":true`,
+			`"sender":{"id":"u_1","username":"kaz","kind":"user","subject":"sub_1"}`, `"mention_identity_ids":["idn_1"]`, `"mentions_explicit":true`, `"thread_id":"msg_0"`,
+			`{"id":"att_1","filename":"a.png","content_type":"image/png","size_bytes":"1024","width":640,"height":480}`,
+			`"duration_ms":"9007199254740993"`, `"sent_at":"2026-12-17T08:30:00Z"`, `"metadata":{"sender_metadata":{"bot":true}}`,
+			`"a2ui_surfaces":[{"surfaceUpdate":{"surfaceId":"q1"}}]`, `"labels":{"source":"cli"}`,
+		}},
+		{"handle.changed", handle, []string{`"slug":"sharkfin"`, `"mode":"exclusive"`, `"holder":"sharkfin-lead"`, `"previous_holder":"old-lead"`, `"changed":true`, `"action":"handed_off"`, `"occurred_at":"2026-12-17T08:30:00Z"`}},
+		{"a2ui.responded", responded, []string{`"channel_type":"dm"`, `"seq":"42"`, `"responder":{"id":"u_1"`, `"choices":["A"]`, `"other_text":"maybe"`, `"summary":"A - Ship it"`, `"reply_message_id":"msg_3"`, `"reply_seq":"43"`, `"responded_at":"2026-12-17T08:30:00Z"`, `"a2ui_surfaces":[`, `"metadata":{"locked":true}`}},
+	}
+	for _, tc := range cases {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"sharkfin"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, camel := range []string{"messageId", "channelUuid", "sizeBytes", "a2uiSurfaces", "previousHolder", "replySeq", "otherText", "sentAt", "respondedAt"} {
+			if strings.Contains(string(raw), camel) {
+				t.Errorf("%s: camelCase key %q in %s", tc.typ, camel, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// Unknown envelope and data fields are tolerated; absent optionals stay
+	// unset; int64 accepts both JSON strings and numbers.
+	unknown := `{"type":"message.posted","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"message_id":"msg_1","seq":7,"attachments":[{"id":"att_1","size_bytes":"5","signed_url":"https://example.invalid/x"}],"future":{"a":[1]}}}`
+	var got sharkfinv1.MessagePosted
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(unknown), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetMessageId() != "msg_1" || got.GetSeq() != 7 || got.GetAttachments()[0].GetSizeBytes() != 5 {
+		t.Fatalf("decode: %v", &got)
+	}
+	if got.ThreadId != nil || got.GetAttachments()[0].Width != nil || got.GetAttachments()[0].DurationMs != nil {
+		t.Fatalf("optionals should be unset: %v", &got)
+	}
+	var gotA sharkfinv1.A2UIResponded
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"a2ui.responded","timestamp":"2026-12-17T08:30:00Z","data":{"messageId":"msg_2","choices":["B"],"extra":true}}`), &gotA); err != nil {
+		t.Fatal(err)
+	}
+	if gotA.GetMessageId() != "msg_2" || gotA.GetChoices()[0] != "B" || gotA.OtherText != nil || gotA.ReplySeq != nil {
+		t.Fatalf("decode: %v", &gotA)
 	}
 }
