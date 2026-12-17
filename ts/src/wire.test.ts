@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   A2UIRespondedSchema,
+  AgentStateChangedSchema,
+  TurnFinishedSchema,
   ActorRefSchema,
   AgentDisabledSchema,
   AgentProvisioningChangedSchema,
@@ -934,5 +936,145 @@ describe("workfort.nexus.v1", () => {
     const sub = fromWireJsonString(WebhookSubscriptionSchema, '{"id":"wh_1","labelFilter":[{"key":"repo"}],"secret":"write-only","future":1}');
     expect(sub.id).toBe("wh_1");
     expect(sub.labelFilter[0]?.key).toBe("repo");
+  });
+});
+
+describe("workfort.adjutant.v1", () => {
+  const meta = { source: "adjutant", subject: "agt_1" };
+  const events: { name: string; type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      name: "TurnFinished (ok)",
+      type: "turn.finished",
+      schema: TurnFinishedSchema,
+      wire: {
+        meta,
+        agent_id: "agt_1",
+        agent_name: "adjutant-lead",
+        runtime: "adjutant-acp",
+        harness: "claude-agent-acp",
+        provider: "anthropic",
+        account: "claude-work",
+        model: "claude-opus-5-5",
+        session_id: "ses_1",
+        turn_id: "turn_1",
+        status: "ok",
+        duration: "12.500s",
+        tokens: { input_tokens: 1200, output_tokens: 300, total_tokens: 1500, cached_input_tokens: 0 },
+        usage: { cache_creation: { ephemeral_5m: 10 } },
+        finished_at: "2026-12-17T08:30:00Z",
+        labels: { project: "proto" },
+        metadata: { work_item: "wi_1" },
+        harness_version: "1.2.3",
+        adjutant_version: "0.9.0",
+        started_at: "2026-12-17T08:29:47.500Z",
+      },
+    },
+    {
+      name: "TurnFinished (error)",
+      type: "turn.finished",
+      schema: TurnFinishedSchema,
+      wire: {
+        meta,
+        agent_name: "adjutant-lead",
+        runtime: "adjutant-openai",
+        harness: "openai",
+        provider: "openai",
+        status: "error",
+        tokens: {},
+        finished_at: "2026-12-17T08:30:00Z",
+        error: "provider returned 429",
+      },
+    },
+    {
+      name: "AgentStateChanged (drain)",
+      type: "agent.state_changed",
+      schema: AgentStateChangedSchema,
+      wire: {
+        meta,
+        agent_id: "agt_1",
+        agent_name: "adjutant-lead",
+        runtime: "adjutant-acp",
+        previous_state: "running",
+        state: "draining",
+        since: "2026-12-17T08:30:00Z",
+        occurred_at: "2026-12-17T08:30:00Z",
+        ready: true,
+        unhealthy_reason: "provider_limit",
+        unhealthy_since: "2026-12-17T08:29:00Z",
+        unhealthy_detail: "rate limited",
+        profile_revision: 7,
+        awaiting_sign_in: true,
+        labels: { project: "proto" },
+        metadata: { by: "admin" },
+        adjutant_version: "0.9.0",
+        reason: "drain_requested",
+      },
+    },
+    {
+      name: "AgentStateChanged (boot failed)",
+      type: "agent.state_changed",
+      schema: AgentStateChangedSchema,
+      wire: {
+        meta,
+        agent_name: "adjutant-lead",
+        previous_state: "starting",
+        state: "stopped",
+        occurred_at: "2026-12-17T08:30:00Z",
+        unhealthy_reason: "start_failed",
+        boot_error: "profile not found",
+        reason: "boot",
+      },
+    },
+  ];
+  const camels = ["agentId", "agentName", "sessionId", "turnId", "finishedAt", "startedAt", "harnessVersion", "adjutantVersion", "inputTokens", "outputTokens", "totalTokens", "cachedInputTokens", "reasoningTokens", "previousState", "occurredAt", "unhealthyReason", "unhealthySince", "unhealthyDetail", "profileRevision", "awaitingSignIn", "bootError"];
+
+  for (const tc of events) {
+    it(`round-trips ${tc.name} in a Standard Webhooks envelope`, () => {
+      const schema = tc.schema;
+      const msg = fromWireJson(schema, tc.wire);
+      expect(toWireJson(schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"adjutant"`)).toBe(true);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      const decoded = fromStandardWebhook(raw, schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  it("keeps absent token counts distinct from 0, typed Duration, Struct usage and profile_revision numbers", () => {
+    const ok = fromWireJson(TurnFinishedSchema, events[0]!.wire);
+    expect(ok.tokens?.inputTokens).toBe(1200);
+    expect(ok.tokens?.cachedInputTokens).toBe(0);
+    expect(ok.tokens?.reasoningTokens).toBeUndefined();
+    expect(ok.duration?.seconds).toBe(12n);
+    expect(ok.duration?.nanos).toBe(500_000_000);
+    expect(ok.usage).toEqual({ cache_creation: { ephemeral_5m: 10 } });
+    const raw = toWireJsonString(TurnFinishedSchema, ok);
+    expect(raw).toContain('"tokens":{"input_tokens":1200,"output_tokens":300,"total_tokens":1500,"cached_input_tokens":0}');
+    expect(raw).not.toContain("reasoning_tokens");
+    const failed = fromWireJson(TurnFinishedSchema, events[1]!.wire);
+    expect(failed.tokens?.inputTokens).toBeUndefined();
+    expect(failed.duration).toBeUndefined();
+    const drain = fromWireJson(AgentStateChangedSchema, events[2]!.wire);
+    expect(drain.profileRevision).toBe(7);
+    expect(drain.healthy).toBe(false);
+    expect(toWireJsonString(AgentStateChangedSchema, drain)).toContain('"profile_revision":7');
+    const boot = fromWireJson(AgentStateChangedSchema, events[3]!.wire);
+    expect(toWireJson(AgentStateChangedSchema, boot)).not.toHaveProperty("profile_revision");
+  });
+
+  it("tolerates unknown fields and decodes camelCase and string counts", () => {
+    const turn = fromStandardWebhook(
+      '{"type":"turn.finished","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agentName":"a","duration":"1.5s","tokens":{"input_tokens":0,"outputTokens":"42"},"future":{"a":[1]}}}',
+      TurnFinishedSchema,
+    );
+    expect(turn.data.agentName).toBe("a");
+    expect(turn.data.tokens?.inputTokens).toBe(0);
+    expect(turn.data.tokens?.outputTokens).toBe(42);
+    expect(turn.data.tokens?.totalTokens).toBeUndefined();
+    const state = fromWireJsonString(AgentStateChangedSchema, '{"profileRevision":3,"awaitingSignIn":true,"state":"running"}');
+    expect(state.profileRevision).toBe(3);
+    expect(state.awaitingSignIn).toBe(true);
   });
 });

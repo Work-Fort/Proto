@@ -180,6 +180,7 @@ pub fn from_standard_webhook<T: DeserializeOwned>(raw: &str) -> Result<StandardW
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::workfort::adjutant::v1::{AgentStateChanged, TurnFinished};
     use crate::workfort::combine::v1::{
         CommitAuthor, CommitInfo, PullRequestEvent, PullRequestInfo, RepoPushed, RepositoryInfo,
         UpstreamEvent, UpstreamEventPage,
@@ -1321,5 +1322,182 @@ mod tests {
         .unwrap();
         assert_eq!(sub.id, "wh_1");
         assert_eq!(sub.label_filter[0].key, "repo");
+    }
+
+    const ADJUTANT_CAMELS: [&str; 21] = [
+        "agentId",
+        "agentName",
+        "sessionId",
+        "turnId",
+        "finishedAt",
+        "startedAt",
+        "harnessVersion",
+        "adjutantVersion",
+        "inputTokens",
+        "outputTokens",
+        "totalTokens",
+        "cachedInputTokens",
+        "reasoningTokens",
+        "previousState",
+        "occurredAt",
+        "unhealthyReason",
+        "unhealthySince",
+        "unhealthyDetail",
+        "profileRevision",
+        "awaitingSignIn",
+        "bootError",
+    ];
+
+    fn adjutant_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in ADJUTANT_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn adjutant_turn_finished_round_trip() {
+        let ok: TurnFinished = adjutant_round_trip(
+            "turn.finished",
+            json!({
+                "meta": {"source": "adjutant", "subject": "agt_1"},
+                "agent_id": "agt_1",
+                "agent_name": "adjutant-lead",
+                "runtime": "adjutant-acp",
+                "harness": "claude-agent-acp",
+                "provider": "anthropic",
+                "account": "claude-work",
+                "model": "claude-opus-5-5",
+                "session_id": "ses_1",
+                "turn_id": "turn_1",
+                "status": "ok",
+                "duration": "12.500s",
+                "tokens": {
+                    "input_tokens": 1200,
+                    "output_tokens": 300,
+                    "total_tokens": 1500,
+                    "cached_input_tokens": 0
+                },
+                "usage": {"cache_creation": {"ephemeral_5m": 10.0}},
+                "finished_at": "2026-12-17T08:30:00+00:00",
+                "labels": {"project": "proto"},
+                "metadata": {"work_item": "wi_1"},
+                "harness_version": "1.2.3",
+                "adjutant_version": "0.9.0",
+                "started_at": "2026-12-17T08:29:47.500+00:00"
+            }),
+        );
+        let tokens = ok.tokens.as_ref().unwrap();
+        assert_eq!(tokens.input_tokens, Some(1200));
+        assert_eq!(tokens.cached_input_tokens, Some(0));
+        assert_eq!(tokens.reasoning_tokens, None);
+        let duration = ok.duration.as_ref().unwrap();
+        assert_eq!((duration.seconds, duration.nanos), (12, 500_000_000));
+        assert_eq!(
+            ok.started_at,
+            Some(ts(fired_at() - chrono::Duration::milliseconds(12_500)))
+        );
+        assert_eq!(
+            ok.usage,
+            Some(object(json!({"cache_creation": {"ephemeral_5m": 10}})))
+        );
+
+        let failed: TurnFinished = adjutant_round_trip(
+            "turn.finished",
+            json!({
+                "meta": {"source": "adjutant", "subject": "agt_1"},
+                "agent_name": "adjutant-lead",
+                "runtime": "adjutant-openai",
+                "harness": "openai",
+                "provider": "openai",
+                "status": "error",
+                "tokens": {},
+                "finished_at": "2026-12-17T08:30:00+00:00",
+                "error": "provider returned 429"
+            }),
+        );
+        assert_eq!(failed.tokens.as_ref().unwrap().input_tokens, None);
+        assert_eq!(failed.duration, None);
+        assert_eq!(failed.error, "provider returned 429");
+    }
+
+    #[test]
+    fn adjutant_agent_state_changed_round_trip() {
+        let drain: AgentStateChanged = adjutant_round_trip(
+            "agent.state_changed",
+            json!({
+                "meta": {"source": "adjutant", "subject": "agt_1"},
+                "agent_id": "agt_1",
+                "agent_name": "adjutant-lead",
+                "runtime": "adjutant-acp",
+                "previous_state": "running",
+                "state": "draining",
+                "since": "2026-12-17T08:30:00+00:00",
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "ready": true,
+                "unhealthy_reason": "provider_limit",
+                "unhealthy_since": "2026-12-17T08:29:00+00:00",
+                "unhealthy_detail": "rate limited",
+                "profile_revision": 7,
+                "awaiting_sign_in": true,
+                "labels": {"project": "proto"},
+                "metadata": {"by": "admin"},
+                "adjutant_version": "0.9.0",
+                "reason": "drain_requested"
+            }),
+        );
+        assert_eq!(drain.profile_revision, 7);
+        assert!(drain.ready && !drain.healthy && drain.awaiting_sign_in);
+        assert_eq!(drain.since, Some(ts(fired_at())));
+
+        let boot: AgentStateChanged = adjutant_round_trip(
+            "agent.state_changed",
+            json!({
+                "meta": {"source": "adjutant", "subject": "agt_1"},
+                "agent_name": "adjutant-lead",
+                "previous_state": "starting",
+                "state": "stopped",
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "unhealthy_reason": "start_failed",
+                "boot_error": "profile not found",
+                "reason": "boot"
+            }),
+        );
+        assert_eq!(boot.profile_revision, 0);
+        assert_eq!(boot.boot_error, "profile not found");
+    }
+
+    #[test]
+    fn adjutant_tolerates_unknown_fields() {
+        let turn: StandardWebhook<TurnFinished> = from_standard_webhook(
+            r#"{"type":"turn.finished","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agentName":"a","duration":"1.5s","tokens":{"input_tokens":0,"outputTokens":"42"},"future":{"a":[1]}}}"#,
+        )
+        .unwrap();
+        assert_eq!(turn.data.agent_name, "a");
+        let tokens = turn.data.tokens.unwrap();
+        assert_eq!(tokens.input_tokens, Some(0));
+        assert_eq!(tokens.output_tokens, Some(42));
+        assert_eq!(tokens.total_tokens, None);
+        let duration = turn.data.duration.unwrap();
+        assert_eq!((duration.seconds, duration.nanos), (1, 500_000_000));
+        let state: AgentStateChanged =
+            from_wire_json(r#"{"profileRevision":3,"awaitingSignIn":true,"state":"running"}"#)
+                .unwrap();
+        assert_eq!(state.profile_revision, 3);
+        assert!(state.awaiting_sign_in);
     }
 }

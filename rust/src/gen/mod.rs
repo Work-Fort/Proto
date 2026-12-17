@@ -1,5 +1,12 @@
 // @generated
 pub mod workfort {
+    pub mod adjutant {
+        // @@protoc_insertion_point(attribute:workfort.adjutant.v1)
+        pub mod v1 {
+            include!("workfort/adjutant/v1/workfort.adjutant.v1.rs");
+            // @@protoc_insertion_point(workfort.adjutant.v1)
+        }
+    }
     pub mod combine {
         // @@protoc_insertion_point(attribute:workfort.combine.v1)
         pub mod v1 {

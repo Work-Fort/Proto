@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	adjutantv1 "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1"
 	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
@@ -875,7 +877,9 @@ func TestPylonWebhooksRoundTrip(t *testing.T) {
 var nexusCamels = []string{"jobId", "retryOf", "stepIndex", "exitCode", "skipWhen", "passWhen", "artifactBytes", "errorDetail", "labelFilter", "createdAt", "disabledReason", "vmId", "vmName", "nodeId", "runsAs", "drainDeadline", "webhookId", "attemptedAt", "statusCode", "nextRetryAt"}
 
 func TestNexusWebhooksRoundTrip(t *testing.T) {
-	meta := func(subject string) *commonv1.EventMeta { return &commonv1.EventMeta{Source: "nexus", Subject: subject} }
+	meta := func(subject string) *commonv1.EventMeta {
+		return &commonv1.EventMeta{Source: "nexus", Subject: subject}
+	}
 	links := &nexusv1.JobLinks{Api: "https://nexus.example.invalid/v1/jobs/job_1", Web: "https://nexus.example.invalid/jobs/job_1"}
 	labels := map[string]string{"repo": "proto"}
 	zero, one := int32(0), int32(1)
@@ -1021,5 +1025,110 @@ func TestNexusWebhookAdminRoundTrip(t *testing.T) {
 	}
 	if got.GetId() != "wh_1" || got.GetLabelFilter()[0].GetKey() != "repo" || got.GetLabelFilter()[0].GetHasValue() {
 		t.Fatalf("decode: %v", &got)
+	}
+}
+
+var adjutantCamels = []string{"agentId", "agentName", "sessionId", "turnId", "finishedAt", "startedAt", "harnessVersion", "adjutantVersion", "inputTokens", "outputTokens", "totalTokens", "cachedInputTokens", "reasoningTokens", "previousState", "occurredAt", "unhealthyReason", "unhealthySince", "unhealthyDetail", "profileRevision", "awaitingSignIn", "bootError"}
+
+func TestAdjutantWebhooksRoundTrip(t *testing.T) {
+	meta := func(subject string) *commonv1.EventMeta {
+		return &commonv1.EventMeta{Source: "adjutant", Subject: subject}
+	}
+	u := func(v uint32) *uint32 { return &v }
+	turn := &adjutantv1.TurnFinished{
+		Meta: meta("agt_1"), AgentId: "agt_1", AgentName: "adjutant-lead", Runtime: "adjutant-acp", Harness: "claude-agent-acp",
+		Provider: "anthropic", Account: "claude-work", Model: "claude-opus-5-5", SessionId: "ses_1", TurnId: "turn_1", Status: "ok",
+		Duration:  durationpb.New(12*time.Second + 500*time.Millisecond),
+		Tokens:    &adjutantv1.TokenCounts{InputTokens: u(1200), OutputTokens: u(300), TotalTokens: u(1500), CachedInputTokens: u(0)},
+		Usage:     mustStruct(t, map[string]any{"cache_creation": map[string]any{"ephemeral_5m": 10}}),
+		StartedAt: timestamppb.New(firedAt.Add(-12*time.Second - 500*time.Millisecond)), FinishedAt: timestamppb.New(firedAt),
+		Labels: map[string]string{"project": "proto"}, Metadata: mustStruct(t, map[string]any{"work_item": "wi_1"}),
+		HarnessVersion: "1.2.3", AdjutantVersion: "0.9.0",
+	}
+	turnFailed := &adjutantv1.TurnFinished{
+		Meta: meta("agt_1"), AgentName: "adjutant-lead", Runtime: "adjutant-openai", Harness: "openai", Provider: "openai",
+		Status: "error", Error: "provider returned 429", Tokens: &adjutantv1.TokenCounts{}, FinishedAt: timestamppb.New(firedAt),
+	}
+	state := &adjutantv1.AgentStateChanged{
+		Meta: meta("agt_1"), AgentId: "agt_1", AgentName: "adjutant-lead", Runtime: "adjutant-acp",
+		PreviousState: "running", State: "draining", Since: timestamppb.New(firedAt), OccurredAt: timestamppb.New(firedAt),
+		Ready: true, Healthy: false, UnhealthyReason: "provider_limit", UnhealthySince: timestamppb.New(firedAt.Add(-time.Minute)),
+		UnhealthyDetail: "rate limited", ProfileRevision: 7, AwaitingSignIn: true, BootError: "",
+		Labels: map[string]string{"project": "proto"}, Metadata: mustStruct(t, map[string]any{"by": "admin"}),
+		AdjutantVersion: "0.9.0", Reason: "drain_requested",
+	}
+	boot := &adjutantv1.AgentStateChanged{
+		Meta: meta("agt_1"), AgentName: "adjutant-lead", PreviousState: "starting", State: "stopped",
+		OccurredAt: timestamppb.New(firedAt), Healthy: false, UnhealthyReason: "start_failed", BootError: "profile not found", Reason: "boot",
+	}
+
+	cases := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+		nots  []string
+	}{
+		{"turn.finished", turn, []string{
+			`"agent_id":"agt_1","agent_name":"adjutant-lead","runtime":"adjutant-acp","harness":"claude-agent-acp","provider":"anthropic","account":"claude-work","model":"claude-opus-5-5","session_id":"ses_1","turn_id":"turn_1","status":"ok"`,
+			`"duration":"12.500s"`,
+			`"tokens":{"input_tokens":1200,"output_tokens":300,"total_tokens":1500,"cached_input_tokens":0}`,
+			`"usage":{"cache_creation":{"ephemeral_5m":10}}`, `"finished_at":"2026-12-17T08:30:00Z"`, `"labels":{"project":"proto"}`,
+			`"metadata":{"work_item":"wi_1"}`, `"harness_version":"1.2.3"`, `"adjutant_version":"0.9.0"`, `"started_at":"2026-12-17T08:29:47.500Z"`,
+		}, []string{"reasoning_tokens", `"error"`}},
+		{"turn.finished", turnFailed, []string{`"status":"error"`, `"error":"provider returned 429"`, `"tokens":{}`}, []string{"input_tokens", "duration", "agent_id"}},
+		{"agent.state_changed", state, []string{
+			`"agent_id":"agt_1","agent_name":"adjutant-lead","runtime":"adjutant-acp","previous_state":"running","state":"draining","since":"2026-12-17T08:30:00Z","occurred_at":"2026-12-17T08:30:00Z","ready":true`,
+			`"unhealthy_reason":"provider_limit","unhealthy_since":"2026-12-17T08:29:00Z","unhealthy_detail":"rate limited","profile_revision":7,"awaiting_sign_in":true`,
+			`"labels":{"project":"proto"}`, `"metadata":{"by":"admin"}`, `"adjutant_version":"0.9.0","reason":"drain_requested"`,
+		}, []string{`"healthy"`, "boot_error"}},
+		{"agent.state_changed", boot, []string{`"previous_state":"starting","state":"stopped"`, `"unhealthy_reason":"start_failed"`, `"boot_error":"profile not found"`, `"reason":"boot"`}, []string{"profile_revision", "ready", `"healthy"`}},
+	}
+	for _, tc := range cases {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"adjutant"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, not := range append(tc.nots, adjutantCamels...) {
+			if strings.Contains(string(raw), not) {
+				t.Errorf("%s: unexpected %q in %s", tc.typ, not, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// Token counts of 0 stay distinct from absent counts; camelCase and
+	// unknown fields decode.
+	var got adjutantv1.TurnFinished
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"turn.finished","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agentName":"a","duration":"1.5s","tokens":{"input_tokens":0,"outputTokens":"42"},"future":{"a":[1]}}}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	tok := got.GetTokens()
+	if tok.InputTokens == nil || tok.GetInputTokens() != 0 || tok.GetOutputTokens() != 42 || tok.TotalTokens != nil || tok.ReasoningTokens != nil {
+		t.Fatalf("tokens: %v", tok)
+	}
+	if got.GetAgentName() != "a" || got.GetDuration().AsDuration() != 1500*time.Millisecond {
+		t.Fatalf("decode: %v", &got)
+	}
+	var st adjutantv1.AgentStateChanged
+	if err := wire.Unmarshal([]byte(`{"profileRevision":3,"awaitingSignIn":true,"state":"running"}`), &st); err != nil {
+		t.Fatal(err)
+	}
+	if st.GetProfileRevision() != 3 || !st.GetAwaitingSignIn() || st.GetState() != "running" {
+		t.Fatalf("decode: %v", &st)
 	}
 }
