@@ -1,0 +1,84 @@
+[tools]
+go = "1.26.0"
+node = "22"
+pnpm = "10.34.10"
+rust = "1.92.0"
+"aqua:bufbuild/buf" = "1.76.0"
+"go:google.golang.org/protobuf/cmd/protoc-gen-go" = "1.36.12"
+"cargo:protoc-gen-prost" = "0.5.0"
+"cargo:protoc-gen-prost-serde" = "0.4.0"
+"cargo:protoc-gen-prost-crate" = "0.5.0"
+
+[tasks.install]
+description = "Install TypeScript dependencies (provides protoc-gen-es)"
+run = "pnpm --dir ts install --frozen-lockfile"
+
+[tasks.generate]
+description = "Regenerate Go, TypeScript and Rust bindings from proto/"
+depends = ["install"]
+run = [
+  "rm -rf gen/go ts/src/gen rust/src/gen",
+  "buf generate",
+  "gofmt -w gen/go",
+]
+
+[tasks.lint]
+description = "Lint protos; check for breaking changes against master once it has protos"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+buf lint
+base=""
+for ref in master origin/master; do
+  if git rev-parse --verify --quiet "$ref" >/dev/null; then base="$ref"; break; fi
+done
+if [ -n "$base" ] && git ls-tree -r --name-only "$base" -- proto | grep -q '[.]proto$'; then
+  buf breaking --against ".git#ref=$base"
+else
+  echo "lint: no proto/ tree on master yet; skipping buf breaking"
+fi
+"""
+
+[tasks."check:drift"]
+description = "Fail if generated code differs from the committed tree"
+depends = ["generate"]
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+if ! git diff --exit-code -- gen ts/src/gen rust/src/gen; then
+  echo "generated code drift: run 'mise run generate' and commit the result" >&2
+  exit 1
+fi
+untracked=$(git ls-files --others --exclude-standard -- gen ts/src/gen rust/src/gen)
+if [ -n "$untracked" ]; then
+  echo "untracked generated files:" >&2
+  echo "$untracked" >&2
+  exit 1
+fi
+"""
+
+[tasks."test:go"]
+run = "go test -race ./..."
+
+[tasks."test:ts"]
+depends = ["install"]
+run = [
+  "pnpm --dir ts run typecheck",
+  "pnpm --dir ts test",
+  "pnpm --dir ts run build",
+]
+
+[tasks."test:rust"]
+run = "cargo test --manifest-path rust/Cargo.toml"
+
+[tasks.test]
+description = "Run Go, TypeScript and Rust tests"
+depends = ["test:go", "test:ts", "test:rust"]
+
+[tasks.ci]
+description = "Run lint, drift check and all tests"
+run = [
+  "mise run lint",
+  "mise run check:drift",
+  "mise run test",
+]

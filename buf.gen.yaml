@@ -1,0 +1,36 @@
+version: v2
+clean: false
+inputs:
+  - directory: proto
+plugins:
+  # Go: root module github.com/Work-Fort/Proto, packages under gen/go.
+  - local: protoc-gen-go
+    out: gen/go
+    opt:
+      - paths=source_relative
+
+  # TypeScript: protobuf-es (protoc-gen-es is installed in ts/node_modules).
+  - local: ts/node_modules/.bin/protoc-gen-es
+    out: ts/src/gen
+    include_imports: false
+    opt:
+      - target=ts
+      - import_extension=js
+
+  # Rust: prost messages, pbjson serde impls and a mod.rs include file.
+  - local: protoc-gen-prost
+    out: rust/src/gen
+    opt:
+      - compile_well_known_types
+      - extern_path=.google.protobuf=::pbjson_types
+  - local: protoc-gen-prost-serde
+    out: rust/src/gen
+    opt:
+      - extern_path=.google.protobuf=::pbjson_types
+      - preserve_proto_field_names
+      - ignore_unknown_fields
+  - local: protoc-gen-prost-crate
+    out: rust/src/gen
+    strategy: all
+    opt:
+      - no_features
