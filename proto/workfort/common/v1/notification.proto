@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Notification is a frame on the `/notifications/subscribe` WebSocket stream.
+message Notification {
+  // Opaque notification ID. During the migration to string IDs, readers
+  // (Scope, `sharkfin watch`) accept both a JSON number and a JSON string.
+  string id = 1;
+  string channel = 2;
+  string channel_uuid = 3;
+  string channel_type = 4;
+  string from = 5;
+  string from_type = 6;
+  string title = 7;
+  string body = 8;
+  // "passive" or "active". A string, not an enum, so ProtoJSON emits the
+  // exact lowercase values.
+  string urgency = 9;
+  string route = 10;
+  google.protobuf.Timestamp sent_at = 11;
+  // Schemaless escape hatch for service-specific extras (for example
+  // Sharkfin's seq or attachments) not modelled in a service package.
+  google.protobuf.Struct metadata = 12;
+}
+
+// NotificationDismissed is a flat dismiss frame on the
+// `/notifications/subscribe` stream (not a oneof wrapper, for wire
+// compatibility with existing frame parsing).
+message NotificationDismissed {
+  // Frame discriminator, for example "dismiss".
+  string type = 1;
+  string channel = 2;
+  string channel_uuid = 3;
+  // Opaque ID: everything up to and including this notification is dismissed.
+  string up_to_id = 4;
+}

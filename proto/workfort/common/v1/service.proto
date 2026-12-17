@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// ServiceManifest is the body of a service's `GET /ui/health` response.
+//
+// It matches the Scope and Pylon HealthManifest field for field, plus the
+// `status` field emitted by Sharkfin. Fields aggregated by Pylon (base_url,
+// ui, connected) live in workfort.pylon.v1, not here.
+message ServiceManifest {
+  string name = 1;
+  string label = 2;
+  string route = 3;
+  bool setup_mode = 4;
+  bool admin_only = 5;
+  // Where the service is shown in the shell. Consumers treat an empty value
+  // as "nav".
+  string display = 6;
+  repeated string ws_paths = 7;
+  optional string notification_path = 8;
+  optional string version = 9;
+  optional string ui_hash = 10;
+  // Health status (for example "ok"), as emitted by Sharkfin.
+  optional string status = 11;
+  // Schemaless escape hatch; omitted from ProtoJSON when unset.
+  google.protobuf.Struct metadata = 12;
+}

@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// ThemePayload is the body of `GET /api/theme`.
+message ThemePayload {
+  optional string theme = 1;
+  optional string skin = 2;
+  // Free-form theme knobs.
+  google.protobuf.Struct knobs = 3;
+}

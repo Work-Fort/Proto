@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// WebhookEnvelope is the Standard Webhooks request body:
+//
+//   {"type": "...", "timestamp": "<RFC3339>", "data": {...}}
+//
+// It is delivered with the `webhook-id`, `webhook-timestamp` and
+// `webhook-signature` HTTP headers. Typed consumers decode `data` into the
+// event message named by `type`; this message is for generic, untyped routing.
+message WebhookEnvelope {
+  // Open, dotted event type (for example "schedule.fired"). A string rather
+  // than an enum so new event types never require a schema change.
+  string type = 1;
+  // Event time, RFC 3339 in ProtoJSON.
+  google.protobuf.Timestamp timestamp = 2;
+  // Event payload. Typed events carry an EventMeta inside this object.
+  google.protobuf.Struct data = 3;
+}
+
+// EventMeta is carried *inside* typed event payloads (the envelope `data`).
+// It never replaces the Standard Webhooks top-level envelope.
+message EventMeta {
+  // Emitting service (for example "flow", "combine", "sharkfin").
+  string source = 1;
+  // Primary subject of the event (for example a work item or schedule ID).
+  string subject = 2;
+  // Distributed trace correlation ID.
+  string trace_id = 3;
+  // Schemaless escape hatch for emitter-specific metadata.
+  google.protobuf.Struct metadata = 4;
+}
