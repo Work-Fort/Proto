@@ -1,0 +1,20 @@
+[package]
+name = "workfort-proto"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.82"
+description = "WorkFort shared Protobuf bindings and snake_case ProtoJSON wire helpers"
+license = "Apache-2.0"
+repository = "https://github.com/Work-Fort/Proto"
+publish = false
+
+[dependencies]
+# Generated code targets prost 0.14 (protoc-gen-prost 0.5) and pbjson 0.8
+# (protoc-gen-prost-serde 0.4); bump these together with mise.toml.
+prost = "0.14"
+prost-types = "0.14"
+pbjson = "0.8"
+pbjson-types = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.130"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
