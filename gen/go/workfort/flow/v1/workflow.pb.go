@@ -36,8 +36,16 @@ type WorkItemRef struct {
 	Priority string            `protobuf:"bytes,6,opt,name=priority,proto3" json:"priority,omitempty"`
 	Labels   map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Template-defined work item fields.
-	Fields        *structpb.Struct `protobuf:"bytes,8,opt,name=fields,proto3" json:"fields,omitempty"`
-	UiConfig      *structpb.Struct `protobuf:"bytes,9,opt,name=ui_config,json=uiConfig,proto3" json:"ui_config,omitempty"`
+	Fields   *structpb.Struct `protobuf:"bytes,8,opt,name=fields,proto3" json:"fields,omitempty"`
+	UiConfig *structpb.Struct `protobuf:"bytes,9,opt,name=ui_config,json=uiConfig,proto3" json:"ui_config,omitempty"`
+	// Milestone the work item is planned into (see Milestone). Empty when
+	// unplanned.
+	MilestoneId string `protobuf:"bytes,10,opt,name=milestone_id,json=milestoneId,proto3" json:"milestone_id,omitempty"`
+	// Open lowercase planning bucket (for example "backlog" or "icebox").
+	Bucket string `protobuf:"bytes,11,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	// Sort rank within the milestone or bucket; lower sorts first. A JSON
+	// string in ProtoJSON.
+	Rank          int64 `protobuf:"varint,12,opt,name=rank,proto3" json:"rank,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -133,6 +141,27 @@ func (x *WorkItemRef) GetUiConfig() *structpb.Struct {
 		return x.UiConfig
 	}
 	return nil
+}
+
+func (x *WorkItemRef) GetMilestoneId() string {
+	if x != nil {
+		return x.MilestoneId
+	}
+	return ""
+}
+
+func (x *WorkItemRef) GetBucket() string {
+	if x != nil {
+		return x.Bucket
+	}
+	return ""
+}
+
+func (x *WorkItemRef) GetRank() int64 {
+	if x != nil {
+		return x.Rank
+	}
+	return 0
 }
 
 // WorkItemTransitioned is the `work_item.transitioned` event.
@@ -298,7 +327,7 @@ var File_workfort_flow_v1_workflow_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_workflow_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/flow/v1/workflow.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\x9c\x03\n" +
+	"\x1fworkfort/flow/v1/workflow.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xeb\x03\n" +
 	"\vWorkItemRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -310,7 +339,11 @@ const file_workfort_flow_v1_workflow_proto_rawDesc = "" +
 	"\bpriority\x18\x06 \x01(\tR\bpriority\x12A\n" +
 	"\x06labels\x18\a \x03(\v2).workfort.flow.v1.WorkItemRef.LabelsEntryR\x06labels\x12/\n" +
 	"\x06fields\x18\b \x01(\v2\x17.google.protobuf.StructR\x06fields\x124\n" +
-	"\tui_config\x18\t \x01(\v2\x17.google.protobuf.StructR\buiConfig\x1a9\n" +
+	"\tui_config\x18\t \x01(\v2\x17.google.protobuf.StructR\buiConfig\x12!\n" +
+	"\fmilestone_id\x18\n" +
+	" \x01(\tR\vmilestoneId\x12\x16\n" +
+	"\x06bucket\x18\v \x01(\tR\x06bucket\x12\x12\n" +
+	"\x04rank\x18\f \x01(\x03R\x04rank\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x85\x06\n" +

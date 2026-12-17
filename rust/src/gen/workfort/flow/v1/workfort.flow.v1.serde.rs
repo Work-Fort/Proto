@@ -253,6 +253,773 @@ impl<'de> serde::Deserialize<'de> for AgentWake {
         deserializer.deserialize_struct("workfort.flow.v1.AgentWake", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for Milestone {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.key.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.description.is_empty() {
+            len += 1;
+        }
+        if !self.scope_type.is_empty() {
+            len += 1;
+        }
+        if !self.scope_id.is_empty() {
+            len += 1;
+        }
+        if !self.status.is_empty() {
+            len += 1;
+        }
+        if self.position != 0 {
+            len += 1;
+        }
+        if self.target_date.is_some() {
+            len += 1;
+        }
+        if self.completed_at.is_some() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.Milestone", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.key.is_empty() {
+            struct_ser.serialize_field("key", &self.key)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.description.is_empty() {
+            struct_ser.serialize_field("description", &self.description)?;
+        }
+        if !self.scope_type.is_empty() {
+            struct_ser.serialize_field("scope_type", &self.scope_type)?;
+        }
+        if !self.scope_id.is_empty() {
+            struct_ser.serialize_field("scope_id", &self.scope_id)?;
+        }
+        if !self.status.is_empty() {
+            struct_ser.serialize_field("status", &self.status)?;
+        }
+        if self.position != 0 {
+            struct_ser.serialize_field("position", &self.position)?;
+        }
+        if let Some(v) = self.target_date.as_ref() {
+            struct_ser.serialize_field("target_date", v)?;
+        }
+        if let Some(v) = self.completed_at.as_ref() {
+            struct_ser.serialize_field("completed_at", v)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Milestone {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "key",
+            "name",
+            "description",
+            "scope_type",
+            "scopeType",
+            "scope_id",
+            "scopeId",
+            "status",
+            "position",
+            "target_date",
+            "targetDate",
+            "completed_at",
+            "completedAt",
+            "created_at",
+            "createdAt",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Key,
+            Name,
+            Description,
+            ScopeType,
+            ScopeId,
+            Status,
+            Position,
+            TargetDate,
+            CompletedAt,
+            CreatedAt,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "key" => Ok(GeneratedField::Key),
+                            "name" => Ok(GeneratedField::Name),
+                            "description" => Ok(GeneratedField::Description),
+                            "scopeType" | "scope_type" => Ok(GeneratedField::ScopeType),
+                            "scopeId" | "scope_id" => Ok(GeneratedField::ScopeId),
+                            "status" => Ok(GeneratedField::Status),
+                            "position" => Ok(GeneratedField::Position),
+                            "targetDate" | "target_date" => Ok(GeneratedField::TargetDate),
+                            "completedAt" | "completed_at" => Ok(GeneratedField::CompletedAt),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Milestone;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.Milestone")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Milestone, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut key__ = None;
+                let mut name__ = None;
+                let mut description__ = None;
+                let mut scope_type__ = None;
+                let mut scope_id__ = None;
+                let mut status__ = None;
+                let mut position__ = None;
+                let mut target_date__ = None;
+                let mut completed_at__ = None;
+                let mut created_at__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Description => {
+                            if description__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("description"));
+                            }
+                            description__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeType => {
+                            if scope_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeType"));
+                            }
+                            scope_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeId => {
+                            if scope_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeId"));
+                            }
+                            scope_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Position => {
+                            if position__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("position"));
+                            }
+                            position__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::TargetDate => {
+                            if target_date__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetDate"));
+                            }
+                            target_date__ = map_.next_value()?;
+                        }
+                        GeneratedField::CompletedAt => {
+                            if completed_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("completedAt"));
+                            }
+                            completed_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(Milestone {
+                    id: id__.unwrap_or_default(),
+                    key: key__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    description: description__.unwrap_or_default(),
+                    scope_type: scope_type__.unwrap_or_default(),
+                    scope_id: scope_id__.unwrap_or_default(),
+                    status: status__.unwrap_or_default(),
+                    position: position__.unwrap_or_default(),
+                    target_date: target_date__,
+                    completed_at: completed_at__,
+                    created_at: created_at__,
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.Milestone", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MilestoneActivated {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.meta.is_some() {
+            len += 1;
+        }
+        if !self.milestone_id.is_empty() {
+            len += 1;
+        }
+        if !self.key.is_empty() {
+            len += 1;
+        }
+        if !self.scope_type.is_empty() {
+            len += 1;
+        }
+        if !self.scope_id.is_empty() {
+            len += 1;
+        }
+        if self.position != 0 {
+            len += 1;
+        }
+        if self.actor.is_some() {
+            len += 1;
+        }
+        if self.occurred_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.MilestoneActivated", len)?;
+        if let Some(v) = self.meta.as_ref() {
+            struct_ser.serialize_field("meta", v)?;
+        }
+        if !self.milestone_id.is_empty() {
+            struct_ser.serialize_field("milestone_id", &self.milestone_id)?;
+        }
+        if !self.key.is_empty() {
+            struct_ser.serialize_field("key", &self.key)?;
+        }
+        if !self.scope_type.is_empty() {
+            struct_ser.serialize_field("scope_type", &self.scope_type)?;
+        }
+        if !self.scope_id.is_empty() {
+            struct_ser.serialize_field("scope_id", &self.scope_id)?;
+        }
+        if self.position != 0 {
+            struct_ser.serialize_field("position", &self.position)?;
+        }
+        if let Some(v) = self.actor.as_ref() {
+            struct_ser.serialize_field("actor", v)?;
+        }
+        if let Some(v) = self.occurred_at.as_ref() {
+            struct_ser.serialize_field("occurred_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MilestoneActivated {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "meta",
+            "milestone_id",
+            "milestoneId",
+            "key",
+            "scope_type",
+            "scopeType",
+            "scope_id",
+            "scopeId",
+            "position",
+            "actor",
+            "occurred_at",
+            "occurredAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Meta,
+            MilestoneId,
+            Key,
+            ScopeType,
+            ScopeId,
+            Position,
+            Actor,
+            OccurredAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "meta" => Ok(GeneratedField::Meta),
+                            "milestoneId" | "milestone_id" => Ok(GeneratedField::MilestoneId),
+                            "key" => Ok(GeneratedField::Key),
+                            "scopeType" | "scope_type" => Ok(GeneratedField::ScopeType),
+                            "scopeId" | "scope_id" => Ok(GeneratedField::ScopeId),
+                            "position" => Ok(GeneratedField::Position),
+                            "actor" => Ok(GeneratedField::Actor),
+                            "occurredAt" | "occurred_at" => Ok(GeneratedField::OccurredAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MilestoneActivated;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.MilestoneActivated")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MilestoneActivated, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut meta__ = None;
+                let mut milestone_id__ = None;
+                let mut key__ = None;
+                let mut scope_type__ = None;
+                let mut scope_id__ = None;
+                let mut position__ = None;
+                let mut actor__ = None;
+                let mut occurred_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Meta => {
+                            if meta__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("meta"));
+                            }
+                            meta__ = map_.next_value()?;
+                        }
+                        GeneratedField::MilestoneId => {
+                            if milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("milestoneId"));
+                            }
+                            milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeType => {
+                            if scope_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeType"));
+                            }
+                            scope_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeId => {
+                            if scope_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeId"));
+                            }
+                            scope_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Position => {
+                            if position__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("position"));
+                            }
+                            position__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actor"));
+                            }
+                            actor__ = map_.next_value()?;
+                        }
+                        GeneratedField::OccurredAt => {
+                            if occurred_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("occurredAt"));
+                            }
+                            occurred_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MilestoneActivated {
+                    meta: meta__,
+                    milestone_id: milestone_id__.unwrap_or_default(),
+                    key: key__.unwrap_or_default(),
+                    scope_type: scope_type__.unwrap_or_default(),
+                    scope_id: scope_id__.unwrap_or_default(),
+                    position: position__.unwrap_or_default(),
+                    actor: actor__,
+                    occurred_at: occurred_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.MilestoneActivated", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MilestoneCompleted {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.meta.is_some() {
+            len += 1;
+        }
+        if !self.milestone_id.is_empty() {
+            len += 1;
+        }
+        if !self.key.is_empty() {
+            len += 1;
+        }
+        if !self.scope_type.is_empty() {
+            len += 1;
+        }
+        if !self.scope_id.is_empty() {
+            len += 1;
+        }
+        if !self.carry_over_milestone_id.is_empty() {
+            len += 1;
+        }
+        if self.carried_count != 0 {
+            len += 1;
+        }
+        if !self.promoted_milestone_id.is_empty() {
+            len += 1;
+        }
+        if self.actor.is_some() {
+            len += 1;
+        }
+        if self.occurred_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.MilestoneCompleted", len)?;
+        if let Some(v) = self.meta.as_ref() {
+            struct_ser.serialize_field("meta", v)?;
+        }
+        if !self.milestone_id.is_empty() {
+            struct_ser.serialize_field("milestone_id", &self.milestone_id)?;
+        }
+        if !self.key.is_empty() {
+            struct_ser.serialize_field("key", &self.key)?;
+        }
+        if !self.scope_type.is_empty() {
+            struct_ser.serialize_field("scope_type", &self.scope_type)?;
+        }
+        if !self.scope_id.is_empty() {
+            struct_ser.serialize_field("scope_id", &self.scope_id)?;
+        }
+        if !self.carry_over_milestone_id.is_empty() {
+            struct_ser.serialize_field("carry_over_milestone_id", &self.carry_over_milestone_id)?;
+        }
+        if self.carried_count != 0 {
+            struct_ser.serialize_field("carried_count", &self.carried_count)?;
+        }
+        if !self.promoted_milestone_id.is_empty() {
+            struct_ser.serialize_field("promoted_milestone_id", &self.promoted_milestone_id)?;
+        }
+        if let Some(v) = self.actor.as_ref() {
+            struct_ser.serialize_field("actor", v)?;
+        }
+        if let Some(v) = self.occurred_at.as_ref() {
+            struct_ser.serialize_field("occurred_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MilestoneCompleted {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "meta",
+            "milestone_id",
+            "milestoneId",
+            "key",
+            "scope_type",
+            "scopeType",
+            "scope_id",
+            "scopeId",
+            "carry_over_milestone_id",
+            "carryOverMilestoneId",
+            "carried_count",
+            "carriedCount",
+            "promoted_milestone_id",
+            "promotedMilestoneId",
+            "actor",
+            "occurred_at",
+            "occurredAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Meta,
+            MilestoneId,
+            Key,
+            ScopeType,
+            ScopeId,
+            CarryOverMilestoneId,
+            CarriedCount,
+            PromotedMilestoneId,
+            Actor,
+            OccurredAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "meta" => Ok(GeneratedField::Meta),
+                            "milestoneId" | "milestone_id" => Ok(GeneratedField::MilestoneId),
+                            "key" => Ok(GeneratedField::Key),
+                            "scopeType" | "scope_type" => Ok(GeneratedField::ScopeType),
+                            "scopeId" | "scope_id" => Ok(GeneratedField::ScopeId),
+                            "carryOverMilestoneId" | "carry_over_milestone_id" => Ok(GeneratedField::CarryOverMilestoneId),
+                            "carriedCount" | "carried_count" => Ok(GeneratedField::CarriedCount),
+                            "promotedMilestoneId" | "promoted_milestone_id" => Ok(GeneratedField::PromotedMilestoneId),
+                            "actor" => Ok(GeneratedField::Actor),
+                            "occurredAt" | "occurred_at" => Ok(GeneratedField::OccurredAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MilestoneCompleted;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.MilestoneCompleted")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MilestoneCompleted, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut meta__ = None;
+                let mut milestone_id__ = None;
+                let mut key__ = None;
+                let mut scope_type__ = None;
+                let mut scope_id__ = None;
+                let mut carry_over_milestone_id__ = None;
+                let mut carried_count__ = None;
+                let mut promoted_milestone_id__ = None;
+                let mut actor__ = None;
+                let mut occurred_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Meta => {
+                            if meta__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("meta"));
+                            }
+                            meta__ = map_.next_value()?;
+                        }
+                        GeneratedField::MilestoneId => {
+                            if milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("milestoneId"));
+                            }
+                            milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeType => {
+                            if scope_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeType"));
+                            }
+                            scope_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ScopeId => {
+                            if scope_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scopeId"));
+                            }
+                            scope_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CarryOverMilestoneId => {
+                            if carry_over_milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("carryOverMilestoneId"));
+                            }
+                            carry_over_milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CarriedCount => {
+                            if carried_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("carriedCount"));
+                            }
+                            carried_count__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PromotedMilestoneId => {
+                            if promoted_milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("promotedMilestoneId"));
+                            }
+                            promoted_milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actor"));
+                            }
+                            actor__ = map_.next_value()?;
+                        }
+                        GeneratedField::OccurredAt => {
+                            if occurred_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("occurredAt"));
+                            }
+                            occurred_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MilestoneCompleted {
+                    meta: meta__,
+                    milestone_id: milestone_id__.unwrap_or_default(),
+                    key: key__.unwrap_or_default(),
+                    scope_type: scope_type__.unwrap_or_default(),
+                    scope_id: scope_id__.unwrap_or_default(),
+                    carry_over_milestone_id: carry_over_milestone_id__.unwrap_or_default(),
+                    carried_count: carried_count__.unwrap_or_default(),
+                    promoted_milestone_id: promoted_milestone_id__.unwrap_or_default(),
+                    actor: actor__,
+                    occurred_at: occurred_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.MilestoneCompleted", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Schedule {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -921,6 +1688,15 @@ impl serde::Serialize for WorkItemRef {
         if self.ui_config.is_some() {
             len += 1;
         }
+        if !self.milestone_id.is_empty() {
+            len += 1;
+        }
+        if !self.bucket.is_empty() {
+            len += 1;
+        }
+        if self.rank != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemRef", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -949,6 +1725,17 @@ impl serde::Serialize for WorkItemRef {
         if let Some(v) = self.ui_config.as_ref() {
             struct_ser.serialize_field("ui_config", v)?;
         }
+        if !self.milestone_id.is_empty() {
+            struct_ser.serialize_field("milestone_id", &self.milestone_id)?;
+        }
+        if !self.bucket.is_empty() {
+            struct_ser.serialize_field("bucket", &self.bucket)?;
+        }
+        if self.rank != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("rank", ToString::to_string(&self.rank).as_str())?;
+        }
         struct_ser.end()
     }
 }
@@ -972,6 +1759,10 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
             "fields",
             "ui_config",
             "uiConfig",
+            "milestone_id",
+            "milestoneId",
+            "bucket",
+            "rank",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -985,6 +1776,9 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
             Labels,
             Fields,
             UiConfig,
+            MilestoneId,
+            Bucket,
+            Rank,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1016,6 +1810,9 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                             "labels" => Ok(GeneratedField::Labels),
                             "fields" => Ok(GeneratedField::Fields),
                             "uiConfig" | "ui_config" => Ok(GeneratedField::UiConfig),
+                            "milestoneId" | "milestone_id" => Ok(GeneratedField::MilestoneId),
+                            "bucket" => Ok(GeneratedField::Bucket),
+                            "rank" => Ok(GeneratedField::Rank),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1044,6 +1841,9 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                 let mut labels__ = None;
                 let mut fields__ = None;
                 let mut ui_config__ = None;
+                let mut milestone_id__ = None;
+                let mut bucket__ = None;
+                let mut rank__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -1102,6 +1902,26 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                             }
                             ui_config__ = map_.next_value()?;
                         }
+                        GeneratedField::MilestoneId => {
+                            if milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("milestoneId"));
+                            }
+                            milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Bucket => {
+                            if bucket__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bucket"));
+                            }
+                            bucket__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Rank => {
+                            if rank__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rank"));
+                            }
+                            rank__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1117,6 +1937,9 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                     labels: labels__.unwrap_or_default(),
                     fields: fields__,
                     ui_config: ui_config__,
+                    milestone_id: milestone_id__.unwrap_or_default(),
+                    bucket: bucket__.unwrap_or_default(),
+                    rank: rank__.unwrap_or_default(),
                 })
             }
         }

@@ -5,6 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   A2UIRespondedSchema,
   AgentStateChangedSchema,
+  MilestoneActivatedSchema,
+  MilestoneCompletedSchema,
+  MilestoneSchema,
+  WorkItemRefSchema,
   TurnFinishedSchema,
   ActorRefSchema,
   AgentDisabledSchema,
@@ -1076,5 +1080,101 @@ describe("workfort.adjutant.v1", () => {
     const state = fromWireJsonString(AgentStateChangedSchema, '{"profileRevision":3,"awaitingSignIn":true,"state":"running"}');
     expect(state.profileRevision).toBe(3);
     expect(state.awaitingSignIn).toBe(true);
+  });
+});
+
+describe("workfort.flow.v1 milestones", () => {
+  const meta = { source: "flow", subject: "ms_1" };
+  const actor = { id: "u_1", username: "kaz", kind: "user" };
+  const camels = ["milestoneId", "scopeType", "scopeId", "targetDate", "completedAt", "createdAt", "updatedAt", "occurredAt", "carryOverMilestoneId", "carriedCount", "promotedMilestoneId", "instanceId", "currentStepId"];
+  const bodies: { name: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      name: "WorkItemRef (planned)",
+      schema: WorkItemRefSchema,
+      wire: { id: "wi_1", instance_id: "ins_1", project_id: "prj_1", title: "t", current_step_id: "stp_a", priority: "high", milestone_id: "ms_1", bucket: "backlog", rank: "9007199254740993" },
+    },
+    {
+      name: "Milestone (active)",
+      schema: MilestoneSchema,
+      wire: {
+        id: "ms_1",
+        key: "m1",
+        name: "Milestone 1",
+        description: "first",
+        scope_type: "project",
+        scope_id: "prj_1",
+        status: "active",
+        position: 1,
+        target_date: "2026-12-18T08:30:00Z",
+        created_at: "2026-12-17T07:30:00Z",
+        updated_at: "2026-12-17T08:30:00Z",
+      },
+    },
+    {
+      name: "Milestone (completed org)",
+      schema: MilestoneSchema,
+      wire: { id: "ms_0", key: "m0", name: "Milestone 0", scope_type: "org", scope_id: "default", status: "completed", completed_at: "2026-12-17T08:30:00Z" },
+    },
+  ];
+  for (const tc of bodies) {
+    it(`round-trips ${tc.name}`, () => {
+      const msg = fromWireJson(tc.schema, tc.wire);
+      expect(toWireJson(tc.schema, msg)).toEqual(tc.wire);
+      const raw = toWireJsonString(tc.schema, msg);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      expect(equals(tc.schema, fromWireJsonString(tc.schema, raw), msg)).toBe(true);
+    });
+  }
+
+  const events: { type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      type: "milestone.activated",
+      schema: MilestoneActivatedSchema,
+      wire: { meta, milestone_id: "ms_1", key: "m1", scope_type: "team", scope_id: "tm_1", position: 1, actor, occurred_at: "2026-12-17T08:30:00Z" },
+    },
+    {
+      type: "milestone.completed",
+      schema: MilestoneCompletedSchema,
+      wire: {
+        meta,
+        milestone_id: "ms_1",
+        key: "m1",
+        scope_type: "project",
+        scope_id: "prj_1",
+        carry_over_milestone_id: "ms_2",
+        carried_count: 3,
+        promoted_milestone_id: "ms_2",
+        actor,
+        occurred_at: "2026-12-17T08:30:00Z",
+      },
+    },
+  ];
+  for (const tc of events) {
+    it(`round-trips ${tc.type} in a Standard Webhooks envelope`, () => {
+      const msg = fromWireJson(tc.schema, tc.wire);
+      expect(toWireJson(tc.schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, tc.schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"flow"`)).toBe(true);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      const decoded = fromStandardWebhook(raw, tc.schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(tc.schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  it("keeps int64 rank exact, omits unset planning fields and tolerates camelCase and unknown fields", () => {
+    const ref = fromWireJson(WorkItemRefSchema, bodies[0]!.wire);
+    expect(ref.rank).toBe(9007199254740993n);
+    expect(toWireJson(WorkItemRefSchema, create(WorkItemRefSchema, { id: "wi_2" }))).toEqual({ id: "wi_2" });
+    const loose = fromWireJsonString(WorkItemRefSchema, '{"milestoneId":"ms_1","bucket":"icebox","rank":5,"future":[1]}');
+    expect(loose.milestoneId).toBe("ms_1");
+    expect(loose.bucket).toBe("icebox");
+    expect(loose.rank).toBe(5n);
+    const done = fromStandardWebhook(
+      '{"type":"milestone.completed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"carryOverMilestoneId":"ms_2","carriedCount":"4","future":true}}',
+      MilestoneCompletedSchema,
+    );
+    expect(done.data.carryOverMilestoneId).toBe("ms_2");
+    expect(done.data.carriedCount).toBe(4);
   });
 });

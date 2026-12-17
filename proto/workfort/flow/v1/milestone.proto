@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Milestone is an ordered planning target within a scope. Work items join a
+// milestone through WorkItemRef.milestone_id; the active milestone marks the
+// cutline and later planned milestones queue behind it in position order.
+message Milestone {
+  string id = 1;
+  // Short human key, unique within the scope (for example "m1").
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  // Open lowercase scope type: "project", "team" or "org".
+  string scope_type = 5;
+  // Scope ID: a project (prj_...) or team (tm_...) ID, or "default" for
+  // "org".
+  string scope_id = 6;
+  // Open lowercase status: "active", "planned" or "completed".
+  string status = 7;
+  // Strict 1-based rank order among the active and planned milestones of
+  // the scope.
+  int32 position = 8;
+  google.protobuf.Timestamp target_date = 9;
+  google.protobuf.Timestamp completed_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+// MilestoneActivated is the `milestone.activated` event.
+message MilestoneActivated {
+  workfort.common.v1.EventMeta meta = 1;
+  string milestone_id = 2;
+  string key = 3;
+  string scope_type = 4;
+  string scope_id = 5;
+  int32 position = 6;
+  workfort.common.v1.ActorRef actor = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+}
+
+// MilestoneCompleted is the `milestone.completed` event.
+message MilestoneCompleted {
+  workfort.common.v1.EventMeta meta = 1;
+  string milestone_id = 2;
+  string key = 3;
+  string scope_type = 4;
+  string scope_id = 5;
+  // Milestone that received the unfinished work items, if any.
+  string carry_over_milestone_id = 6;
+  // Number of unfinished work items carried over.
+  int32 carried_count = 7;
+  // Planned milestone promoted to active, if any.
+  string promoted_milestone_id = 8;
+  workfort.common.v1.ActorRef actor = 9;
+  google.protobuf.Timestamp occurred_at = 10;
+}

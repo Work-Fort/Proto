@@ -186,7 +186,10 @@ mod tests {
         UpstreamEvent, UpstreamEventPage,
     };
     use crate::workfort::common::v1::{ActorRef, EventMeta, ServiceManifest, WebhookEnvelope};
-    use crate::workfort::flow::v1::{AgentWake, ScheduleFired, WorkItemTransitioned};
+    use crate::workfort::flow::v1::{
+        AgentWake, Milestone, MilestoneActivated, MilestoneCompleted, ScheduleFired, WorkItemRef,
+        WorkItemTransitioned,
+    };
     use crate::workfort::hive::v1::{
         AgentDisabled, AgentProvisioningChanged, MemoryUpdated, ReplacementStatus, RolloutStatus,
     };
@@ -1499,5 +1502,154 @@ mod tests {
                 .unwrap();
         assert_eq!(state.profile_revision, 3);
         assert!(state.awaiting_sign_in);
+    }
+
+    const FLOW_MILESTONE_CAMELS: [&str; 13] = [
+        "milestoneId",
+        "scopeType",
+        "scopeId",
+        "targetDate",
+        "completedAt",
+        "createdAt",
+        "updatedAt",
+        "occurredAt",
+        "carryOverMilestoneId",
+        "carriedCount",
+        "promotedMilestoneId",
+        "instanceId",
+        "currentStepId",
+    ];
+
+    fn flow_body_round_trip<T>(wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire);
+        let raw = to_wire_json(&msg).unwrap();
+        for camel in FLOW_MILESTONE_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        assert_eq!(from_wire_json::<T>(&raw).unwrap(), msg);
+        msg
+    }
+
+    fn flow_milestone_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = flow_body_round_trip(wire.clone());
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in FLOW_MILESTONE_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn flow_milestone_bodies_round_trip() {
+        let planned: WorkItemRef = flow_body_round_trip(json!({
+            "id": "wi_1",
+            "instance_id": "ins_1",
+            "project_id": "prj_1",
+            "title": "t",
+            "current_step_id": "stp_a",
+            "priority": "high",
+            "milestone_id": "ms_1",
+            "bucket": "backlog",
+            "rank": "9007199254740993"
+        }));
+        assert_eq!(planned.rank, 9_007_199_254_740_993);
+        let bare: WorkItemRef = flow_body_round_trip(json!({"id": "wi_2"}));
+        assert_eq!(
+            (bare.milestone_id.as_str(), bare.bucket.as_str(), bare.rank),
+            ("", "", 0)
+        );
+
+        let active: Milestone = flow_body_round_trip(json!({
+            "id": "ms_1",
+            "key": "m1",
+            "name": "Milestone 1",
+            "description": "first",
+            "scope_type": "project",
+            "scope_id": "prj_1",
+            "status": "active",
+            "position": 1,
+            "target_date": "2026-12-18T08:30:00+00:00",
+            "created_at": "2026-12-17T07:30:00+00:00",
+            "updated_at": "2026-12-17T08:30:00+00:00"
+        }));
+        assert_eq!(active.position, 1);
+        assert_eq!(active.updated_at, Some(ts(fired_at())));
+        let done: Milestone = flow_body_round_trip(json!({
+            "id": "ms_0",
+            "key": "m0",
+            "name": "Milestone 0",
+            "scope_type": "org",
+            "scope_id": "default",
+            "status": "completed",
+            "completed_at": "2026-12-17T08:30:00+00:00"
+        }));
+        assert_eq!(done.completed_at, Some(ts(fired_at())));
+        assert_eq!(done.target_date, None);
+    }
+
+    #[test]
+    fn flow_milestone_webhooks_round_trip() {
+        let activated: MilestoneActivated = flow_milestone_round_trip(
+            "milestone.activated",
+            json!({
+                "meta": {"source": "flow", "subject": "ms_1"},
+                "milestone_id": "ms_1",
+                "key": "m1",
+                "scope_type": "team",
+                "scope_id": "tm_1",
+                "position": 1,
+                "actor": {"id": "u_1", "username": "kaz", "kind": "user"},
+                "occurred_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        assert_eq!(activated.position, 1);
+        let completed: MilestoneCompleted = flow_milestone_round_trip(
+            "milestone.completed",
+            json!({
+                "meta": {"source": "flow", "subject": "ms_1"},
+                "milestone_id": "ms_1",
+                "key": "m1",
+                "scope_type": "project",
+                "scope_id": "prj_1",
+                "carry_over_milestone_id": "ms_2",
+                "carried_count": 3,
+                "promoted_milestone_id": "ms_2",
+                "actor": {"id": "u_1", "username": "kaz", "kind": "user"},
+                "occurred_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        assert_eq!(completed.carried_count, 3);
+        assert_eq!(completed.occurred_at, Some(ts(fired_at())));
+    }
+
+    #[test]
+    fn flow_milestone_tolerates_unknown_fields() {
+        let loose: WorkItemRef =
+            from_wire_json(r#"{"milestoneId":"ms_1","bucket":"icebox","rank":5,"future":[1]}"#)
+                .unwrap();
+        assert_eq!(loose.milestone_id, "ms_1");
+        assert_eq!(loose.bucket, "icebox");
+        assert_eq!(loose.rank, 5);
+        let done: StandardWebhook<MilestoneCompleted> = from_standard_webhook(
+            r#"{"type":"milestone.completed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"carryOverMilestoneId":"ms_2","carriedCount":"4","future":true}}"#,
+        )
+        .unwrap();
+        assert_eq!(done.data.carry_over_milestone_id, "ms_2");
+        assert_eq!(done.data.carried_count, 4);
     }
 }

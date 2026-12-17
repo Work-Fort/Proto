@@ -27,6 +27,14 @@ message WorkItemRef {
   // Template-defined work item fields.
   google.protobuf.Struct fields = 8;
   google.protobuf.Struct ui_config = 9;
+  // Milestone the work item is planned into (see Milestone). Empty when
+  // unplanned.
+  string milestone_id = 10;
+  // Open lowercase planning bucket (for example "backlog" or "icebox").
+  string bucket = 11;
+  // Sort rank within the milestone or bucket; lower sorts first. A JSON
+  // string in ProtoJSON.
+  int64 rank = 12;
 }
 
 // WorkItemTransitioned is the `work_item.transitioned` event.
