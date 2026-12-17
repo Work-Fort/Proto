@@ -16,6 +16,13 @@ import {
   UpstreamEventSchema,
   AgentWakeSchema,
   DiscoveryResponseSchema,
+  JobArtifactsReadySchema,
+  JobFinishedSchema,
+  JobStepFinishedSchema,
+  JobSubmittedSchema,
+  VmEventSchema,
+  WebhookDeliverySchema,
+  WebhookSubscriptionSchema,
   ServiceConnectedSchema,
   ServiceDisconnectedSchema,
   ServiceListSchema,
@@ -728,5 +735,204 @@ describe("workfort.pylon.v1", () => {
     expect(theme.data.cleared).toBe(true);
     expect(theme.data.fort).toBeUndefined();
     expect(theme.data.theme?.theme).toBeUndefined();
+  });
+});
+
+describe("workfort.nexus.v1", () => {
+  const links = { api: "https://nexus.example.invalid/v1/jobs/job_1", web: "https://nexus.example.invalid/jobs/job_1" };
+  const meta = (subject: string) => ({ source: "nexus", subject });
+  const events: { name: string; type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      name: "JobSubmitted",
+      type: "job.submitted",
+      schema: JobSubmittedSchema,
+      wire: {
+        meta: meta("job_1"),
+        job_id: "job_1",
+        owner: "flow",
+        labels: { repo: "proto" },
+        state: "queued",
+        at: "2026-12-17T08:30:00Z",
+        links,
+        priority: 5,
+        lane: "build",
+        attempt: 2,
+        retry_of: "job_0",
+        metadata: { trace: "x" },
+      },
+    },
+    {
+      name: "JobStepFinished (exit_code 0)",
+      type: "job.step_finished",
+      schema: JobStepFinishedSchema,
+      wire: {
+        meta: meta("job_1"),
+        job_id: "job_1",
+        state: "running",
+        at: "2026-12-17T08:30:00Z",
+        links,
+        step: "build",
+        tool: "sh",
+        outcome: "ok",
+        exit_code: 0,
+        skip_when: "false",
+        pass_when: "true",
+        output: { stdout_tail: "ok", files: ["a", "b"] },
+      },
+    },
+    {
+      name: "JobStepFinished (no exit_code)",
+      type: "job.step_finished",
+      schema: JobStepFinishedSchema,
+      wire: { meta: meta("job_1"), job_id: "job_1", state: "running", step_index: 2, step: "deploy", tool: "sh", outcome: "skipped", skip_when: "true" },
+    },
+    {
+      name: "JobArtifactsReady",
+      type: "job.artifacts_ready",
+      schema: JobArtifactsReadySchema,
+      wire: {
+        meta: meta("job_1"),
+        job_id: "job_1",
+        state: "collecting",
+        commit: "0123abcd",
+        artifacts: [
+          { name: "app.tar", bytes: "9007199254740992", sha256: "deadbeef", url: "https://nexus.example.invalid/a/app.tar" },
+          { name: "log.txt", bytes: "1" },
+        ],
+        artifact_bytes: "9007199254740993",
+      },
+    },
+    {
+      name: "JobFinished",
+      type: "job.finished",
+      schema: JobFinishedSchema,
+      wire: {
+        meta: meta("job_1"),
+        job_id: "job_1",
+        owner: "flow",
+        state: "failed",
+        at: "2026-12-17T08:30:00Z",
+        links,
+        error: "step test failed",
+        error_detail: "step 0 exited 3",
+      },
+    },
+    {
+      name: "VmEvent (exit_code 0)",
+      type: "vm.exited",
+      schema: VmEventSchema,
+      wire: {
+        meta: meta("vm_1"),
+        type: "exited",
+        vm_id: "vm_1",
+        vm_name: "worker-1",
+        node_id: "node_1",
+        owner: "adjutant",
+        runs_as: "flow-dev",
+        state: "stopped",
+        exit_code: 0,
+        reason: "exited",
+        timestamp: "2026-12-17T08:30:00Z",
+        tags: ["worker"],
+        labels: { repo: "proto" },
+      },
+    },
+    {
+      name: "VmEvent (no exit_code)",
+      type: "vm.draining",
+      schema: VmEventSchema,
+      wire: { meta: meta("vm_1"), type: "draining", vm_id: "vm_1", state: "running", timestamp: "2026-12-17T08:30:00Z", drain_deadline: "2026-12-17T08:31:00Z", metadata: { by: "admin" } },
+    },
+  ];
+  const bodies: { name: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      name: "WebhookSubscription",
+      schema: WebhookSubscriptionSchema,
+      wire: {
+        id: "wh_1",
+        url: "https://hooks.example.invalid/nexus",
+        label_filter: [{ key: "repo", value: "proto", has_value: true }, { key: "ci" }],
+        events: ["job.finished", "vm.exited"],
+        created_at: "2026-12-17T08:30:00Z",
+        disabled: true,
+        disabled_reason: "too_many_failures",
+        owner: "flow",
+        metadata: { team: "flow" },
+      },
+    },
+    {
+      name: "WebhookDelivery",
+      schema: WebhookDeliverySchema,
+      wire: {
+        webhook_id: "msg_01JFZ0000000000000000000",
+        type: "job.finished",
+        attempted_at: "2026-12-17T08:30:00Z",
+        status_code: 503,
+        error: "service unavailable",
+        next_retry_at: "2026-12-17T08:31:00Z",
+        replay: true,
+      },
+    },
+  ];
+  const camels = ["jobId", "retryOf", "stepIndex", "exitCode", "skipWhen", "passWhen", "artifactBytes", "errorDetail", "labelFilter", "createdAt", "disabledReason", "vmId", "vmName", "nodeId", "runsAs", "drainDeadline", "webhookId", "attemptedAt", "statusCode", "nextRetryAt"];
+
+  for (const tc of events) {
+    it(`round-trips ${tc.name} in a Standard Webhooks envelope`, () => {
+      const schema = tc.schema;
+      const msg = fromWireJson(schema, tc.wire);
+      expect(toWireJson(schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"nexus"`)).toBe(true);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      const decoded = fromStandardWebhook(raw, schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  for (const tc of bodies) {
+    it(`round-trips ${tc.name} as snake_case ProtoJSON`, () => {
+      const msg = fromWireJson(tc.schema, tc.wire);
+      expect(toWireJson(tc.schema, msg)).toEqual(tc.wire);
+      const raw = toWireJsonString(tc.schema, msg);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      expect(equals(tc.schema, fromWireJsonString(tc.schema, raw), msg)).toBe(true);
+    });
+  }
+
+  it("keeps exit_code 0 distinct from absent, int64 byte counts, Struct escape hatches and string error_detail", () => {
+    const ok = fromWireJson(JobStepFinishedSchema, events[1]!.wire);
+    expect(ok.exitCode).toBe(0);
+    expect(ok.output).toEqual({ stdout_tail: "ok", files: ["a", "b"] });
+    const skipped = fromWireJson(JobStepFinishedSchema, events[2]!.wire);
+    expect(skipped.exitCode).toBeUndefined();
+    expect(toWireJson(JobStepFinishedSchema, skipped)).not.toHaveProperty("exit_code");
+    const ready = fromWireJson(JobArtifactsReadySchema, events[3]!.wire);
+    expect(ready.artifactBytes).toBe(9007199254740993n);
+    expect(ready.artifacts[0]?.bytes).toBe(9007199254740992n);
+    const finished = fromWireJson(JobFinishedSchema, events[4]!.wire);
+    expect(finished.errorDetail).toBe("step 0 exited 3");
+    const exited = fromWireJson(VmEventSchema, events[5]!.wire);
+    expect(exited.exitCode).toBe(0);
+    const draining = fromWireJson(VmEventSchema, events[6]!.wire);
+    expect(draining.exitCode).toBeUndefined();
+    const sub = fromWireJson(WebhookSubscriptionSchema, bodies[0]!.wire);
+    expect(sub.labelFilter[1]?.hasValue).toBe(false);
+  });
+
+  it("tolerates unknown fields and decodes int64 from numbers", () => {
+    const vm = fromStandardWebhook(
+      '{"type":"vm.stopped","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"type":"stopped","vmId":"vm_1","future":{"a":[1]}}}',
+      VmEventSchema,
+    );
+    expect(vm.data.vmId).toBe("vm_1");
+    expect(vm.data.exitCode).toBeUndefined();
+    expect(toWireJson(VmEventSchema, vm.data)).toEqual({ type: "stopped", vm_id: "vm_1" });
+    const ready = fromWireJsonString(JobArtifactsReadySchema, '{"artifact_bytes":42,"artifacts":[{"name":"a","bytes":"7","extra":true}]}');
+    expect(ready.artifactBytes).toBe(42n);
+    expect(ready.artifacts[0]?.bytes).toBe(7n);
+    const sub = fromWireJsonString(WebhookSubscriptionSchema, '{"id":"wh_1","labelFilter":[{"key":"repo"}],"secret":"write-only","future":1}');
+    expect(sub.id).toBe("wh_1");
+    expect(sub.labelFilter[0]?.key).toBe("repo");
   });
 });

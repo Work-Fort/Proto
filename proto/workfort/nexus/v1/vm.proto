@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// VmRef identifies a Nexus VM or worker and its current state.
+message VmRef {
+  // Opaque VM ID.
+  string id = 1;
+  string name = 2;
+  // Opaque ID of the node hosting the VM.
+  string node_id = 3;
+  string owner = 4;
+  // Identity the VM runs as.
+  string runs_as = 5;
+  // Open lowercase state (for example "created", "running", "stopped").
+  string state = 6;
+  string image = 7;
+  string runtime = 8;
+  bool draining = 9;
+  repeated string tags = 10;
+  map<string, string> labels = 11;
+}
+
+// VmEvent is a VM or worker lifecycle event, carried both by the
+// `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
+// payloads.
+message VmEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
+  // "health_error", "health_restart", "gave_up", "created", "started",
+  // "draining", "stopped", "deleted".
+  string type = 2;
+  // Opaque VM ID.
+  string vm_id = 3;
+  string vm_name = 4;
+  // Opaque node ID.
+  string node_id = 5;
+  string owner = 6;
+  string runs_as = 7;
+  // Open lowercase VM state after the event.
+  string state = 8;
+  // Process exit code. Explicit presence keeps exit code 0 distinct from an
+  // absent exit code.
+  optional int32 exit_code = 9;
+  // Open lowercase reason: "exited", "crashed", "stopped", "idle_timeout",
+  // "max_duration", "stopped_ttl", "health", "exits".
+  string reason = 10;
+  google.protobuf.Timestamp timestamp = 11;
+  // Drain deadline, for "draining" events.
+  google.protobuf.Timestamp drain_deadline = 12;
+  repeated string tags = 13;
+  map<string, string> labels = 14;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 15;
+}
