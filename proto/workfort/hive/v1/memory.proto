@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+import "workfort/hive/v1/refs.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// MemoryUpdated is the `memory.updated` event. It is metadata-only: the
+// document body is never carried inline; consumers fetch it from Hive.
+message MemoryUpdated {
+  workfort.common.v1.EventMeta meta = 1;
+  MemoryRef memory = 2;
+  // Open action (for example "created", "updated", "deleted").
+  string action = 3;
+  // Open document kind (for example "org_memory", "team_memory",
+  // "project_memory", "memory", "role").
+  string document_kind = 4;
+  workfort.common.v1.ActorRef actor = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 7;
+}

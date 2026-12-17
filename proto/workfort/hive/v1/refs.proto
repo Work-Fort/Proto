@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// This package is Hive-domain scoped: agents, provisioning and profiles, tool
+// sets, memory, profile replacements and account rollouts. It carries no
+// workflow/SDLC, forge or job engine schemas. Opaque IDs, states, scopes and
+// actions are open lowercase strings so new vocabulary never requires a
+// schema change. Raw credentials and previous environments are never modeled.
+
+// ProfileRef is an agent's effective resolved provider profile snapshot
+// (Hive ResolvedProfile).
+message ProfileRef {
+  // Account name.
+  string account = 1;
+  // Open account kind (for example "api", "subscription").
+  string account_kind = 2;
+  // Open agent runtime (for example "claude", "codex").
+  string runtime = 3;
+  // Open agent harness.
+  string harness = 4;
+  // Open provider name (for example "anthropic", "openai").
+  string provider = 5;
+  string model = 6;
+  string preset = 7;
+  string base_url = 8;
+  // Bare secret / auth-share name only. Never secret material.
+  string credential_ref = 9;
+  // Profile revision (JSON number in ProtoJSON).
+  uint32 profile_revision = 10;
+  // Revision for which an agent restart was last requested (JSON number in
+  // ProtoJSON).
+  uint32 restart_requested_revision = 11;
+  // Model context window in tokens, when known.
+  optional uint32 context_window = 12;
+  // Maximum output tokens, when known.
+  optional uint32 max_output_tokens = 13;
+  // Free-form provider/model settings (for example "temperature", "top_p",
+  // "reasoning_effort", "extra_body"). Integer-sensitive fields have typed
+  // fields above.
+  google.protobuf.Struct settings = 14;
+}
+
+// ToolSetRef names a tool set image at a revision.
+message ToolSetRef {
+  string name = 1;
+  // Tool set revision (JSON number in ProtoJSON).
+  uint32 revision = 2;
+  // Non-secret image environment variables only.
+  map<string, string> env = 3;
+}
+
+// MemoryRef describes a Hive memory document without its body.
+message MemoryRef {
+  // Opaque document ID.
+  string id = 1;
+  // Open scope (for example "org", "team", "project", "agent").
+  string scope = 2;
+  string title = 3;
+  // Team, project or agent ID depending on scope; empty for "org".
+  string owner_id = 4;
+  string author_id = 5;
+  string updated_by = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}

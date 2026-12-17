@@ -186,6 +186,9 @@ mod tests {
     };
     use crate::workfort::common::v1::{ActorRef, EventMeta, ServiceManifest, WebhookEnvelope};
     use crate::workfort::flow::v1::{AgentWake, ScheduleFired, WorkItemTransitioned};
+    use crate::workfort::hive::v1::{
+        AgentDisabled, AgentProvisioningChanged, MemoryUpdated, ReplacementStatus, RolloutStatus,
+    };
     use chrono::TimeZone;
     use serde_json::json;
 
@@ -526,5 +529,203 @@ mod tests {
         assert_eq!(unknown.data.r#ref, "refs/heads/main");
         assert_eq!(unknown.data.repository.unwrap().name, "proto");
         assert_eq!(unknown.data.commits[0].sha, "a");
+    }
+
+    fn hive_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix = format!(
+            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
+        );
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in [
+            "agentId",
+            "credentialRef",
+            "contextWindow",
+            "toolSet",
+            "documentKind",
+            "replacementId",
+            "rolloutId",
+            "occurredAt",
+        ] {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn hive_webhooks_round_trip() {
+        let actor = json!({"id": "u_1", "username": "kaz", "kind": "user"});
+        let disabled: AgentDisabled = hive_round_trip(
+            "agent.disabled",
+            json!({
+                "meta": {"source": "hive", "subject": "agt_1"},
+                "agent_id": "agt_1",
+                "agent_name": "flow-dev",
+                "team_id": "team_1",
+                "project": "flow",
+                "nexus_vm_id": "vm_1",
+                "step": "draining",
+                "now": true,
+                "actor": actor,
+                "reason": "quota",
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "metadata": {"queue": "a"}
+            }),
+        );
+        assert!(disabled.now);
+        assert_eq!(disabled.step, "draining");
+
+        let prov: AgentProvisioningChanged = hive_round_trip(
+            "agent.provisioning_changed",
+            json!({
+                "meta": {"source": "hive", "subject": "agt_1"},
+                "agent_id": "agt_1",
+                "agent_name": "flow-dev",
+                "team_id": "team_1",
+                "project": "flow",
+                "changed_sections": ["profile", "tool_set"],
+                "profile_revision": 7,
+                "restart_requested_revision": 7,
+                "restart_requested": true,
+                "profile": {
+                    "account": "acct_main",
+                    "account_kind": "api",
+                    "runtime": "claude",
+                    "harness": "acp",
+                    "provider": "anthropic",
+                    "model": "claude-opus-5-5",
+                    "preset": "default",
+                    "base_url": "https://example.invalid/v1",
+                    "credential_ref": "anthropic-main",
+                    "profile_revision": 7,
+                    "restart_requested_revision": 7,
+                    "context_window": 200000,
+                    "max_output_tokens": 64000,
+                    "settings": {"temperature": 0.2, "reasoning_effort": "high", "extra_body": {"x": true}}
+                },
+                "tool_set": {"name": "default", "revision": 3, "env": {"LANG": "C.UTF-8", "TZ": "UTC"}},
+                "actor": actor,
+                "occurred_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        let profile = prov.profile.as_ref().unwrap();
+        assert_eq!(profile.context_window, Some(200_000));
+        assert_eq!(profile.max_output_tokens, Some(64_000));
+        assert_eq!(profile.credential_ref, "anthropic-main");
+        let tool_set = prov.tool_set.as_ref().unwrap();
+        assert_eq!(tool_set.revision, 3);
+        assert_eq!(tool_set.env.get("TZ").map(String::as_str), Some("UTC"));
+
+        let memory: MemoryUpdated = hive_round_trip(
+            "memory.updated",
+            json!({
+                "meta": {"source": "hive", "subject": "doc_1"},
+                "memory": {
+                    "id": "doc_1",
+                    "scope": "team",
+                    "title": "Rules",
+                    "owner_id": "team_1",
+                    "author_id": "u_1",
+                    "updated_by": "u_1",
+                    "updated_at": "2026-12-17T08:30:00+00:00"
+                },
+                "action": "updated",
+                "document_kind": "team_memory",
+                "actor": actor,
+                "occurred_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        assert_eq!(memory.memory.unwrap().owner_id, "team_1");
+
+        let replacement: ReplacementStatus = hive_round_trip(
+            "replacement.updated",
+            json!({
+                "meta": {"source": "hive", "subject": "rpl_1"},
+                "replacement_id": "rpl_1",
+                "agent_id": "agt_1",
+                "agent_name": "flow-dev",
+                "team_id": "team_1",
+                "nexus_vm_id": "vm_1",
+                "target_revision": 7,
+                "target_runtime": "claude",
+                "state": "rolling_back",
+                "prev_image": "img:1",
+                "target_image": "img:2",
+                "source": "profile",
+                "error": "verify failed",
+                "actor": actor,
+                "drain_started_at": "2026-12-17T08:30:00+00:00",
+                "drained_at": "2026-12-17T08:30:01+00:00",
+                "created_at": "2026-12-17T08:30:00+00:00",
+                "updated_at": "2026-12-17T08:30:02+00:00"
+            }),
+        );
+        assert_eq!(replacement.target_revision, 7);
+
+        let rollout: RolloutStatus = hive_round_trip(
+            "rollout.progress",
+            json!({
+                "meta": {"source": "hive", "subject": "rol_1"},
+                "rollout_id": "rol_1",
+                "state": "running",
+                "account": "acct_main",
+                "model": "claude-opus-5-5",
+                "scope": "team",
+                "team_id": "team_1",
+                "actor": actor,
+                "confirmed_all_agents": true,
+                "switched": 1,
+                "total": 2,
+                "agents": [
+                    {
+                        "agent_id": "agt_1",
+                        "agent_name": "flow-dev",
+                        "team_id": "team_1",
+                        "action": "switch",
+                        "status": "switched",
+                        "from_account": "acct_old",
+                        "from_model": "m1",
+                        "to_model": "claude-opus-5-5",
+                        "replacement_id": "rpl_1",
+                        "updated_at": "2026-12-17T08:30:00+00:00"
+                    },
+                    {"agent_id": "agt_2", "action": "skip", "status": "skipped", "reason": "disabled"}
+                ],
+                "created_at": "2026-12-17T08:30:00+00:00",
+                "updated_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        assert_eq!((rollout.switched, rollout.total), (1, 2));
+        assert_eq!(rollout.agents.len(), 2);
+    }
+
+    #[test]
+    fn hive_tolerates_unknown_fields() {
+        let decoded: StandardWebhook<AgentProvisioningChanged> = from_standard_webhook(
+            r#"{"type":"agent.provisioning_changed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agent_id":"agt_1","profile":{"model":"m","profile_revision":2,"future":{}},"tool_set":{"name":"t","env":{"A":"b"}},"prev_env":{"K":"v"},"later":[1]}}"#,
+        )
+        .unwrap();
+        assert_eq!(decoded.data.agent_id, "agt_1");
+        let profile = decoded.data.profile.as_ref().unwrap();
+        assert_eq!(profile.model, "m");
+        assert_eq!(profile.context_window, None);
+        assert_eq!(
+            to_wire_value(&decoded.data).unwrap(),
+            json!({
+                "agent_id": "agt_1",
+                "profile": {"model": "m", "profile_revision": 2},
+                "tool_set": {"name": "t", "env": {"A": "b"}}
+            })
+        );
     }
 }

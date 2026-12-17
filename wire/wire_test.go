@@ -13,6 +13,7 @@ import (
 	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
+	hivev1 "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -395,5 +396,179 @@ func TestCombineRepoWebhooksRoundTrip(t *testing.T) {
 	}
 	if got.GetRef() != "refs/heads/main" || got.GetRepository().GetName() != "proto" || got.GetCommits()[0].GetSha() != "a" {
 		t.Fatalf("decode: %v", &got)
+	}
+}
+
+func TestHiveWebhooksRoundTrip(t *testing.T) {
+	actor := &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"}
+	ctxWindow, maxOut := uint32(200000), uint32(64000)
+	disabled := &hivev1.AgentDisabled{
+		Meta:       &commonv1.EventMeta{Source: "hive", Subject: "agt_1"},
+		AgentId:    "agt_1",
+		AgentName:  "flow-dev",
+		TeamId:     "team_1",
+		Project:    "flow",
+		NexusVmId:  "vm_1",
+		Step:       "draining",
+		Now:        true,
+		Actor:      actor,
+		Reason:     "quota",
+		OccurredAt: timestamppb.New(firedAt),
+		Metadata:   mustStruct(t, map[string]any{"queue": "a"}),
+	}
+	provisioning := &hivev1.AgentProvisioningChanged{
+		Meta:                     &commonv1.EventMeta{Source: "hive", Subject: "agt_1"},
+		AgentId:                  "agt_1",
+		AgentName:                "flow-dev",
+		TeamId:                   "team_1",
+		Project:                  "flow",
+		ChangedSections:          []string{"profile", "tool_set"},
+		ProfileRevision:          7,
+		RestartRequestedRevision: 7,
+		RestartRequested:         true,
+		Profile: &hivev1.ProfileRef{
+			Account:                  "acct_main",
+			AccountKind:              "api",
+			Runtime:                  "claude",
+			Harness:                  "acp",
+			Provider:                 "anthropic",
+			Model:                    "claude-opus-5-5",
+			Preset:                   "default",
+			BaseUrl:                  "https://example.invalid/v1",
+			CredentialRef:            "anthropic-main",
+			ProfileRevision:          7,
+			RestartRequestedRevision: 7,
+			ContextWindow:            &ctxWindow,
+			MaxOutputTokens:          &maxOut,
+			Settings:                 mustStruct(t, map[string]any{"temperature": 0.2, "reasoning_effort": "high", "extra_body": map[string]any{"x": true}}),
+		},
+		ToolSet:    &hivev1.ToolSetRef{Name: "default", Revision: 3, Env: map[string]string{"TZ": "UTC", "LANG": "C.UTF-8"}},
+		Actor:      actor,
+		OccurredAt: timestamppb.New(firedAt),
+	}
+	memory := &hivev1.MemoryUpdated{
+		Meta: &commonv1.EventMeta{Source: "hive", Subject: "doc_1"},
+		Memory: &hivev1.MemoryRef{
+			Id:        "doc_1",
+			Scope:     "team",
+			Title:     "Rules",
+			OwnerId:   "team_1",
+			AuthorId:  "u_1",
+			UpdatedBy: "u_1",
+			UpdatedAt: timestamppb.New(firedAt),
+		},
+		Action:       "updated",
+		DocumentKind: "team_memory",
+		Actor:        actor,
+		OccurredAt:   timestamppb.New(firedAt),
+	}
+	replacement := &hivev1.ReplacementStatus{
+		Meta:           &commonv1.EventMeta{Source: "hive", Subject: "rpl_1"},
+		ReplacementId:  "rpl_1",
+		AgentId:        "agt_1",
+		AgentName:      "flow-dev",
+		TeamId:         "team_1",
+		NexusVmId:      "vm_1",
+		TargetRevision: 7,
+		TargetRuntime:  "claude",
+		State:          "rolling_back",
+		PrevImage:      "img:1",
+		TargetImage:    "img:2",
+		Source:         "profile",
+		Error:          "verify failed",
+		Actor:          actor,
+		DrainStartedAt: timestamppb.New(firedAt),
+		DrainedAt:      timestamppb.New(firedAt.Add(time.Second)),
+		CreatedAt:      timestamppb.New(firedAt),
+		UpdatedAt:      timestamppb.New(firedAt.Add(2 * time.Second)),
+	}
+	rollout := &hivev1.RolloutStatus{
+		Meta:               &commonv1.EventMeta{Source: "hive", Subject: "rol_1"},
+		RolloutId:          "rol_1",
+		State:              "running",
+		Account:            "acct_main",
+		Model:              "claude-opus-5-5",
+		Scope:              "team",
+		TeamId:             "team_1",
+		Actor:              actor,
+		ConfirmedAllAgents: true,
+		Switched:           1,
+		Total:              2,
+		Agents: []*hivev1.RolloutAgentEntry{
+			{AgentId: "agt_1", AgentName: "flow-dev", TeamId: "team_1", Action: "switch", Status: "switched", FromAccount: "acct_old", FromModel: "m1", ToModel: "claude-opus-5-5", ReplacementId: "rpl_1", UpdatedAt: timestamppb.New(firedAt)},
+			{AgentId: "agt_2", Action: "skip", Status: "skipped", Reason: "disabled"},
+		},
+		CreatedAt: timestamppb.New(firedAt),
+		UpdatedAt: timestamppb.New(firedAt),
+	}
+
+	cases := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+	}{
+		{"agent.disabled", disabled, []string{`"agent_id":"agt_1"`, `"nexus_vm_id":"vm_1"`, `"step":"draining"`, `"now":true`, `"occurred_at":"2026-12-17T08:30:00Z"`, `"metadata":{"queue":"a"}`}},
+		{"agent.provisioning_changed", provisioning, []string{
+			`"changed_sections":["profile","tool_set"]`, `"profile_revision":7`, `"restart_requested_revision":7`, `"restart_requested":true`,
+			`"account_kind":"api"`, `"base_url":"https://example.invalid/v1"`, `"credential_ref":"anthropic-main"`,
+			`"context_window":200000`, `"max_output_tokens":64000`, `"reasoning_effort":"high"`, `"extra_body":{"x":true}`,
+			`"tool_set":{"name":"default","revision":3,"env":{"LANG":"C.UTF-8","TZ":"UTC"}}`,
+		}},
+		{"memory.updated", memory, []string{`"memory":{"id":"doc_1","scope":"team"`, `"owner_id":"team_1"`, `"updated_by":"u_1"`, `"document_kind":"team_memory"`}},
+		{"replacement.updated", replacement, []string{`"replacement_id":"rpl_1"`, `"target_revision":7`, `"state":"rolling_back"`, `"prev_image":"img:1"`, `"drain_started_at":`, `"drained_at":"2026-12-17T08:30:01Z"`}},
+		{"rollout.progress", rollout, []string{`"rollout_id":"rol_1"`, `"confirmed_all_agents":true`, `"switched":1`, `"total":2`, `"agents":[{"agent_id":"agt_1"`, `"from_account":"acct_old"`, `"to_model":"claude-opus-5-5"`}},
+	}
+	for _, tc := range cases {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"hive"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, camel := range []string{"agentId", "credentialRef", "contextWindow", "toolSet", "documentKind", "replacementId", "rolloutId", "occurredAt"} {
+			if strings.Contains(string(raw), camel) {
+				t.Errorf("%s: camelCase key %q in %s", tc.typ, camel, raw)
+			}
+		}
+		for _, secret := range []string{"prev_env", "api_key"} {
+			if strings.Contains(string(raw), secret) {
+				t.Errorf("%s: %q in %s", tc.typ, secret, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// Absent optional integers stay absent; unknown envelope and data fields
+	// are tolerated (including an unexpected prev_env from a newer emitter).
+	unknown := `{"type":"agent.provisioning_changed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agent_id":"agt_1","profile":{"model":"m","profile_revision":2,"future":{}},"tool_set":{"name":"t","env":{"A":"b"}},"prev_env":{"K":"v"},"later":[1]}}`
+	var got hivev1.AgentProvisioningChanged
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(unknown), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetAgentId() != "agt_1" || got.GetProfile().GetModel() != "m" || got.GetProfile().GetProfileRevision() != 2 || got.GetToolSet().GetEnv()["A"] != "b" {
+		t.Fatalf("decode: %v", &got)
+	}
+	if got.GetProfile().ContextWindow != nil || got.GetProfile().MaxOutputTokens != nil {
+		t.Fatalf("optional integers should be unset: %v", got.GetProfile())
+	}
+	out, err := wire.Marshal(got.GetProfile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(out) != `{"model":"m","profile_revision":2}` {
+		t.Fatalf("profile: %s", out)
 	}
 }
