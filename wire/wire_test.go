@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -219,5 +220,180 @@ func TestManifestOptionalFields(t *testing.T) {
 		if _, ok := m[k]; ok {
 			t.Errorf("unset field %q emitted: %s", k, b)
 		}
+	}
+}
+
+func TestCombineUpstreamEventRoundTrip(t *testing.T) {
+	ev := &combinev1.UpstreamEvent{
+		Meta:         &commonv1.EventMeta{Source: "combine", Subject: "proto", TraceId: "tr_1"},
+		Id:           "github:pr:42:merged",
+		Seq:          9007199254740993, // > 2^53: must travel as a JSON string
+		Source:       "github",
+		Repo:         "proto",
+		UpstreamRepo: "Work-Fort/Proto",
+		Type:         "pull_request",
+		Action:       "merged",
+		Result:       "success",
+		OccurredAt:   timestamppb.New(firedAt),
+		RecordedAt:   timestamppb.New(firedAt.Add(time.Second)),
+		Backfill:     true,
+		Actor:        "kaz",
+		CommitSha:    "abc123",
+		Branch:       "feat/combine-v1",
+		HeadRepo:     "Work-Fort/Proto",
+		Number:       42,
+		RunId:        "18446744073709551615",
+		RunAttempt:   2,
+		Labels:       map[string]string{"z": "last", "a": "first"},
+		ForgeExtra:   mustStruct(t, map[string]any{"node_id": "PR_kw", "draft": false}),
+	}
+	b, err := wire.Marshal(ev)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"meta":{"source":"combine","subject":"proto","trace_id":"tr_1"}`,
+		`"seq":"9007199254740993"`,
+		`"upstream_repo":"Work-Fort/Proto"`,
+		`"occurred_at":"2026-12-17T08:30:00Z"`,
+		`"commit_sha":"abc123"`,
+		`"number":42`,
+		`"run_id":"18446744073709551615"`,
+		`"run_attempt":2`,
+		`"labels":{"a":"first","z":"last"}`,
+		`"forge_extra":{"draft":false,"node_id":"PR_kw"}`,
+	} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("missing %s in %s", want, b)
+		}
+	}
+	for _, camel := range []string{"upstreamRepo", "forgeExtra", "runAttempt", "commitSha"} {
+		if strings.Contains(string(b), camel) {
+			t.Errorf("output contains camelCase key %q", camel)
+		}
+	}
+	var back combinev1.UpstreamEvent
+	if err := wire.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if !proto.Equal(ev, &back) {
+		t.Fatalf("round trip mismatch:\n got %v\nwant %v", &back, ev)
+	}
+
+	// Standard Webhooks envelope.
+	raw, err := wire.MarshalStandardWebhook("upstream.pull_request.merged", firedAt, ev)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fromHook combinev1.UpstreamEvent
+	typ, _, err := wire.UnmarshalStandardWebhook(raw, &fromHook)
+	if err != nil || typ != "upstream.pull_request.merged" {
+		t.Fatalf("webhook: %q %v", typ, err)
+	}
+	if !proto.Equal(ev, &fromHook) {
+		t.Fatalf("webhook payload mismatch:\n got %v\nwant %v", &fromHook, ev)
+	}
+
+	// Unknown fields are ignored; seq accepts a JSON string or number.
+	var page combinev1.UpstreamEventPage
+	in := `{"events":[{"id":"e1","seq":"7","future":1}],"feed_id":"f","next_after":7,"oldest_seq":"1","latest_seq":"7","has_more":true,"new_field":[1]}`
+	if err := wire.Unmarshal([]byte(in), &page); err != nil {
+		t.Fatal(err)
+	}
+	if len(page.GetEvents()) != 1 || page.GetEvents()[0].GetSeq() != 7 || page.GetNextAfter() != 7 || !page.GetHasMore() {
+		t.Fatalf("page decode: %v", &page)
+	}
+	pb, err := wire.Marshal(&page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(pb), `"next_after":"7","oldest_seq":"1","latest_seq":"7"`) {
+		t.Errorf("page int64 fields not JSON strings: %s", pb)
+	}
+}
+
+func TestCombineRepoWebhooksRoundTrip(t *testing.T) {
+	repo := &combinev1.RepositoryInfo{
+		Id:            "repo_1",
+		Name:          "proto",
+		ProjectName:   "workfort",
+		DefaultBranch: "master",
+		Private:       true,
+		Owner:         &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
+		HttpUrl:       "https://example.invalid/proto.git",
+		Upstream:      "Work-Fort/Proto",
+		CreatedAt:     timestamppb.New(firedAt),
+	}
+	sender := &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"}
+	method := "squash"
+	pr := &combinev1.PullRequestEvent{
+		Meta:       &commonv1.EventMeta{Source: "combine", Subject: "proto"},
+		Action:     "merged",
+		Repository: repo,
+		Sender:     sender,
+		PullRequest: &combinev1.PullRequestInfo{
+			Number:       7,
+			Title:        "feat: x",
+			SourceBranch: "feat/x",
+			TargetBranch: "master",
+			Status:       "merged",
+			MergeMethod:  &method,
+			MergedBy:     sender,
+			HeadSha:      "abc",
+			MergedAt:     timestamppb.New(firedAt),
+		},
+		ForgeExtra: mustStruct(t, map[string]any{"ci": "green"}),
+	}
+	push := &combinev1.RepoPushed{
+		Meta:       &commonv1.EventMeta{Source: "combine"},
+		Repository: repo,
+		Sender:     sender,
+		Ref:        "refs/heads/master",
+		BeforeSha:  "000",
+		AfterSha:   "abc",
+		Commits: []*combinev1.CommitInfo{{
+			Sha:    "abc",
+			Title:  "feat: x",
+			Author: &combinev1.CommitAuthor{Name: "Kaz", Email: "k@example.invalid", Date: timestamppb.New(firedAt)},
+		}},
+		ForgeExtra: mustStruct(t, map[string]any{"forced": false}),
+	}
+	for typ, msg := range map[string]proto.Message{"pull_request.merged": pr, "repo.pushed": push} {
+		raw, err := wire.MarshalStandardWebhook(typ, firedAt, msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"combine"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range []string{`"repository":{"id":"repo_1"`, `"default_branch":"master"`, `"http_url":`, `"sender":{"id":"u_1"`, `"forge_extra":{`} {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", typ, want, raw)
+			}
+		}
+		back := msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != typ {
+			t.Fatalf("%s: %q %v", typ, gotTyp, err)
+		}
+		if !proto.Equal(msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", typ, back, msg)
+		}
+	}
+	raw, _ := wire.MarshalStandardWebhook("pull_request.merged", firedAt, pr)
+	for _, want := range []string{`"pull_request":{"number":7`, `"source_branch":"feat/x"`, `"merge_method":"squash"`, `"merged_by":{`} {
+		if !strings.Contains(string(raw), want) {
+			t.Errorf("missing %s in %s", want, raw)
+		}
+	}
+
+	// Unknown envelope and data fields are tolerated.
+	unknown := `{"type":"repo.pushed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"ref":"refs/heads/main","repository":{"name":"proto","new":true},"commits":[{"sha":"a","future":{}}],"later":[1]}}`
+	var got combinev1.RepoPushed
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(unknown), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetRef() != "refs/heads/main" || got.GetRepository().GetName() != "proto" || got.GetCommits()[0].GetSha() != "a" {
+		t.Fatalf("decode: %v", &got)
 	}
 }
