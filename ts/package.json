@@ -1,0 +1,39 @@
+{
+  "name": "@workfort/proto",
+  "version": "0.0.0",
+  "description": "WorkFort shared Protobuf bindings and snake_case ProtoJSON wire helpers",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Work-Fort/Proto.git",
+    "directory": "ts"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0"
+  },
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "@types/node": "^22.19.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "pnpm@10.34.10"
+}

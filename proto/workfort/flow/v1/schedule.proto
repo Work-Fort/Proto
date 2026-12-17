@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Schedule is a centrally managed heartbeat. Exactly one of cron_expr,
+// interval or run_at is normally set.
+message Schedule {
+  string id = 1;
+  string name = 2;
+  string agent_id = 3;
+  string project_id = 4;
+  string instance_id = 5;
+  string cron_expr = 6;
+  google.protobuf.Duration interval = 7;
+  // One-shot fire time.
+  google.protobuf.Timestamp run_at = 8;
+  string prompt = 9;
+  // Open delivery target (for example an agent or webhook name).
+  string target = 10;
+  bool enabled = 11;
+  google.protobuf.Timestamp next_run_at = 12;
+  google.protobuf.Timestamp last_fired_at = 13;
+  map<string, string> labels = 14;
+  // Data delivered with every firing.
+  google.protobuf.Struct payload = 15;
+  google.protobuf.Struct metadata = 16;
+}
+
+// ScheduleFired is the `schedule.fired` event.
+message ScheduleFired {
+  workfort.common.v1.EventMeta meta = 1;
+  string schedule_id = 2;
+  string name = 3;
+  string agent_id = 4;
+  string project_id = 5;
+  string instance_id = 6;
+  string prompt = 7;
+  google.protobuf.Timestamp fired_at = 8;
+  // Delivery attempt, starting at 1. A JSON number in ProtoJSON.
+  uint32 attempt = 9;
+  map<string, string> labels = 10;
+  google.protobuf.Struct payload = 11;
+}
+
+// AgentWake is the `agent.wake` event: a request to wake an agent.
+message AgentWake {
+  workfort.common.v1.EventMeta meta = 1;
+  string wake_id = 2;
+  string agent_id = 3;
+  string schedule_id = 4;
+  string name = 5;
+  // Open reason (for example "schedule", "mention", "manual").
+  string reason = 6;
+  string prompt = 7;
+  google.protobuf.Timestamp fired_at = 8;
+  map<string, string> labels = 9;
+  google.protobuf.Struct context = 10;
+}

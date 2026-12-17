@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+#MISE description="Refuse breaking-change commits (type!: / BREAKING CHANGE:) unless ALLOW_MAJOR_BUMP=true"
+#
+# Usage: mise run check:breaking [<rev-range>]
+#
+# The range defaults to, in order: $BREAKING_RANGE, the pull request base
+# ($GITHUB_BASE_REF), then origin/master...HEAD.
+set -euo pipefail
+
+range="${1:-${BREAKING_RANGE:-}}"
+zero="0000000000000000000000000000000000000000"
+
+if [[ -z "$range" || "$range" == "$zero.."* ]]; then
+  base="origin/${GITHUB_BASE_REF:-master}"
+  if ! git rev-parse --verify --quiet "$base" >/dev/null; then
+    base="master"
+  fi
+  if ! git rev-parse --verify --quiet "$base" >/dev/null; then
+    echo "check:breaking: no base ref found; nothing to check"
+    exit 0
+  fi
+  range="$(git merge-base "$base" HEAD)..HEAD"
+fi
+
+offenders=()
+while IFS= read -r -d $'\x1e' record; do
+  record="${record#$'\n'}"
+  [[ -z "$record" ]] && continue
+  sha="${record%%$'\x1f'*}"
+  msg="${record#*$'\x1f'}"
+  subject="${msg%%$'\n'*}"
+  if [[ "$subject" =~ ^[A-Za-z]+(\([^\)]*\))?!: ]] ||
+     grep -qE '^BREAKING[ -]CHANGE:' <<<"$msg"; then
+    offenders+=("${sha:0:12} $subject")
+  fi
+done < <(git log --format='%H%x1f%B%x1e' "$range")
+
+if (( ${#offenders[@]} == 0 )); then
+  echo "check:breaking: no breaking-change commits in $range"
+  exit 0
+fi
+
+echo "check:breaking: breaking-change commits in $range:"
+printf '  %s\n' "${offenders[@]}"
+if [[ "${ALLOW_MAJOR_BUMP:-}" == "true" ]]; then
+  echo "check:breaking: ALLOW_MAJOR_BUMP=true, allowing a major version bump"
+  exit 0
+fi
+echo "check:breaking: refusing; a major bump needs explicit approval (set ALLOW_MAJOR_BUMP=true)" >&2
+exit 1

@@ -1,0 +1,17 @@
+// @generated
+pub mod workfort {
+    pub mod common {
+        // @@protoc_insertion_point(attribute:workfort.common.v1)
+        pub mod v1 {
+            include!("workfort/common/v1/workfort.common.v1.rs");
+            // @@protoc_insertion_point(workfort.common.v1)
+        }
+    }
+    pub mod flow {
+        // @@protoc_insertion_point(attribute:workfort.flow.v1)
+        pub mod v1 {
+            include!("workfort/flow/v1/workfort.flow.v1.rs");
+            // @@protoc_insertion_point(workfort.flow.v1)
+        }
+    }
+}

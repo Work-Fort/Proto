@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// This package is workflow-agnostic: it carries no Git, PR, CI, SDLC or VM
+// specific messages. Forge events live in workfort.combine.v1 and job/VM
+// lifecycle in workfort.nexus.v1. Template-specific data travels in the
+// Struct, ListValue and map escape hatches.
+
+// WorkItemRef is a reference to a work item with its current state.
+message WorkItemRef {
+  string id = 1;
+  string instance_id = 2;
+  string project_id = 3;
+  string title = 4;
+  string current_step_id = 5;
+  // Open priority (for example "low", "normal", "high").
+  string priority = 6;
+  map<string, string> labels = 7;
+  // Template-defined work item fields.
+  google.protobuf.Struct fields = 8;
+  google.protobuf.Struct ui_config = 9;
+}
+
+// WorkItemTransitioned is the `work_item.transitioned` event.
+message WorkItemTransitioned {
+  workfort.common.v1.EventMeta meta = 1;
+  string work_item_id = 2;
+  string instance_id = 3;
+  string project_id = 4;
+  string template_id = 5;
+  string from_step_id = 6;
+  string to_step_id = 7;
+  string transition_id = 8;
+  workfort.common.v1.ActorRef actor = 9;
+  google.protobuf.Timestamp occurred_at = 10;
+  map<string, string> labels = 11;
+  // Template-defined work item fields at the time of the transition.
+  google.protobuf.Struct fields = 12;
+  // Hook configuration attached to the transition or target step.
+  google.protobuf.Struct hook_config = 13;
+  google.protobuf.Struct payload = 14;
+  google.protobuf.ListValue attachments = 15;
+}

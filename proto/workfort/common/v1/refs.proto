@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// ActorRef identifies who performed an action (a person, an agent or a
+// service). All IDs are opaque strings.
+message ActorRef {
+  string id = 1;
+  string username = 2;
+  // Open actor kind (for example "user", "agent", "service").
+  string kind = 3;
+  // Identity-provider subject.
+  string subject = 4;
+}
+
+// AgentRef identifies an agent (Hive).
+message AgentRef {
+  string id = 1;
+  string name = 2;
+  string project_id = 3;
+  string role_id = 4;
+}
+
+// ProjectRef identifies a project (Hive).
+message ProjectRef {
+  string id = 1;
+  string name = 2;
+  string team_id = 3;
+}
+
+// RepoRef identifies a Git repository (Combine).
+message RepoRef {
+  string name = 1;
+  string upstream = 2;
+  string default_branch = 3;
+}
+
+// CommitRef identifies a commit, optionally with the branch or tag it was
+// observed on.
+message CommitRef {
+  string sha = 1;
+  string branch = 2;
+  string tag = 3;
+}
