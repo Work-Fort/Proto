@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// A2UIResponded is the `a2ui.responded` event, emitted when a question card
+// is answered.
+message A2UIResponded {
+  workfort.common.v1.EventMeta meta = 1;
+  string channel = 2;
+  string channel_uuid = 3;
+  // Open channel type (for example "channel", "dm").
+  string channel_type = 4;
+  bool channel_public = 5;
+  // Opaque ID of the question message.
+  string message_id = 6;
+  // Per-channel sequential number of the question message. JSON string in
+  // ProtoJSON.
+  int64 seq = 7;
+  workfort.common.v1.ActorRef responder = 8;
+  // Selected option IDs (for example ["A"]).
+  repeated string choices = 9;
+  // Optional free-text answer.
+  optional string other_text = 10;
+  // Human-readable answer summary.
+  string summary = 11;
+  // Opaque ID of the posted reply message, if any.
+  optional string reply_message_id = 12;
+  // Per-channel sequential number of the reply message. JSON string in
+  // ProtoJSON.
+  optional int64 reply_seq = 13;
+  google.protobuf.Timestamp responded_at = 14;
+  // Optional updated/locked A2UI surface list.
+  google.protobuf.ListValue a2ui_surfaces = 15;
+  google.protobuf.Struct metadata = 16;
+}

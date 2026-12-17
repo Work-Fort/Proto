@@ -28,4 +28,11 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.hive.v1)
         }
     }
+    pub mod sharkfin {
+        // @@protoc_insertion_point(attribute:workfort.sharkfin.v1)
+        pub mod v1 {
+            include!("workfort/sharkfin/v1/workfort.sharkfin.v1.rs");
+            // @@protoc_insertion_point(workfort.sharkfin.v1)
+        }
+    }
 }

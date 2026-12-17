@@ -3,6 +3,7 @@ import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { describe, expect, it } from "vitest";
 
 import {
+  A2UIRespondedSchema,
   ActorRefSchema,
   AgentDisabledSchema,
   AgentProvisioningChangedSchema,
@@ -14,6 +15,8 @@ import {
   UpstreamEventPageSchema,
   UpstreamEventSchema,
   AgentWakeSchema,
+  HandleChangedSchema,
+  MessagePostedSchema,
   EventMetaSchema,
   ScheduleFiredSchema,
   ServiceManifestSchema,
@@ -454,5 +457,130 @@ describe("workfort.hive.v1", () => {
       profile: { model: "m", profile_revision: 2 },
       tool_set: { name: "t", env: { A: "b" } },
     });
+  });
+});
+
+describe("workfort.sharkfin.v1", () => {
+  const sender = { id: "u_1", username: "kaz", kind: "user", subject: "sub_1" };
+  const surfaces = [{ surfaceUpdate: { surfaceId: "q1" } }];
+  const cases: { type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      type: "message.posted",
+      schema: MessagePostedSchema,
+      wire: {
+        meta: { source: "sharkfin", subject: "msg_1" },
+        message_id: "msg_1",
+        seq: "9007199254740993",
+        channel: "workfort",
+        channel_uuid: "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+        channel_type: "channel",
+        channel_public: true,
+        sender,
+        body: "hello @flow-dev",
+        mentions: ["flow-dev"],
+        mention_identity_ids: ["idn_1"],
+        mentions_explicit: true,
+        thread_id: "msg_0",
+        attachments: [
+          { id: "att_1", filename: "a.png", content_type: "image/png", size_bytes: "1024", width: 640, height: 480 },
+          { id: "att_2", filename: "b.ogg", content_type: "audio/ogg", size_bytes: "2048", duration_ms: "9007199254740993" },
+        ],
+        sent_at: "2026-12-17T08:30:00Z",
+        metadata: { sender_metadata: { bot: true } },
+        a2ui_surfaces: surfaces,
+        labels: { source: "cli" },
+      },
+    },
+    {
+      type: "handle.changed",
+      schema: HandleChangedSchema,
+      wire: {
+        meta: { source: "sharkfin", subject: "sharkfin" },
+        slug: "sharkfin",
+        mode: "exclusive",
+        holder: "sharkfin-lead",
+        previous_holder: "old-lead",
+        changed: true,
+        action: "handed_off",
+        actor: sender,
+        occurred_at: "2026-12-17T08:30:00Z",
+        metadata: { reason: "rotation" },
+      },
+    },
+    {
+      type: "a2ui.responded",
+      schema: A2UIRespondedSchema,
+      wire: {
+        meta: { source: "sharkfin", subject: "msg_2" },
+        channel: "workfort",
+        channel_uuid: "6f1c7a3e-0b7e-4c0d-9a41-2f7f2d1c9b11",
+        channel_type: "dm",
+        message_id: "msg_2",
+        seq: "42",
+        responder: sender,
+        choices: ["A"],
+        other_text: "maybe",
+        summary: "A - Ship it",
+        reply_message_id: "msg_3",
+        reply_seq: "43",
+        responded_at: "2026-12-17T08:30:00Z",
+        a2ui_surfaces: surfaces,
+        metadata: { locked: true },
+      },
+    },
+  ];
+
+  for (const tc of cases) {
+    it(`round-trips ${tc.type} in a Standard Webhooks envelope`, () => {
+      const schema = tc.schema;
+      const msg = fromWireJson(schema, tc.wire);
+      expect(toWireJson(schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"sharkfin"`)).toBe(true);
+      for (const camel of ["messageId", "channelUuid", "sizeBytes", "a2uiSurfaces", "previousHolder", "replySeq", "otherText", "sentAt", "respondedAt"]) {
+        expect(raw).not.toContain(camel);
+      }
+      const decoded = fromStandardWebhook(raw, schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  it("keeps int64 fields as bigint and JSON strings, and Struct/ListValue escape hatches", () => {
+    const msg = fromWireJson(MessagePostedSchema, cases[0]!.wire);
+    expect(msg.seq).toBe(9007199254740993n);
+    expect(msg.attachments[0]?.sizeBytes).toBe(1024n);
+    expect(msg.attachments[0]?.width).toBe(640);
+    expect(msg.attachments[0]?.durationMs).toBeUndefined();
+    expect(msg.attachments[1]?.durationMs).toBe(9007199254740993n);
+    expect(msg.metadata).toEqual({ sender_metadata: { bot: true } });
+    expect(msg.a2uiSurfaces?.values).toHaveLength(1);
+    expect((toWireJson(MessagePostedSchema, msg) as JsonObject)["a2ui_surfaces"]).toEqual(surfaces);
+    expect(toWireJsonString(MessagePostedSchema, msg)).toContain('"seq":"9007199254740993"');
+    const answered = fromWireJson(A2UIRespondedSchema, cases[2]!.wire);
+    expect(answered.replySeq).toBe(43n);
+  });
+
+  it("tolerates unknown envelope and data fields and leaves optionals unset", () => {
+    const decoded = fromStandardWebhook(
+      '{"type":"message.posted","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"message_id":"msg_1","seq":7,"attachments":[{"id":"att_1","size_bytes":"5","signed_url":"https://example.invalid/x"}],"future":{"a":[1]}}}',
+      MessagePostedSchema,
+    );
+    expect(decoded.data.messageId).toBe("msg_1");
+    expect(decoded.data.seq).toBe(7n);
+    expect(decoded.data.threadId).toBeUndefined();
+    expect(decoded.data.attachments[0]?.width).toBeUndefined();
+    expect(toWireJson(MessagePostedSchema, decoded.data)).toEqual({
+      message_id: "msg_1",
+      seq: "7",
+      attachments: [{ id: "att_1", size_bytes: "5" }],
+    });
+    const answered = fromStandardWebhook(
+      '{"type":"a2ui.responded","timestamp":"2026-12-17T08:30:00Z","data":{"messageId":"msg_2","choices":["B"],"extra":true}}',
+      A2UIRespondedSchema,
+    );
+    expect(answered.data.messageId).toBe("msg_2");
+    expect(answered.data.otherText).toBeUndefined();
+    expect(answered.data.replySeq).toBeUndefined();
   });
 });

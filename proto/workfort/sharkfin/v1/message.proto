@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// AttachmentBrief summarizes a message attachment. Signed URLs are never
+// embedded in events; consumers fetch them through Sharkfin's attachment URL
+// API.
+message AttachmentBrief {
+  // Opaque attachment ID (for example "att_...").
+  string id = 1;
+  string filename = 2;
+  string content_type = 3;
+  // Size in bytes. JSON string in ProtoJSON.
+  int64 size_bytes = 4;
+  // Image/video width in pixels.
+  optional int32 width = 5;
+  // Image/video height in pixels.
+  optional int32 height = 6;
+  // Audio/video duration in milliseconds. JSON string in ProtoJSON.
+  optional int64 duration_ms = 7;
+}
+
+// MessagePosted is the `message.posted` event.
+message MessagePosted {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque message ID.
+  string message_id = 2;
+  // Per-channel sequential message number (1..N). JSON string in ProtoJSON.
+  int64 seq = 3;
+  // Channel name.
+  string channel = 4;
+  // Immutable channel v4 UUID.
+  string channel_uuid = 5;
+  // Open channel type (for example "channel", "dm").
+  string channel_type = 6;
+  bool channel_public = 7;
+  // Author (kind: "user", "agent" or "service").
+  workfort.common.v1.ActorRef sender = 8;
+  string body = 9;
+  repeated string mentions = 10;
+  repeated string mention_identity_ids = 11;
+  bool mentions_explicit = 12;
+  // Opaque root message ID when the message is threaded.
+  optional string thread_id = 13;
+  repeated AttachmentBrief attachments = 14;
+  google.protobuf.Timestamp sent_at = 15;
+  // Schemaless escape hatch (for example sender_metadata, a2ui_prompt,
+  // integration extras).
+  google.protobuf.Struct metadata = 16;
+  // Optional A2UI surface message list.
+  google.protobuf.ListValue a2ui_surfaces = 17;
+  map<string, string> labels = 18;
+}

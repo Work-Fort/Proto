@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// HandleChanged is the `handle.changed` event, emitted when a role handle is
+// claimed, handed off or released.
+message HandleChanged {
+  workfort.common.v1.EventMeta meta = 1;
+  // Handle slug without the leading "@" (for example "sharkfin").
+  string slug = 2;
+  // Open handle mode (for example "exclusive", "broadcast").
+  string mode = 3;
+  // Current holder username; empty when released/unheld.
+  string holder = 4;
+  // Previous holder username; empty when previously unheld.
+  string previous_holder = 5;
+  // True when the holder actually changed.
+  bool changed = 6;
+  // Open action (for example "claimed", "handed_off", "released").
+  string action = 7;
+  // Who initiated the change.
+  workfort.common.v1.ActorRef actor = 8;
+  google.protobuf.Timestamp occurred_at = 9;
+  // Schemaless escape hatch for Sharkfin-specific metadata.
+  google.protobuf.Struct metadata = 10;
+}
