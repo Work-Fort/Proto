@@ -14,6 +14,7 @@ import (
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	hivev1 "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1"
+	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
 	sharkfinv1 "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
@@ -699,5 +700,173 @@ func TestSharkfinWebhooksRoundTrip(t *testing.T) {
 	}
 	if gotA.GetMessageId() != "msg_2" || gotA.GetChoices()[0] != "B" || gotA.OtherText != nil || gotA.ReplySeq != nil {
 		t.Fatalf("decode: %v", &gotA)
+	}
+}
+
+func TestPylonWireRoundTrip(t *testing.T) {
+	notif, version, uiHash := "/api/notifications", "v1.2.3", "abc123"
+	entry := &pylonv1.ServiceEntry{
+		Name:             "flow",
+		Label:            "Flow",
+		Route:            "/flow",
+		BaseUrl:          "http://flow:8080",
+		Ui:               true,
+		Connected:        true,
+		SetupMode:        false,
+		AdminOnly:        true,
+		Display:          "nav",
+		WsPaths:          []string{"/ws"},
+		NotificationPath: &notif,
+		Version:          &version,
+		UiHash:           &uiHash,
+		Metadata:         mustStruct(t, map[string]any{"icon": "flow"}),
+	}
+	list := &pylonv1.ServiceList{Services: []*pylonv1.ServiceEntry{entry, {Name: "hive", BaseUrl: "http://hive:8080"}}}
+	fort := "home"
+	discovery := &pylonv1.DiscoveryResponse{
+		Fort: &fort,
+		Oidc: &pylonv1.OidcDiscovery{IssuerUrl: "https://id.example.invalid", ClientId: "scope", Scopes: []string{"openid", "profile"}},
+	}
+	for _, tc := range []struct {
+		msg   proto.Message
+		wants []string
+	}{
+		{list, []string{
+			`{"services":[{"name":"flow","label":"Flow","route":"/flow","base_url":"http://flow:8080","ui":true,"connected":true,"admin_only":true,"display":"nav","ws_paths":["/ws"],"notification_path":"/api/notifications","version":"v1.2.3","ui_hash":"abc123","metadata":{"icon":"flow"}}`,
+			`{"name":"hive","base_url":"http://hive:8080"}]}`,
+		}},
+		{discovery, []string{`{"fort":"home","oidc":{"issuer_url":"https://id.example.invalid","client_id":"scope","scopes":["openid","profile"]}}`}},
+	} {
+		raw, err := wire.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("missing %s in %s", want, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		if err := wire.Unmarshal(raw, back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("mismatch:\n got %v\nwant %v", back, tc.msg)
+		}
+	}
+
+	// Unknown fields are tolerated and absent optionals stay unset.
+	var gotList pylonv1.ServiceList
+	if err := wire.Unmarshal([]byte(`{"services":[{"name":"flow","baseUrl":"http://flow:8080","future":true}],"next":"x"}`), &gotList); err != nil {
+		t.Fatal(err)
+	}
+	if s := gotList.GetServices()[0]; s.GetName() != "flow" || s.GetBaseUrl() != "http://flow:8080" || s.Version != nil || s.UiHash != nil || s.NotificationPath != nil || s.GetDisplay() != "" {
+		t.Fatalf("decode: %v", &gotList)
+	}
+	var gotDisc pylonv1.DiscoveryResponse
+	if err := wire.Unmarshal([]byte(`{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}`), &gotDisc); err != nil {
+		t.Fatal(err)
+	}
+	if gotDisc.Fort != nil || gotDisc.GetOidc().GetIssuerUrl() != "https://id.example.invalid" {
+		t.Fatalf("decode: %v", &gotDisc)
+	}
+}
+
+func TestPylonWebhooksRoundTrip(t *testing.T) {
+	notif := "/api/notifications"
+	entry := &pylonv1.ServiceEntry{Name: "flow", Label: "Flow", Route: "/flow", BaseUrl: "http://flow:8080", Ui: true, Connected: true, WsPaths: []string{"/ws"}, NotificationPath: &notif}
+	okStatus, errStatus := uint32(267), uint32(502)
+	connected := &pylonv1.ServiceConnected{
+		Meta:       &commonv1.EventMeta{Source: "pylon", Subject: "svc_flow"},
+		ServiceId:  "svc_flow",
+		Service:    entry,
+		HttpStatus: &okStatus,
+		OccurredAt: timestamppb.New(firedAt),
+		Labels:     map[string]string{"fort": "home"},
+		Metadata:   mustStruct(t, map[string]any{"probe_ms": 12}),
+	}
+	disconnected := &pylonv1.ServiceDisconnected{
+		Meta:       &commonv1.EventMeta{Source: "pylon", Subject: "svc_flow"},
+		ServiceId:  "svc_flow",
+		Name:       "flow",
+		BaseUrl:    "http://flow:8080",
+		Reason:     "http_error",
+		HttpStatus: &errStatus,
+		OccurredAt: timestamppb.New(firedAt),
+		Labels:     map[string]string{"fort": "home"},
+		Metadata:   mustStruct(t, map[string]any{"attempts": 3}),
+	}
+	fort, theme, skin := "home", "dark", "void"
+	updated := &pylonv1.ThemeUpdated{
+		Meta:       &commonv1.EventMeta{Source: "pylon", Subject: "home"},
+		Fort:       &fort,
+		Theme:      &commonv1.ThemePayload{Theme: &theme, Skin: &skin, Knobs: mustStruct(t, map[string]any{"accent": "#ff00aa"})},
+		Actor:      &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
+		OccurredAt: timestamppb.New(firedAt),
+		Metadata:   mustStruct(t, map[string]any{"via": "api"}),
+	}
+	cleared := &pylonv1.ThemeUpdated{
+		Meta:       &commonv1.EventMeta{Source: "pylon", Subject: "home"},
+		Fort:       &fort,
+		Cleared:    true,
+		Actor:      &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
+		OccurredAt: timestamppb.New(firedAt),
+	}
+
+	cases := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+	}{
+		{"service.connected", connected, []string{
+			`"service_id":"svc_flow"`, `"service":{"name":"flow","label":"Flow","route":"/flow","base_url":"http://flow:8080","ui":true,"connected":true,"ws_paths":["/ws"],"notification_path":"/api/notifications"}`,
+			`"http_status":267`, `"occurred_at":"2026-12-17T08:30:00Z"`, `"labels":{"fort":"home"}`, `"metadata":{"probe_ms":12}`,
+		}},
+		{"service.disconnected", disconnected, []string{`"service_id":"svc_flow"`, `"name":"flow"`, `"base_url":"http://flow:8080"`, `"reason":"http_error"`, `"http_status":502`, `"occurred_at":"2026-12-17T08:30:00Z"`, `"metadata":{"attempts":3}`}},
+		{"theme.updated", updated, []string{`"fort":"home"`, `"theme":{"theme":"dark","skin":"void","knobs":{"accent":"#ff00aa"}}`, `"actor":{"id":"u_1","username":"kaz","kind":"user"}`, `"occurred_at":"2026-12-17T08:30:00Z"`, `"metadata":{"via":"api"}`}},
+		{"theme.updated", cleared, []string{`"fort":"home","cleared":true,"actor":`}},
+	}
+	for _, tc := range cases {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"pylon"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, camel := range []string{"serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash"} {
+			if strings.Contains(string(raw), camel) {
+				t.Errorf("%s: camelCase key %q in %s", tc.typ, camel, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// Unknown envelope and data fields are tolerated; absent optionals stay unset.
+	var got pylonv1.ServiceDisconnected
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"service.disconnected","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"serviceId":"svc_flow","reason":"timeout","future":{"a":[1]}}}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetServiceId() != "svc_flow" || got.GetReason() != "timeout" || got.HttpStatus != nil {
+		t.Fatalf("decode: %v", &got)
+	}
+	var gotTheme pylonv1.ThemeUpdated
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"theme.updated","timestamp":"2026-12-17T08:30:00Z","data":{"cleared":true,"theme":{"palette":"x"},"extra":true}}`), &gotTheme); err != nil {
+		t.Fatal(err)
+	}
+	if !gotTheme.GetCleared() || gotTheme.Fort != nil || gotTheme.GetTheme().Theme != nil {
+		t.Fatalf("decode: %v", &gotTheme)
 	}
 }

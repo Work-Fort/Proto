@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// ServiceEntry is one item of `GET /api/services`: a service discovered and
+// probed by Pylon (Pylon `domain.ServiceEntry`, Scope `TrackedService`).
+message ServiceEntry {
+  // Service name (for example "flow", "sharkfin").
+  string name = 1;
+  // Human-readable label.
+  string label = 2;
+  // Route prefix the service is mounted under in the shell.
+  string route = 3;
+  string base_url = 4;
+  // Whether the service ships a UI.
+  bool ui = 5;
+  bool connected = 6;
+  bool setup_mode = 7;
+  bool admin_only = 8;
+  // Open display hint (for example "nav"); consumers treat empty as "nav".
+  string display = 9;
+  // WebSocket paths proxied through Pylon.
+  repeated string ws_paths = 10;
+  optional string notification_path = 11;
+  optional string version = 12;
+  optional string ui_hash = 13;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 14;
+}
+
+// ServiceList is the body of `GET /api/services`.
+message ServiceList {
+  repeated ServiceEntry services = 1;
+}
+
+// OidcDiscovery is the `oidc` object of `GET /api/discovery`.
+message OidcDiscovery {
+  string issuer_url = 1;
+  string client_id = 2;
+  repeated string scopes = 3;
+}
+
+// DiscoveryResponse is the body of `GET /api/discovery`.
+message DiscoveryResponse {
+  optional string fort = 1;
+  OidcDiscovery oidc = 2;
+}
+
+// ServiceConnected is the `service.connected` event.
+message ServiceConnected {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque service ID.
+  string service_id = 2;
+  ServiceEntry service = 3;
+  // Probe HTTP status (for example 200 UI, 267 no UI, 218 degraded).
+  optional uint32 http_status = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  map<string, string> labels = 6;
+  google.protobuf.Struct metadata = 7;
+}
+
+// ServiceDisconnected is the `service.disconnected` event.
+message ServiceDisconnected {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque service ID.
+  string service_id = 2;
+  string name = 3;
+  string base_url = 4;
+  // Open lowercase reason (for example "timeout", "connection_refused",
+  // "http_error").
+  string reason = 5;
+  // Last probe HTTP status, when one was received.
+  optional uint32 http_status = 6;
+  google.protobuf.Timestamp occurred_at = 7;
+  map<string, string> labels = 8;
+  google.protobuf.Struct metadata = 9;
+}

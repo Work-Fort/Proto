@@ -28,6 +28,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.hive.v1)
         }
     }
+    pub mod pylon {
+        // @@protoc_insertion_point(attribute:workfort.pylon.v1)
+        pub mod v1 {
+            include!("workfort/pylon/v1/workfort.pylon.v1.rs");
+            // @@protoc_insertion_point(workfort.pylon.v1)
+        }
+    }
     pub mod sharkfin {
         // @@protoc_insertion_point(attribute:workfort.sharkfin.v1)
         pub mod v1 {
