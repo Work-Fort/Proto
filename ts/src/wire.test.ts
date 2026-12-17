@@ -15,6 +15,11 @@ import {
   UpstreamEventPageSchema,
   UpstreamEventSchema,
   AgentWakeSchema,
+  DiscoveryResponseSchema,
+  ServiceConnectedSchema,
+  ServiceDisconnectedSchema,
+  ServiceListSchema,
+  ThemeUpdatedSchema,
   HandleChangedSchema,
   MessagePostedSchema,
   EventMetaSchema,
@@ -582,5 +587,146 @@ describe("workfort.sharkfin.v1", () => {
     expect(answered.data.messageId).toBe("msg_2");
     expect(answered.data.otherText).toBeUndefined();
     expect(answered.data.replySeq).toBeUndefined();
+  });
+});
+
+describe("workfort.pylon.v1", () => {
+  const entry = {
+    name: "flow",
+    label: "Flow",
+    route: "/flow",
+    base_url: "http://flow:8080",
+    ui: true,
+    connected: true,
+    admin_only: true,
+    display: "nav",
+    ws_paths: ["/ws"],
+    notification_path: "/api/notifications",
+    version: "v1.2.3",
+    ui_hash: "abc123",
+    metadata: { icon: "flow" },
+  };
+  const actor = { id: "u_1", username: "kaz", kind: "user" };
+  const bodies: { name: string; schema: DescMessage; wire: JsonObject }[] = [
+    { name: "ServiceList", schema: ServiceListSchema, wire: { services: [entry, { name: "hive", base_url: "http://hive:8080" }] } },
+    {
+      name: "DiscoveryResponse",
+      schema: DiscoveryResponseSchema,
+      wire: { fort: "home", oidc: { issuer_url: "https://id.example.invalid", client_id: "scope", scopes: ["openid", "profile"] } },
+    },
+  ];
+  const events: { type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      type: "service.connected",
+      schema: ServiceConnectedSchema,
+      wire: {
+        meta: { source: "pylon", subject: "svc_flow" },
+        service_id: "svc_flow",
+        service: entry,
+        http_status: 267,
+        occurred_at: "2026-12-17T08:30:00Z",
+        labels: { fort: "home" },
+        metadata: { probe_ms: 12 },
+      },
+    },
+    {
+      type: "service.disconnected",
+      schema: ServiceDisconnectedSchema,
+      wire: {
+        meta: { source: "pylon", subject: "svc_flow" },
+        service_id: "svc_flow",
+        name: "flow",
+        base_url: "http://flow:8080",
+        reason: "http_error",
+        http_status: 502,
+        occurred_at: "2026-12-17T08:30:00Z",
+        labels: { fort: "home" },
+        metadata: { attempts: 3 },
+      },
+    },
+    {
+      type: "theme.updated",
+      schema: ThemeUpdatedSchema,
+      wire: {
+        meta: { source: "pylon", subject: "home" },
+        fort: "home",
+        theme: { theme: "dark", skin: "void", knobs: { accent: "#ff00aa" } },
+        actor,
+        occurred_at: "2026-12-17T08:30:00Z",
+        metadata: { via: "api" },
+      },
+    },
+    {
+      type: "theme.updated",
+      schema: ThemeUpdatedSchema,
+      wire: { meta: { source: "pylon", subject: "home" }, fort: "home", cleared: true, actor, occurred_at: "2026-12-17T08:30:00Z" },
+    },
+  ];
+  const camels = ["serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "issuerUrl", "clientId"];
+
+  for (const tc of bodies) {
+    it(`round-trips ${tc.name} as snake_case ProtoJSON`, () => {
+      const msg = fromWireJson(tc.schema, tc.wire);
+      expect(toWireJson(tc.schema, msg)).toEqual(tc.wire);
+      const raw = toWireJsonString(tc.schema, msg);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      expect(equals(tc.schema, fromWireJsonString(tc.schema, raw), msg)).toBe(true);
+    });
+  }
+
+  for (const tc of events) {
+    it(`round-trips ${tc.type}${tc.wire["cleared"] ? " (cleared)" : ""} in a Standard Webhooks envelope`, () => {
+      const schema = tc.schema;
+      const msg = fromWireJson(schema, tc.wire);
+      expect(toWireJson(schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"pylon"`)).toBe(true);
+      for (const camel of camels) expect(raw).not.toContain(camel);
+      const decoded = fromStandardWebhook(raw, schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  it("keeps optionals, uint32 status and Struct escape hatches", () => {
+    const list = fromWireJson(ServiceListSchema, bodies[0]!.wire);
+    expect(list.services[0]?.uiHash).toBe("abc123");
+    expect(list.services[0]?.metadata).toEqual({ icon: "flow" });
+    expect(list.services[1]?.version).toBeUndefined();
+    expect(list.services[1]?.display).toBe("");
+    const connected = fromWireJson(ServiceConnectedSchema, events[0]!.wire);
+    expect(connected.httpStatus).toBe(267);
+    expect(connected.service?.wsPaths).toEqual(["/ws"]);
+    const updated = fromWireJson(ThemeUpdatedSchema, events[2]!.wire);
+    expect(updated.cleared).toBe(false);
+    expect(updated.theme?.knobs).toEqual({ accent: "#ff00aa" });
+    const cleared = fromWireJson(ThemeUpdatedSchema, events[3]!.wire);
+    expect(cleared.cleared).toBe(true);
+    expect(cleared.theme).toBeUndefined();
+  });
+
+  it("tolerates unknown fields and leaves optionals unset", () => {
+    const list = fromWireJsonString(ServiceListSchema, '{"services":[{"name":"flow","baseUrl":"http://flow:8080","future":true}],"next":"x"}');
+    expect(list.services[0]?.baseUrl).toBe("http://flow:8080");
+    expect(list.services[0]?.version).toBeUndefined();
+    expect(list.services[0]?.notificationPath).toBeUndefined();
+    const disc = fromWireJsonString(DiscoveryResponseSchema, '{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}');
+    expect(disc.fort).toBeUndefined();
+    expect(disc.oidc?.issuerUrl).toBe("https://id.example.invalid");
+    const decoded = fromStandardWebhook(
+      '{"type":"service.disconnected","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"serviceId":"svc_flow","reason":"timeout","future":{"a":[1]}}}',
+      ServiceDisconnectedSchema,
+    );
+    expect(decoded.data.serviceId).toBe("svc_flow");
+    expect(decoded.data.reason).toBe("timeout");
+    expect(decoded.data.httpStatus).toBeUndefined();
+    expect(toWireJson(ServiceDisconnectedSchema, decoded.data)).toEqual({ service_id: "svc_flow", reason: "timeout" });
+    const theme = fromStandardWebhook(
+      '{"type":"theme.updated","timestamp":"2026-12-17T08:30:00Z","data":{"cleared":true,"theme":{"palette":"x"},"extra":true}}',
+      ThemeUpdatedSchema,
+    );
+    expect(theme.data.cleared).toBe(true);
+    expect(theme.data.fort).toBeUndefined();
+    expect(theme.data.theme?.theme).toBeUndefined();
   });
 });

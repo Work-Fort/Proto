@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/theme.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// ThemeUpdated is the `theme.updated` event.
+message ThemeUpdated {
+  workfort.common.v1.EventMeta meta = 1;
+  optional string fort = 2;
+  // True when `DELETE /api/theme` cleared the fort theme.
+  bool cleared = 3;
+  // New theme; populated when cleared is false.
+  workfort.common.v1.ThemePayload theme = 4;
+  workfort.common.v1.ActorRef actor = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 7;
+}

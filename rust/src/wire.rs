@@ -189,6 +189,9 @@ mod tests {
     use crate::workfort::hive::v1::{
         AgentDisabled, AgentProvisioningChanged, MemoryUpdated, ReplacementStatus, RolloutStatus,
     };
+    use crate::workfort::pylon::v1::{
+        DiscoveryResponse, ServiceConnected, ServiceDisconnected, ServiceList, ThemeUpdated,
+    };
     use crate::workfort::sharkfin::v1::{A2uiResponded, HandleChanged, MessagePosted};
     use chrono::TimeZone;
     use serde_json::json;
@@ -870,5 +873,187 @@ mod tests {
         assert_eq!(answered.data.choices, vec!["B".to_string()]);
         assert_eq!(answered.data.other_text, None);
         assert_eq!(answered.data.reply_seq, None);
+    }
+
+    const PYLON_CAMELS: [&str; 11] = [
+        "serviceId",
+        "baseUrl",
+        "httpStatus",
+        "occurredAt",
+        "wsPaths",
+        "notificationPath",
+        "setupMode",
+        "adminOnly",
+        "uiHash",
+        "issuerUrl",
+        "clientId",
+    ];
+
+    fn pylon_entry() -> serde_json::Value {
+        json!({
+            "name": "flow",
+            "label": "Flow",
+            "route": "/flow",
+            "base_url": "http://flow:8080",
+            "ui": true,
+            "connected": true,
+            "admin_only": true,
+            "display": "nav",
+            "ws_paths": ["/ws"],
+            "notification_path": "/api/notifications",
+            "version": "v1.2.3",
+            "ui_hash": "abc123",
+            "metadata": {"icon": "flow"}
+        })
+    }
+
+    fn pylon_body_round_trip<T>(wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire);
+        let raw = to_wire_json(&msg).unwrap();
+        for camel in PYLON_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        assert_eq!(from_wire_json::<T>(&raw).unwrap(), msg);
+        msg
+    }
+
+    fn pylon_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix = format!(
+            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
+        );
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in PYLON_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn pylon_bodies_round_trip() {
+        let list: ServiceList = pylon_body_round_trip(json!({
+            "services": [pylon_entry(), {"name": "hive", "base_url": "http://hive:8080"}]
+        }));
+        assert_eq!(list.services[0].ui_hash.as_deref(), Some("abc123"));
+        assert_eq!(list.services[0].ws_paths, vec!["/ws".to_string()]);
+        assert_eq!(list.services[1].version, None);
+        assert_eq!(list.services[1].display, "");
+        let discovery: DiscoveryResponse = pylon_body_round_trip(json!({
+            "fort": "home",
+            "oidc": {"issuer_url": "https://id.example.invalid", "client_id": "scope", "scopes": ["openid", "profile"]}
+        }));
+        assert_eq!(discovery.fort.as_deref(), Some("home"));
+        assert_eq!(discovery.oidc.unwrap().scopes.len(), 2);
+    }
+
+    #[test]
+    fn pylon_webhooks_round_trip() {
+        let actor = json!({"id": "u_1", "username": "kaz", "kind": "user"});
+        let connected: ServiceConnected = pylon_round_trip(
+            "service.connected",
+            json!({
+                "meta": {"source": "pylon", "subject": "svc_flow"},
+                "service_id": "svc_flow",
+                "service": pylon_entry(),
+                "http_status": 267,
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "labels": {"fort": "home"},
+                "metadata": {"probe_ms": 12.0}
+            }),
+        );
+        assert_eq!(connected.http_status, Some(267));
+        assert!(connected.service.unwrap().connected);
+
+        let disconnected: ServiceDisconnected = pylon_round_trip(
+            "service.disconnected",
+            json!({
+                "meta": {"source": "pylon", "subject": "svc_flow"},
+                "service_id": "svc_flow",
+                "name": "flow",
+                "base_url": "http://flow:8080",
+                "reason": "http_error",
+                "http_status": 502,
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "labels": {"fort": "home"},
+                "metadata": {"attempts": 3.0}
+            }),
+        );
+        assert_eq!(disconnected.reason, "http_error");
+        assert_eq!(disconnected.http_status, Some(502));
+
+        let updated: ThemeUpdated = pylon_round_trip(
+            "theme.updated",
+            json!({
+                "meta": {"source": "pylon", "subject": "home"},
+                "fort": "home",
+                "theme": {"theme": "dark", "skin": "void", "knobs": {"accent": "#ff00aa"}},
+                "actor": actor,
+                "occurred_at": "2026-12-17T08:30:00+00:00",
+                "metadata": {"via": "api"}
+            }),
+        );
+        assert!(!updated.cleared);
+        assert_eq!(updated.theme.unwrap().theme.as_deref(), Some("dark"));
+
+        let cleared: ThemeUpdated = pylon_round_trip(
+            "theme.updated",
+            json!({
+                "meta": {"source": "pylon", "subject": "home"},
+                "fort": "home",
+                "cleared": true,
+                "actor": actor,
+                "occurred_at": "2026-12-17T08:30:00+00:00"
+            }),
+        );
+        assert!(cleared.cleared);
+        assert!(cleared.theme.is_none());
+    }
+
+    #[test]
+    fn pylon_tolerates_unknown_fields() {
+        let list: ServiceList = from_wire_json(
+            r#"{"services":[{"name":"flow","baseUrl":"http://flow:8080","future":true}],"next":"x"}"#,
+        )
+        .unwrap();
+        assert_eq!(list.services[0].base_url, "http://flow:8080");
+        assert_eq!(list.services[0].version, None);
+        assert_eq!(list.services[0].notification_path, None);
+        let disc: DiscoveryResponse = from_wire_json(
+            r#"{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}"#,
+        )
+        .unwrap();
+        assert_eq!(disc.fort, None);
+        assert_eq!(disc.oidc.unwrap().issuer_url, "https://id.example.invalid");
+        let decoded: StandardWebhook<ServiceDisconnected> = from_standard_webhook(
+            r#"{"type":"service.disconnected","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"serviceId":"svc_flow","reason":"timeout","future":{"a":[1]}}}"#,
+        )
+        .unwrap();
+        assert_eq!(decoded.data.service_id, "svc_flow");
+        assert_eq!(decoded.data.http_status, None);
+        assert_eq!(
+            to_wire_value(&decoded.data).unwrap(),
+            json!({"service_id": "svc_flow", "reason": "timeout"})
+        );
+        let theme: StandardWebhook<ThemeUpdated> = from_standard_webhook(
+            r#"{"type":"theme.updated","timestamp":"2026-12-17T08:30:00Z","data":{"cleared":true,"theme":{"palette":"x"},"extra":true}}"#,
+        )
+        .unwrap();
+        assert!(theme.data.cleared);
+        assert_eq!(theme.data.fort, None);
+        assert_eq!(theme.data.theme.unwrap().theme, None);
     }
 }
