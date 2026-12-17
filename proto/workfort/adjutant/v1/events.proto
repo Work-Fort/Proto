@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package workfort.adjutant.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1";
+
+// Adjutant runner and turn lifecycle events (Standard Webhooks payloads).
+// Only the Adjutant runtime is modeled here: schedules belong in
+// workfort.flow.v1, Hive agent lifecycle in workfort.hive.v1, chat in
+// workfort.sharkfin.v1 and VM/job lifecycle in workfort.nexus.v1. Runtimes,
+// harnesses, providers, statuses, states and reasons are open lowercase
+// strings so new values never require a schema change.
+
+// TokenCounts are the typed common token counts of one turn. Every count is
+// optional so an unreported count stays absent and is distinct from 0;
+// uint32 counts are JSON numbers in ProtoJSON.
+message TokenCounts {
+  optional uint32 input_tokens = 1;
+  optional uint32 output_tokens = 2;
+  optional uint32 total_tokens = 3;
+  optional uint32 cached_input_tokens = 4;
+  optional uint32 reasoning_tokens = 5;
+}
+
+// TurnFinished is the `turn.finished` event, emitted when an agent turn
+// ends. Over webhooks it supersedes the local `prompt_done` post-turn hook
+// environment contract.
+message TurnFinished {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque Hive agent ID, when known.
+  string agent_id = 2;
+  // Agent name (for example "adjutant-lead").
+  string agent_name = 3;
+  // Open runtime (for example "adjutant-acp", "adjutant-openai").
+  string runtime = 4;
+  // Open harness (for example "agy", "claude-agent-acp", "openai").
+  string harness = 5;
+  // Open provider (for example "anthropic", "openai", "google-api",
+  // "agy-acp").
+  string provider = 6;
+  // Hive provider account name (for example "claude-work").
+  string account = 7;
+  // Model identifier.
+  string model = 8;
+  // Runner session identifier.
+  string session_id = 9;
+  // Opaque turn or provider response ID, when available.
+  string turn_id = 10;
+  // Open lowercase status (for example "ok", "cancelled", "timeout",
+  // "error").
+  string status = 11;
+  // Turn wall-clock duration.
+  google.protobuf.Duration duration = 12;
+  // Typed common token counts.
+  TokenCounts tokens = 13;
+  // Schemaless provider-specific usage metrics. Integer-sensitive counts
+  // belong in `tokens`.
+  google.protobuf.Struct usage = 14;
+  google.protobuf.Timestamp finished_at = 15;
+  map<string, string> labels = 16;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 17;
+  string harness_version = 18;
+  string adjutant_version = 19;
+  // Redacted, non-secret error summary when `status` is not "ok".
+  string error = 20;
+  google.protobuf.Timestamp started_at = 21;
+}
+
+// AgentStateChanged is the `agent.state_changed` event, emitted when an
+// Adjutant runner's boot, drain or health state changes.
+message AgentStateChanged {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque Hive agent ID, when known.
+  string agent_id = 2;
+  string agent_name = 3;
+  // Open runtime (for example "adjutant-acp").
+  string runtime = 4;
+  // Open lowercase runner state before the change (for example "starting",
+  // "running", "draining", "drained", "stopped").
+  string previous_state = 5;
+  // Open lowercase runner state after the change.
+  string state = 6;
+  // When `state` was entered.
+  google.protobuf.Timestamp since = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  // True once the agent started with the active profile.
+  bool ready = 9;
+  bool healthy = 10;
+  // Open lowercase reason when unhealthy (for example "starting",
+  // "start_failed", "sign_in", "provider_limit", "prompt_failed", "stuck").
+  string unhealthy_reason = 11;
+  google.protobuf.Timestamp unhealthy_since = 12;
+  // Redacted summary; never carries secrets.
+  string unhealthy_detail = 13;
+  // Applied Hive profile revision; 0 when unset. JSON number in ProtoJSON.
+  uint32 profile_revision = 14;
+  bool awaiting_sign_in = 15;
+  // Redacted boot error; never carries secrets.
+  string boot_error = 16;
+  map<string, string> labels = 17;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 18;
+  string adjutant_version = 19;
+  // Open lowercase transition trigger (for example "boot",
+  // "drain_requested", "drain_cancelled", "idle_timeout", "health_changed",
+  // "shutdown").
+  string reason = 20;
+}
