@@ -1,6 +1,7 @@
 [tools]
 go = "1.26.0"
 node = "22"
+npm = "11.13.0"
 pnpm = "10.34.10"
 rust = "1.92.0"
 "aqua:bufbuild/buf" = "1.76.0"

@@ -8,7 +8,9 @@
 # .gitignore ignores dist/, so a packing regression would drop it), then
 # unpacks it into a throwaway consumer and imports it with Node and tsc.
 # @bufbuild/protobuf and typescript come from ts/node_modules, so no network
-# is needed. Set TS_PACK_OUT=<file> to keep a copy of the checked tarball.
+# is needed; `npm publish --dry-run --offline` then validates the tarball
+# without the registry. Set TS_PACK_OUT=<file> to keep a copy of the
+# checked tarball.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -60,6 +62,15 @@ printf '{"name":"proto-pack-smoke","private":true,"type":"module"}\n' >"$consume
 
 node "$consumer/consumer.mjs"
 "$ts/node_modules/.bin/tsc" -p "$consumer/tsconfig.json"
+
+# Validate the tarball the way npm publish would (manifest, metadata, pack
+# output) without touching the registry or needing credentials. Run from the
+# temp dir so the repo's own config does not apply.
+(cd "$tmp" && npm publish "$tarball" --access public --dry-run --offline --ignore-scripts >"$tmp/publish-dry-run.log" 2>&1) || {
+  echo "check:ts-pack: npm publish --dry-run failed:" >&2
+  cat "$tmp/publish-dry-run.log" >&2
+  exit 1
+}
 
 if [[ -n "${TS_PACK_OUT:-}" ]]; then
   cp "$tarball" "$TS_PACK_OUT"

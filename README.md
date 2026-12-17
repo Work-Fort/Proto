@@ -61,7 +61,17 @@ err = wire.Unmarshal(b, &fired) // unknown fields ignored
 
 ### TypeScript
 
-Recommended: install the GitHub Release tarball. It ships pre-built `dist/`, so no install scripts run, and pnpm locks its integrity hash in `pnpm-lock.yaml`:
+Recommended: install from the npm registry (published from GitHub Actions with npm provenance):
+
+```json
+{
+  "dependencies": {
+    "@workfort/proto": "^0.8.0"
+  }
+}
+```
+
+Fallback: install the GitHub Release tarball. It ships pre-built `dist/`, so no install scripts run, and pnpm locks its integrity hash in `pnpm-lock.yaml`:
 
 ```json
 {
@@ -132,7 +142,7 @@ The Rust helpers sort object keys so output is byte-stable, and `pbjson-types` w
 
 ## Contributing
 
-Tools are pinned in `mise.toml` (Go, Node, pnpm, Rust, Buf and the `protoc-gen-go`, `protoc-gen-prost*` plugins; `protoc-gen-es` comes from `ts/node_modules`).
+Tools are pinned in `mise.toml` (Go, Node, npm, pnpm, Rust, Buf and the `protoc-gen-go`, `protoc-gen-prost*` plugins; `protoc-gen-es` comes from `ts/node_modules`).
 
 ```sh
 mise install          # install the toolchain
@@ -142,4 +152,4 @@ mise run ci           # buf lint + breaking, codegen drift check, Go/TS/Rust tes
 
 Generated code is committed; CI fails if it drifts from `proto/`.
 
-Commits follow Conventional Commits; releases are tagged `vX.Y.Z` automatically from `master`, and each GitHub Release carries the packed `workfort-proto-vX.Y.Z.tgz` (`mise run check:ts-pack` checks the tarball offline; `mise run check:ts-consumer` also installs it into a fresh pnpm project). Breaking changes (`type!:` or `BREAKING CHANGE:`) are refused unless a major bump is approved via the `ALLOW_MAJOR_BUMP` repository variable (`mise run check:breaking` runs the same guard locally).
+Commits follow Conventional Commits; releases are tagged `vX.Y.Z` automatically from `master`; each release publishes `@workfort/proto` to npmjs.org (GitHub Actions OIDC Trusted Publishing with provenance, no token) and attaches the same packed `workfort-proto-vX.Y.Z.tgz` to the GitHub Release (`mise run check:ts-pack` checks the tarball offline, including `npm publish --dry-run`; `mise run check:ts-consumer` also installs it into a fresh pnpm project). Breaking changes (`type!:` or `BREAKING CHANGE:`) are refused unless a major bump is approved via the `ALLOW_MAJOR_BUMP` repository variable (`mise run check:breaking` runs the same guard locally).
