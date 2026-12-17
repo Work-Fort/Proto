@@ -1,0 +1,218 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Native Combine repository Standard Webhooks payloads. Each event message is
+// the envelope `data` for the event types named in its comment and carries an
+// EventMeta. Actions, statuses, states and access levels are open lowercase
+// strings. Forge-specific data travels in `forge_extra`.
+
+// RepositoryInfo describes a Combine repository.
+message RepositoryInfo {
+  // Opaque repository ID.
+  string id = 1;
+  string name = 2;
+  string project_name = 3;
+  string description = 4;
+  string default_branch = 5;
+  bool private = 6;
+  workfort.common.v1.ActorRef owner = 7;
+  string http_url = 8;
+  string ssh_url = 9;
+  // Upstream forge slug or URL, if mirrored.
+  string upstream = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+// CommitAuthor is a Git author or committer signature.
+message CommitAuthor {
+  string name = 1;
+  string email = 2;
+  google.protobuf.Timestamp date = 3;
+}
+
+// CommitInfo describes a pushed commit.
+message CommitInfo {
+  string sha = 1;
+  // First line of the commit message.
+  string title = 2;
+  string message = 3;
+  CommitAuthor author = 4;
+  CommitAuthor committer = 5;
+  google.protobuf.Timestamp timestamp = 6;
+}
+
+// PullRequestInfo describes a pull request.
+message PullRequestInfo {
+  // Pull request number (JSON number in ProtoJSON).
+  uint32 number = 1;
+  string title = 2;
+  string body = 3;
+  string source_branch = 4;
+  string target_branch = 5;
+  // Open status (for example "open", "closed", "merged").
+  string status = 6;
+  // Open merge method (for example "merge", "squash", "rebase"); unset until
+  // merged.
+  optional string merge_method = 7;
+  workfort.common.v1.ActorRef author = 8;
+  workfort.common.v1.ActorRef merged_by = 9;
+  workfort.common.v1.ActorRef assignee = 10;
+  string head_sha = 11;
+  string merge_commit_sha = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  google.protobuf.Timestamp merged_at = 15;
+  google.protobuf.Timestamp closed_at = 16;
+}
+
+// ReviewInfo describes a pull request review.
+message ReviewInfo {
+  // Opaque review ID.
+  string id = 1;
+  workfort.common.v1.ActorRef author = 2;
+  // Open review state (for example "approved", "changes_requested",
+  // "commented").
+  string state = 3;
+  string body = 4;
+  // Number of inline comments (JSON number in ProtoJSON).
+  uint32 comments_count = 5;
+}
+
+// IssueInfo describes an issue.
+message IssueInfo {
+  // Issue number (JSON number in ProtoJSON).
+  uint32 number = 1;
+  string title = 2;
+  string body = 3;
+  // Open status (for example "open", "in_progress", "closed").
+  string status = 4;
+  // Open resolution (for example "fixed", "wontfix", "duplicate").
+  string resolution = 5;
+  workfort.common.v1.ActorRef author = 6;
+  workfort.common.v1.ActorRef assignee = 7;
+  repeated string labels = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp closed_at = 11;
+}
+
+// CommentInfo describes an issue or pull request comment.
+message CommentInfo {
+  // Opaque comment ID.
+  string id = 1;
+  string body = 2;
+  workfort.common.v1.ActorRef author = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// RepoPushed is the `repo.pushed` event.
+message RepoPushed {
+  workfort.common.v1.EventMeta meta = 1;
+  RepositoryInfo repository = 2;
+  workfort.common.v1.ActorRef sender = 3;
+  // Full ref name (for example "refs/heads/master").
+  string ref = 4;
+  string before_sha = 5;
+  string after_sha = 6;
+  repeated CommitInfo commits = 7;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 8;
+}
+
+// RefChanged is the `repo.ref.created` and `repo.ref.deleted` event.
+message RefChanged {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "created", "deleted").
+  string action = 2;
+  // Open ref type (for example "branch", "tag").
+  string ref_type = 3;
+  RepositoryInfo repository = 4;
+  workfort.common.v1.ActorRef sender = 5;
+  string ref = 6;
+  string before_sha = 7;
+  string after_sha = 8;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 9;
+}
+
+// PullRequestEvent is the `pull_request.opened`, `pull_request.closed`,
+// `pull_request.merged`, `pull_request.updated` and `pull_request.reopened`
+// event.
+message PullRequestEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "opened", "closed", "merged").
+  string action = 2;
+  RepositoryInfo repository = 3;
+  workfort.common.v1.ActorRef sender = 4;
+  PullRequestInfo pull_request = 5;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 6;
+}
+
+// PullRequestReviewEvent is the `pull_request.review.submitted` event.
+message PullRequestReviewEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "submitted").
+  string action = 2;
+  RepositoryInfo repository = 3;
+  workfort.common.v1.ActorRef sender = 4;
+  PullRequestInfo pull_request = 5;
+  ReviewInfo review = 6;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 7;
+}
+
+// IssueEvent is the `issue.opened`, `issue.status_changed`, `issue.closed`
+// and `issue.commented` event.
+message IssueEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "opened", "status_changed", "closed",
+  // "commented").
+  string action = 2;
+  RepositoryInfo repository = 3;
+  workfort.common.v1.ActorRef sender = 4;
+  IssueInfo issue = 5;
+  string old_status = 6;
+  string new_status = 7;
+  string resolution = 8;
+  // Set for "commented".
+  CommentInfo comment = 9;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 10;
+}
+
+// RepositoryEvent is the `repo.updated`, `repo.deleted`, `repo.renamed`,
+// `repo.visibility_changed` and `repo.default_branch_changed` event.
+message RepositoryEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "updated", "deleted", "renamed").
+  string action = 2;
+  RepositoryInfo repository = 3;
+  workfort.common.v1.ActorRef sender = 4;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 5;
+}
+
+// CollaboratorEvent is the `repo.collaborator.added` and
+// `repo.collaborator.removed` event.
+message CollaboratorEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // Open action (for example "added", "removed").
+  string action = 2;
+  RepositoryInfo repository = 3;
+  workfort.common.v1.ActorRef sender = 4;
+  workfort.common.v1.ActorRef collaborator = 5;
+  // Open access level (for example "read", "write", "admin").
+  string access_level = 6;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 7;
+}

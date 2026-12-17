@@ -1,5 +1,12 @@
 // @generated
 pub mod workfort {
+    pub mod combine {
+        // @@protoc_insertion_point(attribute:workfort.combine.v1)
+        pub mod v1 {
+            include!("workfort/combine/v1/workfort.combine.v1.rs");
+            // @@protoc_insertion_point(workfort.combine.v1)
+        }
+    }
     pub mod common {
         // @@protoc_insertion_point(attribute:workfort.common.v1)
         pub mod v1 {

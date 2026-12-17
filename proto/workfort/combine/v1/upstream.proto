@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// This package is Git/forge scoped: it models Combine's upstream forge event
+// feed and its native repository Standard Webhooks payloads. Kinds, actions,
+// results and states are open lowercase strings so new forge vocabulary never
+// requires a schema change. Forge-specific data travels in `forge_extra`.
+
+// UpstreamEvent is one normalized event observed on an upstream forge
+// (GitHub, GitLab, ...) for a Combine repository. It is both an item of the
+// upstream event feed and, when pushed, a Standard Webhooks `data` payload.
+message UpstreamEvent {
+  // Present inside the Standard Webhooks `data`; optional on feed reads.
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque deterministic event ID (for example "github:pr:42:merged" or
+  // "github:ci:<sha>:<hash>:<n>").
+  string id = 2;
+  // Per-repository monotonic sequence number. Serialized as a JSON string in
+  // ProtoJSON (int64).
+  int64 seq = 3;
+  // Open forge name (for example "github", "gitlab").
+  string source = 4;
+  // Combine repository name.
+  string repo = 5;
+  // Upstream forge slug (for example "Work-Fort/Combine").
+  string upstream_repo = 6;
+  // Open event kind (for example "issue", "pull_request", "review",
+  // "workflow_run", "ci", "release").
+  string type = 7;
+  // Open action (for example "opened", "updated", "closed", "merged",
+  // "reopened", "submitted", "started", "completed", "published", "ready",
+  // "failed").
+  string action = 8;
+  // Open outcome (for example "success", "failure", "cancelled", "approved",
+  // "changes_requested", "commented").
+  string result = 9;
+  // When the event happened upstream.
+  google.protobuf.Timestamp occurred_at = 10;
+  // When Combine recorded the event.
+  google.protobuf.Timestamp recorded_at = 11;
+  // True when the event was recorded by a backfill rather than live.
+  bool backfill = 12;
+  // Upstream login of the actor.
+  string actor = 13;
+  // Upstream author association (for example "OWNER", "MEMBER").
+  string author_association = 14;
+  string url = 15;
+  string title = 16;
+  string commit_sha = 17;
+  string branch = 18;
+  // Head repository slug for pull requests from forks.
+  string head_repo = 19;
+  // Issue or pull request number (JSON number in ProtoJSON).
+  uint32 number = 20;
+  // Opaque upstream workflow/CI run ID; a string so 64-bit numeric and
+  // non-numeric forge IDs both fit.
+  string run_id = 21;
+  // Workflow/CI run attempt, starting at 1 (JSON number in ProtoJSON).
+  uint32 run_attempt = 22;
+  string tag = 23;
+  map<string, string> labels = 24;
+  // Schemaless escape hatch for forge-specific fields.
+  google.protobuf.Struct forge_extra = 25;
+}
+
+// UpstreamEventPage is one page of a repository's upstream event feed.
+message UpstreamEventPage {
+  repeated UpstreamEvent events = 1;
+  // Opaque feed identifier.
+  string feed_id = 2;
+  // Cursor (seq) to pass as `after` for the next page. JSON string in
+  // ProtoJSON (int64).
+  int64 next_after = 3;
+  // Oldest retained seq. JSON string in ProtoJSON (int64).
+  int64 oldest_seq = 4;
+  // Latest recorded seq. JSON string in ProtoJSON (int64).
+  int64 latest_seq = 5;
+  bool has_more = 6;
+}

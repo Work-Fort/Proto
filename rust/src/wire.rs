@@ -180,6 +180,10 @@ pub fn from_standard_webhook<T: DeserializeOwned>(raw: &str) -> Result<StandardW
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::workfort::combine::v1::{
+        CommitAuthor, CommitInfo, PullRequestEvent, PullRequestInfo, RepoPushed, RepositoryInfo,
+        UpstreamEvent, UpstreamEventPage,
+    };
     use crate::workfort::common::v1::{ActorRef, EventMeta, ServiceManifest, WebhookEnvelope};
     use crate::workfort::flow::v1::{AgentWake, ScheduleFired, WorkItemTransitioned};
     use chrono::TimeZone;
@@ -363,5 +367,164 @@ mod tests {
         ] {
             assert!(from_standard_webhook::<AgentWake>(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn combine_upstream_event_round_trip() {
+        let wire = json!({
+            "meta": {"source": "combine", "subject": "proto", "trace_id": "tr_1"},
+            "id": "github:pr:42:merged",
+            "seq": "9007199254740993",
+            "source": "github",
+            "repo": "proto",
+            "upstream_repo": "Work-Fort/Proto",
+            "type": "pull_request",
+            "action": "merged",
+            "result": "success",
+            "occurred_at": "2026-12-17T08:30:00+00:00",
+            "recorded_at": "2026-12-17T08:30:01+00:00",
+            "backfill": true,
+            "actor": "kaz",
+            "commit_sha": "abc123",
+            "branch": "feat/combine-v1",
+            "number": 42,
+            "run_id": "18446744073709551615",
+            "run_attempt": 2,
+            "labels": {"a": "first", "z": "last"},
+            "forge_extra": {"draft": false, "node_id": "PR_kw"}
+        });
+        let msg: UpstreamEvent = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(msg.seq, 9_007_199_254_740_993);
+        assert_eq!(msg.number, 42);
+        assert_eq!(msg.run_attempt, 2);
+        assert_eq!(msg.meta.as_ref().map(|m| m.trace_id.as_str()), Some("tr_1"));
+        assert_eq!(to_wire_value(&msg).unwrap(), wire);
+        let raw = to_wire_json(&msg).unwrap();
+        for camel in ["upstreamRepo", "forgeExtra", "runAttempt", "commitSha"] {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+
+        let hook = to_standard_webhook_json("upstream.pull_request.merged", fired_at(), &msg).unwrap();
+        assert!(
+            hook.starts_with(
+                r#"{"type":"upstream.pull_request.merged","timestamp":"2026-12-17T08:30:00Z","data":{"action":"merged""#
+            ),
+            "{hook}"
+        );
+        let decoded: StandardWebhook<UpstreamEvent> = from_standard_webhook(&hook).unwrap();
+        assert_eq!(decoded.data, msg);
+
+        let page: UpstreamEventPage = from_wire_json(
+            r#"{"events":[{"id":"e1","seq":"7","future":1}],"feed_id":"f","next_after":7,"oldest_seq":"1","latest_seq":"7","has_more":true,"new_field":[1]}"#,
+        )
+        .unwrap();
+        assert_eq!(page.events[0].seq, 7);
+        assert_eq!(page.next_after, 7);
+        assert_eq!(
+            to_wire_value(&page).unwrap(),
+            json!({
+                "events": [{"id": "e1", "seq": "7"}],
+                "feed_id": "f",
+                "next_after": "7",
+                "oldest_seq": "1",
+                "latest_seq": "7",
+                "has_more": true
+            })
+        );
+    }
+
+    #[test]
+    fn combine_repo_webhooks_round_trip() {
+        let sender = ActorRef {
+            id: "u_1".into(),
+            username: "kaz".into(),
+            kind: "user".into(),
+            subject: String::new(),
+        };
+        let repository = RepositoryInfo {
+            id: "repo_1".into(),
+            name: "proto".into(),
+            project_name: "workfort".into(),
+            default_branch: "master".into(),
+            private: true,
+            owner: Some(sender.clone()),
+            http_url: "https://example.invalid/proto.git".into(),
+            upstream: "Work-Fort/Proto".into(),
+            created_at: Some(ts(fired_at())),
+            ..Default::default()
+        };
+        let pr = PullRequestEvent {
+            meta: Some(EventMeta {
+                source: "combine".into(),
+                subject: "proto".into(),
+                ..Default::default()
+            }),
+            action: "merged".into(),
+            repository: Some(repository.clone()),
+            sender: Some(sender.clone()),
+            pull_request: Some(PullRequestInfo {
+                number: 7,
+                title: "feat: x".into(),
+                source_branch: "feat/x".into(),
+                target_branch: "master".into(),
+                status: "merged".into(),
+                merge_method: Some("squash".into()),
+                merged_by: Some(sender.clone()),
+                head_sha: "abc".into(),
+                merged_at: Some(ts(fired_at())),
+                ..Default::default()
+            }),
+            forge_extra: Some(object(json!({"ci": "green"}))),
+        };
+        let raw = to_standard_webhook_json("pull_request.merged", fired_at(), &pr).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        let data = &value["data"];
+        assert_eq!(data["meta"]["source"], "combine");
+        assert_eq!(data["repository"]["default_branch"], "master");
+        assert_eq!(data["repository"]["http_url"], "https://example.invalid/proto.git");
+        assert_eq!(data["sender"]["username"], "kaz");
+        assert_eq!(data["pull_request"]["number"], 7);
+        assert_eq!(data["pull_request"]["source_branch"], "feat/x");
+        assert_eq!(data["pull_request"]["merge_method"], "squash");
+        assert_eq!(data["forge_extra"], json!({"ci": "green"}));
+        let decoded: StandardWebhook<PullRequestEvent> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, "pull_request.merged");
+        assert_eq!(decoded.data, pr);
+
+        let push = RepoPushed {
+            meta: Some(EventMeta {
+                source: "combine".into(),
+                ..Default::default()
+            }),
+            repository: Some(repository),
+            sender: Some(sender),
+            r#ref: "refs/heads/master".into(),
+            before_sha: "000".into(),
+            after_sha: "abc".into(),
+            commits: vec![CommitInfo {
+                sha: "abc".into(),
+                title: "feat: x".into(),
+                author: Some(CommitAuthor {
+                    name: "Kaz".into(),
+                    email: "k@example.invalid".into(),
+                    date: Some(ts(fired_at())),
+                }),
+                ..Default::default()
+            }],
+            forge_extra: Some(object(json!({"forced": false}))),
+        };
+        let raw = to_standard_webhook_json("repo.pushed", fired_at(), &push).unwrap();
+        assert!(raw.contains(r#""before_sha":"000""#), "{raw}");
+        assert!(raw.contains(r#""forge_extra":{"forced":false}"#), "{raw}");
+        let decoded: StandardWebhook<RepoPushed> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.data, push);
+
+        let unknown: StandardWebhook<RepoPushed> = from_standard_webhook(
+            r#"{"type":"repo.pushed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"ref":"refs/heads/main","repository":{"name":"proto","new":true},"commits":[{"sha":"a","future":{}}],"later":[1]}}"#,
+        )
+        .unwrap();
+        assert_eq!(unknown.data.r#ref, "refs/heads/main");
+        assert_eq!(unknown.data.repository.unwrap().name, "proto");
+        assert_eq!(unknown.data.commits[0].sha, "a");
     }
 }
