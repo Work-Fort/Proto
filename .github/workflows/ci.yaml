@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
-          install_args: node pnpm
+          install_args: node npm pnpm
           cache: true
       - run: pnpm --dir ts install --frozen-lockfile
       - run: pnpm --dir ts run typecheck
