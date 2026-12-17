@@ -7,3 +7,112 @@ Shared Protobuf (`proto3`) schemas, wire helpers, and generated bindings (Go, Ty
 - **Source of truth:** Protobuf v3 managed with [Buf](https://buf.build/).
 - **Wire format:** Deterministic `snake_case` ProtoJSON over Standard Webhooks (`{type, timestamp, data}` with `webhook-id`, `webhook-timestamp`, `webhook-signature` headers), designed to transition cleanly to gRPC / ConnectRPC.
 - **License:** Apache-2.0 (see [LICENSE.md](LICENSE.md)).
+
+## Packages
+
+| Package | Contents |
+| --- | --- |
+| `workfort.common.v1` | Standard Webhooks envelope and `EventMeta`, shared refs (`ActorRef`, `AgentRef`, `ProjectRef`, `RepoRef`, `CommitRef`), `ServiceManifest` (`GET /ui/health`), `Notification` / `NotificationDismissed` (`/notifications/subscribe`), `ThemePayload` (`GET /api/theme`). |
+| `workfort.flow.v1` | Workflow-agnostic Flow events: `Schedule`, `ScheduleFired` (`schedule.fired`), `AgentWake` (`agent.wake`), `WorkItemRef`, `WorkItemTransitioned` (`work_item.transitioned`). |
+
+`workfort.flow.v1` carries no Git, PR, CI, SDLC or VM specific messages: forge events belong in `workfort.combine.v1` and job/VM lifecycle in `workfort.nexus.v1`. Template-specific data travels in `google.protobuf.Struct`, `google.protobuf.ListValue` and `map<string, string>` fields.
+
+### Wire rules
+
+- JSON field names are the proto names (`snake_case`). Decoders accept `snake_case` and `lowerCamelCase` and ignore unknown fields.
+- Opaque IDs and open types/actions are `string`. Bounded numbers are `int32`/`uint32` (JSON numbers). Any `int64`/`uint64` field is a JSON string in ProtoJSON and is documented as such. Integer-sensitive data never goes inside a `Struct`.
+- Webhooks keep the Standard Webhooks body `{"type", "timestamp", "data"}` and the `webhook-id`, `webhook-timestamp`, `webhook-signature` headers. `EventMeta` lives inside `data`.
+- Always encode and decode through the `wire` helpers below, never with a language's default JSON options (which emit `lowerCamelCase`).
+
+## Usage
+
+### Go
+
+```sh
+go get github.com/Work-Fort/Proto
+```
+
+```go
+import (
+	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
+	"github.com/Work-Fort/Proto/wire"
+)
+
+body, err := wire.MarshalStandardWebhook("schedule.fired", time.Now(), &flowv1.ScheduleFired{
+	ScheduleId: "sch_1",
+	AgentId:    "agt_1",
+	Attempt:    1,
+})
+// {"type":"schedule.fired","timestamp":"…Z","data":{"schedule_id":"sch_1","agent_id":"agt_1","attempt":1}}
+
+eventType, _, err := wire.PeekStandardWebhook(body) // route on the type
+var fired flowv1.ScheduleFired
+eventType, ts, err := wire.UnmarshalStandardWebhook(body, &fired)
+
+b, err := wire.Marshal(&fired) // snake_case ProtoJSON
+err = wire.Unmarshal(b, &fired) // unknown fields ignored
+```
+
+### TypeScript
+
+```ts
+import { create } from "@bufbuild/protobuf";
+import {
+  ScheduleFiredSchema,
+  fromStandardWebhook,
+  toStandardWebhookString,
+  toWireJson,
+  fromWireJson,
+} from "@workfort/proto";
+
+const body = toStandardWebhookString(
+  "schedule.fired",
+  new Date(),
+  ScheduleFiredSchema,
+  create(ScheduleFiredSchema, { scheduleId: "sch_1", agentId: "agt_1", attempt: 1 }),
+);
+
+const { type, timestamp, data } = fromStandardWebhook(body, ScheduleFiredSchema);
+const json = toWireJson(ScheduleFiredSchema, data); // { schedule_id: "sch_1", ... }
+const again = fromWireJson(ScheduleFiredSchema, json);
+```
+
+### Rust
+
+```toml
+[dependencies]
+workfort-proto = { git = "https://github.com/Work-Fort/Proto", tag = "vX.Y.Z" }
+```
+
+```rust
+use workfort_proto::workfort::flow::v1::ScheduleFired;
+use workfort_proto::wire;
+
+let fired = ScheduleFired {
+    schedule_id: "sch_1".into(),
+    agent_id: "agt_1".into(),
+    attempt: 1,
+    ..Default::default()
+};
+let body = wire::to_standard_webhook_json("schedule.fired", chrono::Utc::now(), &fired)?;
+
+let env: wire::StandardWebhook<ScheduleFired> = wire::from_standard_webhook(&body)?;
+let json = wire::to_wire_json(&env.data)?; // {"agent_id":"agt_1",...}
+let again: ScheduleFired = wire::from_wire_json(&json)?;
+```
+
+The Rust helpers sort object keys so output is byte-stable, and `pbjson-types` writes message `Timestamp` fields with a `+00:00` offset instead of `Z`; both are valid RFC 3339 and accepted by the Go and TypeScript decoders.
+
+## Contributing
+
+Tools are pinned in `mise.toml` (Go, Node, pnpm, Rust, Buf and the `protoc-gen-go`, `protoc-gen-prost*` plugins; `protoc-gen-es` comes from `ts/node_modules`).
+
+```sh
+mise install          # install the toolchain
+mise run generate     # regenerate gen/go, ts/src/gen and rust/src/gen after editing proto/
+mise run ci           # buf lint + breaking, codegen drift check, Go/TS/Rust tests
+```
+
+Generated code is committed; CI fails if it drifts from `proto/`.
+
+Commits follow Conventional Commits; releases are tagged `vX.Y.Z` automatically from `master`. Breaking changes (`type!:` or `BREAKING CHANGE:`) are refused unless a major bump is approved via the `ALLOW_MAJOR_BUMP` repository variable (`mise run check:breaking` runs the same guard locally).
