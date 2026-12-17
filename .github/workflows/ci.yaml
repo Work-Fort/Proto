@@ -68,7 +68,10 @@ jobs:
       - run: pnpm --dir ts install --frozen-lockfile
       - run: pnpm --dir ts run typecheck
       - run: pnpm --dir ts test
-      - run: pnpm --dir ts run build
+      - name: Pack and smoke-test the tarball (offline)
+        run: .mise/tasks/check/ts-pack
+      - name: Install the tarball into a fresh pnpm consumer
+        run: .mise/tasks/check/ts-consumer
 
   rust:
     name: Rust

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+#MISE description="Pack @workfort/proto and smoke-test the tarball offline (contents, ESM import, tsc types)"
+#MISE depends=["install"]
+#
+# Usage: mise run check:ts-pack
+#
+# Builds ts/, runs `pnpm pack`, checks the tarball holds dist/ (the root
+# .gitignore ignores dist/, so a packing regression would drop it), then
+# unpacks it into a throwaway consumer and imports it with Node and tsc.
+# @bufbuild/protobuf and typescript come from ts/node_modules, so no network
+# is needed. Set TS_PACK_OUT=<file> to keep a copy of the checked tarball.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+ts="$root/ts"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+rm -rf "$ts/dist"
+pnpm --dir "$ts" run build
+pnpm --dir "$ts" pack --pack-destination "$tmp/pack" >/dev/null
+
+shopt -s nullglob
+tarballs=("$tmp"/pack/*.tgz)
+if (( ${#tarballs[@]} != 1 )); then
+  echo "check:ts-pack: expected one tarball, found ${#tarballs[@]}" >&2
+  exit 1
+fi
+tarball="${tarballs[0]}"
+
+listing="$(tar -tzf "$tarball")"
+missing=0
+for entry in \
+  package/package.json \
+  package/dist/index.js \
+  package/dist/index.d.ts \
+  package/dist/wire.js \
+  package/dist/wire.d.ts \
+  package/dist/gen/workfort/common/v1/webhook_pb.js \
+  package/dist/gen/workfort/common/v1/webhook_pb.d.ts; do
+  if ! grep -qxF "$entry" <<<"$listing"; then
+    echo "check:ts-pack: tarball is missing $entry" >&2
+    missing=1
+  fi
+done
+if grep -qE '^package/(src/|dist/.*\.test\.)' <<<"$listing"; then
+  echo "check:ts-pack: tarball contains sources or tests:" >&2
+  grep -E '^package/(src/|dist/.*\.test\.)' <<<"$listing" >&2
+  missing=1
+fi
+(( missing == 0 )) || exit 1
+
+consumer="$tmp/consumer"
+mkdir -p "$consumer/node_modules/@workfort" "$consumer/node_modules/@bufbuild"
+tar -xzf "$tarball" -C "$tmp"
+mv "$tmp/package" "$consumer/node_modules/@workfort/proto"
+ln -s "$(realpath "$ts/node_modules/@bufbuild/protobuf")" "$consumer/node_modules/@bufbuild/protobuf"
+cp "$ts/smoke/consumer.mjs" "$ts/smoke/consumer.ts" "$ts/smoke/tsconfig.json" "$consumer/"
+printf '{"name":"proto-pack-smoke","private":true,"type":"module"}\n' >"$consumer/package.json"
+
+node "$consumer/consumer.mjs"
+"$ts/node_modules/.bin/tsc" -p "$consumer/tsconfig.json"
+
+if [[ -n "${TS_PACK_OUT:-}" ]]; then
+  cp "$tarball" "$TS_PACK_OUT"
+fi
+echo "check:ts-pack: $(basename "$tarball") ok ($(grep -c . <<<"$listing") files)"

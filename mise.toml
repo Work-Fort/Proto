@@ -65,7 +65,7 @@ depends = ["install"]
 run = [
   "pnpm --dir ts run typecheck",
   "pnpm --dir ts test",
-  "pnpm --dir ts run build",
+  "mise run check:ts-pack",
 ]
 
 [tasks."test:rust"]
