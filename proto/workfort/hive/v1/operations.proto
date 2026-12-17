@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive operation status Standard Webhooks payloads: agent profile
+// replacements and account rollouts.
+
+// ReplacementStatus is the `replacement.started`, `replacement.updated`,
+// `replacement.finished` and `replacement.failed` event (Hive
+// replacementResponse). It never carries the previous environment.
+message ReplacementStatus {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque replacement ID.
+  string replacement_id = 2;
+  string agent_id = 3;
+  string agent_name = 4;
+  string team_id = 5;
+  string nexus_vm_id = 6;
+  // Target profile revision (JSON number in ProtoJSON).
+  uint32 target_revision = 7;
+  string target_runtime = 8;
+  // Open state (for example "pending", "draining", "stopping", "updating",
+  // "starting", "verifying", "rolling_back", "applied", "failed").
+  string state = 9;
+  string prev_image = 10;
+  string target_image = 11;
+  // Open trigger (for example "profile", "manual", "tool_set").
+  string source = 12;
+  // Human-readable error, safe to show; never contains environment values.
+  string error = 13;
+  workfort.common.v1.ActorRef actor = 14;
+  google.protobuf.Timestamp drain_started_at = 15;
+  google.protobuf.Timestamp drained_at = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 19;
+}
+
+// RolloutAgentEntry is one agent's progress in a rollout (Hive
+// rolloutAgentResponse).
+message RolloutAgentEntry {
+  string agent_id = 1;
+  string agent_name = 2;
+  string team_id = 3;
+  // Open action (for example "switch", "update", "skip").
+  string action = 4;
+  // Open status (for example "waiting", "draining", "restarting",
+  // "switched", "updated", "failed", "skipped", "cancelled").
+  string status = 5;
+  string reason = 6;
+  string from_account = 7;
+  string from_model = 8;
+  string to_model = 9;
+  // Opaque replacement ID, when a replacement was started.
+  string replacement_id = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// RolloutStatus is the `rollout.progress`, `rollout.paused`,
+// `rollout.finished`, `rollout.cancelled` and `rollout.failed` event (Hive
+// rolloutResponse).
+message RolloutStatus {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque rollout ID.
+  string rollout_id = 2;
+  // Open state (for example "running", "paused", "cancelling", "done",
+  // "cancelled", "failed").
+  string state = 3;
+  // Target account.
+  string account = 4;
+  // Target model.
+  string model = 5;
+  // Target preset.
+  string preset = 6;
+  // Open scope (for example "all", "team", "agents").
+  string scope = 7;
+  // Team ID when scope is "team".
+  string team_id = 8;
+  workfort.common.v1.ActorRef actor = 9;
+  string message = 10;
+  bool confirmed_all_agents = 11;
+  // Agents switched so far (JSON number in ProtoJSON).
+  uint32 switched = 12;
+  // Agents in scope (JSON number in ProtoJSON).
+  uint32 total = 13;
+  repeated RolloutAgentEntry agents = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+  google.protobuf.Timestamp finished_at = 17;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 18;
+}

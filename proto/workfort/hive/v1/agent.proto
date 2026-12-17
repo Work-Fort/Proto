@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+import "workfort/hive/v1/refs.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive agent lifecycle Standard Webhooks payloads. Each event message is the
+// envelope `data` for the event type named in its comment and carries an
+// EventMeta.
+
+// AgentDisabled is the `agent.disabled` event.
+message AgentDisabled {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque agent ID.
+  string agent_id = 2;
+  string agent_name = 3;
+  string team_id = 4;
+  string project = 5;
+  string nexus_vm_id = 6;
+  // Open switch-off step (for example "queued", "draining", "stopping",
+  // "off").
+  string step = 7;
+  // True when the agent is switched off immediately, without draining.
+  bool now = 8;
+  workfort.common.v1.ActorRef actor = 9;
+  string reason = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 12;
+}
+
+// AgentDeleted is the `agent.deleted` event.
+message AgentDeleted {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque agent ID.
+  string agent_id = 2;
+  string agent_name = 3;
+  string team_id = 4;
+  string project = 5;
+  string nexus_vm_id = 6;
+  workfort.common.v1.ActorRef actor = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 9;
+}
+
+// AgentProvisioningChanged is the `agent.provisioning_changed` event.
+message AgentProvisioningChanged {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque agent ID.
+  string agent_id = 2;
+  string agent_name = 3;
+  string team_id = 4;
+  string project = 5;
+  // Open section names (for example "profile", "roles", "base_prompts",
+  // "tool_set", "assignment").
+  repeated string changed_sections = 6;
+  // Profile revision after the change (JSON number in ProtoJSON).
+  uint32 profile_revision = 7;
+  // Revision for which a restart was requested (JSON number in ProtoJSON).
+  uint32 restart_requested_revision = 8;
+  bool restart_requested = 9;
+  // Effective resolved profile after the change.
+  ProfileRef profile = 10;
+  ToolSetRef tool_set = 11;
+  workfort.common.v1.ActorRef actor = 12;
+  google.protobuf.Timestamp occurred_at = 13;
+  // Schemaless escape hatch for Hive-specific metadata.
+  google.protobuf.Struct metadata = 14;
+}

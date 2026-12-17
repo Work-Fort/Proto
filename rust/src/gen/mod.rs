@@ -21,4 +21,11 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.flow.v1)
         }
     }
+    pub mod hive {
+        // @@protoc_insertion_point(attribute:workfort.hive.v1)
+        pub mod v1 {
+            include!("workfort/hive/v1/workfort.hive.v1.rs");
+            // @@protoc_insertion_point(workfort.hive.v1)
+        }
+    }
 }

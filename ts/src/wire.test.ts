@@ -1,9 +1,14 @@
-import { create, equals } from "@bufbuild/protobuf";
+import { create, equals, type DescMessage, type JsonObject } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { describe, expect, it } from "vitest";
 
 import {
   ActorRefSchema,
+  AgentDisabledSchema,
+  AgentProvisioningChangedSchema,
+  MemoryUpdatedSchema,
+  ReplacementStatusSchema,
+  RolloutStatusSchema,
   PullRequestEventSchema,
   RepoPushedSchema,
   UpstreamEventPageSchema,
@@ -272,5 +277,182 @@ describe("workfort.combine.v1", () => {
     expect(decoded.data.ref).toBe("refs/heads/main");
     expect(decoded.data.repository?.name).toBe("proto");
     expect(decoded.data.commits[0]?.sha).toBe("a");
+  });
+});
+
+describe("workfort.hive.v1", () => {
+  const actor = { id: "u_1", username: "kaz", kind: "user" };
+  const cases: { type: string; schema: DescMessage; wire: JsonObject }[] = [
+    {
+      type: "agent.disabled",
+      schema: AgentDisabledSchema,
+      wire: {
+        meta: { source: "hive", subject: "agt_1" },
+        agent_id: "agt_1",
+        agent_name: "flow-dev",
+        team_id: "team_1",
+        project: "flow",
+        nexus_vm_id: "vm_1",
+        step: "draining",
+        now: true,
+        actor,
+        reason: "quota",
+        occurred_at: "2026-12-17T08:30:00Z",
+        metadata: { queue: "a" },
+      },
+    },
+    {
+      type: "agent.provisioning_changed",
+      schema: AgentProvisioningChangedSchema,
+      wire: {
+        meta: { source: "hive", subject: "agt_1" },
+        agent_id: "agt_1",
+        agent_name: "flow-dev",
+        team_id: "team_1",
+        project: "flow",
+        changed_sections: ["profile", "tool_set"],
+        profile_revision: 7,
+        restart_requested_revision: 7,
+        restart_requested: true,
+        profile: {
+          account: "acct_main",
+          account_kind: "api",
+          runtime: "claude",
+          harness: "acp",
+          provider: "anthropic",
+          model: "claude-opus-5-5",
+          preset: "default",
+          base_url: "https://example.invalid/v1",
+          credential_ref: "anthropic-main",
+          profile_revision: 7,
+          restart_requested_revision: 7,
+          context_window: 200000,
+          max_output_tokens: 64000,
+          settings: { temperature: 0.2, reasoning_effort: "high", extra_body: { x: true } },
+        },
+        tool_set: { name: "default", revision: 3, env: { LANG: "C.UTF-8", TZ: "UTC" } },
+        actor,
+        occurred_at: "2026-12-17T08:30:00Z",
+      },
+    },
+    {
+      type: "memory.updated",
+      schema: MemoryUpdatedSchema,
+      wire: {
+        meta: { source: "hive", subject: "doc_1" },
+        memory: {
+          id: "doc_1",
+          scope: "team",
+          title: "Rules",
+          owner_id: "team_1",
+          author_id: "u_1",
+          updated_by: "u_1",
+          updated_at: "2026-12-17T08:30:00Z",
+        },
+        action: "updated",
+        document_kind: "team_memory",
+        actor,
+        occurred_at: "2026-12-17T08:30:00Z",
+      },
+    },
+    {
+      type: "replacement.updated",
+      schema: ReplacementStatusSchema,
+      wire: {
+        meta: { source: "hive", subject: "rpl_1" },
+        replacement_id: "rpl_1",
+        agent_id: "agt_1",
+        agent_name: "flow-dev",
+        team_id: "team_1",
+        nexus_vm_id: "vm_1",
+        target_revision: 7,
+        target_runtime: "claude",
+        state: "rolling_back",
+        prev_image: "img:1",
+        target_image: "img:2",
+        source: "profile",
+        error: "verify failed",
+        actor,
+        drain_started_at: "2026-12-17T08:30:00Z",
+        drained_at: "2026-12-17T08:30:01Z",
+        created_at: "2026-12-17T08:30:00Z",
+        updated_at: "2026-12-17T08:30:02Z",
+      },
+    },
+    {
+      type: "rollout.progress",
+      schema: RolloutStatusSchema,
+      wire: {
+        meta: { source: "hive", subject: "rol_1" },
+        rollout_id: "rol_1",
+        state: "running",
+        account: "acct_main",
+        model: "claude-opus-5-5",
+        scope: "team",
+        team_id: "team_1",
+        actor,
+        confirmed_all_agents: true,
+        switched: 1,
+        total: 2,
+        agents: [
+          {
+            agent_id: "agt_1",
+            agent_name: "flow-dev",
+            team_id: "team_1",
+            action: "switch",
+            status: "switched",
+            from_account: "acct_old",
+            from_model: "m1",
+            to_model: "claude-opus-5-5",
+            replacement_id: "rpl_1",
+            updated_at: "2026-12-17T08:30:00Z",
+          },
+          { agent_id: "agt_2", action: "skip", status: "skipped", reason: "disabled" },
+        ],
+        created_at: "2026-12-17T08:30:00Z",
+        updated_at: "2026-12-17T08:30:00Z",
+      },
+    },
+  ];
+
+  for (const tc of cases) {
+    it(`round-trips ${tc.type} in a Standard Webhooks envelope`, () => {
+      const schema = tc.schema;
+      const msg = fromWireJson(schema, tc.wire);
+      expect(toWireJson(schema, msg)).toEqual(tc.wire);
+      const raw = toStandardWebhookString(tc.type, firedAt, schema, msg);
+      expect(raw.startsWith(`{"type":"${tc.type}","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"hive"`)).toBe(true);
+      for (const camel of ["agentId", "credentialRef", "contextWindow", "toolSet", "documentKind", "replacementId", "rolloutId", "occurredAt"]) {
+        expect(raw).not.toContain(camel);
+      }
+      const decoded = fromStandardWebhook(raw, schema);
+      expect(decoded.type).toBe(tc.type);
+      expect(equals(schema, decoded.data, msg)).toBe(true);
+    });
+  }
+
+  it("keeps ProfileRef typed integers and Struct settings", () => {
+    const msg = fromWireJson(AgentProvisioningChangedSchema, cases[1]!.wire);
+    expect(msg.profile?.contextWindow).toBe(200000);
+    expect(msg.profile?.maxOutputTokens).toBe(64000);
+    expect(msg.profile?.settings).toEqual({ temperature: 0.2, reasoning_effort: "high", extra_body: { x: true } });
+    expect(msg.toolSet?.env).toEqual({ LANG: "C.UTF-8", TZ: "UTC" });
+    expect(msg.restartRequestedRevision).toBe(7);
+  });
+
+  it("tolerates unknown envelope and data fields and leaves optional integers unset", () => {
+    const decoded = fromStandardWebhook(
+      '{"type":"agent.provisioning_changed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"agent_id":"agt_1","profile":{"model":"m","profile_revision":2,"future":{}},"tool_set":{"name":"t","env":{"A":"b"}},"prev_env":{"K":"v"},"later":[1]}}',
+      AgentProvisioningChangedSchema,
+    );
+    expect(decoded.data.agentId).toBe("agt_1");
+    expect(decoded.data.profile?.model).toBe("m");
+    expect(decoded.data.profile?.contextWindow).toBeUndefined();
+    expect(decoded.data.toolSet?.env).toEqual({ A: "b" });
+    expect(toWireJson(AgentProvisioningChangedSchema, decoded.data)).toEqual({
+      agent_id: "agt_1",
+      profile: { model: "m", profile_revision: 2 },
+      tool_set: { name: "t", env: { A: "b" } },
+    });
   });
 });
