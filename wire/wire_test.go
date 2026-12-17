@@ -1132,3 +1132,126 @@ func TestAdjutantWebhooksRoundTrip(t *testing.T) {
 		t.Fatalf("decode: %v", &st)
 	}
 }
+
+var flowMilestoneCamels = []string{"milestoneId", "scopeType", "scopeId", "targetDate", "completedAt", "createdAt", "updatedAt", "occurredAt", "carryOverMilestoneId", "carriedCount", "promotedMilestoneId", "instanceId", "currentStepId"}
+
+func TestFlowMilestonesRoundTrip(t *testing.T) {
+	meta := &commonv1.EventMeta{Source: "flow", Subject: "ms_1"}
+	actor := &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"}
+	ref := &flowv1.WorkItemRef{
+		Id: "wi_1", InstanceId: "ins_1", ProjectId: "prj_1", Title: "t", CurrentStepId: "stp_a", Priority: "high",
+		MilestoneId: "ms_1", Bucket: "backlog", Rank: 9007199254740993,
+	}
+	ms := &flowv1.Milestone{
+		Id: "ms_1", Key: "m1", Name: "Milestone 1", Description: "first", ScopeType: "project", ScopeId: "prj_1",
+		Status: "active", Position: 1, TargetDate: timestamppb.New(firedAt.Add(24 * time.Hour)),
+		CreatedAt: timestamppb.New(firedAt.Add(-time.Hour)), UpdatedAt: timestamppb.New(firedAt),
+	}
+	done := &flowv1.Milestone{
+		Id: "ms_0", Key: "m0", Name: "Milestone 0", ScopeType: "org", ScopeId: "default", Status: "completed",
+		CompletedAt: timestamppb.New(firedAt),
+	}
+	activated := &flowv1.MilestoneActivated{
+		Meta: meta, MilestoneId: "ms_1", Key: "m1", ScopeType: "team", ScopeId: "tm_1", Position: 1,
+		Actor: actor, OccurredAt: timestamppb.New(firedAt),
+	}
+	completed := &flowv1.MilestoneCompleted{
+		Meta: meta, MilestoneId: "ms_1", Key: "m1", ScopeType: "project", ScopeId: "prj_1",
+		CarryOverMilestoneId: "ms_2", CarriedCount: 3, PromotedMilestoneId: "ms_2",
+		Actor: actor, OccurredAt: timestamppb.New(firedAt),
+	}
+
+	bodies := []struct {
+		msg   proto.Message
+		wants []string
+		nots  []string
+	}{
+		{ref, []string{`"current_step_id":"stp_a","priority":"high","milestone_id":"ms_1","bucket":"backlog","rank":"9007199254740993"`}, nil},
+		{&flowv1.WorkItemRef{Id: "wi_2"}, []string{`{"id":"wi_2"}`}, []string{"milestone_id", "bucket", "rank"}},
+		{ms, []string{
+			`"id":"ms_1","key":"m1","name":"Milestone 1","description":"first","scope_type":"project","scope_id":"prj_1","status":"active","position":1`,
+			`"target_date":"2026-12-18T08:30:00Z"`, `"created_at":"2026-12-17T07:30:00Z","updated_at":"2026-12-17T08:30:00Z"`,
+		}, []string{"completed_at"}},
+		{done, []string{`"scope_type":"org","scope_id":"default","status":"completed","completed_at":"2026-12-17T08:30:00Z"`}, []string{"position", "target_date"}},
+	}
+	for _, tc := range bodies {
+		raw, err := wire.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("missing %s in %s", want, raw)
+			}
+		}
+		for _, not := range append(tc.nots, flowMilestoneCamels...) {
+			if strings.Contains(string(raw), not) {
+				t.Errorf("unexpected %q in %s", not, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		if err := wire.Unmarshal(raw, back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("mismatch:\n got %v\nwant %v", back, tc.msg)
+		}
+	}
+
+	events := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+	}{
+		{"milestone.activated", activated, []string{
+			`"data":{"meta":{"source":"flow","subject":"ms_1"},"milestone_id":"ms_1","key":"m1","scope_type":"team","scope_id":"tm_1","position":1,"actor":{"id":"u_1","username":"kaz","kind":"user"},"occurred_at":"2026-12-17T08:30:00Z"}`,
+		}},
+		{"milestone.completed", completed, []string{
+			`"milestone_id":"ms_1","key":"m1","scope_type":"project","scope_id":"prj_1","carry_over_milestone_id":"ms_2","carried_count":3,"promoted_milestone_id":"ms_2"`,
+			`"occurred_at":"2026-12-17T08:30:00Z"`,
+		}},
+	}
+	for _, tc := range events {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{`) {
+			t.Errorf("%s: envelope %s", tc.typ, raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, not := range flowMilestoneCamels {
+			if strings.Contains(string(raw), not) {
+				t.Errorf("%s: unexpected %q in %s", tc.typ, not, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// camelCase, numeric rank and unknown fields decode.
+	var got flowv1.WorkItemRef
+	if err := wire.Unmarshal([]byte(`{"milestoneId":"ms_1","bucket":"icebox","rank":5,"future":[1]}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetMilestoneId() != "ms_1" || got.GetBucket() != "icebox" || got.GetRank() != 5 {
+		t.Fatalf("decode: %v", &got)
+	}
+	var mc flowv1.MilestoneCompleted
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"milestone.completed","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"carryOverMilestoneId":"ms_2","carriedCount":"4","future":true}}`), &mc); err != nil {
+		t.Fatal(err)
+	}
+	if mc.GetCarryOverMilestoneId() != "ms_2" || mc.GetCarriedCount() != 4 {
+		t.Fatalf("decode: %v", &mc)
+	}
+}
