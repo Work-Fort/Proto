@@ -739,8 +739,9 @@ type JobFinished struct {
 	At    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=at,proto3" json:"at,omitempty"`
 	Links *JobLinks              `protobuf:"bytes,7,opt,name=links,proto3" json:"links,omitempty"`
 	Error string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
-	// Schemaless machine-readable failure detail.
-	ErrorDetail *structpb.Struct `protobuf:"bytes,9,opt,name=error_detail,json=errorDetail,proto3" json:"error_detail,omitempty"`
+	// Human-readable failure detail (for example "step 0 exited 3"); empty on
+	// success.
+	ErrorDetail string `protobuf:"bytes,9,opt,name=error_detail,json=errorDetail,proto3" json:"error_detail,omitempty"`
 	// Schemaless escape hatch.
 	Metadata      *structpb.Struct `protobuf:"bytes,10,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -833,11 +834,11 @@ func (x *JobFinished) GetError() string {
 	return ""
 }
 
-func (x *JobFinished) GetErrorDetail() *structpb.Struct {
+func (x *JobFinished) GetErrorDetail() string {
 	if x != nil {
 		return x.ErrorDetail
 	}
-	return nil
+	return ""
 }
 
 func (x *JobFinished) GetMetadata() *structpb.Struct {
@@ -933,7 +934,7 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\bmetadata\x18\v \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe8\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcf\x03\n" +
 	"\vJobFinished\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12\x14\n" +
@@ -942,8 +943,8 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\x05state\x18\x05 \x01(\tR\x05state\x12*\n" +
 	"\x02at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x121\n" +
 	"\x05links\x18\a \x01(\v2\x1b.workfort.nexus.v1.JobLinksR\x05links\x12\x14\n" +
-	"\x05error\x18\b \x01(\tR\x05error\x12:\n" +
-	"\ferror_detail\x18\t \x01(\v2\x17.google.protobuf.StructR\verrorDetail\x123\n" +
+	"\x05error\x18\b \x01(\tR\x05error\x12!\n" +
+	"\ferror_detail\x18\t \x01(\tR\verrorDetail\x123\n" +
 	"\bmetadata\x18\n" +
 	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
@@ -1007,13 +1008,12 @@ var file_workfort_nexus_v1_job_proto_depIdxs = []int32{
 	11, // 23: workfort.nexus.v1.JobFinished.labels:type_name -> workfort.nexus.v1.JobFinished.LabelsEntry
 	13, // 24: workfort.nexus.v1.JobFinished.at:type_name -> google.protobuf.Timestamp
 	0,  // 25: workfort.nexus.v1.JobFinished.links:type_name -> workfort.nexus.v1.JobLinks
-	14, // 26: workfort.nexus.v1.JobFinished.error_detail:type_name -> google.protobuf.Struct
-	14, // 27: workfort.nexus.v1.JobFinished.metadata:type_name -> google.protobuf.Struct
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	14, // 26: workfort.nexus.v1.JobFinished.metadata:type_name -> google.protobuf.Struct
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_job_proto_init() }

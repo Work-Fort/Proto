@@ -204,7 +204,8 @@ func (x *WebhookSubscription) GetMetadata() *structpb.Struct {
 // WebhookDelivery is one delivery attempt of a webhook subscription.
 type WebhookDelivery struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Subscription ID.
+	// Standard Webhooks message ID (the `webhook-id` header, for example
+	// "msg_..."); not the subscription ID.
 	WebhookId string `protobuf:"bytes,1,opt,name=webhook_id,json=webhookId,proto3" json:"webhook_id,omitempty"`
 	// Delivered event type (for example "job.finished").
 	Type        string                 `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`

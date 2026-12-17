@@ -122,7 +122,8 @@ export const WebhookSubscriptionSchema: GenMessage<WebhookSubscription> = /*@__P
  */
 export type WebhookDelivery = Message<"workfort.nexus.v1.WebhookDelivery"> & {
   /**
-   * Subscription ID.
+   * Standard Webhooks message ID (the `webhook-id` header, for example
+   * "msg_..."); not the subscription ID.
    *
    * @generated from field: string webhook_id = 1;
    */

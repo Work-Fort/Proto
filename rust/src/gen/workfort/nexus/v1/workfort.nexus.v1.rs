@@ -194,9 +194,10 @@ pub struct JobFinished {
     pub links: ::core::option::Option<JobLinks>,
     #[prost(string, tag="8")]
     pub error: ::prost::alloc::string::String,
-    /// Schemaless machine-readable failure detail.
-    #[prost(message, optional, tag="9")]
-    pub error_detail: ::core::option::Option<::pbjson_types::Struct>,
+    /// Human-readable failure detail (for example "step 0 exited 3"); empty on
+    /// success.
+    #[prost(string, tag="9")]
+    pub error_detail: ::prost::alloc::string::String,
     /// Schemaless escape hatch.
     #[prost(message, optional, tag="10")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
@@ -322,7 +323,8 @@ pub struct WebhookSubscription {
 /// WebhookDelivery is one delivery attempt of a webhook subscription.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WebhookDelivery {
-    /// Subscription ID.
+    /// Standard Webhooks message ID (the `webhook-id` header, for example
+    /// "msg_..."); not the subscription ID.
     #[prost(string, tag="1")]
     pub webhook_id: ::prost::alloc::string::String,
     /// Delivered event type (for example "job.finished").

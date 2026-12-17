@@ -137,8 +137,9 @@ message JobFinished {
   google.protobuf.Timestamp at = 6;
   JobLinks links = 7;
   string error = 8;
-  // Schemaless machine-readable failure detail.
-  google.protobuf.Struct error_detail = 9;
+  // Human-readable failure detail (for example "step 0 exited 3"); empty on
+  // success.
+  string error_detail = 9;
   // Schemaless escape hatch.
   google.protobuf.Struct metadata = 10;
 }

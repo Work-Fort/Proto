@@ -37,7 +37,8 @@ message WebhookSubscription {
 
 // WebhookDelivery is one delivery attempt of a webhook subscription.
 message WebhookDelivery {
-  // Subscription ID.
+  // Standard Webhooks message ID (the `webhook-id` header, for example
+  // "msg_..."); not the subscription ID.
   string webhook_id = 1;
   // Delivered event type (for example "job.finished").
   string type = 2;

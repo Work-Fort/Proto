@@ -903,7 +903,7 @@ func TestNexusWebhooksRoundTrip(t *testing.T) {
 	}
 	finished := &nexusv1.JobFinished{
 		Meta: meta("job_1"), JobId: "job_1", Owner: "flow", Labels: labels, State: "failed", At: timestamppb.New(firedAt), Links: links,
-		Error: "step test failed", ErrorDetail: mustStruct(t, map[string]any{"step": "test", "exit_code": 1}),
+		Error: "step test failed", ErrorDetail: "step 0 exited 3",
 	}
 	vmExited := &nexusv1.VmEvent{
 		Meta: meta("vm_1"), Type: "exited", VmId: "vm_1", VmName: "worker-1", NodeId: "node_1", Owner: "adjutant", RunsAs: "flow-dev",
@@ -925,7 +925,7 @@ func TestNexusWebhooksRoundTrip(t *testing.T) {
 		{"job.step_finished", stepFailed, []string{`"step_index":1`, `"exit_code":1`, `"error":"exit status 1"`}, nil},
 		{"job.step_finished", stepSkipped, []string{`"outcome":"skipped"`, `"skip_when":"true"`}, []string{"exit_code"}},
 		{"job.artifacts_ready", ready, []string{`"commit":"0123abcd"`, `"artifacts":[{"name":"app.tar","bytes":"9007199254740992","sha256":"deadbeef","url":"https://nexus.example.invalid/a/app.tar"},{"name":"log.txt","bytes":"1"}]`, `"artifact_bytes":"9007199254740993"`}, nil},
-		{"job.finished", finished, []string{`"state":"failed"`, `"error":"step test failed"`, `"error_detail":{"exit_code":1,"step":"test"}`}, nil},
+		{"job.finished", finished, []string{`"state":"failed"`, `"error":"step test failed"`, `"error_detail":"step 0 exited 3"`}, nil},
 		{"vm.exited", vmExited, []string{`"type":"exited","vm_id":"vm_1","vm_name":"worker-1","node_id":"node_1","owner":"adjutant","runs_as":"flow-dev","state":"stopped","exit_code":0,"reason":"exited","timestamp":"2026-12-17T08:30:00Z","tags":["worker"],"labels":{"repo":"proto"}`}, nil},
 		{"vm.draining", vmDraining, []string{`"drain_deadline":"2026-12-17T08:31:00Z"`, `"metadata":{"by":"admin"}`}, []string{"exit_code"}},
 	}
@@ -990,7 +990,7 @@ func TestNexusWebhookAdminRoundTrip(t *testing.T) {
 		Disabled: true, DisabledReason: "too_many_failures", Owner: "flow", Metadata: mustStruct(t, map[string]any{"team": "flow"}),
 	}
 	delivery := &nexusv1.WebhookDelivery{
-		WebhookId: "wh_1", Type: "job.finished", AttemptedAt: timestamppb.New(firedAt), StatusCode: 503,
+		WebhookId: "msg_01JFZ0000000000000000000", Type: "job.finished", AttemptedAt: timestamppb.New(firedAt), StatusCode: 503,
 		Error: "service unavailable", NextRetryAt: timestamppb.New(firedAt.Add(time.Minute)), Replay: true,
 	}
 	for _, tc := range []struct {
@@ -998,7 +998,7 @@ func TestNexusWebhookAdminRoundTrip(t *testing.T) {
 		want string
 	}{
 		{sub, `{"id":"wh_1","url":"https://hooks.example.invalid/nexus","label_filter":[{"key":"repo","value":"proto","has_value":true},{"key":"ci"}],"events":["job.finished","vm.exited"],"created_at":"2026-12-17T08:30:00Z","disabled":true,"disabled_reason":"too_many_failures","owner":"flow","metadata":{"team":"flow"}}`},
-		{delivery, `{"webhook_id":"wh_1","type":"job.finished","attempted_at":"2026-12-17T08:30:00Z","status_code":503,"error":"service unavailable","next_retry_at":"2026-12-17T08:31:00Z","replay":true}`},
+		{delivery, `{"webhook_id":"msg_01JFZ0000000000000000000","type":"job.finished","attempted_at":"2026-12-17T08:30:00Z","status_code":503,"error":"service unavailable","next_retry_at":"2026-12-17T08:31:00Z","replay":true}`},
 	} {
 		raw, err := wire.Marshal(tc.msg)
 		if err != nil {

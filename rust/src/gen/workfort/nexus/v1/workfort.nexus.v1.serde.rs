@@ -454,7 +454,7 @@ impl serde::Serialize for JobFinished {
         if !self.error.is_empty() {
             len += 1;
         }
-        if self.error_detail.is_some() {
+        if !self.error_detail.is_empty() {
             len += 1;
         }
         if self.metadata.is_some() {
@@ -485,8 +485,8 @@ impl serde::Serialize for JobFinished {
         if !self.error.is_empty() {
             struct_ser.serialize_field("error", &self.error)?;
         }
-        if let Some(v) = self.error_detail.as_ref() {
-            struct_ser.serialize_field("error_detail", v)?;
+        if !self.error_detail.is_empty() {
+            struct_ser.serialize_field("error_detail", &self.error_detail)?;
         }
         if let Some(v) = self.metadata.as_ref() {
             struct_ser.serialize_field("metadata", v)?;
@@ -644,7 +644,7 @@ impl<'de> serde::Deserialize<'de> for JobFinished {
                             if error_detail__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("errorDetail"));
                             }
-                            error_detail__ = map_.next_value()?;
+                            error_detail__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Metadata => {
                             if metadata__.is_some() {
@@ -666,7 +666,7 @@ impl<'de> serde::Deserialize<'de> for JobFinished {
                     at: at__,
                     links: links__,
                     error: error__.unwrap_or_default(),
-                    error_detail: error_detail__,
+                    error_detail: error_detail__.unwrap_or_default(),
                     metadata: metadata__,
                 })
             }

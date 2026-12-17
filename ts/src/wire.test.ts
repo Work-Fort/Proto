@@ -814,7 +814,7 @@ describe("workfort.nexus.v1", () => {
         at: "2026-12-17T08:30:00Z",
         links,
         error: "step test failed",
-        error_detail: { step: "test", exit_code: 1 },
+        error_detail: "step 0 exited 3",
       },
     },
     {
@@ -864,7 +864,7 @@ describe("workfort.nexus.v1", () => {
       name: "WebhookDelivery",
       schema: WebhookDeliverySchema,
       wire: {
-        webhook_id: "wh_1",
+        webhook_id: "msg_01JFZ0000000000000000000",
         type: "job.finished",
         attempted_at: "2026-12-17T08:30:00Z",
         status_code: 503,
@@ -900,7 +900,7 @@ describe("workfort.nexus.v1", () => {
     });
   }
 
-  it("keeps exit_code 0 distinct from absent, int64 byte counts and Struct escape hatches", () => {
+  it("keeps exit_code 0 distinct from absent, int64 byte counts, Struct escape hatches and string error_detail", () => {
     const ok = fromWireJson(JobStepFinishedSchema, events[1]!.wire);
     expect(ok.exitCode).toBe(0);
     expect(ok.output).toEqual({ stdout_tail: "ok", files: ["a", "b"] });
@@ -911,7 +911,7 @@ describe("workfort.nexus.v1", () => {
     expect(ready.artifactBytes).toBe(9007199254740993n);
     expect(ready.artifacts[0]?.bytes).toBe(9007199254740992n);
     const finished = fromWireJson(JobFinishedSchema, events[4]!.wire);
-    expect(finished.errorDetail).toEqual({ step: "test", exit_code: 1 });
+    expect(finished.errorDetail).toBe("step 0 exited 3");
     const exited = fromWireJson(VmEventSchema, events[5]!.wire);
     expect(exited.exitCode).toBe(0);
     const draining = fromWireJson(VmEventSchema, events[6]!.wire);

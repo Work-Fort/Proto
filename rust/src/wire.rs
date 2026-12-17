@@ -1220,11 +1220,11 @@ mod tests {
                 "at": "2026-12-17T08:30:00+00:00",
                 "links": nexus_links(),
                 "error": "step test failed",
-                "error_detail": {"step": "test", "exit_code": 1.0}
+                "error_detail": "step 0 exited 3"
             }),
         );
         assert_eq!(finished.state, "failed");
-        assert!(finished.error_detail.is_some());
+        assert_eq!(finished.error_detail, "step 0 exited 3");
     }
 
     #[test]
@@ -1280,7 +1280,7 @@ mod tests {
         assert!(sub.label_filter[0].has_value);
         assert!(!sub.label_filter[1].has_value);
         let delivery: WebhookDelivery = nexus_body_round_trip(json!({
-            "webhook_id": "wh_1",
+            "webhook_id": "msg_01JFZ0000000000000000000",
             "type": "job.finished",
             "attempted_at": "2026-12-17T08:30:00+00:00",
             "status_code": 503,
@@ -1289,6 +1289,7 @@ mod tests {
             "replay": true
         }));
         assert_eq!(delivery.status_code, 503);
+        assert_eq!(delivery.webhook_id, "msg_01JFZ0000000000000000000");
     }
 
     #[test]
