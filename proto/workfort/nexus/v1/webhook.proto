@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// LabelSelector matches one label. With `has_value` false it matches any job
+// carrying `key`; with `has_value` true it matches `key` equal to `value`.
+message LabelSelector {
+  string key = 1;
+  string value = 2;
+  bool has_value = 3;
+}
+
+// WebhookSubscription is a Nexus webhook subscription as returned by the
+// admin API. The signing secret is write-only and never modeled here.
+message WebhookSubscription {
+  // Opaque subscription ID.
+  string id = 1;
+  string url = 2;
+  // All selectors must match (empty matches every job).
+  repeated LabelSelector label_filter = 3;
+  // Subscribed event types (for example "job.finished", "vm.exited"); empty
+  // means all.
+  repeated string events = 4;
+  google.protobuf.Timestamp created_at = 5;
+  bool disabled = 6;
+  // Open lowercase reason the subscription was disabled.
+  string disabled_reason = 7;
+  string owner = 8;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 9;
+}
+
+// WebhookDelivery is one delivery attempt of a webhook subscription.
+message WebhookDelivery {
+  // Subscription ID.
+  string webhook_id = 1;
+  // Delivered event type (for example "job.finished").
+  string type = 2;
+  google.protobuf.Timestamp attempted_at = 3;
+  // Receiver HTTP status; 0 when no response was received.
+  int32 status_code = 4;
+  string error = 5;
+  // Next retry time, when a retry is scheduled.
+  google.protobuf.Timestamp next_retry_at = 6;
+  // Whether the delivery was a manual replay.
+  bool replay = 7;
+}

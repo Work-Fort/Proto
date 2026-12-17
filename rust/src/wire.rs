@@ -189,6 +189,10 @@ mod tests {
     use crate::workfort::hive::v1::{
         AgentDisabled, AgentProvisioningChanged, MemoryUpdated, ReplacementStatus, RolloutStatus,
     };
+    use crate::workfort::nexus::v1::{
+        JobArtifactsReady, JobFinished, JobStepFinished, JobSubmitted, VmEvent, WebhookDelivery,
+        WebhookSubscription,
+    };
     use crate::workfort::pylon::v1::{
         DiscoveryResponse, ServiceConnected, ServiceDisconnected, ServiceList, ThemeUpdated,
     };
@@ -260,7 +264,10 @@ mod tests {
             ..Default::default()
         };
         let first = to_wire_json(&msg).unwrap();
-        assert!(first.contains(r#""fields":{"a":{"c":3.0,"d":2.0},"b":1.0}"#), "{first}");
+        assert!(
+            first.contains(r#""fields":{"a":{"c":3.0,"d":2.0},"b":1.0}"#),
+            "{first}"
+        );
         for _ in 0..20 {
             let copy: WorkItemTransitioned = from_wire_json(&first).unwrap();
             assert_eq!(to_wire_json(&copy).unwrap(), first);
@@ -315,7 +322,9 @@ mod tests {
 
     #[test]
     fn standard_webhook_round_trip() {
-        let at = Utc.timestamp_opt(fired_at().timestamp(), 123_000_000).unwrap();
+        let at = Utc
+            .timestamp_opt(fired_at().timestamp(), 123_000_000)
+            .unwrap();
         let payload = AgentWake {
             meta: Some(EventMeta {
                 source: "flow".into(),
@@ -411,7 +420,8 @@ mod tests {
             assert!(!raw.contains(camel), "{raw}");
         }
 
-        let hook = to_standard_webhook_json("upstream.pull_request.merged", fired_at(), &msg).unwrap();
+        let hook =
+            to_standard_webhook_json("upstream.pull_request.merged", fired_at(), &msg).unwrap();
         assert!(
             hook.starts_with(
                 r#"{"type":"upstream.pull_request.merged","timestamp":"2026-12-17T08:30:00Z","data":{"action":"merged""#
@@ -488,7 +498,10 @@ mod tests {
         let data = &value["data"];
         assert_eq!(data["meta"]["source"], "combine");
         assert_eq!(data["repository"]["default_branch"], "master");
-        assert_eq!(data["repository"]["http_url"], "https://example.invalid/proto.git");
+        assert_eq!(
+            data["repository"]["http_url"],
+            "https://example.invalid/proto.git"
+        );
         assert_eq!(data["sender"]["username"], "kaz");
         assert_eq!(data["pull_request"]["number"], 7);
         assert_eq!(data["pull_request"]["source_branch"], "feat/x");
@@ -542,9 +555,8 @@ mod tests {
         let msg: T = from_wire_value(wire.clone()).unwrap();
         assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
         let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
-        let prefix = format!(
-            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
-        );
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
         assert!(raw.starts_with(&prefix), "{raw}");
         for camel in [
             "agentId",
@@ -740,9 +752,8 @@ mod tests {
         let msg: T = from_wire_value(wire.clone()).unwrap();
         assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
         let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
-        let prefix = format!(
-            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
-        );
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
         assert!(raw.starts_with(&prefix), "{raw}");
         for camel in [
             "messageId",
@@ -800,7 +811,10 @@ mod tests {
         assert_eq!(posted.attachments[0].size_bytes, 1024);
         assert_eq!(posted.attachments[0].width, Some(640));
         assert_eq!(posted.attachments[0].duration_ms, None);
-        assert_eq!(posted.attachments[1].duration_ms, Some(9_007_199_254_740_993));
+        assert_eq!(
+            posted.attachments[1].duration_ms,
+            Some(9_007_199_254_740_993)
+        );
         assert_eq!(posted.a2ui_surfaces.as_ref().unwrap().values.len(), 1);
         assert_eq!(posted.labels.get("source").map(String::as_str), Some("cli"));
 
@@ -928,9 +942,8 @@ mod tests {
         let msg: T = from_wire_value(wire.clone()).unwrap();
         assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
         let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
-        let prefix = format!(
-            r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#
-        );
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
         assert!(raw.starts_with(&prefix), "{raw}");
         for camel in PYLON_CAMELS {
             assert!(!raw.contains(camel), "{raw}");
@@ -1055,5 +1068,257 @@ mod tests {
         assert!(theme.data.cleared);
         assert_eq!(theme.data.fort, None);
         assert_eq!(theme.data.theme.unwrap().theme, None);
+    }
+
+    const NEXUS_CAMELS: [&str; 20] = [
+        "jobId",
+        "retryOf",
+        "stepIndex",
+        "exitCode",
+        "skipWhen",
+        "passWhen",
+        "artifactBytes",
+        "errorDetail",
+        "labelFilter",
+        "createdAt",
+        "disabledReason",
+        "vmId",
+        "vmName",
+        "nodeId",
+        "runsAs",
+        "drainDeadline",
+        "webhookId",
+        "attemptedAt",
+        "statusCode",
+        "nextRetryAt",
+    ];
+
+    fn nexus_links() -> serde_json::Value {
+        json!({
+            "api": "https://nexus.example.invalid/v1/jobs/job_1",
+            "web": "https://nexus.example.invalid/jobs/job_1"
+        })
+    }
+
+    fn nexus_body_round_trip<T>(wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire);
+        let raw = to_wire_json(&msg).unwrap();
+        for camel in NEXUS_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        assert_eq!(from_wire_json::<T>(&raw).unwrap(), msg);
+        msg
+    }
+
+    fn nexus_round_trip<T>(event_type: &str, wire: serde_json::Value) -> T
+    where
+        T: serde::Serialize + DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let msg: T = from_wire_value(wire.clone()).unwrap();
+        assert_eq!(to_wire_value(&msg).unwrap(), wire, "{event_type}");
+        let raw = to_standard_webhook_json(event_type, fired_at(), &msg).unwrap();
+        let prefix =
+            format!(r#"{{"type":"{event_type}","timestamp":"2026-12-17T08:30:00Z","data":{{"#);
+        assert!(raw.starts_with(&prefix), "{raw}");
+        for camel in NEXUS_CAMELS {
+            assert!(!raw.contains(camel), "{raw}");
+        }
+        let value: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(value["data"], wire, "{event_type}");
+        let decoded: StandardWebhook<T> = from_standard_webhook(&raw).unwrap();
+        assert_eq!(decoded.event_type, event_type);
+        assert_eq!(decoded.data, msg);
+        msg
+    }
+
+    #[test]
+    fn nexus_job_webhooks_round_trip() {
+        let submitted: JobSubmitted = nexus_round_trip(
+            "job.submitted",
+            json!({
+                "meta": {"source": "nexus", "subject": "job_1"},
+                "job_id": "job_1",
+                "owner": "flow",
+                "labels": {"repo": "proto"},
+                "state": "queued",
+                "at": "2026-12-17T08:30:00+00:00",
+                "links": nexus_links(),
+                "priority": 5,
+                "lane": "build",
+                "attempt": 2,
+                "retry_of": "job_0",
+                "metadata": {"trace": "x"}
+            }),
+        );
+        assert_eq!(submitted.lane, "build");
+        assert_eq!(submitted.priority, 5);
+
+        let ok: JobStepFinished = nexus_round_trip(
+            "job.step_finished",
+            json!({
+                "meta": {"source": "nexus", "subject": "job_1"},
+                "job_id": "job_1",
+                "state": "running",
+                "at": "2026-12-17T08:30:00+00:00",
+                "links": nexus_links(),
+                "step": "build",
+                "tool": "sh",
+                "outcome": "ok",
+                "exit_code": 0,
+                "skip_when": "false",
+                "pass_when": "true",
+                "output": {"stdout_tail": "ok", "files": ["a", "b"]}
+            }),
+        );
+        assert_eq!(ok.exit_code, Some(0));
+        assert!(ok.output.is_some());
+
+        let skipped: JobStepFinished = nexus_round_trip(
+            "job.step_finished",
+            json!({
+                "meta": {"source": "nexus", "subject": "job_1"},
+                "job_id": "job_1",
+                "state": "running",
+                "step_index": 2,
+                "step": "deploy",
+                "tool": "sh",
+                "outcome": "skipped",
+                "skip_when": "true"
+            }),
+        );
+        assert_eq!(skipped.exit_code, None);
+        assert!(!to_wire_json(&skipped).unwrap().contains("exit_code"));
+
+        let ready: JobArtifactsReady = nexus_round_trip(
+            "job.artifacts_ready",
+            json!({
+                "meta": {"source": "nexus", "subject": "job_1"},
+                "job_id": "job_1",
+                "state": "collecting",
+                "commit": "0123abcd",
+                "artifacts": [
+                    {"name": "app.tar", "bytes": "9007199254740992", "sha256": "deadbeef", "url": "https://nexus.example.invalid/a/app.tar"},
+                    {"name": "log.txt", "bytes": "1"}
+                ],
+                "artifact_bytes": "9007199254740993"
+            }),
+        );
+        assert_eq!(ready.artifact_bytes, 9_007_199_254_740_993);
+        assert_eq!(ready.artifacts[0].bytes, 9_007_199_254_740_992);
+
+        let finished: JobFinished = nexus_round_trip(
+            "job.finished",
+            json!({
+                "meta": {"source": "nexus", "subject": "job_1"},
+                "job_id": "job_1",
+                "owner": "flow",
+                "state": "failed",
+                "at": "2026-12-17T08:30:00+00:00",
+                "links": nexus_links(),
+                "error": "step test failed",
+                "error_detail": {"step": "test", "exit_code": 1.0}
+            }),
+        );
+        assert_eq!(finished.state, "failed");
+        assert!(finished.error_detail.is_some());
+    }
+
+    #[test]
+    fn nexus_vm_events_round_trip() {
+        let exited: VmEvent = nexus_round_trip(
+            "vm.exited",
+            json!({
+                "meta": {"source": "nexus", "subject": "vm_1"},
+                "type": "exited",
+                "vm_id": "vm_1",
+                "vm_name": "worker-1",
+                "node_id": "node_1",
+                "owner": "adjutant",
+                "runs_as": "flow-dev",
+                "state": "stopped",
+                "exit_code": 0,
+                "reason": "exited",
+                "timestamp": "2026-12-17T08:30:00+00:00",
+                "tags": ["worker"],
+                "labels": {"repo": "proto"}
+            }),
+        );
+        assert_eq!(exited.exit_code, Some(0));
+        let draining: VmEvent = nexus_round_trip(
+            "vm.draining",
+            json!({
+                "meta": {"source": "nexus", "subject": "vm_1"},
+                "type": "draining",
+                "vm_id": "vm_1",
+                "state": "running",
+                "timestamp": "2026-12-17T08:30:00+00:00",
+                "drain_deadline": "2026-12-17T08:31:00+00:00",
+                "metadata": {"by": "admin"}
+            }),
+        );
+        assert_eq!(draining.exit_code, None);
+        assert!(draining.drain_deadline.is_some());
+    }
+
+    #[test]
+    fn nexus_webhook_admin_round_trip() {
+        let sub: WebhookSubscription = nexus_body_round_trip(json!({
+            "id": "wh_1",
+            "url": "https://hooks.example.invalid/nexus",
+            "label_filter": [{"key": "repo", "value": "proto", "has_value": true}, {"key": "ci"}],
+            "events": ["job.finished", "vm.exited"],
+            "created_at": "2026-12-17T08:30:00+00:00",
+            "disabled": true,
+            "disabled_reason": "too_many_failures",
+            "owner": "flow",
+            "metadata": {"team": "flow"}
+        }));
+        assert!(sub.label_filter[0].has_value);
+        assert!(!sub.label_filter[1].has_value);
+        let delivery: WebhookDelivery = nexus_body_round_trip(json!({
+            "webhook_id": "wh_1",
+            "type": "job.finished",
+            "attempted_at": "2026-12-17T08:30:00+00:00",
+            "status_code": 503,
+            "error": "service unavailable",
+            "next_retry_at": "2026-12-17T08:31:00+00:00",
+            "replay": true
+        }));
+        assert_eq!(delivery.status_code, 503);
+    }
+
+    #[test]
+    fn nexus_tolerates_unknown_fields() {
+        let vm: StandardWebhook<VmEvent> = from_standard_webhook(
+            r#"{"type":"vm.stopped","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"type":"stopped","vmId":"vm_1","future":{"a":[1]}}}"#,
+        )
+        .unwrap();
+        assert_eq!(vm.data.vm_id, "vm_1");
+        assert_eq!(vm.data.exit_code, None);
+        assert_eq!(
+            to_wire_value(&vm.data).unwrap(),
+            json!({"type": "stopped", "vm_id": "vm_1"})
+        );
+        let step: StandardWebhook<JobStepFinished> = from_standard_webhook(
+            r#"{"type":"job.step_finished","timestamp":"2026-12-17T08:30:00Z","data":{"job_id":"job_1","exit_code":0}}"#,
+        )
+        .unwrap();
+        assert_eq!(step.data.exit_code, Some(0));
+        let ready: JobArtifactsReady = from_wire_json(
+            r#"{"artifact_bytes":42,"artifacts":[{"name":"a","bytes":"7","extra":true}]}"#,
+        )
+        .unwrap();
+        assert_eq!(ready.artifact_bytes, 42);
+        assert_eq!(ready.artifacts[0].bytes, 7);
+        let sub: WebhookSubscription = from_wire_json(
+            r#"{"id":"wh_1","labelFilter":[{"key":"repo"}],"secret":"write-only","future":1}"#,
+        )
+        .unwrap();
+        assert_eq!(sub.id, "wh_1");
+        assert_eq!(sub.label_filter[0].key, "repo");
     }
 }

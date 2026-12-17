@@ -28,6 +28,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.hive.v1)
         }
     }
+    pub mod nexus {
+        // @@protoc_insertion_point(attribute:workfort.nexus.v1)
+        pub mod v1 {
+            include!("workfort/nexus/v1/workfort.nexus.v1.rs");
+            // @@protoc_insertion_point(workfort.nexus.v1)
+        }
+    }
     pub mod pylon {
         // @@protoc_insertion_point(attribute:workfort.pylon.v1)
         pub mod v1 {

@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus compute job events (Standard Webhooks `job.*` payloads, Nexus
+// v0.44.0+). Jobs are workflow-agnostic: callers correlate through `owner`,
+// `labels` and `metadata`. States, lanes and outcomes are open lowercase
+// strings so new values never require a schema change.
+
+// JobLinks points at the job in the Nexus API and web UI.
+message JobLinks {
+  string api = 1;
+  string web = 2;
+}
+
+// ArtifactRef is one artifact collected from a job.
+message ArtifactRef {
+  string name = 1;
+  // Size in bytes. ProtoJSON serializes int64 as a JSON string (for example
+  // "1048576"); decoders accept both strings and numbers.
+  int64 bytes = 2;
+  // Lowercase hex SHA-256 digest.
+  string sha256 = 3;
+  string url = 4;
+}
+
+// JobSubmitted is the `job.submitted` event.
+message JobSubmitted {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque job ID.
+  string job_id = 2;
+  string owner = 3;
+  map<string, string> labels = 4;
+  // Open lowercase state (for example "queued").
+  string state = 5;
+  google.protobuf.Timestamp at = 6;
+  JobLinks links = 7;
+  int32 priority = 8;
+  // Open scheduling lane (for example "main", "background", "build",
+  // "cluster").
+  string lane = 9;
+  int32 attempt = 10;
+  // Job ID this job retries, when it is a retry.
+  string retry_of = 11;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 12;
+}
+
+// JobStarted is the `job.started` event.
+message JobStarted {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque job ID.
+  string job_id = 2;
+  string owner = 3;
+  map<string, string> labels = 4;
+  // Open lowercase state (for example "running").
+  string state = 5;
+  google.protobuf.Timestamp at = 6;
+  JobLinks links = 7;
+  int32 attempt = 8;
+  // Open scheduling lane.
+  string lane = 9;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 10;
+}
+
+// JobStepFinished is the `job.step_finished` event.
+message JobStepFinished {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque job ID.
+  string job_id = 2;
+  string owner = 3;
+  map<string, string> labels = 4;
+  // Open lowercase job state.
+  string state = 5;
+  google.protobuf.Timestamp at = 6;
+  JobLinks links = 7;
+  // Zero-based step index.
+  int32 step_index = 8;
+  // Step name.
+  string step = 9;
+  // Tool the step ran.
+  string tool = 10;
+  // Open lowercase outcome: "ok", "failed", "guard", "guard_unreadable",
+  // "timeout", "stalled", "cancelled", "skipped".
+  string outcome = 11;
+  // Process exit code. Explicit presence keeps exit code 0 distinct from an
+  // absent exit code (for example a skipped step).
+  optional int32 exit_code = 12;
+  string error = 13;
+  // Evaluated skip condition: "true", "false" or "error: ...".
+  string skip_when = 14;
+  // Evaluated pass condition: "true", "false" or "error: ...".
+  string pass_when = 15;
+  // Schemaless per-step tool output.
+  google.protobuf.Struct output = 16;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 17;
+}
+
+// JobArtifactsReady is the `job.artifacts_ready` event.
+message JobArtifactsReady {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque job ID.
+  string job_id = 2;
+  string owner = 3;
+  map<string, string> labels = 4;
+  // Open lowercase state (for example "collecting").
+  string state = 5;
+  google.protobuf.Timestamp at = 6;
+  JobLinks links = 7;
+  // Commit the artifacts were built from.
+  string commit = 8;
+  repeated ArtifactRef artifacts = 9;
+  // Total artifact size in bytes. ProtoJSON serializes int64 as a JSON
+  // string; decoders accept both strings and numbers.
+  int64 artifact_bytes = 10;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 11;
+}
+
+// JobFinished is the `job.finished` event.
+message JobFinished {
+  workfort.common.v1.EventMeta meta = 1;
+  // Opaque job ID.
+  string job_id = 2;
+  string owner = 3;
+  map<string, string> labels = 4;
+  // Open lowercase terminal state: "done", "failed", "cancelled".
+  string state = 5;
+  google.protobuf.Timestamp at = 6;
+  JobLinks links = 7;
+  string error = 8;
+  // Schemaless machine-readable failure detail.
+  google.protobuf.Struct error_detail = 9;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 10;
+}

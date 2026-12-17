@@ -14,6 +14,7 @@ import (
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	hivev1 "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1"
+	nexusv1 "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1"
 	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
 	sharkfinv1 "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -868,5 +869,157 @@ func TestPylonWebhooksRoundTrip(t *testing.T) {
 	}
 	if !gotTheme.GetCleared() || gotTheme.Fort != nil || gotTheme.GetTheme().Theme != nil {
 		t.Fatalf("decode: %v", &gotTheme)
+	}
+}
+
+var nexusCamels = []string{"jobId", "retryOf", "stepIndex", "exitCode", "skipWhen", "passWhen", "artifactBytes", "errorDetail", "labelFilter", "createdAt", "disabledReason", "vmId", "vmName", "nodeId", "runsAs", "drainDeadline", "webhookId", "attemptedAt", "statusCode", "nextRetryAt"}
+
+func TestNexusWebhooksRoundTrip(t *testing.T) {
+	meta := func(subject string) *commonv1.EventMeta { return &commonv1.EventMeta{Source: "nexus", Subject: subject} }
+	links := &nexusv1.JobLinks{Api: "https://nexus.example.invalid/v1/jobs/job_1", Web: "https://nexus.example.invalid/jobs/job_1"}
+	labels := map[string]string{"repo": "proto"}
+	zero, one := int32(0), int32(1)
+	submitted := &nexusv1.JobSubmitted{
+		Meta: meta("job_1"), JobId: "job_1", Owner: "flow", Labels: labels, State: "queued", At: timestamppb.New(firedAt),
+		Links: links, Priority: 5, Lane: "build", Attempt: 2, RetryOf: "job_0", Metadata: mustStruct(t, map[string]any{"trace": "x"}),
+	}
+	stepOK := &nexusv1.JobStepFinished{
+		Meta: meta("job_1"), JobId: "job_1", Owner: "flow", State: "running", At: timestamppb.New(firedAt), Links: links,
+		StepIndex: 0, Step: "build", Tool: "sh", Outcome: "ok", ExitCode: &zero, SkipWhen: "false", PassWhen: "true",
+		Output: mustStruct(t, map[string]any{"stdout_tail": "ok", "files": []any{"a", "b"}}),
+	}
+	stepFailed := &nexusv1.JobStepFinished{
+		Meta: meta("job_1"), JobId: "job_1", State: "running", At: timestamppb.New(firedAt),
+		StepIndex: 1, Step: "test", Tool: "sh", Outcome: "failed", ExitCode: &one, Error: "exit status 1",
+	}
+	stepSkipped := &nexusv1.JobStepFinished{
+		Meta: meta("job_1"), JobId: "job_1", State: "running", At: timestamppb.New(firedAt),
+		StepIndex: 2, Step: "deploy", Tool: "sh", Outcome: "skipped", SkipWhen: "true",
+	}
+	ready := &nexusv1.JobArtifactsReady{
+		Meta: meta("job_1"), JobId: "job_1", Owner: "flow", Labels: labels, State: "collecting", At: timestamppb.New(firedAt), Links: links,
+		Commit: "0123abcd", ArtifactBytes: 9007199254740993,
+		Artifacts: []*nexusv1.ArtifactRef{{Name: "app.tar", Bytes: 9007199254740992, Sha256: "deadbeef", Url: "https://nexus.example.invalid/a/app.tar"}, {Name: "log.txt", Bytes: 1}},
+	}
+	finished := &nexusv1.JobFinished{
+		Meta: meta("job_1"), JobId: "job_1", Owner: "flow", Labels: labels, State: "failed", At: timestamppb.New(firedAt), Links: links,
+		Error: "step test failed", ErrorDetail: mustStruct(t, map[string]any{"step": "test", "exit_code": 1}),
+	}
+	vmExited := &nexusv1.VmEvent{
+		Meta: meta("vm_1"), Type: "exited", VmId: "vm_1", VmName: "worker-1", NodeId: "node_1", Owner: "adjutant", RunsAs: "flow-dev",
+		State: "stopped", ExitCode: &zero, Reason: "exited", Timestamp: timestamppb.New(firedAt), Tags: []string{"worker"}, Labels: labels,
+	}
+	vmDraining := &nexusv1.VmEvent{
+		Meta: meta("vm_1"), Type: "draining", VmId: "vm_1", State: "running", Timestamp: timestamppb.New(firedAt),
+		DrainDeadline: timestamppb.New(firedAt.Add(time.Minute)), Metadata: mustStruct(t, map[string]any{"by": "admin"}),
+	}
+
+	cases := []struct {
+		typ   string
+		msg   proto.Message
+		wants []string
+		nots  []string
+	}{
+		{"job.submitted", submitted, []string{`"job_id":"job_1"`, `"owner":"flow"`, `"labels":{"repo":"proto"}`, `"state":"queued"`, `"at":"2026-12-17T08:30:00Z"`, `"links":{"api":"https://nexus.example.invalid/v1/jobs/job_1","web":"https://nexus.example.invalid/jobs/job_1"}`, `"priority":5`, `"lane":"build"`, `"attempt":2`, `"retry_of":"job_0"`, `"metadata":{"trace":"x"}`}, nil},
+		{"job.step_finished", stepOK, []string{`"step":"build"`, `"outcome":"ok"`, `"exit_code":0`, `"skip_when":"false"`, `"pass_when":"true"`, `"output":{"files":["a","b"],"stdout_tail":"ok"}`}, []string{"step_index"}},
+		{"job.step_finished", stepFailed, []string{`"step_index":1`, `"exit_code":1`, `"error":"exit status 1"`}, nil},
+		{"job.step_finished", stepSkipped, []string{`"outcome":"skipped"`, `"skip_when":"true"`}, []string{"exit_code"}},
+		{"job.artifacts_ready", ready, []string{`"commit":"0123abcd"`, `"artifacts":[{"name":"app.tar","bytes":"9007199254740992","sha256":"deadbeef","url":"https://nexus.example.invalid/a/app.tar"},{"name":"log.txt","bytes":"1"}]`, `"artifact_bytes":"9007199254740993"`}, nil},
+		{"job.finished", finished, []string{`"state":"failed"`, `"error":"step test failed"`, `"error_detail":{"exit_code":1,"step":"test"}`}, nil},
+		{"vm.exited", vmExited, []string{`"type":"exited","vm_id":"vm_1","vm_name":"worker-1","node_id":"node_1","owner":"adjutant","runs_as":"flow-dev","state":"stopped","exit_code":0,"reason":"exited","timestamp":"2026-12-17T08:30:00Z","tags":["worker"],"labels":{"repo":"proto"}`}, nil},
+		{"vm.draining", vmDraining, []string{`"drain_deadline":"2026-12-17T08:31:00Z"`, `"metadata":{"by":"admin"}`}, []string{"exit_code"}},
+	}
+	for _, tc := range cases {
+		raw, err := wire.MarshalStandardWebhook(tc.typ, firedAt, tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(raw), `{"type":"`+tc.typ+`","timestamp":"2026-12-17T08:30:00Z","data":{"meta":{"source":"nexus"`) {
+			t.Errorf("envelope: %s", raw)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
+			}
+		}
+		for _, not := range append(tc.nots, nexusCamels...) {
+			if strings.Contains(string(raw), not) {
+				t.Errorf("%s: unexpected %q in %s", tc.typ, not, raw)
+			}
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		gotTyp, _, err := wire.UnmarshalStandardWebhook(raw, back)
+		if err != nil || gotTyp != tc.typ {
+			t.Fatalf("%s: %q %v", tc.typ, gotTyp, err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("%s mismatch:\n got %v\nwant %v", tc.typ, back, tc.msg)
+		}
+	}
+
+	// exit_code 0 survives decoding and stays distinct from an absent exit code.
+	var step nexusv1.JobStepFinished
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"job.step_finished","timestamp":"2026-12-17T08:30:00Z","data":{"job_id":"job_1","exit_code":0}}`), &step); err != nil {
+		t.Fatal(err)
+	}
+	if step.ExitCode == nil || step.GetExitCode() != 0 {
+		t.Fatalf("exit_code 0 lost: %v", &step)
+	}
+	var vm nexusv1.VmEvent
+	if _, _, err := wire.UnmarshalStandardWebhook([]byte(`{"type":"vm.stopped","timestamp":"2026-12-17T08:30:00Z","x":1,"data":{"type":"stopped","vmId":"vm_1","future":{"a":[1]}}}`), &vm); err != nil {
+		t.Fatal(err)
+	}
+	if vm.ExitCode != nil || vm.GetVmId() != "vm_1" || vm.GetType() != "stopped" {
+		t.Fatalf("decode: %v", &vm)
+	}
+	// int64 byte counts decode from both JSON strings and numbers.
+	var gotReady nexusv1.JobArtifactsReady
+	if err := wire.Unmarshal([]byte(`{"artifact_bytes":42,"artifacts":[{"name":"a","bytes":"7","extra":true}]}`), &gotReady); err != nil {
+		t.Fatal(err)
+	}
+	if gotReady.GetArtifactBytes() != 42 || gotReady.GetArtifacts()[0].GetBytes() != 7 {
+		t.Fatalf("decode: %v", &gotReady)
+	}
+}
+
+func TestNexusWebhookAdminRoundTrip(t *testing.T) {
+	sub := &nexusv1.WebhookSubscription{
+		Id: "wh_1", Url: "https://hooks.example.invalid/nexus",
+		LabelFilter: []*nexusv1.LabelSelector{{Key: "repo", Value: "proto", HasValue: true}, {Key: "ci"}},
+		Events:      []string{"job.finished", "vm.exited"}, CreatedAt: timestamppb.New(firedAt),
+		Disabled: true, DisabledReason: "too_many_failures", Owner: "flow", Metadata: mustStruct(t, map[string]any{"team": "flow"}),
+	}
+	delivery := &nexusv1.WebhookDelivery{
+		WebhookId: "wh_1", Type: "job.finished", AttemptedAt: timestamppb.New(firedAt), StatusCode: 503,
+		Error: "service unavailable", NextRetryAt: timestamppb.New(firedAt.Add(time.Minute)), Replay: true,
+	}
+	for _, tc := range []struct {
+		msg  proto.Message
+		want string
+	}{
+		{sub, `{"id":"wh_1","url":"https://hooks.example.invalid/nexus","label_filter":[{"key":"repo","value":"proto","has_value":true},{"key":"ci"}],"events":["job.finished","vm.exited"],"created_at":"2026-12-17T08:30:00Z","disabled":true,"disabled_reason":"too_many_failures","owner":"flow","metadata":{"team":"flow"}}`},
+		{delivery, `{"webhook_id":"wh_1","type":"job.finished","attempted_at":"2026-12-17T08:30:00Z","status_code":503,"error":"service unavailable","next_retry_at":"2026-12-17T08:31:00Z","replay":true}`},
+	} {
+		raw, err := wire.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(raw) != tc.want {
+			t.Errorf("got  %s\nwant %s", raw, tc.want)
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		if err := wire.Unmarshal(raw, back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(tc.msg, back) {
+			t.Fatalf("mismatch:\n got %v\nwant %v", back, tc.msg)
+		}
+	}
+	var got nexusv1.WebhookSubscription
+	if err := wire.Unmarshal([]byte(`{"id":"wh_1","labelFilter":[{"key":"repo"}],"secret":"write-only","future":1}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetId() != "wh_1" || got.GetLabelFilter()[0].GetKey() != "repo" || got.GetLabelFilter()[0].GetHasValue() {
+		t.Fatalf("decode: %v", &got)
 	}
 }

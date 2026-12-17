@@ -18,3 +18,6 @@ export * from "./gen/workfort/sharkfin/v1/handle_pb.js";
 export * from "./gen/workfort/sharkfin/v1/a2ui_pb.js";
 export * from "./gen/workfort/pylon/v1/service_pb.js";
 export * from "./gen/workfort/pylon/v1/theme_pb.js";
+export * from "./gen/workfort/nexus/v1/job_pb.js";
+export * from "./gen/workfort/nexus/v1/webhook_pb.js";
+export * from "./gen/workfort/nexus/v1/vm_pb.js";
