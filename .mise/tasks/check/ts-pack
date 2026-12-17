@@ -4,7 +4,7 @@
 #
 # Usage: mise run check:ts-pack
 #
-# Builds ts/, runs `pnpm pack`, checks the tarball holds dist/ (the root
+# Builds ts/, runs `pnpm pack`, checks the tarball holds README.md and dist/ (the root
 # .gitignore ignores dist/, so a packing regression would drop it), then
 # unpacks it into a throwaway consumer and imports it with Node and tsc.
 # @bufbuild/protobuf and typescript come from ts/node_modules, so no network
@@ -34,6 +34,7 @@ listing="$(tar -tzf "$tarball")"
 missing=0
 for entry in \
   package/package.json \
+  package/README.md \
   package/dist/index.js \
   package/dist/index.d.ts \
   package/dist/wire.js \
