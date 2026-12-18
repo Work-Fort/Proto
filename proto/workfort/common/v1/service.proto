@@ -28,4 +28,9 @@ message ServiceManifest {
   optional string status = 11;
   // Schemaless escape hatch; omitted from ProtoJSON when unset.
   google.protobuf.Struct metadata = 12;
+  // Path of the service's declarative slash-command manifest (for example
+  // "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+  // to the service's base URL: no scheme, host or ".." segments. Omitted when
+  // unset.
+  optional string commands_path = 13;
 }

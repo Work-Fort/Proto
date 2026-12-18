@@ -293,6 +293,34 @@ mod tests {
     }
 
     #[test]
+    fn manifest_commands_path() {
+        let set = ServiceManifest {
+            name: "flow".into(),
+            commands_path: Some("/ui/commands.json".into()),
+            ..Default::default()
+        };
+        assert_eq!(
+            to_wire_value(&set).unwrap(),
+            json!({"name": "flow", "commands_path": "/ui/commands.json"})
+        );
+        let raw = to_wire_json(&set).unwrap();
+        assert!(!raw.contains("commandsPath"), "{raw}");
+        assert_eq!(from_wire_json::<ServiceManifest>(&raw).unwrap(), set);
+
+        let unset = ServiceManifest {
+            name: "flow".into(),
+            ..Default::default()
+        };
+        let raw = to_wire_json(&unset).unwrap();
+        assert_eq!(raw, r#"{"name":"flow"}"#);
+        assert_eq!(from_wire_json::<ServiceManifest>(&raw).unwrap(), unset);
+
+        let camel: ServiceManifest =
+            from_wire_json(r#"{"name":"flow","commandsPath":"/v1/commands"}"#).unwrap();
+        assert_eq!(camel.commands_path.as_deref(), Some("/v1/commands"));
+    }
+
+    #[test]
     fn struct_list_value_and_map_round_trip() {
         let wire = json!({
             "work_item_id": "wi_1",
@@ -893,7 +921,7 @@ mod tests {
         assert_eq!(answered.data.reply_seq, None);
     }
 
-    const PYLON_CAMELS: [&str; 11] = [
+    const PYLON_CAMELS: [&str; 12] = [
         "serviceId",
         "baseUrl",
         "httpStatus",
@@ -903,6 +931,7 @@ mod tests {
         "setupMode",
         "adminOnly",
         "uiHash",
+        "commandsPath",
         "issuerUrl",
         "clientId",
     ];
@@ -921,7 +950,8 @@ mod tests {
             "notification_path": "/api/notifications",
             "version": "v1.2.3",
             "ui_hash": "abc123",
-            "metadata": {"icon": "flow"}
+            "metadata": {"icon": "flow"},
+            "commands_path": "/v1/commands"
         })
     }
 
@@ -967,7 +997,12 @@ mod tests {
         }));
         assert_eq!(list.services[0].ui_hash.as_deref(), Some("abc123"));
         assert_eq!(list.services[0].ws_paths, vec!["/ws".to_string()]);
+        assert_eq!(
+            list.services[0].commands_path.as_deref(),
+            Some("/v1/commands")
+        );
         assert_eq!(list.services[1].version, None);
+        assert_eq!(list.services[1].commands_path, None);
         assert_eq!(list.services[1].display, "");
         let discovery: DiscoveryResponse = pylon_body_round_trip(json!({
             "fort": "home",
@@ -1049,6 +1084,7 @@ mod tests {
         assert_eq!(list.services[0].base_url, "http://flow:8080");
         assert_eq!(list.services[0].version, None);
         assert_eq!(list.services[0].notification_path, None);
+        assert_eq!(list.services[0].commands_path, None);
         let disc: DiscoveryResponse = from_wire_json(
             r#"{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}"#,
         )

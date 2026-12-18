@@ -735,6 +735,9 @@ impl serde::Serialize for ServiceEntry {
         if self.metadata.is_some() {
             len += 1;
         }
+        if self.commands_path.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEntry", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -778,6 +781,9 @@ impl serde::Serialize for ServiceEntry {
         if let Some(v) = self.metadata.as_ref() {
             struct_ser.serialize_field("metadata", v)?;
         }
+        if let Some(v) = self.commands_path.as_ref() {
+            struct_ser.serialize_field("commands_path", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -808,6 +814,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             "ui_hash",
             "uiHash",
             "metadata",
+            "commands_path",
+            "commandsPath",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -826,6 +834,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             Version,
             UiHash,
             Metadata,
+            CommandsPath,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -862,6 +871,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             "version" => Ok(GeneratedField::Version),
                             "uiHash" | "ui_hash" => Ok(GeneratedField::UiHash),
                             "metadata" => Ok(GeneratedField::Metadata),
+                            "commandsPath" | "commands_path" => Ok(GeneratedField::CommandsPath),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -895,6 +905,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                 let mut version__ = None;
                 let mut ui_hash__ = None;
                 let mut metadata__ = None;
+                let mut commands_path__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -981,6 +992,12 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             }
                             metadata__ = map_.next_value()?;
                         }
+                        GeneratedField::CommandsPath => {
+                            if commands_path__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commandsPath"));
+                            }
+                            commands_path__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1001,6 +1018,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                     version: version__,
                     ui_hash: ui_hash__,
                     metadata: metadata__,
+                    commands_path: commands_path__,
                 })
             }
         }

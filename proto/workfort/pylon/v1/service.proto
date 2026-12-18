@@ -32,6 +32,11 @@ message ServiceEntry {
   optional string ui_hash = 13;
   // Schemaless escape hatch.
   google.protobuf.Struct metadata = 14;
+  // Path of the service's declarative slash-command manifest (for example
+  // "/v1/commands" or "/ui/commands.json"), copied from the service's
+  // workfort.common.v1.ServiceManifest. A safe "/"-prefixed path relative to
+  // base_url: no scheme, host or ".." segments. Omitted when unset.
+  optional string commands_path = 15;
 }
 
 // ServiceList is the body of `GET /api/services`.

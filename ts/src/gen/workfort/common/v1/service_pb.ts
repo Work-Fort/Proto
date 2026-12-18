@@ -11,7 +11,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/service.proto.
  */
 export const file_workfort_common_v1_service: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIs0CCg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0QhQKEl9ub3RpZmljYXRpb25fcGF0aEIKCghfdmVyc2lvbkIKCghfdWlfaGFzaEIJCgdfc3RhdHVzQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21tb24vdjE7Y29tbW9udjFiBnByb3RvMw", [file_google_protobuf_struct]);
+  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIvsCCg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhoKDWNvbW1hbmRzX3BhdGgYDSABKAlIBIgBAUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCCQoHX3N0YXR1c0IQCg5fY29tbWFuZHNfcGF0aEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
 
 /**
  * ServiceManifest is the body of a service's `GET /ui/health` response.
@@ -89,6 +89,16 @@ export type ServiceManifest = Message<"workfort.common.v1.ServiceManifest"> & {
    * @generated from field: google.protobuf.Struct metadata = 12;
    */
   metadata?: JsonObject | undefined;
+
+  /**
+   * Path of the service's declarative slash-command manifest (for example
+   * "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+   * to the service's base URL: no scheme, host or ".." segments. Omitted when
+   * unset.
+   *
+   * @generated from field: optional string commands_path = 13;
+   */
+  commandsPath?: string | undefined;
 };
 
 /**

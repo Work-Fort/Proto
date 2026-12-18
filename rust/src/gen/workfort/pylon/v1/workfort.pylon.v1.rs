@@ -39,6 +39,12 @@ pub struct ServiceEntry {
     /// Schemaless escape hatch.
     #[prost(message, optional, tag="14")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Path of the service's declarative slash-command manifest (for example
+    /// "/v1/commands" or "/ui/commands.json"), copied from the service's
+    /// workfort.common.v1.ServiceManifest. A safe "/"-prefixed path relative to
+    /// base_url: no scheme, host or ".." segments. Omitted when unset.
+    #[prost(string, optional, tag="15")]
+    pub commands_path: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// ServiceList is the body of `GET /api/services`.
 #[derive(Clone, PartialEq, ::prost::Message)]
