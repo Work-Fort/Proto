@@ -44,7 +44,12 @@ type ServiceManifest struct {
 	// Health status (for example "ok"), as emitted by Sharkfin.
 	Status *string `protobuf:"bytes,11,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Schemaless escape hatch; omitted from ProtoJSON when unset.
-	Metadata      *structpb.Struct `protobuf:"bytes,12,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata *structpb.Struct `protobuf:"bytes,12,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Path of the service's declarative slash-command manifest (for example
+	// "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+	// to the service's base URL: no scheme, host or ".." segments. Omitted when
+	// unset.
+	CommandsPath  *string `protobuf:"bytes,13,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -163,11 +168,18 @@ func (x *ServiceManifest) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *ServiceManifest) GetCommandsPath() string {
+	if x != nil && x.CommandsPath != nil {
+		return *x.CommandsPath
+	}
+	return ""
+}
+
 var File_workfort_common_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xbe\x03\n" +
+	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xfa\x03\n" +
 	"\x0fServiceManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -183,13 +195,15 @@ const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\aui_hash\x18\n" +
 	" \x01(\tH\x02R\x06uiHash\x88\x01\x01\x12\x1b\n" +
 	"\x06status\x18\v \x01(\tH\x03R\x06status\x88\x01\x01\x123\n" +
-	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadataB\x14\n" +
+	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
+	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01B\x14\n" +
 	"\x12_notification_pathB\n" +
 	"\n" +
 	"\b_versionB\n" +
 	"\n" +
 	"\b_ui_hashB\t\n" +
-	"\a_statusB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
+	"\a_statusB\x10\n" +
+	"\x0e_commands_pathB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
 
 var (
 	file_workfort_common_v1_service_proto_rawDescOnce sync.Once

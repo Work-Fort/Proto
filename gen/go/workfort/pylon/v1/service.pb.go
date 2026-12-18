@@ -48,7 +48,12 @@ type ServiceEntry struct {
 	Version          *string  `protobuf:"bytes,12,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	UiHash           *string  `protobuf:"bytes,13,opt,name=ui_hash,json=uiHash,proto3,oneof" json:"ui_hash,omitempty"`
 	// Schemaless escape hatch.
-	Metadata      *structpb.Struct `protobuf:"bytes,14,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata *structpb.Struct `protobuf:"bytes,14,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Path of the service's declarative slash-command manifest (for example
+	// "/v1/commands" or "/ui/commands.json"), copied from the service's
+	// workfort.common.v1.ServiceManifest. A safe "/"-prefixed path relative to
+	// base_url: no scheme, host or ".." segments. Omitted when unset.
+	CommandsPath  *string `protobuf:"bytes,15,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -179,6 +184,13 @@ func (x *ServiceEntry) GetMetadata() *structpb.Struct {
 		return x.Metadata
 	}
 	return nil
+}
+
+func (x *ServiceEntry) GetCommandsPath() string {
+	if x != nil && x.CommandsPath != nil {
+		return *x.CommandsPath
+	}
+	return ""
 }
 
 // ServiceList is the body of `GET /api/services`.
@@ -552,7 +564,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xdc\x03\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x98\x04\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -570,12 +582,14 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\x11notification_path\x18\v \x01(\tH\x00R\x10notificationPath\x88\x01\x01\x12\x1d\n" +
 	"\aversion\x18\f \x01(\tH\x01R\aversion\x88\x01\x01\x12\x1c\n" +
 	"\aui_hash\x18\r \x01(\tH\x02R\x06uiHash\x88\x01\x01\x123\n" +
-	"\bmetadata\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bmetadataB\x14\n" +
+	"\bmetadata\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
+	"\rcommands_path\x18\x0f \x01(\tH\x03R\fcommandsPath\x88\x01\x01B\x14\n" +
 	"\x12_notification_pathB\n" +
 	"\n" +
 	"\b_versionB\n" +
 	"\n" +
-	"\b_ui_hash\"J\n" +
+	"\b_ui_hashB\x10\n" +
+	"\x0e_commands_path\"J\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +

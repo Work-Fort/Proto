@@ -74,6 +74,17 @@ describe("toWireJson", () => {
     );
     expect(json).toEqual({ name: "sharkfin", ws_paths: ["/ws"], status: "ok" });
   });
+
+  it("round-trips ServiceManifest commands_path when set and omits it when unset", () => {
+    const set = create(ServiceManifestSchema, { name: "flow", commandsPath: "/ui/commands.json" });
+    const raw = toWireJsonString(ServiceManifestSchema, set);
+    expect(raw).toBe('{"name":"flow","commands_path":"/ui/commands.json"}');
+    expect(equals(ServiceManifestSchema, fromWireJsonString(ServiceManifestSchema, raw), set)).toBe(true);
+    const unset = create(ServiceManifestSchema, { name: "flow" });
+    expect(toWireJsonString(ServiceManifestSchema, unset)).toBe('{"name":"flow"}');
+    expect(fromWireJsonString(ServiceManifestSchema, '{"name":"flow"}').commandsPath).toBeUndefined();
+    expect(fromWireJsonString(ServiceManifestSchema, '{"commandsPath":"/v1/commands"}').commandsPath).toBe("/v1/commands");
+  });
 });
 
 describe("fromWireJson", () => {
@@ -618,6 +629,7 @@ describe("workfort.pylon.v1", () => {
     version: "v1.2.3",
     ui_hash: "abc123",
     metadata: { icon: "flow" },
+    commands_path: "/v1/commands",
   };
   const actor = { id: "u_1", username: "kaz", kind: "user" };
   const bodies: { name: string; schema: DescMessage; wire: JsonObject }[] = [
@@ -675,7 +687,7 @@ describe("workfort.pylon.v1", () => {
       wire: { meta: { source: "pylon", subject: "home" }, fort: "home", cleared: true, actor, occurred_at: "2026-12-17T08:30:00Z" },
     },
   ];
-  const camels = ["serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "issuerUrl", "clientId"];
+  const camels = ["serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "commandsPath", "issuerUrl", "clientId"];
 
   for (const tc of bodies) {
     it(`round-trips ${tc.name} as snake_case ProtoJSON`, () => {
@@ -705,7 +717,9 @@ describe("workfort.pylon.v1", () => {
     const list = fromWireJson(ServiceListSchema, bodies[0]!.wire);
     expect(list.services[0]?.uiHash).toBe("abc123");
     expect(list.services[0]?.metadata).toEqual({ icon: "flow" });
+    expect(list.services[0]?.commandsPath).toBe("/v1/commands");
     expect(list.services[1]?.version).toBeUndefined();
+    expect(list.services[1]?.commandsPath).toBeUndefined();
     expect(list.services[1]?.display).toBe("");
     const connected = fromWireJson(ServiceConnectedSchema, events[0]!.wire);
     expect(connected.httpStatus).toBe(267);
@@ -723,6 +737,7 @@ describe("workfort.pylon.v1", () => {
     expect(list.services[0]?.baseUrl).toBe("http://flow:8080");
     expect(list.services[0]?.version).toBeUndefined();
     expect(list.services[0]?.notificationPath).toBeUndefined();
+    expect(list.services[0]?.commandsPath).toBeUndefined();
     const disc = fromWireJsonString(DiscoveryResponseSchema, '{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}');
     expect(disc.fort).toBeUndefined();
     expect(disc.oidc?.issuerUrl).toBe("https://id.example.invalid");

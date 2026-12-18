@@ -143,6 +143,12 @@ pub struct ServiceManifest {
     /// Schemaless escape hatch; omitted from ProtoJSON when unset.
     #[prost(message, optional, tag="12")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Path of the service's declarative slash-command manifest (for example
+    /// "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+    /// to the service's base URL: no scheme, host or ".." segments. Omitted when
+    /// unset.
+    #[prost(string, optional, tag="13")]
+    pub commands_path: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// ThemePayload is the body of `GET /api/theme`.
 #[derive(Clone, PartialEq, ::prost::Message)]
