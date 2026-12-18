@@ -613,6 +613,9 @@ impl serde::Serialize for Notification {
         if self.metadata.is_some() {
             len += 1;
         }
+        if self.sound.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.common.v1.Notification", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -650,6 +653,9 @@ impl serde::Serialize for Notification {
         if let Some(v) = self.metadata.as_ref() {
             struct_ser.serialize_field("metadata", v)?;
         }
+        if let Some(v) = self.sound.as_ref() {
+            struct_ser.serialize_field("sound", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -676,6 +682,7 @@ impl<'de> serde::Deserialize<'de> for Notification {
             "sent_at",
             "sentAt",
             "metadata",
+            "sound",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -692,6 +699,7 @@ impl<'de> serde::Deserialize<'de> for Notification {
             Route,
             SentAt,
             Metadata,
+            Sound,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -726,6 +734,7 @@ impl<'de> serde::Deserialize<'de> for Notification {
                             "route" => Ok(GeneratedField::Route),
                             "sentAt" | "sent_at" => Ok(GeneratedField::SentAt),
                             "metadata" => Ok(GeneratedField::Metadata),
+                            "sound" => Ok(GeneratedField::Sound),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -757,6 +766,7 @@ impl<'de> serde::Deserialize<'de> for Notification {
                 let mut route__ = None;
                 let mut sent_at__ = None;
                 let mut metadata__ = None;
+                let mut sound__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -831,6 +841,12 @@ impl<'de> serde::Deserialize<'de> for Notification {
                             }
                             metadata__ = map_.next_value()?;
                         }
+                        GeneratedField::Sound => {
+                            if sound__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sound"));
+                            }
+                            sound__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -849,6 +865,7 @@ impl<'de> serde::Deserialize<'de> for Notification {
                     route: route__.unwrap_or_default(),
                     sent_at: sent_at__,
                     metadata: metadata__,
+                    sound: sound__,
                 })
             }
         }
@@ -1310,6 +1327,9 @@ impl serde::Serialize for ServiceManifest {
         if self.commands_path.is_some() {
             len += 1;
         }
+        if !self.notification_sounds.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.common.v1.ServiceManifest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -1350,6 +1370,9 @@ impl serde::Serialize for ServiceManifest {
         if let Some(v) = self.commands_path.as_ref() {
             struct_ser.serialize_field("commands_path", v)?;
         }
+        if !self.notification_sounds.is_empty() {
+            struct_ser.serialize_field("notification_sounds", &self.notification_sounds)?;
+        }
         struct_ser.end()
     }
 }
@@ -1379,6 +1402,8 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
             "metadata",
             "commands_path",
             "commandsPath",
+            "notification_sounds",
+            "notificationSounds",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1396,6 +1421,7 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
             Status,
             Metadata,
             CommandsPath,
+            NotificationSounds,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1431,6 +1457,7 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                             "status" => Ok(GeneratedField::Status),
                             "metadata" => Ok(GeneratedField::Metadata),
                             "commandsPath" | "commands_path" => Ok(GeneratedField::CommandsPath),
+                            "notificationSounds" | "notification_sounds" => Ok(GeneratedField::NotificationSounds),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1463,6 +1490,7 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                 let mut status__ = None;
                 let mut metadata__ = None;
                 let mut commands_path__ = None;
+                let mut notification_sounds__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -1543,6 +1571,14 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                             }
                             commands_path__ = map_.next_value()?;
                         }
+                        GeneratedField::NotificationSounds => {
+                            if notification_sounds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notificationSounds"));
+                            }
+                            notification_sounds__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1562,6 +1598,7 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                     status: status__,
                     metadata: metadata__,
                     commands_path: commands_path__,
+                    notification_sounds: notification_sounds__.unwrap_or_default(),
                 })
             }
         }

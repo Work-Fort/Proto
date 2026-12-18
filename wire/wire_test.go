@@ -265,6 +265,75 @@ func TestManifestCommandsPath(t *testing.T) {
 	}
 }
 
+func TestManifestNotificationSounds(t *testing.T) {
+	for _, tc := range []struct {
+		msg  *commonv1.ServiceManifest
+		want string
+	}{
+		{&commonv1.ServiceManifest{Name: "sharkfin", NotificationSounds: map[string]string{"urgent": "/ui/sounds/urgent.wav", "default": "/ui/sounds/default.wav"}}, `{"name":"sharkfin","notification_sounds":{"default":"/ui/sounds/default.wav","urgent":"/ui/sounds/urgent.wav"}}`},
+		{&commonv1.ServiceManifest{Name: "sharkfin"}, `{"name":"sharkfin"}`},
+		{&commonv1.ServiceManifest{Name: "sharkfin", NotificationSounds: map[string]string{}}, `{"name":"sharkfin"}`},
+	} {
+		raw, err := wire.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(raw) != tc.want {
+			t.Errorf("Marshal:\n got %s\nwant %s", raw, tc.want)
+		}
+		if strings.Contains(string(raw), "notificationSounds") {
+			t.Errorf("camelCase key emitted: %s", raw)
+		}
+		var back commonv1.ServiceManifest
+		if err := wire.Unmarshal(raw, &back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(tc.msg, &back) {
+			t.Fatalf("mismatch:\n got %v\nwant %v", &back, tc.msg)
+		}
+	}
+	var camel commonv1.ServiceManifest
+	if err := wire.Unmarshal([]byte(`{"name":"sharkfin","notificationSounds":{"ping":"/ping.wav"}}`), &camel); err != nil {
+		t.Fatal(err)
+	}
+	if camel.GetNotificationSounds()["ping"] != "/ping.wav" {
+		t.Fatalf("camelCase decode: %v", &camel)
+	}
+}
+
+func TestNotificationSound(t *testing.T) {
+	sound := "urgent"
+	for _, tc := range []struct {
+		msg  *commonv1.Notification
+		want string
+	}{
+		{&commonv1.Notification{Id: "n_1", Urgency: "active", Sound: &sound}, `{"id":"n_1","urgency":"active","sound":"urgent"}`},
+		{&commonv1.Notification{Id: "n_1", Urgency: "passive"}, `{"id":"n_1","urgency":"passive"}`},
+	} {
+		raw, err := wire.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(raw) != tc.want {
+			t.Errorf("Marshal:\n got %s\nwant %s", raw, tc.want)
+		}
+		var back commonv1.Notification
+		if err := wire.Unmarshal(raw, &back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(tc.msg, &back) {
+			t.Fatalf("mismatch:\n got %v\nwant %v", &back, tc.msg)
+		}
+	}
+	var unset commonv1.Notification
+	if err := wire.Unmarshal([]byte(`{"id":"n_1"}`), &unset); err != nil {
+		t.Fatal(err)
+	}
+	if unset.Sound != nil {
+		t.Fatalf("sound should be unset: %v", &unset)
+	}
+}
+
 func TestCombineUpstreamEventRoundTrip(t *testing.T) {
 	ev := &combinev1.UpstreamEvent{
 		Meta:         &commonv1.EventMeta{Source: "combine", Subject: "proto", TraceId: "tr_1"},
@@ -745,21 +814,22 @@ func TestSharkfinWebhooksRoundTrip(t *testing.T) {
 func TestPylonWireRoundTrip(t *testing.T) {
 	notif, version, uiHash, commands := "/api/notifications", "v1.2.3", "abc123", "/v1/commands"
 	entry := &pylonv1.ServiceEntry{
-		Name:             "flow",
-		Label:            "Flow",
-		Route:            "/flow",
-		BaseUrl:          "http://flow:8080",
-		Ui:               true,
-		Connected:        true,
-		SetupMode:        false,
-		AdminOnly:        true,
-		Display:          "nav",
-		WsPaths:          []string{"/ws"},
-		NotificationPath: &notif,
-		Version:          &version,
-		UiHash:           &uiHash,
-		Metadata:         mustStruct(t, map[string]any{"icon": "flow"}),
-		CommandsPath:     &commands,
+		Name:               "flow",
+		Label:              "Flow",
+		Route:              "/flow",
+		BaseUrl:            "http://flow:8080",
+		Ui:                 true,
+		Connected:          true,
+		SetupMode:          false,
+		AdminOnly:          true,
+		Display:            "nav",
+		WsPaths:            []string{"/ws"},
+		NotificationPath:   &notif,
+		Version:            &version,
+		UiHash:             &uiHash,
+		Metadata:           mustStruct(t, map[string]any{"icon": "flow"}),
+		CommandsPath:       &commands,
+		NotificationSounds: map[string]string{"default": "/ui/sounds/default.wav"},
 	}
 	list := &pylonv1.ServiceList{Services: []*pylonv1.ServiceEntry{entry, {Name: "hive", BaseUrl: "http://hive:8080"}}}
 	fort := "home"
@@ -772,7 +842,7 @@ func TestPylonWireRoundTrip(t *testing.T) {
 		wants []string
 	}{
 		{list, []string{
-			`{"services":[{"name":"flow","label":"Flow","route":"/flow","base_url":"http://flow:8080","ui":true,"connected":true,"admin_only":true,"display":"nav","ws_paths":["/ws"],"notification_path":"/api/notifications","version":"v1.2.3","ui_hash":"abc123","metadata":{"icon":"flow"},"commands_path":"/v1/commands"}`,
+			`{"services":[{"name":"flow","label":"Flow","route":"/flow","base_url":"http://flow:8080","ui":true,"connected":true,"admin_only":true,"display":"nav","ws_paths":["/ws"],"notification_path":"/api/notifications","version":"v1.2.3","ui_hash":"abc123","metadata":{"icon":"flow"},"commands_path":"/v1/commands","notification_sounds":{"default":"/ui/sounds/default.wav"}}`,
 			`{"name":"hive","base_url":"http://hive:8080"}]}`,
 		}},
 		{discovery, []string{`{"fort":"home","oidc":{"issuer_url":"https://id.example.invalid","client_id":"scope","scopes":["openid","profile"]}}`}},
@@ -800,7 +870,7 @@ func TestPylonWireRoundTrip(t *testing.T) {
 	if err := wire.Unmarshal([]byte(`{"services":[{"name":"flow","baseUrl":"http://flow:8080","future":true}],"next":"x"}`), &gotList); err != nil {
 		t.Fatal(err)
 	}
-	if s := gotList.GetServices()[0]; s.GetName() != "flow" || s.GetBaseUrl() != "http://flow:8080" || s.Version != nil || s.UiHash != nil || s.NotificationPath != nil || s.CommandsPath != nil || s.GetDisplay() != "" {
+	if s := gotList.GetServices()[0]; s.GetName() != "flow" || s.GetBaseUrl() != "http://flow:8080" || s.Version != nil || s.UiHash != nil || s.NotificationPath != nil || s.CommandsPath != nil || len(s.NotificationSounds) != 0 || s.GetDisplay() != "" {
 		t.Fatalf("decode: %v", &gotList)
 	}
 	var gotDisc pylonv1.DiscoveryResponse
@@ -879,7 +949,7 @@ func TestPylonWebhooksRoundTrip(t *testing.T) {
 				t.Errorf("%s: missing %s in %s", tc.typ, want, raw)
 			}
 		}
-		for _, camel := range []string{"serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "commandsPath"} {
+		for _, camel := range []string{"serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "commandsPath", "notificationSounds"} {
 			if strings.Contains(string(raw), camel) {
 				t.Errorf("%s: camelCase key %q in %s", tc.typ, camel, raw)
 			}

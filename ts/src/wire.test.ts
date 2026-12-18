@@ -37,6 +37,7 @@ import {
   MessagePostedSchema,
   EventMetaSchema,
   ScheduleFiredSchema,
+  NotificationSchema,
   ServiceManifestSchema,
   WebhookEnvelopeSchema,
   WorkItemTransitionedSchema,
@@ -84,6 +85,34 @@ describe("toWireJson", () => {
     expect(toWireJsonString(ServiceManifestSchema, unset)).toBe('{"name":"flow"}');
     expect(fromWireJsonString(ServiceManifestSchema, '{"name":"flow"}').commandsPath).toBeUndefined();
     expect(fromWireJsonString(ServiceManifestSchema, '{"commandsPath":"/v1/commands"}').commandsPath).toBe("/v1/commands");
+  });
+
+  it("round-trips ServiceManifest notification_sounds when populated and omits it when empty", () => {
+    const set = create(ServiceManifestSchema, {
+      name: "sharkfin",
+      notificationSounds: { urgent: "/ui/sounds/urgent.wav", default: "/ui/sounds/default.wav" },
+    });
+    const raw = toWireJsonString(ServiceManifestSchema, set);
+    expect(JSON.parse(raw)).toEqual({
+      name: "sharkfin",
+      notification_sounds: { default: "/ui/sounds/default.wav", urgent: "/ui/sounds/urgent.wav" },
+    });
+    expect(raw).not.toContain("notificationSounds");
+    expect(equals(ServiceManifestSchema, fromWireJsonString(ServiceManifestSchema, raw), set)).toBe(true);
+    const empty = create(ServiceManifestSchema, { name: "sharkfin" });
+    expect(toWireJsonString(ServiceManifestSchema, empty)).toBe('{"name":"sharkfin"}');
+    expect(fromWireJsonString(ServiceManifestSchema, '{"name":"sharkfin"}').notificationSounds).toEqual({});
+    expect(fromWireJsonString(ServiceManifestSchema, '{"notificationSounds":{"ping":"/ping.wav"}}').notificationSounds).toEqual({ ping: "/ping.wav" });
+  });
+
+  it("round-trips Notification sound when set and omits it when unset", () => {
+    const set = create(NotificationSchema, { id: "n_1", urgency: "active", sound: "urgent" });
+    const raw = toWireJsonString(NotificationSchema, set);
+    expect(raw).toBe('{"id":"n_1","urgency":"active","sound":"urgent"}');
+    expect(equals(NotificationSchema, fromWireJsonString(NotificationSchema, raw), set)).toBe(true);
+    const unset = create(NotificationSchema, { id: "n_1", urgency: "passive" });
+    expect(toWireJsonString(NotificationSchema, unset)).toBe('{"id":"n_1","urgency":"passive"}');
+    expect(fromWireJsonString(NotificationSchema, '{"id":"n_1"}').sound).toBeUndefined();
   });
 });
 
@@ -630,6 +659,7 @@ describe("workfort.pylon.v1", () => {
     ui_hash: "abc123",
     metadata: { icon: "flow" },
     commands_path: "/v1/commands",
+    notification_sounds: { default: "/ui/sounds/default.wav" },
   };
   const actor = { id: "u_1", username: "kaz", kind: "user" };
   const bodies: { name: string; schema: DescMessage; wire: JsonObject }[] = [
@@ -687,7 +717,7 @@ describe("workfort.pylon.v1", () => {
       wire: { meta: { source: "pylon", subject: "home" }, fort: "home", cleared: true, actor, occurred_at: "2026-12-17T08:30:00Z" },
     },
   ];
-  const camels = ["serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "commandsPath", "issuerUrl", "clientId"];
+  const camels = ["serviceId", "baseUrl", "httpStatus", "occurredAt", "wsPaths", "notificationPath", "setupMode", "adminOnly", "uiHash", "commandsPath", "notificationSounds", "issuerUrl", "clientId"];
 
   for (const tc of bodies) {
     it(`round-trips ${tc.name} as snake_case ProtoJSON`, () => {
@@ -718,8 +748,10 @@ describe("workfort.pylon.v1", () => {
     expect(list.services[0]?.uiHash).toBe("abc123");
     expect(list.services[0]?.metadata).toEqual({ icon: "flow" });
     expect(list.services[0]?.commandsPath).toBe("/v1/commands");
+    expect(list.services[0]?.notificationSounds).toEqual({ default: "/ui/sounds/default.wav" });
     expect(list.services[1]?.version).toBeUndefined();
     expect(list.services[1]?.commandsPath).toBeUndefined();
+    expect(list.services[1]?.notificationSounds).toEqual({});
     expect(list.services[1]?.display).toBe("");
     const connected = fromWireJson(ServiceConnectedSchema, events[0]!.wire);
     expect(connected.httpStatus).toBe(267);
@@ -738,6 +770,7 @@ describe("workfort.pylon.v1", () => {
     expect(list.services[0]?.version).toBeUndefined();
     expect(list.services[0]?.notificationPath).toBeUndefined();
     expect(list.services[0]?.commandsPath).toBeUndefined();
+    expect(list.services[0]?.notificationSounds).toEqual({});
     const disc = fromWireJsonString(DiscoveryResponseSchema, '{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}');
     expect(disc.fort).toBeUndefined();
     expect(disc.oidc?.issuerUrl).toBe("https://id.example.invalid");

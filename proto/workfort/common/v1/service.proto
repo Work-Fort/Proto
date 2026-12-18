@@ -33,4 +33,11 @@ message ServiceManifest {
   // to the service's base URL: no scheme, host or ".." segments. Omitted when
   // unset.
   optional string commands_path = 13;
+  // Custom notification sounds: an optional map of sound key to asset path.
+  // Keys match ^[a-z0-9_-]{1,32}$ (for example "default", "urgent", or a
+  // custom key); at most 8 entries. Each value is a safe "/"-prefixed path
+  // relative to the service's base URL pointing to a 16-bit PCM .wav asset,
+  // at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
+  // percent-encoded traversal. Omitted from ProtoJSON when empty.
+  map<string, string> notification_sounds = 14;
 }

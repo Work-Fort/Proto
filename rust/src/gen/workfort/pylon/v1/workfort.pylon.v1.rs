@@ -45,6 +45,12 @@ pub struct ServiceEntry {
     /// base_url: no scheme, host or ".." segments. Omitted when unset.
     #[prost(string, optional, tag="15")]
     pub commands_path: ::core::option::Option<::prost::alloc::string::String>,
+    /// Custom notification sounds (sound key to safe "/"-prefixed .wav asset
+    /// path relative to base_url), copied from the service's
+    /// workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
+    /// empty.
+    #[prost(map="string, string", tag="16")]
+    pub notification_sounds: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// ServiceList is the body of `GET /api/services`.
 #[derive(Clone, PartialEq, ::prost::Message)]
