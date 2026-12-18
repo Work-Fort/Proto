@@ -53,9 +53,14 @@ type ServiceEntry struct {
 	// "/v1/commands" or "/ui/commands.json"), copied from the service's
 	// workfort.common.v1.ServiceManifest. A safe "/"-prefixed path relative to
 	// base_url: no scheme, host or ".." segments. Omitted when unset.
-	CommandsPath  *string `protobuf:"bytes,15,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CommandsPath *string `protobuf:"bytes,15,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
+	// Custom notification sounds (sound key to safe "/"-prefixed .wav asset
+	// path relative to base_url), copied from the service's
+	// workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
+	// empty.
+	NotificationSounds map[string]string `protobuf:"bytes,16,rep,name=notification_sounds,json=notificationSounds,proto3" json:"notification_sounds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ServiceEntry) Reset() {
@@ -191,6 +196,13 @@ func (x *ServiceEntry) GetCommandsPath() string {
 		return *x.CommandsPath
 	}
 	return ""
+}
+
+func (x *ServiceEntry) GetNotificationSounds() map[string]string {
+	if x != nil {
+		return x.NotificationSounds
+	}
+	return nil
 }
 
 // ServiceList is the body of `GET /api/services`.
@@ -564,7 +576,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x98\x04\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xc9\x05\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -583,7 +595,11 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\aversion\x18\f \x01(\tH\x01R\aversion\x88\x01\x01\x12\x1c\n" +
 	"\aui_hash\x18\r \x01(\tH\x02R\x06uiHash\x88\x01\x01\x123\n" +
 	"\bmetadata\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
-	"\rcommands_path\x18\x0f \x01(\tH\x03R\fcommandsPath\x88\x01\x01B\x14\n" +
+	"\rcommands_path\x18\x0f \x01(\tH\x03R\fcommandsPath\x88\x01\x01\x12h\n" +
+	"\x13notification_sounds\x18\x10 \x03(\v27.workfort.pylon.v1.ServiceEntry.NotificationSoundsEntryR\x12notificationSounds\x1aE\n" +
+	"\x17NotificationSoundsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x14\n" +
 	"\x12_notification_pathB\n" +
 	"\n" +
 	"\b_versionB\n" +
@@ -646,7 +662,7 @@ func file_workfort_pylon_v1_service_proto_rawDescGZIP() []byte {
 	return file_workfort_pylon_v1_service_proto_rawDescData
 }
 
-var file_workfort_pylon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_workfort_pylon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_pylon_v1_service_proto_goTypes = []any{
 	(*ServiceEntry)(nil),          // 0: workfort.pylon.v1.ServiceEntry
 	(*ServiceList)(nil),           // 1: workfort.pylon.v1.ServiceList
@@ -654,30 +670,32 @@ var file_workfort_pylon_v1_service_proto_goTypes = []any{
 	(*DiscoveryResponse)(nil),     // 3: workfort.pylon.v1.DiscoveryResponse
 	(*ServiceConnected)(nil),      // 4: workfort.pylon.v1.ServiceConnected
 	(*ServiceDisconnected)(nil),   // 5: workfort.pylon.v1.ServiceDisconnected
-	nil,                           // 6: workfort.pylon.v1.ServiceConnected.LabelsEntry
-	nil,                           // 7: workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	(*structpb.Struct)(nil),       // 8: google.protobuf.Struct
-	(*v1.EventMeta)(nil),          // 9: workfort.common.v1.EventMeta
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	nil,                           // 6: workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
+	nil,                           // 7: workfort.pylon.v1.ServiceConnected.LabelsEntry
+	nil,                           // 8: workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
+	(*v1.EventMeta)(nil),          // 10: workfort.common.v1.EventMeta
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
 }
 var file_workfort_pylon_v1_service_proto_depIdxs = []int32{
-	8,  // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
-	0,  // 1: workfort.pylon.v1.ServiceList.services:type_name -> workfort.pylon.v1.ServiceEntry
-	2,  // 2: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
-	9,  // 3: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
-	0,  // 4: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
-	10, // 5: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
-	6,  // 6: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
-	8,  // 7: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
-	9,  // 8: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
-	10, // 9: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
-	7,  // 10: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	8,  // 11: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	9,  // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
+	6,  // 1: workfort.pylon.v1.ServiceEntry.notification_sounds:type_name -> workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
+	0,  // 2: workfort.pylon.v1.ServiceList.services:type_name -> workfort.pylon.v1.ServiceEntry
+	2,  // 3: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
+	10, // 4: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
+	0,  // 5: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
+	11, // 6: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
+	7,  // 7: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
+	9,  // 8: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
+	10, // 9: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
+	11, // 10: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
+	8,  // 11: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	9,  // 12: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_service_proto_init() }
@@ -695,7 +713,7 @@ func file_workfort_pylon_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_service_proto_rawDesc), len(file_workfort_pylon_v1_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

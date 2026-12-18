@@ -33,6 +33,13 @@ pub struct Notification {
     /// Sharkfin's seq or attachments) not modelled in a service package.
     #[prost(message, optional, tag="12")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Optional sound key referencing the sending service's
+    /// workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
+    /// it with the fallback chain: explicit sound, then the urgency default
+    /// ("active" -> "urgent", "passive" -> "default"), then "default", then the
+    /// system default sound. Omitted when unset.
+    #[prost(string, optional, tag="13")]
+    pub sound: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// NotificationDismissed is a flat dismiss frame on the
 /// `/notifications/subscribe` stream (not a oneof wrapper, for wire
@@ -149,6 +156,14 @@ pub struct ServiceManifest {
     /// unset.
     #[prost(string, optional, tag="13")]
     pub commands_path: ::core::option::Option<::prost::alloc::string::String>,
+    /// Custom notification sounds: an optional map of sound key to asset path.
+    /// Keys match ^\[a-z0-9_-\]{1,32}$ (for example "default", "urgent", or a
+    /// custom key); at most 8 entries. Each value is a safe "/"-prefixed path
+    /// relative to the service's base URL pointing to a 16-bit PCM .wav asset,
+    /// at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
+    /// percent-encoded traversal. Omitted from ProtoJSON when empty.
+    #[prost(map="string, string", tag="14")]
+    pub notification_sounds: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// ThemePayload is the body of `GET /api/theme`.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -37,6 +37,11 @@ message ServiceEntry {
   // workfort.common.v1.ServiceManifest. A safe "/"-prefixed path relative to
   // base_url: no scheme, host or ".." segments. Omitted when unset.
   optional string commands_path = 15;
+  // Custom notification sounds (sound key to safe "/"-prefixed .wav asset
+  // path relative to base_url), copied from the service's
+  // workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
+  // empty.
+  map<string, string> notification_sounds = 16;
 }
 
 // ServiceList is the body of `GET /api/services`.

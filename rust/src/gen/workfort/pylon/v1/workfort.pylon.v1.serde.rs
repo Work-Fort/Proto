@@ -738,6 +738,9 @@ impl serde::Serialize for ServiceEntry {
         if self.commands_path.is_some() {
             len += 1;
         }
+        if !self.notification_sounds.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEntry", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -784,6 +787,9 @@ impl serde::Serialize for ServiceEntry {
         if let Some(v) = self.commands_path.as_ref() {
             struct_ser.serialize_field("commands_path", v)?;
         }
+        if !self.notification_sounds.is_empty() {
+            struct_ser.serialize_field("notification_sounds", &self.notification_sounds)?;
+        }
         struct_ser.end()
     }
 }
@@ -816,6 +822,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             "metadata",
             "commands_path",
             "commandsPath",
+            "notification_sounds",
+            "notificationSounds",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -835,6 +843,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             UiHash,
             Metadata,
             CommandsPath,
+            NotificationSounds,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -872,6 +881,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             "uiHash" | "ui_hash" => Ok(GeneratedField::UiHash),
                             "metadata" => Ok(GeneratedField::Metadata),
                             "commandsPath" | "commands_path" => Ok(GeneratedField::CommandsPath),
+                            "notificationSounds" | "notification_sounds" => Ok(GeneratedField::NotificationSounds),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -906,6 +916,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                 let mut ui_hash__ = None;
                 let mut metadata__ = None;
                 let mut commands_path__ = None;
+                let mut notification_sounds__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -998,6 +1009,14 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             }
                             commands_path__ = map_.next_value()?;
                         }
+                        GeneratedField::NotificationSounds => {
+                            if notification_sounds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notificationSounds"));
+                            }
+                            notification_sounds__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1019,6 +1038,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                     ui_hash: ui_hash__,
                     metadata: metadata__,
                     commands_path: commands_path__,
+                    notification_sounds: notification_sounds__.unwrap_or_default(),
                 })
             }
         }

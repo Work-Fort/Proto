@@ -185,7 +185,9 @@ mod tests {
         CommitAuthor, CommitInfo, PullRequestEvent, PullRequestInfo, RepoPushed, RepositoryInfo,
         UpstreamEvent, UpstreamEventPage,
     };
-    use crate::workfort::common::v1::{ActorRef, EventMeta, ServiceManifest, WebhookEnvelope};
+    use crate::workfort::common::v1::{
+        ActorRef, EventMeta, Notification, ServiceManifest, WebhookEnvelope,
+    };
     use crate::workfort::flow::v1::{
         AgentWake, Milestone, MilestoneActivated, MilestoneCompleted, ScheduleFired, WorkItemRef,
         WorkItemTransitioned,
@@ -318,6 +320,74 @@ mod tests {
         let camel: ServiceManifest =
             from_wire_json(r#"{"name":"flow","commandsPath":"/v1/commands"}"#).unwrap();
         assert_eq!(camel.commands_path.as_deref(), Some("/v1/commands"));
+    }
+
+    #[test]
+    fn manifest_notification_sounds() {
+        let set = ServiceManifest {
+            name: "sharkfin".into(),
+            notification_sounds: [
+                ("urgent".to_string(), "/ui/sounds/urgent.wav".to_string()),
+                ("default".to_string(), "/ui/sounds/default.wav".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+            ..Default::default()
+        };
+        let raw = to_wire_json(&set).unwrap();
+        assert_eq!(
+            raw,
+            r#"{"name":"sharkfin","notification_sounds":{"default":"/ui/sounds/default.wav","urgent":"/ui/sounds/urgent.wav"}}"#
+        );
+        assert!(!raw.contains("notificationSounds"), "{raw}");
+        assert_eq!(from_wire_json::<ServiceManifest>(&raw).unwrap(), set);
+
+        let empty = ServiceManifest {
+            name: "sharkfin".into(),
+            ..Default::default()
+        };
+        let raw = to_wire_json(&empty).unwrap();
+        assert_eq!(raw, r#"{"name":"sharkfin"}"#);
+        assert_eq!(from_wire_json::<ServiceManifest>(&raw).unwrap(), empty);
+
+        let camel: ServiceManifest =
+            from_wire_json(r#"{"name":"sharkfin","notificationSounds":{"ping":"/ping.wav"}}"#)
+                .unwrap();
+        assert_eq!(
+            camel.notification_sounds.get("ping").map(String::as_str),
+            Some("/ping.wav")
+        );
+    }
+
+    #[test]
+    fn notification_sound() {
+        let set = Notification {
+            id: "n_1".into(),
+            urgency: "active".into(),
+            sound: Some("urgent".into()),
+            ..Default::default()
+        };
+        assert_eq!(
+            to_wire_value(&set).unwrap(),
+            json!({"id": "n_1", "urgency": "active", "sound": "urgent"})
+        );
+        let raw = to_wire_json(&set).unwrap();
+        assert_eq!(from_wire_json::<Notification>(&raw).unwrap(), set);
+
+        let unset = Notification {
+            id: "n_1".into(),
+            urgency: "passive".into(),
+            ..Default::default()
+        };
+        let raw = to_wire_json(&unset).unwrap();
+        assert_eq!(raw, r#"{"id":"n_1","urgency":"passive"}"#);
+        assert_eq!(from_wire_json::<Notification>(&raw).unwrap(), unset);
+        assert_eq!(
+            from_wire_json::<Notification>(r#"{"id":"n_1"}"#)
+                .unwrap()
+                .sound,
+            None
+        );
     }
 
     #[test]
@@ -921,7 +991,7 @@ mod tests {
         assert_eq!(answered.data.reply_seq, None);
     }
 
-    const PYLON_CAMELS: [&str; 12] = [
+    const PYLON_CAMELS: [&str; 13] = [
         "serviceId",
         "baseUrl",
         "httpStatus",
@@ -932,6 +1002,7 @@ mod tests {
         "adminOnly",
         "uiHash",
         "commandsPath",
+        "notificationSounds",
         "issuerUrl",
         "clientId",
     ];
@@ -951,7 +1022,8 @@ mod tests {
             "version": "v1.2.3",
             "ui_hash": "abc123",
             "metadata": {"icon": "flow"},
-            "commands_path": "/v1/commands"
+            "commands_path": "/v1/commands",
+            "notification_sounds": {"default": "/ui/sounds/default.wav"}
         })
     }
 
@@ -1002,7 +1074,15 @@ mod tests {
             Some("/v1/commands")
         );
         assert_eq!(list.services[1].version, None);
+        assert_eq!(
+            list.services[0]
+                .notification_sounds
+                .get("default")
+                .map(String::as_str),
+            Some("/ui/sounds/default.wav")
+        );
         assert_eq!(list.services[1].commands_path, None);
+        assert!(list.services[1].notification_sounds.is_empty());
         assert_eq!(list.services[1].display, "");
         let discovery: DiscoveryResponse = pylon_body_round_trip(json!({
             "fort": "home",
@@ -1085,6 +1165,7 @@ mod tests {
         assert_eq!(list.services[0].version, None);
         assert_eq!(list.services[0].notification_path, None);
         assert_eq!(list.services[0].commands_path, None);
+        assert!(list.services[0].notification_sounds.is_empty());
         let disc: DiscoveryResponse = from_wire_json(
             r#"{"oidc":{"issuer_url":"https://id.example.invalid","extra":1},"x":[1]}"#,
         )

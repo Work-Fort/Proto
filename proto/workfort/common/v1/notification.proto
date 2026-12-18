@@ -27,6 +27,12 @@ message Notification {
   // Schemaless escape hatch for service-specific extras (for example
   // Sharkfin's seq or attachments) not modelled in a service package.
   google.protobuf.Struct metadata = 12;
+  // Optional sound key referencing the sending service's
+  // workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
+  // it with the fallback chain: explicit sound, then the urgency default
+  // ("active" -> "urgent", "passive" -> "default"), then "default", then the
+  // system default sound. Omitted when unset.
+  optional string sound = 13;
 }
 
 // NotificationDismissed is a flat dismiss frame on the

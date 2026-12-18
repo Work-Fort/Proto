@@ -49,9 +49,16 @@ type ServiceManifest struct {
 	// "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
 	// to the service's base URL: no scheme, host or ".." segments. Omitted when
 	// unset.
-	CommandsPath  *string `protobuf:"bytes,13,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CommandsPath *string `protobuf:"bytes,13,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`
+	// Custom notification sounds: an optional map of sound key to asset path.
+	// Keys match ^[a-z0-9_-]{1,32}$ (for example "default", "urgent", or a
+	// custom key); at most 8 entries. Each value is a safe "/"-prefixed path
+	// relative to the service's base URL pointing to a 16-bit PCM .wav asset,
+	// at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
+	// percent-encoded traversal. Omitted from ProtoJSON when empty.
+	NotificationSounds map[string]string `protobuf:"bytes,14,rep,name=notification_sounds,json=notificationSounds,proto3" json:"notification_sounds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ServiceManifest) Reset() {
@@ -175,11 +182,18 @@ func (x *ServiceManifest) GetCommandsPath() string {
 	return ""
 }
 
+func (x *ServiceManifest) GetNotificationSounds() map[string]string {
+	if x != nil {
+		return x.NotificationSounds
+	}
+	return nil
+}
+
 var File_workfort_common_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xfa\x03\n" +
+	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xaf\x05\n" +
 	"\x0fServiceManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -196,7 +210,11 @@ const file_workfort_common_v1_service_proto_rawDesc = "" +
 	" \x01(\tH\x02R\x06uiHash\x88\x01\x01\x12\x1b\n" +
 	"\x06status\x18\v \x01(\tH\x03R\x06status\x88\x01\x01\x123\n" +
 	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
-	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01B\x14\n" +
+	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01\x12l\n" +
+	"\x13notification_sounds\x18\x0e \x03(\v2;.workfort.common.v1.ServiceManifest.NotificationSoundsEntryR\x12notificationSounds\x1aE\n" +
+	"\x17NotificationSoundsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x14\n" +
 	"\x12_notification_pathB\n" +
 	"\n" +
 	"\b_versionB\n" +
@@ -217,18 +235,20 @@ func file_workfort_common_v1_service_proto_rawDescGZIP() []byte {
 	return file_workfort_common_v1_service_proto_rawDescData
 }
 
-var file_workfort_common_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_workfort_common_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_workfort_common_v1_service_proto_goTypes = []any{
 	(*ServiceManifest)(nil), // 0: workfort.common.v1.ServiceManifest
-	(*structpb.Struct)(nil), // 1: google.protobuf.Struct
+	nil,                     // 1: workfort.common.v1.ServiceManifest.NotificationSoundsEntry
+	(*structpb.Struct)(nil), // 2: google.protobuf.Struct
 }
 var file_workfort_common_v1_service_proto_depIdxs = []int32{
-	1, // 0: workfort.common.v1.ServiceManifest.metadata:type_name -> google.protobuf.Struct
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: workfort.common.v1.ServiceManifest.metadata:type_name -> google.protobuf.Struct
+	1, // 1: workfort.common.v1.ServiceManifest.notification_sounds:type_name -> workfort.common.v1.ServiceManifest.NotificationSoundsEntry
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_workfort_common_v1_service_proto_init() }
@@ -243,7 +263,7 @@ func file_workfort_common_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_common_v1_service_proto_rawDesc), len(file_workfort_common_v1_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

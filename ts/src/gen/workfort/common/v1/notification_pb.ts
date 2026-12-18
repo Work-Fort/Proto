@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/notification.proto.
  */
 export const file_workfort_common_v1_notification: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9jb21tb24vdjEvbm90aWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5jb21tb24udjEijQIKDE5vdGlmaWNhdGlvbhIKCgJpZBgBIAEoCRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSDAoEZnJvbRgFIAEoCRIRCglmcm9tX3R5cGUYBiABKAkSDQoFdGl0bGUYByABKAkSDAoEYm9keRgIIAEoCRIPCgd1cmdlbmN5GAkgASgJEg0KBXJvdXRlGAogASgJEisKB3NlbnRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKCG1ldGFkYXRhGAwgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJeChVOb3RpZmljYXRpb25EaXNtaXNzZWQSDAoEdHlwZRgBIAEoCRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIQCgh1cF90b19pZBgEIAEoCUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("CiV3b3JrZm9ydC9jb21tb24vdjEvbm90aWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5jb21tb24udjEiqwIKDE5vdGlmaWNhdGlvbhIKCgJpZBgBIAEoCRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSDAoEZnJvbRgFIAEoCRIRCglmcm9tX3R5cGUYBiABKAkSDQoFdGl0bGUYByABKAkSDAoEYm9keRgIIAEoCRIPCgd1cmdlbmN5GAkgASgJEg0KBXJvdXRlGAogASgJEisKB3NlbnRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKCG1ldGFkYXRhGAwgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBISCgVzb3VuZBgNIAEoCUgAiAEBQggKBl9zb3VuZCJeChVOb3RpZmljYXRpb25EaXNtaXNzZWQSDAoEdHlwZRgBIAEoCRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIQCgh1cF90b19pZBgEIAEoCUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * Notification is a frame on the `/notifications/subscribe` WebSocket stream.
@@ -88,6 +88,17 @@ export type Notification = Message<"workfort.common.v1.Notification"> & {
    * @generated from field: google.protobuf.Struct metadata = 12;
    */
   metadata?: JsonObject | undefined;
+
+  /**
+   * Optional sound key referencing the sending service's
+   * workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
+   * it with the fallback chain: explicit sound, then the urgency default
+   * ("active" -> "urgent", "passive" -> "default"), then "default", then the
+   * system default sound. Omitted when unset.
+   *
+   * @generated from field: optional string sound = 13;
+   */
+  sound?: string | undefined;
 };
 
 /**

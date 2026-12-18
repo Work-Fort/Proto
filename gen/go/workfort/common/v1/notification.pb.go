@@ -43,7 +43,13 @@ type Notification struct {
 	SentAt  *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
 	// Schemaless escape hatch for service-specific extras (for example
 	// Sharkfin's seq or attachments) not modelled in a service package.
-	Metadata      *structpb.Struct `protobuf:"bytes,12,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata *structpb.Struct `protobuf:"bytes,12,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Optional sound key referencing the sending service's
+	// workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
+	// it with the fallback chain: explicit sound, then the urgency default
+	// ("active" -> "urgent", "passive" -> "default"), then "default", then the
+	// system default sound. Omitted when unset.
+	Sound         *string `protobuf:"bytes,13,opt,name=sound,proto3,oneof" json:"sound,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -162,6 +168,13 @@ func (x *Notification) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *Notification) GetSound() string {
+	if x != nil && x.Sound != nil {
+		return *x.Sound
+	}
+	return ""
+}
+
 // NotificationDismissed is a flat dismiss frame on the
 // `/notifications/subscribe` stream (not a oneof wrapper, for wire
 // compatibility with existing frame parsing).
@@ -239,7 +252,7 @@ var File_workfort_common_v1_notification_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_notification_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/common/v1/notification.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x02\n" +
+	"%workfort/common/v1/notification.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\x03\n" +
 	"\fNotification\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12!\n" +
@@ -253,7 +266,9 @@ const file_workfort_common_v1_notification_proto_rawDesc = "" +
 	"\x05route\x18\n" +
 	" \x01(\tR\x05route\x123\n" +
 	"\asent_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\x123\n" +
-	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\x82\x01\n" +
+	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12\x19\n" +
+	"\x05sound\x18\r \x01(\tH\x00R\x05sound\x88\x01\x01B\b\n" +
+	"\x06_sound\"\x82\x01\n" +
 	"\x15NotificationDismissed\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12!\n" +
@@ -294,6 +309,7 @@ func file_workfort_common_v1_notification_proto_init() {
 	if File_workfort_common_v1_notification_proto != nil {
 		return
 	}
+	file_workfort_common_v1_notification_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
