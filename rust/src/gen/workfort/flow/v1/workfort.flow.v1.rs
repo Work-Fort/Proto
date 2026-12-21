@@ -176,6 +176,108 @@ pub struct AgentWake {
     #[prost(message, optional, tag="10")]
     pub context: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Worker trace v1 transport, owned by Flow. The event types are in
+// workfort/adjutant/v1/worker_trace.proto.
+//
+// Limits (enforced by Flow and the runner, not by these types), all counted on
+// encoded protojson bytes:
+//    - an append request carries at most 256 events and 1 MiB;
+//    - one event is at most 64 KiB, and is bounded (truncated and marked)
+//      before it is enqueued;
+//    - an attempt stores at most 32 MiB (WorkerTraceConfig.max_bytes).
+// A request over a limit gets 413 with an AppendWorkerTraceResponse body
+// holding the last accepted seq, and the attempt is marked incomplete.
+//
+// Authorization: attempt_id is metadata, not a secret. Appends carry a
+// per-attempt capability in the X-Flow-Trace-Capability request header only.
+// The capability appears in no message, nor in WorkerTraceConfig. A wrong or
+// stale capability gets 403 and changes nothing.
+//
+// A valid prefix with no end event, a gap, a pending tool call or a hand-in
+// race is partial, never complete; a successful hand-in is never fabricated.
+
+/// Body of POST /v1/items/{id}/traces. Events must continue contiguously from
+/// the last accepted seq (the first request starts at 1). Re-sending identical
+/// events is accepted; an event that conflicts with a stored one is rejected.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AppendWorkerTraceRequest {
+    #[prost(string, tag="1")]
+    pub attempt_id: ::prost::alloc::string::String,
+    /// At most 256 events and 1 MiB per request.
+    #[prost(message, repeated, tag="2")]
+    pub events: ::prost::alloc::vec::Vec<super::super::adjutant::v1::WorkerTraceEvent>,
+}
+/// Also the typed 413 body for a request over a limit (the attempt is then
+/// marked incomplete).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AppendWorkerTraceResponse {
+    /// Highest seq stored for the attempt after this request.
+    #[prost(int64, tag="1")]
+    pub accepted_through_seq: i64,
+}
+/// Query of GET /v1/items/{id}/traces (restricted, audited read).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListWorkerTraceRequest {
+    #[prost(string, tag="1")]
+    pub attempt_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(int32, tag="3")]
+    pub page_size: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListWorkerTraceResponse {
+    #[prost(message, repeated, tag="1")]
+    pub events: ::prost::alloc::vec::Vec<super::super::adjutant::v1::WorkerTraceEvent>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// True when an end event is stored and every page has been returned.
+    #[prost(bool, tag="3")]
+    pub complete: bool,
+}
+/// Typed 409 body for a rejected append (conflict or gap). A 413 limit
+/// rejection is an AppendWorkerTraceResponse instead.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceAppendError {
+    #[prost(enumeration="WorkerTraceErrorCode", tag="1")]
+    pub code: i32,
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Highest seq stored for the attempt.
+    #[prost(int64, tag="3")]
+    pub accepted_through_seq: i64,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum WorkerTraceErrorCode {
+    Unspecified = 0,
+    /// An event differs from the stored event with the same seq.
+    Conflict = 1,
+    /// The first event does not continue from accepted_through_seq + 1.
+    Gap = 2,
+}
+impl WorkerTraceErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "WORKER_TRACE_ERROR_CODE_UNSPECIFIED",
+            Self::Conflict => "WORKER_TRACE_ERROR_CODE_CONFLICT",
+            Self::Gap => "WORKER_TRACE_ERROR_CODE_GAP",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "WORKER_TRACE_ERROR_CODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "WORKER_TRACE_ERROR_CODE_CONFLICT" => Some(Self::Conflict),
+            "WORKER_TRACE_ERROR_CODE_GAP" => Some(Self::Gap),
+            _ => None,
+        }
+    }
+}
 // This package is workflow-agnostic: it carries no Git, PR, CI, SDLC or VM
 // specific messages. Forge events live in workfort.combine.v1 and job/VM
 // lifecycle in workfort.nexus.v1. Template-specific data travels in the

@@ -2,6 +2,7 @@ package wire_test
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -1400,5 +1401,63 @@ func TestHiveModelContextRoundTrip(t *testing.T) {
 				t.Fatalf("round trip changed %v to %v", tc.msg, back)
 			}
 		})
+	}
+}
+
+func TestWorkerTraceGoldenRoundTrip(t *testing.T) {
+	raw, err := os.ReadFile("testdata/worker_trace_v1_fail_fix_pass.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var events []*adjutantv1.WorkerTraceEvent
+	for i, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		ev := &adjutantv1.WorkerTraceEvent{}
+		if err := wire.Unmarshal([]byte(line), ev); err != nil {
+			t.Fatalf("line %d: %v", i+1, err)
+		}
+		if ev.GetSeq() != int64(i+1) || ev.GetVersion() != 1 {
+			t.Fatalf("line %d: seq=%d version=%d", i+1, ev.GetSeq(), ev.GetVersion())
+		}
+		got, err := wire.Marshal(ev)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != line {
+			t.Fatalf("line %d:\n got %s\nwant %s", i+1, got, line)
+		}
+		events = append(events, ev)
+	}
+	if events[3].GetToolResult().GetExitCode() != 1 || events[5].GetToolResult().ExitCode == nil {
+		t.Fatal("exit codes lost (zero must stay present)")
+	}
+	if events[len(events)-1].GetEnd().GetStatus() != adjutantv1.WorkerTraceEndStatus_WORKER_TRACE_END_STATUS_COMPLETE {
+		t.Fatal("missing complete end")
+	}
+
+	req := &flowv1.AppendWorkerTraceRequest{AttemptId: "att_golden", Events: events}
+	list := &flowv1.ListWorkerTraceResponse{Events: events, NextPageToken: "p2", Complete: true}
+	resp := &flowv1.AppendWorkerTraceResponse{AcceptedThroughSeq: 10}
+	cfg := &adjutantv1.WorkerTraceConfig{}
+	if err := wire.Unmarshal([]byte(`{"enabled":true,"attempt_id":"att_golden","max_bytes":16777216}`), cfg); err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.GetEnabled() || cfg.GetMaxBytes() != 16<<20 {
+		t.Fatalf("config: %v", cfg)
+	}
+	for _, m := range []proto.Message{req, list, resp, cfg, &flowv1.WorkerTraceAppendError{Code: flowv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_GAP, Message: "gap", AcceptedThroughSeq: 4}, &flowv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
+		b, err := wire.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		back := m.ProtoReflect().New().Interface()
+		if err := wire.Unmarshal(b, back); err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(m, back) {
+			t.Fatalf("round trip changed %v to %v", m, back)
+		}
+	}
+	if err := wire.Unmarshal([]byte(`{"enabled":"yes"}`), &adjutantv1.WorkerTraceConfig{}); err == nil {
+		t.Fatal("invalid config must fail to parse")
 	}
 }

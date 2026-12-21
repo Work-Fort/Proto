@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "workfort/adjutant/v1/worker_trace.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Worker trace v1 transport, owned by Flow. The event types are in
+// workfort/adjutant/v1/worker_trace.proto.
+//
+// Limits (enforced by Flow and the runner, not by these types), all counted on
+// encoded protojson bytes:
+//   - an append request carries at most 256 events and 1 MiB;
+//   - one event is at most 64 KiB, and is bounded (truncated and marked)
+//     before it is enqueued;
+//   - an attempt stores at most 32 MiB (WorkerTraceConfig.max_bytes).
+// A request over a limit gets 413 with an AppendWorkerTraceResponse body
+// holding the last accepted seq, and the attempt is marked incomplete.
+//
+// Authorization: attempt_id is metadata, not a secret. Appends carry a
+// per-attempt capability in the X-Flow-Trace-Capability request header only.
+// The capability appears in no message, nor in WorkerTraceConfig. A wrong or
+// stale capability gets 403 and changes nothing.
+//
+// A valid prefix with no end event, a gap, a pending tool call or a hand-in
+// race is partial, never complete; a successful hand-in is never fabricated.
+
+// Body of POST /v1/items/{id}/traces. Events must continue contiguously from
+// the last accepted seq (the first request starts at 1). Re-sending identical
+// events is accepted; an event that conflicts with a stored one is rejected.
+message AppendWorkerTraceRequest {
+  string attempt_id = 1;
+  // At most 256 events and 1 MiB per request.
+  repeated workfort.adjutant.v1.WorkerTraceEvent events = 2;
+}
+
+// Also the typed 413 body for a request over a limit (the attempt is then
+// marked incomplete).
+message AppendWorkerTraceResponse {
+  // Highest seq stored for the attempt after this request.
+  int64 accepted_through_seq = 1;
+}
+
+// Query of GET /v1/items/{id}/traces (restricted, audited read).
+message ListWorkerTraceRequest {
+  string attempt_id = 1;
+  string page_token = 2;
+  int32 page_size = 3;
+}
+
+message ListWorkerTraceResponse {
+  repeated workfort.adjutant.v1.WorkerTraceEvent events = 1;
+  string next_page_token = 2;
+  // True when an end event is stored and every page has been returned.
+  bool complete = 3;
+}
+
+enum WorkerTraceErrorCode {
+  WORKER_TRACE_ERROR_CODE_UNSPECIFIED = 0;
+  // An event differs from the stored event with the same seq.
+  WORKER_TRACE_ERROR_CODE_CONFLICT = 1;
+  // The first event does not continue from accepted_through_seq + 1.
+  WORKER_TRACE_ERROR_CODE_GAP = 2;
+  // 3 was LIMIT_EXCEEDED; limit errors are a 413 AppendWorkerTraceResponse.
+  reserved 3;
+  reserved "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED";
+}
+
+// Typed 409 body for a rejected append (conflict or gap). A 413 limit
+// rejection is an AppendWorkerTraceResponse instead.
+message WorkerTraceAppendError {
+  WorkerTraceErrorCode code = 1;
+  string message = 2;
+  // Highest seq stored for the attempt.
+  int64 accepted_through_seq = 3;
+}

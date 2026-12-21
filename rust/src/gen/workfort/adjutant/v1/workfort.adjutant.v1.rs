@@ -150,5 +150,180 @@ pub struct AgentStateChanged {
     #[prost(string, tag="20")]
     pub reason: ::prost::alloc::string::String,
 }
+// Worker trace v1: a bounded, sanitized record of one worker attempt, captured
+// by the Adjutant worker runner and stored by Flow for model research.
+//
+// Never captured: hidden reasoning, credentials, provisioning prompts or
+// environment dumps. Events carry no outcome; Flow owns attempt identity and
+// outcome. The transport (append/list messages), limits, authorization header
+// and typed errors live in workfort/flow/v1/worker_trace.proto.
+
+/// WorkerTraceConfig is passed to the worker as protojson in the
+/// ADJUTANT_WORKER_TRACE_JSON environment variable. Absent or invalid means
+/// capture is off.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceConfig {
+    #[prost(bool, tag="1")]
+    pub enabled: bool,
+    /// Opaque attempt identifier the worker stamps on every event. Metadata,
+    /// not a credential.
+    #[prost(string, tag="2")]
+    pub attempt_id: ::prost::alloc::string::String,
+    /// Byte budget for the whole attempt; 0 means the default (32 MiB).
+    #[prost(int64, tag="3")]
+    pub max_bytes: i64,
+}
+/// How a field's text was altered before capture.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceMarkers {
+    /// Secrets or other sensitive spans were replaced by a placeholder.
+    #[prost(bool, tag="1")]
+    pub redacted: bool,
+    /// The text was cut to fit the per-event bound.
+    #[prost(bool, tag="2")]
+    pub truncated: bool,
+    /// Original size in bytes before truncation; 0 when not truncated.
+    #[prost(int64, tag="3")]
+    pub original_bytes: i64,
+}
+/// A tool the worker was offered.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkerTraceToolSchema {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub description: ::prost::alloc::string::String,
+    /// JSON schema of the tool's parameters.
+    #[prost(message, optional, tag="3")]
+    pub parameters: ::core::option::Option<::pbjson_types::Struct>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkerTraceStart {
+    #[prost(string, tag="1")]
+    pub runner: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+    /// The task text after scrubbing; never the provisioning prompt.
+    #[prost(string, tag="4")]
+    pub task: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="5")]
+    pub tool_schemas: ::prost::alloc::vec::Vec<WorkerTraceToolSchema>,
+    #[prost(message, optional, tag="6")]
+    pub task_markers: ::core::option::Option<WorkerTraceMarkers>,
+}
+/// Visible assistant text only, never hidden reasoning.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceAssistantText {
+    #[prost(string, tag="1")]
+    pub text: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub markers: ::core::option::Option<WorkerTraceMarkers>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkerTraceToolCall {
+    /// Call identifier, unique within the run.
+    #[prost(string, tag="1")]
+    pub call_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub arguments: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(message, optional, tag="4")]
+    pub markers: ::core::option::Option<WorkerTraceMarkers>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceToolResult {
+    /// Matches WorkerTraceToolCall.call_id.
+    #[prost(string, tag="1")]
+    pub call_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub text: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub error: bool,
+    /// Process exit code when the tool ran a command; absent otherwise.
+    #[prost(int32, optional, tag="4")]
+    pub exit_code: ::core::option::Option<i32>,
+    #[prost(message, optional, tag="5")]
+    pub markers: ::core::option::Option<WorkerTraceMarkers>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceFinalAnswer {
+    #[prost(string, tag="1")]
+    pub text: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub markers: ::core::option::Option<WorkerTraceMarkers>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceEnd {
+    #[prost(enumeration="WorkerTraceEndStatus", tag="1")]
+    pub status: i32,
+    /// Short reason when partial, for example "max_bytes".
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkerTraceEvent {
+    /// Trace format version; 1 for this schema.
+    #[prost(int32, tag="1")]
+    pub version: i32,
+    #[prost(string, tag="2")]
+    pub attempt_id: ::prost::alloc::string::String,
+    /// Monotonic sequence within the attempt, starting at 1 with no gaps.
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    #[prost(oneof="worker_trace_event::Body", tags="4, 5, 6, 7, 8, 9")]
+    pub body: ::core::option::Option<worker_trace_event::Body>,
+}
+/// Nested message and enum types in `WorkerTraceEvent`.
+pub mod worker_trace_event {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Body {
+        #[prost(message, tag="4")]
+        Start(super::WorkerTraceStart),
+        #[prost(message, tag="5")]
+        AssistantText(super::WorkerTraceAssistantText),
+        #[prost(message, tag="6")]
+        ToolCall(super::WorkerTraceToolCall),
+        #[prost(message, tag="7")]
+        ToolResult(super::WorkerTraceToolResult),
+        #[prost(message, tag="8")]
+        FinalAnswer(super::WorkerTraceFinalAnswer),
+        #[prost(message, tag="9")]
+        End(super::WorkerTraceEnd),
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum WorkerTraceEndStatus {
+    Unspecified = 0,
+    /// The attempt finished and the trace holds all of it.
+    Complete = 1,
+    /// Capture stopped early (byte budget, queue overflow, worker exit).
+    Partial = 2,
+}
+impl WorkerTraceEndStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "WORKER_TRACE_END_STATUS_UNSPECIFIED",
+            Self::Complete => "WORKER_TRACE_END_STATUS_COMPLETE",
+            Self::Partial => "WORKER_TRACE_END_STATUS_PARTIAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "WORKER_TRACE_END_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "WORKER_TRACE_END_STATUS_COMPLETE" => Some(Self::Complete),
+            "WORKER_TRACE_END_STATUS_PARTIAL" => Some(Self::Partial),
+            _ => None,
+        }
+    }
+}
 include!("workfort.adjutant.v1.serde.rs");
 // @@protoc_insertion_point(module)
