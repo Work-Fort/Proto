@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package workfort.adjutant.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1";
+
+// Worker trace v1: a bounded, sanitized record of one worker attempt, captured
+// by the Adjutant worker runner and stored by Flow for model research.
+//
+// Never captured: hidden reasoning, credentials, provisioning prompts or
+// environment dumps. There is no file transport: no drive path, disk fallback
+// or supplied URL. Events travel only through AppendWorkerTraceRequest.
+//
+// Pilot limits (enforced by Flow and the runner, not by these types):
+//   - a request carries at most 32 events or 256 KiB, whichever comes first;
+//   - an attempt stores at most 16 MiB (WorkerTraceConfig.max_bytes);
+//   - each event is bounded (truncated and marked) before it is enqueued.
+
+// WorkerTraceConfig is passed to the worker as protojson in the
+// ADJUTANT_WORKER_TRACE_JSON environment variable. Absent or invalid means
+// capture is off.
+message WorkerTraceConfig {
+  bool enabled = 1;
+  // Opaque attempt identifier the worker stamps on every event.
+  string attempt_id = 2;
+  // Byte budget for the whole attempt; 0 means the pilot default (16 MiB).
+  int64 max_bytes = 3;
+}
+
+// How a field's text was altered before capture.
+message WorkerTraceMarkers {
+  // Secrets or other sensitive spans were replaced by a placeholder.
+  bool redacted = 1;
+  // The text was cut to fit the per-event bound.
+  bool truncated = 2;
+  // Original size in bytes before truncation; 0 when not truncated.
+  int64 original_bytes = 3;
+}
+
+// A tool the worker was offered.
+message WorkerTraceToolSchema {
+  string name = 1;
+  string description = 2;
+  // JSON schema of the tool's parameters.
+  google.protobuf.Struct parameters = 3;
+}
+
+message WorkerTraceStart {
+  string runner = 1;
+  string provider = 2;
+  string model = 3;
+  // The task text after scrubbing; never the provisioning prompt.
+  string task = 4;
+  repeated WorkerTraceToolSchema tool_schemas = 5;
+  WorkerTraceMarkers task_markers = 6;
+}
+
+// Visible assistant text only, never hidden reasoning.
+message WorkerTraceAssistantText {
+  string text = 1;
+  WorkerTraceMarkers markers = 2;
+}
+
+message WorkerTraceToolCall {
+  // Call identifier, unique within the run.
+  string call_id = 1;
+  string name = 2;
+  google.protobuf.Struct arguments = 3;
+  WorkerTraceMarkers markers = 4;
+}
+
+message WorkerTraceToolResult {
+  // Matches WorkerTraceToolCall.call_id.
+  string call_id = 1;
+  string text = 2;
+  bool error = 3;
+  // Process exit code when the tool ran a command; absent otherwise.
+  optional int32 exit_code = 4;
+  WorkerTraceMarkers markers = 5;
+}
+
+message WorkerTraceFinalAnswer {
+  string text = 1;
+  WorkerTraceMarkers markers = 2;
+}
+
+enum WorkerTraceEndStatus {
+  WORKER_TRACE_END_STATUS_UNSPECIFIED = 0;
+  // The attempt finished and the trace holds all of it.
+  WORKER_TRACE_END_STATUS_COMPLETE = 1;
+  // Capture stopped early (byte budget, queue overflow, worker exit).
+  WORKER_TRACE_END_STATUS_PARTIAL = 2;
+}
+
+message WorkerTraceEnd {
+  WorkerTraceEndStatus status = 1;
+  // Short reason when partial, for example "max_bytes".
+  string reason = 2;
+}
+
+message WorkerTraceEvent {
+  // Trace format version; 1 for this schema.
+  int32 version = 1;
+  string attempt_id = 2;
+  // Monotonic sequence within the attempt, starting at 1 with no gaps.
+  int64 seq = 3;
+  oneof body {
+    WorkerTraceStart start = 4;
+    WorkerTraceAssistantText assistant_text = 5;
+    WorkerTraceToolCall tool_call = 6;
+    WorkerTraceToolResult tool_result = 7;
+    WorkerTraceFinalAnswer final_answer = 8;
+    WorkerTraceEnd end = 9;
+  }
+}
+
+// Body of POST /v1/items/{id}/traces. Events must continue contiguously from
+// the last accepted seq (the first request starts at 1). Re-sending identical
+// events is accepted; an event that conflicts with a stored one is rejected.
+message AppendWorkerTraceRequest {
+  string attempt_id = 1;
+  // At most 32 events and 256 KiB per request.
+  repeated WorkerTraceEvent events = 2;
+}
+
+message AppendWorkerTraceResponse {
+  // Highest seq stored for the attempt after this request.
+  int64 accepted_through_seq = 1;
+}
+
+// Query of GET /v1/items/{id}/traces (restricted, audited read).
+message ListWorkerTraceRequest {
+  string attempt_id = 1;
+  string page_token = 2;
+  int32 page_size = 3;
+}
+
+message ListWorkerTraceResponse {
+  repeated WorkerTraceEvent events = 1;
+  string next_page_token = 2;
+  // True when an end event is stored and every page has been returned.
+  bool complete = 3;
+}

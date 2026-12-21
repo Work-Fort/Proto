@@ -1,0 +1,10 @@
+{"version":1,"attempt_id":"att_golden","seq":"1","start":{"runner":"adjutant-worker","provider":"local","model":"model-a","task":"Fix the failing test in pkg/sum.","tool_schemas":[{"name":"bash","description":"Run a shell command","parameters":{"type":"object","properties":{"command":{"type":"string"}}}}]}}
+{"version":1,"attempt_id":"att_golden","seq":"2","assistant_text":{"text":"Running the tests first."}}
+{"version":1,"attempt_id":"att_golden","seq":"3","tool_call":{"call_id":"call_1","name":"bash","arguments":{"command":"go test ./pkg/sum"}}}
+{"version":1,"attempt_id":"att_golden","seq":"4","tool_result":{"call_id":"call_1","text":"--- FAIL: TestSum (want 5, got 4)\nFAIL","error":true,"exit_code":1}}
+{"version":1,"attempt_id":"att_golden","seq":"5","tool_call":{"call_id":"call_2","name":"bash","arguments":{"command":"sed -i 's/a+b-1/a+b/' pkg/sum/sum.go"}}}
+{"version":1,"attempt_id":"att_golden","seq":"6","tool_result":{"call_id":"call_2","text":"","exit_code":0}}
+{"version":1,"attempt_id":"att_golden","seq":"7","tool_call":{"call_id":"call_3","name":"bash","arguments":{"command":"go test ./pkg/sum"}}}
+{"version":1,"attempt_id":"att_golden","seq":"8","tool_result":{"call_id":"call_3","text":"ok  pkg/sum 0.004s [token: [REDACTED]]","exit_code":0,"markers":{"redacted":true}}}
+{"version":1,"attempt_id":"att_golden","seq":"9","final_answer":{"text":"Fixed the off-by-one in Sum; tests pass."}}
+{"version":1,"attempt_id":"att_golden","seq":"10","end":{"status":"WORKER_TRACE_END_STATUS_COMPLETE"}}

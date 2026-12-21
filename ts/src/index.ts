@@ -24,3 +24,4 @@ export * from "./gen/workfort/nexus/v1/job_pb.js";
 export * from "./gen/workfort/nexus/v1/webhook_pb.js";
 export * from "./gen/workfort/nexus/v1/vm_pb.js";
 export * from "./gen/workfort/adjutant/v1/events_pb.js";
+export * from "./gen/workfort/adjutant/v1/worker_trace_pb.js";

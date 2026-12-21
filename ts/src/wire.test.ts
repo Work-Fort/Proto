@@ -1,9 +1,12 @@
 import { create, equals, type DescMessage, type JsonObject } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
   A2UIRespondedSchema,
+  WorkerTraceConfigSchema,
+  WorkerTraceEventSchema,
   AgentStateChangedSchema,
   MilestoneActivatedSchema,
   MilestoneCompletedSchema,
@@ -1224,5 +1227,31 @@ describe("workfort.flow.v1 milestones", () => {
     );
     expect(done.data.carryOverMilestoneId).toBe("ms_2");
     expect(done.data.carriedCount).toBe(4);
+  });
+});
+
+describe("workfort.adjutant.v1 worker trace", () => {
+  it("round-trips the golden fail->fix->pass fixture", () => {
+    const lines = readFileSync(
+      new URL("../../wire/testdata/worker_trace_v1_fail_fix_pass.jsonl", import.meta.url),
+      "utf8",
+    ).trim().split("\n");
+    expect(lines).toHaveLength(10);
+    lines.forEach((line, i) => {
+      const ev = fromWireJsonString(WorkerTraceEventSchema, line);
+      expect(ev.seq).toBe(BigInt(i + 1));
+      expect(JSON.parse(toWireJsonString(WorkerTraceEventSchema, ev))).toEqual(JSON.parse(line));
+    });
+    const result = fromWireJsonString(WorkerTraceEventSchema, lines[5]!);
+    expect(result.body.case === "toolResult" && result.body.value.exitCode).toBe(0);
+  });
+
+  it("parses the worker trace config", () => {
+    const cfg = fromWireJsonString(
+      WorkerTraceConfigSchema,
+      '{"enabled":true,"attempt_id":"att_1","max_bytes":16777216}',
+    );
+    expect(cfg.enabled).toBe(true);
+    expect(cfg.maxBytes).toBe(16777216n);
   });
 });
