@@ -851,6 +851,816 @@ impl<'de> serde::Deserialize<'de> for AgentProvisioningChanged {
         deserializer.deserialize_struct("workfort.hive.v1.AgentProvisioningChanged", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CatalogModel {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.display_name.is_empty() {
+            len += 1;
+        }
+        if self.context_window.is_some() {
+            len += 1;
+        }
+        if self.max_context_window.is_some() {
+            len += 1;
+        }
+        if self.auto_compact_token_limit.is_some() {
+            len += 1;
+        }
+        if self.effective_context_window_percent.is_some() {
+            len += 1;
+        }
+        if self.default_settings.is_some() {
+            len += 1;
+        }
+        if !self.features.is_empty() {
+            len += 1;
+        }
+        if !self.canonical_model.is_empty() {
+            len += 1;
+        }
+        if !self.allot_group.is_empty() {
+            len += 1;
+        }
+        if !self.preset.is_empty() {
+            len += 1;
+        }
+        if !self.tier.is_empty() {
+            len += 1;
+        }
+        if self.settings.is_some() {
+            len += 1;
+        }
+        if self.discovered_at.is_some() {
+            len += 1;
+        }
+        if self.last_seen_at.is_some() {
+            len += 1;
+        }
+        if self.unavailable_since.is_some() {
+            len += 1;
+        }
+        if self.hidden {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.CatalogModel", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.display_name.is_empty() {
+            struct_ser.serialize_field("display_name", &self.display_name)?;
+        }
+        if let Some(v) = self.context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.max_context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("max_context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.auto_compact_token_limit.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("auto_compact_token_limit", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.effective_context_window_percent.as_ref() {
+            struct_ser.serialize_field("effective_context_window_percent", v)?;
+        }
+        if let Some(v) = self.default_settings.as_ref() {
+            struct_ser.serialize_field("default_settings", v)?;
+        }
+        if !self.features.is_empty() {
+            struct_ser.serialize_field("features", &self.features)?;
+        }
+        if !self.canonical_model.is_empty() {
+            struct_ser.serialize_field("canonical_model", &self.canonical_model)?;
+        }
+        if !self.allot_group.is_empty() {
+            struct_ser.serialize_field("allot_group", &self.allot_group)?;
+        }
+        if !self.preset.is_empty() {
+            struct_ser.serialize_field("preset", &self.preset)?;
+        }
+        if !self.tier.is_empty() {
+            struct_ser.serialize_field("tier", &self.tier)?;
+        }
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        if let Some(v) = self.discovered_at.as_ref() {
+            struct_ser.serialize_field("discovered_at", v)?;
+        }
+        if let Some(v) = self.last_seen_at.as_ref() {
+            struct_ser.serialize_field("last_seen_at", v)?;
+        }
+        if let Some(v) = self.unavailable_since.as_ref() {
+            struct_ser.serialize_field("unavailable_since", v)?;
+        }
+        if self.hidden {
+            struct_ser.serialize_field("hidden", &self.hidden)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CatalogModel {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "display_name",
+            "displayName",
+            "context_window",
+            "contextWindow",
+            "max_context_window",
+            "maxContextWindow",
+            "auto_compact_token_limit",
+            "autoCompactTokenLimit",
+            "effective_context_window_percent",
+            "effectiveContextWindowPercent",
+            "default_settings",
+            "defaultSettings",
+            "features",
+            "canonical_model",
+            "canonicalModel",
+            "allot_group",
+            "allotGroup",
+            "preset",
+            "tier",
+            "settings",
+            "discovered_at",
+            "discoveredAt",
+            "last_seen_at",
+            "lastSeenAt",
+            "unavailable_since",
+            "unavailableSince",
+            "hidden",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            DisplayName,
+            ContextWindow,
+            MaxContextWindow,
+            AutoCompactTokenLimit,
+            EffectiveContextWindowPercent,
+            DefaultSettings,
+            Features,
+            CanonicalModel,
+            AllotGroup,
+            Preset,
+            Tier,
+            Settings,
+            DiscoveredAt,
+            LastSeenAt,
+            UnavailableSince,
+            Hidden,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
+                            "contextWindow" | "context_window" => Ok(GeneratedField::ContextWindow),
+                            "maxContextWindow" | "max_context_window" => Ok(GeneratedField::MaxContextWindow),
+                            "autoCompactTokenLimit" | "auto_compact_token_limit" => Ok(GeneratedField::AutoCompactTokenLimit),
+                            "effectiveContextWindowPercent" | "effective_context_window_percent" => Ok(GeneratedField::EffectiveContextWindowPercent),
+                            "defaultSettings" | "default_settings" => Ok(GeneratedField::DefaultSettings),
+                            "features" => Ok(GeneratedField::Features),
+                            "canonicalModel" | "canonical_model" => Ok(GeneratedField::CanonicalModel),
+                            "allotGroup" | "allot_group" => Ok(GeneratedField::AllotGroup),
+                            "preset" => Ok(GeneratedField::Preset),
+                            "tier" => Ok(GeneratedField::Tier),
+                            "settings" => Ok(GeneratedField::Settings),
+                            "discoveredAt" | "discovered_at" => Ok(GeneratedField::DiscoveredAt),
+                            "lastSeenAt" | "last_seen_at" => Ok(GeneratedField::LastSeenAt),
+                            "unavailableSince" | "unavailable_since" => Ok(GeneratedField::UnavailableSince),
+                            "hidden" => Ok(GeneratedField::Hidden),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CatalogModel;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.CatalogModel")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CatalogModel, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut display_name__ = None;
+                let mut context_window__ = None;
+                let mut max_context_window__ = None;
+                let mut auto_compact_token_limit__ = None;
+                let mut effective_context_window_percent__ = None;
+                let mut default_settings__ = None;
+                let mut features__ = None;
+                let mut canonical_model__ = None;
+                let mut allot_group__ = None;
+                let mut preset__ = None;
+                let mut tier__ = None;
+                let mut settings__ = None;
+                let mut discovered_at__ = None;
+                let mut last_seen_at__ = None;
+                let mut unavailable_since__ = None;
+                let mut hidden__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DisplayName => {
+                            if display_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("displayName"));
+                            }
+                            display_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContextWindow => {
+                            if context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contextWindow"));
+                            }
+                            context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::MaxContextWindow => {
+                            if max_context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxContextWindow"));
+                            }
+                            max_context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::AutoCompactTokenLimit => {
+                            if auto_compact_token_limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("autoCompactTokenLimit"));
+                            }
+                            auto_compact_token_limit__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::EffectiveContextWindowPercent => {
+                            if effective_context_window_percent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("effectiveContextWindowPercent"));
+                            }
+                            effective_context_window_percent__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::DefaultSettings => {
+                            if default_settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("defaultSettings"));
+                            }
+                            default_settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::Features => {
+                            if features__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("features"));
+                            }
+                            features__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CanonicalModel => {
+                            if canonical_model__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canonicalModel"));
+                            }
+                            canonical_model__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AllotGroup => {
+                            if allot_group__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allotGroup"));
+                            }
+                            allot_group__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Preset => {
+                            if preset__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preset"));
+                            }
+                            preset__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Tier => {
+                            if tier__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tier"));
+                            }
+                            tier__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::DiscoveredAt => {
+                            if discovered_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("discoveredAt"));
+                            }
+                            discovered_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::LastSeenAt => {
+                            if last_seen_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastSeenAt"));
+                            }
+                            last_seen_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UnavailableSince => {
+                            if unavailable_since__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unavailableSince"));
+                            }
+                            unavailable_since__ = map_.next_value()?;
+                        }
+                        GeneratedField::Hidden => {
+                            if hidden__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hidden"));
+                            }
+                            hidden__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CatalogModel {
+                    id: id__.unwrap_or_default(),
+                    display_name: display_name__.unwrap_or_default(),
+                    context_window: context_window__,
+                    max_context_window: max_context_window__,
+                    auto_compact_token_limit: auto_compact_token_limit__,
+                    effective_context_window_percent: effective_context_window_percent__,
+                    default_settings: default_settings__,
+                    features: features__.unwrap_or_default(),
+                    canonical_model: canonical_model__.unwrap_or_default(),
+                    allot_group: allot_group__.unwrap_or_default(),
+                    preset: preset__.unwrap_or_default(),
+                    tier: tier__.unwrap_or_default(),
+                    settings: settings__,
+                    discovered_at: discovered_at__,
+                    last_seen_at: last_seen_at__,
+                    unavailable_since: unavailable_since__,
+                    hidden: hidden__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.CatalogModel", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CatalogModelsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.account.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if self.added != 0 {
+            len += 1;
+        }
+        if !self.models.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.CatalogModelsResponse", len)?;
+        if !self.account.is_empty() {
+            struct_ser.serialize_field("account", &self.account)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if self.added != 0 {
+            struct_ser.serialize_field("added", &self.added)?;
+        }
+        if !self.models.is_empty() {
+            struct_ser.serialize_field("models", &self.models)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CatalogModelsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "account",
+            "kind",
+            "added",
+            "models",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Account,
+            Kind,
+            Added,
+            Models,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "account" => Ok(GeneratedField::Account),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "added" => Ok(GeneratedField::Added),
+                            "models" => Ok(GeneratedField::Models),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CatalogModelsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.CatalogModelsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CatalogModelsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut account__ = None;
+                let mut kind__ = None;
+                let mut added__ = None;
+                let mut models__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Account => {
+                            if account__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("account"));
+                            }
+                            account__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Added => {
+                            if added__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("added"));
+                            }
+                            added__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Models => {
+                            if models__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("models"));
+                            }
+                            models__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CatalogModelsResponse {
+                    account: account__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    added: added__.unwrap_or_default(),
+                    models: models__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.CatalogModelsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DiscoveredModel {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.display_name.is_empty() {
+            len += 1;
+        }
+        if self.context_window.is_some() {
+            len += 1;
+        }
+        if self.max_context_window.is_some() {
+            len += 1;
+        }
+        if self.auto_compact_token_limit.is_some() {
+            len += 1;
+        }
+        if self.effective_context_window_percent.is_some() {
+            len += 1;
+        }
+        if self.default_settings.is_some() {
+            len += 1;
+        }
+        if !self.features.is_empty() {
+            len += 1;
+        }
+        if !self.canonical_model.is_empty() {
+            len += 1;
+        }
+        if !self.allot_group.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DiscoveredModel", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.display_name.is_empty() {
+            struct_ser.serialize_field("display_name", &self.display_name)?;
+        }
+        if let Some(v) = self.context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.max_context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("max_context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.auto_compact_token_limit.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("auto_compact_token_limit", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.effective_context_window_percent.as_ref() {
+            struct_ser.serialize_field("effective_context_window_percent", v)?;
+        }
+        if let Some(v) = self.default_settings.as_ref() {
+            struct_ser.serialize_field("default_settings", v)?;
+        }
+        if !self.features.is_empty() {
+            struct_ser.serialize_field("features", &self.features)?;
+        }
+        if !self.canonical_model.is_empty() {
+            struct_ser.serialize_field("canonical_model", &self.canonical_model)?;
+        }
+        if !self.allot_group.is_empty() {
+            struct_ser.serialize_field("allot_group", &self.allot_group)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DiscoveredModel {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "display_name",
+            "displayName",
+            "context_window",
+            "contextWindow",
+            "max_context_window",
+            "maxContextWindow",
+            "auto_compact_token_limit",
+            "autoCompactTokenLimit",
+            "effective_context_window_percent",
+            "effectiveContextWindowPercent",
+            "default_settings",
+            "defaultSettings",
+            "features",
+            "canonical_model",
+            "canonicalModel",
+            "allot_group",
+            "allotGroup",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            DisplayName,
+            ContextWindow,
+            MaxContextWindow,
+            AutoCompactTokenLimit,
+            EffectiveContextWindowPercent,
+            DefaultSettings,
+            Features,
+            CanonicalModel,
+            AllotGroup,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
+                            "contextWindow" | "context_window" => Ok(GeneratedField::ContextWindow),
+                            "maxContextWindow" | "max_context_window" => Ok(GeneratedField::MaxContextWindow),
+                            "autoCompactTokenLimit" | "auto_compact_token_limit" => Ok(GeneratedField::AutoCompactTokenLimit),
+                            "effectiveContextWindowPercent" | "effective_context_window_percent" => Ok(GeneratedField::EffectiveContextWindowPercent),
+                            "defaultSettings" | "default_settings" => Ok(GeneratedField::DefaultSettings),
+                            "features" => Ok(GeneratedField::Features),
+                            "canonicalModel" | "canonical_model" => Ok(GeneratedField::CanonicalModel),
+                            "allotGroup" | "allot_group" => Ok(GeneratedField::AllotGroup),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DiscoveredModel;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DiscoveredModel")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DiscoveredModel, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut display_name__ = None;
+                let mut context_window__ = None;
+                let mut max_context_window__ = None;
+                let mut auto_compact_token_limit__ = None;
+                let mut effective_context_window_percent__ = None;
+                let mut default_settings__ = None;
+                let mut features__ = None;
+                let mut canonical_model__ = None;
+                let mut allot_group__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DisplayName => {
+                            if display_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("displayName"));
+                            }
+                            display_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContextWindow => {
+                            if context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contextWindow"));
+                            }
+                            context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::MaxContextWindow => {
+                            if max_context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxContextWindow"));
+                            }
+                            max_context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::AutoCompactTokenLimit => {
+                            if auto_compact_token_limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("autoCompactTokenLimit"));
+                            }
+                            auto_compact_token_limit__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::EffectiveContextWindowPercent => {
+                            if effective_context_window_percent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("effectiveContextWindowPercent"));
+                            }
+                            effective_context_window_percent__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::DefaultSettings => {
+                            if default_settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("defaultSettings"));
+                            }
+                            default_settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::Features => {
+                            if features__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("features"));
+                            }
+                            features__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CanonicalModel => {
+                            if canonical_model__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canonicalModel"));
+                            }
+                            canonical_model__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AllotGroup => {
+                            if allot_group__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allotGroup"));
+                            }
+                            allot_group__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DiscoveredModel {
+                    id: id__.unwrap_or_default(),
+                    display_name: display_name__.unwrap_or_default(),
+                    context_window: context_window__,
+                    max_context_window: max_context_window__,
+                    auto_compact_token_limit: auto_compact_token_limit__,
+                    effective_context_window_percent: effective_context_window_percent__,
+                    default_settings: default_settings__,
+                    features: features__.unwrap_or_default(),
+                    canonical_model: canonical_model__.unwrap_or_default(),
+                    allot_group: allot_group__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DiscoveredModel", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for MemoryRef {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1251,6 +2061,170 @@ impl<'de> serde::Deserialize<'de> for MemoryUpdated {
         deserializer.deserialize_struct("workfort.hive.v1.MemoryUpdated", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ModelContextMetadata {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.context_window.is_some() {
+            len += 1;
+        }
+        if self.max_context_window.is_some() {
+            len += 1;
+        }
+        if self.auto_compact_token_limit.is_some() {
+            len += 1;
+        }
+        if self.effective_context_window_percent.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ModelContextMetadata", len)?;
+        if let Some(v) = self.context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.max_context_window.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("max_context_window", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.auto_compact_token_limit.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("auto_compact_token_limit", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.effective_context_window_percent.as_ref() {
+            struct_ser.serialize_field("effective_context_window_percent", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ModelContextMetadata {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "context_window",
+            "contextWindow",
+            "max_context_window",
+            "maxContextWindow",
+            "auto_compact_token_limit",
+            "autoCompactTokenLimit",
+            "effective_context_window_percent",
+            "effectiveContextWindowPercent",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ContextWindow,
+            MaxContextWindow,
+            AutoCompactTokenLimit,
+            EffectiveContextWindowPercent,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "contextWindow" | "context_window" => Ok(GeneratedField::ContextWindow),
+                            "maxContextWindow" | "max_context_window" => Ok(GeneratedField::MaxContextWindow),
+                            "autoCompactTokenLimit" | "auto_compact_token_limit" => Ok(GeneratedField::AutoCompactTokenLimit),
+                            "effectiveContextWindowPercent" | "effective_context_window_percent" => Ok(GeneratedField::EffectiveContextWindowPercent),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ModelContextMetadata;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ModelContextMetadata")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ModelContextMetadata, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut context_window__ = None;
+                let mut max_context_window__ = None;
+                let mut auto_compact_token_limit__ = None;
+                let mut effective_context_window_percent__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ContextWindow => {
+                            if context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contextWindow"));
+                            }
+                            context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::MaxContextWindow => {
+                            if max_context_window__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxContextWindow"));
+                            }
+                            max_context_window__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::AutoCompactTokenLimit => {
+                            if auto_compact_token_limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("autoCompactTokenLimit"));
+                            }
+                            auto_compact_token_limit__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::EffectiveContextWindowPercent => {
+                            if effective_context_window_percent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("effectiveContextWindowPercent"));
+                            }
+                            effective_context_window_percent__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ModelContextMetadata {
+                    context_window: context_window__,
+                    max_context_window: max_context_window__,
+                    auto_compact_token_limit: auto_compact_token_limit__,
+                    effective_context_window_percent: effective_context_window_percent__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ModelContextMetadata", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ProfileRef {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1301,6 +2275,9 @@ impl serde::Serialize for ProfileRef {
         if self.settings.is_some() {
             len += 1;
         }
+        if self.model_context.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ProfileRef", len)?;
         if !self.account.is_empty() {
             struct_ser.serialize_field("account", &self.account)?;
@@ -1344,6 +2321,9 @@ impl serde::Serialize for ProfileRef {
         if let Some(v) = self.settings.as_ref() {
             struct_ser.serialize_field("settings", v)?;
         }
+        if let Some(v) = self.model_context.as_ref() {
+            struct_ser.serialize_field("model_context", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1375,6 +2355,8 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
             "max_output_tokens",
             "maxOutputTokens",
             "settings",
+            "model_context",
+            "modelContext",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1393,6 +2375,7 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
             ContextWindow,
             MaxOutputTokens,
             Settings,
+            ModelContext,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1429,6 +2412,7 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
                             "contextWindow" | "context_window" => Ok(GeneratedField::ContextWindow),
                             "maxOutputTokens" | "max_output_tokens" => Ok(GeneratedField::MaxOutputTokens),
                             "settings" => Ok(GeneratedField::Settings),
+                            "modelContext" | "model_context" => Ok(GeneratedField::ModelContext),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1462,6 +2446,7 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
                 let mut context_window__ = None;
                 let mut max_output_tokens__ = None;
                 let mut settings__ = None;
+                let mut model_context__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Account => {
@@ -1556,6 +2541,12 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
                             }
                             settings__ = map_.next_value()?;
                         }
+                        GeneratedField::ModelContext => {
+                            if model_context__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("modelContext"));
+                            }
+                            model_context__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1576,10 +2567,123 @@ impl<'de> serde::Deserialize<'de> for ProfileRef {
                     context_window: context_window__,
                     max_output_tokens: max_output_tokens__,
                     settings: settings__,
+                    model_context: model_context__,
                 })
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.ProfileRef", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PutCatalogModelsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.models.is_empty() {
+            len += 1;
+        }
+        if self.complete {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PutCatalogModelsRequest", len)?;
+        if !self.models.is_empty() {
+            struct_ser.serialize_field("models", &self.models)?;
+        }
+        if self.complete {
+            struct_ser.serialize_field("complete", &self.complete)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PutCatalogModelsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "models",
+            "complete",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Models,
+            Complete,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "models" => Ok(GeneratedField::Models),
+                            "complete" => Ok(GeneratedField::Complete),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PutCatalogModelsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.PutCatalogModelsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PutCatalogModelsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut models__ = None;
+                let mut complete__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Models => {
+                            if models__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("models"));
+                            }
+                            models__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Complete => {
+                            if complete__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("complete"));
+                            }
+                            complete__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PutCatalogModelsRequest {
+                    models: models__.unwrap_or_default(),
+                    complete: complete__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.PutCatalogModelsRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ReplacementStatus {

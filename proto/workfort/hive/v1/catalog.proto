@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Provider metadata delivered with a resolved profile, not provider request
+// settings or a provisioning memory budget. In every model snapshot below,
+// missing and JSON null both mean unknown, not zero. ProtoJSON accepts numeric
+// token counts from legacy reports and emits int64 counts as decimal strings.
+message ModelContextMetadata {
+  // Default context window in tokens, before user overrides.
+  optional int64 context_window = 1;
+  // Ceiling on explicit window overrides, in tokens.
+  optional int64 max_context_window = 2;
+  // Absolute token cap for automatic compaction, not a fraction.
+  optional int64 auto_compact_token_limit = 3;
+  // Effective share of the window in percentage points.
+  optional int32 effective_context_window_percent = 4;
+}
+
+// Discovery keeps ModelContextMetadata fields flat for existing reporters.
+message DiscoveredModel {
+  string id = 1;
+  string display_name = 2;
+  optional int64 context_window = 3;
+  optional int64 max_context_window = 4;
+  optional int64 auto_compact_token_limit = 5;
+  optional int32 effective_context_window_percent = 6;
+  google.protobuf.Struct default_settings = 7;
+  repeated string features = 8;
+  string canonical_model = 9;
+  string allot_group = 10;
+}
+
+// Body of a model report. The account is in the path.
+message PutCatalogModelsRequest {
+  repeated DiscoveredModel models = 1;
+  // The list covers the whole account; unlisted models are unavailable.
+  bool complete = 2;
+}
+
+// Catalog view of a discovery report, with the same flat metadata fields.
+message CatalogModel {
+  string id = 1;
+  string display_name = 2;
+  optional int64 context_window = 3;
+  optional int64 max_context_window = 4;
+  optional int64 auto_compact_token_limit = 5;
+  optional int32 effective_context_window_percent = 6;
+  google.protobuf.Struct default_settings = 7;
+  repeated string features = 8;
+  string canonical_model = 9;
+  string allot_group = 10;
+  string preset = 11;
+  string tier = 12;
+  google.protobuf.Struct settings = 13;
+  google.protobuf.Timestamp discovered_at = 14;
+  google.protobuf.Timestamp last_seen_at = 15;
+  google.protobuf.Timestamp unavailable_since = 16;
+  bool hidden = 17;
+}
+
+// Shared response for listing and reporting an account's models.
+message CatalogModelsResponse {
+  string account = 1;
+  string kind = 2;
+  int32 added = 3;
+  repeated CatalogModel models = 4;
+}

@@ -4,6 +4,7 @@ package workfort.hive.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/catalog.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
@@ -44,6 +45,9 @@ message ProfileRef {
   // "reasoning_effort", "extra_body"). Integer-sensitive fields have typed
   // fields above.
   google.protobuf.Struct settings = 14;
+  // Discovered defaults and limits, separate from settings and the legacy
+  // context_window field above.
+  ModelContextMetadata model_context = 15;
 }
 
 // ToolSetRef names a tool set image at a revision.

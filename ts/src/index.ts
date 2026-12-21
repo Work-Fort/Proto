@@ -10,6 +10,7 @@ export * from "./gen/workfort/flow/v1/workflow_pb.js";
 export * from "./gen/workfort/flow/v1/milestone_pb.js";
 export * from "./gen/workfort/combine/v1/upstream_pb.js";
 export * from "./gen/workfort/combine/v1/webhook_pb.js";
+export * from "./gen/workfort/hive/v1/catalog_pb.js";
 export * from "./gen/workfort/hive/v1/refs_pb.js";
 export * from "./gen/workfort/hive/v1/agent_pb.js";
 export * from "./gen/workfort/hive/v1/memory_pb.js";
