@@ -2798,3 +2798,336 @@ impl<'de> serde::Deserialize<'de> for ToolSetRef {
         deserializer.deserialize_struct("workfort.hive.v1.ToolSetRef", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for WakeAgentRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if !self.message_id.is_empty() {
+            len += 1;
+        }
+        if !self.requested_by.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.WakeAgentRequest", len)?;
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if !self.message_id.is_empty() {
+            struct_ser.serialize_field("message_id", &self.message_id)?;
+        }
+        if !self.requested_by.is_empty() {
+            struct_ser.serialize_field("requested_by", &self.requested_by)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WakeAgentRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "reason",
+            "channel",
+            "message_id",
+            "messageId",
+            "requested_by",
+            "requestedBy",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Reason,
+            Channel,
+            MessageId,
+            RequestedBy,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "reason" => Ok(GeneratedField::Reason),
+                            "channel" => Ok(GeneratedField::Channel),
+                            "messageId" | "message_id" => Ok(GeneratedField::MessageId),
+                            "requestedBy" | "requested_by" => Ok(GeneratedField::RequestedBy),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WakeAgentRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.WakeAgentRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WakeAgentRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut reason__ = None;
+                let mut channel__ = None;
+                let mut message_id__ = None;
+                let mut requested_by__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MessageId => {
+                            if message_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("messageId"));
+                            }
+                            message_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RequestedBy => {
+                            if requested_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestedBy"));
+                            }
+                            requested_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WakeAgentRequest {
+                    reason: reason__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
+                    message_id: message_id__.unwrap_or_default(),
+                    requested_by: requested_by__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.WakeAgentRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WakeAgentResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.status.is_empty() {
+            len += 1;
+        }
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.nexus_vm_id.is_empty() {
+            len += 1;
+        }
+        if self.recreated.is_some() {
+            len += 1;
+        }
+        if self.retry_after_seconds != 0 {
+            len += 1;
+        }
+        if !self.error.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.WakeAgentResponse", len)?;
+        if !self.status.is_empty() {
+            struct_ser.serialize_field("status", &self.status)?;
+        }
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if !self.nexus_vm_id.is_empty() {
+            struct_ser.serialize_field("nexus_vm_id", &self.nexus_vm_id)?;
+        }
+        if let Some(v) = self.recreated.as_ref() {
+            struct_ser.serialize_field("recreated", v)?;
+        }
+        if self.retry_after_seconds != 0 {
+            struct_ser.serialize_field("retry_after_seconds", &self.retry_after_seconds)?;
+        }
+        if !self.error.is_empty() {
+            struct_ser.serialize_field("error", &self.error)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "status",
+            "agent_id",
+            "agentId",
+            "nexus_vm_id",
+            "nexusVmId",
+            "recreated",
+            "retry_after_seconds",
+            "retryAfterSeconds",
+            "error",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Status,
+            AgentId,
+            NexusVmId,
+            Recreated,
+            RetryAfterSeconds,
+            Error,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "status" => Ok(GeneratedField::Status),
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "nexusVmId" | "nexus_vm_id" => Ok(GeneratedField::NexusVmId),
+                            "recreated" => Ok(GeneratedField::Recreated),
+                            "retryAfterSeconds" | "retry_after_seconds" => Ok(GeneratedField::RetryAfterSeconds),
+                            "error" => Ok(GeneratedField::Error),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WakeAgentResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.WakeAgentResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WakeAgentResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut status__ = None;
+                let mut agent_id__ = None;
+                let mut nexus_vm_id__ = None;
+                let mut recreated__ = None;
+                let mut retry_after_seconds__ = None;
+                let mut error__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NexusVmId => {
+                            if nexus_vm_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nexusVmId"));
+                            }
+                            nexus_vm_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Recreated => {
+                            if recreated__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recreated"));
+                            }
+                            recreated__ = map_.next_value()?;
+                        }
+                        GeneratedField::RetryAfterSeconds => {
+                            if retry_after_seconds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retryAfterSeconds"));
+                            }
+                            retry_after_seconds__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Error => {
+                            if error__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("error"));
+                            }
+                            error__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WakeAgentResponse {
+                    status: status__.unwrap_or_default(),
+                    agent_id: agent_id__.unwrap_or_default(),
+                    nexus_vm_id: nexus_vm_id__.unwrap_or_default(),
+                    recreated: recreated__,
+                    retry_after_seconds: retry_after_seconds__.unwrap_or_default(),
+                    error: error__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.WakeAgentResponse", FIELDS, GeneratedVisitor)
+    }
+}

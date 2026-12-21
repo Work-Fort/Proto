@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
+// #workfort#1396). The agent ID is in the path.
+
+// WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
+message WakeAgentRequest {
+  // Why the agent is woken, for the audit log (for example "mention").
+  // At most 512 characters.
+  string reason = 1;
+  // Sharkfin channel of the message that woke it. At most 128 characters.
+  string channel = 2;
+  // ID of the message that woke it, as a string (Sharkfin's numeric ID in
+  // decimal). At most 128 characters.
+  string message_id = 3;
+  // Who the wake is for, for example the sender of the message. At most 128
+  // characters.
+  string requested_by = 4;
+}
+
+// WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
+// has a status. HTTP status by wake status: 202 waking; 200 waking or
+// already_running; 409 disabled or locked; 422 not_wakeable; 503
+// capacity_exceeded or drive_attached; 502 nexus_unavailable or
+// runtime_unavailable; 403 forbidden; 500 internal_error.
+message WakeAgentResponse {
+  // Open status: "waking", "already_running", "disabled", "locked",
+  // "not_wakeable", "capacity_exceeded", "drive_attached",
+  // "nexus_unavailable", "runtime_unavailable", "forbidden",
+  // "internal_error".
+  string status = 1;
+  string agent_id = 2;
+  string nexus_vm_id = 3;
+  // Set on success: Hive created a new VM from the wake spec.
+  optional bool recreated = 4;
+  // With capacity_exceeded: seconds until the next try (also sent as the
+  // Retry-After header).
+  int32 retry_after_seconds = 5;
+  // Human-readable error, safe to show.
+  string error = 6;
+}
