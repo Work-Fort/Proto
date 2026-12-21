@@ -156,5 +156,49 @@ pub struct MessagePosted {
     #[prost(map="string, string", tag="18")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
+/// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
+/// server-sent events of GET /api/v1/wake/events (source: Sharkfin
+/// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
+/// The SSE framing itself (event/id lines) is not modelled.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeEvent {
+    /// Open event name (for example "offline_mention").
+    #[prost(string, tag="1")]
+    pub event: ::prost::alloc::string::String,
+    /// Mentioned username.
+    #[prost(string, tag="2")]
+    pub target: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub target_id: ::prost::alloc::string::String,
+    /// Open identity type (for example "agent", "user").
+    #[prost(string, tag="4")]
+    pub target_type: ::prost::alloc::string::String,
+    /// Handle the mention went through; missing when it was a direct mention.
+    #[prost(string, optional, tag="5")]
+    pub resolved_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// Sender username.
+    #[prost(string, tag="6")]
+    pub from: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub from_type: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub channel_type: ::prost::alloc::string::String,
+    /// Channel sequence number. int64: ProtoJSON writes it as a string and
+    /// reads both a JSON number (what Sharkfin sends today) and a string.
+    #[prost(int64, tag="11")]
+    pub seq: i64,
+    /// Global message ID; int64 for the same reason as seq.
+    #[prost(int64, tag="12")]
+    pub message_id: i64,
+    #[prost(string, tag="13")]
+    pub body: ::prost::alloc::string::String,
+    /// Send time as sent by Sharkfin (RFC 3339 text).
+    #[prost(string, tag="14")]
+    pub sent_at: ::prost::alloc::string::String,
+}
 include!("workfort.sharkfin.v1.serde.rs");
 // @@protoc_insertion_point(module)

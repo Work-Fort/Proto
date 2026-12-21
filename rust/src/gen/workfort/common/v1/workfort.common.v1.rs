@@ -115,6 +115,52 @@ pub struct CommitRef {
     #[prost(string, tag="3")]
     pub tag: ::prost::alloc::string::String,
 }
+// Entity pill lookups: POST /v1/refs, served by Flow and Hive (sources:
+// internal/daemon/rest_refs.go in each). Read by Scope.
+
+/// ResolveRefsRequest is the body of POST /v1/refs.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolveRefsRequest {
+    /// Entity IDs to resolve (at most 100).
+    #[prost(string, repeated, tag="1")]
+    pub ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ResolveRefsResponse is the answer of POST /v1/refs. Unknown, malformed or
+/// forbidden IDs are left out without an error.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResolveRefsResponse {
+    /// Entries keyed by entity ID.
+    #[prost(map="string, message", tag="1")]
+    pub refs: ::std::collections::HashMap<::prost::alloc::string::String, EntityRef>,
+}
+/// EntityRef is the display metadata of one entity. All fields are plain
+/// strings; readers treat a missing field and an empty one the same (Flow
+/// leaves empty fields out, Hive sends "").
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EntityRef {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Open entity kind (for example "work_item", "memory_doc", "model_issue").
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+    /// Service-rooted deep link.
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    /// Display text, can contain spaces (for example "In progress").
+    #[prost(string, tag="5")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub subtitle: ::prost::alloc::string::String,
+    /// Open tone (for example "neutral", "info", "success", "warning",
+    /// "danger").
+    #[prost(string, tag="7")]
+    pub tone: ::prost::alloc::string::String,
+    /// Optional diagram source (Flow sends it for some kinds).
+    #[prost(string, optional, tag="8")]
+    pub diagram: ::core::option::Option<::prost::alloc::string::String>,
+}
 /// ServiceManifest is the body of a service's `GET /ui/health` response.
 ///
 /// It matches the Scope and Pylon HealthManifest field for field, plus the

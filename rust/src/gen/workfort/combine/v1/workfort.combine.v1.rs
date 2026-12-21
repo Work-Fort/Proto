@@ -73,7 +73,9 @@ pub struct UpstreamEvent {
     #[prost(uint32, tag="20")]
     pub number: u32,
     /// Opaque upstream workflow/CI run ID; a string so 64-bit numeric and
-    /// non-numeric forge IDs both fit.
+    /// non-numeric forge IDs both fit. Until Flow reads both forms
+    /// (wi_80e0d491), Combine may still send it as a JSON number; readers that
+    /// decode with this type should accept a number too.
     #[prost(string, tag="21")]
     pub run_id: ::prost::alloc::string::String,
     /// Workflow/CI run attempt, starting at 1 (JSON number in ProtoJSON).

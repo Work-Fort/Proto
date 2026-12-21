@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Flow's work item search: GET /v1/items (source: Flow
+// internal/daemon/rest_search.go and rest_search_pr.go). Read by Combine.
+
+// SearchWorkItemsResponse is the body of GET /v1/items.
+message SearchWorkItemsResponse {
+  // The matching rows after limit and offset. Left out of ProtoJSON when
+  // empty: readers accept a missing list only when total is 0.
+  repeated WorkItemRow items = 1;
+  // Number of matching items before limit and offset. Optional so 0 is still
+  // sent.
+  optional int32 total = 2;
+}
+
+// WorkItemRow is one row of GET /v1/items.
+message WorkItemRow {
+  // Work item ID ("wi_...").
+  string id = 1;
+  string title = 2;
+  string instance_id = 3;
+  string instance_name = 4;
+  string project_id = 5;
+  string project_name = 6;
+  string template_id = 7;
+  string template_key = 8;
+  string current_step_id = 9;
+  // Name of the current step: display text, can contain spaces.
+  string status = 10;
+  // Open tone (for example "neutral", "info", "success", "warning",
+  // "danger").
+  string tone = 11;
+  // Open step type (for example "task", "gate").
+  string step_type = 12;
+  // The current step has no outgoing transitions. Optional so false is still
+  // sent.
+  optional bool is_terminal = 13;
+  string assigned_agent_id = 14;
+  // Open: what the item waits for from the caller, empty if nothing.
+  string action_kind = 15;
+  // Open priority (for example "low", "normal", "high").
+  string priority = 16;
+  // Copied from fields.requester.
+  string requester = 17;
+  // Copied from the free-form fields.due_at; not parsed as a timestamp.
+  string due_at = 18;
+  // Number of fields.action_urls.
+  int32 action_urls_count = 19;
+  // Flow web link of the item.
+  string url = 20;
+  google.protobuf.Timestamp created_at = 21;
+  google.protobuf.Timestamp updated_at = 22;
+  // Pull request the item is linked to; missing when it has neither a pull
+  // request nor a Combine branch.
+  WorkItemPullRequest pr = 23;
+}
+
+// WorkItemPullRequest is the pull request and Combine branch of a work item.
+message WorkItemPullRequest {
+  // Open forge name (for example "github").
+  string forge = 1;
+  // Forge repository ("owner/name").
+  string repo = 2;
+  // Pull request number; missing (0) before the item is published.
+  int32 number = 3;
+  string url = 4;
+  // Open pull request state (for example "open", "closed").
+  string state = 5;
+  string combine_repo = 6;
+  string combine_branch = 7;
+}

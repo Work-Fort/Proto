@@ -72,7 +72,9 @@ type UpstreamEvent struct {
 	// Issue or pull request number (JSON number in ProtoJSON).
 	Number uint32 `protobuf:"varint,20,opt,name=number,proto3" json:"number,omitempty"`
 	// Opaque upstream workflow/CI run ID; a string so 64-bit numeric and
-	// non-numeric forge IDs both fit.
+	// non-numeric forge IDs both fit. Until Flow reads both forms
+	// (wi_80e0d491), Combine may still send it as a JSON number; readers that
+	// decode with this type should accept a number too.
 	RunId string `protobuf:"bytes,21,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
 	// Workflow/CI run attempt, starting at 1 (JSON number in ProtoJSON).
 	RunAttempt uint32            `protobuf:"varint,22,opt,name=run_attempt,json=runAttempt,proto3" json:"run_attempt,omitempty"`

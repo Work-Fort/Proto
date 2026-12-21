@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's model issues: GET /v1/model-issues (source: Hive
+// internal/daemon/model_issues.go). Read by Flow.
+
+// ListModelIssuesResponse is the body of GET /v1/model-issues.
+message ListModelIssuesResponse {
+  // One entry per account and model that is no longer offered and that
+  // someone uses. Left out of ProtoJSON when empty.
+  repeated ModelIssue issues = 1;
+}
+
+// ModelIssue is a model that an account no longer offers while teams or
+// agents still use it.
+message ModelIssue {
+  // Opaque issue ID ("mi_..."). Stable while the model is not offered; new
+  // when the model came back and is dropped again.
+  string id = 1;
+  // Provider account.
+  string account = 2;
+  // Model ID.
+  string model = 3;
+  // Display name reported by the account; may be empty.
+  string display_name = 4;
+  // Open reason: Hive sends "unavailable" (gone from the provider's list) or
+  // "hidden" (hidden by an admin); "unavailable" when both apply.
+  string reason = 5;
+  // When the model stopped being offered.
+  google.protobuf.Timestamp since = 6;
+  // Link to the issue in Hive's web pages; empty unless Hive has a public
+  // URL.
+  string url = 7;
+  // Teams whose default profile uses the model.
+  repeated ModelIssueTeam teams = 8;
+  // Agents whose own profile selects the model.
+  repeated ModelIssueAgent agents = 9;
+}
+
+// ModelIssueTeam is a team whose default profile uses the model.
+message ModelIssueTeam {
+  // Team ID.
+  string id = 1;
+  string name = 2;
+  // Agents of the team that use the team's default model.
+  int32 inheriting_agents = 3;
+}
+
+// ModelIssueAgent is an agent whose own profile selects the model.
+message ModelIssueAgent {
+  // Agent ID.
+  string id = 1;
+  string name = 2;
+  // Team of the agent.
+  string team_id = 3;
+}

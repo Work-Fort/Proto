@@ -164,7 +164,9 @@ export type UpstreamEvent = Message<"workfort.combine.v1.UpstreamEvent"> & {
 
   /**
    * Opaque upstream workflow/CI run ID; a string so 64-bit numeric and
-   * non-numeric forge IDs both fit.
+   * non-numeric forge IDs both fit. Until Flow reads both forms
+   * (wi_80e0d491), Combine may still send it as a JSON number; readers that
+   * decode with this type should accept a number too.
    *
    * @generated from field: string run_id = 21;
    */
