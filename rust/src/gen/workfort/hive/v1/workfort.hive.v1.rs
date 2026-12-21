@@ -347,5 +347,55 @@ pub struct RolloutStatus {
     #[prost(message, optional, tag="18")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
+// #workfort#1396). The agent ID is in the path.
+
+/// WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeAgentRequest {
+    /// Why the agent is woken, for the audit log (for example "mention").
+    /// At most 512 characters.
+    #[prost(string, tag="1")]
+    pub reason: ::prost::alloc::string::String,
+    /// Sharkfin channel of the message that woke it. At most 128 characters.
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    /// ID of the message that woke it, as a string (Sharkfin's numeric ID in
+    /// decimal). At most 128 characters.
+    #[prost(string, tag="3")]
+    pub message_id: ::prost::alloc::string::String,
+    /// Who the wake is for, for example the sender of the message. At most 128
+    /// characters.
+    #[prost(string, tag="4")]
+    pub requested_by: ::prost::alloc::string::String,
+}
+/// WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
+/// has a status. HTTP status by wake status: 202 waking; 200 waking or
+/// already_running; 409 disabled or locked; 422 not_wakeable; 503
+/// capacity_exceeded or drive_attached; 502 nexus_unavailable or
+/// runtime_unavailable; 403 forbidden; 500 internal_error.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeAgentResponse {
+    /// Open status: "waking", "already_running", "disabled", "locked",
+    /// "not_wakeable", "capacity_exceeded", "drive_attached",
+    /// "nexus_unavailable", "runtime_unavailable", "forbidden",
+    /// "internal_error".
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub nexus_vm_id: ::prost::alloc::string::String,
+    /// Set on success: Hive created a new VM from the wake spec.
+    #[prost(bool, optional, tag="4")]
+    pub recreated: ::core::option::Option<bool>,
+    /// With capacity_exceeded: seconds until the next try (also sent as the
+    /// Retry-After header).
+    #[prost(int32, tag="5")]
+    pub retry_after_seconds: i32,
+    /// Human-readable error, safe to show.
+    #[prost(string, tag="6")]
+    pub error: ::prost::alloc::string::String,
+}
 include!("workfort.hive.v1.serde.rs");
 // @@protoc_insertion_point(module)
