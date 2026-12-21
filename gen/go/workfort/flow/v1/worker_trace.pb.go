@@ -361,71 +361,6 @@ func (x *WorkerTraceAppendError) GetAcceptedThroughSeq() int64 {
 	return 0
 }
 
-// Flow's per-scope capture settings (opt-in per approved instance, repo or
-// item). Not sent to workers.
-type WorkerTraceCaptureSettings struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// Days to keep a closed attempt's trace, counted from attempt close;
-	// 0 means the default (30).
-	RetentionDays int32 `protobuf:"varint,2,opt,name=retention_days,json=retentionDays,proto3" json:"retention_days,omitempty"`
-	// Days to keep a trace that never completed; 0 means the default (7).
-	IncompleteRetentionDays int32 `protobuf:"varint,3,opt,name=incomplete_retention_days,json=incompleteRetentionDays,proto3" json:"incomplete_retention_days,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
-}
-
-func (x *WorkerTraceCaptureSettings) Reset() {
-	*x = WorkerTraceCaptureSettings{}
-	mi := &file_workfort_flow_v1_worker_trace_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkerTraceCaptureSettings) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkerTraceCaptureSettings) ProtoMessage() {}
-
-func (x *WorkerTraceCaptureSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_worker_trace_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkerTraceCaptureSettings.ProtoReflect.Descriptor instead.
-func (*WorkerTraceCaptureSettings) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_worker_trace_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *WorkerTraceCaptureSettings) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *WorkerTraceCaptureSettings) GetRetentionDays() int32 {
-	if x != nil {
-		return x.RetentionDays
-	}
-	return 0
-}
-
-func (x *WorkerTraceCaptureSettings) GetIncompleteRetentionDays() int32 {
-	if x != nil {
-		return x.IncompleteRetentionDays
-	}
-	return 0
-}
-
 var File_workfort_flow_v1_worker_trace_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_worker_trace_proto_rawDesc = "" +
@@ -450,11 +385,7 @@ const file_workfort_flow_v1_worker_trace_proto_rawDesc = "" +
 	"\x16WorkerTraceAppendError\x12:\n" +
 	"\x04code\x18\x01 \x01(\x0e2&.workfort.flow.v1.WorkerTraceErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
-	"\x14accepted_through_seq\x18\x03 \x01(\x03R\x12acceptedThroughSeq\"\x99\x01\n" +
-	"\x1aWorkerTraceCaptureSettings\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12%\n" +
-	"\x0eretention_days\x18\x02 \x01(\x05R\rretentionDays\x12:\n" +
-	"\x19incomplete_retention_days\x18\x03 \x01(\x05R\x17incompleteRetentionDays*\xb4\x01\n" +
+	"\x14accepted_through_seq\x18\x03 \x01(\x03R\x12acceptedThroughSeq*\xb4\x01\n" +
 	"\x14WorkerTraceErrorCode\x12'\n" +
 	"#WORKER_TRACE_ERROR_CODE_UNSPECIFIED\x10\x00\x12$\n" +
 	" WORKER_TRACE_ERROR_CODE_CONFLICT\x10\x01\x12\x1f\n" +
@@ -473,20 +404,19 @@ func file_workfort_flow_v1_worker_trace_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_flow_v1_worker_trace_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_flow_v1_worker_trace_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_workfort_flow_v1_worker_trace_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_workfort_flow_v1_worker_trace_proto_goTypes = []any{
-	(WorkerTraceErrorCode)(0),          // 0: workfort.flow.v1.WorkerTraceErrorCode
-	(*AppendWorkerTraceRequest)(nil),   // 1: workfort.flow.v1.AppendWorkerTraceRequest
-	(*AppendWorkerTraceResponse)(nil),  // 2: workfort.flow.v1.AppendWorkerTraceResponse
-	(*ListWorkerTraceRequest)(nil),     // 3: workfort.flow.v1.ListWorkerTraceRequest
-	(*ListWorkerTraceResponse)(nil),    // 4: workfort.flow.v1.ListWorkerTraceResponse
-	(*WorkerTraceAppendError)(nil),     // 5: workfort.flow.v1.WorkerTraceAppendError
-	(*WorkerTraceCaptureSettings)(nil), // 6: workfort.flow.v1.WorkerTraceCaptureSettings
-	(*v1.WorkerTraceEvent)(nil),        // 7: workfort.adjutant.v1.WorkerTraceEvent
+	(WorkerTraceErrorCode)(0),         // 0: workfort.flow.v1.WorkerTraceErrorCode
+	(*AppendWorkerTraceRequest)(nil),  // 1: workfort.flow.v1.AppendWorkerTraceRequest
+	(*AppendWorkerTraceResponse)(nil), // 2: workfort.flow.v1.AppendWorkerTraceResponse
+	(*ListWorkerTraceRequest)(nil),    // 3: workfort.flow.v1.ListWorkerTraceRequest
+	(*ListWorkerTraceResponse)(nil),   // 4: workfort.flow.v1.ListWorkerTraceResponse
+	(*WorkerTraceAppendError)(nil),    // 5: workfort.flow.v1.WorkerTraceAppendError
+	(*v1.WorkerTraceEvent)(nil),       // 6: workfort.adjutant.v1.WorkerTraceEvent
 }
 var file_workfort_flow_v1_worker_trace_proto_depIdxs = []int32{
-	7, // 0: workfort.flow.v1.AppendWorkerTraceRequest.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
-	7, // 1: workfort.flow.v1.ListWorkerTraceResponse.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
+	6, // 0: workfort.flow.v1.AppendWorkerTraceRequest.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
+	6, // 1: workfort.flow.v1.ListWorkerTraceResponse.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
 	0, // 2: workfort.flow.v1.WorkerTraceAppendError.code:type_name -> workfort.flow.v1.WorkerTraceErrorCode
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
@@ -506,7 +436,7 @@ func file_workfort_flow_v1_worker_trace_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_worker_trace_proto_rawDesc), len(file_workfort_flow_v1_worker_trace_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   6,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

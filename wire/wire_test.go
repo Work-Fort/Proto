@@ -1444,7 +1444,7 @@ func TestWorkerTraceGoldenRoundTrip(t *testing.T) {
 	if !cfg.GetEnabled() || cfg.GetMaxBytes() != 16<<20 {
 		t.Fatalf("config: %v", cfg)
 	}
-	for _, m := range []proto.Message{req, list, resp, cfg, &flowv1.WorkerTraceAppendError{Code: flowv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_GAP, Message: "gap", AcceptedThroughSeq: 4}, &flowv1.WorkerTraceCaptureSettings{Enabled: true, RetentionDays: 30, IncompleteRetentionDays: 7}, &flowv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
+	for _, m := range []proto.Message{req, list, resp, cfg, &flowv1.WorkerTraceAppendError{Code: flowv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_GAP, Message: "gap", AcceptedThroughSeq: 4}, &flowv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
 		b, err := wire.Marshal(m)
 		if err != nil {
 			t.Fatal(err)

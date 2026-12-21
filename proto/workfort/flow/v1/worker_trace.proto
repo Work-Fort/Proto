@@ -75,14 +75,3 @@ message WorkerTraceAppendError {
   // Highest seq stored for the attempt.
   int64 accepted_through_seq = 3;
 }
-
-// Flow's per-scope capture settings (opt-in per approved instance, repo or
-// item). Not sent to workers.
-message WorkerTraceCaptureSettings {
-  bool enabled = 1;
-  // Days to keep a closed attempt's trace, counted from attempt close;
-  // 0 means the default (30).
-  int32 retention_days = 2;
-  // Days to keep a trace that never completed; 0 means the default (7).
-  int32 incomplete_retention_days = 3;
-}

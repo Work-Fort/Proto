@@ -247,20 +247,6 @@ pub struct WorkerTraceAppendError {
     #[prost(int64, tag="3")]
     pub accepted_through_seq: i64,
 }
-/// Flow's per-scope capture settings (opt-in per approved instance, repo or
-/// item). Not sent to workers.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WorkerTraceCaptureSettings {
-    #[prost(bool, tag="1")]
-    pub enabled: bool,
-    /// Days to keep a closed attempt's trace, counted from attempt close;
-    /// 0 means the default (30).
-    #[prost(int32, tag="2")]
-    pub retention_days: i32,
-    /// Days to keep a trace that never completed; 0 means the default (7).
-    #[prost(int32, tag="3")]
-    pub incomplete_retention_days: i32,
-}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum WorkerTraceErrorCode {

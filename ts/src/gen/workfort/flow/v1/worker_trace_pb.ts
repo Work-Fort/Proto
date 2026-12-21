@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/worker_trace.proto.
  */
 export const file_workfort_flow_v1_worker_trace: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9mbG93L3YxL3dvcmtlcl90cmFjZS5wcm90bxIQd29ya2ZvcnQuZmxvdy52MSJmChhBcHBlbmRXb3JrZXJUcmFjZVJlcXVlc3QSEgoKYXR0ZW1wdF9pZBgBIAEoCRI2CgZldmVudHMYAiADKAsyJi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUV2ZW50IjkKGUFwcGVuZFdvcmtlclRyYWNlUmVzcG9uc2USHAoUYWNjZXB0ZWRfdGhyb3VnaF9zZXEYASABKAMiUwoWTGlzdFdvcmtlclRyYWNlUmVxdWVzdBISCgphdHRlbXB0X2lkGAEgASgJEhIKCnBhZ2VfdG9rZW4YAiABKAkSEQoJcGFnZV9zaXplGAMgASgFInwKF0xpc3RXb3JrZXJUcmFjZVJlc3BvbnNlEjYKBmV2ZW50cxgBIAMoCzImLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlRXZlbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhAKCGNvbXBsZXRlGAMgASgIIn0KFldvcmtlclRyYWNlQXBwZW5kRXJyb3ISNAoEY29kZRgBIAEoDjImLndvcmtmb3J0LmZsb3cudjEuV29ya2VyVHJhY2VFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIcChRhY2NlcHRlZF90aHJvdWdoX3NlcRgDIAEoAyJoChpXb3JrZXJUcmFjZUNhcHR1cmVTZXR0aW5ncxIPCgdlbmFibGVkGAEgASgIEhYKDnJldGVudGlvbl9kYXlzGAIgASgFEiEKGWluY29tcGxldGVfcmV0ZW50aW9uX2RheXMYAyABKAUqtAEKFFdvcmtlclRyYWNlRXJyb3JDb2RlEicKI1dPUktFUl9UUkFDRV9FUlJPUl9DT0RFX1VOU1BFQ0lGSUVEEAASJAogV09SS0VSX1RSQUNFX0VSUk9SX0NPREVfQ09ORkxJQ1QQARIfChtXT1JLRVJfVFJBQ0VfRVJST1JfQ09ERV9HQVAQAiIECAMQAyomV09SS0VSX1RSQUNFX0VSUk9SX0NPREVfTElNSVRfRVhDRUVERURCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_workfort_adjutant_v1_worker_trace]);
+  fileDesc("CiN3b3JrZm9ydC9mbG93L3YxL3dvcmtlcl90cmFjZS5wcm90bxIQd29ya2ZvcnQuZmxvdy52MSJmChhBcHBlbmRXb3JrZXJUcmFjZVJlcXVlc3QSEgoKYXR0ZW1wdF9pZBgBIAEoCRI2CgZldmVudHMYAiADKAsyJi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUV2ZW50IjkKGUFwcGVuZFdvcmtlclRyYWNlUmVzcG9uc2USHAoUYWNjZXB0ZWRfdGhyb3VnaF9zZXEYASABKAMiUwoWTGlzdFdvcmtlclRyYWNlUmVxdWVzdBISCgphdHRlbXB0X2lkGAEgASgJEhIKCnBhZ2VfdG9rZW4YAiABKAkSEQoJcGFnZV9zaXplGAMgASgFInwKF0xpc3RXb3JrZXJUcmFjZVJlc3BvbnNlEjYKBmV2ZW50cxgBIAMoCzImLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlRXZlbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhAKCGNvbXBsZXRlGAMgASgIIn0KFldvcmtlclRyYWNlQXBwZW5kRXJyb3ISNAoEY29kZRgBIAEoDjImLndvcmtmb3J0LmZsb3cudjEuV29ya2VyVHJhY2VFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIcChRhY2NlcHRlZF90aHJvdWdoX3NlcRgDIAEoAyq0AQoUV29ya2VyVHJhY2VFcnJvckNvZGUSJwojV09SS0VSX1RSQUNFX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIkCiBXT1JLRVJfVFJBQ0VfRVJST1JfQ09ERV9DT05GTElDVBABEh8KG1dPUktFUl9UUkFDRV9FUlJPUl9DT0RFX0dBUBACIgQIAxADKiZXT1JLRVJfVFJBQ0VfRVJST1JfQ09ERV9MSU1JVF9FWENFRURFREI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_workfort_adjutant_v1_worker_trace]);
 
 /**
  * Body of POST /v1/items/{id}/traces. Events must continue contiguously from
@@ -153,41 +153,6 @@ export type WorkerTraceAppendError = Message<"workfort.flow.v1.WorkerTraceAppend
  */
 export const WorkerTraceAppendErrorSchema: GenMessage<WorkerTraceAppendError> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_worker_trace, 4);
-
-/**
- * Flow's per-scope capture settings (opt-in per approved instance, repo or
- * item). Not sent to workers.
- *
- * @generated from message workfort.flow.v1.WorkerTraceCaptureSettings
- */
-export type WorkerTraceCaptureSettings = Message<"workfort.flow.v1.WorkerTraceCaptureSettings"> & {
-  /**
-   * @generated from field: bool enabled = 1;
-   */
-  enabled: boolean;
-
-  /**
-   * Days to keep a closed attempt's trace, counted from attempt close;
-   * 0 means the default (30).
-   *
-   * @generated from field: int32 retention_days = 2;
-   */
-  retentionDays: number;
-
-  /**
-   * Days to keep a trace that never completed; 0 means the default (7).
-   *
-   * @generated from field: int32 incomplete_retention_days = 3;
-   */
-  incompleteRetentionDays: number;
-};
-
-/**
- * Describes the message workfort.flow.v1.WorkerTraceCaptureSettings.
- * Use `create(WorkerTraceCaptureSettingsSchema)` to create a new message.
- */
-export const WorkerTraceCaptureSettingsSchema: GenMessage<WorkerTraceCaptureSettings> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_worker_trace, 5);
 
 /**
  * @generated from enum workfort.flow.v1.WorkerTraceErrorCode
