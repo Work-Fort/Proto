@@ -40,4 +40,9 @@ message ServiceManifest {
   // at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
   // percent-encoded traversal. Omitted from ProtoJSON when empty.
   map<string, string> notification_sounds = 14;
+  // Shared contracts the service serves, so callers find them without
+  // probing (for example "workfort.policy.v1": the service serves the
+  // workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
+  // entries are ignored. Omitted from ProtoJSON when empty.
+  repeated string capabilities = 15;
 }

@@ -59,8 +59,12 @@ type ServiceEntry struct {
 	// workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
 	// empty.
 	NotificationSounds map[string]string `protobuf:"bytes,16,rep,name=notification_sounds,json=notificationSounds,proto3" json:"notification_sounds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Shared contracts the service serves (for example "workfort.policy.v1"),
+	// copied from the service's workfort.common.v1.ServiceManifest.capabilities.
+	// Omitted when empty.
+	Capabilities  []string `protobuf:"bytes,17,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceEntry) Reset() {
@@ -201,6 +205,13 @@ func (x *ServiceEntry) GetCommandsPath() string {
 func (x *ServiceEntry) GetNotificationSounds() map[string]string {
 	if x != nil {
 		return x.NotificationSounds
+	}
+	return nil
+}
+
+func (x *ServiceEntry) GetCapabilities() []string {
+	if x != nil {
+		return x.Capabilities
 	}
 	return nil
 }
@@ -576,7 +587,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xc9\x05\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xed\x05\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -596,7 +607,8 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\aui_hash\x18\r \x01(\tH\x02R\x06uiHash\x88\x01\x01\x123\n" +
 	"\bmetadata\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
 	"\rcommands_path\x18\x0f \x01(\tH\x03R\fcommandsPath\x88\x01\x01\x12h\n" +
-	"\x13notification_sounds\x18\x10 \x03(\v27.workfort.pylon.v1.ServiceEntry.NotificationSoundsEntryR\x12notificationSounds\x1aE\n" +
+	"\x13notification_sounds\x18\x10 \x03(\v27.workfort.pylon.v1.ServiceEntry.NotificationSoundsEntryR\x12notificationSounds\x12\"\n" +
+	"\fcapabilities\x18\x11 \x03(\tR\fcapabilities\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x14\n" +

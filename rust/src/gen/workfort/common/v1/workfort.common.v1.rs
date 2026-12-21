@@ -210,6 +210,12 @@ pub struct ServiceManifest {
     /// percent-encoded traversal. Omitted from ProtoJSON when empty.
     #[prost(map="string, string", tag="14")]
     pub notification_sounds: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Shared contracts the service serves, so callers find them without
+    /// probing (for example "workfort.policy.v1": the service serves the
+    /// workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
+    /// entries are ignored. Omitted from ProtoJSON when empty.
+    #[prost(string, repeated, tag="15")]
+    pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ThemePayload is the body of `GET /api/theme`.
 #[derive(Clone, PartialEq, ::prost::Message)]

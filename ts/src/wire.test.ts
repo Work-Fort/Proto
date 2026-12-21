@@ -44,6 +44,12 @@ import {
   ServiceManifestSchema,
   WebhookEnvelopeSchema,
   WorkItemTransitionedSchema,
+  EvalPolicyResponseSchema,
+  GetPolicyResponseSchema,
+  ListBundlesResponseSchema,
+  ListCapabilitiesResponseSchema,
+  ReplacePolicyRequestSchema,
+  PolicyService,
   fromStandardWebhook,
   fromWireJson,
   fromWireJsonString,
@@ -1253,5 +1259,53 @@ describe("workfort.adjutant.v1 worker trace", () => {
     );
     expect(cfg.enabled).toBe(true);
     expect(cfg.maxBytes).toBe(16777216n);
+  });
+});
+
+describe("workfort.policy.v1", () => {
+  const sample = (name: string) =>
+    readFileSync(new URL(`../../samples/policy/v1/${name}`, import.meta.url), "utf8").trim();
+
+  it("round-trips the JSON samples", () => {
+    const cases: [string, DescMessage][] = [
+      ["capabilities.json", ListCapabilitiesResponseSchema],
+      ["get_policy_response.json", GetPolicyResponseSchema],
+      ["replace_policy_request.json", ReplacePolicyRequestSchema],
+      ["eval_response.json", EvalPolicyResponseSchema],
+      ["list_bundles_response.json", ListBundlesResponseSchema],
+    ];
+    for (const [name, schema] of cases) {
+      const raw = sample(name);
+      expect(JSON.parse(toWireJsonString(schema, fromWireJsonString(schema, raw)))).toEqual(JSON.parse(raw));
+    }
+  });
+
+  it("reads drafts, revisions and eval sources", () => {
+    const req = fromWireJsonString(ReplacePolicyRequestSchema, sample("replace_policy_request.json"));
+    expect(req.baseRevision).toBe(41n);
+    expect(req.draft?.source.case).toBe("policy");
+    const imported = fromWireJsonString(ReplacePolicyRequestSchema, '{"draft":{"hujson":"{}"},"future":1}');
+    expect(imported.draft?.source).toEqual({ case: "hujson", value: "{}" });
+    expect(imported.baseRevision).toBeUndefined();
+
+    const evalResp = fromWireJsonString(EvalPolicyResponseSchema, sample("eval_response.json"));
+    expect(evalResp.revision).toBe(42n);
+    const [rule, bundle] = evalResp.decisions[0]!.sources;
+    expect(rule!.grant?.scope).toEqual({ branch: "release/*" });
+    expect(bundle!.bundle).toBe("writer");
+
+    const caps = fromWireJsonString(ListCapabilitiesResponseSchema, sample("capabilities.json"));
+    expect(caps.capabilities.find((c) => c.privileged)?.scopeKeys).toEqual([]);
+  });
+
+  it("describes the REST contract as a service", () => {
+    expect(Object.keys(PolicyService.method)).toContain("evalPolicy");
+    expect(PolicyService.typeName).toBe("workfort.policy.v1.PolicyService");
+  });
+
+  it("advertises the contract in the service manifest", () => {
+    const m = fromWireJsonString(ServiceManifestSchema, '{"name":"combine","capabilities":["workfort.policy.v1"]}');
+    expect(m.capabilities).toEqual(["workfort.policy.v1"]);
+    expect(toWireJson(ServiceManifestSchema, create(ServiceManifestSchema, { name: "x" }))).toEqual({ name: "x" });
   });
 });

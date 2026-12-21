@@ -4,12 +4,15 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
+	policyv1 "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -26,7 +29,7 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return map[string]proto.Message{
+	samples := map[string]proto.Message{
 		"common/v1/notification.json": &commonv1.Notification{
 			Id:          "98765",
 			Channel:     "flow",
@@ -69,6 +72,151 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 			},
 		},
 		"common/v1/resolve_refs_response_empty.json": &commonv1.ResolveRefsResponse{},
+	}
+	for name, msg := range policySamples() {
+		samples[name] = msg
+	}
+	return samples
+}
+
+// policySamples are the workfort.policy.v1 bodies Scope's permission editor
+// reads (docs/policy-v1.md), shaped like Combine's policy.
+func policySamples() map[string]proto.Message {
+	rev := func(n int64) *int64 { return &n }
+	principal := "flow-lead"
+	revision := &policyv1.PolicyRevision{
+		Revision:  42,
+		Sha256:    "9f2c1e0b7d6a5c4b3a29180716253443526170819a8b7c6d5e4f30211203f4e5",
+		CreatedBy: "kaz",
+		Note:      "Leads may push release branches",
+		CreatedAt: timestamppb.New(firedAt),
+	}
+	policy := &policyv1.Policy{
+		Groups: []*policyv1.Group{
+			{Name: "leads", Members: []string{"flow-lead", "combine-lead"}},
+		},
+		BundleAssignments: []*policyv1.BundleAssignment{
+			{Id: "everyone-reads", Bundle: "reader", Principals: []string{"*"}},
+			{Id: "flow-team-writes", Bundle: "writer", Principals: []string{"team:flow"},
+				Scope: map[string]string{"repo": "flow*"}},
+		},
+		Rules: []*policyv1.Rule{
+			{Id: "leads-release", Principals: []string{"group:leads"},
+				Description: "Leads push and merge on release branches of every repository",
+				Grants: []*policyv1.Grant{
+					{Permission: "combine:repo:write", Scope: map[string]string{"branch": "release/*"}},
+					{Permission: "combine:pr:merge"},
+				}},
+			{Id: "kaz-policy", Principals: []string{"kaz"},
+				Grants: []*policyv1.Grant{{Permission: "combine:policy:admin"}}},
+		},
+		Tests: []*policyv1.AssertionTest{
+			{Name: "leads cannot push master", Principal: "flow-lead",
+				Resource: map[string]string{"repo": "proto", "branch": "master"},
+				Allow:    []string{"combine:repo:read"}, Deny: []string{"combine:repo:write"}},
+		},
+	}
+	return map[string]proto.Message{
+		"policy/v1/capabilities.json": &policyv1.ListCapabilitiesResponse{
+			Service: "combine",
+			Capabilities: []*policyv1.Capability{
+				{Name: "combine:repo:read", Label: "Read repositories",
+					Description: "Clone and fetch repositories and browse them in the web UI.",
+					Aliases:     []string{"repo:read"}, ScopeKeys: []string{"repo"}, Category: "Repositories"},
+				{Name: "combine:repo:write", Label: "Push to repositories",
+					Description: "Push commits and create or delete branches and tags.",
+					Aliases:     []string{"repo:write"}, ScopeKeys: []string{"repo", "branch"}, Category: "Repositories"},
+				{Name: "combine:repo:forge_admin", Label: "Manage forge settings",
+					Description: "Change a repository's settings on its upstream forge (GitHub).",
+					Aliases:     []string{"repo:forge_admin"}, Privileged: true, Category: "Repositories"},
+				{Name: "combine:policy:admin", Label: "Administer permissions",
+					Description: "Replace the permission policy and roll it back.",
+					Aliases:     []string{"policy:admin"}, Privileged: true, Category: "Permissions"},
+			},
+			ScopeKeys: []*policyv1.ScopeKey{
+				{Key: "repo", Label: "Repository", Description: "Repository name pattern.",
+					ValueSyntax: "glob", Examples: []string{"proto", "flow*", "*"}},
+				{Key: "branch", Label: "Branch", Description: "Branch name pattern.",
+					ValueSyntax: "glob", Examples: []string{"master", "release/*"}},
+			},
+		},
+		"policy/v1/get_policy_response.json": &policyv1.GetPolicyResponse{
+			Snapshot: &policyv1.PolicySnapshot{
+				Revision: revision,
+				Policy:   policy,
+				Hujson:   "{\n  // Leads push release branches.\n  \"groups\": {\"leads\": [\"flow-lead\", \"combine-lead\"]},\n}\n",
+			},
+		},
+		"policy/v1/replace_policy_request.json": &policyv1.ReplacePolicyRequest{
+			Draft:        &policyv1.PolicyDraft{Source: &policyv1.PolicyDraft_Policy{Policy: policy}},
+			BaseRevision: rev(41),
+			Note:         "Leads may push release branches",
+		},
+		"policy/v1/replace_policy_response_rejected.json": &policyv1.ReplacePolicyResponse{
+			Report: &policyv1.ValidationReport{
+				Issues: []*policyv1.ValidationIssue{
+					{Severity: "error", Code: "privileged_scoped", Path: "rules[0].grants[1]",
+						Message: "combine:repo:forge_admin is privileged and must not be scoped"},
+					{Severity: "warning", Code: "alias", Path: "rules[1].grants[0].permission",
+						Message: "repo:write is an alias of combine:repo:write"},
+				},
+				Tests: []*policyv1.AssertionResult{
+					{TestIndex: 0, TestName: "leads cannot push master", Principal: "flow-lead",
+						Resource:   map[string]string{"repo": "proto", "branch": "master"},
+						Permission: "combine:repo:write", Allowed: true,
+						Sources: []*policyv1.GrantSource{{Kind: "rule", Rule: "rules[1]",
+							MatchedPrincipal: "group:leads",
+							Grant:            &policyv1.Grant{Permission: "repo:write"}}}},
+				},
+			},
+		},
+		"policy/v1/eval_request.json": &policyv1.EvalPolicyRequest{
+			Principal:  &principal,
+			Permission: "combine:repo:write",
+			Resource:   map[string]string{"repo": "flow", "branch": "release/1.2"},
+		},
+		"policy/v1/eval_response.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:repo:write",
+			Resource:   map[string]string{"repo": "flow", "branch": "release/1.2"},
+			Revision:   rev(42),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "flow-lead", Allowed: true, Sources: []*policyv1.GrantSource{
+					{Kind: "rule", Rule: "leads-release", MatchedPrincipal: "group:leads",
+						Grant: &policyv1.Grant{Permission: "combine:repo:write", Scope: map[string]string{"branch": "release/*"}}},
+					{Kind: "bundle", Bundle: "writer", BundleAssignment: "flow-team-writes", MatchedPrincipal: "team:flow",
+						Grant: &policyv1.Grant{Permission: "*:repo:write"}},
+				}},
+			},
+		},
+		"policy/v1/eval_response_denied.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:policy:admin",
+			Revision:   rev(42),
+			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-lead", DeniedReason: "no_grant"}},
+		},
+		"policy/v1/list_policy_revisions_response.json": &policyv1.ListPolicyRevisionsResponse{
+			Revisions: []*policyv1.PolicyRevision{
+				revision,
+				{Revision: 41, Sha256: "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0",
+					CreatedBy: "kaz", Note: "Roll back to 39", CreatedAt: timestamppb.New(firedAt.Add(-time.Hour)),
+					RolledBackFrom: rev(39)},
+			},
+			NextBefore: rev(41),
+		},
+		"policy/v1/rollback_policy_request.json": &policyv1.RollbackPolicyRequest{
+			Revision: 39, BaseRevision: rev(42), Note: "Undo the release-branch change",
+		},
+		"policy/v1/list_bundles_response.json": &policyv1.ListBundlesResponse{
+			Version: "bv-17",
+			MaxAge:  durationpb.New(15 * time.Minute),
+			Bundles: []*policyv1.Bundle{
+				{Name: "reader", Label: "Read everything", Description: "Read access in every service.",
+					Grants: []*policyv1.Grant{{Permission: "*:*:read"}}},
+				{Name: "writer", Label: "Write repositories and work items",
+					Grants: []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}}},
+				{Name: "policy-admins", Label: "Administer permissions", Privileged: true,
+					Grants: []*policyv1.Grant{{Permission: "*:policy:admin"}}},
+			},
+		},
 	}
 }
 

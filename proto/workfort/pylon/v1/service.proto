@@ -42,6 +42,10 @@ message ServiceEntry {
   // workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
   // empty.
   map<string, string> notification_sounds = 16;
+  // Shared contracts the service serves (for example "workfort.policy.v1"),
+  // copied from the service's workfort.common.v1.ServiceManifest.capabilities.
+  // Omitted when empty.
+  repeated string capabilities = 17;
 }
 
 // ServiceList is the body of `GET /api/services`.

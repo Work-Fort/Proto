@@ -1769,4 +1769,59 @@ mod tests {
         assert_eq!(done.data.carry_over_milestone_id, "ms_2");
         assert_eq!(done.data.carried_count, 4);
     }
+    fn policy_sample<T>(name: &str) -> (T, serde_json::Value)
+    where
+        T: serde::de::DeserializeOwned + serde::Serialize + PartialEq + std::fmt::Debug,
+    {
+        // Timestamps come back with +00:00 instead of Z, so compare decoded
+        // messages, and the JSON with Z written as +00:00.
+        let path = format!("{}/../samples/policy/v1/{name}", env!("CARGO_MANIFEST_DIR"));
+        let raw = std::fs::read_to_string(&path).unwrap();
+        let msg: T = from_wire_json(&raw).unwrap();
+        let want: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        let out = to_wire_json(&msg).unwrap();
+        let back: T = from_wire_json(&out).unwrap();
+        assert_eq!(back, msg, "{name} does not round-trip");
+        let strip = |raw: &str| raw.replace("Z\"", "+00:00\"");
+        let got: serde_json::Value = serde_json::from_str(&out).unwrap();
+        let want_norm: serde_json::Value = serde_json::from_str(&strip(&raw)).unwrap();
+        assert_eq!(got, want_norm, "{name} JSON differs");
+        (msg, want)
+    }
+
+    #[test]
+    fn policy_samples_round_trip() {
+        use crate::workfort::policy::v1::{
+            policy_draft, EvalPolicyResponse, GetPolicyResponse, ListBundlesResponse,
+            ListCapabilitiesResponse, ListPolicyRevisionsResponse, ReplacePolicyRequest,
+            ReplacePolicyResponse,
+        };
+        let (caps, _) = policy_sample::<ListCapabilitiesResponse>("capabilities.json");
+        assert_eq!(caps.service, "combine");
+        assert!(caps
+            .capabilities
+            .iter()
+            .any(|c| c.privileged && c.scope_keys.is_empty()));
+        let (got, _) = policy_sample::<GetPolicyResponse>("get_policy_response.json");
+        let snap = got.snapshot.unwrap();
+        assert_eq!(snap.revision.unwrap().revision, 42);
+        assert!(snap.hujson.contains("// Leads"));
+        let (req, _) = policy_sample::<ReplacePolicyRequest>("replace_policy_request.json");
+        assert_eq!(req.base_revision, Some(41));
+        assert!(matches!(
+            req.draft.unwrap().source,
+            Some(policy_draft::Source::Policy(_))
+        ));
+        let (rejected, _) =
+            policy_sample::<ReplacePolicyResponse>("replace_policy_response_rejected.json");
+        assert!(!rejected.saved && !rejected.report.unwrap().valid);
+        let (eval, _) = policy_sample::<EvalPolicyResponse>("eval_response.json");
+        assert_eq!(eval.revision, Some(42));
+        assert_eq!(eval.decisions[0].sources.len(), 2);
+        let (revs, _) =
+            policy_sample::<ListPolicyRevisionsResponse>("list_policy_revisions_response.json");
+        assert_eq!(revs.revisions[1].rolled_back_from, Some(39));
+        let (bundles, _) = policy_sample::<ListBundlesResponse>("list_bundles_response.json");
+        assert_eq!(bundles.max_age.unwrap().seconds, 900);
+    }
 }

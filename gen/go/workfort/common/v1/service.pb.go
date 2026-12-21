@@ -57,8 +57,13 @@ type ServiceManifest struct {
 	// at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
 	// percent-encoded traversal. Omitted from ProtoJSON when empty.
 	NotificationSounds map[string]string `protobuf:"bytes,14,rep,name=notification_sounds,json=notificationSounds,proto3" json:"notification_sounds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Shared contracts the service serves, so callers find them without
+	// probing (for example "workfort.policy.v1": the service serves the
+	// workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
+	// entries are ignored. Omitted from ProtoJSON when empty.
+	Capabilities  []string `protobuf:"bytes,15,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceManifest) Reset() {
@@ -189,11 +194,18 @@ func (x *ServiceManifest) GetNotificationSounds() map[string]string {
 	return nil
 }
 
+func (x *ServiceManifest) GetCapabilities() []string {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
 var File_workfort_common_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xaf\x05\n" +
+	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xd3\x05\n" +
 	"\x0fServiceManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -211,7 +223,8 @@ const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\x06status\x18\v \x01(\tH\x03R\x06status\x88\x01\x01\x123\n" +
 	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
 	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01\x12l\n" +
-	"\x13notification_sounds\x18\x0e \x03(\v2;.workfort.common.v1.ServiceManifest.NotificationSoundsEntryR\x12notificationSounds\x1aE\n" +
+	"\x13notification_sounds\x18\x0e \x03(\v2;.workfort.common.v1.ServiceManifest.NotificationSoundsEntryR\x12notificationSounds\x12\"\n" +
+	"\fcapabilities\x18\x0f \x03(\tR\fcapabilities\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x14\n" +

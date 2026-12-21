@@ -51,6 +51,11 @@ pub struct ServiceEntry {
     /// empty.
     #[prost(map="string, string", tag="16")]
     pub notification_sounds: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Shared contracts the service serves (for example "workfort.policy.v1"),
+    /// copied from the service's workfort.common.v1.ServiceManifest.capabilities.
+    /// Omitted when empty.
+    #[prost(string, repeated, tag="17")]
+    pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ServiceList is the body of `GET /api/services`.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -11,7 +11,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/service.proto.
  */
 export const file_workfort_common_v1_service: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIpAECg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhoKDWNvbW1hbmRzX3BhdGgYDSABKAlIBIgBARJYChNub3RpZmljYXRpb25fc291bmRzGA4gAygLMjsud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5Ob3RpZmljYXRpb25Tb3VuZHNFbnRyeRo5ChdOb3RpZmljYXRpb25Tb3VuZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhQKEl9ub3RpZmljYXRpb25fcGF0aEIKCghfdmVyc2lvbkIKCghfdWlfaGFzaEIJCgdfc3RhdHVzQhAKDl9jb21tYW5kc19wYXRoQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21tb24vdjE7Y29tbW9udjFiBnByb3RvMw", [file_google_protobuf_struct]);
+  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIqYECg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhoKDWNvbW1hbmRzX3BhdGgYDSABKAlIBIgBARJYChNub3RpZmljYXRpb25fc291bmRzGA4gAygLMjsud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5Ob3RpZmljYXRpb25Tb3VuZHNFbnRyeRIUCgxjYXBhYmlsaXRpZXMYDyADKAkaOQoXTm90aWZpY2F0aW9uU291bmRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCCQoHX3N0YXR1c0IQCg5fY29tbWFuZHNfcGF0aEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
 
 /**
  * ServiceManifest is the body of a service's `GET /ui/health` response.
@@ -111,6 +111,16 @@ export type ServiceManifest = Message<"workfort.common.v1.ServiceManifest"> & {
    * @generated from field: map<string, string> notification_sounds = 14;
    */
   notificationSounds: { [key: string]: string };
+
+  /**
+   * Shared contracts the service serves, so callers find them without
+   * probing (for example "workfort.policy.v1": the service serves the
+   * workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
+   * entries are ignored. Omitted from ProtoJSON when empty.
+   *
+   * @generated from field: repeated string capabilities = 15;
+   */
+  capabilities: string[];
 };
 
 /**

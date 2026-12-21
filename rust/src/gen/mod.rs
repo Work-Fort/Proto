@@ -42,6 +42,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.nexus.v1)
         }
     }
+    pub mod policy {
+        // @@protoc_insertion_point(attribute:workfort.policy.v1)
+        pub mod v1 {
+            include!("workfort/policy/v1/workfort.policy.v1.rs");
+            // @@protoc_insertion_point(workfort.policy.v1)
+        }
+    }
     pub mod pylon {
         // @@protoc_insertion_point(attribute:workfort.pylon.v1)
         pub mod v1 {
