@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
+// server-sent events of GET /api/v1/wake/events (source: Sharkfin
+// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
+// The SSE framing itself (event/id lines) is not modelled.
+message WakeEvent {
+  // Open event name (for example "offline_mention").
+  string event = 1;
+  // Mentioned username.
+  string target = 2;
+  string target_id = 3;
+  // Open identity type (for example "agent", "user").
+  string target_type = 4;
+  // Handle the mention went through; missing when it was a direct mention.
+  optional string resolved_handle = 5;
+  // Sender username.
+  string from = 6;
+  string from_type = 7;
+  string channel = 8;
+  string channel_uuid = 9;
+  string channel_type = 10;
+  // Channel sequence number. int64: ProtoJSON writes it as a string and
+  // reads both a JSON number (what Sharkfin sends today) and a string.
+  int64 seq = 11;
+  // Global message ID; int64 for the same reason as seq.
+  int64 message_id = 12;
+  string body = 13;
+  // Send time as sent by Sharkfin (RFC 3339 text).
+  string sent_at = 14;
+}

@@ -315,6 +315,76 @@ pub struct MemoryUpdated {
     #[prost(message, optional, tag="7")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Hive's model issues: GET /v1/model-issues (source: Hive
+// internal/daemon/model_issues.go). Read by Flow.
+
+/// ListModelIssuesResponse is the body of GET /v1/model-issues.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListModelIssuesResponse {
+    /// One entry per account and model that is no longer offered and that
+    /// someone uses. Left out of ProtoJSON when empty.
+    #[prost(message, repeated, tag="1")]
+    pub issues: ::prost::alloc::vec::Vec<ModelIssue>,
+}
+/// ModelIssue is a model that an account no longer offers while teams or
+/// agents still use it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ModelIssue {
+    /// Opaque issue ID ("mi_..."). Stable while the model is not offered; new
+    /// when the model came back and is dropped again.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Provider account.
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+    /// Model ID.
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+    /// Display name reported by the account; may be empty.
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Open reason: Hive sends "unavailable" (gone from the provider's list) or
+    /// "hidden" (hidden by an admin); "unavailable" when both apply.
+    #[prost(string, tag="5")]
+    pub reason: ::prost::alloc::string::String,
+    /// When the model stopped being offered.
+    #[prost(message, optional, tag="6")]
+    pub since: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Link to the issue in Hive's web pages; empty unless Hive has a public
+    /// URL.
+    #[prost(string, tag="7")]
+    pub url: ::prost::alloc::string::String,
+    /// Teams whose default profile uses the model.
+    #[prost(message, repeated, tag="8")]
+    pub teams: ::prost::alloc::vec::Vec<ModelIssueTeam>,
+    /// Agents whose own profile selects the model.
+    #[prost(message, repeated, tag="9")]
+    pub agents: ::prost::alloc::vec::Vec<ModelIssueAgent>,
+}
+/// ModelIssueTeam is a team whose default profile uses the model.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ModelIssueTeam {
+    /// Team ID.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Agents of the team that use the team's default model.
+    #[prost(int32, tag="3")]
+    pub inheriting_agents: i32,
+}
+/// ModelIssueAgent is an agent whose own profile selects the model.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ModelIssueAgent {
+    /// Agent ID.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Team of the agent.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+}
 // Hive operation status Standard Webhooks payloads: agent profile
 // replacements and account rollouts.
 
@@ -452,6 +522,63 @@ pub struct RolloutStatus {
     /// Schemaless escape hatch for Hive-specific metadata.
     #[prost(message, optional, tag="18")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+// Hive's team directory: GET /v1/directory/teams (source: Hive
+// internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and
+// Sharkfin.
+
+/// TeamDirectory is the body of GET /v1/directory/teams. The same value is
+/// sent in the ETag header; the call answers 304 with no body when
+/// If-None-Match matches.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TeamDirectory {
+    /// Opaque version; compare for equality only.
+    #[prost(string, tag="1")]
+    pub etag: ::prost::alloc::string::String,
+    /// Live teams ordered by slug. Left out of ProtoJSON when empty.
+    #[prost(message, repeated, tag="2")]
+    pub teams: ::prost::alloc::vec::Vec<DirectoryTeam>,
+    /// Number of teams, so an empty directory differs from a broken answer.
+    /// When present, readers check that it matches the number of teams. Not
+    /// required by readers until Hive announces that it sends it.
+    #[prost(int32, optional, tag="3")]
+    pub team_count: ::core::option::Option<i32>,
+}
+/// DirectoryTeam is one live team of the directory.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DirectoryTeam {
+    /// Team ID.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Immutable cross-service identifier.
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Sharkfin mention handle without the "@"; Hive sends null when the team
+    /// has none.
+    #[prost(string, optional, tag="4")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// Effective members. Left out of ProtoJSON when empty: readers must accept
+    /// a team without members.
+    #[prost(message, repeated, tag="5")]
+    pub members: ::prost::alloc::vec::Vec<DirectoryTeamMember>,
+}
+/// DirectoryTeamMember is an effective member of a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DirectoryTeamMember {
+    /// Open member kind: Hive sends "agent" or "user".
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Agent ID (its mTLS certificate name) or the user's OIDC sub.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// Exact Sharkfin username; the agent ID for agents.
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    /// Whether the member may hold the team's Sharkfin handle.
+    #[prost(bool, tag="4")]
+    pub can_hold_handle: bool,
 }
 // Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
 // #workfort#1396). The agent ID is in the path.

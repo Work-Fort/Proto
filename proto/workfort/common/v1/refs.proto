@@ -44,3 +44,39 @@ message CommitRef {
   string branch = 2;
   string tag = 3;
 }
+
+// Entity pill lookups: POST /v1/refs, served by Flow and Hive (sources:
+// internal/daemon/rest_refs.go in each). Read by Scope.
+
+// ResolveRefsRequest is the body of POST /v1/refs.
+message ResolveRefsRequest {
+  // Entity IDs to resolve (at most 100).
+  repeated string ids = 1;
+}
+
+// ResolveRefsResponse is the answer of POST /v1/refs. Unknown, malformed or
+// forbidden IDs are left out without an error.
+message ResolveRefsResponse {
+  // Entries keyed by entity ID.
+  map<string, EntityRef> refs = 1;
+}
+
+// EntityRef is the display metadata of one entity. All fields are plain
+// strings; readers treat a missing field and an empty one the same (Flow
+// leaves empty fields out, Hive sends "").
+message EntityRef {
+  string id = 1;
+  // Open entity kind (for example "work_item", "memory_doc", "model_issue").
+  string kind = 2;
+  string title = 3;
+  // Service-rooted deep link.
+  string url = 4;
+  // Display text, can contain spaces (for example "In progress").
+  string status = 5;
+  string subtitle = 6;
+  // Open tone (for example "neutral", "info", "success", "warning",
+  // "danger").
+  string tone = 7;
+  // Optional diagram source (Flow sends it for some kinds).
+  optional string diagram = 8;
+}

@@ -346,6 +346,208 @@ func (x *CommitRef) GetTag() string {
 	return ""
 }
 
+// ResolveRefsRequest is the body of POST /v1/refs.
+type ResolveRefsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Entity IDs to resolve (at most 100).
+	Ids           []string `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveRefsRequest) Reset() {
+	*x = ResolveRefsRequest{}
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveRefsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveRefsRequest) ProtoMessage() {}
+
+func (x *ResolveRefsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveRefsRequest.ProtoReflect.Descriptor instead.
+func (*ResolveRefsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_refs_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ResolveRefsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+// ResolveRefsResponse is the answer of POST /v1/refs. Unknown, malformed or
+// forbidden IDs are left out without an error.
+type ResolveRefsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Entries keyed by entity ID.
+	Refs          map[string]*EntityRef `protobuf:"bytes,1,rep,name=refs,proto3" json:"refs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveRefsResponse) Reset() {
+	*x = ResolveRefsResponse{}
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveRefsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveRefsResponse) ProtoMessage() {}
+
+func (x *ResolveRefsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveRefsResponse.ProtoReflect.Descriptor instead.
+func (*ResolveRefsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_refs_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ResolveRefsResponse) GetRefs() map[string]*EntityRef {
+	if x != nil {
+		return x.Refs
+	}
+	return nil
+}
+
+// EntityRef is the display metadata of one entity. All fields are plain
+// strings; readers treat a missing field and an empty one the same (Flow
+// leaves empty fields out, Hive sends "").
+type EntityRef struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Open entity kind (for example "work_item", "memory_doc", "model_issue").
+	Kind  string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	// Service-rooted deep link.
+	Url string `protobuf:"bytes,4,opt,name=url,proto3" json:"url,omitempty"`
+	// Display text, can contain spaces (for example "In progress").
+	Status   string `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	Subtitle string `protobuf:"bytes,6,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	// Open tone (for example "neutral", "info", "success", "warning",
+	// "danger").
+	Tone string `protobuf:"bytes,7,opt,name=tone,proto3" json:"tone,omitempty"`
+	// Optional diagram source (Flow sends it for some kinds).
+	Diagram       *string `protobuf:"bytes,8,opt,name=diagram,proto3,oneof" json:"diagram,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EntityRef) Reset() {
+	*x = EntityRef{}
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EntityRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EntityRef) ProtoMessage() {}
+
+func (x *EntityRef) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_refs_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EntityRef.ProtoReflect.Descriptor instead.
+func (*EntityRef) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_refs_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *EntityRef) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *EntityRef) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *EntityRef) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *EntityRef) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *EntityRef) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *EntityRef) GetSubtitle() string {
+	if x != nil {
+		return x.Subtitle
+	}
+	return ""
+}
+
+func (x *EntityRef) GetTone() string {
+	if x != nil {
+		return x.Tone
+	}
+	return ""
+}
+
+func (x *EntityRef) GetDiagram() string {
+	if x != nil && x.Diagram != nil {
+		return *x.Diagram
+	}
+	return ""
+}
+
 var File_workfort_common_v1_refs_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_refs_proto_rawDesc = "" +
@@ -374,7 +576,25 @@ const file_workfort_common_v1_refs_proto_rawDesc = "" +
 	"\tCommitRef\x12\x10\n" +
 	"\x03sha\x18\x01 \x01(\tR\x03sha\x12\x16\n" +
 	"\x06branch\x18\x02 \x01(\tR\x06branch\x12\x10\n" +
-	"\x03tag\x18\x03 \x01(\tR\x03tagB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
+	"\x03tag\x18\x03 \x01(\tR\x03tag\"&\n" +
+	"\x12ResolveRefsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\xb4\x01\n" +
+	"\x13ResolveRefsResponse\x12E\n" +
+	"\x04refs\x18\x01 \x03(\v21.workfort.common.v1.ResolveRefsResponse.RefsEntryR\x04refs\x1aV\n" +
+	"\tRefsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x123\n" +
+	"\x05value\x18\x02 \x01(\v2\x1d.workfort.common.v1.EntityRefR\x05value:\x028\x01\"\xca\x01\n" +
+	"\tEntityRef\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x12\x10\n" +
+	"\x03url\x18\x04 \x01(\tR\x03url\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x12\x1a\n" +
+	"\bsubtitle\x18\x06 \x01(\tR\bsubtitle\x12\x12\n" +
+	"\x04tone\x18\a \x01(\tR\x04tone\x12\x1d\n" +
+	"\adiagram\x18\b \x01(\tH\x00R\adiagram\x88\x01\x01B\n" +
+	"\n" +
+	"\b_diagramB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
 
 var (
 	file_workfort_common_v1_refs_proto_rawDescOnce sync.Once
@@ -388,20 +608,26 @@ func file_workfort_common_v1_refs_proto_rawDescGZIP() []byte {
 	return file_workfort_common_v1_refs_proto_rawDescData
 }
 
-var file_workfort_common_v1_refs_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_common_v1_refs_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_common_v1_refs_proto_goTypes = []any{
-	(*ActorRef)(nil),   // 0: workfort.common.v1.ActorRef
-	(*AgentRef)(nil),   // 1: workfort.common.v1.AgentRef
-	(*ProjectRef)(nil), // 2: workfort.common.v1.ProjectRef
-	(*RepoRef)(nil),    // 3: workfort.common.v1.RepoRef
-	(*CommitRef)(nil),  // 4: workfort.common.v1.CommitRef
+	(*ActorRef)(nil),            // 0: workfort.common.v1.ActorRef
+	(*AgentRef)(nil),            // 1: workfort.common.v1.AgentRef
+	(*ProjectRef)(nil),          // 2: workfort.common.v1.ProjectRef
+	(*RepoRef)(nil),             // 3: workfort.common.v1.RepoRef
+	(*CommitRef)(nil),           // 4: workfort.common.v1.CommitRef
+	(*ResolveRefsRequest)(nil),  // 5: workfort.common.v1.ResolveRefsRequest
+	(*ResolveRefsResponse)(nil), // 6: workfort.common.v1.ResolveRefsResponse
+	(*EntityRef)(nil),           // 7: workfort.common.v1.EntityRef
+	nil,                         // 8: workfort.common.v1.ResolveRefsResponse.RefsEntry
 }
 var file_workfort_common_v1_refs_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	8, // 0: workfort.common.v1.ResolveRefsResponse.refs:type_name -> workfort.common.v1.ResolveRefsResponse.RefsEntry
+	7, // 1: workfort.common.v1.ResolveRefsResponse.RefsEntry.value:type_name -> workfort.common.v1.EntityRef
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_workfort_common_v1_refs_proto_init() }
@@ -409,13 +635,14 @@ func file_workfort_common_v1_refs_proto_init() {
 	if File_workfort_common_v1_refs_proto != nil {
 		return
 	}
+	file_workfort_common_v1_refs_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_common_v1_refs_proto_rawDesc), len(file_workfort_common_v1_refs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

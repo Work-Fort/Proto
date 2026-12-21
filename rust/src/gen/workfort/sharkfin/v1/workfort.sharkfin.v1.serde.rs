@@ -1227,3 +1227,335 @@ impl<'de> serde::Deserialize<'de> for MessagePosted {
         deserializer.deserialize_struct("workfort.sharkfin.v1.MessagePosted", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for WakeEvent {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.event.is_empty() {
+            len += 1;
+        }
+        if !self.target.is_empty() {
+            len += 1;
+        }
+        if !self.target_id.is_empty() {
+            len += 1;
+        }
+        if !self.target_type.is_empty() {
+            len += 1;
+        }
+        if self.resolved_handle.is_some() {
+            len += 1;
+        }
+        if !self.from.is_empty() {
+            len += 1;
+        }
+        if !self.from_type.is_empty() {
+            len += 1;
+        }
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if !self.channel_uuid.is_empty() {
+            len += 1;
+        }
+        if !self.channel_type.is_empty() {
+            len += 1;
+        }
+        if self.seq != 0 {
+            len += 1;
+        }
+        if self.message_id != 0 {
+            len += 1;
+        }
+        if !self.body.is_empty() {
+            len += 1;
+        }
+        if !self.sent_at.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.WakeEvent", len)?;
+        if !self.event.is_empty() {
+            struct_ser.serialize_field("event", &self.event)?;
+        }
+        if !self.target.is_empty() {
+            struct_ser.serialize_field("target", &self.target)?;
+        }
+        if !self.target_id.is_empty() {
+            struct_ser.serialize_field("target_id", &self.target_id)?;
+        }
+        if !self.target_type.is_empty() {
+            struct_ser.serialize_field("target_type", &self.target_type)?;
+        }
+        if let Some(v) = self.resolved_handle.as_ref() {
+            struct_ser.serialize_field("resolved_handle", v)?;
+        }
+        if !self.from.is_empty() {
+            struct_ser.serialize_field("from", &self.from)?;
+        }
+        if !self.from_type.is_empty() {
+            struct_ser.serialize_field("from_type", &self.from_type)?;
+        }
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if !self.channel_uuid.is_empty() {
+            struct_ser.serialize_field("channel_uuid", &self.channel_uuid)?;
+        }
+        if !self.channel_type.is_empty() {
+            struct_ser.serialize_field("channel_type", &self.channel_type)?;
+        }
+        if self.seq != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("seq", ToString::to_string(&self.seq).as_str())?;
+        }
+        if self.message_id != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("message_id", ToString::to_string(&self.message_id).as_str())?;
+        }
+        if !self.body.is_empty() {
+            struct_ser.serialize_field("body", &self.body)?;
+        }
+        if !self.sent_at.is_empty() {
+            struct_ser.serialize_field("sent_at", &self.sent_at)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WakeEvent {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "event",
+            "target",
+            "target_id",
+            "targetId",
+            "target_type",
+            "targetType",
+            "resolved_handle",
+            "resolvedHandle",
+            "from",
+            "from_type",
+            "fromType",
+            "channel",
+            "channel_uuid",
+            "channelUuid",
+            "channel_type",
+            "channelType",
+            "seq",
+            "message_id",
+            "messageId",
+            "body",
+            "sent_at",
+            "sentAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Event,
+            Target,
+            TargetId,
+            TargetType,
+            ResolvedHandle,
+            From,
+            FromType,
+            Channel,
+            ChannelUuid,
+            ChannelType,
+            Seq,
+            MessageId,
+            Body,
+            SentAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "event" => Ok(GeneratedField::Event),
+                            "target" => Ok(GeneratedField::Target),
+                            "targetId" | "target_id" => Ok(GeneratedField::TargetId),
+                            "targetType" | "target_type" => Ok(GeneratedField::TargetType),
+                            "resolvedHandle" | "resolved_handle" => Ok(GeneratedField::ResolvedHandle),
+                            "from" => Ok(GeneratedField::From),
+                            "fromType" | "from_type" => Ok(GeneratedField::FromType),
+                            "channel" => Ok(GeneratedField::Channel),
+                            "channelUuid" | "channel_uuid" => Ok(GeneratedField::ChannelUuid),
+                            "channelType" | "channel_type" => Ok(GeneratedField::ChannelType),
+                            "seq" => Ok(GeneratedField::Seq),
+                            "messageId" | "message_id" => Ok(GeneratedField::MessageId),
+                            "body" => Ok(GeneratedField::Body),
+                            "sentAt" | "sent_at" => Ok(GeneratedField::SentAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WakeEvent;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.WakeEvent")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WakeEvent, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut event__ = None;
+                let mut target__ = None;
+                let mut target_id__ = None;
+                let mut target_type__ = None;
+                let mut resolved_handle__ = None;
+                let mut from__ = None;
+                let mut from_type__ = None;
+                let mut channel__ = None;
+                let mut channel_uuid__ = None;
+                let mut channel_type__ = None;
+                let mut seq__ = None;
+                let mut message_id__ = None;
+                let mut body__ = None;
+                let mut sent_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Event => {
+                            if event__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("event"));
+                            }
+                            event__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetId => {
+                            if target_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetId"));
+                            }
+                            target_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetType => {
+                            if target_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetType"));
+                            }
+                            target_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ResolvedHandle => {
+                            if resolved_handle__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resolvedHandle"));
+                            }
+                            resolved_handle__ = map_.next_value()?;
+                        }
+                        GeneratedField::From => {
+                            if from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("from"));
+                            }
+                            from__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FromType => {
+                            if from_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fromType"));
+                            }
+                            from_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ChannelUuid => {
+                            if channel_uuid__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channelUuid"));
+                            }
+                            channel_uuid__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ChannelType => {
+                            if channel_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channelType"));
+                            }
+                            channel_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Seq => {
+                            if seq__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("seq"));
+                            }
+                            seq__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MessageId => {
+                            if message_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("messageId"));
+                            }
+                            message_id__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Body => {
+                            if body__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("body"));
+                            }
+                            body__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SentAt => {
+                            if sent_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sentAt"));
+                            }
+                            sent_at__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WakeEvent {
+                    event: event__.unwrap_or_default(),
+                    target: target__.unwrap_or_default(),
+                    target_id: target_id__.unwrap_or_default(),
+                    target_type: target_type__.unwrap_or_default(),
+                    resolved_handle: resolved_handle__,
+                    from: from__.unwrap_or_default(),
+                    from_type: from_type__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
+                    channel_uuid: channel_uuid__.unwrap_or_default(),
+                    channel_type: channel_type__.unwrap_or_default(),
+                    seq: seq__.unwrap_or_default(),
+                    message_id: message_id__.unwrap_or_default(),
+                    body: body__.unwrap_or_default(),
+                    sent_at: sent_at__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.WakeEvent", FIELDS, GeneratedVisitor)
+    }
+}

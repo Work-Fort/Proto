@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's team directory: GET /v1/directory/teams (source: Hive
+// internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and
+// Sharkfin.
+
+// TeamDirectory is the body of GET /v1/directory/teams. The same value is
+// sent in the ETag header; the call answers 304 with no body when
+// If-None-Match matches.
+message TeamDirectory {
+  // Opaque version; compare for equality only.
+  string etag = 1;
+  // Live teams ordered by slug. Left out of ProtoJSON when empty.
+  repeated DirectoryTeam teams = 2;
+  // Number of teams, so an empty directory differs from a broken answer.
+  // When present, readers check that it matches the number of teams. Not
+  // required by readers until Hive announces that it sends it.
+  optional int32 team_count = 3;
+}
+
+// DirectoryTeam is one live team of the directory.
+message DirectoryTeam {
+  // Team ID.
+  string id = 1;
+  // Immutable cross-service identifier.
+  string slug = 2;
+  string display_name = 3;
+  // Sharkfin mention handle without the "@"; Hive sends null when the team
+  // has none.
+  optional string sharkfin_handle = 4;
+  // Effective members. Left out of ProtoJSON when empty: readers must accept
+  // a team without members.
+  repeated DirectoryTeamMember members = 5;
+}
+
+// DirectoryTeamMember is an effective member of a team.
+message DirectoryTeamMember {
+  // Open member kind: Hive sends "agent" or "user".
+  string kind = 1;
+  // Agent ID (its mTLS certificate name) or the user's OIDC sub.
+  string principal = 2;
+  // Exact Sharkfin username; the agent ID for agents.
+  string username = 3;
+  // Whether the member may hold the team's Sharkfin handle.
+  bool can_hold_handle = 4;
+}

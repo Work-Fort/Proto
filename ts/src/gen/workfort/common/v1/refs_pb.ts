@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/refs.proto.
  */
 export const file_workfort_common_v1_refs: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9jb21tb24vdjEvcmVmcy5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIkcKCEFjdG9yUmVmEgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHc3ViamVjdBgEIAEoCSJJCghBZ2VudFJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhIKCnByb2plY3RfaWQYAyABKAkSDwoHcm9sZV9pZBgEIAEoCSI3CgpQcm9qZWN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHdGVhbV9pZBgDIAEoCSJBCgdSZXBvUmVmEgwKBG5hbWUYASABKAkSEAoIdXBzdHJlYW0YAiABKAkSFgoOZGVmYXVsdF9icmFuY2gYAyABKAkiNQoJQ29tbWl0UmVmEgsKA3NoYRgBIAEoCRIOCgZicmFuY2gYAiABKAkSCwoDdGFnGAMgASgJQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21tb24vdjE7Y29tbW9udjFiBnByb3RvMw");
+  fileDesc("Ch13b3JrZm9ydC9jb21tb24vdjEvcmVmcy5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIkcKCEFjdG9yUmVmEgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHc3ViamVjdBgEIAEoCSJJCghBZ2VudFJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhIKCnByb2plY3RfaWQYAyABKAkSDwoHcm9sZV9pZBgEIAEoCSI3CgpQcm9qZWN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHdGVhbV9pZBgDIAEoCSJBCgdSZXBvUmVmEgwKBG5hbWUYASABKAkSEAoIdXBzdHJlYW0YAiABKAkSFgoOZGVmYXVsdF9icmFuY2gYAyABKAkiNQoJQ29tbWl0UmVmEgsKA3NoYRgBIAEoCRIOCgZicmFuY2gYAiABKAkSCwoDdGFnGAMgASgJIiEKElJlc29sdmVSZWZzUmVxdWVzdBILCgNpZHMYASADKAkiogEKE1Jlc29sdmVSZWZzUmVzcG9uc2USPwoEcmVmcxgBIAMoCzIxLndvcmtmb3J0LmNvbW1vbi52MS5SZXNvbHZlUmVmc1Jlc3BvbnNlLlJlZnNFbnRyeRpKCglSZWZzRW50cnkSCwoDa2V5GAEgASgJEiwKBXZhbHVlGAIgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkVudGl0eVJlZjoCOAEikwEKCUVudGl0eVJlZhIKCgJpZBgBIAEoCRIMCgRraW5kGAIgASgJEg0KBXRpdGxlGAMgASgJEgsKA3VybBgEIAEoCRIOCgZzdGF0dXMYBSABKAkSEAoIc3VidGl0bGUYBiABKAkSDAoEdG9uZRgHIAEoCRIUCgdkaWFncmFtGAggASgJSACIAQFCCgoIX2RpYWdyYW1CP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbW1vbi92MTtjb21tb252MWIGcHJvdG8z");
 
 /**
  * ActorRef identifies who performed an action (a person, an agent or a
@@ -172,4 +172,114 @@ export type CommitRef = Message<"workfort.common.v1.CommitRef"> & {
  */
 export const CommitRefSchema: GenMessage<CommitRef> = /*@__PURE__*/
   messageDesc(file_workfort_common_v1_refs, 4);
+
+/**
+ * ResolveRefsRequest is the body of POST /v1/refs.
+ *
+ * @generated from message workfort.common.v1.ResolveRefsRequest
+ */
+export type ResolveRefsRequest = Message<"workfort.common.v1.ResolveRefsRequest"> & {
+  /**
+   * Entity IDs to resolve (at most 100).
+   *
+   * @generated from field: repeated string ids = 1;
+   */
+  ids: string[];
+};
+
+/**
+ * Describes the message workfort.common.v1.ResolveRefsRequest.
+ * Use `create(ResolveRefsRequestSchema)` to create a new message.
+ */
+export const ResolveRefsRequestSchema: GenMessage<ResolveRefsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_refs, 5);
+
+/**
+ * ResolveRefsResponse is the answer of POST /v1/refs. Unknown, malformed or
+ * forbidden IDs are left out without an error.
+ *
+ * @generated from message workfort.common.v1.ResolveRefsResponse
+ */
+export type ResolveRefsResponse = Message<"workfort.common.v1.ResolveRefsResponse"> & {
+  /**
+   * Entries keyed by entity ID.
+   *
+   * @generated from field: map<string, workfort.common.v1.EntityRef> refs = 1;
+   */
+  refs: { [key: string]: EntityRef };
+};
+
+/**
+ * Describes the message workfort.common.v1.ResolveRefsResponse.
+ * Use `create(ResolveRefsResponseSchema)` to create a new message.
+ */
+export const ResolveRefsResponseSchema: GenMessage<ResolveRefsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_refs, 6);
+
+/**
+ * EntityRef is the display metadata of one entity. All fields are plain
+ * strings; readers treat a missing field and an empty one the same (Flow
+ * leaves empty fields out, Hive sends "").
+ *
+ * @generated from message workfort.common.v1.EntityRef
+ */
+export type EntityRef = Message<"workfort.common.v1.EntityRef"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Open entity kind (for example "work_item", "memory_doc", "model_issue").
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * Service-rooted deep link.
+   *
+   * @generated from field: string url = 4;
+   */
+  url: string;
+
+  /**
+   * Display text, can contain spaces (for example "In progress").
+   *
+   * @generated from field: string status = 5;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string subtitle = 6;
+   */
+  subtitle: string;
+
+  /**
+   * Open tone (for example "neutral", "info", "success", "warning",
+   * "danger").
+   *
+   * @generated from field: string tone = 7;
+   */
+  tone: string;
+
+  /**
+   * Optional diagram source (Flow sends it for some kinds).
+   *
+   * @generated from field: optional string diagram = 8;
+   */
+  diagram?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.common.v1.EntityRef.
+ * Use `create(EntityRefSchema)` to create a new message.
+ */
+export const EntityRefSchema: GenMessage<EntityRef> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_refs, 7);
 
