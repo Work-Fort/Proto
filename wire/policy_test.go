@@ -1,11 +1,16 @@
 package wire_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
+
+	"google.golang.org/protobuf/proto"
 
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	policyv1 "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1"
 	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
+	"github.com/Work-Fort/Proto/wire"
 )
 
 func TestPolicyDraftHujsonRoundTrip(t *testing.T) {
@@ -60,16 +65,68 @@ func TestPolicyIssueLineColumn(t *testing.T) {
 	}
 }
 
+func TestPolicyServiceSettings(t *testing.T) {
+	// service_settings carries any JSON the service keeps outside the grant
+	// model, and is absent when the service has none.
+	var p policyv1.Policy
+	decodeReencode(t, `{"serviceSettings":{"limits":{"max_vms":4},"hide":["x"],"open":null}}`, &p,
+		`{"service_settings":{"hide":["x"],"limits":{"max_vms":4},"open":null}}`)
+	if got := p.GetServiceSettings().GetFields()["limits"].GetStructValue().GetFields()["max_vms"].GetNumberValue(); got != 4 {
+		t.Fatalf("limits.max_vms: %v", got)
+	}
+	var bare policyv1.Policy
+	decodeReencode(t, `{"rules":[]}`, &bare, `{}`)
+	if bare.ServiceSettings != nil {
+		t.Fatalf("service_settings should be absent")
+	}
+}
+
+func TestPolicyCommentsDropped(t *testing.T) {
+	// A JSON number on both validate and replace; 0 is omitted.
+	var v policyv1.ValidatePolicyResponse
+	decodeReencode(t, `{"report":{"valid":true,"commentsDropped":3}}`, &v, `{"report":{"valid":true,"comments_dropped":3}}`)
+	var r policyv1.ReplacePolicyResponse
+	decodeReencode(t, `{"saved":true,"report":{"valid":true,"comments_dropped":0}}`, &r, `{"saved":true,"report":{"valid":true}}`)
+}
+
+func TestPolicyEvalUnknownTeam(t *testing.T) {
+	// Listing names the team; a concrete principal is not authorized by it.
+	var who policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_who_may.json", &who)
+	d := who.GetDecisions()[0]
+	if !d.GetAllowed() || d.GetPrincipal() != "team:flow" || d.GetSources()[0].GetMatchedPrincipal() != "team:flow" {
+		t.Fatalf("listing: %v", d)
+	}
+	var one policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_team_unknown.json", &one)
+	d = one.GetDecisions()[0]
+	if d.GetAllowed() || len(d.GetSources()) != 0 || d.GetDeniedReason() != "team_membership_unknown" {
+		t.Fatalf("concrete principal: %v", d)
+	}
+}
+
+func readSample(t *testing.T, name string, msg proto.Message) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "samples", filepath.FromSlash(name)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := wire.Unmarshal(raw, msg); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestManifestCapabilities(t *testing.T) {
 	// A service advertises the policy contract in GET /ui/health; Pylon copies
-	// it into its service list. Absent when empty.
+	// it into its service list, with the contract's base path. Absent when
+	// empty.
 	var m commonv1.ServiceManifest
-	decodeReencode(t, `{"name":"combine","label":"Combine","route":"/combine","capabilities":["workfort.policy.v1"]}`, &m,
-		`{"name":"combine","label":"Combine","route":"/combine","capabilities":["workfort.policy.v1"]}`)
+	decodeReencode(t, `{"name":"combine","label":"Combine","route":"/combine","capabilities":["workfort.policy.v1"],"capabilityBasePaths":{"workfort.policy.v1":"/api/v1/policy/shared"}}`, &m,
+		`{"name":"combine","label":"Combine","route":"/combine","capabilities":["workfort.policy.v1"],"capability_base_paths":{"workfort.policy.v1":"/api/v1/policy/shared"}}`)
 	var bare commonv1.ServiceManifest
-	decodeReencode(t, `{"name":"pylon","capabilities":[]}`, &bare, `{"name":"pylon"}`)
+	decodeReencode(t, `{"name":"pylon","capabilities":[],"capability_base_paths":{}}`, &bare, `{"name":"pylon"}`)
 
 	var e pylonv1.ServiceEntry
-	decodeReencode(t, `{"name":"combine","connected":true,"capabilities":["workfort.policy.v1","future.v9"]}`, &e,
-		`{"name":"combine","connected":true,"capabilities":["workfort.policy.v1","future.v9"]}`)
+	decodeReencode(t, `{"name":"combine","connected":true,"capabilities":["workfort.policy.v1","future.v9"],"capability_base_paths":{"workfort.policy.v1":"/v1/policy/shared"}}`, &e,
+		`{"name":"combine","connected":true,"capabilities":["workfort.policy.v1","future.v9"],"capability_base_paths":{"workfort.policy.v1":"/v1/policy/shared"}}`)
 }

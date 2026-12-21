@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.policy.v1;
 
 import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policyv1";
@@ -17,6 +18,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policy
 // A service that serves this contract lists "workfort.policy.v1" in
 // workfort.common.v1.ServiceManifest.capabilities (its GET /ui/health), and
 // Pylon passes it through, so Scope finds those services without probing.
+//
+// Routes are written below as <base>, the contract's own prefix:
+// `<api root>/policy/shared` ("/v1/policy/shared" for Flow and Hive,
+// "/api/v1/policy/shared" for Combine). It is separate from the policy routes
+// services already serve, which keep their own bodies. Each service advertises
+// its <base> in ServiceManifest.capability_base_paths["workfort.policy.v1"];
+// clients read it from there and never guess it.
 //
 // Permissions are composable in two layers (#workfort-product#240):
 //   1. shared bundles, owned by Hive and referenced by name;
@@ -43,22 +51,22 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policy
 // ProtoJSON. Reads (capabilities, get, validate, eval, revisions) need the
 // service's policy-read permission; replace and rollback need policy-admin.
 service PolicyService {
-  // GET /v1/policy/capabilities
+  // GET <base>/capabilities
   rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse);
-  // GET /v1/policy
+  // GET <base>
   rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
-  // PUT /v1/policy. Validates and runs the document's assertion tests first;
+  // PUT <base>. Validates and runs the document's assertion tests first;
   // saves a new revision only if both pass.
   rpc ReplacePolicy(ReplacePolicyRequest) returns (ReplacePolicyResponse);
-  // POST /v1/policy/validate. Same checks as ReplacePolicy; never saves.
+  // POST <base>/validate. Same checks as ReplacePolicy; never saves.
   rpc ValidatePolicy(ValidatePolicyRequest) returns (ValidatePolicyResponse);
-  // POST /v1/policy/eval. Who may do X, and why.
+  // POST <base>/eval. Who may do X, and why.
   rpc EvalPolicy(EvalPolicyRequest) returns (EvalPolicyResponse);
-  // GET /v1/policy/revisions?before=<revision>&limit=<n>
+  // GET <base>/revisions?before=<revision>&limit=<n>
   rpc ListPolicyRevisions(ListPolicyRevisionsRequest) returns (ListPolicyRevisionsResponse);
-  // GET /v1/policy/revisions/{revision}
+  // GET <base>/revisions/{revision}
   rpc GetPolicyRevision(GetPolicyRevisionRequest) returns (GetPolicyRevisionResponse);
-  // POST /v1/policy/rollback. Saves the content of an earlier revision as a
+  // POST <base>/rollback. Saves the content of an earlier revision as a
   // new revision, after the same validation and tests as ReplacePolicy.
   rpc RollbackPolicy(RollbackPolicyRequest) returns (RollbackPolicyResponse);
 }
@@ -66,17 +74,17 @@ service PolicyService {
 // BundleService is served by Hive only (wi_1504c7e0): the shared bundles that
 // every service's policy references by name, Hive's own included.
 service BundleService {
-  // GET /v1/policy/bundles
+  // GET <base>/bundles
   rpc ListBundles(ListBundlesRequest) returns (ListBundlesResponse);
 }
 
 // ---------------------------------------------------------------------------
 // Capabilities: what makes the editor readable.
 
-// ListCapabilitiesRequest is empty (GET /v1/policy/capabilities).
+// ListCapabilitiesRequest is empty (GET <base>/capabilities).
 message ListCapabilitiesRequest {}
 
-// ListCapabilitiesResponse is the body of GET /v1/policy/capabilities: every
+// ListCapabilitiesResponse is the body of GET <base>/capabilities: every
 // permission the service checks, in plain language, and the scope keys its
 // grants may use.
 message ListCapabilitiesResponse {
@@ -135,7 +143,12 @@ message ScopeKey {
 
 // Policy is the structured form of a service's policy document. It carries
 // only the parts the service owns; keys of sibling services in a shared
-// permissions.hujson are kept by the service, not modeled here.
+// permissions.hujson are not modeled here.
+//
+// A structured replace (PolicyDraft.policy) changes only groups,
+// bundle_assignments, rules and tests. The service must keep every other key
+// of the stored document unchanged: the ones in service_settings, sibling
+// services' keys, and any key it doesn't recognize.
 message Policy {
   // Named principal groups, referenced as "group:<name>".
   repeated Group groups = 1;
@@ -145,6 +158,13 @@ message Policy {
   repeated Rule rules = 3;
   // Assertion tests run before every save.
   repeated AssertionTest tests = 4;
+  // Read-only: the service's own document keys that are not grants, by key
+  // (for example Nexus "limits" and "acls", or Sharkfin "public_channels",
+  // "autocomplete" and "hide"), so the editor can show them. Ignored in a
+  // structured draft, whatever it holds or leaves out: they change only
+  // through a hujson draft, or a rollback to a revision that had other values.
+  // Unset when the service has none.
+  google.protobuf.Struct service_settings = 5;
 }
 
 // Group is a named set of principals.
@@ -156,9 +176,13 @@ message Group {
 }
 
 // Principals are open strings: a user or agent name (for example "kaz",
-// "flow-lead"), "group:<name>", "team:<slug>" (a Hive team), "*" (every
-// authenticated principal), or another service-specific form explained in its
-// validation messages.
+// "flow-lead"), "group:<name>", "team:<slug>" (the effective members of a
+// Hive team), "*" (every authenticated principal), or another
+// service-specific form explained in its validation messages.
+//
+// Team membership is Hive's. A service that can't resolve a team's members
+// must not let a grant to that team authorize a concrete principal; see
+// EvalDecision.
 
 // Grant is one permission, optionally narrowed by scope.
 message Grant {
@@ -173,15 +197,29 @@ message Grant {
 }
 
 // BundleAssignment gives a shared bundle to principals, optionally narrowed by
-// scope (the same keys as Grant.scope, applied to every grant of the bundle
-// that the scope keys apply to).
+// scope (the same keys as Grant.scope). It is used in a service's own policy
+// (Policy.bundle_assignments) and for Hive's central assignments
+// (ListBundlesResponse.assignments).
+//
+// Assignment scope and grant scope intersect. For each grant of the bundle:
+//   - Every key of both scopes must match the resource. When both have the
+//     same key, the value must match both patterns; neither replaces the
+//     other.
+//   - If either scope has a key that the permission being checked doesn't
+//     support (it is not in Capability.scope_keys), the grant does not apply.
+//     The key is never dropped, so a "repo" assignment never turns a grant
+//     without repo support into a global one. For a wildcard grant this is
+//     decided for each concrete permission.
+// Privileged permissions support no scope keys. Validation rejects a scoped
+// assignment of a privileged bundle (issue code "privileged_scoped").
 message BundleAssignment {
-  // Optional stable ID, so eval can name the assignment.
+  // Stable ID, so eval can name the assignment. Optional in a service's own
+  // policy; always set, and unique, in Hive's central assignments.
   string id = 1;
   // Bundle name (Bundle.name).
   string bundle = 2;
   repeated string principals = 3;
-  // Empty means everything.
+  // Empty adds no restriction: each grant keeps its own scope.
   map<string, string> scope = 4;
   string description = 5;
 }
@@ -229,18 +267,30 @@ message Bundle {
   bool privileged = 5;
 }
 
-// ListBundlesRequest is empty (GET /v1/policy/bundles).
+// ListBundlesRequest is empty (GET <base>/bundles).
 message ListBundlesRequest {}
 
-// ListBundlesResponse is the body of Hive's GET /v1/policy/bundles.
+// ListBundlesResponse is the body of Hive's GET <base>/bundles: the bundles
+// and Hive's central assignments of them, cached together.
 message ListBundlesResponse {
-  // Opaque version of the bundle set; changes on every bundle change.
+  // Opaque version of this response; changes whenever a bundle or an
+  // assignment changes, including when a role's holders change.
   string version = 1;
   // How long a service may use its cached copy (for example 15 minutes).
   // Past it, privileged grants from bundles fail closed and plain reads keep
   // working until the next successful fetch.
   google.protobuf.Duration max_age = 2;
   repeated Bundle bundles = 3;
+  // Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
+  // service applies them together with its own Policy.bundle_assignments; the
+  // two only add to each other.
+  //
+  // Hive expands roles: an assignment to a role arrives with the role's
+  // current holders (user and agent names) as principals, and its description
+  // names the role. Consumers never resolve roles. Hive sends no "role:"
+  // principal, and a consumer that meets one matches it to nobody. Teams stay
+  // as "team:<slug>".
+  repeated BundleAssignment assignments = 4;
 }
 
 // ---------------------------------------------------------------------------
@@ -270,25 +320,34 @@ message PolicySnapshot {
   string hujson = 3;
 }
 
-// GetPolicyRequest is empty (GET /v1/policy).
+// GetPolicyRequest is empty (GET <base>).
 message GetPolicyRequest {}
 
-// GetPolicyResponse is the body of GET /v1/policy: the current revision.
+// GetPolicyResponse is the body of GET <base>: the current revision.
 message GetPolicyResponse {
   PolicySnapshot snapshot = 1;
+  // Whether the caller may replace the policy (and roll it back), worked out
+  // by the service for this request, API key scopes included. The editor uses
+  // it to offer Save; the service still checks every write.
+  bool can_replace = 2;
 }
 
 // PolicyDraft is a proposed document, in either form.
 message PolicyDraft {
   oneof source {
-    // Structured document (from the editor).
+    // Structured document (from the editor). Keys it doesn't model are kept
+    // (see Policy). HuJSON comments attached to a group or rule (directly
+    // above it, on its line or inside it) are kept when the draft has a group
+    // with the same Group.name or a rule with the same non-empty Rule.id.
+    // Kept keys keep their comments too. All other comments are dropped and
+    // counted in ValidationReport.comments_dropped.
     Policy policy = 1;
     // HuJSON source (import). Comments are kept in the stored document.
     string hujson = 2;
   }
 }
 
-// ReplacePolicyRequest is the body of PUT /v1/policy.
+// ReplacePolicyRequest is the body of PUT <base>.
 message ReplacePolicyRequest {
   PolicyDraft draft = 1;
   // Optimistic concurrency: the revision the draft was based on. When set and
@@ -299,7 +358,7 @@ message ReplacePolicyRequest {
   string note = 3;
 }
 
-// ReplacePolicyResponse is the body of PUT /v1/policy, and of 422 when the
+// ReplacePolicyResponse is the body of PUT <base>, and of 422 when the
 // draft is invalid or a test fails (saved is then false and revision unset).
 message ReplacePolicyResponse {
   bool saved = 1;
@@ -308,12 +367,12 @@ message ReplacePolicyResponse {
   ValidationReport report = 3;
 }
 
-// ValidatePolicyRequest is the body of POST /v1/policy/validate.
+// ValidatePolicyRequest is the body of POST <base>/validate.
 message ValidatePolicyRequest {
   PolicyDraft draft = 1;
 }
 
-// ValidatePolicyResponse is the body of POST /v1/policy/validate (always 200
+// ValidatePolicyResponse is the body of POST <base>/validate (always 200
 // when the request is well formed; read report.valid).
 message ValidatePolicyResponse {
   ValidationReport report = 1;
@@ -326,6 +385,11 @@ message ValidationReport {
   bool valid = 1;
   repeated ValidationIssue issues = 2;
   repeated AssertionResult tests = 3;
+  // How many HuJSON comments of the stored document saving this draft drops
+  // (see PolicyDraft.policy). Validate returns it too, so the editor can warn
+  // before saving. Always 0 for a hujson draft and for a rollback. Doesn't
+  // affect valid.
+  uint32 comments_dropped = 4;
 }
 
 // ValidationIssue is one problem (or warning) in a draft.
@@ -367,7 +431,7 @@ message AssertionResult {
 // ---------------------------------------------------------------------------
 // Eval: who may do X, and why.
 
-// EvalPolicyRequest is the body of POST /v1/policy/eval. With a principal it
+// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
 // answers "may this principal do X here, and why"; without one it answers
 // "who may do X here".
 message EvalPolicyRequest {
@@ -382,7 +446,7 @@ message EvalPolicyRequest {
   PolicyDraft draft = 4;
 }
 
-// EvalPolicyResponse is the body of POST /v1/policy/eval.
+// EvalPolicyResponse is the body of POST <base>/eval.
 message EvalPolicyResponse {
   // The permission in canonical form.
   string permission = 1;
@@ -391,13 +455,24 @@ message EvalPolicyResponse {
   // string in ProtoJSON.
   optional int64 revision = 3;
   // One decision for the requested principal, or, without one, a decision
-  // for every principal that is allowed (groups and teams expanded to the
-  // members the service knows; a "*" grant is reported as principal "*").
+  // for every principal that is allowed: groups and teams expanded to the
+  // members the service knows, a "*" grant as principal "*", and a team whose
+  // members the service doesn't know as "team:<slug>", unexpanded.
   repeated EvalDecision decisions = 4;
 }
 
 // EvalDecision is the answer for one principal.
+//
+// Teams whose members the service can't resolve:
+//   - Listing (no principal in the request): one decision has the unexpanded
+//     "team:<slug>" as principal, and the same value as matched_principal in
+//     its source.
+//   - Concrete principal: the team grant must not authorize it. When no other
+//     grant allows the permission, the answer is allowed=false with
+//     denied_reason "team_membership_unknown". The service's own permission
+//     checks and assertion tests follow the same rule.
 message EvalDecision {
+  // A user or agent name, "*", or an unexpanded "team:<slug>" when listing.
   string principal = 1;
   bool allowed = 2;
   // Every grant that allows it. Grants only add, so any one is enough; all
@@ -405,7 +480,8 @@ message EvalDecision {
   repeated GrantSource sources = 3;
   // When not allowed: open reason, for example "no_grant",
   // "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
-  // calling key's scopes narrow it out).
+  // calling key's scopes narrow it out), "team_membership_unknown" (only a
+  // grant to a team whose members the service can't resolve would allow it).
   string denied_reason = 4;
 }
 
@@ -419,7 +495,9 @@ message GrantSource {
   string rule = 2;
   // Bundle name (kind "bundle").
   string bundle = 3;
-  // BundleAssignment.id, or "bundle_assignments[<index>]" (kind "bundle").
+  // Kind "bundle": BundleAssignment.id, or "bundle_assignments[<index>]" when
+  // it has none, for the service's own assignments; "hive:<id>" for Hive's
+  // central assignments.
   string bundle_assignment = 4;
   // How the principal matched: the principal entry that matched, for
   // example "kaz", "group:leads", "team:flow", "*".
@@ -431,7 +509,7 @@ message GrantSource {
 // ---------------------------------------------------------------------------
 // Revisions and rollback.
 
-// ListPolicyRevisionsRequest carries the query of GET /v1/policy/revisions.
+// ListPolicyRevisionsRequest carries the query of GET <base>/revisions.
 message ListPolicyRevisionsRequest {
   // Return revisions older than this one (newest first). int64, a JSON
   // string in ProtoJSON; the query parameter is a plain number.
@@ -440,7 +518,7 @@ message ListPolicyRevisionsRequest {
   optional uint32 limit = 2;
 }
 
-// ListPolicyRevisionsResponse is the body of GET /v1/policy/revisions, newest
+// ListPolicyRevisionsResponse is the body of GET <base>/revisions, newest
 // first.
 message ListPolicyRevisionsResponse {
   repeated PolicyRevision revisions = 1;
@@ -449,17 +527,19 @@ message ListPolicyRevisionsResponse {
 }
 
 // GetPolicyRevisionRequest carries the path of
-// GET /v1/policy/revisions/{revision}.
+// GET <base>/revisions/{revision}.
 message GetPolicyRevisionRequest {
   int64 revision = 1;
 }
 
-// GetPolicyRevisionResponse is the body of GET /v1/policy/revisions/{revision}.
+// GetPolicyRevisionResponse is the body of GET <base>/revisions/{revision}.
 message GetPolicyRevisionResponse {
   PolicySnapshot snapshot = 1;
 }
 
-// RollbackPolicyRequest is the body of POST /v1/policy/rollback.
+// RollbackPolicyRequest is the body of POST <base>/rollback.
+// The service's whole part of the document is restored, service_settings
+// included; sibling services' keys are left alone.
 message RollbackPolicyRequest {
   // Revision whose content becomes the new current revision.
   int64 revision = 1;
@@ -468,7 +548,7 @@ message RollbackPolicyRequest {
   string note = 3;
 }
 
-// RollbackPolicyResponse is the body of POST /v1/policy/rollback (and of 422
+// RollbackPolicyResponse is the body of POST <base>/rollback (and of 422
 // when the old content no longer validates, for example because it names a
 // capability or bundle that is gone, or its tests fail).
 message RollbackPolicyResponse {

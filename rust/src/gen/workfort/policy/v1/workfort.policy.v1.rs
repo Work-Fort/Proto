@@ -3,11 +3,11 @@
 // ---------------------------------------------------------------------------
 // Capabilities: what makes the editor readable.
 
-/// ListCapabilitiesRequest is empty (GET /v1/policy/capabilities).
+/// ListCapabilitiesRequest is empty (GET <base>/capabilities).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListCapabilitiesRequest {
 }
-/// ListCapabilitiesResponse is the body of GET /v1/policy/capabilities: every
+/// ListCapabilitiesResponse is the body of GET <base>/capabilities: every
 /// permission the service checks, in plain language, and the scope keys its
 /// grants may use.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -81,7 +81,12 @@ pub struct ScopeKey {
 
 /// Policy is the structured form of a service's policy document. It carries
 /// only the parts the service owns; keys of sibling services in a shared
-/// permissions.hujson are kept by the service, not modeled here.
+/// permissions.hujson are not modeled here.
+///
+/// A structured replace (PolicyDraft.policy) changes only groups,
+/// bundle_assignments, rules and tests. The service must keep every other key
+/// of the stored document unchanged: the ones in service_settings, sibling
+/// services' keys, and any key it doesn't recognize.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Policy {
     /// Named principal groups, referenced as "group:<name>".
@@ -96,6 +101,14 @@ pub struct Policy {
     /// Assertion tests run before every save.
     #[prost(message, repeated, tag="4")]
     pub tests: ::prost::alloc::vec::Vec<AssertionTest>,
+    /// Read-only: the service's own document keys that are not grants, by key
+    /// (for example Nexus "limits" and "acls", or Sharkfin "public_channels",
+    /// "autocomplete" and "hide"), so the editor can show them. Ignored in a
+    /// structured draft, whatever it holds or leaves out: they change only
+    /// through a hujson draft, or a rollback to a revision that had other values.
+    /// Unset when the service has none.
+    #[prost(message, optional, tag="5")]
+    pub service_settings: ::core::option::Option<::pbjson_types::Struct>,
 }
 /// Group is a named set of principals.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -108,9 +121,13 @@ pub struct Group {
     pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 // Principals are open strings: a user or agent name (for example "kaz",
-// "flow-lead"), "group:<name>", "team:<slug>" (a Hive team), "*" (every
-// authenticated principal), or another service-specific form explained in its
-// validation messages.
+// "flow-lead"), "group:<name>", "team:<slug>" (the effective members of a
+// Hive team), "*" (every authenticated principal), or another
+// service-specific form explained in its validation messages.
+//
+// Team membership is Hive's. A service that can't resolve a team's members
+// must not let a grant to that team authorize a concrete principal; see
+// EvalDecision.
 
 /// Grant is one permission, optionally narrowed by scope.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -127,11 +144,25 @@ pub struct Grant {
     pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// BundleAssignment gives a shared bundle to principals, optionally narrowed by
-/// scope (the same keys as Grant.scope, applied to every grant of the bundle
-/// that the scope keys apply to).
+/// scope (the same keys as Grant.scope). It is used in a service's own policy
+/// (Policy.bundle_assignments) and for Hive's central assignments
+/// (ListBundlesResponse.assignments).
+///
+/// Assignment scope and grant scope intersect. For each grant of the bundle:
+///    - Every key of both scopes must match the resource. When both have the
+///      same key, the value must match both patterns; neither replaces the
+///      other.
+///    - If either scope has a key that the permission being checked doesn't
+///      support (it is not in Capability.scope_keys), the grant does not apply.
+///      The key is never dropped, so a "repo" assignment never turns a grant
+///      without repo support into a global one. For a wildcard grant this is
+///      decided for each concrete permission.
+/// Privileged permissions support no scope keys. Validation rejects a scoped
+/// assignment of a privileged bundle (issue code "privileged_scoped").
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BundleAssignment {
-    /// Optional stable ID, so eval can name the assignment.
+    /// Stable ID, so eval can name the assignment. Optional in a service's own
+    /// policy; always set, and unique, in Hive's central assignments.
     #[prost(string, tag="1")]
     pub id: ::prost::alloc::string::String,
     /// Bundle name (Bundle.name).
@@ -139,7 +170,7 @@ pub struct BundleAssignment {
     pub bundle: ::prost::alloc::string::String,
     #[prost(string, repeated, tag="3")]
     pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Empty means everything.
+    /// Empty adds no restriction: each grant keeps its own scope.
     #[prost(map="string, string", tag="4")]
     pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     #[prost(string, tag="5")]
@@ -202,14 +233,16 @@ pub struct Bundle {
     #[prost(bool, tag="5")]
     pub privileged: bool,
 }
-/// ListBundlesRequest is empty (GET /v1/policy/bundles).
+/// ListBundlesRequest is empty (GET <base>/bundles).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListBundlesRequest {
 }
-/// ListBundlesResponse is the body of Hive's GET /v1/policy/bundles.
+/// ListBundlesResponse is the body of Hive's GET <base>/bundles: the bundles
+/// and Hive's central assignments of them, cached together.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListBundlesResponse {
-    /// Opaque version of the bundle set; changes on every bundle change.
+    /// Opaque version of this response; changes whenever a bundle or an
+    /// assignment changes, including when a role's holders change.
     #[prost(string, tag="1")]
     pub version: ::prost::alloc::string::String,
     /// How long a service may use its cached copy (for example 15 minutes).
@@ -219,6 +252,17 @@ pub struct ListBundlesResponse {
     pub max_age: ::core::option::Option<::pbjson_types::Duration>,
     #[prost(message, repeated, tag="3")]
     pub bundles: ::prost::alloc::vec::Vec<Bundle>,
+    /// Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
+    /// service applies them together with its own Policy.bundle_assignments; the
+    /// two only add to each other.
+    ///
+    /// Hive expands roles: an assignment to a role arrives with the role's
+    /// current holders (user and agent names) as principals, and its description
+    /// names the role. Consumers never resolve roles. Hive sends no "role:"
+    /// principal, and a consumer that meets one matches it to nobody. Teams stay
+    /// as "team:<slug>".
+    #[prost(message, repeated, tag="4")]
+    pub assignments: ::prost::alloc::vec::Vec<BundleAssignment>,
 }
 // ---------------------------------------------------------------------------
 // Get, replace and validate.
@@ -256,15 +300,20 @@ pub struct PolicySnapshot {
     #[prost(string, tag="3")]
     pub hujson: ::prost::alloc::string::String,
 }
-/// GetPolicyRequest is empty (GET /v1/policy).
+/// GetPolicyRequest is empty (GET <base>).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetPolicyRequest {
 }
-/// GetPolicyResponse is the body of GET /v1/policy: the current revision.
+/// GetPolicyResponse is the body of GET <base>: the current revision.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetPolicyResponse {
     #[prost(message, optional, tag="1")]
     pub snapshot: ::core::option::Option<PolicySnapshot>,
+    /// Whether the caller may replace the policy (and roll it back), worked out
+    /// by the service for this request, API key scopes included. The editor uses
+    /// it to offer Save; the service still checks every write.
+    #[prost(bool, tag="2")]
+    pub can_replace: bool,
 }
 /// PolicyDraft is a proposed document, in either form.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -276,7 +325,12 @@ pub struct PolicyDraft {
 pub mod policy_draft {
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Source {
-        /// Structured document (from the editor).
+        /// Structured document (from the editor). Keys it doesn't model are kept
+        /// (see Policy). HuJSON comments attached to a group or rule (directly
+        /// above it, on its line or inside it) are kept when the draft has a group
+        /// with the same Group.name or a rule with the same non-empty Rule.id.
+        /// Kept keys keep their comments too. All other comments are dropped and
+        /// counted in ValidationReport.comments_dropped.
         #[prost(message, tag="1")]
         Policy(super::Policy),
         /// HuJSON source (import). Comments are kept in the stored document.
@@ -284,7 +338,7 @@ pub mod policy_draft {
         Hujson(::prost::alloc::string::String),
     }
 }
-/// ReplacePolicyRequest is the body of PUT /v1/policy.
+/// ReplacePolicyRequest is the body of PUT <base>.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReplacePolicyRequest {
     #[prost(message, optional, tag="1")]
@@ -298,7 +352,7 @@ pub struct ReplacePolicyRequest {
     #[prost(string, tag="3")]
     pub note: ::prost::alloc::string::String,
 }
-/// ReplacePolicyResponse is the body of PUT /v1/policy, and of 422 when the
+/// ReplacePolicyResponse is the body of PUT <base>, and of 422 when the
 /// draft is invalid or a test fails (saved is then false and revision unset).
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReplacePolicyResponse {
@@ -310,13 +364,13 @@ pub struct ReplacePolicyResponse {
     #[prost(message, optional, tag="3")]
     pub report: ::core::option::Option<ValidationReport>,
 }
-/// ValidatePolicyRequest is the body of POST /v1/policy/validate.
+/// ValidatePolicyRequest is the body of POST <base>/validate.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ValidatePolicyRequest {
     #[prost(message, optional, tag="1")]
     pub draft: ::core::option::Option<PolicyDraft>,
 }
-/// ValidatePolicyResponse is the body of POST /v1/policy/validate (always 200
+/// ValidatePolicyResponse is the body of POST <base>/validate (always 200
 /// when the request is well formed; read report.valid).
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ValidatePolicyResponse {
@@ -334,6 +388,12 @@ pub struct ValidationReport {
     pub issues: ::prost::alloc::vec::Vec<ValidationIssue>,
     #[prost(message, repeated, tag="3")]
     pub tests: ::prost::alloc::vec::Vec<AssertionResult>,
+    /// How many HuJSON comments of the stored document saving this draft drops
+    /// (see PolicyDraft.policy). Validate returns it too, so the editor can warn
+    /// before saving. Always 0 for a hujson draft and for a rollback. Doesn't
+    /// affect valid.
+    #[prost(uint32, tag="4")]
+    pub comments_dropped: u32,
 }
 /// ValidationIssue is one problem (or warning) in a draft.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -389,7 +449,7 @@ pub struct AssertionResult {
 // ---------------------------------------------------------------------------
 // Eval: who may do X, and why.
 
-/// EvalPolicyRequest is the body of POST /v1/policy/eval. With a principal it
+/// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
 /// answers "may this principal do X here, and why"; without one it answers
 /// "who may do X here".
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -408,7 +468,7 @@ pub struct EvalPolicyRequest {
     #[prost(message, optional, tag="4")]
     pub draft: ::core::option::Option<PolicyDraft>,
 }
-/// EvalPolicyResponse is the body of POST /v1/policy/eval.
+/// EvalPolicyResponse is the body of POST <base>/eval.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EvalPolicyResponse {
     /// The permission in canonical form.
@@ -421,14 +481,25 @@ pub struct EvalPolicyResponse {
     #[prost(int64, optional, tag="3")]
     pub revision: ::core::option::Option<i64>,
     /// One decision for the requested principal, or, without one, a decision
-    /// for every principal that is allowed (groups and teams expanded to the
-    /// members the service knows; a "*" grant is reported as principal "*").
+    /// for every principal that is allowed: groups and teams expanded to the
+    /// members the service knows, a "*" grant as principal "*", and a team whose
+    /// members the service doesn't know as "team:<slug>", unexpanded.
     #[prost(message, repeated, tag="4")]
     pub decisions: ::prost::alloc::vec::Vec<EvalDecision>,
 }
 /// EvalDecision is the answer for one principal.
+///
+/// Teams whose members the service can't resolve:
+///    - Listing (no principal in the request): one decision has the unexpanded
+///      "team:<slug>" as principal, and the same value as matched_principal in
+///      its source.
+///    - Concrete principal: the team grant must not authorize it. When no other
+///      grant allows the permission, the answer is allowed=false with
+///      denied_reason "team_membership_unknown". The service's own permission
+///      checks and assertion tests follow the same rule.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EvalDecision {
+    /// A user or agent name, "*", or an unexpanded "team:<slug>" when listing.
     #[prost(string, tag="1")]
     pub principal: ::prost::alloc::string::String,
     #[prost(bool, tag="2")]
@@ -439,7 +510,8 @@ pub struct EvalDecision {
     pub sources: ::prost::alloc::vec::Vec<GrantSource>,
     /// When not allowed: open reason, for example "no_grant",
     /// "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
-    /// calling key's scopes narrow it out).
+    /// calling key's scopes narrow it out), "team_membership_unknown" (only a
+    /// grant to a team whose members the service can't resolve would allow it).
     #[prost(string, tag="4")]
     pub denied_reason: ::prost::alloc::string::String,
 }
@@ -457,7 +529,9 @@ pub struct GrantSource {
     /// Bundle name (kind "bundle").
     #[prost(string, tag="3")]
     pub bundle: ::prost::alloc::string::String,
-    /// BundleAssignment.id, or "bundle_assignments\[<index>\]" (kind "bundle").
+    /// Kind "bundle": BundleAssignment.id, or "bundle_assignments\[<index>\]" when
+    /// it has none, for the service's own assignments; "hive:<id>" for Hive's
+    /// central assignments.
     #[prost(string, tag="4")]
     pub bundle_assignment: ::prost::alloc::string::String,
     /// How the principal matched: the principal entry that matched, for
@@ -471,7 +545,7 @@ pub struct GrantSource {
 // ---------------------------------------------------------------------------
 // Revisions and rollback.
 
-/// ListPolicyRevisionsRequest carries the query of GET /v1/policy/revisions.
+/// ListPolicyRevisionsRequest carries the query of GET <base>/revisions.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListPolicyRevisionsRequest {
     /// Return revisions older than this one (newest first). int64, a JSON
@@ -482,7 +556,7 @@ pub struct ListPolicyRevisionsRequest {
     #[prost(uint32, optional, tag="2")]
     pub limit: ::core::option::Option<u32>,
 }
-/// ListPolicyRevisionsResponse is the body of GET /v1/policy/revisions, newest
+/// ListPolicyRevisionsResponse is the body of GET <base>/revisions, newest
 /// first.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListPolicyRevisionsResponse {
@@ -493,19 +567,21 @@ pub struct ListPolicyRevisionsResponse {
     pub next_before: ::core::option::Option<i64>,
 }
 /// GetPolicyRevisionRequest carries the path of
-/// GET /v1/policy/revisions/{revision}.
+/// GET <base>/revisions/{revision}.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetPolicyRevisionRequest {
     #[prost(int64, tag="1")]
     pub revision: i64,
 }
-/// GetPolicyRevisionResponse is the body of GET /v1/policy/revisions/{revision}.
+/// GetPolicyRevisionResponse is the body of GET <base>/revisions/{revision}.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetPolicyRevisionResponse {
     #[prost(message, optional, tag="1")]
     pub snapshot: ::core::option::Option<PolicySnapshot>,
 }
-/// RollbackPolicyRequest is the body of POST /v1/policy/rollback.
+/// RollbackPolicyRequest is the body of POST <base>/rollback.
+/// The service's whole part of the document is restored, service_settings
+/// included; sibling services' keys are left alone.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RollbackPolicyRequest {
     /// Revision whose content becomes the new current revision.
@@ -517,7 +593,7 @@ pub struct RollbackPolicyRequest {
     #[prost(string, tag="3")]
     pub note: ::prost::alloc::string::String,
 }
-/// RollbackPolicyResponse is the body of POST /v1/policy/rollback (and of 422
+/// RollbackPolicyResponse is the body of POST <base>/rollback (and of 422
 /// when the old content no longer validates, for example because it names a
 /// capability or bundle that is gone, or its tests fail).
 #[derive(Clone, PartialEq, ::prost::Message)]

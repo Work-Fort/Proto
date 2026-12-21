@@ -59,11 +59,18 @@ type ServiceManifest struct {
 	NotificationSounds map[string]string `protobuf:"bytes,14,rep,name=notification_sounds,json=notificationSounds,proto3" json:"notification_sounds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Shared contracts the service serves, so callers find them without
 	// probing (for example "workfort.policy.v1": the service serves the
-	// workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
-	// entries are ignored. Omitted from ProtoJSON when empty.
-	Capabilities  []string `protobuf:"bytes,15,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// workfort.policy.v1 REST contract). Open strings; unknown entries are
+	// ignored. Omitted from ProtoJSON when empty.
+	Capabilities []string `protobuf:"bytes,15,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	// Where each contract in capabilities is served: capability name to base
+	// path (for example "workfort.policy.v1": "/v1/policy/shared", or
+	// "/api/v1/policy/shared" for Combine). Required for "workfort.policy.v1".
+	// Each value is a safe "/"-prefixed path relative to the service's base
+	// URL, without a trailing slash: no scheme, host, "..", "//", "\\", query
+	// or fragment. Omitted from ProtoJSON when empty.
+	CapabilityBasePaths map[string]string `protobuf:"bytes,16,rep,name=capability_base_paths,json=capabilityBasePaths,proto3" json:"capability_base_paths,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ServiceManifest) Reset() {
@@ -201,11 +208,18 @@ func (x *ServiceManifest) GetCapabilities() []string {
 	return nil
 }
 
+func (x *ServiceManifest) GetCapabilityBasePaths() map[string]string {
+	if x != nil {
+		return x.CapabilityBasePaths
+	}
+	return nil
+}
+
 var File_workfort_common_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xd3\x05\n" +
+	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x8d\a\n" +
 	"\x0fServiceManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -224,8 +238,12 @@ const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12(\n" +
 	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01\x12l\n" +
 	"\x13notification_sounds\x18\x0e \x03(\v2;.workfort.common.v1.ServiceManifest.NotificationSoundsEntryR\x12notificationSounds\x12\"\n" +
-	"\fcapabilities\x18\x0f \x03(\tR\fcapabilities\x1aE\n" +
+	"\fcapabilities\x18\x0f \x03(\tR\fcapabilities\x12p\n" +
+	"\x15capability_base_paths\x18\x10 \x03(\v2<.workfort.common.v1.ServiceManifest.CapabilityBasePathsEntryR\x13capabilityBasePaths\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
+	"\x18CapabilityBasePathsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x14\n" +
 	"\x12_notification_pathB\n" +
@@ -248,20 +266,22 @@ func file_workfort_common_v1_service_proto_rawDescGZIP() []byte {
 	return file_workfort_common_v1_service_proto_rawDescData
 }
 
-var file_workfort_common_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_workfort_common_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_workfort_common_v1_service_proto_goTypes = []any{
 	(*ServiceManifest)(nil), // 0: workfort.common.v1.ServiceManifest
 	nil,                     // 1: workfort.common.v1.ServiceManifest.NotificationSoundsEntry
-	(*structpb.Struct)(nil), // 2: google.protobuf.Struct
+	nil,                     // 2: workfort.common.v1.ServiceManifest.CapabilityBasePathsEntry
+	(*structpb.Struct)(nil), // 3: google.protobuf.Struct
 }
 var file_workfort_common_v1_service_proto_depIdxs = []int32{
-	2, // 0: workfort.common.v1.ServiceManifest.metadata:type_name -> google.protobuf.Struct
+	3, // 0: workfort.common.v1.ServiceManifest.metadata:type_name -> google.protobuf.Struct
 	1, // 1: workfort.common.v1.ServiceManifest.notification_sounds:type_name -> workfort.common.v1.ServiceManifest.NotificationSoundsEntry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	2, // 2: workfort.common.v1.ServiceManifest.capability_base_paths:type_name -> workfort.common.v1.ServiceManifest.CapabilityBasePathsEntry
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_common_v1_service_proto_init() }
@@ -276,7 +296,7 @@ func file_workfort_common_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_common_v1_service_proto_rawDesc), len(file_workfort_common_v1_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

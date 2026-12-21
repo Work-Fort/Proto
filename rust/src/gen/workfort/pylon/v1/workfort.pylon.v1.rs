@@ -56,6 +56,13 @@ pub struct ServiceEntry {
     /// Omitted when empty.
     #[prost(string, repeated, tag="17")]
     pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Capability name to the base path its contract is served under, relative
+    /// to base_url (for example "workfort.policy.v1": "/v1/policy/shared"),
+    /// copied from the service's
+    /// workfort.common.v1.ServiceManifest.capability_base_paths. Omitted when
+    /// empty.
+    #[prost(map="string, string", tag="18")]
+    pub capability_base_paths: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// ServiceList is the body of `GET /api/services`.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -23,6 +23,13 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   `team` with `team:<id>`, `self` or `*`). A bundle assignment carries a scope
   too. **No scope means everything**, and the editor must say so plainly
   ("all repositories, all branches").
+- **Scopes intersect.** For a bundle grant, the assignment's scope and the
+  grant's own scope both apply. If both have the same key, the value must match
+  both patterns. A restriction is never overwritten or dropped: when either
+  scope has a key the checked permission doesn't support (it isn't in
+  `Capability.scope_keys`), that grant doesn't apply. So assigning `writer`
+  with scope `repo: flow*` gives `combine:repo:write` on `flow*`, and gives
+  nothing for `flow:item:write`, which has no `repo` key.
 - **Permission names** are `<service>:<resource>:<action>`. `*` is allowed for
   the service and the resource: `*:*:read` is read everywhere,
   `combine:*:read` is every Combine read. Parts never contain `:`.
@@ -36,13 +43,33 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
 - **Privileged capabilities** (`Capability.privileged`, for example Combine
   `policy:*`, `repo:forge_admin` and `agent-key:manage`, and Hive `policy:admin`
   and `policy:manage`) are valid only unscoped. Only `policy:admin` may put
-  them in a bundle (`Bundle.privileged`) or assign such a bundle. API key
+  them in a bundle (`Bundle.privileged`) or assign such a bundle. Validation
+  rejects a scoped assignment of a privileged bundle (`privileged_scoped`). API key
   scopes still narrow a bundle (`denied_reason: "api_key_scope"`).
 - **Bundle cache.** Services cache Hive's bundles with `version` and `max_age`
   (for example 15 minutes). Past `max_age`, privileged grants from bundles fail
   closed (`denied_reason: "bundles_stale"`), and plain reads keep working.
+- **Central assignments.** Hive also assigns bundles to teams, roles and agents
+  (`ListBundlesResponse.assignments`). Every service applies them together with
+  its own `bundle_assignments`; the two only add. `version` changes when a
+  bundle, an assignment or a role's holders change. Hive expands roles itself: a role
+  assignment arrives with the holders' names as `principals` and the role named
+  in `description`, so consumers never resolve roles. There is no `role:`
+  principal on the wire, and one that appears anyway matches nobody. Teams stay
+  as `team:<slug>`. Eval names a central assignment as `hive:<id>`.
 - **Principals** are open strings: a user or agent name, `group:<name>`,
-  `team:<slug>` (a Hive team), `*`, or a service-specific form.
+  `team:<slug>` (a Hive team's effective members), `*`, or a service-specific
+  form.
+- **Unknown team members.** Some services can't resolve a Hive team. When
+  listing who may do something, they return `team:<slug>` unexpanded as the
+  decision's `principal` and as `matched_principal`. For a concrete principal,
+  such a team grant must **not** authorize it: unless another grant allows it,
+  the answer is `allowed: false` with
+  `denied_reason: "team_membership_unknown"`. Real permission checks and
+  assertion tests follow the same rule.
+- **Settings that aren't grants.** `Policy.service_settings` shows the service's
+  other document keys (Nexus `limits` and `acls`, Sharkfin `public_channels`,
+  `autocomplete` and `hide`). It's read-only.
 - **Assertion tests** are part of the document (`Policy.tests`): a concrete
   principal on a concrete resource, with `allow` and `deny` permission lists.
   They run on every validate, replace and rollback, and saving is refused if
@@ -50,24 +77,56 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
 
 ## REST contract
 
-Every service serves these routes on its own base URL. Bodies are snake_case
+Every service serves these routes under `<base>`, the contract's own prefix:
+`<api root>/policy/shared`.
+
+| Service | `<base>` |
+| --- | --- |
+| Combine | `/api/v1/policy/shared` |
+| Flow, Hive | `/v1/policy/shared` |
+| Others | `<api root>/policy/shared`, as advertised |
+
+The prefix is separate because services already serve `/v1/policy` or
+`/api/v1/policy` with other bodies. Those routes keep working unchanged. Clients
+read `<base>` from the manifest (see [Discovery](#discovery)) and never guess it.
+
+Bodies are snake_case
 ProtoJSON (encode and decode through the `wire` helpers). `int64` revisions are
 JSON strings. Reads need the service's policy-read permission; replace and
 rollback need policy-admin.
 
 | Route | Request | Response | Notes |
 | --- | --- | --- | --- |
-| `GET /v1/policy/capabilities` | — | `ListCapabilitiesResponse` | Every permission with a plain-language label and description, plus scope keys. This is what makes the editor readable. |
-| `GET /v1/policy` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). |
-| `PUT /v1/policy` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`). |
-| `POST /v1/policy/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks, never saves. Always `200` for a well-formed request; read `report.valid`. |
-| `POST /v1/policy/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | With `principal`: may they do X here, and why. Without: who may. Each allowed decision lists every `GrantSource` (rule, bundle and assignment, matched principal, grant as written). `draft` evaluates an unsaved draft. |
-| `GET /v1/policy/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
-| `GET /v1/policy/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
-| `POST /v1/policy/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
-| `GET /v1/policy/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles with `version` and `max_age`. |
+| `GET <base>/capabilities` | — | `ListCapabilitiesResponse` | Every permission with a plain-language label and description, plus scope keys. This is what makes the editor readable. |
+| `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save. |
+| `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
+| `POST <base>/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks and `comments_dropped`, never saves. Always `200` for a well-formed request; read `report.valid`. |
+| `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | With `principal`: may they do X here, and why. Without: who may (unknown teams stay `team:<slug>`). Each allowed decision lists every `GrantSource` (rule, bundle and assignment, matched principal, grant as written). `draft` evaluates an unsaved draft. |
+| `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
+| `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
+| `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
+| `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version` and `max_age`. |
 
 Error bodies other than `422` keep each service's existing error format.
+
+### Structured replace
+
+A replace with `draft.policy` changes only `groups`, `bundle_assignments`,
+`rules` and `tests`.
+
+- **Other keys are kept.** The service keeps every key the structured form
+  doesn't model: the ones in `service_settings`, sibling services' keys, and any
+  key it doesn't recognize. `service_settings` in a structured draft is ignored,
+  whether changed or missing. It changes only through `draft.hujson`, or a
+  rollback to a revision that had other values.
+- **Comments are kept where they can be matched.** Comments attached to a group
+  or rule (directly above it, on its line or inside it) stay when the draft has a
+  group with the same `name` or a rule with the same non-empty `id`. Kept keys
+  keep their comments too. All other comments are dropped, including those on
+  rules without an `id`.
+- **The editor can warn first.** `ValidationReport.comments_dropped` counts the
+  comments that saving would drop. Both validate and replace return it. It's
+  always 0 for `draft.hujson`, and it doesn't make a draft invalid.
 
 ### Discovery
 
@@ -76,12 +135,14 @@ manifest, and Pylon passes it through to `GET /api/services` (wi_e8a6286d,
 #workfort-product#234):
 
 ```json
-{"name": "combine", "label": "Combine", "route": "/combine", "capabilities": ["workfort.policy.v1"]}
+{"name": "combine", "label": "Combine", "route": "/combine", "capabilities": ["workfort.policy.v1"], "capability_base_paths": {"workfort.policy.v1": "/api/v1/policy/shared"}}
 ```
 
-That's `workfort.common.v1.ServiceManifest.capabilities` and
-`workfort.pylon.v1.ServiceEntry.capabilities`. Scope lists only those
-services, without probing. Every per-service adoption item must add this line.
+`capabilities` and `capability_base_paths` are fields of both
+`workfort.common.v1.ServiceManifest` and `workfort.pylon.v1.ServiceEntry`. The
+base path is relative to the service's base URL and is required for
+`workfort.policy.v1`. Scope lists only those services, without probing. Every
+per-service adoption item must add both fields.
 
 ## How each service maps onto it today
 
@@ -100,14 +161,15 @@ Surveyed from each service's `master` on 2026-12-21.
 
 ### Gaps to close in each adoption item
 
-- **All:** serve `GET /v1/policy/capabilities` with labels, descriptions, aliases,
+- **All:** serve `GET <base>/capabilities` with labels, descriptions, aliases,
   `privileged` and scope keys (Combine, Flow and Hive can build it from their
-  `KnownCapabilities` maps). Add `"capabilities": ["workfort.policy.v1"]` to
-  `/ui/health`. Serve the routes at `/v1/policy` (the old paths can stay as
-  aliases). Accept `bundle_assignments`, resolving them against Hive's cached
-  bundles. Move assertion tests into the document and run them on PUT and
+  `KnownCapabilities` maps). Add `capabilities` and
+  `capability_base_paths` to `/ui/health`. Serve the routes under
+  `<api root>/policy/shared`, next to the existing policy routes. Accept
+  `bundle_assignments`, resolving them against Hive's cached bundles, and apply
+  Hive's central assignments. Keep unmodeled keys on a structured replace. Move assertion tests into the document and run them on PUT and
   rollback. Return `GrantSource` from eval.
-- **Combine:** rename `check` to `eval` and add sources. `policy:*` and
+- **Combine:** build `eval` on the existing `check` and add sources. `policy:*` and
   `agent-key:manage` are privileged. Map `branches[]` to one grant per branch
   pattern with scope `branch`.
 - **Flow:** list `runtime:agents:write` under a canonical name (for example
@@ -117,18 +179,19 @@ Surveyed from each service's `master` on 2026-12-21.
   `sharkfin:channel:read/write/manage`, `sharkfin:handle:claim`,
   `sharkfin:wake:subscribe/trigger`, `sharkfin:prompt:resolve`) with scope
   keys `channel` and `handle`. Keep `public_channels`, `autocomplete` and
-  `hide` as service-specific settings outside the grant model (they aren't
+  `hide` outside the grant model, in `service_settings` (they aren't
   grants). Decide how the DB RBAC layer relates to the policy. Add sha256 and
   rollback, and run tests on PUT.
 - **Hive:** add revision history and rollback. List `team:memory:write` under
-  a canonical name with an alias. Serve `GET /v1/policy/bundles`. Its own
+  a canonical name with an alias. Serve `GET <base>/bundles` with central
+  assignments, roles expanded. Its own
   policy uses the same bundles.
 - **Nexus:** add a known capability list with validation (today any string is
-  accepted). Quota `limits` and method/path `acls` aren't grants: keep them as
-  service-specific document keys, shown read-only by the editor until a later
-  version models them. Map `vm_scope` and `job_scope` to scope keys
-  (`vm_owner`, `vm_tag`, `build_profile`). Rename `expected_revision` to
-  `base_revision` (keep the old name as an alias).
+  accepted). Quota `limits` and method/path `acls` aren't grants: return them in
+  `service_settings`, shown read-only by the editor until a later version models
+  them. Map `vm_scope` and `job_scope` to scope keys
+  (`vm_owner`, `vm_tag`, `build_profile`). The contract's
+  `base_revision` is today's `expected_revision`.
 - **Pylon:** replace the 3 role tiers with capabilities (for example
   `pylon:fort:operate`, `pylon:policy:admin`), or map each tier to a built-in
   rule. Add revisions.

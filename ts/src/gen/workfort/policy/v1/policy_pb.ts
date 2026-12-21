@@ -5,17 +5,17 @@
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_duration, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { Message } from "@bufbuild/protobuf";
+import { file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { JsonObject, Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/policy/v1/policy.proto.
  */
 export const file_workfort_policy_v1_policy: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkiiQEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCSJjCghTY29wZUtleRILCgNrZXkYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSFAoMdmFsdWVfc3ludGF4GAQgASgJEhAKCGV4YW1wbGVzGAUgAygJItABCgZQb2xpY3kSKQoGZ3JvdXBzGAEgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyb3VwEkAKEmJ1bmRsZV9hc3NpZ25tZW50cxgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EicKBXJ1bGVzGAMgAygLMhgud29ya2ZvcnQucG9saWN5LnYxLlJ1bGUSMAoFdGVzdHMYBCADKAsyIS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdCImCgVHcm91cBIMCgRuYW1lGAEgASgJEg8KB21lbWJlcnMYAiADKAkifgoFR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIzCgVzY29wZRgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5HcmFudC5TY29wZUVudHJ5GiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLFAQoQQnVuZGxlQXNzaWdubWVudBIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRI+CgVzY29wZRgEIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50LlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImYKBFJ1bGUSCgoCaWQYASABKAkSEgoKcHJpbmNpcGFscxgCIAMoCRIpCgZncmFudHMYAyADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSEwoLZGVzY3JpcHRpb24YBCABKAkiwQEKDUFzc2VydGlvblRlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSQQoIcmVzb3VyY2UYAyADKAsyLy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdC5SZXNvdXJjZUVudHJ5Eg0KBWFsbG93GAQgAygJEgwKBGRlbnkYBSADKAkaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInkKBkJ1bmRsZRIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBISCgpwcml2aWxlZ2VkGAUgASgIIhQKEkxpc3RCdW5kbGVzUmVxdWVzdCJ/ChNMaXN0QnVuZGxlc1Jlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSKgoHbWF4X2FnZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIrCgdidW5kbGVzGAMgAygLMhoud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZSK4AQoOUG9saWN5UmV2aXNpb24SEAoIcmV2aXNpb24YASABKAMSDgoGc2hhMjU2GAIgASgJEhIKCmNyZWF0ZWRfYnkYAyABKAkSDAoEbm90ZRgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChByb2xsZWRfYmFja19mcm9tGAYgASgDSACIAQFCEwoRX3JvbGxlZF9iYWNrX2Zyb20iggEKDlBvbGljeVNuYXBzaG90EjQKCHJldmlzaW9uGAEgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEioKBnBvbGljeRgCIAEoCzIaLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3kSDgoGaHVqc29uGAMgASgJIhIKEEdldFBvbGljeVJlcXVlc3QiSQoRR2V0UG9saWN5UmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QiVwoLUG9saWN5RHJhZnQSLAoGcG9saWN5GAEgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeUgAEhAKBmh1anNvbhgCIAEoCUgAQggKBnNvdXJjZSKCAQoUUmVwbGFjZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikgEKFVJlcGxhY2VQb2xpY3lSZXNwb25zZRINCgVzYXZlZBgBIAEoCBI0CghyZXZpc2lvbhgCIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhI0CgZyZXBvcnQYAyABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCJHChVWYWxpZGF0ZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQiTgoWVmFsaWRhdGVQb2xpY3lSZXNwb25zZRI0CgZyZXBvcnQYASABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCKKAQoQVmFsaWRhdGlvblJlcG9ydBINCgV2YWxpZBgBIAEoCBIzCgZpc3N1ZXMYAiADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvbklzc3VlEjIKBXRlc3RzGAMgAygLMiMud29ya2ZvcnQucG9saWN5LnYxLkFzc2VydGlvblJlc3VsdCKMAQoPVmFsaWRhdGlvbklzc3VlEhAKCHNldmVyaXR5GAEgASgJEgwKBGNvZGUYAiABKAkSDAoEcGF0aBgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEhEKBGxpbmUYBSABKA1IAIgBARITCgZjb2x1bW4YBiABKA1IAYgBAUIHCgVfbGluZUIJCgdfY29sdW1uIr4CCg9Bc3NlcnRpb25SZXN1bHQSEgoKdGVzdF9pbmRleBgBIAEoDRIRCgl0ZXN0X25hbWUYAiABKAkSEQoJcHJpbmNpcGFsGAMgASgJEkMKCHJlc291cmNlGAQgAygLMjEud29ya2ZvcnQucG9saWN5LnYxLkFzc2VydGlvblJlc3VsdC5SZXNvdXJjZUVudHJ5EhIKCnBlcm1pc3Npb24YBSABKAkSFAoMd2FudF9hbGxvd2VkGAYgASgIEg8KB2FsbG93ZWQYByABKAgSDgoGcGFzc2VkGAggASgIEjAKB3NvdXJjZXMYCSADKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnRTb3VyY2UaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIvUBChFFdmFsUG9saWN5UmVxdWVzdBIWCglwcmluY2lwYWwYASABKAlIAIgBARISCgpwZXJtaXNzaW9uGAIgASgJEkUKCHJlc291cmNlGAMgAygLMjMud29ya2ZvcnQucG9saWN5LnYxLkV2YWxQb2xpY3lSZXF1ZXN0LlJlc291cmNlRW50cnkSLgoFZHJhZnQYBCABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9wcmluY2lwYWwi+gEKEkV2YWxQb2xpY3lSZXNwb25zZRISCgpwZXJtaXNzaW9uGAEgASgJEkYKCHJlc291cmNlGAIgAygLMjQud29ya2ZvcnQucG9saWN5LnYxLkV2YWxQb2xpY3lSZXNwb25zZS5SZXNvdXJjZUVudHJ5EhUKCHJldmlzaW9uGAMgASgDSACIAQESMwoJZGVjaXNpb25zGAQgAygLMiAud29ya2ZvcnQucG9saWN5LnYxLkV2YWxEZWNpc2lvbhovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCCwoJX3JldmlzaW9uInsKDEV2YWxEZWNpc2lvbhIRCglwcmluY2lwYWwYASABKAkSDwoHYWxsb3dlZBgCIAEoCBIwCgdzb3VyY2VzGAMgAygLMh8ud29ya2ZvcnQucG9saWN5LnYxLkdyYW50U291cmNlEhUKDWRlbmllZF9yZWFzb24YBCABKAkimQEKC0dyYW50U291cmNlEgwKBGtpbmQYASABKAkSDAoEcnVsZRgCIAEoCRIOCgZidW5kbGUYAyABKAkSGQoRYnVuZGxlX2Fzc2lnbm1lbnQYBCABKAkSGQoRbWF0Y2hlZF9wcmluY2lwYWwYBSABKAkSKAoFZ3JhbnQYBiABKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQiWgoaTGlzdFBvbGljeVJldmlzaW9uc1JlcXVlc3QSEwoGYmVmb3JlGAEgASgDSACIAQESEgoFbGltaXQYAiABKA1IAYgBAUIJCgdfYmVmb3JlQggKBl9saW1pdCJ+ChtMaXN0UG9saWN5UmV2aXNpb25zUmVzcG9uc2USNQoJcmV2aXNpb25zGAEgAygLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEhgKC25leHRfYmVmb3JlGAIgASgDSACIAQFCDgoMX25leHRfYmVmb3JlIiwKGEdldFBvbGljeVJldmlzaW9uUmVxdWVzdBIQCghyZXZpc2lvbhgBIAEoAyJRChlHZXRQb2xpY3lSZXZpc2lvblJlc3BvbnNlEjQKCHNuYXBzaG90GAEgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVNuYXBzaG90ImUKFVJvbGxiYWNrUG9saWN5UmVxdWVzdBIQCghyZXZpc2lvbhgBIAEoAxIaCg1iYXNlX3JldmlzaW9uGAIgASgDSACIAQESDAoEbm90ZRgDIAEoCUIQCg5fYmFzZV9yZXZpc2lvbiKTAQoWUm9sbGJhY2tQb2xpY3lSZXNwb25zZRINCgVzYXZlZBgBIAEoCBI0CghyZXZpc2lvbhgCIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhI0CgZyZXBvcnQYAyABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydDLXBgoNUG9saWN5U2VydmljZRJtChBMaXN0Q2FwYWJpbGl0aWVzEisud29ya2ZvcnQucG9saWN5LnYxLkxpc3RDYXBhYmlsaXRpZXNSZXF1ZXN0Giwud29ya2ZvcnQucG9saWN5LnYxLkxpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRJYCglHZXRQb2xpY3kSJC53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmVxdWVzdBolLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXNwb25zZRJkCg1SZXBsYWNlUG9saWN5Eigud29ya2ZvcnQucG9saWN5LnYxLlJlcGxhY2VQb2xpY3lSZXF1ZXN0Gikud29ya2ZvcnQucG9saWN5LnYxLlJlcGxhY2VQb2xpY3lSZXNwb25zZRJnCg5WYWxpZGF0ZVBvbGljeRIpLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0ZVBvbGljeVJlcXVlc3QaKi53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGVQb2xpY3lSZXNwb25zZRJbCgpFdmFsUG9saWN5EiUud29ya2ZvcnQucG9saWN5LnYxLkV2YWxQb2xpY3lSZXF1ZXN0GiYud29ya2ZvcnQucG9saWN5LnYxLkV2YWxQb2xpY3lSZXNwb25zZRJ2ChNMaXN0UG9saWN5UmV2aXNpb25zEi4ud29ya2ZvcnQucG9saWN5LnYxLkxpc3RQb2xpY3lSZXZpc2lvbnNSZXF1ZXN0Gi8ud29ya2ZvcnQucG9saWN5LnYxLkxpc3RQb2xpY3lSZXZpc2lvbnNSZXNwb25zZRJwChFHZXRQb2xpY3lSZXZpc2lvbhIsLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXZpc2lvblJlcXVlc3QaLS53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmV2aXNpb25SZXNwb25zZRJnCg5Sb2xsYmFja1BvbGljeRIpLndvcmtmb3J0LnBvbGljeS52MS5Sb2xsYmFja1BvbGljeVJlcXVlc3QaKi53b3JrZm9ydC5wb2xpY3kudjEuUm9sbGJhY2tQb2xpY3lSZXNwb25zZTJvCg1CdW5kbGVTZXJ2aWNlEl4KC0xpc3RCdW5kbGVzEiYud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVzUmVxdWVzdBonLndvcmtmb3J0LnBvbGljeS52MS5MaXN0QnVuZGxlc1Jlc3BvbnNlQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9wb2xpY3kvdjE7cG9saWN5djFiBnByb3RvMw", [file_google_protobuf_duration, file_google_protobuf_timestamp]);
+  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkiiQEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCSJjCghTY29wZUtleRILCgNrZXkYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSFAoMdmFsdWVfc3ludGF4GAQgASgJEhAKCGV4YW1wbGVzGAUgAygJIoMCCgZQb2xpY3kSKQoGZ3JvdXBzGAEgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyb3VwEkAKEmJ1bmRsZV9hc3NpZ25tZW50cxgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EicKBXJ1bGVzGAMgAygLMhgud29ya2ZvcnQucG9saWN5LnYxLlJ1bGUSMAoFdGVzdHMYBCADKAsyIS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdBIxChBzZXJ2aWNlX3NldHRpbmdzGAUgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCImCgVHcm91cBIMCgRuYW1lGAEgASgJEg8KB21lbWJlcnMYAiADKAkifgoFR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIzCgVzY29wZRgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5HcmFudC5TY29wZUVudHJ5GiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLFAQoQQnVuZGxlQXNzaWdubWVudBIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRI+CgVzY29wZRgEIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50LlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImYKBFJ1bGUSCgoCaWQYASABKAkSEgoKcHJpbmNpcGFscxgCIAMoCRIpCgZncmFudHMYAyADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSEwoLZGVzY3JpcHRpb24YBCABKAkiwQEKDUFzc2VydGlvblRlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSQQoIcmVzb3VyY2UYAyADKAsyLy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdC5SZXNvdXJjZUVudHJ5Eg0KBWFsbG93GAQgAygJEgwKBGRlbnkYBSADKAkaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInkKBkJ1bmRsZRIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBISCgpwcml2aWxlZ2VkGAUgASgIIhQKEkxpc3RCdW5kbGVzUmVxdWVzdCK6AQoTTGlzdEJ1bmRsZXNSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEioKB21heF9hZ2UYAiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SKwoHYnVuZGxlcxgDIAMoCzIaLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGUSOQoLYXNzaWdubWVudHMYBCADKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuQnVuZGxlQXNzaWdubWVudCK4AQoOUG9saWN5UmV2aXNpb24SEAoIcmV2aXNpb24YASABKAMSDgoGc2hhMjU2GAIgASgJEhIKCmNyZWF0ZWRfYnkYAyABKAkSDAoEbm90ZRgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChByb2xsZWRfYmFja19mcm9tGAYgASgDSACIAQFCEwoRX3JvbGxlZF9iYWNrX2Zyb20iggEKDlBvbGljeVNuYXBzaG90EjQKCHJldmlzaW9uGAEgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEioKBnBvbGljeRgCIAEoCzIaLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3kSDgoGaHVqc29uGAMgASgJIhIKEEdldFBvbGljeVJlcXVlc3QiXgoRR2V0UG9saWN5UmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QSEwoLY2FuX3JlcGxhY2UYAiABKAgiVwoLUG9saWN5RHJhZnQSLAoGcG9saWN5GAEgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeUgAEhAKBmh1anNvbhgCIAEoCUgAQggKBnNvdXJjZSKCAQoUUmVwbGFjZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikgEKFVJlcGxhY2VQb2xpY3lSZXNwb25zZRINCgVzYXZlZBgBIAEoCBI0CghyZXZpc2lvbhgCIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhI0CgZyZXBvcnQYAyABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCJHChVWYWxpZGF0ZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQiTgoWVmFsaWRhdGVQb2xpY3lSZXNwb25zZRI0CgZyZXBvcnQYASABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCKkAQoQVmFsaWRhdGlvblJlcG9ydBINCgV2YWxpZBgBIAEoCBIzCgZpc3N1ZXMYAiADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvbklzc3VlEjIKBXRlc3RzGAMgAygLMiMud29ya2ZvcnQucG9saWN5LnYxLkFzc2VydGlvblJlc3VsdBIYChBjb21tZW50c19kcm9wcGVkGAQgASgNIowBCg9WYWxpZGF0aW9uSXNzdWUSEAoIc2V2ZXJpdHkYASABKAkSDAoEY29kZRgCIAEoCRIMCgRwYXRoGAMgASgJEg8KB21lc3NhZ2UYBCABKAkSEQoEbGluZRgFIAEoDUgAiAEBEhMKBmNvbHVtbhgGIAEoDUgBiAEBQgcKBV9saW5lQgkKB19jb2x1bW4ivgIKD0Fzc2VydGlvblJlc3VsdBISCgp0ZXN0X2luZGV4GAEgASgNEhEKCXRlc3RfbmFtZRgCIAEoCRIRCglwcmluY2lwYWwYAyABKAkSQwoIcmVzb3VyY2UYBCADKAsyMS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uUmVzdWx0LlJlc291cmNlRW50cnkSEgoKcGVybWlzc2lvbhgFIAEoCRIUCgx3YW50X2FsbG93ZWQYBiABKAgSDwoHYWxsb3dlZBgHIAEoCBIOCgZwYXNzZWQYCCABKAgSMAoHc291cmNlcxgJIAMoCzIfLndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZRovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi9QEKEUV2YWxQb2xpY3lSZXF1ZXN0EhYKCXByaW5jaXBhbBgBIAEoCUgAiAEBEhIKCnBlcm1pc3Npb24YAiABKAkSRQoIcmVzb3VyY2UYAyADKAsyMy53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QuUmVzb3VyY2VFbnRyeRIuCgVkcmFmdBgEIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdBovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDAoKX3ByaW5jaXBhbCL6AQoSRXZhbFBvbGljeVJlc3BvbnNlEhIKCnBlcm1pc3Npb24YASABKAkSRgoIcmVzb3VyY2UYAiADKAsyNC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlLlJlc291cmNlRW50cnkSFQoIcmV2aXNpb24YAyABKANIAIgBARIzCglkZWNpc2lvbnMYBCADKAsyIC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbERlY2lzaW9uGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUILCglfcmV2aXNpb24iewoMRXZhbERlY2lzaW9uEhEKCXByaW5jaXBhbBgBIAEoCRIPCgdhbGxvd2VkGAIgASgIEjAKB3NvdXJjZXMYAyADKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnRTb3VyY2USFQoNZGVuaWVkX3JlYXNvbhgEIAEoCSKZAQoLR3JhbnRTb3VyY2USDAoEa2luZBgBIAEoCRIMCgRydWxlGAIgASgJEg4KBmJ1bmRsZRgDIAEoCRIZChFidW5kbGVfYXNzaWdubWVudBgEIAEoCRIZChFtYXRjaGVkX3ByaW5jaXBhbBgFIAEoCRIoCgVncmFudBgGIAEoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudCJaChpMaXN0UG9saWN5UmV2aXNpb25zUmVxdWVzdBITCgZiZWZvcmUYASABKANIAIgBARISCgVsaW1pdBgCIAEoDUgBiAEBQgkKB19iZWZvcmVCCAoGX2xpbWl0In4KG0xpc3RQb2xpY3lSZXZpc2lvbnNSZXNwb25zZRI1CglyZXZpc2lvbnMYASADKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SGAoLbmV4dF9iZWZvcmUYAiABKANIAIgBAUIOCgxfbmV4dF9iZWZvcmUiLAoYR2V0UG9saWN5UmV2aXNpb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDIlEKGUdldFBvbGljeVJldmlzaW9uUmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QiZQoVUm9sbGJhY2tQb2xpY3lSZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDEhoKDWJhc2VfcmV2aXNpb24YAiABKANIAIgBARIMCgRub3RlGAMgASgJQhAKDl9iYXNlX3JldmlzaW9uIpMBChZSb2xsYmFja1BvbGljeVJlc3BvbnNlEg0KBXNhdmVkGAEgASgIEjQKCHJldmlzaW9uGAIgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEjQKBnJlcG9ydBgDIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0MtcGCg1Qb2xpY3lTZXJ2aWNlEm0KEExpc3RDYXBhYmlsaXRpZXMSKy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1JlcXVlc3QaLC53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1Jlc3BvbnNlElgKCUdldFBvbGljeRIkLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXF1ZXN0GiUud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJlc3BvbnNlEmQKDVJlcGxhY2VQb2xpY3kSKC53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlcXVlc3QaKS53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlc3BvbnNlEmcKDlZhbGlkYXRlUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRlUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0ZVBvbGljeVJlc3BvbnNlElsKCkV2YWxQb2xpY3kSJS53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QaJi53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlEnYKE0xpc3RQb2xpY3lSZXZpc2lvbnMSLi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1JlcXVlc3QaLy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1Jlc3BvbnNlEnAKEUdldFBvbGljeVJldmlzaW9uEiwud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJldmlzaW9uUmVxdWVzdBotLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXZpc2lvblJlc3BvbnNlEmcKDlJvbGxiYWNrUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlJvbGxiYWNrUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5Sb2xsYmFja1BvbGljeVJlc3BvbnNlMm8KDUJ1bmRsZVNlcnZpY2USXgoLTGlzdEJ1bmRsZXMSJi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZXNSZXF1ZXN0Gicud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVzUmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3BvbGljeS92MTtwb2xpY3l2MWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
- * ListCapabilitiesRequest is empty (GET /v1/policy/capabilities).
+ * ListCapabilitiesRequest is empty (GET <base>/capabilities).
  *
  * @generated from message workfort.policy.v1.ListCapabilitiesRequest
  */
@@ -30,7 +30,7 @@ export const ListCapabilitiesRequestSchema: GenMessage<ListCapabilitiesRequest> 
   messageDesc(file_workfort_policy_v1_policy, 0);
 
 /**
- * ListCapabilitiesResponse is the body of GET /v1/policy/capabilities: every
+ * ListCapabilitiesResponse is the body of GET <base>/capabilities: every
  * permission the service checks, in plain language, and the scope keys its
  * grants may use.
  *
@@ -190,7 +190,12 @@ export const ScopeKeySchema: GenMessage<ScopeKey> = /*@__PURE__*/
 /**
  * Policy is the structured form of a service's policy document. It carries
  * only the parts the service owns; keys of sibling services in a shared
- * permissions.hujson are kept by the service, not modeled here.
+ * permissions.hujson are not modeled here.
+ *
+ * A structured replace (PolicyDraft.policy) changes only groups,
+ * bundle_assignments, rules and tests. The service must keep every other key
+ * of the stored document unchanged: the ones in service_settings, sibling
+ * services' keys, and any key it doesn't recognize.
  *
  * @generated from message workfort.policy.v1.Policy
  */
@@ -222,6 +227,18 @@ export type Policy = Message<"workfort.policy.v1.Policy"> & {
    * @generated from field: repeated workfort.policy.v1.AssertionTest tests = 4;
    */
   tests: AssertionTest[];
+
+  /**
+   * Read-only: the service's own document keys that are not grants, by key
+   * (for example Nexus "limits" and "acls", or Sharkfin "public_channels",
+   * "autocomplete" and "hide"), so the editor can show them. Ignored in a
+   * structured draft, whatever it holds or leaves out: they change only
+   * through a hujson draft, or a rollback to a revision that had other values.
+   * Unset when the service has none.
+   *
+   * @generated from field: google.protobuf.Struct service_settings = 5;
+   */
+  serviceSettings?: JsonObject | undefined;
 };
 
 /**
@@ -292,14 +309,28 @@ export const GrantSchema: GenMessage<Grant> = /*@__PURE__*/
 
 /**
  * BundleAssignment gives a shared bundle to principals, optionally narrowed by
- * scope (the same keys as Grant.scope, applied to every grant of the bundle
- * that the scope keys apply to).
+ * scope (the same keys as Grant.scope). It is used in a service's own policy
+ * (Policy.bundle_assignments) and for Hive's central assignments
+ * (ListBundlesResponse.assignments).
+ *
+ * Assignment scope and grant scope intersect. For each grant of the bundle:
+ *   - Every key of both scopes must match the resource. When both have the
+ *     same key, the value must match both patterns; neither replaces the
+ *     other.
+ *   - If either scope has a key that the permission being checked doesn't
+ *     support (it is not in Capability.scope_keys), the grant does not apply.
+ *     The key is never dropped, so a "repo" assignment never turns a grant
+ *     without repo support into a global one. For a wildcard grant this is
+ *     decided for each concrete permission.
+ * Privileged permissions support no scope keys. Validation rejects a scoped
+ * assignment of a privileged bundle (issue code "privileged_scoped").
  *
  * @generated from message workfort.policy.v1.BundleAssignment
  */
 export type BundleAssignment = Message<"workfort.policy.v1.BundleAssignment"> & {
   /**
-   * Optional stable ID, so eval can name the assignment.
+   * Stable ID, so eval can name the assignment. Optional in a service's own
+   * policy; always set, and unique, in Hive's central assignments.
    *
    * @generated from field: string id = 1;
    */
@@ -318,7 +349,7 @@ export type BundleAssignment = Message<"workfort.policy.v1.BundleAssignment"> & 
   principals: string[];
 
   /**
-   * Empty means everything.
+   * Empty adds no restriction: each grant keeps its own scope.
    *
    * @generated from field: map<string, string> scope = 4;
    */
@@ -474,7 +505,7 @@ export const BundleSchema: GenMessage<Bundle> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 10);
 
 /**
- * ListBundlesRequest is empty (GET /v1/policy/bundles).
+ * ListBundlesRequest is empty (GET <base>/bundles).
  *
  * @generated from message workfort.policy.v1.ListBundlesRequest
  */
@@ -489,13 +520,15 @@ export const ListBundlesRequestSchema: GenMessage<ListBundlesRequest> = /*@__PUR
   messageDesc(file_workfort_policy_v1_policy, 11);
 
 /**
- * ListBundlesResponse is the body of Hive's GET /v1/policy/bundles.
+ * ListBundlesResponse is the body of Hive's GET <base>/bundles: the bundles
+ * and Hive's central assignments of them, cached together.
  *
  * @generated from message workfort.policy.v1.ListBundlesResponse
  */
 export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesResponse"> & {
   /**
-   * Opaque version of the bundle set; changes on every bundle change.
+   * Opaque version of this response; changes whenever a bundle or an
+   * assignment changes, including when a role's holders change.
    *
    * @generated from field: string version = 1;
    */
@@ -514,6 +547,21 @@ export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesRespons
    * @generated from field: repeated workfort.policy.v1.Bundle bundles = 3;
    */
   bundles: Bundle[];
+
+  /**
+   * Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
+   * service applies them together with its own Policy.bundle_assignments; the
+   * two only add to each other.
+   *
+   * Hive expands roles: an assignment to a role arrives with the role's
+   * current holders (user and agent names) as principals, and its description
+   * names the role. Consumers never resolve roles. Hive sends no "role:"
+   * principal, and a consumer that meets one matches it to nobody. Teams stay
+   * as "team:<slug>".
+   *
+   * @generated from field: repeated workfort.policy.v1.BundleAssignment assignments = 4;
+   */
+  assignments: BundleAssignment[];
 };
 
 /**
@@ -610,7 +658,7 @@ export const PolicySnapshotSchema: GenMessage<PolicySnapshot> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 14);
 
 /**
- * GetPolicyRequest is empty (GET /v1/policy).
+ * GetPolicyRequest is empty (GET <base>).
  *
  * @generated from message workfort.policy.v1.GetPolicyRequest
  */
@@ -625,7 +673,7 @@ export const GetPolicyRequestSchema: GenMessage<GetPolicyRequest> = /*@__PURE__*
   messageDesc(file_workfort_policy_v1_policy, 15);
 
 /**
- * GetPolicyResponse is the body of GET /v1/policy: the current revision.
+ * GetPolicyResponse is the body of GET <base>: the current revision.
  *
  * @generated from message workfort.policy.v1.GetPolicyResponse
  */
@@ -634,6 +682,15 @@ export type GetPolicyResponse = Message<"workfort.policy.v1.GetPolicyResponse"> 
    * @generated from field: workfort.policy.v1.PolicySnapshot snapshot = 1;
    */
   snapshot?: PolicySnapshot | undefined;
+
+  /**
+   * Whether the caller may replace the policy (and roll it back), worked out
+   * by the service for this request, API key scopes included. The editor uses
+   * it to offer Save; the service still checks every write.
+   *
+   * @generated from field: bool can_replace = 2;
+   */
+  canReplace: boolean;
 };
 
 /**
@@ -654,7 +711,12 @@ export type PolicyDraft = Message<"workfort.policy.v1.PolicyDraft"> & {
    */
   source: {
     /**
-     * Structured document (from the editor).
+     * Structured document (from the editor). Keys it doesn't model are kept
+     * (see Policy). HuJSON comments attached to a group or rule (directly
+     * above it, on its line or inside it) are kept when the draft has a group
+     * with the same Group.name or a rule with the same non-empty Rule.id.
+     * Kept keys keep their comments too. All other comments are dropped and
+     * counted in ValidationReport.comments_dropped.
      *
      * @generated from field: workfort.policy.v1.Policy policy = 1;
      */
@@ -679,7 +741,7 @@ export const PolicyDraftSchema: GenMessage<PolicyDraft> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 17);
 
 /**
- * ReplacePolicyRequest is the body of PUT /v1/policy.
+ * ReplacePolicyRequest is the body of PUT <base>.
  *
  * @generated from message workfort.policy.v1.ReplacePolicyRequest
  */
@@ -714,7 +776,7 @@ export const ReplacePolicyRequestSchema: GenMessage<ReplacePolicyRequest> = /*@_
   messageDesc(file_workfort_policy_v1_policy, 18);
 
 /**
- * ReplacePolicyResponse is the body of PUT /v1/policy, and of 422 when the
+ * ReplacePolicyResponse is the body of PUT <base>, and of 422 when the
  * draft is invalid or a test fails (saved is then false and revision unset).
  *
  * @generated from message workfort.policy.v1.ReplacePolicyResponse
@@ -746,7 +808,7 @@ export const ReplacePolicyResponseSchema: GenMessage<ReplacePolicyResponse> = /*
   messageDesc(file_workfort_policy_v1_policy, 19);
 
 /**
- * ValidatePolicyRequest is the body of POST /v1/policy/validate.
+ * ValidatePolicyRequest is the body of POST <base>/validate.
  *
  * @generated from message workfort.policy.v1.ValidatePolicyRequest
  */
@@ -765,7 +827,7 @@ export const ValidatePolicyRequestSchema: GenMessage<ValidatePolicyRequest> = /*
   messageDesc(file_workfort_policy_v1_policy, 20);
 
 /**
- * ValidatePolicyResponse is the body of POST /v1/policy/validate (always 200
+ * ValidatePolicyResponse is the body of POST <base>/validate (always 200
  * when the request is well formed; read report.valid).
  *
  * @generated from message workfort.policy.v1.ValidatePolicyResponse
@@ -807,6 +869,16 @@ export type ValidationReport = Message<"workfort.policy.v1.ValidationReport"> & 
    * @generated from field: repeated workfort.policy.v1.AssertionResult tests = 3;
    */
   tests: AssertionResult[];
+
+  /**
+   * How many HuJSON comments of the stored document saving this draft drops
+   * (see PolicyDraft.policy). Validate returns it too, so the editor can warn
+   * before saving. Always 0 for a hujson draft and for a rollback. Doesn't
+   * affect valid.
+   *
+   * @generated from field: uint32 comments_dropped = 4;
+   */
+  commentsDropped: number;
 };
 
 /**
@@ -942,7 +1014,7 @@ export const AssertionResultSchema: GenMessage<AssertionResult> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 24);
 
 /**
- * EvalPolicyRequest is the body of POST /v1/policy/eval. With a principal it
+ * EvalPolicyRequest is the body of POST <base>/eval. With a principal it
  * answers "may this principal do X here, and why"; without one it answers
  * "who may do X here".
  *
@@ -986,7 +1058,7 @@ export const EvalPolicyRequestSchema: GenMessage<EvalPolicyRequest> = /*@__PURE_
   messageDesc(file_workfort_policy_v1_policy, 25);
 
 /**
- * EvalPolicyResponse is the body of POST /v1/policy/eval.
+ * EvalPolicyResponse is the body of POST <base>/eval.
  *
  * @generated from message workfort.policy.v1.EvalPolicyResponse
  */
@@ -1013,8 +1085,9 @@ export type EvalPolicyResponse = Message<"workfort.policy.v1.EvalPolicyResponse"
 
   /**
    * One decision for the requested principal, or, without one, a decision
-   * for every principal that is allowed (groups and teams expanded to the
-   * members the service knows; a "*" grant is reported as principal "*").
+   * for every principal that is allowed: groups and teams expanded to the
+   * members the service knows, a "*" grant as principal "*", and a team whose
+   * members the service doesn't know as "team:<slug>", unexpanded.
    *
    * @generated from field: repeated workfort.policy.v1.EvalDecision decisions = 4;
    */
@@ -1031,10 +1104,21 @@ export const EvalPolicyResponseSchema: GenMessage<EvalPolicyResponse> = /*@__PUR
 /**
  * EvalDecision is the answer for one principal.
  *
+ * Teams whose members the service can't resolve:
+ *   - Listing (no principal in the request): one decision has the unexpanded
+ *     "team:<slug>" as principal, and the same value as matched_principal in
+ *     its source.
+ *   - Concrete principal: the team grant must not authorize it. When no other
+ *     grant allows the permission, the answer is allowed=false with
+ *     denied_reason "team_membership_unknown". The service's own permission
+ *     checks and assertion tests follow the same rule.
+ *
  * @generated from message workfort.policy.v1.EvalDecision
  */
 export type EvalDecision = Message<"workfort.policy.v1.EvalDecision"> & {
   /**
+   * A user or agent name, "*", or an unexpanded "team:<slug>" when listing.
+   *
    * @generated from field: string principal = 1;
    */
   principal: string;
@@ -1055,7 +1139,8 @@ export type EvalDecision = Message<"workfort.policy.v1.EvalDecision"> & {
   /**
    * When not allowed: open reason, for example "no_grant",
    * "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
-   * calling key's scopes narrow it out).
+   * calling key's scopes narrow it out), "team_membership_unknown" (only a
+   * grant to a team whose members the service can't resolve would allow it).
    *
    * @generated from field: string denied_reason = 4;
    */
@@ -1099,7 +1184,9 @@ export type GrantSource = Message<"workfort.policy.v1.GrantSource"> & {
   bundle: string;
 
   /**
-   * BundleAssignment.id, or "bundle_assignments[<index>]" (kind "bundle").
+   * Kind "bundle": BundleAssignment.id, or "bundle_assignments[<index>]" when
+   * it has none, for the service's own assignments; "hive:<id>" for Hive's
+   * central assignments.
    *
    * @generated from field: string bundle_assignment = 4;
    */
@@ -1129,7 +1216,7 @@ export const GrantSourceSchema: GenMessage<GrantSource> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 28);
 
 /**
- * ListPolicyRevisionsRequest carries the query of GET /v1/policy/revisions.
+ * ListPolicyRevisionsRequest carries the query of GET <base>/revisions.
  *
  * @generated from message workfort.policy.v1.ListPolicyRevisionsRequest
  */
@@ -1158,7 +1245,7 @@ export const ListPolicyRevisionsRequestSchema: GenMessage<ListPolicyRevisionsReq
   messageDesc(file_workfort_policy_v1_policy, 29);
 
 /**
- * ListPolicyRevisionsResponse is the body of GET /v1/policy/revisions, newest
+ * ListPolicyRevisionsResponse is the body of GET <base>/revisions, newest
  * first.
  *
  * @generated from message workfort.policy.v1.ListPolicyRevisionsResponse
@@ -1186,7 +1273,7 @@ export const ListPolicyRevisionsResponseSchema: GenMessage<ListPolicyRevisionsRe
 
 /**
  * GetPolicyRevisionRequest carries the path of
- * GET /v1/policy/revisions/{revision}.
+ * GET <base>/revisions/{revision}.
  *
  * @generated from message workfort.policy.v1.GetPolicyRevisionRequest
  */
@@ -1205,7 +1292,7 @@ export const GetPolicyRevisionRequestSchema: GenMessage<GetPolicyRevisionRequest
   messageDesc(file_workfort_policy_v1_policy, 31);
 
 /**
- * GetPolicyRevisionResponse is the body of GET /v1/policy/revisions/{revision}.
+ * GetPolicyRevisionResponse is the body of GET <base>/revisions/{revision}.
  *
  * @generated from message workfort.policy.v1.GetPolicyRevisionResponse
  */
@@ -1224,7 +1311,9 @@ export const GetPolicyRevisionResponseSchema: GenMessage<GetPolicyRevisionRespon
   messageDesc(file_workfort_policy_v1_policy, 32);
 
 /**
- * RollbackPolicyRequest is the body of POST /v1/policy/rollback.
+ * RollbackPolicyRequest is the body of POST <base>/rollback.
+ * The service's whole part of the document is restored, service_settings
+ * included; sibling services' keys are left alone.
  *
  * @generated from message workfort.policy.v1.RollbackPolicyRequest
  */
@@ -1257,7 +1346,7 @@ export const RollbackPolicyRequestSchema: GenMessage<RollbackPolicyRequest> = /*
   messageDesc(file_workfort_policy_v1_policy, 33);
 
 /**
- * RollbackPolicyResponse is the body of POST /v1/policy/rollback (and of 422
+ * RollbackPolicyResponse is the body of POST <base>/rollback (and of 422
  * when the old content no longer validates, for example because it names a
  * capability or bundle that is gone, or its tests fail).
  *
@@ -1297,7 +1386,7 @@ export const RollbackPolicyResponseSchema: GenMessage<RollbackPolicyResponse> = 
  */
 export const PolicyService: GenService<{
   /**
-   * GET /v1/policy/capabilities
+   * GET <base>/capabilities
    *
    * @generated from rpc workfort.policy.v1.PolicyService.ListCapabilities
    */
@@ -1307,7 +1396,7 @@ export const PolicyService: GenService<{
     output: typeof ListCapabilitiesResponseSchema;
   },
   /**
-   * GET /v1/policy
+   * GET <base>
    *
    * @generated from rpc workfort.policy.v1.PolicyService.GetPolicy
    */
@@ -1317,7 +1406,7 @@ export const PolicyService: GenService<{
     output: typeof GetPolicyResponseSchema;
   },
   /**
-   * PUT /v1/policy. Validates and runs the document's assertion tests first;
+   * PUT <base>. Validates and runs the document's assertion tests first;
    * saves a new revision only if both pass.
    *
    * @generated from rpc workfort.policy.v1.PolicyService.ReplacePolicy
@@ -1328,7 +1417,7 @@ export const PolicyService: GenService<{
     output: typeof ReplacePolicyResponseSchema;
   },
   /**
-   * POST /v1/policy/validate. Same checks as ReplacePolicy; never saves.
+   * POST <base>/validate. Same checks as ReplacePolicy; never saves.
    *
    * @generated from rpc workfort.policy.v1.PolicyService.ValidatePolicy
    */
@@ -1338,7 +1427,7 @@ export const PolicyService: GenService<{
     output: typeof ValidatePolicyResponseSchema;
   },
   /**
-   * POST /v1/policy/eval. Who may do X, and why.
+   * POST <base>/eval. Who may do X, and why.
    *
    * @generated from rpc workfort.policy.v1.PolicyService.EvalPolicy
    */
@@ -1348,7 +1437,7 @@ export const PolicyService: GenService<{
     output: typeof EvalPolicyResponseSchema;
   },
   /**
-   * GET /v1/policy/revisions?before=<revision>&limit=<n>
+   * GET <base>/revisions?before=<revision>&limit=<n>
    *
    * @generated from rpc workfort.policy.v1.PolicyService.ListPolicyRevisions
    */
@@ -1358,7 +1447,7 @@ export const PolicyService: GenService<{
     output: typeof ListPolicyRevisionsResponseSchema;
   },
   /**
-   * GET /v1/policy/revisions/{revision}
+   * GET <base>/revisions/{revision}
    *
    * @generated from rpc workfort.policy.v1.PolicyService.GetPolicyRevision
    */
@@ -1368,7 +1457,7 @@ export const PolicyService: GenService<{
     output: typeof GetPolicyRevisionResponseSchema;
   },
   /**
-   * POST /v1/policy/rollback. Saves the content of an earlier revision as a
+   * POST <base>/rollback. Saves the content of an earlier revision as a
    * new revision, after the same validation and tests as ReplacePolicy.
    *
    * @generated from rpc workfort.policy.v1.PolicyService.RollbackPolicy
@@ -1389,7 +1478,7 @@ export const PolicyService: GenService<{
  */
 export const BundleService: GenService<{
   /**
-   * GET /v1/policy/bundles
+   * GET <base>/bundles
    *
    * @generated from rpc workfort.policy.v1.BundleService.ListBundles
    */

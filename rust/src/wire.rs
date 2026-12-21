@@ -1794,7 +1794,7 @@ mod tests {
         use crate::workfort::policy::v1::{
             policy_draft, EvalPolicyResponse, GetPolicyResponse, ListBundlesResponse,
             ListCapabilitiesResponse, ListPolicyRevisionsResponse, ReplacePolicyRequest,
-            ReplacePolicyResponse,
+            ReplacePolicyResponse, ValidatePolicyResponse,
         };
         let (caps, _) = policy_sample::<ListCapabilitiesResponse>("capabilities.json");
         assert_eq!(caps.service, "combine");
@@ -1803,6 +1803,7 @@ mod tests {
             .iter()
             .any(|c| c.privileged && c.scope_keys.is_empty()));
         let (got, _) = policy_sample::<GetPolicyResponse>("get_policy_response.json");
+        assert!(got.can_replace);
         let snap = got.snapshot.unwrap();
         assert_eq!(snap.revision.unwrap().revision, 42);
         assert!(snap.hujson.contains("// Leads"));
@@ -1823,5 +1824,42 @@ mod tests {
         assert_eq!(revs.revisions[1].rolled_back_from, Some(39));
         let (bundles, _) = policy_sample::<ListBundlesResponse>("list_bundles_response.json");
         assert_eq!(bundles.max_age.unwrap().seconds, 900);
+        assert_eq!(bundles.assignments[0].scope["repo"], "flow*");
+        assert_eq!(
+            bundles.assignments[1].principals,
+            ["kaz", "workfort-lead"]
+        );
+        let (nexus, _) =
+            policy_sample::<GetPolicyResponse>("get_policy_response_service_settings.json");
+        assert!(!nexus.can_replace);
+        let settings = nexus.snapshot.unwrap().policy.unwrap().service_settings;
+        assert!(settings.unwrap().fields.contains_key("limits"));
+        let (checked, _) = policy_sample::<ValidatePolicyResponse>(
+            "validate_policy_response_comments_dropped.json",
+        );
+        assert_eq!(checked.report.unwrap().comments_dropped, 3);
+        let (who, _) = policy_sample::<EvalPolicyResponse>("eval_response_who_may.json");
+        assert_eq!(who.decisions[0].principal, "team:flow");
+        assert_eq!(
+            who.decisions[0].sources[0].matched_principal,
+            "team:flow"
+        );
+        let (one, _) = policy_sample::<EvalPolicyResponse>("eval_response_team_unknown.json");
+        assert!(!one.decisions[0].allowed && one.decisions[0].sources.is_empty());
+        assert_eq!(one.decisions[0].denied_reason, "team_membership_unknown");
+    }
+
+    #[test]
+    fn capability_base_paths_round_trip() {
+        use crate::workfort::{common::v1::ServiceManifest, pylon::v1::ServiceEntry};
+        let raw = r#"{"capabilities":["workfort.policy.v1"],"capability_base_paths":{"workfort.policy.v1":"/v1/policy/shared"},"name":"flow"}"#;
+        let m: ServiceManifest = from_wire_json(raw).unwrap();
+        assert_eq!(
+            m.capability_base_paths["workfort.policy.v1"],
+            "/v1/policy/shared"
+        );
+        assert_eq!(to_wire_json(&m).unwrap(), raw);
+        let e: ServiceEntry = from_wire_json(raw).unwrap();
+        assert_eq!(to_wire_json(&e).unwrap(), raw);
     }
 }

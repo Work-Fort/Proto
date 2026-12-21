@@ -1458,9 +1458,15 @@ impl serde::Serialize for GetPolicyResponse {
         if self.snapshot.is_some() {
             len += 1;
         }
+        if self.can_replace {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.GetPolicyResponse", len)?;
         if let Some(v) = self.snapshot.as_ref() {
             struct_ser.serialize_field("snapshot", v)?;
+        }
+        if self.can_replace {
+            struct_ser.serialize_field("can_replace", &self.can_replace)?;
         }
         struct_ser.end()
     }
@@ -1473,11 +1479,14 @@ impl<'de> serde::Deserialize<'de> for GetPolicyResponse {
     {
         const FIELDS: &[&str] = &[
             "snapshot",
+            "can_replace",
+            "canReplace",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Snapshot,
+            CanReplace,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1501,6 +1510,7 @@ impl<'de> serde::Deserialize<'de> for GetPolicyResponse {
                     {
                         match value {
                             "snapshot" => Ok(GeneratedField::Snapshot),
+                            "canReplace" | "can_replace" => Ok(GeneratedField::CanReplace),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1521,6 +1531,7 @@ impl<'de> serde::Deserialize<'de> for GetPolicyResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut snapshot__ = None;
+                let mut can_replace__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -1529,6 +1540,12 @@ impl<'de> serde::Deserialize<'de> for GetPolicyResponse {
                             }
                             snapshot__ = map_.next_value()?;
                         }
+                        GeneratedField::CanReplace => {
+                            if can_replace__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canReplace"));
+                            }
+                            can_replace__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1536,6 +1553,7 @@ impl<'de> serde::Deserialize<'de> for GetPolicyResponse {
                 }
                 Ok(GetPolicyResponse {
                     snapshot: snapshot__,
+                    can_replace: can_replace__.unwrap_or_default(),
                 })
             }
         }
@@ -2233,6 +2251,9 @@ impl serde::Serialize for ListBundlesResponse {
         if !self.bundles.is_empty() {
             len += 1;
         }
+        if !self.assignments.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.ListBundlesResponse", len)?;
         if !self.version.is_empty() {
             struct_ser.serialize_field("version", &self.version)?;
@@ -2242,6 +2263,9 @@ impl serde::Serialize for ListBundlesResponse {
         }
         if !self.bundles.is_empty() {
             struct_ser.serialize_field("bundles", &self.bundles)?;
+        }
+        if !self.assignments.is_empty() {
+            struct_ser.serialize_field("assignments", &self.assignments)?;
         }
         struct_ser.end()
     }
@@ -2257,6 +2281,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
             "max_age",
             "maxAge",
             "bundles",
+            "assignments",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2264,6 +2289,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
             Version,
             MaxAge,
             Bundles,
+            Assignments,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2289,6 +2315,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                             "version" => Ok(GeneratedField::Version),
                             "maxAge" | "max_age" => Ok(GeneratedField::MaxAge),
                             "bundles" => Ok(GeneratedField::Bundles),
+                            "assignments" => Ok(GeneratedField::Assignments),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2311,6 +2338,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                 let mut version__ = None;
                 let mut max_age__ = None;
                 let mut bundles__ = None;
+                let mut assignments__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Version => {
@@ -2331,6 +2359,12 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                             }
                             bundles__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Assignments => {
+                            if assignments__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assignments"));
+                            }
+                            assignments__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2340,6 +2374,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                     version: version__.unwrap_or_default(),
                     max_age: max_age__,
                     bundles: bundles__.unwrap_or_default(),
+                    assignments: assignments__.unwrap_or_default(),
                 })
             }
         }
@@ -2803,6 +2838,9 @@ impl serde::Serialize for Policy {
         if !self.tests.is_empty() {
             len += 1;
         }
+        if self.service_settings.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.Policy", len)?;
         if !self.groups.is_empty() {
             struct_ser.serialize_field("groups", &self.groups)?;
@@ -2815,6 +2853,9 @@ impl serde::Serialize for Policy {
         }
         if !self.tests.is_empty() {
             struct_ser.serialize_field("tests", &self.tests)?;
+        }
+        if let Some(v) = self.service_settings.as_ref() {
+            struct_ser.serialize_field("service_settings", v)?;
         }
         struct_ser.end()
     }
@@ -2831,6 +2872,8 @@ impl<'de> serde::Deserialize<'de> for Policy {
             "bundleAssignments",
             "rules",
             "tests",
+            "service_settings",
+            "serviceSettings",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2839,6 +2882,7 @@ impl<'de> serde::Deserialize<'de> for Policy {
             BundleAssignments,
             Rules,
             Tests,
+            ServiceSettings,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2865,6 +2909,7 @@ impl<'de> serde::Deserialize<'de> for Policy {
                             "bundleAssignments" | "bundle_assignments" => Ok(GeneratedField::BundleAssignments),
                             "rules" => Ok(GeneratedField::Rules),
                             "tests" => Ok(GeneratedField::Tests),
+                            "serviceSettings" | "service_settings" => Ok(GeneratedField::ServiceSettings),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2888,6 +2933,7 @@ impl<'de> serde::Deserialize<'de> for Policy {
                 let mut bundle_assignments__ = None;
                 let mut rules__ = None;
                 let mut tests__ = None;
+                let mut service_settings__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Groups => {
@@ -2914,6 +2960,12 @@ impl<'de> serde::Deserialize<'de> for Policy {
                             }
                             tests__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ServiceSettings => {
+                            if service_settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("serviceSettings"));
+                            }
+                            service_settings__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2924,6 +2976,7 @@ impl<'de> serde::Deserialize<'de> for Policy {
                     bundle_assignments: bundle_assignments__.unwrap_or_default(),
                     rules: rules__.unwrap_or_default(),
                     tests: tests__.unwrap_or_default(),
+                    service_settings: service_settings__,
                 })
             }
         }
@@ -4593,6 +4646,9 @@ impl serde::Serialize for ValidationReport {
         if !self.tests.is_empty() {
             len += 1;
         }
+        if self.comments_dropped != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.ValidationReport", len)?;
         if self.valid {
             struct_ser.serialize_field("valid", &self.valid)?;
@@ -4602,6 +4658,9 @@ impl serde::Serialize for ValidationReport {
         }
         if !self.tests.is_empty() {
             struct_ser.serialize_field("tests", &self.tests)?;
+        }
+        if self.comments_dropped != 0 {
+            struct_ser.serialize_field("comments_dropped", &self.comments_dropped)?;
         }
         struct_ser.end()
     }
@@ -4616,6 +4675,8 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
             "valid",
             "issues",
             "tests",
+            "comments_dropped",
+            "commentsDropped",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4623,6 +4684,7 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
             Valid,
             Issues,
             Tests,
+            CommentsDropped,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -4648,6 +4710,7 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
                             "valid" => Ok(GeneratedField::Valid),
                             "issues" => Ok(GeneratedField::Issues),
                             "tests" => Ok(GeneratedField::Tests),
+                            "commentsDropped" | "comments_dropped" => Ok(GeneratedField::CommentsDropped),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -4670,6 +4733,7 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
                 let mut valid__ = None;
                 let mut issues__ = None;
                 let mut tests__ = None;
+                let mut comments_dropped__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Valid => {
@@ -4690,6 +4754,14 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
                             }
                             tests__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CommentsDropped => {
+                            if comments_dropped__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commentsDropped"));
+                            }
+                            comments_dropped__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -4699,6 +4771,7 @@ impl<'de> serde::Deserialize<'de> for ValidationReport {
                     valid: valid__.unwrap_or_default(),
                     issues: issues__.unwrap_or_default(),
                     tests: tests__.unwrap_or_default(),
+                    comments_dropped: comments_dropped__.unwrap_or_default(),
                 })
             }
         }

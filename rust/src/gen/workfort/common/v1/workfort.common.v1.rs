@@ -212,10 +212,18 @@ pub struct ServiceManifest {
     pub notification_sounds: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Shared contracts the service serves, so callers find them without
     /// probing (for example "workfort.policy.v1": the service serves the
-    /// workfort.policy.v1 REST contract under /v1/policy). Open strings; unknown
-    /// entries are ignored. Omitted from ProtoJSON when empty.
+    /// workfort.policy.v1 REST contract). Open strings; unknown entries are
+    /// ignored. Omitted from ProtoJSON when empty.
     #[prost(string, repeated, tag="15")]
     pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Where each contract in capabilities is served: capability name to base
+    /// path (for example "workfort.policy.v1": "/v1/policy/shared", or
+    /// "/api/v1/policy/shared" for Combine). Required for "workfort.policy.v1".
+    /// Each value is a safe "/"-prefixed path relative to the service's base
+    /// URL, without a trailing slash: no scheme, host, "..", "//", "\\", query
+    /// or fragment. Omitted from ProtoJSON when empty.
+    #[prost(map="string, string", tag="16")]
+    pub capability_base_paths: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// ThemePayload is the body of `GET /api/theme`.
 #[derive(Clone, PartialEq, ::prost::Message)]

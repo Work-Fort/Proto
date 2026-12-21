@@ -73,7 +73,7 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		},
 		"common/v1/resolve_refs_response_empty.json": &commonv1.ResolveRefsResponse{},
 	}
-	for name, msg := range policySamples() {
+	for name, msg := range policySamples(t) {
 		samples[name] = msg
 	}
 	return samples
@@ -81,7 +81,16 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 
 // policySamples are the workfort.policy.v1 bodies Scope's permission editor
 // reads (docs/policy-v1.md), shaped like Combine's policy.
-func policySamples() map[string]proto.Message {
+func policySamples(t *testing.T) map[string]proto.Message {
+	t.Helper()
+	// Document keys that aren't grants, shaped like Nexus's.
+	settings, err := structpb.NewStruct(map[string]any{
+		"acls":   []any{map[string]any{"action": "accept", "src": []any{"group:leads"}, "methods": []any{"GET"}, "paths": []any{"/v1/vms"}}},
+		"limits": map[string]any{"group:leads": map[string]any{"memory": "16GiB"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	rev := func(n int64) *int64 { return &n }
 	principal := "flow-lead"
 	revision := &policyv1.PolicyRevision{
@@ -146,6 +155,21 @@ func policySamples() map[string]proto.Message {
 				Policy:   policy,
 				Hujson:   "{\n  // Leads push release branches.\n  \"groups\": {\"leads\": [\"flow-lead\", \"combine-lead\"]},\n}\n",
 			},
+			CanReplace: true,
+		},
+		// The caller may read but not save (can_replace absent).
+		"policy/v1/get_policy_response_service_settings.json": &policyv1.GetPolicyResponse{
+			Snapshot: &policyv1.PolicySnapshot{
+				Revision: &policyv1.PolicyRevision{Revision: 7, CreatedBy: "kaz", CreatedAt: timestamppb.New(firedAt)},
+				Policy: &policyv1.Policy{
+					Rules: []*policyv1.Rule{{Id: "leads-launch", Principals: []string{"group:leads"},
+						Grants: []*policyv1.Grant{{Permission: "nexus:vm:launch"}}}},
+					ServiceSettings: settings,
+				},
+			},
+		},
+		"policy/v1/validate_policy_response_comments_dropped.json": &policyv1.ValidatePolicyResponse{
+			Report: &policyv1.ValidationReport{Valid: true, CommentsDropped: 3},
 		},
 		"policy/v1/replace_policy_request.json": &policyv1.ReplacePolicyRequest{
 			Draft:        &policyv1.PolicyDraft{Source: &policyv1.PolicyDraft_Policy{Policy: policy}},
@@ -193,6 +217,25 @@ func policySamples() map[string]proto.Message {
 			Revision:   rev(42),
 			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-lead", DeniedReason: "no_grant"}},
 		},
+		// No principal in the request; the service can't list team:flow.
+		"policy/v1/eval_response_who_may.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:repo:write",
+			Resource:   map[string]string{"repo": "flow", "branch": "master"},
+			Revision:   rev(42),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "team:flow", Allowed: true, Sources: []*policyv1.GrantSource{
+					{Kind: "bundle", Bundle: "writer", BundleAssignment: "hive:flow-team-writes", MatchedPrincipal: "team:flow",
+						Grant: &policyv1.Grant{Permission: "*:repo:write"}},
+				}},
+			},
+		},
+		// The same grant must not authorize a concrete principal.
+		"policy/v1/eval_response_team_unknown.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:repo:write",
+			Resource:   map[string]string{"repo": "flow", "branch": "master"},
+			Revision:   rev(42),
+			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-dev", DeniedReason: "team_membership_unknown"}},
+		},
 		"policy/v1/list_policy_revisions_response.json": &policyv1.ListPolicyRevisionsResponse{
 			Revisions: []*policyv1.PolicyRevision{
 				revision,
@@ -215,6 +258,13 @@ func policySamples() map[string]proto.Message {
 					Grants: []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}}},
 				{Name: "policy-admins", Label: "Administer permissions", Privileged: true,
 					Grants: []*policyv1.Grant{{Permission: "*:policy:admin"}}},
+			},
+			Assignments: []*policyv1.BundleAssignment{
+				{Id: "flow-team-writes", Bundle: "writer", Principals: []string{"team:flow"},
+					Scope: map[string]string{"repo": "flow*"}},
+				// A role assignment, expanded to the role's holders.
+				{Id: "role-policy-admins", Bundle: "policy-admins", Principals: []string{"kaz", "workfort-lead"},
+					Description: "Role policy-admin"},
 			},
 		},
 	}
