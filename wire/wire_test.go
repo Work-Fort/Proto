@@ -1434,9 +1434,9 @@ func TestWorkerTraceGoldenRoundTrip(t *testing.T) {
 		t.Fatal("missing complete end")
 	}
 
-	req := &adjutantv1.AppendWorkerTraceRequest{AttemptId: "att_golden", Events: events}
-	list := &adjutantv1.ListWorkerTraceResponse{Events: events, NextPageToken: "p2", Complete: true}
-	resp := &adjutantv1.AppendWorkerTraceResponse{AcceptedThroughSeq: 10}
+	req := &flowv1.AppendWorkerTraceRequest{AttemptId: "att_golden", Events: events}
+	list := &flowv1.ListWorkerTraceResponse{Events: events, NextPageToken: "p2", Complete: true}
+	resp := &flowv1.AppendWorkerTraceResponse{AcceptedThroughSeq: 10}
 	cfg := &adjutantv1.WorkerTraceConfig{}
 	if err := wire.Unmarshal([]byte(`{"enabled":true,"attempt_id":"att_golden","max_bytes":16777216}`), cfg); err != nil {
 		t.Fatal(err)
@@ -1444,7 +1444,7 @@ func TestWorkerTraceGoldenRoundTrip(t *testing.T) {
 	if !cfg.GetEnabled() || cfg.GetMaxBytes() != 16<<20 {
 		t.Fatalf("config: %v", cfg)
 	}
-	for _, m := range []proto.Message{req, list, resp, cfg, &adjutantv1.WorkerTraceAppendError{Code: adjutantv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED, Message: "too big", AcceptedThroughSeq: 4}, &adjutantv1.WorkerTraceCaptureSettings{Enabled: true, RetentionDays: 30, IncompleteRetentionDays: 7}, &adjutantv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
+	for _, m := range []proto.Message{req, list, resp, cfg, &flowv1.WorkerTraceAppendError{Code: flowv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_GAP, Message: "gap", AcceptedThroughSeq: 4}, &flowv1.WorkerTraceCaptureSettings{Enabled: true, RetentionDays: 30, IncompleteRetentionDays: 7}, &flowv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
 		b, err := wire.Marshal(m)
 		if err != nil {
 			t.Fatal(err)
