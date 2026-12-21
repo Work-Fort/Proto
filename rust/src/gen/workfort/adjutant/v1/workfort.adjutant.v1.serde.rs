@@ -1532,6 +1532,142 @@ impl<'de> serde::Deserialize<'de> for TurnFinished {
         deserializer.deserialize_struct("workfort.adjutant.v1.TurnFinished", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for WorkerTraceAppendError {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.code != 0 {
+            len += 1;
+        }
+        if !self.message.is_empty() {
+            len += 1;
+        }
+        if self.accepted_through_seq != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.adjutant.v1.WorkerTraceAppendError", len)?;
+        if self.code != 0 {
+            let v = WorkerTraceErrorCode::try_from(self.code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.code)))?;
+            struct_ser.serialize_field("code", &v)?;
+        }
+        if !self.message.is_empty() {
+            struct_ser.serialize_field("message", &self.message)?;
+        }
+        if self.accepted_through_seq != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("accepted_through_seq", ToString::to_string(&self.accepted_through_seq).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkerTraceAppendError {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "code",
+            "message",
+            "accepted_through_seq",
+            "acceptedThroughSeq",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Code,
+            Message,
+            AcceptedThroughSeq,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "code" => Ok(GeneratedField::Code),
+                            "message" => Ok(GeneratedField::Message),
+                            "acceptedThroughSeq" | "accepted_through_seq" => Ok(GeneratedField::AcceptedThroughSeq),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkerTraceAppendError;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.adjutant.v1.WorkerTraceAppendError")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkerTraceAppendError, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut code__ = None;
+                let mut message__ = None;
+                let mut accepted_through_seq__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Code => {
+                            if code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("code"));
+                            }
+                            code__ = Some(map_.next_value::<WorkerTraceErrorCode>()? as i32);
+                        }
+                        GeneratedField::Message => {
+                            if message__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("message"));
+                            }
+                            message__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AcceptedThroughSeq => {
+                            if accepted_through_seq__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("acceptedThroughSeq"));
+                            }
+                            accepted_through_seq__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkerTraceAppendError {
+                    code: code__.unwrap_or_default(),
+                    message: message__.unwrap_or_default(),
+                    accepted_through_seq: accepted_through_seq__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.adjutant.v1.WorkerTraceAppendError", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for WorkerTraceAssistantText {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1642,6 +1778,141 @@ impl<'de> serde::Deserialize<'de> for WorkerTraceAssistantText {
             }
         }
         deserializer.deserialize_struct("workfort.adjutant.v1.WorkerTraceAssistantText", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkerTraceCaptureSettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.enabled {
+            len += 1;
+        }
+        if self.retention_days != 0 {
+            len += 1;
+        }
+        if self.incomplete_retention_days != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.adjutant.v1.WorkerTraceCaptureSettings", len)?;
+        if self.enabled {
+            struct_ser.serialize_field("enabled", &self.enabled)?;
+        }
+        if self.retention_days != 0 {
+            struct_ser.serialize_field("retention_days", &self.retention_days)?;
+        }
+        if self.incomplete_retention_days != 0 {
+            struct_ser.serialize_field("incomplete_retention_days", &self.incomplete_retention_days)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkerTraceCaptureSettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enabled",
+            "retention_days",
+            "retentionDays",
+            "incomplete_retention_days",
+            "incompleteRetentionDays",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Enabled,
+            RetentionDays,
+            IncompleteRetentionDays,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "retentionDays" | "retention_days" => Ok(GeneratedField::RetentionDays),
+                            "incompleteRetentionDays" | "incomplete_retention_days" => Ok(GeneratedField::IncompleteRetentionDays),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkerTraceCaptureSettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.adjutant.v1.WorkerTraceCaptureSettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkerTraceCaptureSettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enabled__ = None;
+                let mut retention_days__ = None;
+                let mut incomplete_retention_days__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RetentionDays => {
+                            if retention_days__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retentionDays"));
+                            }
+                            retention_days__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::IncompleteRetentionDays => {
+                            if incomplete_retention_days__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("incompleteRetentionDays"));
+                            }
+                            incomplete_retention_days__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkerTraceCaptureSettings {
+                    enabled: enabled__.unwrap_or_default(),
+                    retention_days: retention_days__.unwrap_or_default(),
+                    incomplete_retention_days: incomplete_retention_days__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.adjutant.v1.WorkerTraceCaptureSettings", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkerTraceConfig {
@@ -1960,6 +2231,83 @@ impl<'de> serde::Deserialize<'de> for WorkerTraceEndStatus {
                     "WORKER_TRACE_END_STATUS_UNSPECIFIED" => Ok(WorkerTraceEndStatus::Unspecified),
                     "WORKER_TRACE_END_STATUS_COMPLETE" => Ok(WorkerTraceEndStatus::Complete),
                     "WORKER_TRACE_END_STATUS_PARTIAL" => Ok(WorkerTraceEndStatus::Partial),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkerTraceErrorCode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "WORKER_TRACE_ERROR_CODE_UNSPECIFIED",
+            Self::Conflict => "WORKER_TRACE_ERROR_CODE_CONFLICT",
+            Self::Gap => "WORKER_TRACE_ERROR_CODE_GAP",
+            Self::LimitExceeded => "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkerTraceErrorCode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "WORKER_TRACE_ERROR_CODE_UNSPECIFIED",
+            "WORKER_TRACE_ERROR_CODE_CONFLICT",
+            "WORKER_TRACE_ERROR_CODE_GAP",
+            "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkerTraceErrorCode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "WORKER_TRACE_ERROR_CODE_UNSPECIFIED" => Ok(WorkerTraceErrorCode::Unspecified),
+                    "WORKER_TRACE_ERROR_CODE_CONFLICT" => Ok(WorkerTraceErrorCode::Conflict),
+                    "WORKER_TRACE_ERROR_CODE_GAP" => Ok(WorkerTraceErrorCode::Gap),
+                    "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED" => Ok(WorkerTraceErrorCode::LimitExceeded),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

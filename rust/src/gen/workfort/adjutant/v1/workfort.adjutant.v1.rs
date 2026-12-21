@@ -157,10 +157,23 @@ pub struct AgentStateChanged {
 // environment dumps. There is no file transport: no drive path, disk fallback
 // or supplied URL. Events travel only through AppendWorkerTraceRequest.
 //
-// Pilot limits (enforced by Flow and the runner, not by these types):
-//    - a request carries at most 32 events or 256 KiB, whichever comes first;
-//    - an attempt stores at most 16 MiB (WorkerTraceConfig.max_bytes);
-//    - each event is bounded (truncated and marked) before it is enqueued.
+// Limits (enforced by Flow and the runner, not by these types), all counted on
+// encoded protojson bytes:
+//    - an append request carries at most 256 events and 1 MiB;
+//    - one event is at most 64 KiB, and is bounded (truncated and marked)
+//      before it is enqueued;
+//    - an attempt stores at most 32 MiB (WorkerTraceConfig.max_bytes).
+// A request over a limit gets 413 with an AppendWorkerTraceResponse body
+// holding the last accepted seq, and the attempt is marked incomplete.
+//
+// Authorization: attempt_id is metadata, not a secret. Appends carry a
+// per-attempt capability in the X-Flow-Trace-Capability request header only.
+// The capability appears in no message below, nor in WorkerTraceConfig. A
+// wrong or stale capability gets 403 and changes nothing.
+//
+// A valid prefix with no end event, a gap, a pending tool call or a hand-in
+// race is partial, never complete. Flow owns attempt identity and outcome;
+// events carry no outcome.
 
 /// WorkerTraceConfig is passed to the worker as protojson in the
 /// ADJUTANT_WORKER_TRACE_JSON environment variable. Absent or invalid means
@@ -169,10 +182,11 @@ pub struct AgentStateChanged {
 pub struct WorkerTraceConfig {
     #[prost(bool, tag="1")]
     pub enabled: bool,
-    /// Opaque attempt identifier the worker stamps on every event.
+    /// Opaque attempt identifier the worker stamps on every event. Metadata,
+    /// not a credential.
     #[prost(string, tag="2")]
     pub attempt_id: ::prost::alloc::string::String,
-    /// Byte budget for the whole attempt; 0 means the pilot default (16 MiB).
+    /// Byte budget for the whole attempt; 0 means the default (32 MiB).
     #[prost(int64, tag="3")]
     pub max_bytes: i64,
 }
@@ -304,10 +318,11 @@ pub mod worker_trace_event {
 pub struct AppendWorkerTraceRequest {
     #[prost(string, tag="1")]
     pub attempt_id: ::prost::alloc::string::String,
-    /// At most 32 events and 256 KiB per request.
+    /// At most 256 events and 1 MiB per request.
     #[prost(message, repeated, tag="2")]
     pub events: ::prost::alloc::vec::Vec<WorkerTraceEvent>,
 }
+/// Also the typed 413 body for a request over a limit.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AppendWorkerTraceResponse {
     /// Highest seq stored for the attempt after this request.
@@ -333,6 +348,31 @@ pub struct ListWorkerTraceResponse {
     /// True when an end event is stored and every page has been returned.
     #[prost(bool, tag="3")]
     pub complete: bool,
+}
+/// Typed body for a rejected append (409 conflict or gap, 413 limit).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceAppendError {
+    #[prost(enumeration="WorkerTraceErrorCode", tag="1")]
+    pub code: i32,
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Highest seq stored for the attempt.
+    #[prost(int64, tag="3")]
+    pub accepted_through_seq: i64,
+}
+/// Flow's per-scope capture settings (opt-in per approved instance, repo or
+/// item). Not sent to workers.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerTraceCaptureSettings {
+    #[prost(bool, tag="1")]
+    pub enabled: bool,
+    /// Days to keep a closed attempt's trace, counted from attempt close;
+    /// 0 means the default (30).
+    #[prost(int32, tag="2")]
+    pub retention_days: i32,
+    /// Days to keep a trace that never completed; 0 means the default (7).
+    #[prost(int32, tag="3")]
+    pub incomplete_retention_days: i32,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -361,6 +401,41 @@ impl WorkerTraceEndStatus {
             "WORKER_TRACE_END_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
             "WORKER_TRACE_END_STATUS_COMPLETE" => Some(Self::Complete),
             "WORKER_TRACE_END_STATUS_PARTIAL" => Some(Self::Partial),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum WorkerTraceErrorCode {
+    Unspecified = 0,
+    /// An event differs from the stored event with the same seq.
+    Conflict = 1,
+    /// The first event does not continue from accepted_through_seq + 1.
+    Gap = 2,
+    /// A request, event or attempt limit was exceeded.
+    LimitExceeded = 3,
+}
+impl WorkerTraceErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "WORKER_TRACE_ERROR_CODE_UNSPECIFIED",
+            Self::Conflict => "WORKER_TRACE_ERROR_CODE_CONFLICT",
+            Self::Gap => "WORKER_TRACE_ERROR_CODE_GAP",
+            Self::LimitExceeded => "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "WORKER_TRACE_ERROR_CODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "WORKER_TRACE_ERROR_CODE_CONFLICT" => Some(Self::Conflict),
+            "WORKER_TRACE_ERROR_CODE_GAP" => Some(Self::Gap),
+            "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED" => Some(Self::LimitExceeded),
             _ => None,
         }
     }

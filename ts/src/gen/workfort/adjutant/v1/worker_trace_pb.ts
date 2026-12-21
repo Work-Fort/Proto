@@ -11,7 +11,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/adjutant/v1/worker_trace.proto.
  */
 export const file_workfort_adjutant_v1_worker_trace: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9hZGp1dGFudC92MS93b3JrZXJfdHJhY2UucHJvdG8SFHdvcmtmb3J0LmFkanV0YW50LnYxIksKEVdvcmtlclRyYWNlQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSEgoKYXR0ZW1wdF9pZBgCIAEoCRIRCgltYXhfYnl0ZXMYAyABKAMiUQoSV29ya2VyVHJhY2VNYXJrZXJzEhAKCHJlZGFjdGVkGAEgASgIEhEKCXRydW5jYXRlZBgCIAEoCBIWCg5vcmlnaW5hbF9ieXRlcxgDIAEoAyJnChVXb3JrZXJUcmFjZVRvb2xTY2hlbWESDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIrCgpwYXJhbWV0ZXJzGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCLUAQoQV29ya2VyVHJhY2VTdGFydBIOCgZydW5uZXIYASABKAkSEAoIcHJvdmlkZXIYAiABKAkSDQoFbW9kZWwYAyABKAkSDAoEdGFzaxgEIAEoCRJBCgx0b29sX3NjaGVtYXMYBSADKAsyKy53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xTY2hlbWESPgoMdGFza19tYXJrZXJzGAYgASgLMigud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VNYXJrZXJzImMKGFdvcmtlclRyYWNlQXNzaXN0YW50VGV4dBIMCgR0ZXh0GAEgASgJEjkKB21hcmtlcnMYAiABKAsyKC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZU1hcmtlcnMimwEKE1dvcmtlclRyYWNlVG9vbENhbGwSDwoHY2FsbF9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEioKCWFyZ3VtZW50cxgDIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSOQoHbWFya2VycxgEIAEoCzIoLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlTWFya2VycyKmAQoVV29ya2VyVHJhY2VUb29sUmVzdWx0Eg8KB2NhbGxfaWQYASABKAkSDAoEdGV4dBgCIAEoCRINCgVlcnJvchgDIAEoCBIWCglleGl0X2NvZGUYBCABKAVIAIgBARI5CgdtYXJrZXJzGAUgASgLMigud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VNYXJrZXJzQgwKCl9leGl0X2NvZGUiYQoWV29ya2VyVHJhY2VGaW5hbEFuc3dlchIMCgR0ZXh0GAEgASgJEjkKB21hcmtlcnMYAiABKAsyKC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZU1hcmtlcnMiXAoOV29ya2VyVHJhY2VFbmQSOgoGc3RhdHVzGAEgASgOMioud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFbmRTdGF0dXMSDgoGcmVhc29uGAIgASgJIs4DChBXb3JrZXJUcmFjZUV2ZW50Eg8KB3ZlcnNpb24YASABKAUSEgoKYXR0ZW1wdF9pZBgCIAEoCRILCgNzZXEYAyABKAMSNwoFc3RhcnQYBCABKAsyJi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVN0YXJ0SAASSAoOYXNzaXN0YW50X3RleHQYBSABKAsyLi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUFzc2lzdGFudFRleHRIABI+Cgl0b29sX2NhbGwYBiABKAsyKS53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xDYWxsSAASQgoLdG9vbF9yZXN1bHQYByABKAsyKy53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xSZXN1bHRIABJECgxmaW5hbF9hbnN3ZXIYCCABKAsyLC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUZpbmFsQW5zd2VySAASMwoDZW5kGAkgASgLMiQud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFbmRIAEIGCgRib2R5ImYKGEFwcGVuZFdvcmtlclRyYWNlUmVxdWVzdBISCgphdHRlbXB0X2lkGAEgASgJEjYKBmV2ZW50cxgCIAMoCzImLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlRXZlbnQiOQoZQXBwZW5kV29ya2VyVHJhY2VSZXNwb25zZRIcChRhY2NlcHRlZF90aHJvdWdoX3NlcRgBIAEoAyJTChZMaXN0V29ya2VyVHJhY2VSZXF1ZXN0EhIKCmF0dGVtcHRfaWQYASABKAkSEgoKcGFnZV90b2tlbhgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUifAoXTGlzdFdvcmtlclRyYWNlUmVzcG9uc2USNgoGZXZlbnRzGAEgAygLMiYud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEAoIY29tcGxldGUYAyABKAgqigEKFFdvcmtlclRyYWNlRW5kU3RhdHVzEicKI1dPUktFUl9UUkFDRV9FTkRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASJAogV09SS0VSX1RSQUNFX0VORF9TVEFUVVNfQ09NUExFVEUQARIjCh9XT1JLRVJfVFJBQ0VfRU5EX1NUQVRVU19QQVJUSUFMEAJCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FkanV0YW50L3YxO2FkanV0YW50djFiBnByb3RvMw", [file_google_protobuf_struct]);
+  fileDesc("Cid3b3JrZm9ydC9hZGp1dGFudC92MS93b3JrZXJfdHJhY2UucHJvdG8SFHdvcmtmb3J0LmFkanV0YW50LnYxIksKEVdvcmtlclRyYWNlQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSEgoKYXR0ZW1wdF9pZBgCIAEoCRIRCgltYXhfYnl0ZXMYAyABKAMiUQoSV29ya2VyVHJhY2VNYXJrZXJzEhAKCHJlZGFjdGVkGAEgASgIEhEKCXRydW5jYXRlZBgCIAEoCBIWCg5vcmlnaW5hbF9ieXRlcxgDIAEoAyJnChVXb3JrZXJUcmFjZVRvb2xTY2hlbWESDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIrCgpwYXJhbWV0ZXJzGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCLUAQoQV29ya2VyVHJhY2VTdGFydBIOCgZydW5uZXIYASABKAkSEAoIcHJvdmlkZXIYAiABKAkSDQoFbW9kZWwYAyABKAkSDAoEdGFzaxgEIAEoCRJBCgx0b29sX3NjaGVtYXMYBSADKAsyKy53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xTY2hlbWESPgoMdGFza19tYXJrZXJzGAYgASgLMigud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VNYXJrZXJzImMKGFdvcmtlclRyYWNlQXNzaXN0YW50VGV4dBIMCgR0ZXh0GAEgASgJEjkKB21hcmtlcnMYAiABKAsyKC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZU1hcmtlcnMimwEKE1dvcmtlclRyYWNlVG9vbENhbGwSDwoHY2FsbF9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEioKCWFyZ3VtZW50cxgDIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSOQoHbWFya2VycxgEIAEoCzIoLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlTWFya2VycyKmAQoVV29ya2VyVHJhY2VUb29sUmVzdWx0Eg8KB2NhbGxfaWQYASABKAkSDAoEdGV4dBgCIAEoCRINCgVlcnJvchgDIAEoCBIWCglleGl0X2NvZGUYBCABKAVIAIgBARI5CgdtYXJrZXJzGAUgASgLMigud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VNYXJrZXJzQgwKCl9leGl0X2NvZGUiYQoWV29ya2VyVHJhY2VGaW5hbEFuc3dlchIMCgR0ZXh0GAEgASgJEjkKB21hcmtlcnMYAiABKAsyKC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZU1hcmtlcnMiXAoOV29ya2VyVHJhY2VFbmQSOgoGc3RhdHVzGAEgASgOMioud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFbmRTdGF0dXMSDgoGcmVhc29uGAIgASgJIs4DChBXb3JrZXJUcmFjZUV2ZW50Eg8KB3ZlcnNpb24YASABKAUSEgoKYXR0ZW1wdF9pZBgCIAEoCRILCgNzZXEYAyABKAMSNwoFc3RhcnQYBCABKAsyJi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVN0YXJ0SAASSAoOYXNzaXN0YW50X3RleHQYBSABKAsyLi53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUFzc2lzdGFudFRleHRIABI+Cgl0b29sX2NhbGwYBiABKAsyKS53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xDYWxsSAASQgoLdG9vbF9yZXN1bHQYByABKAsyKy53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZVRvb2xSZXN1bHRIABJECgxmaW5hbF9hbnN3ZXIYCCABKAsyLC53b3JrZm9ydC5hZGp1dGFudC52MS5Xb3JrZXJUcmFjZUZpbmFsQW5zd2VySAASMwoDZW5kGAkgASgLMiQud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFbmRIAEIGCgRib2R5ImYKGEFwcGVuZFdvcmtlclRyYWNlUmVxdWVzdBISCgphdHRlbXB0X2lkGAEgASgJEjYKBmV2ZW50cxgCIAMoCzImLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlRXZlbnQiOQoZQXBwZW5kV29ya2VyVHJhY2VSZXNwb25zZRIcChRhY2NlcHRlZF90aHJvdWdoX3NlcRgBIAEoAyJTChZMaXN0V29ya2VyVHJhY2VSZXF1ZXN0EhIKCmF0dGVtcHRfaWQYASABKAkSEgoKcGFnZV90b2tlbhgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUifAoXTGlzdFdvcmtlclRyYWNlUmVzcG9uc2USNgoGZXZlbnRzGAEgAygLMiYud29ya2ZvcnQuYWRqdXRhbnQudjEuV29ya2VyVHJhY2VFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEAoIY29tcGxldGUYAyABKAgigQEKFldvcmtlclRyYWNlQXBwZW5kRXJyb3ISOAoEY29kZRgBIAEoDjIqLndvcmtmb3J0LmFkanV0YW50LnYxLldvcmtlclRyYWNlRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSHAoUYWNjZXB0ZWRfdGhyb3VnaF9zZXEYAyABKAMiaAoaV29ya2VyVHJhY2VDYXB0dXJlU2V0dGluZ3MSDwoHZW5hYmxlZBgBIAEoCBIWCg5yZXRlbnRpb25fZGF5cxgCIAEoBRIhChlpbmNvbXBsZXRlX3JldGVudGlvbl9kYXlzGAMgASgFKooBChRXb3JrZXJUcmFjZUVuZFN0YXR1cxInCiNXT1JLRVJfVFJBQ0VfRU5EX1NUQVRVU19VTlNQRUNJRklFRBAAEiQKIFdPUktFUl9UUkFDRV9FTkRfU1RBVFVTX0NPTVBMRVRFEAESIwofV09SS0VSX1RSQUNFX0VORF9TVEFUVVNfUEFSVElBTBACKrIBChRXb3JrZXJUcmFjZUVycm9yQ29kZRInCiNXT1JLRVJfVFJBQ0VfRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiQKIFdPUktFUl9UUkFDRV9FUlJPUl9DT0RFX0NPTkZMSUNUEAESHwobV09SS0VSX1RSQUNFX0VSUk9SX0NPREVfR0FQEAISKgomV09SS0VSX1RSQUNFX0VSUk9SX0NPREVfTElNSVRfRVhDRUVERUQQA0JDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYWRqdXRhbnQvdjE7YWRqdXRhbnR2MWIGcHJvdG8z", [file_google_protobuf_struct]);
 
 /**
  * WorkerTraceConfig is passed to the worker as protojson in the
@@ -27,14 +27,15 @@ export type WorkerTraceConfig = Message<"workfort.adjutant.v1.WorkerTraceConfig"
   enabled: boolean;
 
   /**
-   * Opaque attempt identifier the worker stamps on every event.
+   * Opaque attempt identifier the worker stamps on every event. Metadata,
+   * not a credential.
    *
    * @generated from field: string attempt_id = 2;
    */
   attemptId: string;
 
   /**
-   * Byte budget for the whole attempt; 0 means the pilot default (16 MiB).
+   * Byte budget for the whole attempt; 0 means the default (32 MiB).
    *
    * @generated from field: int64 max_bytes = 3;
    */
@@ -389,7 +390,7 @@ export type AppendWorkerTraceRequest = Message<"workfort.adjutant.v1.AppendWorke
   attemptId: string;
 
   /**
-   * At most 32 events and 256 KiB per request.
+   * At most 256 events and 1 MiB per request.
    *
    * @generated from field: repeated workfort.adjutant.v1.WorkerTraceEvent events = 2;
    */
@@ -404,6 +405,8 @@ export const AppendWorkerTraceRequestSchema: GenMessage<AppendWorkerTraceRequest
   messageDesc(file_workfort_adjutant_v1_worker_trace, 10);
 
 /**
+ * Also the typed 413 body for a request over a limit.
+ *
  * @generated from message workfort.adjutant.v1.AppendWorkerTraceResponse
  */
 export type AppendWorkerTraceResponse = Message<"workfort.adjutant.v1.AppendWorkerTraceResponse"> & {
@@ -481,6 +484,72 @@ export const ListWorkerTraceResponseSchema: GenMessage<ListWorkerTraceResponse> 
   messageDesc(file_workfort_adjutant_v1_worker_trace, 13);
 
 /**
+ * Typed body for a rejected append (409 conflict or gap, 413 limit).
+ *
+ * @generated from message workfort.adjutant.v1.WorkerTraceAppendError
+ */
+export type WorkerTraceAppendError = Message<"workfort.adjutant.v1.WorkerTraceAppendError"> & {
+  /**
+   * @generated from field: workfort.adjutant.v1.WorkerTraceErrorCode code = 1;
+   */
+  code: WorkerTraceErrorCode;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * Highest seq stored for the attempt.
+   *
+   * @generated from field: int64 accepted_through_seq = 3;
+   */
+  acceptedThroughSeq: bigint;
+};
+
+/**
+ * Describes the message workfort.adjutant.v1.WorkerTraceAppendError.
+ * Use `create(WorkerTraceAppendErrorSchema)` to create a new message.
+ */
+export const WorkerTraceAppendErrorSchema: GenMessage<WorkerTraceAppendError> = /*@__PURE__*/
+  messageDesc(file_workfort_adjutant_v1_worker_trace, 14);
+
+/**
+ * Flow's per-scope capture settings (opt-in per approved instance, repo or
+ * item). Not sent to workers.
+ *
+ * @generated from message workfort.adjutant.v1.WorkerTraceCaptureSettings
+ */
+export type WorkerTraceCaptureSettings = Message<"workfort.adjutant.v1.WorkerTraceCaptureSettings"> & {
+  /**
+   * @generated from field: bool enabled = 1;
+   */
+  enabled: boolean;
+
+  /**
+   * Days to keep a closed attempt's trace, counted from attempt close;
+   * 0 means the default (30).
+   *
+   * @generated from field: int32 retention_days = 2;
+   */
+  retentionDays: number;
+
+  /**
+   * Days to keep a trace that never completed; 0 means the default (7).
+   *
+   * @generated from field: int32 incomplete_retention_days = 3;
+   */
+  incompleteRetentionDays: number;
+};
+
+/**
+ * Describes the message workfort.adjutant.v1.WorkerTraceCaptureSettings.
+ * Use `create(WorkerTraceCaptureSettingsSchema)` to create a new message.
+ */
+export const WorkerTraceCaptureSettingsSchema: GenMessage<WorkerTraceCaptureSettings> = /*@__PURE__*/
+  messageDesc(file_workfort_adjutant_v1_worker_trace, 15);
+
+/**
  * @generated from enum workfort.adjutant.v1.WorkerTraceEndStatus
  */
 export enum WorkerTraceEndStatus {
@@ -509,4 +578,41 @@ export enum WorkerTraceEndStatus {
  */
 export const WorkerTraceEndStatusSchema: GenEnum<WorkerTraceEndStatus> = /*@__PURE__*/
   enumDesc(file_workfort_adjutant_v1_worker_trace, 0);
+
+/**
+ * @generated from enum workfort.adjutant.v1.WorkerTraceErrorCode
+ */
+export enum WorkerTraceErrorCode {
+  /**
+   * @generated from enum value: WORKER_TRACE_ERROR_CODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * An event differs from the stored event with the same seq.
+   *
+   * @generated from enum value: WORKER_TRACE_ERROR_CODE_CONFLICT = 1;
+   */
+  CONFLICT = 1,
+
+  /**
+   * The first event does not continue from accepted_through_seq + 1.
+   *
+   * @generated from enum value: WORKER_TRACE_ERROR_CODE_GAP = 2;
+   */
+  GAP = 2,
+
+  /**
+   * A request, event or attempt limit was exceeded.
+   *
+   * @generated from enum value: WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED = 3;
+   */
+  LIMIT_EXCEEDED = 3,
+}
+
+/**
+ * Describes the enum workfort.adjutant.v1.WorkerTraceErrorCode.
+ */
+export const WorkerTraceErrorCodeSchema: GenEnum<WorkerTraceErrorCode> = /*@__PURE__*/
+  enumDesc(file_workfort_adjutant_v1_worker_trace, 1);
 

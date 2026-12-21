@@ -13,19 +13,33 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adju
 // environment dumps. There is no file transport: no drive path, disk fallback
 // or supplied URL. Events travel only through AppendWorkerTraceRequest.
 //
-// Pilot limits (enforced by Flow and the runner, not by these types):
-//   - a request carries at most 32 events or 256 KiB, whichever comes first;
-//   - an attempt stores at most 16 MiB (WorkerTraceConfig.max_bytes);
-//   - each event is bounded (truncated and marked) before it is enqueued.
+// Limits (enforced by Flow and the runner, not by these types), all counted on
+// encoded protojson bytes:
+//   - an append request carries at most 256 events and 1 MiB;
+//   - one event is at most 64 KiB, and is bounded (truncated and marked)
+//     before it is enqueued;
+//   - an attempt stores at most 32 MiB (WorkerTraceConfig.max_bytes).
+// A request over a limit gets 413 with an AppendWorkerTraceResponse body
+// holding the last accepted seq, and the attempt is marked incomplete.
+//
+// Authorization: attempt_id is metadata, not a secret. Appends carry a
+// per-attempt capability in the X-Flow-Trace-Capability request header only.
+// The capability appears in no message below, nor in WorkerTraceConfig. A
+// wrong or stale capability gets 403 and changes nothing.
+//
+// A valid prefix with no end event, a gap, a pending tool call or a hand-in
+// race is partial, never complete. Flow owns attempt identity and outcome;
+// events carry no outcome.
 
 // WorkerTraceConfig is passed to the worker as protojson in the
 // ADJUTANT_WORKER_TRACE_JSON environment variable. Absent or invalid means
 // capture is off.
 message WorkerTraceConfig {
   bool enabled = 1;
-  // Opaque attempt identifier the worker stamps on every event.
+  // Opaque attempt identifier the worker stamps on every event. Metadata,
+  // not a credential.
   string attempt_id = 2;
-  // Byte budget for the whole attempt; 0 means the pilot default (16 MiB).
+  // Byte budget for the whole attempt; 0 means the default (32 MiB).
   int64 max_bytes = 3;
 }
 
@@ -121,10 +135,11 @@ message WorkerTraceEvent {
 // events is accepted; an event that conflicts with a stored one is rejected.
 message AppendWorkerTraceRequest {
   string attempt_id = 1;
-  // At most 32 events and 256 KiB per request.
+  // At most 256 events and 1 MiB per request.
   repeated WorkerTraceEvent events = 2;
 }
 
+// Also the typed 413 body for a request over a limit.
 message AppendWorkerTraceResponse {
   // Highest seq stored for the attempt after this request.
   int64 accepted_through_seq = 1;
@@ -142,4 +157,33 @@ message ListWorkerTraceResponse {
   string next_page_token = 2;
   // True when an end event is stored and every page has been returned.
   bool complete = 3;
+}
+
+enum WorkerTraceErrorCode {
+  WORKER_TRACE_ERROR_CODE_UNSPECIFIED = 0;
+  // An event differs from the stored event with the same seq.
+  WORKER_TRACE_ERROR_CODE_CONFLICT = 1;
+  // The first event does not continue from accepted_through_seq + 1.
+  WORKER_TRACE_ERROR_CODE_GAP = 2;
+  // A request, event or attempt limit was exceeded.
+  WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED = 3;
+}
+
+// Typed body for a rejected append (409 conflict or gap, 413 limit).
+message WorkerTraceAppendError {
+  WorkerTraceErrorCode code = 1;
+  string message = 2;
+  // Highest seq stored for the attempt.
+  int64 accepted_through_seq = 3;
+}
+
+// Flow's per-scope capture settings (opt-in per approved instance, repo or
+// item). Not sent to workers.
+message WorkerTraceCaptureSettings {
+  bool enabled = 1;
+  // Days to keep a closed attempt's trace, counted from attempt close;
+  // 0 means the default (30).
+  int32 retention_days = 2;
+  // Days to keep a trace that never completed; 0 means the default (7).
+  int32 incomplete_retention_days = 3;
 }

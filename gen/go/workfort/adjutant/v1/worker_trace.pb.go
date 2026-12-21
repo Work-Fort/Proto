@@ -73,15 +73,71 @@ func (WorkerTraceEndStatus) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_adjutant_v1_worker_trace_proto_rawDescGZIP(), []int{0}
 }
 
+type WorkerTraceErrorCode int32
+
+const (
+	WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_UNSPECIFIED WorkerTraceErrorCode = 0
+	// An event differs from the stored event with the same seq.
+	WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_CONFLICT WorkerTraceErrorCode = 1
+	// The first event does not continue from accepted_through_seq + 1.
+	WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_GAP WorkerTraceErrorCode = 2
+	// A request, event or attempt limit was exceeded.
+	WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED WorkerTraceErrorCode = 3
+)
+
+// Enum value maps for WorkerTraceErrorCode.
+var (
+	WorkerTraceErrorCode_name = map[int32]string{
+		0: "WORKER_TRACE_ERROR_CODE_UNSPECIFIED",
+		1: "WORKER_TRACE_ERROR_CODE_CONFLICT",
+		2: "WORKER_TRACE_ERROR_CODE_GAP",
+		3: "WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED",
+	}
+	WorkerTraceErrorCode_value = map[string]int32{
+		"WORKER_TRACE_ERROR_CODE_UNSPECIFIED":    0,
+		"WORKER_TRACE_ERROR_CODE_CONFLICT":       1,
+		"WORKER_TRACE_ERROR_CODE_GAP":            2,
+		"WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED": 3,
+	}
+)
+
+func (x WorkerTraceErrorCode) Enum() *WorkerTraceErrorCode {
+	p := new(WorkerTraceErrorCode)
+	*p = x
+	return p
+}
+
+func (x WorkerTraceErrorCode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WorkerTraceErrorCode) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_adjutant_v1_worker_trace_proto_enumTypes[1].Descriptor()
+}
+
+func (WorkerTraceErrorCode) Type() protoreflect.EnumType {
+	return &file_workfort_adjutant_v1_worker_trace_proto_enumTypes[1]
+}
+
+func (x WorkerTraceErrorCode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WorkerTraceErrorCode.Descriptor instead.
+func (WorkerTraceErrorCode) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_adjutant_v1_worker_trace_proto_rawDescGZIP(), []int{1}
+}
+
 // WorkerTraceConfig is passed to the worker as protojson in the
 // ADJUTANT_WORKER_TRACE_JSON environment variable. Absent or invalid means
 // capture is off.
 type WorkerTraceConfig struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// Opaque attempt identifier the worker stamps on every event.
+	// Opaque attempt identifier the worker stamps on every event. Metadata,
+	// not a credential.
 	AttemptId string `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
-	// Byte budget for the whole attempt; 0 means the pilot default (16 MiB).
+	// Byte budget for the whole attempt; 0 means the default (32 MiB).
 	MaxBytes      int64 `protobuf:"varint,3,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -832,7 +888,7 @@ func (*WorkerTraceEvent_End) isWorkerTraceEvent_Body() {}
 type AppendWorkerTraceRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	AttemptId string                 `protobuf:"bytes,1,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
-	// At most 32 events and 256 KiB per request.
+	// At most 256 events and 1 MiB per request.
 	Events        []*WorkerTraceEvent `protobuf:"bytes,2,rep,name=events,proto3" json:"events,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -882,6 +938,7 @@ func (x *AppendWorkerTraceRequest) GetEvents() []*WorkerTraceEvent {
 	return nil
 }
 
+// Also the typed 413 body for a request over a limit.
 type AppendWorkerTraceResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Highest seq stored for the attempt after this request.
@@ -1049,6 +1106,133 @@ func (x *ListWorkerTraceResponse) GetComplete() bool {
 	return false
 }
 
+// Typed body for a rejected append (409 conflict or gap, 413 limit).
+type WorkerTraceAppendError struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Code    WorkerTraceErrorCode   `protobuf:"varint,1,opt,name=code,proto3,enum=workfort.adjutant.v1.WorkerTraceErrorCode" json:"code,omitempty"`
+	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	// Highest seq stored for the attempt.
+	AcceptedThroughSeq int64 `protobuf:"varint,3,opt,name=accepted_through_seq,json=acceptedThroughSeq,proto3" json:"accepted_through_seq,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *WorkerTraceAppendError) Reset() {
+	*x = WorkerTraceAppendError{}
+	mi := &file_workfort_adjutant_v1_worker_trace_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkerTraceAppendError) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkerTraceAppendError) ProtoMessage() {}
+
+func (x *WorkerTraceAppendError) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_adjutant_v1_worker_trace_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkerTraceAppendError.ProtoReflect.Descriptor instead.
+func (*WorkerTraceAppendError) Descriptor() ([]byte, []int) {
+	return file_workfort_adjutant_v1_worker_trace_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *WorkerTraceAppendError) GetCode() WorkerTraceErrorCode {
+	if x != nil {
+		return x.Code
+	}
+	return WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_UNSPECIFIED
+}
+
+func (x *WorkerTraceAppendError) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *WorkerTraceAppendError) GetAcceptedThroughSeq() int64 {
+	if x != nil {
+		return x.AcceptedThroughSeq
+	}
+	return 0
+}
+
+// Flow's per-scope capture settings (opt-in per approved instance, repo or
+// item). Not sent to workers.
+type WorkerTraceCaptureSettings struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Days to keep a closed attempt's trace, counted from attempt close;
+	// 0 means the default (30).
+	RetentionDays int32 `protobuf:"varint,2,opt,name=retention_days,json=retentionDays,proto3" json:"retention_days,omitempty"`
+	// Days to keep a trace that never completed; 0 means the default (7).
+	IncompleteRetentionDays int32 `protobuf:"varint,3,opt,name=incomplete_retention_days,json=incompleteRetentionDays,proto3" json:"incomplete_retention_days,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *WorkerTraceCaptureSettings) Reset() {
+	*x = WorkerTraceCaptureSettings{}
+	mi := &file_workfort_adjutant_v1_worker_trace_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkerTraceCaptureSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkerTraceCaptureSettings) ProtoMessage() {}
+
+func (x *WorkerTraceCaptureSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_adjutant_v1_worker_trace_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkerTraceCaptureSettings.ProtoReflect.Descriptor instead.
+func (*WorkerTraceCaptureSettings) Descriptor() ([]byte, []int) {
+	return file_workfort_adjutant_v1_worker_trace_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *WorkerTraceCaptureSettings) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *WorkerTraceCaptureSettings) GetRetentionDays() int32 {
+	if x != nil {
+		return x.RetentionDays
+	}
+	return 0
+}
+
+func (x *WorkerTraceCaptureSettings) GetIncompleteRetentionDays() int32 {
+	if x != nil {
+		return x.IncompleteRetentionDays
+	}
+	return 0
+}
+
 var File_workfort_adjutant_v1_worker_trace_proto protoreflect.FileDescriptor
 
 const file_workfort_adjutant_v1_worker_trace_proto_rawDesc = "" +
@@ -1126,11 +1310,24 @@ const file_workfort_adjutant_v1_worker_trace_proto_rawDesc = "" +
 	"\x17ListWorkerTraceResponse\x12>\n" +
 	"\x06events\x18\x01 \x03(\v2&.workfort.adjutant.v1.WorkerTraceEventR\x06events\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1a\n" +
-	"\bcomplete\x18\x03 \x01(\bR\bcomplete*\x8a\x01\n" +
+	"\bcomplete\x18\x03 \x01(\bR\bcomplete\"\xa4\x01\n" +
+	"\x16WorkerTraceAppendError\x12>\n" +
+	"\x04code\x18\x01 \x01(\x0e2*.workfort.adjutant.v1.WorkerTraceErrorCodeR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x14accepted_through_seq\x18\x03 \x01(\x03R\x12acceptedThroughSeq\"\x99\x01\n" +
+	"\x1aWorkerTraceCaptureSettings\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12%\n" +
+	"\x0eretention_days\x18\x02 \x01(\x05R\rretentionDays\x12:\n" +
+	"\x19incomplete_retention_days\x18\x03 \x01(\x05R\x17incompleteRetentionDays*\x8a\x01\n" +
 	"\x14WorkerTraceEndStatus\x12'\n" +
 	"#WORKER_TRACE_END_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" WORKER_TRACE_END_STATUS_COMPLETE\x10\x01\x12#\n" +
-	"\x1fWORKER_TRACE_END_STATUS_PARTIAL\x10\x02BCZAgithub.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1b\x06proto3"
+	"\x1fWORKER_TRACE_END_STATUS_PARTIAL\x10\x02*\xb2\x01\n" +
+	"\x14WorkerTraceErrorCode\x12'\n" +
+	"#WORKER_TRACE_ERROR_CODE_UNSPECIFIED\x10\x00\x12$\n" +
+	" WORKER_TRACE_ERROR_CODE_CONFLICT\x10\x01\x12\x1f\n" +
+	"\x1bWORKER_TRACE_ERROR_CODE_GAP\x10\x02\x12*\n" +
+	"&WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED\x10\x03BCZAgithub.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1b\x06proto3"
 
 var (
 	file_workfort_adjutant_v1_worker_trace_proto_rawDescOnce sync.Once
@@ -1144,49 +1341,53 @@ func file_workfort_adjutant_v1_worker_trace_proto_rawDescGZIP() []byte {
 	return file_workfort_adjutant_v1_worker_trace_proto_rawDescData
 }
 
-var file_workfort_adjutant_v1_worker_trace_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_adjutant_v1_worker_trace_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_workfort_adjutant_v1_worker_trace_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_workfort_adjutant_v1_worker_trace_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_workfort_adjutant_v1_worker_trace_proto_goTypes = []any{
-	(WorkerTraceEndStatus)(0),         // 0: workfort.adjutant.v1.WorkerTraceEndStatus
-	(*WorkerTraceConfig)(nil),         // 1: workfort.adjutant.v1.WorkerTraceConfig
-	(*WorkerTraceMarkers)(nil),        // 2: workfort.adjutant.v1.WorkerTraceMarkers
-	(*WorkerTraceToolSchema)(nil),     // 3: workfort.adjutant.v1.WorkerTraceToolSchema
-	(*WorkerTraceStart)(nil),          // 4: workfort.adjutant.v1.WorkerTraceStart
-	(*WorkerTraceAssistantText)(nil),  // 5: workfort.adjutant.v1.WorkerTraceAssistantText
-	(*WorkerTraceToolCall)(nil),       // 6: workfort.adjutant.v1.WorkerTraceToolCall
-	(*WorkerTraceToolResult)(nil),     // 7: workfort.adjutant.v1.WorkerTraceToolResult
-	(*WorkerTraceFinalAnswer)(nil),    // 8: workfort.adjutant.v1.WorkerTraceFinalAnswer
-	(*WorkerTraceEnd)(nil),            // 9: workfort.adjutant.v1.WorkerTraceEnd
-	(*WorkerTraceEvent)(nil),          // 10: workfort.adjutant.v1.WorkerTraceEvent
-	(*AppendWorkerTraceRequest)(nil),  // 11: workfort.adjutant.v1.AppendWorkerTraceRequest
-	(*AppendWorkerTraceResponse)(nil), // 12: workfort.adjutant.v1.AppendWorkerTraceResponse
-	(*ListWorkerTraceRequest)(nil),    // 13: workfort.adjutant.v1.ListWorkerTraceRequest
-	(*ListWorkerTraceResponse)(nil),   // 14: workfort.adjutant.v1.ListWorkerTraceResponse
-	(*structpb.Struct)(nil),           // 15: google.protobuf.Struct
+	(WorkerTraceEndStatus)(0),          // 0: workfort.adjutant.v1.WorkerTraceEndStatus
+	(WorkerTraceErrorCode)(0),          // 1: workfort.adjutant.v1.WorkerTraceErrorCode
+	(*WorkerTraceConfig)(nil),          // 2: workfort.adjutant.v1.WorkerTraceConfig
+	(*WorkerTraceMarkers)(nil),         // 3: workfort.adjutant.v1.WorkerTraceMarkers
+	(*WorkerTraceToolSchema)(nil),      // 4: workfort.adjutant.v1.WorkerTraceToolSchema
+	(*WorkerTraceStart)(nil),           // 5: workfort.adjutant.v1.WorkerTraceStart
+	(*WorkerTraceAssistantText)(nil),   // 6: workfort.adjutant.v1.WorkerTraceAssistantText
+	(*WorkerTraceToolCall)(nil),        // 7: workfort.adjutant.v1.WorkerTraceToolCall
+	(*WorkerTraceToolResult)(nil),      // 8: workfort.adjutant.v1.WorkerTraceToolResult
+	(*WorkerTraceFinalAnswer)(nil),     // 9: workfort.adjutant.v1.WorkerTraceFinalAnswer
+	(*WorkerTraceEnd)(nil),             // 10: workfort.adjutant.v1.WorkerTraceEnd
+	(*WorkerTraceEvent)(nil),           // 11: workfort.adjutant.v1.WorkerTraceEvent
+	(*AppendWorkerTraceRequest)(nil),   // 12: workfort.adjutant.v1.AppendWorkerTraceRequest
+	(*AppendWorkerTraceResponse)(nil),  // 13: workfort.adjutant.v1.AppendWorkerTraceResponse
+	(*ListWorkerTraceRequest)(nil),     // 14: workfort.adjutant.v1.ListWorkerTraceRequest
+	(*ListWorkerTraceResponse)(nil),    // 15: workfort.adjutant.v1.ListWorkerTraceResponse
+	(*WorkerTraceAppendError)(nil),     // 16: workfort.adjutant.v1.WorkerTraceAppendError
+	(*WorkerTraceCaptureSettings)(nil), // 17: workfort.adjutant.v1.WorkerTraceCaptureSettings
+	(*structpb.Struct)(nil),            // 18: google.protobuf.Struct
 }
 var file_workfort_adjutant_v1_worker_trace_proto_depIdxs = []int32{
-	15, // 0: workfort.adjutant.v1.WorkerTraceToolSchema.parameters:type_name -> google.protobuf.Struct
-	3,  // 1: workfort.adjutant.v1.WorkerTraceStart.tool_schemas:type_name -> workfort.adjutant.v1.WorkerTraceToolSchema
-	2,  // 2: workfort.adjutant.v1.WorkerTraceStart.task_markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
-	2,  // 3: workfort.adjutant.v1.WorkerTraceAssistantText.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
-	15, // 4: workfort.adjutant.v1.WorkerTraceToolCall.arguments:type_name -> google.protobuf.Struct
-	2,  // 5: workfort.adjutant.v1.WorkerTraceToolCall.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
-	2,  // 6: workfort.adjutant.v1.WorkerTraceToolResult.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
-	2,  // 7: workfort.adjutant.v1.WorkerTraceFinalAnswer.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
+	18, // 0: workfort.adjutant.v1.WorkerTraceToolSchema.parameters:type_name -> google.protobuf.Struct
+	4,  // 1: workfort.adjutant.v1.WorkerTraceStart.tool_schemas:type_name -> workfort.adjutant.v1.WorkerTraceToolSchema
+	3,  // 2: workfort.adjutant.v1.WorkerTraceStart.task_markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
+	3,  // 3: workfort.adjutant.v1.WorkerTraceAssistantText.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
+	18, // 4: workfort.adjutant.v1.WorkerTraceToolCall.arguments:type_name -> google.protobuf.Struct
+	3,  // 5: workfort.adjutant.v1.WorkerTraceToolCall.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
+	3,  // 6: workfort.adjutant.v1.WorkerTraceToolResult.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
+	3,  // 7: workfort.adjutant.v1.WorkerTraceFinalAnswer.markers:type_name -> workfort.adjutant.v1.WorkerTraceMarkers
 	0,  // 8: workfort.adjutant.v1.WorkerTraceEnd.status:type_name -> workfort.adjutant.v1.WorkerTraceEndStatus
-	4,  // 9: workfort.adjutant.v1.WorkerTraceEvent.start:type_name -> workfort.adjutant.v1.WorkerTraceStart
-	5,  // 10: workfort.adjutant.v1.WorkerTraceEvent.assistant_text:type_name -> workfort.adjutant.v1.WorkerTraceAssistantText
-	6,  // 11: workfort.adjutant.v1.WorkerTraceEvent.tool_call:type_name -> workfort.adjutant.v1.WorkerTraceToolCall
-	7,  // 12: workfort.adjutant.v1.WorkerTraceEvent.tool_result:type_name -> workfort.adjutant.v1.WorkerTraceToolResult
-	8,  // 13: workfort.adjutant.v1.WorkerTraceEvent.final_answer:type_name -> workfort.adjutant.v1.WorkerTraceFinalAnswer
-	9,  // 14: workfort.adjutant.v1.WorkerTraceEvent.end:type_name -> workfort.adjutant.v1.WorkerTraceEnd
-	10, // 15: workfort.adjutant.v1.AppendWorkerTraceRequest.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
-	10, // 16: workfort.adjutant.v1.ListWorkerTraceResponse.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	5,  // 9: workfort.adjutant.v1.WorkerTraceEvent.start:type_name -> workfort.adjutant.v1.WorkerTraceStart
+	6,  // 10: workfort.adjutant.v1.WorkerTraceEvent.assistant_text:type_name -> workfort.adjutant.v1.WorkerTraceAssistantText
+	7,  // 11: workfort.adjutant.v1.WorkerTraceEvent.tool_call:type_name -> workfort.adjutant.v1.WorkerTraceToolCall
+	8,  // 12: workfort.adjutant.v1.WorkerTraceEvent.tool_result:type_name -> workfort.adjutant.v1.WorkerTraceToolResult
+	9,  // 13: workfort.adjutant.v1.WorkerTraceEvent.final_answer:type_name -> workfort.adjutant.v1.WorkerTraceFinalAnswer
+	10, // 14: workfort.adjutant.v1.WorkerTraceEvent.end:type_name -> workfort.adjutant.v1.WorkerTraceEnd
+	11, // 15: workfort.adjutant.v1.AppendWorkerTraceRequest.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
+	11, // 16: workfort.adjutant.v1.ListWorkerTraceResponse.events:type_name -> workfort.adjutant.v1.WorkerTraceEvent
+	1,  // 17: workfort.adjutant.v1.WorkerTraceAppendError.code:type_name -> workfort.adjutant.v1.WorkerTraceErrorCode
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_workfort_adjutant_v1_worker_trace_proto_init() }
@@ -1208,8 +1409,8 @@ func file_workfort_adjutant_v1_worker_trace_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_adjutant_v1_worker_trace_proto_rawDesc), len(file_workfort_adjutant_v1_worker_trace_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   14,
+			NumEnums:      2,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1444,7 +1444,7 @@ func TestWorkerTraceGoldenRoundTrip(t *testing.T) {
 	if !cfg.GetEnabled() || cfg.GetMaxBytes() != 16<<20 {
 		t.Fatalf("config: %v", cfg)
 	}
-	for _, m := range []proto.Message{req, list, resp, cfg, &adjutantv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
+	for _, m := range []proto.Message{req, list, resp, cfg, &adjutantv1.WorkerTraceAppendError{Code: adjutantv1.WorkerTraceErrorCode_WORKER_TRACE_ERROR_CODE_LIMIT_EXCEEDED, Message: "too big", AcceptedThroughSeq: 4}, &adjutantv1.WorkerTraceCaptureSettings{Enabled: true, RetentionDays: 30, IncompleteRetentionDays: 7}, &adjutantv1.ListWorkerTraceRequest{AttemptId: "a", PageToken: "t", PageSize: 50}} {
 		b, err := wire.Marshal(m)
 		if err != nil {
 			t.Fatal(err)
