@@ -1362,3 +1362,43 @@ func TestFlowMilestonesRoundTrip(t *testing.T) {
 		t.Fatalf("decode: %v", &mc)
 	}
 }
+
+func TestHiveModelContextRoundTrip(t *testing.T) {
+	const limits = `"context_window":"500000","max_context_window":"872000","auto_compact_token_limit":"400000","effective_context_window_percent":95`
+	const report = `{"models":[{"id":"a",` + limits + `}],"complete":true}`
+	const catalog = `{"account":"demo","models":[{"id":"a",` + limits + `}]}`
+	const resolved = `{"model":"a","context_window":400000,"model_context":{` + limits + `}}`
+	for _, tc := range []struct {
+		name        string
+		msg         proto.Message
+		input, want string
+	}{
+		{"legacy report", &hivev1.PutCatalogModelsRequest{}, `{"models":[{"id":"a","context_window":272000},{"id":"b"}]}`, `{"models":[{"id":"a","context_window":"272000"},{"id":"b"}]}`},
+		{"legacy profile", &hivev1.ProfileRef{}, `{"context_window":272000}`, `{"context_window":272000}`},
+		{"unknown", &hivev1.DiscoveredModel{}, `{"context_window":null,"max_context_window":null,"auto_compact_token_limit":null,"effective_context_window_percent":null}`, `{}`},
+		{"present zero", &hivev1.ModelContextMetadata{}, `{"auto_compact_token_limit":0,"effective_context_window_percent":0}`, `{"auto_compact_token_limit":"0","effective_context_window_percent":0}`},
+		{"report", &hivev1.PutCatalogModelsRequest{}, report, report},
+		{"catalog", &hivev1.CatalogModelsResponse{}, catalog, catalog},
+		{"resolved", &hivev1.ProfileRef{}, resolved, resolved},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := wire.Unmarshal([]byte(tc.input), tc.msg); err != nil {
+				t.Fatal(err)
+			}
+			got, err := wire.Marshal(tc.msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != tc.want {
+				t.Fatalf("got %s, want %s", got, tc.want)
+			}
+			back := tc.msg.ProtoReflect().New().Interface()
+			if err := wire.Unmarshal(got, back); err != nil {
+				t.Fatal(err)
+			}
+			if !proto.Equal(tc.msg, back) {
+				t.Fatalf("round trip changed %v to %v", tc.msg, back)
+			}
+		})
+	}
+}

@@ -6,13 +6,15 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { ModelContextMetadata } from "./catalog_pb.js";
+import { file_workfort_hive_v1_catalog } from "./catalog_pb.js";
 import type { JsonObject, Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/hive/v1/refs.proto.
  */
 export const file_workfort_hive_v1_refs: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3JlZnMucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEi/wIKClByb2ZpbGVSZWYSDwoHYWNjb3VudBgBIAEoCRIUCgxhY2NvdW50X2tpbmQYAiABKAkSDwoHcnVudGltZRgDIAEoCRIPCgdoYXJuZXNzGAQgASgJEhAKCHByb3ZpZGVyGAUgASgJEg0KBW1vZGVsGAYgASgJEg4KBnByZXNldBgHIAEoCRIQCghiYXNlX3VybBgIIAEoCRIWCg5jcmVkZW50aWFsX3JlZhgJIAEoCRIYChBwcm9maWxlX3JldmlzaW9uGAogASgNEiIKGnJlc3RhcnRfcmVxdWVzdGVkX3JldmlzaW9uGAsgASgNEhsKDmNvbnRleHRfd2luZG93GAwgASgNSACIAQESHgoRbWF4X291dHB1dF90b2tlbnMYDSABKA1IAYgBARIpCghzZXR0aW5ncxgOIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RCEQoPX2NvbnRleHRfd2luZG93QhQKEl9tYXhfb3V0cHV0X3Rva2VucyKMAQoKVG9vbFNldFJlZhIMCgRuYW1lGAEgASgJEhAKCHJldmlzaW9uGAIgASgNEjIKA2VudhgDIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuVG9vbFNldFJlZi5FbnZFbnRyeRoqCghFbnZFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp4BCglNZW1vcnlSZWYSCgoCaWQYASABKAkSDQoFc2NvcGUYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIb3duZXJfaWQYBCABKAkSEQoJYXV0aG9yX2lkGAUgASgJEhIKCnVwZGF0ZWRfYnkYBiABKAkSLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3JlZnMucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEivgMKClByb2ZpbGVSZWYSDwoHYWNjb3VudBgBIAEoCRIUCgxhY2NvdW50X2tpbmQYAiABKAkSDwoHcnVudGltZRgDIAEoCRIPCgdoYXJuZXNzGAQgASgJEhAKCHByb3ZpZGVyGAUgASgJEg0KBW1vZGVsGAYgASgJEg4KBnByZXNldBgHIAEoCRIQCghiYXNlX3VybBgIIAEoCRIWCg5jcmVkZW50aWFsX3JlZhgJIAEoCRIYChBwcm9maWxlX3JldmlzaW9uGAogASgNEiIKGnJlc3RhcnRfcmVxdWVzdGVkX3JldmlzaW9uGAsgASgNEhsKDmNvbnRleHRfd2luZG93GAwgASgNSACIAQESHgoRbWF4X291dHB1dF90b2tlbnMYDSABKA1IAYgBARIpCghzZXR0aW5ncxgOIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSPQoNbW9kZWxfY29udGV4dBgPIAEoCzImLndvcmtmb3J0LmhpdmUudjEuTW9kZWxDb250ZXh0TWV0YWRhdGFCEQoPX2NvbnRleHRfd2luZG93QhQKEl9tYXhfb3V0cHV0X3Rva2VucyKMAQoKVG9vbFNldFJlZhIMCgRuYW1lGAEgASgJEhAKCHJldmlzaW9uGAIgASgNEjIKA2VudhgDIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuVG9vbFNldFJlZi5FbnZFbnRyeRoqCghFbnZFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp4BCglNZW1vcnlSZWYSCgoCaWQYASABKAkSDQoFc2NvcGUYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIb3duZXJfaWQYBCABKAkSEQoJYXV0aG9yX2lkGAUgASgJEhIKCnVwZGF0ZWRfYnkYBiABKAkSLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_hive_v1_catalog]);
 
 /**
  * ProfileRef is an agent's effective resolved provider profile snapshot
@@ -115,6 +117,14 @@ export type ProfileRef = Message<"workfort.hive.v1.ProfileRef"> & {
    * @generated from field: google.protobuf.Struct settings = 14;
    */
   settings?: JsonObject | undefined;
+
+  /**
+   * Discovered defaults and limits, separate from settings and the legacy
+   * context_window field above.
+   *
+   * @generated from field: workfort.hive.v1.ModelContextMetadata model_context = 15;
+   */
+  modelContext?: ModelContextMetadata | undefined;
 };
 
 /**

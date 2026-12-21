@@ -54,7 +54,10 @@ type ProfileRef struct {
 	// Free-form provider/model settings (for example "temperature", "top_p",
 	// "reasoning_effort", "extra_body"). Integer-sensitive fields have typed
 	// fields above.
-	Settings      *structpb.Struct `protobuf:"bytes,14,opt,name=settings,proto3" json:"settings,omitempty"`
+	Settings *structpb.Struct `protobuf:"bytes,14,opt,name=settings,proto3" json:"settings,omitempty"`
+	// Discovered defaults and limits, separate from settings and the legacy
+	// context_window field above.
+	ModelContext  *ModelContextMetadata `protobuf:"bytes,15,opt,name=model_context,json=modelContext,proto3" json:"model_context,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -183,6 +186,13 @@ func (x *ProfileRef) GetMaxOutputTokens() uint32 {
 func (x *ProfileRef) GetSettings() *structpb.Struct {
 	if x != nil {
 		return x.Settings
+	}
+	return nil
+}
+
+func (x *ProfileRef) GetModelContext() *ModelContextMetadata {
+	if x != nil {
+		return x.ModelContext
 	}
 	return nil
 }
@@ -350,7 +360,7 @@ var File_workfort_hive_v1_refs_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_refs_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/hive/v1/refs.proto\x12\x10workfort.hive.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xad\x04\n" +
+	"\x1bworkfort/hive/v1/refs.proto\x12\x10workfort.hive.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eworkfort/hive/v1/catalog.proto\"\xfa\x04\n" +
 	"\n" +
 	"ProfileRef\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12!\n" +
@@ -367,7 +377,8 @@ const file_workfort_hive_v1_refs_proto_rawDesc = "" +
 	"\x1arestart_requested_revision\x18\v \x01(\rR\x18restartRequestedRevision\x12*\n" +
 	"\x0econtext_window\x18\f \x01(\rH\x00R\rcontextWindow\x88\x01\x01\x12/\n" +
 	"\x11max_output_tokens\x18\r \x01(\rH\x01R\x0fmaxOutputTokens\x88\x01\x01\x123\n" +
-	"\bsettings\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bsettingsB\x11\n" +
+	"\bsettings\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bsettings\x12K\n" +
+	"\rmodel_context\x18\x0f \x01(\v2&.workfort.hive.v1.ModelContextMetadataR\fmodelContextB\x11\n" +
 	"\x0f_context_windowB\x14\n" +
 	"\x12_max_output_tokens\"\xad\x01\n" +
 	"\n" +
@@ -408,17 +419,19 @@ var file_workfort_hive_v1_refs_proto_goTypes = []any{
 	(*MemoryRef)(nil),             // 2: workfort.hive.v1.MemoryRef
 	nil,                           // 3: workfort.hive.v1.ToolSetRef.EnvEntry
 	(*structpb.Struct)(nil),       // 4: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*ModelContextMetadata)(nil),  // 5: workfort.hive.v1.ModelContextMetadata
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_refs_proto_depIdxs = []int32{
 	4, // 0: workfort.hive.v1.ProfileRef.settings:type_name -> google.protobuf.Struct
-	3, // 1: workfort.hive.v1.ToolSetRef.env:type_name -> workfort.hive.v1.ToolSetRef.EnvEntry
-	5, // 2: workfort.hive.v1.MemoryRef.updated_at:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 1: workfort.hive.v1.ProfileRef.model_context:type_name -> workfort.hive.v1.ModelContextMetadata
+	3, // 2: workfort.hive.v1.ToolSetRef.env:type_name -> workfort.hive.v1.ToolSetRef.EnvEntry
+	6, // 3: workfort.hive.v1.MemoryRef.updated_at:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_refs_proto_init() }
@@ -426,6 +439,7 @@ func file_workfort_hive_v1_refs_proto_init() {
 	if File_workfort_hive_v1_refs_proto != nil {
 		return
 	}
+	file_workfort_hive_v1_catalog_proto_init()
 	file_workfort_hive_v1_refs_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
