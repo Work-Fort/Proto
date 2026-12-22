@@ -27,6 +27,7 @@ export * from "./gen/workfort/hive/v1/operations_pb.js";
 export * from "./gen/workfort/hive/v1/model_issues_pb.js";
 export * from "./gen/workfort/hive/v1/team_directory_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_pb.js";
+export * from "./gen/workfort/sharkfin/v1/channel_pb.js";
 export * from "./gen/workfort/sharkfin/v1/handle_pb.js";
 export * from "./gen/workfort/sharkfin/v1/a2ui_pb.js";
 export * from "./gen/workfort/sharkfin/v1/wake_pb.js";

@@ -166,6 +166,32 @@ func TestSharkfinWakeEventRoundTrip(t *testing.T) {
 	}
 }
 
+func TestSharkfinChannelTeamRoundTrip(t *testing.T) {
+	const team = `{"id":"tm_1","slug":"core","name":"Core Team"}`
+	for name, tc := range map[string]struct {
+		msg  proto.Message
+		json string
+	}{
+		"set":     {&sharkfinv1.SetChannelTeamRequest{}, `{"channel":"ops","team":"core"}`},
+		"clear":   {&sharkfinv1.SetChannelTeamRequest{}, `{"team":""}`},
+		"result":  {&sharkfinv1.SetChannelTeamResponse{}, `{"uuid":"6f1c","name":"ops","team":` + team + `}`},
+		"cleared": {&sharkfinv1.SetChannelTeamResponse{}, `{"uuid":"6f1c","name":"ops"}`},
+		"event":   {&sharkfinv1.ChannelUpdated{}, `{"uuid":"6f1c","name":"ops","public":false,"team":` + team + `}`},
+		"caps":    {&sharkfinv1.ClientCapabilities{}, `{"permissions":["history"],"teams":[` + team + `]}`},
+	} {
+		t.Run(name, func(t *testing.T) { decodeReencode(t, tc.json, tc.msg, tc.json) })
+	}
+
+	// Leaving team out is not the same as clearing it.
+	var req sharkfinv1.SetChannelTeamRequest
+	if err := wire.Unmarshal([]byte(`{"channel":"ops"}`), &req); err != nil {
+		t.Fatal(err)
+	}
+	if req.Team != nil {
+		t.Errorf("team should be absent: %v", &req)
+	}
+}
+
 func TestResolveRefsRoundTrip(t *testing.T) {
 	// Flow leaves empty fields out; Hive sends "". Both decode the same.
 	flow := `{"refs":{"wi_1":{"id":"wi_1","kind":"work_item","title":"Add types","status":"In progress",` +
