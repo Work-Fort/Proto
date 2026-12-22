@@ -774,6 +774,8 @@ pub struct UpstreamEventPage {
 //    - access checks and storage use only that canonical app_id;
 //    - responses set app_id, and also set game_id to the same value for
 //      readers that don't know app_id yet.
+// project_id and app_id each match ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$, so
+// neither contains "/". Anything else is refused with invalid_request.
 //
 // Bundle digest
 // -------------
@@ -869,13 +871,18 @@ pub struct UpstreamEventPage {
 //             WebBundleManifest of the build
 //    GET|HEAD <base>/files/{project_id}/{app_id}/{digest}/{path}
 //             the raw bytes of one file in the index, with Range, ETag, the
-//             stored media type and nosniff
+//             stored media type, nosniff and
+//             Cache-Control: private, no-cache
 // <base> is the base path of the workfort.combine.v1.web-bundle capability.
 // The user's OIDC subject travels in exactly one X-WorkFort-User-Subject
 // header; a missing or repeated header is 400. The calling service sets it
 // itself and drops any copy a client sent. A build the user may not open, an
 // unknown build and an unknown path all get the same 404; 403 means the
 // service lacks a right.
+// The user may open a build when the user's OIDC subject is a member of the
+// Hive team that owns the project (on a server without Hive: when it is the
+// server's owner). Policy rules, usernames, groups and super admin status
+// don't count: Combine has no token of the user's, only the subject.
 
 /// WebBundleFile is one entry of the file index.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
