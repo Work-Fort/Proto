@@ -1054,6 +1054,9 @@ impl serde::Serialize for Hold {
         if self.vm.is_some() {
             len += 1;
         }
+        if !self.origin.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.Hold", len)?;
         if !self.hold_id.is_empty() {
             struct_ser.serialize_field("hold_id", &self.hold_id)?;
@@ -1100,6 +1103,9 @@ impl serde::Serialize for Hold {
         if let Some(v) = self.vm.as_ref() {
             struct_ser.serialize_field("vm", v)?;
         }
+        if !self.origin.is_empty() {
+            struct_ser.serialize_field("origin", &self.origin)?;
+        }
         struct_ser.end()
     }
 }
@@ -1131,6 +1137,7 @@ impl<'de> serde::Deserialize<'de> for Hold {
             "releasedDelegate",
             "runner",
             "vm",
+            "origin",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1150,6 +1157,7 @@ impl<'de> serde::Deserialize<'de> for Hold {
             ReleasedDelegate,
             Runner,
             Vm,
+            Origin,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1187,6 +1195,7 @@ impl<'de> serde::Deserialize<'de> for Hold {
                             "releasedDelegate" | "released_delegate" => Ok(GeneratedField::ReleasedDelegate),
                             "runner" => Ok(GeneratedField::Runner),
                             "vm" => Ok(GeneratedField::Vm),
+                            "origin" => Ok(GeneratedField::Origin),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1221,6 +1230,7 @@ impl<'de> serde::Deserialize<'de> for Hold {
                 let mut released_delegate__ = None;
                 let mut runner__ = None;
                 let mut vm__ = None;
+                let mut origin__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::HoldId => {
@@ -1315,6 +1325,12 @@ impl<'de> serde::Deserialize<'de> for Hold {
                             }
                             vm__ = map_.next_value()?;
                         }
+                        GeneratedField::Origin => {
+                            if origin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("origin"));
+                            }
+                            origin__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1336,6 +1352,7 @@ impl<'de> serde::Deserialize<'de> for Hold {
                     released_delegate: released_delegate__,
                     runner: runner__,
                     vm: vm__,
+                    origin: origin__.unwrap_or_default(),
                 })
             }
         }

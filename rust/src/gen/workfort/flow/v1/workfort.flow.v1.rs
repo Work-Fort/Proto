@@ -104,6 +104,17 @@ pub struct Hold {
     /// Delivery to Nexus.
     #[prost(message, optional, tag="15")]
     pub vm: ::core::option::Option<HoldDelivery>,
+    /// Open lowercase origin of the record: "flow" (created through
+    /// POST /v1/holds) or "nexus" (a VM hold Flow first learned about from a
+    /// Nexus event). For a "nexus" origin, Flow still mints its own hold_id and
+    /// generation; actor is the principal Nexus reports in
+    /// workfort.nexus.v1.VmHold.principal and is never Flow's own service
+    /// identity; vm.vm_hold_generation carries Nexus's generation. Release goes
+    /// through Flow as usual (POST /v1/holds/{hold_id}/release); for "nexus"
+    /// Flow also releases the Nexus VM hold, and the record stays open until
+    /// Nexus reports "released".
+    #[prost(string, tag="16")]
+    pub origin: ::prost::alloc::string::String,
 }
 /// HoldTarget names what is held.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

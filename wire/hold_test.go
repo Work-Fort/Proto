@@ -50,6 +50,7 @@ func holdSamples() map[string]proto.Message {
 		CreatedAt: at, UpdatedAt: later,
 		Runner: &flowv1.HoldDelivery{Status: "unreachable", Detail: "no answer within 5s", UpdatedAt: later},
 		Vm:     &flowv1.HoldDelivery{Status: "paused", UpdatedAt: at, VmHoldGeneration: vmGen(7)},
+		Origin: "flow",
 	}
 	released := &flowv1.Hold{
 		HoldId: "hld_1b2c3d4e", Generation: 1,
@@ -61,6 +62,22 @@ func holdSamples() map[string]proto.Message {
 		CreatedAt: at, UpdatedAt: later, ReleasedAt: later,
 		ReleasedBy: sampleKaz,
 		Runner:     &flowv1.HoldDelivery{Status: "released", UpdatedAt: later},
+		Origin:     "flow",
+	}
+	// A VM hold Flow first learned about from a Nexus event: Flow mints its
+	// own hold_id and generation, actor is Nexus's principal, and the record
+	// stays open until Nexus reports "released".
+	fromNexus := &flowv1.Hold{
+		HoldId: "hld_2c3d4e5f", Generation: 4,
+		Target:    &flowv1.HoldTarget{Kind: "worker", Id: "wkr_wi_1234abcd"},
+		State:     "paused_unconfirmed",
+		Actor:     sampleKaz,
+		Reason:    "deleting files outside its repository",
+		Attempt:   sampleWorker,
+		CreatedAt: at, UpdatedAt: later,
+		Runner: &flowv1.HoldDelivery{Status: "pending", UpdatedAt: at},
+		Vm:     &flowv1.HoldDelivery{Status: "paused", UpdatedAt: at, VmHoldGeneration: vmGen(8)},
+		Origin: "nexus",
 	}
 	vmHold := &nexusv1.VmHold{Held: true, Generation: 7, HoldId: sampleHoldID,
 		Reason: "deleting files outside its repository", Principal: "flow"}
@@ -73,6 +90,7 @@ func holdSamples() map[string]proto.Message {
 		},
 		"flow/v1/hold_paused_unconfirmed.json":   holding,
 		"flow/v1/hold_released.json":             released,
+		"flow/v1/hold_nexus_origin.json":         fromNexus,
 		"flow/v1/release_hold_request.json":      &flowv1.ReleaseHoldRequest{Generation: 3},
 		"flow/v1/active_hold_response.json":      &flowv1.ActiveHoldResponse{Active: boolp(true), Hold: holding},
 		"flow/v1/active_hold_response_none.json": &flowv1.ActiveHoldResponse{Active: boolp(false)},

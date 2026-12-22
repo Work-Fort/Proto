@@ -28,6 +28,7 @@ const cases: [DescMessage, string][] = [
   [CreateHoldRequestSchema, "flow/v1/create_hold_request_delegated.json"],
   [HoldSchema, "flow/v1/hold_paused_unconfirmed.json"],
   [HoldSchema, "flow/v1/hold_released.json"],
+  [HoldSchema, "flow/v1/hold_nexus_origin.json"],
   [ReleaseHoldRequestSchema, "flow/v1/release_hold_request.json"],
   [ActiveHoldResponseSchema, "flow/v1/active_hold_response.json"],
   [ActiveHoldResponseSchema, "flow/v1/active_hold_response_none.json"],
@@ -63,11 +64,20 @@ describe("agent holds", () => {
   it("names one exact attempt and correlates Nexus by hold_id", () => {
     const hold = read(HoldSchema, "flow/v1/hold_paused_unconfirmed.json");
     expect(hold.generation).toBe(3);
+    expect(hold.origin).toBe("flow");
     expect(hold.attempt?.attempt.case).toBe("worker");
     const ev = read(VmEventSchema, "nexus/v1/vm_event_held.json");
     expect(ev.hold?.holdId).toBe(hold.holdId);
     expect(ev.hold?.generation).toBe(hold.vm?.vmHoldGeneration);
     const status = read(RunnerControlStatusSchema, "adjutant/v1/runner_control_status_quiesced.json");
     expect(status.attempt?.attempt.case).toBe("agent");
+  });
+
+  it("records where a hold came from", () => {
+    const hold = read(HoldSchema, "flow/v1/hold_nexus_origin.json");
+    expect(hold.origin).toBe("nexus");
+    expect(hold.actor?.kind).toBe("user");
+    expect(hold.vm?.vmHoldGeneration).toBe(8);
+    expect(read(HoldSchema, "flow/v1/hold_released.json").origin).toBe("flow");
   });
 });
