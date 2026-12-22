@@ -28,6 +28,8 @@ const (
 // The player is always taken from the request's sign-in, never from the body.
 // There is no player field on purpose: don't add one, and ignore anything in
 // the body that claims to name a player.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type CreateGameLaunchRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID. Required.
@@ -105,6 +107,8 @@ func (x *CreateGameLaunchRequest) GetSlotId() string {
 }
 
 // CreateGameLaunchResponse says where to open the game.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type CreateGameLaunchResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Absolute URL of the launch page, with the ticket in the fragment (after
@@ -181,6 +185,8 @@ func (x *CreateGameLaunchResponse) GetTicketExpiresAt() *timestamppb.Timestamp {
 
 // RedeemGameTicketRequest is sent by the launch page to its own address, as a
 // POST body. A ticket works once, and only on the host it was made for.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type RedeemGameTicketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The ticket from the fragment of the launch URL. Opaque. Required.
@@ -230,6 +236,8 @@ func (x *RedeemGameTicketRequest) GetTicket() string {
 // the game. Pylon also answers with it when the page is reloaded while the
 // player's session for this game is still live. A game's team supplies these
 // values: show them as plain text, never as HTML.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type RedeemGameTicketResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path in the bundle of the page to open (for example "index.html"),
@@ -297,6 +305,8 @@ func (x *RedeemGameTicketResponse) GetControls() []*GameControl {
 }
 
 // GameControl describes one control in plain text.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type GameControl struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What the player uses (for example "Arrow keys").
@@ -352,6 +362,8 @@ func (x *GameControl) GetAction() string {
 }
 
 // GameLaunchError is the body of a refused launch or redeem request.
+//
+// Deprecated: Marked as deprecated in workfort/pylon/v1/game_launch.proto.
 type GameLaunchError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open lowercase code; see the error codes at the top of this file.
@@ -411,32 +423,32 @@ var File_workfort_pylon_v1_game_launch_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_game_launch_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/pylon/v1/game_launch.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8f\x01\n" +
+	"#workfort/pylon/v1/game_launch.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x93\x01\n" +
 	"\x17CreateGameLaunchRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
 	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12#\n" +
 	"\rbundle_digest\x18\x03 \x01(\tR\fbundleDigest\x12\x17\n" +
-	"\aslot_id\x18\x04 \x01(\tR\x06slotId\"\xa2\x01\n" +
+	"\aslot_id\x18\x04 \x01(\tR\x06slotId:\x02\x18\x01\"\xa6\x01\n" +
 	"\x18CreateGameLaunchResponse\x12\x1d\n" +
 	"\n" +
 	"launch_url\x18\x01 \x01(\tR\tlaunchUrl\x12\x1f\n" +
 	"\vgame_domain\x18\x02 \x01(\tR\n" +
 	"gameDomain\x12F\n" +
-	"\x11ticket_expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0fticketExpiresAt\"1\n" +
+	"\x11ticket_expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0fticketExpiresAt:\x02\x18\x01\"5\n" +
 	"\x17RedeemGameTicketRequest\x12\x16\n" +
-	"\x06ticket\x18\x01 \x01(\tR\x06ticket\"\x8d\x01\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket:\x02\x18\x01\"\x91\x01\n" +
 	"\x18RedeemGameTicketResponse\x12\x1f\n" +
 	"\ventry_point\x18\x01 \x01(\tR\n" +
 	"entryPoint\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12:\n" +
-	"\bcontrols\x18\x03 \x03(\v2\x1e.workfort.pylon.v1.GameControlR\bcontrols\";\n" +
+	"\bcontrols\x18\x03 \x03(\v2\x1e.workfort.pylon.v1.GameControlR\bcontrols:\x02\x18\x01\"?\n" +
 	"\vGameControl\x12\x14\n" +
 	"\x05input\x18\x01 \x01(\tR\x05input\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action\"?\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action:\x02\x18\x01\"C\n" +
 	"\x0fGameLaunchError\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessageB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessage:\x02\x18\x01B=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 
 var (
 	file_workfort_pylon_v1_game_launch_proto_rawDescOnce sync.Once

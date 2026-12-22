@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/game_launch.proto.
  */
 export const file_workfort_pylon_v1_game_launch: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9weWxvbi92MS9nYW1lX2xhdW5jaC5wcm90bxIRd29ya2ZvcnQucHlsb24udjEiZgoXQ3JlYXRlR2FtZUxhdW5jaFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhUKDWJ1bmRsZV9kaWdlc3QYAyABKAkSDwoHc2xvdF9pZBgEIAEoCSJ6ChhDcmVhdGVHYW1lTGF1bmNoUmVzcG9uc2USEgoKbGF1bmNoX3VybBgBIAEoCRITCgtnYW1lX2RvbWFpbhgCIAEoCRI1ChF0aWNrZXRfZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoXUmVkZWVtR2FtZVRpY2tldFJlcXVlc3QSDgoGdGlja2V0GAEgASgJInAKGFJlZGVlbUdhbWVUaWNrZXRSZXNwb25zZRITCgtlbnRyeV9wb2ludBgBIAEoCRINCgV0aXRsZRgCIAEoCRIwCghjb250cm9scxgDIAMoCzIeLndvcmtmb3J0LnB5bG9uLnYxLkdhbWVDb250cm9sIiwKC0dhbWVDb250cm9sEg0KBWlucHV0GAEgASgJEg4KBmFjdGlvbhgCIAEoCSIwCg9HYW1lTGF1bmNoRXJyb3ISDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiN3b3JrZm9ydC9weWxvbi92MS9nYW1lX2xhdW5jaC5wcm90bxIRd29ya2ZvcnQucHlsb24udjEiagoXQ3JlYXRlR2FtZUxhdW5jaFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhUKDWJ1bmRsZV9kaWdlc3QYAyABKAkSDwoHc2xvdF9pZBgEIAEoCToCGAEifgoYQ3JlYXRlR2FtZUxhdW5jaFJlc3BvbnNlEhIKCmxhdW5jaF91cmwYASABKAkSEwoLZ2FtZV9kb21haW4YAiABKAkSNQoRdGlja2V0X2V4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOgIYASItChdSZWRlZW1HYW1lVGlja2V0UmVxdWVzdBIOCgZ0aWNrZXQYASABKAk6AhgBInQKGFJlZGVlbUdhbWVUaWNrZXRSZXNwb25zZRITCgtlbnRyeV9wb2ludBgBIAEoCRINCgV0aXRsZRgCIAEoCRIwCghjb250cm9scxgDIAMoCzIeLndvcmtmb3J0LnB5bG9uLnYxLkdhbWVDb250cm9sOgIYASIwCgtHYW1lQ29udHJvbBINCgVpbnB1dBgBIAEoCRIOCgZhY3Rpb24YAiABKAk6AhgBIjQKD0dhbWVMYXVuY2hFcnJvchIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAk6AhgBQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * CreateGameLaunchRequest asks Pylon to start one build of a game for the
@@ -23,6 +23,7 @@ export const file_workfort_pylon_v1_game_launch: GenFile = /*@__PURE__*/
  * the body that claims to name a player.
  *
  * @generated from message workfort.pylon.v1.CreateGameLaunchRequest
+ * @deprecated
  */
 export type CreateGameLaunchRequest = Message<"workfort.pylon.v1.CreateGameLaunchRequest"> & {
   /**
@@ -61,6 +62,7 @@ export type CreateGameLaunchRequest = Message<"workfort.pylon.v1.CreateGameLaunc
 /**
  * Describes the message workfort.pylon.v1.CreateGameLaunchRequest.
  * Use `create(CreateGameLaunchRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const CreateGameLaunchRequestSchema: GenMessage<CreateGameLaunchRequest> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 0);
@@ -69,6 +71,7 @@ export const CreateGameLaunchRequestSchema: GenMessage<CreateGameLaunchRequest> 
  * CreateGameLaunchResponse says where to open the game.
  *
  * @generated from message workfort.pylon.v1.CreateGameLaunchResponse
+ * @deprecated
  */
 export type CreateGameLaunchResponse = Message<"workfort.pylon.v1.CreateGameLaunchResponse"> & {
   /**
@@ -107,6 +110,7 @@ export type CreateGameLaunchResponse = Message<"workfort.pylon.v1.CreateGameLaun
 /**
  * Describes the message workfort.pylon.v1.CreateGameLaunchResponse.
  * Use `create(CreateGameLaunchResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const CreateGameLaunchResponseSchema: GenMessage<CreateGameLaunchResponse> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 1);
@@ -116,6 +120,7 @@ export const CreateGameLaunchResponseSchema: GenMessage<CreateGameLaunchResponse
  * POST body. A ticket works once, and only on the host it was made for.
  *
  * @generated from message workfort.pylon.v1.RedeemGameTicketRequest
+ * @deprecated
  */
 export type RedeemGameTicketRequest = Message<"workfort.pylon.v1.RedeemGameTicketRequest"> & {
   /**
@@ -129,6 +134,7 @@ export type RedeemGameTicketRequest = Message<"workfort.pylon.v1.RedeemGameTicke
 /**
  * Describes the message workfort.pylon.v1.RedeemGameTicketRequest.
  * Use `create(RedeemGameTicketRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const RedeemGameTicketRequestSchema: GenMessage<RedeemGameTicketRequest> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 2);
@@ -140,6 +146,7 @@ export const RedeemGameTicketRequestSchema: GenMessage<RedeemGameTicketRequest> 
  * values: show them as plain text, never as HTML.
  *
  * @generated from message workfort.pylon.v1.RedeemGameTicketResponse
+ * @deprecated
  */
 export type RedeemGameTicketResponse = Message<"workfort.pylon.v1.RedeemGameTicketResponse"> & {
   /**
@@ -170,6 +177,7 @@ export type RedeemGameTicketResponse = Message<"workfort.pylon.v1.RedeemGameTick
 /**
  * Describes the message workfort.pylon.v1.RedeemGameTicketResponse.
  * Use `create(RedeemGameTicketResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const RedeemGameTicketResponseSchema: GenMessage<RedeemGameTicketResponse> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 3);
@@ -178,6 +186,7 @@ export const RedeemGameTicketResponseSchema: GenMessage<RedeemGameTicketResponse
  * GameControl describes one control in plain text.
  *
  * @generated from message workfort.pylon.v1.GameControl
+ * @deprecated
  */
 export type GameControl = Message<"workfort.pylon.v1.GameControl"> & {
   /**
@@ -198,6 +207,7 @@ export type GameControl = Message<"workfort.pylon.v1.GameControl"> & {
 /**
  * Describes the message workfort.pylon.v1.GameControl.
  * Use `create(GameControlSchema)` to create a new message.
+ * @deprecated
  */
 export const GameControlSchema: GenMessage<GameControl> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 4);
@@ -206,6 +216,7 @@ export const GameControlSchema: GenMessage<GameControl> = /*@__PURE__*/
  * GameLaunchError is the body of a refused launch or redeem request.
  *
  * @generated from message workfort.pylon.v1.GameLaunchError
+ * @deprecated
  */
 export type GameLaunchError = Message<"workfort.pylon.v1.GameLaunchError"> & {
   /**
@@ -227,6 +238,7 @@ export type GameLaunchError = Message<"workfort.pylon.v1.GameLaunchError"> & {
 /**
  * Describes the message workfort.pylon.v1.GameLaunchError.
  * Use `create(GameLaunchErrorSchema)` to create a new message.
+ * @deprecated
  */
 export const GameLaunchErrorSchema: GenMessage<GameLaunchError> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_game_launch, 5);
