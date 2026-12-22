@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// ChannelTeam is the team a channel is grouped under. It is for grouping only
+// and never gives or removes access to the channel.
+message ChannelTeam {
+  // Hive team ID; it stays the same when the team is renamed.
+  string id = 1;
+  // Current team slug.
+  string slug = 2;
+  // Current display name.
+  string name = 3;
+}
+
+// SetChannelTeamRequest is the body of `PATCH /api/v1/channels/{channel}` and
+// of the `channel_set_team` WebSocket request.
+message SetChannelTeamRequest {
+  // Channel name or UUID. Left out over REST, where the path names it.
+  string channel = 1;
+  // Team slug, or "" for no team. Required: a request without it is refused.
+  optional string team = 2;
+}
+
+// SetChannelTeamResponse is the channel after the change.
+message SetChannelTeamResponse {
+  string uuid = 1;
+  string name = 2;
+  // Absent when the channel has no team or the caller may not see it.
+  ChannelTeam team = 3;
+}
+
+// ChannelUpdated is the `channel.updated` WebSocket event, sent when a
+// channel's visibility or team changes. It carries the state of both.
+message ChannelUpdated {
+  string uuid = 1;
+  string name = 2;
+  // Always set by the sender, also when false.
+  optional bool public = 3;
+  // Absent when the channel has no team or the receiver may not see it.
+  ChannelTeam team = 4;
+}
+
+// ClientCapabilities is the reply to the `capabilities` WebSocket request,
+// which clients load when they start.
+message ClientCapabilities {
+  // Role permissions of the signed-in identity.
+  repeated string permissions = 1;
+  // Teams the signed-in identity is in, and no others.
+  repeated ChannelTeam teams = 2;
+}

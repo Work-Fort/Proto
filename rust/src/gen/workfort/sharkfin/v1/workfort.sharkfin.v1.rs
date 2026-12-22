@@ -54,6 +54,68 @@ pub struct A2uiResponded {
     #[prost(string, optional, tag="17")]
     pub source: ::core::option::Option<::prost::alloc::string::String>,
 }
+/// ChannelTeam is the team a channel is grouped under. It is for grouping only
+/// and never gives or removes access to the channel.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelTeam {
+    /// Hive team ID; it stays the same when the team is renamed.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Current team slug.
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    /// Current display name.
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+}
+/// SetChannelTeamRequest is the body of `PATCH /api/v1/channels/{channel}` and
+/// of the `channel_set_team` WebSocket request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelTeamRequest {
+    /// Channel name or UUID. Left out over REST, where the path names it.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Team slug, or "" for no team. Required: a request without it is refused.
+    #[prost(string, optional, tag="2")]
+    pub team: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SetChannelTeamResponse is the channel after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelTeamResponse {
+    #[prost(string, tag="1")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Absent when the channel has no team or the caller may not see it.
+    #[prost(message, optional, tag="3")]
+    pub team: ::core::option::Option<ChannelTeam>,
+}
+/// ChannelUpdated is the `channel.updated` WebSocket event, sent when a
+/// channel's visibility or team changes. It carries the state of both.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelUpdated {
+    #[prost(string, tag="1")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Always set by the sender, also when false.
+    #[prost(bool, optional, tag="3")]
+    pub public: ::core::option::Option<bool>,
+    /// Absent when the channel has no team or the receiver may not see it.
+    #[prost(message, optional, tag="4")]
+    pub team: ::core::option::Option<ChannelTeam>,
+}
+/// ClientCapabilities is the reply to the `capabilities` WebSocket request,
+/// which clients load when they start.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ClientCapabilities {
+    /// Role permissions of the signed-in identity.
+    #[prost(string, repeated, tag="1")]
+    pub permissions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Teams the signed-in identity is in, and no others.
+    #[prost(message, repeated, tag="2")]
+    pub teams: ::prost::alloc::vec::Vec<ChannelTeam>,
+}
 /// HandleChanged is the `handle.changed` event, emitted when a role handle is
 /// claimed, handed off or released.
 #[derive(Clone, PartialEq, ::prost::Message)]
