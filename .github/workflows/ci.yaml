@@ -31,7 +31,7 @@ jobs:
         run: .mise/tasks/check/breaking
 
   proto:
-    name: Proto lint, breaking and drift
+    name: Proto lint, breaking, domain neutrality and drift
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +42,8 @@ jobs:
           cache: true
       - name: Lint and breaking check
         run: mise run lint
+      - name: Domain neutrality
+        run: mise run check:domain
       - name: Codegen drift check
         run: mise run check:drift
 

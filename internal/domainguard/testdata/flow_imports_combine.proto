@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/web_bundle.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/flow/v1/items.proto";
+import "workfort/policy/v1/policy.proto";
+
+// Flow reaching into a Combine product type: the import alone fails.
+message WorkItemGate {
+  bool can_approve = 1;
+  workfort.combine.v1.WebBundleReleaseTarget release_target = 3;
+}
