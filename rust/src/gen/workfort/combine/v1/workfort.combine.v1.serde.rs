@@ -1161,6 +1161,232 @@ impl<'de> serde::Deserialize<'de> for CompleteWebBundleUploadResponse {
         deserializer.deserialize_struct("workfort.combine.v1.CompleteWebBundleUploadResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GetWebBundleVisibilityRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.game_id.is_empty() {
+            len += 1;
+        }
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.GetWebBundleVisibilityRequest", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.game_id.is_empty() {
+            struct_ser.serialize_field("game_id", &self.game_id)?;
+        }
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetWebBundleVisibilityRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "game_id",
+            "gameId",
+            "channel",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            GameId,
+            Channel,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "gameId" | "game_id" => Ok(GeneratedField::GameId),
+                            "channel" => Ok(GeneratedField::Channel),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetWebBundleVisibilityRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.GetWebBundleVisibilityRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetWebBundleVisibilityRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut game_id__ = None;
+                let mut channel__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GameId => {
+                            if game_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("gameId"));
+                            }
+                            game_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetWebBundleVisibilityRequest {
+                    project_id: project_id__.unwrap_or_default(),
+                    game_id: game_id__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.GetWebBundleVisibilityRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetWebBundleVisibilityResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.visibility.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.GetWebBundleVisibilityResponse", len)?;
+        if let Some(v) = self.visibility.as_ref() {
+            struct_ser.serialize_field("visibility", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetWebBundleVisibilityResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "visibility",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Visibility,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "visibility" => Ok(GeneratedField::Visibility),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetWebBundleVisibilityResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.GetWebBundleVisibilityResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetWebBundleVisibilityResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut visibility__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Visibility => {
+                            if visibility__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibility"));
+                            }
+                            visibility__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetWebBundleVisibilityResponse {
+                    visibility: visibility__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.GetWebBundleVisibilityResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for IssueEvent {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1705,6 +1931,12 @@ impl serde::Serialize for ListPromotedWebBundlesRequest {
         if !self.page_token.is_empty() {
             len += 1;
         }
+        if self.all_projects {
+            len += 1;
+        }
+        if !self.team_ids.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.ListPromotedWebBundlesRequest", len)?;
         if !self.project_ids.is_empty() {
             struct_ser.serialize_field("project_ids", &self.project_ids)?;
@@ -1720,6 +1952,12 @@ impl serde::Serialize for ListPromotedWebBundlesRequest {
         }
         if !self.page_token.is_empty() {
             struct_ser.serialize_field("page_token", &self.page_token)?;
+        }
+        if self.all_projects {
+            struct_ser.serialize_field("all_projects", &self.all_projects)?;
+        }
+        if !self.team_ids.is_empty() {
+            struct_ser.serialize_field("team_ids", &self.team_ids)?;
         }
         struct_ser.end()
     }
@@ -1740,6 +1978,10 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
             "pageSize",
             "page_token",
             "pageToken",
+            "all_projects",
+            "allProjects",
+            "team_ids",
+            "teamIds",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1749,6 +1991,8 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
             Channel,
             PageSize,
             PageToken,
+            AllProjects,
+            TeamIds,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1776,6 +2020,8 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
                             "channel" => Ok(GeneratedField::Channel),
                             "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
                             "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
+                            "allProjects" | "all_projects" => Ok(GeneratedField::AllProjects),
+                            "teamIds" | "team_ids" => Ok(GeneratedField::TeamIds),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1800,6 +2046,8 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
                 let mut channel__ = None;
                 let mut page_size__ = None;
                 let mut page_token__ = None;
+                let mut all_projects__ = None;
+                let mut team_ids__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ProjectIds => {
@@ -1834,6 +2082,18 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
                             }
                             page_token__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::AllProjects => {
+                            if all_projects__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allProjects"));
+                            }
+                            all_projects__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamIds => {
+                            if team_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamIds"));
+                            }
+                            team_ids__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1845,6 +2105,8 @@ impl<'de> serde::Deserialize<'de> for ListPromotedWebBundlesRequest {
                     channel: channel__.unwrap_or_default(),
                     page_size: page_size__.unwrap_or_default(),
                     page_token: page_token__.unwrap_or_default(),
+                    all_projects: all_projects__.unwrap_or_default(),
+                    team_ids: team_ids__.unwrap_or_default(),
                 })
             }
         }
@@ -2433,12 +2695,36 @@ impl serde::Serialize for PromotedWebBundle {
         if self.launch.is_some() {
             len += 1;
         }
+        if !self.visibility.is_empty() {
+            len += 1;
+        }
+        if !self.project_name.is_empty() {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        if !self.team_display_name.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.PromotedWebBundle", len)?;
         if let Some(v) = self.promotion.as_ref() {
             struct_ser.serialize_field("promotion", v)?;
         }
         if let Some(v) = self.launch.as_ref() {
             struct_ser.serialize_field("launch", v)?;
+        }
+        if !self.visibility.is_empty() {
+            struct_ser.serialize_field("visibility", &self.visibility)?;
+        }
+        if !self.project_name.is_empty() {
+            struct_ser.serialize_field("project_name", &self.project_name)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        if !self.team_display_name.is_empty() {
+            struct_ser.serialize_field("team_display_name", &self.team_display_name)?;
         }
         struct_ser.end()
     }
@@ -2452,12 +2738,23 @@ impl<'de> serde::Deserialize<'de> for PromotedWebBundle {
         const FIELDS: &[&str] = &[
             "promotion",
             "launch",
+            "visibility",
+            "project_name",
+            "projectName",
+            "team_id",
+            "teamId",
+            "team_display_name",
+            "teamDisplayName",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Promotion,
             Launch,
+            Visibility,
+            ProjectName,
+            TeamId,
+            TeamDisplayName,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2482,6 +2779,10 @@ impl<'de> serde::Deserialize<'de> for PromotedWebBundle {
                         match value {
                             "promotion" => Ok(GeneratedField::Promotion),
                             "launch" => Ok(GeneratedField::Launch),
+                            "visibility" => Ok(GeneratedField::Visibility),
+                            "projectName" | "project_name" => Ok(GeneratedField::ProjectName),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            "teamDisplayName" | "team_display_name" => Ok(GeneratedField::TeamDisplayName),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2503,6 +2804,10 @@ impl<'de> serde::Deserialize<'de> for PromotedWebBundle {
             {
                 let mut promotion__ = None;
                 let mut launch__ = None;
+                let mut visibility__ = None;
+                let mut project_name__ = None;
+                let mut team_id__ = None;
+                let mut team_display_name__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Promotion => {
@@ -2517,6 +2822,30 @@ impl<'de> serde::Deserialize<'de> for PromotedWebBundle {
                             }
                             launch__ = map_.next_value()?;
                         }
+                        GeneratedField::Visibility => {
+                            if visibility__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibility"));
+                            }
+                            visibility__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ProjectName => {
+                            if project_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectName"));
+                            }
+                            project_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamDisplayName => {
+                            if team_display_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamDisplayName"));
+                            }
+                            team_display_name__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2525,6 +2854,10 @@ impl<'de> serde::Deserialize<'de> for PromotedWebBundle {
                 Ok(PromotedWebBundle {
                     promotion: promotion__,
                     launch: launch__,
+                    visibility: visibility__.unwrap_or_default(),
+                    project_name: project_name__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                    team_display_name: team_display_name__.unwrap_or_default(),
                 })
             }
         }
@@ -4344,6 +4677,249 @@ impl<'de> serde::Deserialize<'de> for ReviewInfo {
         deserializer.deserialize_struct("workfort.combine.v1.ReviewInfo", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SetWebBundleVisibilityRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.game_id.is_empty() {
+            len += 1;
+        }
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if !self.visibility.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.SetWebBundleVisibilityRequest", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.game_id.is_empty() {
+            struct_ser.serialize_field("game_id", &self.game_id)?;
+        }
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if !self.visibility.is_empty() {
+            struct_ser.serialize_field("visibility", &self.visibility)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "game_id",
+            "gameId",
+            "channel",
+            "visibility",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            GameId,
+            Channel,
+            Visibility,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "gameId" | "game_id" => Ok(GeneratedField::GameId),
+                            "channel" => Ok(GeneratedField::Channel),
+                            "visibility" => Ok(GeneratedField::Visibility),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetWebBundleVisibilityRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.SetWebBundleVisibilityRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetWebBundleVisibilityRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut game_id__ = None;
+                let mut channel__ = None;
+                let mut visibility__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GameId => {
+                            if game_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("gameId"));
+                            }
+                            game_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Visibility => {
+                            if visibility__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibility"));
+                            }
+                            visibility__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetWebBundleVisibilityRequest {
+                    project_id: project_id__.unwrap_or_default(),
+                    game_id: game_id__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
+                    visibility: visibility__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.SetWebBundleVisibilityRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetWebBundleVisibilityResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.visibility.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.SetWebBundleVisibilityResponse", len)?;
+        if let Some(v) = self.visibility.as_ref() {
+            struct_ser.serialize_field("visibility", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "visibility",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Visibility,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "visibility" => Ok(GeneratedField::Visibility),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetWebBundleVisibilityResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.SetWebBundleVisibilityResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetWebBundleVisibilityResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut visibility__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Visibility => {
+                            if visibility__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibility"));
+                            }
+                            visibility__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetWebBundleVisibilityResponse {
+                    visibility: visibility__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.SetWebBundleVisibilityResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for UploadWebBundleFileRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5534,6 +6110,9 @@ impl serde::Serialize for WebBundleError {
         if self.current_promotion.is_some() {
             len += 1;
         }
+        if self.existing_receipt.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.WebBundleError", len)?;
         if !self.code.is_empty() {
             struct_ser.serialize_field("code", &self.code)?;
@@ -5543,6 +6122,9 @@ impl serde::Serialize for WebBundleError {
         }
         if let Some(v) = self.current_promotion.as_ref() {
             struct_ser.serialize_field("current_promotion", v)?;
+        }
+        if let Some(v) = self.existing_receipt.as_ref() {
+            struct_ser.serialize_field("existing_receipt", v)?;
         }
         struct_ser.end()
     }
@@ -5558,6 +6140,8 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
             "message",
             "current_promotion",
             "currentPromotion",
+            "existing_receipt",
+            "existingReceipt",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -5565,6 +6149,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
             Code,
             Message,
             CurrentPromotion,
+            ExistingReceipt,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -5590,6 +6175,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
                             "code" => Ok(GeneratedField::Code),
                             "message" => Ok(GeneratedField::Message),
                             "currentPromotion" | "current_promotion" => Ok(GeneratedField::CurrentPromotion),
+                            "existingReceipt" | "existing_receipt" => Ok(GeneratedField::ExistingReceipt),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -5612,6 +6198,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
                 let mut code__ = None;
                 let mut message__ = None;
                 let mut current_promotion__ = None;
+                let mut existing_receipt__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Code => {
@@ -5632,6 +6219,12 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
                             }
                             current_promotion__ = map_.next_value()?;
                         }
+                        GeneratedField::ExistingReceipt => {
+                            if existing_receipt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("existingReceipt"));
+                            }
+                            existing_receipt__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -5641,6 +6234,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleError {
                     code: code__.unwrap_or_default(),
                     message: message__.unwrap_or_default(),
                     current_promotion: current_promotion__,
+                    existing_receipt: existing_receipt__,
                 })
             }
         }
@@ -6633,5 +7227,207 @@ impl<'de> serde::Deserialize<'de> for WebBundleReleaseTarget {
             }
         }
         deserializer.deserialize_struct("workfort.combine.v1.WebBundleReleaseTarget", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WebBundleVisibility {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.game_id.is_empty() {
+            len += 1;
+        }
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if !self.visibility.is_empty() {
+            len += 1;
+        }
+        if self.updated_by.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        if self.can_change {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.WebBundleVisibility", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.game_id.is_empty() {
+            struct_ser.serialize_field("game_id", &self.game_id)?;
+        }
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if !self.visibility.is_empty() {
+            struct_ser.serialize_field("visibility", &self.visibility)?;
+        }
+        if let Some(v) = self.updated_by.as_ref() {
+            struct_ser.serialize_field("updated_by", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        if self.can_change {
+            struct_ser.serialize_field("can_change", &self.can_change)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "game_id",
+            "gameId",
+            "channel",
+            "visibility",
+            "updated_by",
+            "updatedBy",
+            "updated_at",
+            "updatedAt",
+            "can_change",
+            "canChange",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            GameId,
+            Channel,
+            Visibility,
+            UpdatedBy,
+            UpdatedAt,
+            CanChange,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "gameId" | "game_id" => Ok(GeneratedField::GameId),
+                            "channel" => Ok(GeneratedField::Channel),
+                            "visibility" => Ok(GeneratedField::Visibility),
+                            "updatedBy" | "updated_by" => Ok(GeneratedField::UpdatedBy),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "canChange" | "can_change" => Ok(GeneratedField::CanChange),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WebBundleVisibility;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.WebBundleVisibility")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WebBundleVisibility, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut game_id__ = None;
+                let mut channel__ = None;
+                let mut visibility__ = None;
+                let mut updated_by__ = None;
+                let mut updated_at__ = None;
+                let mut can_change__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GameId => {
+                            if game_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("gameId"));
+                            }
+                            game_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Visibility => {
+                            if visibility__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibility"));
+                            }
+                            visibility__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedBy => {
+                            if updated_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedBy"));
+                            }
+                            updated_by__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::CanChange => {
+                            if can_change__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canChange"));
+                            }
+                            can_change__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WebBundleVisibility {
+                    project_id: project_id__.unwrap_or_default(),
+                    game_id: game_id__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
+                    visibility: visibility__.unwrap_or_default(),
+                    updated_by: updated_by__,
+                    updated_at: updated_at__,
+                    can_change: can_change__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.WebBundleVisibility", FIELDS, GeneratedVisitor)
     }
 }

@@ -173,6 +173,9 @@ pub struct UpstreamEventPage {
 // be added):
 //
 //    code            HTTP  meaning
+//    invalid_request 400   the request contradicts itself or has a value that
+//                          isn't allowed, for example all_projects together
+//                          with project_ids, or an unknown visibility
 //    invalid_bundle  422   the file index or launch metadata breaks a rule
 //    invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
 //    too_large       413   over the limit on bundle size, file size or number
@@ -184,8 +187,10 @@ pub struct UpstreamEventPage {
 //                          size; nothing is stored and the file can be sent
 //                          again
 //    missing_files   409   complete was called before every file was uploaded
-//    job_conflict    409   the job already uploaded different content, or named
-//                          a different source SHA
+//    job_conflict    409   the job already completed an upload for this game
+//                          with different content or another source SHA; never
+//                          sent before that upload was completed.
+//                          existing_receipt has the receipt
 //    no_receipt      422   promotion target without a receipt for the same
 //                          project, game, source SHA and digest
 //    stale_revision  409   expected_prior_revision isn't the current revision
@@ -262,6 +267,12 @@ pub struct WebBundleManifest {
 /// it and reserve space before any file is sent. Repeating the request for the
 /// same job and content resumes the upload, or returns the receipt if it is
 /// complete.
+///
+/// A job can run again under the same ID and build slightly different files.
+/// Until the job's upload is completed, a request with different content or
+/// another source SHA replaces the unfinished upload and releases its reserved
+/// space. Only after completion is such a request refused, with 409
+/// job_conflict and the existing receipt.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BeginWebBundleUploadRequest {
     /// Hive project ID.
@@ -438,19 +449,108 @@ pub struct PromoteWebBundleResponse {
     pub promotion: ::core::option::Option<WebBundlePromotion>,
 }
 // ---------------------------------------------------------------------------
+// Visibility: who may see and play the promoted builds of a game on one
+// channel. The owning team sets it.
+//
+// Visibility is an open lowercase string:
+//
+//    team       members of the team that owns the project (the default)
+//    signed_in  every signed-in user of the fort
+//
+// Readers treat an empty or unknown value as "team", never as wider access.
+// Each channel has its own setting, so opening one channel never opens
+// another. It covers the builds that are or were promoted on that channel;
+// builds that were never promoted on it stay with the owning team.
+
+/// WebBundleVisibility is the setting for one project, game and channel.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleVisibility {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Open lowercase channel name.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// "team" or "signed_in"; see above. Combine always fills it in, also when
+    /// nobody ever set it.
+    #[prost(string, tag="4")]
+    pub visibility: ::prost::alloc::string::String,
+    /// Who changed the setting last. Unset when nobody ever changed it, and when
+    /// the caller isn't in the owning team: other players never see its members.
+    #[prost(message, optional, tag="5")]
+    pub updated_by: ::core::option::Option<super::super::common::v1::ActorRef>,
+    /// When the setting was changed last. Unset whenever updated_by is.
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// True when the caller may change this setting. A hint for showing the
+    /// control; Combine checks again on every change.
+    #[prost(bool, tag="7")]
+    pub can_change: bool,
+}
+/// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
+/// All fields are required.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetWebBundleVisibilityRequest {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Open lowercase channel name.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+}
+/// GetWebBundleVisibilityResponse carries the current setting.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetWebBundleVisibilityResponse {
+    #[prost(message, optional, tag="1")]
+    pub visibility: ::core::option::Option<WebBundleVisibility>,
+}
+/// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
+/// Other channels keep theirs. All fields are required.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetWebBundleVisibilityRequest {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Open lowercase channel name.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// "team" or "signed_in". An empty or unknown value is refused with
+    /// invalid_request and changes nothing.
+    #[prost(string, tag="4")]
+    pub visibility: ::prost::alloc::string::String,
+}
+/// SetWebBundleVisibilityResponse carries the setting after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetWebBundleVisibilityResponse {
+    #[prost(message, optional, tag="1")]
+    pub visibility: ::core::option::Option<WebBundleVisibility>,
+}
+// ---------------------------------------------------------------------------
 // Lists.
 
 /// ListPromotedWebBundlesRequest lists what is live. The caller's access, the
-/// project set, the channel and the title search are all applied before paging.
+/// projects, the teams, the channel and the text search are all applied before
+/// paging.
 /// Sent as a POST body, because the project set can be too long for a URL.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListPromotedWebBundlesRequest {
-    /// Hive project IDs to list. An empty set never means all projects: it
-    /// returns an empty list. Projects the caller can't see are skipped without
-    /// an error.
+    /// Hive project IDs to list. An empty set never means all projects: without
+    /// all_projects it returns an empty list. Projects the caller can't see are
+    /// skipped without an error.
     #[prost(string, repeated, tag="1")]
     pub project_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Case-insensitive text to find in the title; empty matches every title.
+    /// Case-insensitive text to find in the game's title or in the display name
+    /// of the team that owns it; a match in either is enough. Empty matches every
+    /// game.
     #[prost(string, tag="2")]
     pub title_query: ::prost::alloc::string::String,
     /// Only this channel; empty means every channel, with one entry per game and
@@ -465,6 +565,16 @@ pub struct ListPromotedWebBundlesRequest {
     /// Empty for the first page.
     #[prost(string, tag="5")]
     pub page_token: ::prost::alloc::string::String,
+    /// True lists every project, still only the games the caller may see. Sending
+    /// project_ids as well is refused with invalid_request. False or missing
+    /// lists project_ids only.
+    #[prost(bool, tag="6")]
+    pub all_projects: bool,
+    /// Hive team IDs: keep only games owned by one of these teams. Empty means no
+    /// team filter. It only narrows what all_projects or project_ids selects and
+    /// never adds anything, so with neither of them the list stays empty.
+    #[prost(string, repeated, tag="7")]
+    pub team_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ListPromotedWebBundlesResponse is one page, in a stable order: by title,
 /// then project ID, game ID and channel.
@@ -476,13 +586,30 @@ pub struct ListPromotedWebBundlesResponse {
     #[prost(string, tag="2")]
     pub next_page_token: ::prost::alloc::string::String,
 }
-/// PromotedWebBundle is one live build with what a launcher shows for it.
+/// PromotedWebBundle is one live build with what a launcher shows for it. The
+/// project and team names are there for every caller who may see the game, also
+/// outside the owning team, so a launcher needs no access to Hive.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PromotedWebBundle {
     #[prost(message, optional, tag="1")]
     pub promotion: ::core::option::Option<WebBundlePromotion>,
     #[prost(message, optional, tag="2")]
     pub launch: ::core::option::Option<WebBundleLaunch>,
+    /// Who may see the game on this entry's channel: "team" or "signed_in". Read
+    /// an empty or unknown value as "team".
+    #[prost(string, tag="3")]
+    pub visibility: ::prost::alloc::string::String,
+    /// Name of the project, for display. Names can change; the ID in promotion
+    /// doesn't.
+    #[prost(string, tag="4")]
+    pub project_name: ::prost::alloc::string::String,
+    /// Hive ID of the team that owns the project, as used in
+    /// ListPromotedWebBundlesRequest.team_ids.
+    #[prost(string, tag="5")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Display name of that team.
+    #[prost(string, tag="6")]
+    pub team_display_name: ::prost::alloc::string::String,
 }
 /// ListWebBundleBuildsRequest lists every stored build of one game, promoted
 /// or not.
@@ -538,6 +665,11 @@ pub struct WebBundleError {
     /// was ever promoted on it.
     #[prost(message, optional, tag="3")]
     pub current_promotion: ::core::option::Option<WebBundlePromotion>,
+    /// With job_conflict: the receipt of the upload this job already completed.
+    /// A job that ran again can finish with it, after checking that its source
+    /// SHA is the job's own. Unset with every other code.
+    #[prost(message, optional, tag="4")]
+    pub existing_receipt: ::core::option::Option<WebBundleReceipt>,
 }
 // Native Combine repository Standard Webhooks payloads. Each event message is
 // the envelope `data` for the event types named in its comment and carries an

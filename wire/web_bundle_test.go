@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
+	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	nexusv1 "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -118,6 +119,11 @@ func webBundleSamples() map[string]proto.Message {
 		Revision: 1, SourceSha: bundleSHA, PromotedAt: timestamppb.New(firedAt.Add(2 * time.Hour)),
 	}
 	manifest := sampleManifest()
+	visibility := &combinev1.WebBundleVisibility{
+		ProjectId: bundleProject, GameId: bundleGame, Channel: "live", Visibility: "signed_in",
+		UpdatedBy: &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
+		UpdatedAt: timestamppb.New(firedAt.Add(3 * time.Hour)), CanChange: true,
+	}
 	return map[string]proto.Message{
 		"combine/v1/begin_web_bundle_upload_request.json": &combinev1.BeginWebBundleUploadRequest{
 			ProjectId: bundleProject, GameId: bundleGame, SourceSha: bundleSHA, JobId: "job_41", Manifest: manifest,
@@ -131,11 +137,33 @@ func webBundleSamples() map[string]proto.Message {
 		"combine/v1/web_bundle_error_stale_revision.json": &combinev1.WebBundleError{
 			Code: "stale_revision", Message: "live is at revision 1, not 0", CurrentPromotion: promotion,
 		},
+		"combine/v1/web_bundle_error_job_conflict.json": &combinev1.WebBundleError{
+			Code: "job_conflict", Message: "job_41 already uploaded another build of this game", ExistingReceipt: receipt,
+		},
+		"combine/v1/get_web_bundle_visibility_request.json": &combinev1.GetWebBundleVisibilityRequest{
+			ProjectId: bundleProject, GameId: bundleGame, Channel: "live",
+		},
+		"combine/v1/get_web_bundle_visibility_response.json": &combinev1.GetWebBundleVisibilityResponse{Visibility: visibility},
+		"combine/v1/get_web_bundle_visibility_response_default.json": &combinev1.GetWebBundleVisibilityResponse{
+			Visibility: &combinev1.WebBundleVisibility{
+				ProjectId: bundleProject, GameId: bundleGame, Channel: "preview", Visibility: "team",
+			},
+		},
+		"combine/v1/set_web_bundle_visibility_request.json": &combinev1.SetWebBundleVisibilityRequest{
+			ProjectId: bundleProject, GameId: bundleGame, Channel: "live", Visibility: "signed_in",
+		},
+		"combine/v1/set_web_bundle_visibility_response.json": &combinev1.SetWebBundleVisibilityResponse{Visibility: visibility},
+		"combine/v1/list_promoted_web_bundles_request_all_projects.json": &combinev1.ListPromotedWebBundlesRequest{
+			AllProjects: true, TeamIds: []string{"team_moose", "team_elk"}, TitleQuery: "moose", Channel: "live", PageSize: 50,
+		},
 		"combine/v1/list_promoted_web_bundles_request.json": &combinev1.ListPromotedWebBundlesRequest{
 			ProjectIds: []string{bundleProject, "prj_demo"}, TitleQuery: "antler", Channel: "live", PageSize: 50,
 		},
 		"combine/v1/list_promoted_web_bundles_response.json": &combinev1.ListPromotedWebBundlesResponse{
-			Bundles:       []*combinev1.PromotedWebBundle{{Promotion: promotion, Launch: manifest.Launch}},
+			Bundles: []*combinev1.PromotedWebBundle{{
+				Promotion: promotion, Launch: manifest.Launch, Visibility: "signed_in",
+				ProjectName: "Antler Dash", TeamId: "team_moose", TeamDisplayName: "Moose Games",
+			}},
 			NextPageToken: "p2",
 		},
 		"combine/v1/list_web_bundle_builds_response.json": &combinev1.ListWebBundleBuildsResponse{
@@ -247,6 +275,42 @@ func TestWebBundlePresence(t *testing.T) {
 	}
 	if n := job.ProtoReflect().Descriptor().Fields().ByName("bundle_receipt").Number(); n != 20 {
 		t.Errorf("bundle_receipt is field %d, want 20", n)
+	}
+}
+
+func TestWebBundleVisibilityAndListDefaults(t *testing.T) {
+	// A list request from an older client never means all projects.
+	var req combinev1.ListPromotedWebBundlesRequest
+	if err := wire.Unmarshal([]byte(`{"channel":"live"}`), &req); err != nil {
+		t.Fatal(err)
+	}
+	if req.AllProjects || len(req.ProjectIds) != 0 || len(req.TeamIds) != 0 {
+		t.Errorf("missing list fields must stay off: %v", &req)
+	}
+
+	// The setting is an open string: an unknown value survives, and a missing
+	// one is empty, which readers take as "team".
+	var v combinev1.WebBundleVisibility
+	if err := wire.Unmarshal([]byte(`{"visibility":"later"}`), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.Visibility != "later" || v.CanChange || v.UpdatedBy != nil || v.UpdatedAt != nil {
+		t.Errorf("visibility: %v", &v)
+	}
+	var entry combinev1.PromotedWebBundle
+	if err := wire.Unmarshal([]byte(`{}`), &entry); err != nil {
+		t.Fatal(err)
+	}
+	if entry.Visibility != "" {
+		t.Errorf("missing visibility = %q", entry.Visibility)
+	}
+
+	var refused combinev1.WebBundleError
+	if err := wire.Unmarshal([]byte(`{"code":"job_conflict"}`), &refused); err != nil {
+		t.Fatal(err)
+	}
+	if refused.ExistingReceipt != nil {
+		t.Error("a missing receipt must stay unset")
 	}
 }
 

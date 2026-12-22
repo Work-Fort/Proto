@@ -7,6 +7,8 @@ import {
   BeginWebBundleUploadRequestSchema,
   BeginWebBundleUploadResponseSchema,
   CompleteWebBundleUploadResponseSchema,
+  GetWebBundleVisibilityRequestSchema,
+  GetWebBundleVisibilityResponseSchema,
   JobFinishedSchema,
   JobOutputSinkSchema,
   ListPromotedWebBundlesRequestSchema,
@@ -14,6 +16,8 @@ import {
   ListWebBundleBuildsResponseSchema,
   PromoteWebBundleRequestSchema,
   PromoteWebBundleResponseSchema,
+  SetWebBundleVisibilityRequestSchema,
+  SetWebBundleVisibilityResponseSchema,
   WebBundleErrorSchema,
   WebBundleReleaseTargetSchema,
   WorkItemGateSchema,
@@ -69,7 +73,20 @@ describe("web bundles", () => {
       [PromoteWebBundleRequestSchema, "combine/v1/promote_web_bundle_request.json"],
       [PromoteWebBundleResponseSchema, "combine/v1/promote_web_bundle_response.json"],
       [WebBundleErrorSchema, "combine/v1/web_bundle_error_stale_revision.json"],
+      [WebBundleErrorSchema, "combine/v1/web_bundle_error_job_conflict.json"],
+      [GetWebBundleVisibilityRequestSchema, "combine/v1/get_web_bundle_visibility_request.json"],
+      [GetWebBundleVisibilityResponseSchema, "combine/v1/get_web_bundle_visibility_response.json"],
+      [
+        GetWebBundleVisibilityResponseSchema,
+        "combine/v1/get_web_bundle_visibility_response_default.json",
+      ],
+      [SetWebBundleVisibilityRequestSchema, "combine/v1/set_web_bundle_visibility_request.json"],
+      [SetWebBundleVisibilityResponseSchema, "combine/v1/set_web_bundle_visibility_response.json"],
       [ListPromotedWebBundlesRequestSchema, "combine/v1/list_promoted_web_bundles_request.json"],
+      [
+        ListPromotedWebBundlesRequestSchema,
+        "combine/v1/list_promoted_web_bundles_request_all_projects.json",
+      ],
       [ListPromotedWebBundlesResponseSchema, "combine/v1/list_promoted_web_bundles_response.json"],
       [ListWebBundleBuildsResponseSchema, "combine/v1/list_web_bundle_builds_response.json"],
       [WorkItemGateSchema, "flow/v1/work_item_gate.json"],
@@ -110,6 +127,51 @@ describe("web bundles", () => {
     expect(target?.expectedPriorRevision).toBe(0n);
     const missing = fromWireJson(WebBundleReleaseTargetSchema, { channel: "live" });
     expect(isFieldSet(missing, WebBundleReleaseTargetSchema.field.expectedPriorRevision)).toBe(false);
+  });
+
+  it("carries visibility, owner and list filters", () => {
+    const set = read(
+      GetWebBundleVisibilityResponseSchema,
+      "combine/v1/get_web_bundle_visibility_response.json",
+    ).visibility;
+    expect(set?.visibility).toBe("signed_in");
+    expect(set?.updatedBy?.username).toBe("kaz");
+    expect(set?.canChange).toBe(true);
+    const untouched = read(
+      GetWebBundleVisibilityResponseSchema,
+      "combine/v1/get_web_bundle_visibility_response_default.json",
+    ).visibility;
+    expect(untouched?.visibility).toBe("team");
+    expect(untouched?.updatedBy).toBeUndefined();
+    expect(untouched?.updatedAt).toBeUndefined();
+    expect(untouched?.canChange).toBe(false);
+
+    const [entry] = read(
+      ListPromotedWebBundlesResponseSchema,
+      "combine/v1/list_promoted_web_bundles_response.json",
+    ).bundles;
+    expect(entry).toMatchObject({
+      visibility: "signed_in",
+      projectName: "Antler Dash",
+      teamId: "team_moose",
+      teamDisplayName: "Moose Games",
+    });
+
+    const all = read(
+      ListPromotedWebBundlesRequestSchema,
+      "combine/v1/list_promoted_web_bundles_request_all_projects.json",
+    );
+    expect(all.allProjects).toBe(true);
+    expect(all.projectIds).toEqual([]);
+    expect(all.teamIds).toEqual(["team_moose", "team_elk"]);
+    expect(fromWireJson(ListPromotedWebBundlesRequestSchema, {}).allProjects).toBe(false);
+  });
+
+  it("returns the existing receipt with job_conflict", () => {
+    const error = read(WebBundleErrorSchema, "combine/v1/web_bundle_error_job_conflict.json");
+    expect(error.code).toBe("job_conflict");
+    expect(error.existingReceipt?.digest).toBe(DIGEST);
+    expect(fromWireJson(WebBundleErrorSchema, { code: "x" }).existingReceipt).toBeUndefined();
   });
 
   it("leaves the gate target and job receipt unset when there is none", () => {

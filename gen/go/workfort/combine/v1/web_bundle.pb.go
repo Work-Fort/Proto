@@ -7,6 +7,7 @@
 package combinev1
 
 import (
+	v1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -291,6 +292,12 @@ func (x *WebBundleManifest) GetLaunch() *WebBundleLaunch {
 // it and reserve space before any file is sent. Repeating the request for the
 // same job and content resumes the upload, or returns the receipt if it is
 // complete.
+//
+// A job can run again under the same ID and build slightly different files.
+// Until the job's upload is completed, a request with different content or
+// another source SHA replaces the unfinished upload and releases its reserved
+// space. Only after completion is such a request refused, with 409
+// job_conflict and the existing receipt.
 type BeginWebBundleUploadRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
@@ -1041,16 +1048,352 @@ func (x *PromoteWebBundleResponse) GetPromotion() *WebBundlePromotion {
 	return nil
 }
 
+// WebBundleVisibility is the setting for one project, game and channel.
+type WebBundleVisibility struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Hive project ID.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Stable game ID in the project.
+	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
+	// Open lowercase channel name.
+	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
+	// "team" or "signed_in"; see above. Combine always fills it in, also when
+	// nobody ever set it.
+	Visibility string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	// Who changed the setting last. Unset when nobody ever changed it, and when
+	// the caller isn't in the owning team: other players never see its members.
+	UpdatedBy *v1.ActorRef `protobuf:"bytes,5,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	// When the setting was changed last. Unset whenever updated_by is.
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// True when the caller may change this setting. A hint for showing the
+	// control; Combine checks again on every change.
+	CanChange     bool `protobuf:"varint,7,opt,name=can_change,json=canChange,proto3" json:"can_change,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WebBundleVisibility) Reset() {
+	*x = WebBundleVisibility{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WebBundleVisibility) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WebBundleVisibility) ProtoMessage() {}
+
+func (x *WebBundleVisibility) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WebBundleVisibility.ProtoReflect.Descriptor instead.
+func (*WebBundleVisibility) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *WebBundleVisibility) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *WebBundleVisibility) GetGameId() string {
+	if x != nil {
+		return x.GameId
+	}
+	return ""
+}
+
+func (x *WebBundleVisibility) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *WebBundleVisibility) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
+func (x *WebBundleVisibility) GetUpdatedBy() *v1.ActorRef {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return nil
+}
+
+func (x *WebBundleVisibility) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *WebBundleVisibility) GetCanChange() bool {
+	if x != nil {
+		return x.CanChange
+	}
+	return false
+}
+
+// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
+// All fields are required.
+type GetWebBundleVisibilityRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Hive project ID.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Stable game ID in the project.
+	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
+	// Open lowercase channel name.
+	Channel       string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWebBundleVisibilityRequest) Reset() {
+	*x = GetWebBundleVisibilityRequest{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWebBundleVisibilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWebBundleVisibilityRequest) ProtoMessage() {}
+
+func (x *GetWebBundleVisibilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWebBundleVisibilityRequest.ProtoReflect.Descriptor instead.
+func (*GetWebBundleVisibilityRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *GetWebBundleVisibilityRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *GetWebBundleVisibilityRequest) GetGameId() string {
+	if x != nil {
+		return x.GameId
+	}
+	return ""
+}
+
+func (x *GetWebBundleVisibilityRequest) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+// GetWebBundleVisibilityResponse carries the current setting.
+type GetWebBundleVisibilityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Visibility    *WebBundleVisibility   `protobuf:"bytes,1,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWebBundleVisibilityResponse) Reset() {
+	*x = GetWebBundleVisibilityResponse{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWebBundleVisibilityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWebBundleVisibilityResponse) ProtoMessage() {}
+
+func (x *GetWebBundleVisibilityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWebBundleVisibilityResponse.ProtoReflect.Descriptor instead.
+func (*GetWebBundleVisibilityResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetWebBundleVisibilityResponse) GetVisibility() *WebBundleVisibility {
+	if x != nil {
+		return x.Visibility
+	}
+	return nil
+}
+
+// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
+// Other channels keep theirs. All fields are required.
+type SetWebBundleVisibilityRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Hive project ID.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Stable game ID in the project.
+	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
+	// Open lowercase channel name.
+	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
+	// "team" or "signed_in". An empty or unknown value is refused with
+	// invalid_request and changes nothing.
+	Visibility    string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebBundleVisibilityRequest) Reset() {
+	*x = SetWebBundleVisibilityRequest{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebBundleVisibilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebBundleVisibilityRequest) ProtoMessage() {}
+
+func (x *SetWebBundleVisibilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebBundleVisibilityRequest.ProtoReflect.Descriptor instead.
+func (*SetWebBundleVisibilityRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *SetWebBundleVisibilityRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *SetWebBundleVisibilityRequest) GetGameId() string {
+	if x != nil {
+		return x.GameId
+	}
+	return ""
+}
+
+func (x *SetWebBundleVisibilityRequest) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *SetWebBundleVisibilityRequest) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
+// SetWebBundleVisibilityResponse carries the setting after the change.
+type SetWebBundleVisibilityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Visibility    *WebBundleVisibility   `protobuf:"bytes,1,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebBundleVisibilityResponse) Reset() {
+	*x = SetWebBundleVisibilityResponse{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebBundleVisibilityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebBundleVisibilityResponse) ProtoMessage() {}
+
+func (x *SetWebBundleVisibilityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebBundleVisibilityResponse.ProtoReflect.Descriptor instead.
+func (*SetWebBundleVisibilityResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SetWebBundleVisibilityResponse) GetVisibility() *WebBundleVisibility {
+	if x != nil {
+		return x.Visibility
+	}
+	return nil
+}
+
 // ListPromotedWebBundlesRequest lists what is live. The caller's access, the
-// project set, the channel and the title search are all applied before paging.
+// projects, the teams, the channel and the text search are all applied before
+// paging.
 // Sent as a POST body, because the project set can be too long for a URL.
 type ListPromotedWebBundlesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Hive project IDs to list. An empty set never means all projects: it
-	// returns an empty list. Projects the caller can't see are skipped without
-	// an error.
+	// Hive project IDs to list. An empty set never means all projects: without
+	// all_projects it returns an empty list. Projects the caller can't see are
+	// skipped without an error.
 	ProjectIds []string `protobuf:"bytes,1,rep,name=project_ids,json=projectIds,proto3" json:"project_ids,omitempty"`
-	// Case-insensitive text to find in the title; empty matches every title.
+	// Case-insensitive text to find in the game's title or in the display name
+	// of the team that owns it; a match in either is enough. Empty matches every
+	// game.
 	TitleQuery string `protobuf:"bytes,2,opt,name=title_query,json=titleQuery,proto3" json:"title_query,omitempty"`
 	// Only this channel; empty means every channel, with one entry per game and
 	// channel.
@@ -1060,14 +1403,22 @@ type ListPromotedWebBundlesRequest struct {
 	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// next_page_token of the previous page, with the other fields unchanged.
 	// Empty for the first page.
-	PageToken     string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// True lists every project, still only the games the caller may see. Sending
+	// project_ids as well is refused with invalid_request. False or missing
+	// lists project_ids only.
+	AllProjects bool `protobuf:"varint,6,opt,name=all_projects,json=allProjects,proto3" json:"all_projects,omitempty"`
+	// Hive team IDs: keep only games owned by one of these teams. Empty means no
+	// team filter. It only narrows what all_projects or project_ids selects and
+	// never adds anything, so with neither of them the list stays empty.
+	TeamIds       []string `protobuf:"bytes,7,rep,name=team_ids,json=teamIds,proto3" json:"team_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListPromotedWebBundlesRequest) Reset() {
 	*x = ListPromotedWebBundlesRequest{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[15]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1079,7 +1430,7 @@ func (x *ListPromotedWebBundlesRequest) String() string {
 func (*ListPromotedWebBundlesRequest) ProtoMessage() {}
 
 func (x *ListPromotedWebBundlesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[15]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1092,7 +1443,7 @@ func (x *ListPromotedWebBundlesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPromotedWebBundlesRequest.ProtoReflect.Descriptor instead.
 func (*ListPromotedWebBundlesRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{15}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListPromotedWebBundlesRequest) GetProjectIds() []string {
@@ -1130,6 +1481,20 @@ func (x *ListPromotedWebBundlesRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListPromotedWebBundlesRequest) GetAllProjects() bool {
+	if x != nil {
+		return x.AllProjects
+	}
+	return false
+}
+
+func (x *ListPromotedWebBundlesRequest) GetTeamIds() []string {
+	if x != nil {
+		return x.TeamIds
+	}
+	return nil
+}
+
 // ListPromotedWebBundlesResponse is one page, in a stable order: by title,
 // then project ID, game ID and channel.
 type ListPromotedWebBundlesResponse struct {
@@ -1143,7 +1508,7 @@ type ListPromotedWebBundlesResponse struct {
 
 func (x *ListPromotedWebBundlesResponse) Reset() {
 	*x = ListPromotedWebBundlesResponse{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[16]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1155,7 +1520,7 @@ func (x *ListPromotedWebBundlesResponse) String() string {
 func (*ListPromotedWebBundlesResponse) ProtoMessage() {}
 
 func (x *ListPromotedWebBundlesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[16]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1168,7 +1533,7 @@ func (x *ListPromotedWebBundlesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPromotedWebBundlesResponse.ProtoReflect.Descriptor instead.
 func (*ListPromotedWebBundlesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{16}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListPromotedWebBundlesResponse) GetBundles() []*PromotedWebBundle {
@@ -1185,18 +1550,31 @@ func (x *ListPromotedWebBundlesResponse) GetNextPageToken() string {
 	return ""
 }
 
-// PromotedWebBundle is one live build with what a launcher shows for it.
+// PromotedWebBundle is one live build with what a launcher shows for it. The
+// project and team names are there for every caller who may see the game, also
+// outside the owning team, so a launcher needs no access to Hive.
 type PromotedWebBundle struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Promotion     *WebBundlePromotion    `protobuf:"bytes,1,opt,name=promotion,proto3" json:"promotion,omitempty"`
-	Launch        *WebBundleLaunch       `protobuf:"bytes,2,opt,name=launch,proto3" json:"launch,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Promotion *WebBundlePromotion    `protobuf:"bytes,1,opt,name=promotion,proto3" json:"promotion,omitempty"`
+	Launch    *WebBundleLaunch       `protobuf:"bytes,2,opt,name=launch,proto3" json:"launch,omitempty"`
+	// Who may see the game on this entry's channel: "team" or "signed_in". Read
+	// an empty or unknown value as "team".
+	Visibility string `protobuf:"bytes,3,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	// Name of the project, for display. Names can change; the ID in promotion
+	// doesn't.
+	ProjectName string `protobuf:"bytes,4,opt,name=project_name,json=projectName,proto3" json:"project_name,omitempty"`
+	// Hive ID of the team that owns the project, as used in
+	// ListPromotedWebBundlesRequest.team_ids.
+	TeamId string `protobuf:"bytes,5,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	// Display name of that team.
+	TeamDisplayName string `protobuf:"bytes,6,opt,name=team_display_name,json=teamDisplayName,proto3" json:"team_display_name,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PromotedWebBundle) Reset() {
 	*x = PromotedWebBundle{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[17]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1208,7 +1586,7 @@ func (x *PromotedWebBundle) String() string {
 func (*PromotedWebBundle) ProtoMessage() {}
 
 func (x *PromotedWebBundle) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[17]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1221,7 +1599,7 @@ func (x *PromotedWebBundle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromotedWebBundle.ProtoReflect.Descriptor instead.
 func (*PromotedWebBundle) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{17}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *PromotedWebBundle) GetPromotion() *WebBundlePromotion {
@@ -1236,6 +1614,34 @@ func (x *PromotedWebBundle) GetLaunch() *WebBundleLaunch {
 		return x.Launch
 	}
 	return nil
+}
+
+func (x *PromotedWebBundle) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
+func (x *PromotedWebBundle) GetProjectName() string {
+	if x != nil {
+		return x.ProjectName
+	}
+	return ""
+}
+
+func (x *PromotedWebBundle) GetTeamId() string {
+	if x != nil {
+		return x.TeamId
+	}
+	return ""
+}
+
+func (x *PromotedWebBundle) GetTeamDisplayName() string {
+	if x != nil {
+		return x.TeamDisplayName
+	}
+	return ""
 }
 
 // ListWebBundleBuildsRequest lists every stored build of one game, promoted
@@ -1257,7 +1663,7 @@ type ListWebBundleBuildsRequest struct {
 
 func (x *ListWebBundleBuildsRequest) Reset() {
 	*x = ListWebBundleBuildsRequest{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[18]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1269,7 +1675,7 @@ func (x *ListWebBundleBuildsRequest) String() string {
 func (*ListWebBundleBuildsRequest) ProtoMessage() {}
 
 func (x *ListWebBundleBuildsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[18]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1282,7 +1688,7 @@ func (x *ListWebBundleBuildsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWebBundleBuildsRequest.ProtoReflect.Descriptor instead.
 func (*ListWebBundleBuildsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{18}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListWebBundleBuildsRequest) GetProjectId() string {
@@ -1325,7 +1731,7 @@ type ListWebBundleBuildsResponse struct {
 
 func (x *ListWebBundleBuildsResponse) Reset() {
 	*x = ListWebBundleBuildsResponse{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[19]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1337,7 +1743,7 @@ func (x *ListWebBundleBuildsResponse) String() string {
 func (*ListWebBundleBuildsResponse) ProtoMessage() {}
 
 func (x *ListWebBundleBuildsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[19]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1350,7 +1756,7 @@ func (x *ListWebBundleBuildsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWebBundleBuildsResponse.ProtoReflect.Descriptor instead.
 func (*ListWebBundleBuildsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{19}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListWebBundleBuildsResponse) GetBuilds() []*WebBundleBuild {
@@ -1381,7 +1787,7 @@ type WebBundleBuild struct {
 
 func (x *WebBundleBuild) Reset() {
 	*x = WebBundleBuild{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[20]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1393,7 +1799,7 @@ func (x *WebBundleBuild) String() string {
 func (*WebBundleBuild) ProtoMessage() {}
 
 func (x *WebBundleBuild) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[20]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1406,7 +1812,7 @@ func (x *WebBundleBuild) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebBundleBuild.ProtoReflect.Descriptor instead.
 func (*WebBundleBuild) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{20}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *WebBundleBuild) GetReceipt() *WebBundleReceipt {
@@ -1433,13 +1839,17 @@ type WebBundleError struct {
 	// With stale_revision: the channel's current promotion. Unset when nothing
 	// was ever promoted on it.
 	CurrentPromotion *WebBundlePromotion `protobuf:"bytes,3,opt,name=current_promotion,json=currentPromotion,proto3" json:"current_promotion,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// With job_conflict: the receipt of the upload this job already completed.
+	// A job that ran again can finish with it, after checking that its source
+	// SHA is the job's own. Unset with every other code.
+	ExistingReceipt *WebBundleReceipt `protobuf:"bytes,4,opt,name=existing_receipt,json=existingReceipt,proto3" json:"existing_receipt,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WebBundleError) Reset() {
 	*x = WebBundleError{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[21]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1451,7 +1861,7 @@ func (x *WebBundleError) String() string {
 func (*WebBundleError) ProtoMessage() {}
 
 func (x *WebBundleError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[21]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1464,7 +1874,7 @@ func (x *WebBundleError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebBundleError.ProtoReflect.Descriptor instead.
 func (*WebBundleError) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{21}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *WebBundleError) GetCode() string {
@@ -1488,11 +1898,18 @@ func (x *WebBundleError) GetCurrentPromotion() *WebBundlePromotion {
 	return nil
 }
 
+func (x *WebBundleError) GetExistingReceipt() *WebBundleReceipt {
+	if x != nil {
+		return x.ExistingReceipt
+	}
+	return nil
+}
+
 var File_workfort_combine_v1_web_bundle_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\n" +
-	"$workfort/combine/v1/web_bundle.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"n\n" +
+	"$workfort/combine/v1/web_bundle.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\"n\n" +
 	"\rWebBundleFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x12\x12\n" +
@@ -1569,7 +1986,42 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x17PromoteWebBundleRequest\x12C\n" +
 	"\x06target\x18\x01 \x01(\v2+.workfort.combine.v1.WebBundleReleaseTargetR\x06target\"a\n" +
 	"\x18PromoteWebBundleResponse\x12E\n" +
-	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\xb7\x01\n" +
+	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\x9e\x02\n" +
+	"\x13WebBundleVisibility\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
+	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x04 \x01(\tR\n" +
+	"visibility\x12;\n" +
+	"\n" +
+	"updated_by\x18\x05 \x01(\v2\x1c.workfort.common.v1.ActorRefR\tupdatedBy\x129\n" +
+	"\n" +
+	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"can_change\x18\a \x01(\bR\tcanChange\"q\n" +
+	"\x1dGetWebBundleVisibilityRequest\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
+	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"\achannel\x18\x03 \x01(\tR\achannel\"j\n" +
+	"\x1eGetWebBundleVisibilityResponse\x12H\n" +
+	"\n" +
+	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
+	"visibility\"\x91\x01\n" +
+	"\x1dSetWebBundleVisibilityRequest\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
+	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x04 \x01(\tR\n" +
+	"visibility\"j\n" +
+	"\x1eSetWebBundleVisibilityResponse\x12H\n" +
+	"\n" +
+	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
+	"visibility\"\xf5\x01\n" +
 	"\x1dListPromotedWebBundlesRequest\x12\x1f\n" +
 	"\vproject_ids\x18\x01 \x03(\tR\n" +
 	"projectIds\x12\x1f\n" +
@@ -1578,13 +2030,21 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x05 \x01(\tR\tpageToken\"\x8a\x01\n" +
+	"page_token\x18\x05 \x01(\tR\tpageToken\x12!\n" +
+	"\fall_projects\x18\x06 \x01(\bR\vallProjects\x12\x19\n" +
+	"\bteam_ids\x18\a \x03(\tR\ateamIds\"\x8a\x01\n" +
 	"\x1eListPromotedWebBundlesResponse\x12@\n" +
 	"\abundles\x18\x01 \x03(\v2&.workfort.combine.v1.PromotedWebBundleR\abundles\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x98\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa0\x02\n" +
 	"\x11PromotedWebBundle\x12E\n" +
 	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\x12<\n" +
-	"\x06launch\x18\x02 \x01(\v2$.workfort.combine.v1.WebBundleLaunchR\x06launch\"\x90\x01\n" +
+	"\x06launch\x18\x02 \x01(\v2$.workfort.combine.v1.WebBundleLaunchR\x06launch\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x03 \x01(\tR\n" +
+	"visibility\x12!\n" +
+	"\fproject_name\x18\x04 \x01(\tR\vprojectName\x12\x17\n" +
+	"\ateam_id\x18\x05 \x01(\tR\x06teamId\x12*\n" +
+	"\x11team_display_name\x18\x06 \x01(\tR\x0fteamDisplayName\"\x90\x01\n" +
 	"\x1aListWebBundleBuildsRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
@@ -1597,11 +2057,12 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +
 	"\x0eWebBundleBuild\x12?\n" +
 	"\areceipt\x18\x01 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\areceipt\x12#\n" +
-	"\rlive_channels\x18\x02 \x03(\tR\fliveChannels\"\x94\x01\n" +
+	"\rlive_channels\x18\x02 \x03(\tR\fliveChannels\"\xe6\x01\n" +
 	"\x0eWebBundleError\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12T\n" +
-	"\x11current_promotion\x18\x03 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\x10currentPromotionBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
+	"\x11current_promotion\x18\x03 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\x10currentPromotion\x12P\n" +
+	"\x10existing_receipt\x18\x04 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\x0fexistingReceiptBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
 
 var (
 	file_workfort_combine_v1_web_bundle_proto_rawDescOnce sync.Once
@@ -1615,7 +2076,7 @@ func file_workfort_combine_v1_web_bundle_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_web_bundle_proto_rawDescData
 }
 
-var file_workfort_combine_v1_web_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_workfort_combine_v1_web_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_workfort_combine_v1_web_bundle_proto_goTypes = []any{
 	(*WebBundleFile)(nil),                   // 0: workfort.combine.v1.WebBundleFile
 	(*WebBundleLaunch)(nil),                 // 1: workfort.combine.v1.WebBundleLaunch
@@ -1632,38 +2093,49 @@ var file_workfort_combine_v1_web_bundle_proto_goTypes = []any{
 	(*WebBundlePromotion)(nil),              // 12: workfort.combine.v1.WebBundlePromotion
 	(*PromoteWebBundleRequest)(nil),         // 13: workfort.combine.v1.PromoteWebBundleRequest
 	(*PromoteWebBundleResponse)(nil),        // 14: workfort.combine.v1.PromoteWebBundleResponse
-	(*ListPromotedWebBundlesRequest)(nil),   // 15: workfort.combine.v1.ListPromotedWebBundlesRequest
-	(*ListPromotedWebBundlesResponse)(nil),  // 16: workfort.combine.v1.ListPromotedWebBundlesResponse
-	(*PromotedWebBundle)(nil),               // 17: workfort.combine.v1.PromotedWebBundle
-	(*ListWebBundleBuildsRequest)(nil),      // 18: workfort.combine.v1.ListWebBundleBuildsRequest
-	(*ListWebBundleBuildsResponse)(nil),     // 19: workfort.combine.v1.ListWebBundleBuildsResponse
-	(*WebBundleBuild)(nil),                  // 20: workfort.combine.v1.WebBundleBuild
-	(*WebBundleError)(nil),                  // 21: workfort.combine.v1.WebBundleError
-	(*timestamppb.Timestamp)(nil),           // 22: google.protobuf.Timestamp
+	(*WebBundleVisibility)(nil),             // 15: workfort.combine.v1.WebBundleVisibility
+	(*GetWebBundleVisibilityRequest)(nil),   // 16: workfort.combine.v1.GetWebBundleVisibilityRequest
+	(*GetWebBundleVisibilityResponse)(nil),  // 17: workfort.combine.v1.GetWebBundleVisibilityResponse
+	(*SetWebBundleVisibilityRequest)(nil),   // 18: workfort.combine.v1.SetWebBundleVisibilityRequest
+	(*SetWebBundleVisibilityResponse)(nil),  // 19: workfort.combine.v1.SetWebBundleVisibilityResponse
+	(*ListPromotedWebBundlesRequest)(nil),   // 20: workfort.combine.v1.ListPromotedWebBundlesRequest
+	(*ListPromotedWebBundlesResponse)(nil),  // 21: workfort.combine.v1.ListPromotedWebBundlesResponse
+	(*PromotedWebBundle)(nil),               // 22: workfort.combine.v1.PromotedWebBundle
+	(*ListWebBundleBuildsRequest)(nil),      // 23: workfort.combine.v1.ListWebBundleBuildsRequest
+	(*ListWebBundleBuildsResponse)(nil),     // 24: workfort.combine.v1.ListWebBundleBuildsResponse
+	(*WebBundleBuild)(nil),                  // 25: workfort.combine.v1.WebBundleBuild
+	(*WebBundleError)(nil),                  // 26: workfort.combine.v1.WebBundleError
+	(*timestamppb.Timestamp)(nil),           // 27: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                     // 28: workfort.common.v1.ActorRef
 }
 var file_workfort_combine_v1_web_bundle_proto_depIdxs = []int32{
 	2,  // 0: workfort.combine.v1.WebBundleLaunch.controls:type_name -> workfort.combine.v1.WebBundleControl
 	0,  // 1: workfort.combine.v1.WebBundleManifest.files:type_name -> workfort.combine.v1.WebBundleFile
 	1,  // 2: workfort.combine.v1.WebBundleManifest.launch:type_name -> workfort.combine.v1.WebBundleLaunch
 	3,  // 3: workfort.combine.v1.BeginWebBundleUploadRequest.manifest:type_name -> workfort.combine.v1.WebBundleManifest
-	22, // 4: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	27, // 4: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
 	10, // 5: workfort.combine.v1.BeginWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
 	10, // 6: workfort.combine.v1.CompleteWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	22, // 7: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
-	22, // 8: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
+	27, // 7: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
+	27, // 8: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
 	11, // 9: workfort.combine.v1.PromoteWebBundleRequest.target:type_name -> workfort.combine.v1.WebBundleReleaseTarget
 	12, // 10: workfort.combine.v1.PromoteWebBundleResponse.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	17, // 11: workfort.combine.v1.ListPromotedWebBundlesResponse.bundles:type_name -> workfort.combine.v1.PromotedWebBundle
-	12, // 12: workfort.combine.v1.PromotedWebBundle.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	1,  // 13: workfort.combine.v1.PromotedWebBundle.launch:type_name -> workfort.combine.v1.WebBundleLaunch
-	20, // 14: workfort.combine.v1.ListWebBundleBuildsResponse.builds:type_name -> workfort.combine.v1.WebBundleBuild
-	10, // 15: workfort.combine.v1.WebBundleBuild.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	12, // 16: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	28, // 11: workfort.combine.v1.WebBundleVisibility.updated_by:type_name -> workfort.common.v1.ActorRef
+	27, // 12: workfort.combine.v1.WebBundleVisibility.updated_at:type_name -> google.protobuf.Timestamp
+	15, // 13: workfort.combine.v1.GetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
+	15, // 14: workfort.combine.v1.SetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
+	22, // 15: workfort.combine.v1.ListPromotedWebBundlesResponse.bundles:type_name -> workfort.combine.v1.PromotedWebBundle
+	12, // 16: workfort.combine.v1.PromotedWebBundle.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	1,  // 17: workfort.combine.v1.PromotedWebBundle.launch:type_name -> workfort.combine.v1.WebBundleLaunch
+	25, // 18: workfort.combine.v1.ListWebBundleBuildsResponse.builds:type_name -> workfort.combine.v1.WebBundleBuild
+	10, // 19: workfort.combine.v1.WebBundleBuild.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	12, // 20: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	10, // 21: workfort.combine.v1.WebBundleError.existing_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_web_bundle_proto_init() }
@@ -1678,7 +2150,7 @@ func file_workfort_combine_v1_web_bundle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_web_bundle_proto_rawDesc), len(file_workfort_combine_v1_web_bundle_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
