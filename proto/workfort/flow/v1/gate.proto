@@ -6,18 +6,27 @@ import "workfort/combine/v1/web_bundle.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 
+// Deprecated: use workfort.flow.v1.ItemGate (item_gate.proto), whose generic
+// ApprovalSubject replaces the product-specific release_target. This message
+// stays, unchanged, until Flow has moved to ItemGate (wi_0698a797); retiring
+// it is a later, coordinated change.
+//
 // WorkItemGate is the body of GET /v1/items/{id}/gate: what the calling user
 // may do at the item's current gate, and what they would approve. It says
 // nothing about who else may approve, and every approval is still checked on
 // its own.
 message WorkItemGate {
+  option deprecated = true;
+
   // The calling user may approve the item now. False, and left out of
   // ProtoJSON, when they may not or the item is not at a gate.
   bool can_approve = 1;
   // The calling user may reject the item now. False, and left out of
   // ProtoJSON, when they may not or the item is not at a gate.
   bool can_reject = 2;
+  // Deprecated: use ItemGate.subject (workfort.flow.v1.ApprovalSubject).
+  //
   // The release target saved when the item entered the gate. Later edits to
   // the item don't change it. Unset when the gate has none.
-  workfort.combine.v1.WebBundleReleaseTarget release_target = 3;
+  workfort.combine.v1.WebBundleReleaseTarget release_target = 3 [deprecated = true];
 }

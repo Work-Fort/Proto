@@ -70,8 +70,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `arcade/v1/save_error_wrong_game.json` | `workfort.arcade.v1.SaveError` (`422`) |
 | `arcade/v1/save_error_too_large.json` | `workfort.arcade.v1.SaveError` (`413`) |
 | `arcade/v1/save_error_too_many_requests.json` | `workfort.arcade.v1.SaveError` (`429`) |
-| `flow/v1/work_item_gate.json` | `workfort.flow.v1.WorkItemGate` (`GET /v1/items/{id}/gate`) |
-| `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (nothing allowed, no target) |
+| `flow/v1/work_item_gate.json` | `workfort.flow.v1.WorkItemGate` (deprecated, `GET /v1/items/{id}/gate`) |
+| `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (deprecated; nothing allowed, no target) |
+| `flow/v1/item_gate_web_bundle.json` | `workfort.flow.v1.ItemGate` (`GET /v1/items/{id}/gate`: a web bundle release subject) |
+| `flow/v1/item_gate_container_image.json` | `workfort.flow.v1.ItemGate` (a container image deploy subject: the subject is generic) |
+| `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
 | `nexus/v1/job_finished_bundle_receipt.json` | `workfort.nexus.v1.JobFinished` (with a bundle receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_game_launch_request.json` | `workfort.pylon.v1.CreateGameLaunchRequest` |

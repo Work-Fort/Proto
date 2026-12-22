@@ -12,15 +12,21 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/gate.proto.
  */
 export const file_workfort_flow_v1_gate: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9mbG93L3YxL2dhdGUucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEifAoMV29ya0l0ZW1HYXRlEhMKC2Nhbl9hcHByb3ZlGAEgASgIEhIKCmNhbl9yZWplY3QYAiABKAgSQwoOcmVsZWFzZV90YXJnZXQYAyABKAsyKy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlbGVhc2VUYXJnZXRCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_workfort_combine_v1_web_bundle]);
+  fileDesc("Cht3b3JrZm9ydC9mbG93L3YxL2dhdGUucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEihAEKDFdvcmtJdGVtR2F0ZRITCgtjYW5fYXBwcm92ZRgBIAEoCBISCgpjYW5fcmVqZWN0GAIgASgIEkcKDnJlbGVhc2VfdGFyZ2V0GAMgASgLMisud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWxlYXNlVGFyZ2V0QgIYAToCGAFCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_workfort_combine_v1_web_bundle]);
 
 /**
+ * Deprecated: use workfort.flow.v1.ItemGate (item_gate.proto), whose generic
+ * ApprovalSubject replaces the product-specific release_target. This message
+ * stays, unchanged, until Flow has moved to ItemGate (wi_0698a797); retiring
+ * it is a later, coordinated change.
+ *
  * WorkItemGate is the body of GET /v1/items/{id}/gate: what the calling user
  * may do at the item's current gate, and what they would approve. It says
  * nothing about who else may approve, and every approval is still checked on
  * its own.
  *
  * @generated from message workfort.flow.v1.WorkItemGate
+ * @deprecated
  */
 export type WorkItemGate = Message<"workfort.flow.v1.WorkItemGate"> & {
   /**
@@ -40,10 +46,13 @@ export type WorkItemGate = Message<"workfort.flow.v1.WorkItemGate"> & {
   canReject: boolean;
 
   /**
+   * Deprecated: use ItemGate.subject (workfort.flow.v1.ApprovalSubject).
+   *
    * The release target saved when the item entered the gate. Later edits to
    * the item don't change it. Unset when the gate has none.
    *
-   * @generated from field: workfort.combine.v1.WebBundleReleaseTarget release_target = 3;
+   * @generated from field: workfort.combine.v1.WebBundleReleaseTarget release_target = 3 [deprecated = true];
+   * @deprecated
    */
   releaseTarget?: WebBundleReleaseTarget | undefined;
 };
@@ -51,6 +60,7 @@ export type WorkItemGate = Message<"workfort.flow.v1.WorkItemGate"> & {
 /**
  * Describes the message workfort.flow.v1.WorkItemGate.
  * Use `create(WorkItemGateSchema)` to create a new message.
+ * @deprecated
  */
 export const WorkItemGateSchema: GenMessage<WorkItemGate> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_gate, 0);
