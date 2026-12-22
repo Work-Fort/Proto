@@ -17,6 +17,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adju
 // and attempt is the runner's own current attempt (no wildcard). Otherwise
 // the runner answers with status "refused". Controls are idempotent: a
 // repeat answers with the current status.
+//
+// Sharkfin sender_metadata key "hold_target": on Sharkfin messages from an
+// agent or worker, the runner copies FLOW_HOLD_TARGET into this key as a
+// string "<kind>:<id>", in the same form as GET /v1/holds?target= on Flow
+// (for example "worker:wkr_<item>"). It is a hint only: Flow checks the
+// target itself and delivers with the current attempt; the attempt is never
+// stamped. sender_metadata values are strings, so there is no message for
+// it.
 
 // RunnerInterrupt asks the runner to latch admission closed at once (inbox,
 // cron, retries, reload, warmup, background starts, hand-in and requeue),

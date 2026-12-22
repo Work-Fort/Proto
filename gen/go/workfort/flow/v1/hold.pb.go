@@ -61,7 +61,17 @@ type Hold struct {
 	// Delivery to the runner.
 	Runner *HoldDelivery `protobuf:"bytes,14,opt,name=runner,proto3" json:"runner,omitempty"`
 	// Delivery to Nexus.
-	Vm            *HoldDelivery `protobuf:"bytes,15,opt,name=vm,proto3" json:"vm,omitempty"`
+	Vm *HoldDelivery `protobuf:"bytes,15,opt,name=vm,proto3" json:"vm,omitempty"`
+	// Open lowercase origin of the record: "flow" (created through
+	// POST /v1/holds) or "nexus" (a VM hold Flow first learned about from a
+	// Nexus event). For a "nexus" origin, Flow still mints its own hold_id and
+	// generation; actor is the principal Nexus reports in
+	// workfort.nexus.v1.VmHold.principal and is never Flow's own service
+	// identity; vm.vm_hold_generation carries Nexus's generation. Release goes
+	// through Flow as usual (POST /v1/holds/{hold_id}/release); for "nexus"
+	// Flow also releases the Nexus VM hold, and the record stays open until
+	// Nexus reports "released".
+	Origin        string `protobuf:"bytes,16,opt,name=origin,proto3" json:"origin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -199,6 +209,13 @@ func (x *Hold) GetVm() *HoldDelivery {
 		return x.Vm
 	}
 	return nil
+}
+
+func (x *Hold) GetOrigin() string {
+	if x != nil {
+		return x.Origin
+	}
+	return ""
 }
 
 // HoldTarget names what is held.
@@ -647,7 +664,7 @@ var File_workfort_flow_v1_hold_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_hold_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/flow/v1/hold.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/attempt.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xf2\x05\n" +
+	"\x1bworkfort/flow/v1/hold.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/attempt.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\x8a\x06\n" +
 	"\x04Hold\x12\x17\n" +
 	"\ahold_id\x18\x01 \x01(\tR\x06holdId\x12\x1e\n" +
 	"\n" +
@@ -670,7 +687,8 @@ const file_workfort_flow_v1_hold_proto_rawDesc = "" +
 	"releasedBy\x12I\n" +
 	"\x11released_delegate\x18\r \x01(\v2\x1c.workfort.common.v1.ActorRefR\x10releasedDelegate\x126\n" +
 	"\x06runner\x18\x0e \x01(\v2\x1e.workfort.flow.v1.HoldDeliveryR\x06runner\x12.\n" +
-	"\x02vm\x18\x0f \x01(\v2\x1e.workfort.flow.v1.HoldDeliveryR\x02vm\"0\n" +
+	"\x02vm\x18\x0f \x01(\v2\x1e.workfort.flow.v1.HoldDeliveryR\x02vm\x12\x16\n" +
+	"\x06origin\x18\x10 \x01(\tR\x06origin\"0\n" +
 	"\n" +
 	"HoldTarget\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +

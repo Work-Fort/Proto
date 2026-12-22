@@ -46,11 +46,16 @@ fn flow_holds() {
     let hold: Hold = sample("flow/v1/hold_paused_unconfirmed.json");
     assert_eq!(hold.generation, 3);
     assert_eq!(hold.state, "paused_unconfirmed");
+    assert_eq!(hold.origin, "flow");
     assert!(matches!(
         hold.attempt.and_then(|a| a.attempt),
         Some(Attempt::Worker(_))
     ));
-    let _: Hold = sample("flow/v1/hold_released.json");
+    let released: Hold = sample("flow/v1/hold_released.json");
+    assert_eq!(released.origin, "flow");
+    let from_nexus: Hold = sample("flow/v1/hold_nexus_origin.json");
+    assert_eq!(from_nexus.origin, "nexus");
+    assert_eq!(from_nexus.vm.unwrap().vm_hold_generation, Some(8));
     let _: ReleaseHoldRequest = sample("flow/v1/release_hold_request.json");
     let active: ActiveHoldResponse = sample("flow/v1/active_hold_response.json");
     assert_eq!(active.active, Some(true));
