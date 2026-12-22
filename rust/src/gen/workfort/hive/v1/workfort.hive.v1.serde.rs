@@ -1391,6 +1391,118 @@ impl<'de> serde::Deserialize<'de> for CatalogModelsResponse {
         deserializer.deserialize_struct("workfort.hive.v1.CatalogModelsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for DirectoryProject {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DirectoryProject", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DirectoryProject {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "name",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Name,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "name" => Ok(GeneratedField::Name),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DirectoryProject;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DirectoryProject")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DirectoryProject, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut name__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DirectoryProject {
+                    id: id__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DirectoryProject", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for DirectoryTeam {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1414,6 +1526,9 @@ impl serde::Serialize for DirectoryTeam {
         if !self.members.is_empty() {
             len += 1;
         }
+        if !self.projects.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DirectoryTeam", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -1429,6 +1544,9 @@ impl serde::Serialize for DirectoryTeam {
         }
         if !self.members.is_empty() {
             struct_ser.serialize_field("members", &self.members)?;
+        }
+        if !self.projects.is_empty() {
+            struct_ser.serialize_field("projects", &self.projects)?;
         }
         struct_ser.end()
     }
@@ -1447,6 +1565,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
             "sharkfin_handle",
             "sharkfinHandle",
             "members",
+            "projects",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1456,6 +1575,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
             DisplayName,
             SharkfinHandle,
             Members,
+            Projects,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1483,6 +1603,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
                             "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
                             "sharkfinHandle" | "sharkfin_handle" => Ok(GeneratedField::SharkfinHandle),
                             "members" => Ok(GeneratedField::Members),
+                            "projects" => Ok(GeneratedField::Projects),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1507,6 +1628,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
                 let mut display_name__ = None;
                 let mut sharkfin_handle__ = None;
                 let mut members__ = None;
+                let mut projects__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -1539,6 +1661,12 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
                             }
                             members__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Projects => {
+                            if projects__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projects"));
+                            }
+                            projects__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1550,6 +1678,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeam {
                     display_name: display_name__.unwrap_or_default(),
                     sharkfin_handle: sharkfin_handle__,
                     members: members__.unwrap_or_default(),
+                    projects: projects__.unwrap_or_default(),
                 })
             }
         }

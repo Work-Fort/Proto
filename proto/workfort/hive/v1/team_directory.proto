@@ -35,6 +35,18 @@ message DirectoryTeam {
   // Effective members. Left out of ProtoJSON when empty: readers must accept
   // a team without members.
   repeated DirectoryTeamMember members = 5;
+  // Projects the team owns; each project has exactly one owning team. Left out
+  // of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
+  // same, so readers must take a missing list as "owns no projects".
+  repeated DirectoryProject projects = 6;
+}
+
+// DirectoryProject is one project owned by a team.
+message DirectoryProject {
+  // Hive project ID. Match projects by this ID only.
+  string id = 1;
+  // Display name. It can change, so never match on it.
+  string name = 2;
 }
 
 // DirectoryTeamMember is an effective member of a team.

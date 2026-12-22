@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_directory.proto.
  */
 export const file_workfort_hive_v1_team_directory: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQiqQEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlckISChBfc2hhcmtmaW5faGFuZGxlImEKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIiwKEERpcmVjdG9yeVByb2plY3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJhChNEaXJlY3RvcnlUZWFtTWVtYmVyEgwKBGtpbmQYASABKAkSEQoJcHJpbmNpcGFsGAIgASgJEhAKCHVzZXJuYW1lGAMgASgJEhcKD2Nhbl9ob2xkX2hhbmRsZRgEIAEoCEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw");
 
 /**
  * TeamDirectory is the body of GET /v1/directory/teams. The same value is
@@ -91,6 +91,15 @@ export type DirectoryTeam = Message<"workfort.hive.v1.DirectoryTeam"> & {
    * @generated from field: repeated workfort.hive.v1.DirectoryTeamMember members = 5;
    */
   members: DirectoryTeamMember[];
+
+  /**
+   * Projects the team owns; each project has exactly one owning team. Left out
+   * of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
+   * same, so readers must take a missing list as "owns no projects".
+   *
+   * @generated from field: repeated workfort.hive.v1.DirectoryProject projects = 6;
+   */
+  projects: DirectoryProject[];
 };
 
 /**
@@ -99,6 +108,34 @@ export type DirectoryTeam = Message<"workfort.hive.v1.DirectoryTeam"> & {
  */
 export const DirectoryTeamSchema: GenMessage<DirectoryTeam> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_team_directory, 1);
+
+/**
+ * DirectoryProject is one project owned by a team.
+ *
+ * @generated from message workfort.hive.v1.DirectoryProject
+ */
+export type DirectoryProject = Message<"workfort.hive.v1.DirectoryProject"> & {
+  /**
+   * Hive project ID. Match projects by this ID only.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Display name. It can change, so never match on it.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.DirectoryProject.
+ * Use `create(DirectoryProjectSchema)` to create a new message.
+ */
+export const DirectoryProjectSchema: GenMessage<DirectoryProject> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_team_directory, 2);
 
 /**
  * DirectoryTeamMember is an effective member of a team.
@@ -140,5 +177,5 @@ export type DirectoryTeamMember = Message<"workfort.hive.v1.DirectoryTeamMember"
  * Use `create(DirectoryTeamMemberSchema)` to create a new message.
  */
 export const DirectoryTeamMemberSchema: GenMessage<DirectoryTeamMember> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_team_directory, 2);
+  messageDesc(file_workfort_hive_v1_team_directory, 3);
 

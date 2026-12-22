@@ -563,6 +563,21 @@ pub struct DirectoryTeam {
     /// a team without members.
     #[prost(message, repeated, tag="5")]
     pub members: ::prost::alloc::vec::Vec<DirectoryTeamMember>,
+    /// Projects the team owns; each project has exactly one owning team. Left out
+    /// of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
+    /// same, so readers must take a missing list as "owns no projects".
+    #[prost(message, repeated, tag="6")]
+    pub projects: ::prost::alloc::vec::Vec<DirectoryProject>,
+}
+/// DirectoryProject is one project owned by a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DirectoryProject {
+    /// Hive project ID. Match projects by this ID only.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Display name. It can change, so never match on it.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
 }
 /// DirectoryTeamMember is an effective member of a team.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
