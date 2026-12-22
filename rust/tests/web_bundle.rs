@@ -167,10 +167,13 @@ fn flow_gate_and_nexus_job() {
     let none: WorkItemGate = sample("flow/v1/work_item_gate_no_target.json");
     assert!(!none.can_approve && !none.can_reject && none.release_target.is_none());
 
-    let job: JobFinished = sample("nexus/v1/job_finished_bundle_receipt.json");
-    assert_eq!(job.bundle_receipt.unwrap().digest, DIGEST);
+    let job: JobFinished = sample("nexus/v1/job_finished_sink_receipt.json");
+    let receipt = job.sink_receipt.unwrap();
+    assert_eq!((receipt.r#type.as_str(), receipt.r#ref.as_str()), ("blob-store", "upl_1"));
+    assert_eq!(receipt.digest, DIGEST);
     let plain: JobFinished = from_wire_json(r#"{"job_id":"job_1"}"#).unwrap();
-    assert!(plain.bundle_receipt.is_none());
+    assert!(plain.sink_receipt.is_none());
     let sink: JobOutputSink = sample("nexus/v1/job_output_sink.json");
-    assert_eq!(sink.r#type, "combine-bundle");
+    assert_eq!(sink.r#type, "blob-store");
+    assert_eq!(sink.target, "store_main/builds/app_1");
 }

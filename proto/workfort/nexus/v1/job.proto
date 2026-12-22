@@ -4,6 +4,10 @@ package workfort.nexus.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+// Legacy allowance (wi_452005a4): this import serves only the deprecated
+// JobFinished.bundle_receipt (field 20). Nothing else in workfort.nexus.v1 may
+// use a workfort.combine.v1 type; it stays only because buf breaking (FILE)
+// forbids deleting or retyping the field.
 import "workfort/combine/v1/web_bundle.proto";
 import "workfort/common/v1/webhook.proto";
 
@@ -143,9 +147,26 @@ message JobFinished {
   string error_detail = 9;
   // Schemaless escape hatch.
   google.protobuf.Struct metadata = 10;
-  // Combine's receipt, passed on unchanged. Set only when the job uploaded a
-  // web bundle. Fields 11 to 19 are left free for other event fields.
-  optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20;
+  // What the output sink returned for the job's uploaded outputs. Set only
+  // when the job had an output sink and the upload succeeded.
+  OutputSinkReceipt sink_receipt = 11;
+  // Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
+  // Fields 12 to 19 are left free for other event fields.
+  optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20 [deprecated = true];
+}
+
+// OutputSinkReceipt is what an output sink returned after Nexus uploaded a
+// job's outputs to it, passed on unchanged.
+message OutputSinkReceipt {
+  // Sink type that produced the receipt; the same value as
+  // JobOutputSink.type.
+  string type = 1;
+  // Opaque reference to the stored result that only the sink type
+  // interprets (for example an upload or build ID).
+  string ref = 2;
+  // Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
+  // sink type.
+  string digest = 3;
 }
 
 // JobOutputSink says where Nexus uploads a job's outputs once its last step
@@ -153,12 +174,16 @@ message JobFinished {
 // the target or any credentials. It names no channel: uploading never changes
 // what is live.
 message JobOutputSink {
-  // Open lowercase sink type (for example "combine-bundle").
+  // Open lowercase sink type (for example "blob-store"). The type defines how
+  // target is read and what the receipt holds.
   string type = 1;
-  // Hive project ID.
-  string project_id = 2;
-  // Stable game ID in the project.
-  string game_id = 3;
-  // Names of the job outputs that form the bundle.
+  // Legacy, do not use; see target. Nexus never reads or writes it.
+  string project_id = 2 [deprecated = true];
+  // Legacy, do not use; see target. Nexus never reads or writes it.
+  string game_id = 3 [deprecated = true];
+  // Names of the job outputs to upload.
   repeated string output_names = 4;
+  // Opaque reference to the resource the outputs go to. Only the sink type
+  // interprets it; Nexus passes it on unchanged.
+  string target = 5;
 }
