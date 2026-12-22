@@ -29,6 +29,11 @@
 //    ticket_invalid        403   the ticket is unknown, expired, already used
 //                                or sent to the wrong host. Always this one
 //                                code: the answer never says which
+//    session_expired       401   the launch page was reloaded, but the player's
+//                                session for this game has ended. They need to
+//                                open the game again from Arcade
+//    rate_limited          429   too many launches by this player; try again
+//                                later
 //    upstream_unreachable  502   Pylon couldn't reach a service it needs; the
 //                                same launch can be tried again later
 //
@@ -63,16 +68,20 @@ pub struct CreateGameLaunchRequest {
 /// CreateGameLaunchResponse says where to open the game.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateGameLaunchResponse {
-    /// Absolute https URL of the launch page, with the ticket in the fragment
-    /// (after "#"), never in the path or query. It has no user name or password.
-    /// Open it unchanged, and never log or store it.
+    /// Absolute URL of the launch page, with the ticket in the fragment (after
+    /// "#"), never in the path or query. It has no user name or password. Open it
+    /// unchanged, and never log or store it. The scheme is https, except in Local
+    /// WorkFort: there it is http with a port, and only when game_domain is
+    /// "localhost". Scope refuses http for any other domain.
     #[prost(string, tag="1")]
     pub launch_url: ::prost::alloc::string::String,
     /// Domain all game addresses are under (for example "games.example"):
     /// lowercase host name only, without scheme, port, wildcard or leading or
     /// trailing dot. Before opening launch_url, Scope checks that its host is
     /// exactly one label followed by "." and this domain. Comparing only the end
-    /// of the text isn't enough: "evilgames.example" must fail.
+    /// of the text isn't enough: "evilgames.example" must fail. In Local WorkFort
+    /// it is "localhost", still without a port, and Scope also checks that the
+    /// port of launch_url is the game port it chose.
     #[prost(string, tag="2")]
     pub game_domain: ::prost::alloc::string::String,
     /// When the ticket stops working. An expired or used ticket needs a new
@@ -89,8 +98,9 @@ pub struct RedeemGameTicketRequest {
     pub ticket: ::prost::alloc::string::String,
 }
 /// RedeemGameTicketResponse is what the launch page needs to show and start
-/// the game. A game's team supplies these values: show them as plain text,
-/// never as HTML.
+/// the game. Pylon also answers with it when the page is reloaded while the
+/// player's session for this game is still live. A game's team supplies these
+/// values: show them as plain text, never as HTML.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RedeemGameTicketResponse {
     /// Path in the bundle of the page to open (for example "index.html"),
