@@ -55,6 +55,9 @@ impl serde::Serialize for A2uiResponded {
         if self.metadata.is_some() {
             len += 1;
         }
+        if self.source.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.A2UIResponded", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -108,6 +111,9 @@ impl serde::Serialize for A2uiResponded {
         if let Some(v) = self.metadata.as_ref() {
             struct_ser.serialize_field("metadata", v)?;
         }
+        if let Some(v) = self.source.as_ref() {
+            struct_ser.serialize_field("source", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -143,6 +149,7 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
             "a2ui_surfaces",
             "a2uiSurfaces",
             "metadata",
+            "source",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -163,6 +170,7 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
             RespondedAt,
             A2uiSurfaces,
             Metadata,
+            Source,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -201,6 +209,7 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
                             "respondedAt" | "responded_at" => Ok(GeneratedField::RespondedAt),
                             "a2uiSurfaces" | "a2ui_surfaces" => Ok(GeneratedField::A2uiSurfaces),
                             "metadata" => Ok(GeneratedField::Metadata),
+                            "source" => Ok(GeneratedField::Source),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -236,6 +245,7 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
                 let mut responded_at__ = None;
                 let mut a2ui_surfaces__ = None;
                 let mut metadata__ = None;
+                let mut source__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -338,6 +348,12 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
                             }
                             metadata__ = map_.next_value()?;
                         }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -360,6 +376,7 @@ impl<'de> serde::Deserialize<'de> for A2uiResponded {
                     responded_at: responded_at__,
                     a2ui_surfaces: a2ui_surfaces__,
                     metadata: metadata__,
+                    source: source__,
                 })
             }
         }

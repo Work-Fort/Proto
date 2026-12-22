@@ -47,6 +47,12 @@ pub struct A2uiResponded {
     pub a2ui_surfaces: ::core::option::Option<::pbjson_types::ListValue>,
     #[prost(message, optional, tag="16")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Name of the service that resolved the card on the responder's behalf (for
+    /// example "flow"), so that it can recognize its own resolutions. Absent if
+    /// the card was answered in Sharkfin. Unlike `meta.source`, which names the
+    /// emitting service.
+    #[prost(string, optional, tag="17")]
+    pub source: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// HandleChanged is the `handle.changed` event, emitted when a role handle is
 /// claimed, handed off or released.

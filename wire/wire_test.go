@@ -812,6 +812,50 @@ func TestSharkfinWebhooksRoundTrip(t *testing.T) {
 	}
 }
 
+func TestA2UIRespondedSourceRoundTrip(t *testing.T) {
+	flow := "flow"
+	for _, tc := range []struct {
+		name   string
+		source *string
+	}{
+		{"resolved by a service", &flow},
+		{"answered in Sharkfin", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			msg := &sharkfinv1.A2UIResponded{
+				Meta:      &commonv1.EventMeta{Source: "sharkfin", Subject: "msg_2"},
+				MessageId: "msg_2",
+				Choices:   []string{"A"},
+				Source:    tc.source,
+			}
+			raw, err := wire.MarshalStandardWebhook("a2ui.responded", firedAt, msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var env struct {
+				Data map[string]json.RawMessage `json:"data"`
+			}
+			if err := json.Unmarshal(raw, &env); err != nil {
+				t.Fatal(err)
+			}
+			got, present := env.Data["source"]
+			if present != (tc.source != nil) {
+				t.Fatalf("source present = %v in %s", present, raw)
+			}
+			if present && string(got) != `"flow"` {
+				t.Fatalf("source = %s, want \"flow\"", got)
+			}
+			var back sharkfinv1.A2UIResponded
+			if _, _, err := wire.UnmarshalStandardWebhook(raw, &back); err != nil {
+				t.Fatal(err)
+			}
+			if !proto.Equal(msg, &back) {
+				t.Fatalf("mismatch:\n got %v\nwant %v", &back, msg)
+			}
+		})
+	}
+}
+
 func TestPylonWireRoundTrip(t *testing.T) {
 	notif, version, uiHash, commands := "/api/notifications", "v1.2.3", "abc123", "/v1/commands"
 	entry := &pylonv1.ServiceEntry{
