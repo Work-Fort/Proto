@@ -319,7 +319,8 @@ export const GrantSchema: GenMessage<Grant> = /*@__PURE__*/
  * Assignment scope and grant scope intersect. For each grant of the bundle:
  *   - Every key of both scopes must match the resource. When both have the
  *     same key, the value must match both patterns; neither replaces the
- *     other.
+ *     other. EvalPolicyRequest.anywhere has no value to match, so it compares
+ *     the two patterns instead.
  *   - If either scope has a key that the permission being checked doesn't
  *     support (it is not in Capability.scope_keys), the grant does not apply.
  *     The key is never dropped, so a "repo" assignment never turns a grant
@@ -1081,9 +1082,10 @@ export type EvalPolicyRequest = Message<"workfort.policy.v1.EvalPolicyRequest"> 
 
   /**
    * Opaque: EvalPolicyResponse.next_page_token of the previous page; unset for the
-   * first. A token belongs to one revision and one query, so send the other
-   * fields unchanged. If the policy has changed since, the service answers 409
-   * Conflict and the client restarts the list.
+   * first. A token belongs to one policy revision, one bundle version
+   * (ListBundlesResponse.version) and one query, so send the other fields
+   * unchanged. If the revision or the bundle version has changed since, the
+   * service answers 409 Conflict and the client restarts the list.
    *
    * @generated from field: optional string page_token = 6;
    */
@@ -1099,7 +1101,16 @@ export type EvalPolicyRequest = Message<"workfort.policy.v1.EvalPolicyRequest"> 
   /**
    * Ask about any resource instead of a given one. resource must then be empty
    * (otherwise 400 Bad Request), EvalDecision.allowed means "allowed on at
-   * least one resource", and sources lists every grant with its scope.
+   * least one resource", and sources lists every grant that counts, with its
+   * scope.
+   *
+   * When a bundle grant's own scope and its assignment's scope both name a
+   * key, the grant counts only when one pattern matches everything the other
+   * does: the two are equal, or one of them is "*". Otherwise it doesn't
+   * count, even if some value matches both ("flow*" and "*-api" both match
+   * "flow-api"). So the answer can sometimes be "not allowed", or leave a
+   * principal out of "who may do X", when a matching resource exists. It is
+   * never "allowed" wrongly. To be sure, ask about the specific resource.
    *
    * @generated from field: bool anywhere = 8;
    */

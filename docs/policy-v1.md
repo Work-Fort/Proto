@@ -25,7 +25,8 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   ("all repositories, all branches").
 - **Scopes intersect.** For a bundle grant, the assignment's scope and the
   grant's own scope both apply. If both have the same key, the value must match
-  both patterns. A restriction is never overwritten or dropped: when either
+  both patterns ([`anywhere`](#eval) has no value, so it compares the patterns).
+  A restriction is never overwritten or dropped: when either
   scope has a key the checked permission doesn't support (it isn't in
   `Capability.scope_keys`), that grant doesn't apply. So assigning `writer`
   with scope `repo: flow*` gives `combine:repo:write` on `flow*`, and gives
@@ -42,7 +43,9 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
 - **Bare `*`** means every permission of the service whose policy it's in,
   privileged ones included. It's valid only in a service's own `rules`, unscoped,
   and never in a bundle. It's kept as written: a structured get returns `*`, and
-  a structured save stores `*`.
+  a structured save stores `*`. A scope whose every value is `*` counts as
+  unscoped; any other value, including `self`, is scoped. For existing rules
+  that give `*` with a scope, see [Gaps to close](#gaps-to-close-in-each-adoption-item).
 - **Aliases.** The names services use today stay accepted in their own rules
   and tests for at least one release (no breaking change). Each capability
   lists its aliases explicitly in `Capability.aliases`. Most are two-part
@@ -121,7 +124,7 @@ rollback need policy-admin.
 | `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save. |
 | `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
 | `POST <base>/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks and `comments_dropped`, never saves. Always `200` for a well-formed request; read `report.valid`. |
-| `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | May this person do X, who may do X, or everything a person can do; see [Eval](#eval). Each allowed decision lists every `GrantSource` (rule, bundle and assignment with its scope, matched principal, grant as written). `draft` evaluates an unsaved draft. `400` when both `principal` and `permission` are empty. `409` when the policy changed since the `page_token` was issued. |
+| `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | May this person do X, who may do X, or everything a person can do; see [Eval](#eval). Each allowed decision lists every `GrantSource` (rule, bundle and assignment with its scope, matched principal, grant as written). `draft` evaluates an unsaved draft. `400` when both `principal` and `permission` are empty. `409` when the policy revision or the bundle version changed since the `page_token` was issued. |
 | `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
 | `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
 | `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
@@ -166,15 +169,25 @@ in canonical form.
   `total` counts every match of the query, not just the page, and
   `next_page_token` is unset on the last page. Teams the service can't resolve
   are listed as `team:<slug>`.
-- **A page token belongs to one revision and one query.** Send the other fields
-  unchanged with it. If the policy has changed since, the service answers `409`
-  and the client restarts the list.
+- **A page token belongs to one policy revision, one bundle version
+  (`ListBundlesResponse.version`) and one query.** Send the other fields
+  unchanged with it. If the revision or the bundle version has changed since, the
+  service answers `409` and the client restarts the list.
 - **"Here" is `resource`.** A grant scoped by a key that `resource` lacks, in its
   own scope or its bundle assignment's, does not match. So a scoped grant never
   looks global.
 - **"Anywhere" is `anywhere: true`.** `resource` must then be empty (otherwise
   `400`), `allowed` means "allowed on at least one resource", and `sources` lists
-  every grant with its scope. It works with each question above.
+  every grant that counts, with its scope. It works with each question above.
+- **`anywhere` with two patterns on the same key.** When a grant's own scope and
+  its assignment's scope both name a key, the grant counts only when one pattern
+  matches everything the other does: the two are equal, or one of them is `*`.
+  Otherwise it doesn't count.
+  - **Limit:** `anywhere` can sometimes say "not allowed", or leave a principal
+    out of "who may do X", when a value matching both patterns exists. For
+    example, `flow*` and `*-api` both match `flow-api`, but the grant doesn't
+    count. It never says "allowed" wrongly. To be sure, ask about the specific
+    `resource`.
 - **Show both scopes.** For a bundle grant, `GrantSource.grant.scope` is the
   grant's own scope and `GrantSource.assignment_scope` is the assignment's. Both
   apply, so the editor needs both to show the full restriction.
@@ -220,6 +233,14 @@ Surveyed from each service's `master` on 2026-12-21.
   `bundle_assignments`, resolving them against Hive's cached bundles, and apply
   Hive's central assignments. Keep unmodeled keys on a structured replace. Move assertion tests into the document and run them on PUT and
   rollback. Return `GrantSource` from eval.
+- **All, existing rules with a scoped `*`:** the bare `*` is valid only unscoped.
+  Map a rule that gives `*` with a scope (one repository, project or team) to one
+  grant per ordinary permission of the service, each with the same scope, and
+  never to a privileged one. Such a rule therefore gives no privileged
+  permission after adoption. A scope whose every value is `*` (`repo: "*"`,
+  `project: "*"`, `team: "*"`) matches every resource and counts as unscoped,
+  so its `*` keeps the privileged permissions. Any other value, including
+  `self`, is scoped.
 - **Combine:** build `eval` on the existing `check` and add sources. All
   `policy` permissions and `agent-key:manage` are privileged. Map `branches[]` to one grant per branch
   pattern with scope `branch`.
