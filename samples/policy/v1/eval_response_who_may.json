@@ -1,0 +1,1 @@
+{"permission":"combine:repo:write","resource":{"branch":"master","repo":"flow"},"revision":"42","decisions":[{"principal":"team:flow","allowed":true,"sources":[{"kind":"bundle","bundle":"writer","bundle_assignment":"hive:flow-team-writes","matched_principal":"team:flow","grant":{"permission":"*:repo:write"}}]}]}

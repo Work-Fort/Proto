@@ -1,0 +1,558 @@
+syntax = "proto3";
+
+package workfort.policy.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policyv1";
+
+// workfort.policy.v1 is the authorization policy model and REST contract that
+// every WorkFort service serves, so one readable permission editor (Scope)
+// works across all apps (#workfort-product#227). HuJSON (permissions.hujson)
+// stays the import/export and Git format; these messages are the structured
+// view of the same document. The REST mapping, naming rules and the per-service
+// adoption map are in docs/policy-v1.md.
+//
+// A service that serves this contract lists "workfort.policy.v1" in
+// workfort.common.v1.ServiceManifest.capabilities (its GET /ui/health), and
+// Pylon passes it through, so Scope finds those services without probing.
+//
+// Routes are written below as <base>, the contract's own prefix:
+// `<api root>/policy/shared` ("/v1/policy/shared" for Flow and Hive,
+// "/api/v1/policy/shared" for Combine). It is separate from the policy routes
+// services already serve, which keep their own bodies. Each service advertises
+// its <base> in ServiceManifest.capability_base_paths["workfort.policy.v1"];
+// clients read it from there and never guess it.
+//
+// Permissions are composable in two layers (#workfort-product#240):
+//   1. shared bundles, owned by Hive and referenced by name;
+//   2. each service's own rules, which assign bundles and add app-specific
+//      grants.
+// Grants only add. There are no deny rules, so the effective permissions of a
+// principal are always the union of everything granted to it, and eval can
+// name the source of each answer.
+//
+// Permission names follow `<service>:<resource>:<action>` (for example
+// "combine:repo:write"); "*" is allowed for the service and the resource
+// ("*:*:read" is read everywhere, "combine:*:read" is every Combine read).
+// Parts never contain ":" (use "_" or "-" inside a part, as in
+// "combine:repo:forge_admin"). A service's existing names stay accepted in its
+// own rules and tests as aliases for at least one release; each Capability
+// lists its aliases explicitly. Most are two-part ("repo:write" for
+// "combine:repo:write"), but some older names already have three parts (Flow
+// "runtime:agents:write", Hive "team:memory:write"), so aliases are looked up
+// in Capability.aliases, never derived from the number of parts. Bundles are
+// shared across services, so their grants use canonical names only.
+
+// PolicyService is the REST contract, written as RPCs so it can move to
+// ConnectRPC unchanged. Each RPC names its REST route. Bodies are snake_case
+// ProtoJSON. Reads (capabilities, get, validate, eval, revisions) need the
+// service's policy-read permission; replace and rollback need policy-admin.
+service PolicyService {
+  // GET <base>/capabilities
+  rpc ListCapabilities(ListCapabilitiesRequest) returns (ListCapabilitiesResponse);
+  // GET <base>
+  rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
+  // PUT <base>. Validates and runs the document's assertion tests first;
+  // saves a new revision only if both pass.
+  rpc ReplacePolicy(ReplacePolicyRequest) returns (ReplacePolicyResponse);
+  // POST <base>/validate. Same checks as ReplacePolicy; never saves.
+  rpc ValidatePolicy(ValidatePolicyRequest) returns (ValidatePolicyResponse);
+  // POST <base>/eval. Who may do X, and why.
+  rpc EvalPolicy(EvalPolicyRequest) returns (EvalPolicyResponse);
+  // GET <base>/revisions?before=<revision>&limit=<n>
+  rpc ListPolicyRevisions(ListPolicyRevisionsRequest) returns (ListPolicyRevisionsResponse);
+  // GET <base>/revisions/{revision}
+  rpc GetPolicyRevision(GetPolicyRevisionRequest) returns (GetPolicyRevisionResponse);
+  // POST <base>/rollback. Saves the content of an earlier revision as a
+  // new revision, after the same validation and tests as ReplacePolicy.
+  rpc RollbackPolicy(RollbackPolicyRequest) returns (RollbackPolicyResponse);
+}
+
+// BundleService is served by Hive only (wi_1504c7e0): the shared bundles that
+// every service's policy references by name, Hive's own included.
+service BundleService {
+  // GET <base>/bundles
+  rpc ListBundles(ListBundlesRequest) returns (ListBundlesResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Capabilities: what makes the editor readable.
+
+// ListCapabilitiesRequest is empty (GET <base>/capabilities).
+message ListCapabilitiesRequest {}
+
+// ListCapabilitiesResponse is the body of GET <base>/capabilities: every
+// permission the service checks, in plain language, and the scope keys its
+// grants may use.
+message ListCapabilitiesResponse {
+  // Service name, the first part of its permission names (for example
+  // "combine").
+  string service = 1;
+  // Every permission the service checks.
+  repeated Capability capabilities = 2;
+  // Every scope key the service's grants may use. A service without scopes
+  // sends none.
+  repeated ScopeKey scope_keys = 3;
+}
+
+// Capability is one permission a service checks.
+message Capability {
+  // Canonical three-part name `<service>:<resource>:<action>` (for example
+  // "combine:repo:write").
+  string name = 1;
+  // Short plain-language label (for example "Push to repositories").
+  string label = 2;
+  // One or two plain-language sentences on what it allows.
+  string description = 3;
+  // Older names accepted as aliases of name (for example "repo:write").
+  repeated string aliases = 4;
+  // Privileged permissions (such as policy administration or forge admin)
+  // are valid only unscoped, and only a holder of policy-admin may put them
+  // in a bundle or assign a bundle that contains them. When cached bundles
+  // are past their max age, privileged grants from bundles fail closed.
+  bool privileged = 5;
+  // Scope keys (ScopeKey.key) that narrow this permission. Empty for
+  // privileged permissions and for permissions that cannot be narrowed.
+  repeated string scope_keys = 6;
+  // Optional grouping for the editor (for example "Repositories").
+  string category = 7;
+}
+
+// ScopeKey is one dimension that can narrow a grant, declared by the service
+// (Combine: "repo", "branch"; Hive: "team").
+message ScopeKey {
+  // Key used in Grant.scope (for example "repo").
+  string key = 1;
+  // Plain-language label (for example "Repository").
+  string label = 2;
+  string description = 3;
+  // Open value syntax: "glob" (shell-style pattern such as "proto" or
+  // "release/*"), "exact", or a service-specific syntax explained in
+  // description (Hive "team": "team:<id>", "self" or "*").
+  string value_syntax = 4;
+  // Example or special values the editor can offer (for example "self",
+  // "*").
+  repeated string examples = 5;
+}
+
+// ---------------------------------------------------------------------------
+// The policy document.
+
+// Policy is the structured form of a service's policy document. It carries
+// only the parts the service owns; keys of sibling services in a shared
+// permissions.hujson are not modeled here.
+//
+// A structured replace (PolicyDraft.policy) changes only groups,
+// bundle_assignments, rules and tests. The service must keep every other key
+// of the stored document unchanged: the ones in service_settings, sibling
+// services' keys, and any key it doesn't recognize.
+message Policy {
+  // Named principal groups, referenced as "group:<name>".
+  repeated Group groups = 1;
+  // Shared bundles (from Hive) assigned to principals.
+  repeated BundleAssignment bundle_assignments = 2;
+  // The service's own rules.
+  repeated Rule rules = 3;
+  // Assertion tests run before every save.
+  repeated AssertionTest tests = 4;
+  // Read-only: the service's own document keys that are not grants, by key
+  // (for example Nexus "limits" and "acls", or Sharkfin "public_channels",
+  // "autocomplete" and "hide"), so the editor can show them. Ignored in a
+  // structured draft, whatever it holds or leaves out: they change only
+  // through a hujson draft, or a rollback to a revision that had other values.
+  // Unset when the service has none.
+  google.protobuf.Struct service_settings = 5;
+}
+
+// Group is a named set of principals.
+message Group {
+  string name = 1;
+  // Principals, as in Rule.principals (groups may not nest unless the service
+  // says so in validation).
+  repeated string members = 2;
+}
+
+// Principals are open strings: a user or agent name (for example "kaz",
+// "flow-lead"), "group:<name>", "team:<slug>" (the effective members of a
+// Hive team), "*" (every authenticated principal), or another
+// service-specific form explained in its validation messages.
+//
+// Team membership is Hive's. A service that can't resolve a team's members
+// must not let a grant to that team authorize a concrete principal; see
+// EvalDecision.
+
+// Grant is one permission, optionally narrowed by scope.
+message Grant {
+  // Permission name, three-part or (in local rules and tests only) an alias.
+  // "*" is allowed for the service and the resource parts.
+  string permission = 1;
+  // Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
+  // value pattern. Empty means everything: the editor must show that plainly
+  // (for example "all repositories, all branches"). Privileged permissions
+  // must be unscoped.
+  map<string, string> scope = 2;
+}
+
+// BundleAssignment gives a shared bundle to principals, optionally narrowed by
+// scope (the same keys as Grant.scope). It is used in a service's own policy
+// (Policy.bundle_assignments) and for Hive's central assignments
+// (ListBundlesResponse.assignments).
+//
+// Assignment scope and grant scope intersect. For each grant of the bundle:
+//   - Every key of both scopes must match the resource. When both have the
+//     same key, the value must match both patterns; neither replaces the
+//     other.
+//   - If either scope has a key that the permission being checked doesn't
+//     support (it is not in Capability.scope_keys), the grant does not apply.
+//     The key is never dropped, so a "repo" assignment never turns a grant
+//     without repo support into a global one. For a wildcard grant this is
+//     decided for each concrete permission.
+// Privileged permissions support no scope keys. Validation rejects a scoped
+// assignment of a privileged bundle (issue code "privileged_scoped").
+message BundleAssignment {
+  // Stable ID, so eval can name the assignment. Optional in a service's own
+  // policy; always set, and unique, in Hive's central assignments.
+  string id = 1;
+  // Bundle name (Bundle.name).
+  string bundle = 2;
+  repeated string principals = 3;
+  // Empty adds no restriction: each grant keeps its own scope.
+  map<string, string> scope = 4;
+  string description = 5;
+}
+
+// Rule is one of the service's own rules: grants for principals.
+message Rule {
+  // Optional stable ID, so eval and validation can name the rule even when
+  // rules are reordered. When empty, rules are named by index ("rules[2]").
+  string id = 1;
+  repeated string principals = 2;
+  repeated Grant grants = 3;
+  // Plain-language note shown in the editor.
+  string description = 4;
+}
+
+// AssertionTest checks the policy before it is saved: the principal must have
+// every permission in allow and none in deny, on the given resource.
+message AssertionTest {
+  // Optional name shown in results.
+  string name = 1;
+  // A concrete principal (user or agent name), not a group.
+  string principal = 2;
+  // The resource acted on: scope key to a concrete value (for example
+  // repo "proto", branch "master"). Empty for unscoped permissions.
+  map<string, string> resource = 3;
+  // Permissions the principal must have.
+  repeated string allow = 4;
+  // Permissions the principal must not have.
+  repeated string deny = 5;
+}
+
+// ---------------------------------------------------------------------------
+// Bundles (served by Hive).
+
+// Bundle is a named, shared set of grants, owned by Hive (wi_1504c7e0).
+message Bundle {
+  // Stable name used in BundleAssignment.bundle (for example "reader").
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  // Grants with three-part permission names (for example "*:*:read").
+  repeated Grant grants = 4;
+  // True when any grant is privileged; only policy-admin may change or
+  // assign such a bundle.
+  bool privileged = 5;
+}
+
+// ListBundlesRequest is empty (GET <base>/bundles).
+message ListBundlesRequest {}
+
+// ListBundlesResponse is the body of Hive's GET <base>/bundles: the bundles
+// and Hive's central assignments of them, cached together.
+message ListBundlesResponse {
+  // Opaque version of this response; changes whenever a bundle or an
+  // assignment changes, including when a role's holders change.
+  string version = 1;
+  // How long a service may use its cached copy (for example 15 minutes).
+  // Past it, privileged grants from bundles fail closed and plain reads keep
+  // working until the next successful fetch.
+  google.protobuf.Duration max_age = 2;
+  repeated Bundle bundles = 3;
+  // Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
+  // service applies them together with its own Policy.bundle_assignments; the
+  // two only add to each other.
+  //
+  // Hive expands roles: an assignment to a role arrives with the role's
+  // current holders (user and agent names) as principals, and its description
+  // names the role. Consumers never resolve roles. Hive sends no "role:"
+  // principal, and a consumer that meets one matches it to nobody. Teams stay
+  // as "team:<slug>".
+  repeated BundleAssignment assignments = 4;
+}
+
+// ---------------------------------------------------------------------------
+// Get, replace and validate.
+
+// PolicyRevision is the metadata of one immutable saved version.
+message PolicyRevision {
+  // Increasing revision number; int64, a JSON string in ProtoJSON.
+  int64 revision = 1;
+  // Hex SHA-256 of the stored HuJSON document.
+  string sha256 = 2;
+  // Principal that saved it ("" or a service name for file loads).
+  string created_by = 3;
+  string note = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // Set when this revision was saved by a rollback to that revision.
+  optional int64 rolled_back_from = 6;
+}
+
+// PolicySnapshot is a policy document at one revision, in both forms.
+message PolicySnapshot {
+  PolicyRevision revision = 1;
+  // Structured form, for the editor.
+  Policy policy = 2;
+  // The HuJSON source of the service's part of the document, comments kept,
+  // for export and Git.
+  string hujson = 3;
+}
+
+// GetPolicyRequest is empty (GET <base>).
+message GetPolicyRequest {}
+
+// GetPolicyResponse is the body of GET <base>: the current revision.
+message GetPolicyResponse {
+  PolicySnapshot snapshot = 1;
+  // Whether the caller may replace the policy (and roll it back), worked out
+  // by the service for this request, API key scopes included. The editor uses
+  // it to offer Save; the service still checks every write.
+  bool can_replace = 2;
+}
+
+// PolicyDraft is a proposed document, in either form.
+message PolicyDraft {
+  oneof source {
+    // Structured document (from the editor). Keys it doesn't model are kept
+    // (see Policy). HuJSON comments attached to a group or rule (directly
+    // above it, on its line or inside it) are kept when the draft has a group
+    // with the same Group.name or a rule with the same non-empty Rule.id.
+    // Kept keys keep their comments too. All other comments are dropped and
+    // counted in ValidationReport.comments_dropped.
+    Policy policy = 1;
+    // HuJSON source (import). Comments are kept in the stored document.
+    string hujson = 2;
+  }
+}
+
+// ReplacePolicyRequest is the body of PUT <base>.
+message ReplacePolicyRequest {
+  PolicyDraft draft = 1;
+  // Optimistic concurrency: the revision the draft was based on. When set and
+  // not the current revision, the service answers 409 Conflict and saves
+  // nothing. int64, a JSON string in ProtoJSON.
+  optional int64 base_revision = 2;
+  // Why the change was made; stored on the revision.
+  string note = 3;
+}
+
+// ReplacePolicyResponse is the body of PUT <base>, and of 422 when the
+// draft is invalid or a test fails (saved is then false and revision unset).
+message ReplacePolicyResponse {
+  bool saved = 1;
+  // The new revision when saved.
+  PolicyRevision revision = 2;
+  ValidationReport report = 3;
+}
+
+// ValidatePolicyRequest is the body of POST <base>/validate.
+message ValidatePolicyRequest {
+  PolicyDraft draft = 1;
+}
+
+// ValidatePolicyResponse is the body of POST <base>/validate (always 200
+// when the request is well formed; read report.valid).
+message ValidatePolicyResponse {
+  ValidationReport report = 1;
+}
+
+// ValidationReport is the result of validating a draft and running its
+// assertion tests.
+message ValidationReport {
+  // True when there is no error-severity issue and every test passed.
+  bool valid = 1;
+  repeated ValidationIssue issues = 2;
+  repeated AssertionResult tests = 3;
+  // How many HuJSON comments of the stored document saving this draft drops
+  // (see PolicyDraft.policy). Validate returns it too, so the editor can warn
+  // before saving. Always 0 for a hujson draft and for a rollback. Doesn't
+  // affect valid.
+  uint32 comments_dropped = 4;
+}
+
+// ValidationIssue is one problem (or warning) in a draft.
+message ValidationIssue {
+  // Open severity: "error" (blocks saving) or "warning" (for example a
+  // deprecated alias).
+  string severity = 1;
+  // Open machine code, for example "unknown_permission", "unknown_scope_key",
+  // "privileged_scoped", "privileged_bundle_not_admin", "unknown_bundle",
+  // "unknown_group", "empty_principals", "invalid_pattern", "alias".
+  string code = 2;
+  // Location in the structured document, for example
+  // "rules[2].grants[0].permission" or "bundle_assignments[1].bundle".
+  string path = 3;
+  // Plain-language message.
+  string message = 4;
+  // For HuJSON drafts: 1-based line and column of the problem, when known.
+  optional uint32 line = 5;
+  optional uint32 column = 6;
+}
+
+// AssertionResult is the outcome of one AssertionTest permission check.
+message AssertionResult {
+  // Index of the test in Policy.tests.
+  uint32 test_index = 1;
+  string test_name = 2;
+  string principal = 3;
+  map<string, string> resource = 4;
+  // Permission checked, canonical form.
+  string permission = 5;
+  // What the test expected (true for allow, false for deny).
+  bool want_allowed = 6;
+  bool allowed = 7;
+  bool passed = 8;
+  // Why the permission was allowed (empty when denied).
+  repeated GrantSource sources = 9;
+}
+
+// ---------------------------------------------------------------------------
+// Eval: who may do X, and why.
+
+// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
+// answers "may this principal do X here, and why"; without one it answers
+// "who may do X here".
+message EvalPolicyRequest {
+  optional string principal = 1;
+  // Permission to check (canonical or alias).
+  string permission = 2;
+  // The resource acted on: scope key to a concrete value. Empty for
+  // unscoped permissions.
+  map<string, string> resource = 3;
+  // Evaluate this draft instead of the current revision (for the editor's
+  // "what if").
+  PolicyDraft draft = 4;
+}
+
+// EvalPolicyResponse is the body of POST <base>/eval.
+message EvalPolicyResponse {
+  // The permission in canonical form.
+  string permission = 1;
+  map<string, string> resource = 2;
+  // Revision evaluated; unset when a draft was evaluated. int64, a JSON
+  // string in ProtoJSON.
+  optional int64 revision = 3;
+  // One decision for the requested principal, or, without one, a decision
+  // for every principal that is allowed: groups and teams expanded to the
+  // members the service knows, a "*" grant as principal "*", and a team whose
+  // members the service doesn't know as "team:<slug>", unexpanded.
+  repeated EvalDecision decisions = 4;
+}
+
+// EvalDecision is the answer for one principal.
+//
+// Teams whose members the service can't resolve:
+//   - Listing (no principal in the request): one decision has the unexpanded
+//     "team:<slug>" as principal, and the same value as matched_principal in
+//     its source.
+//   - Concrete principal: the team grant must not authorize it. When no other
+//     grant allows the permission, the answer is allowed=false with
+//     denied_reason "team_membership_unknown". The service's own permission
+//     checks and assertion tests follow the same rule.
+message EvalDecision {
+  // A user or agent name, "*", or an unexpanded "team:<slug>" when listing.
+  string principal = 1;
+  bool allowed = 2;
+  // Every grant that allows it. Grants only add, so any one is enough; all
+  // are listed so the editor can explain each.
+  repeated GrantSource sources = 3;
+  // When not allowed: open reason, for example "no_grant",
+  // "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
+  // calling key's scopes narrow it out), "team_membership_unknown" (only a
+  // grant to a team whose members the service can't resolve would allow it).
+  string denied_reason = 4;
+}
+
+// GrantSource names where an allowing grant came from.
+message GrantSource {
+  // Open kind: "rule" (a local rule), "bundle" (a bundle assignment),
+  // "super_admin" (the service's built-in super-admin group), "bootstrap"
+  // (static daemon configuration).
+  string kind = 1;
+  // Rule.id, or "rules[<index>]" when the rule has no ID (kind "rule").
+  string rule = 2;
+  // Bundle name (kind "bundle").
+  string bundle = 3;
+  // Kind "bundle": BundleAssignment.id, or "bundle_assignments[<index>]" when
+  // it has none, for the service's own assignments; "hive:<id>" for Hive's
+  // central assignments.
+  string bundle_assignment = 4;
+  // How the principal matched: the principal entry that matched, for
+  // example "kaz", "group:leads", "team:flow", "*".
+  string matched_principal = 5;
+  // The grant as written in the rule or bundle.
+  Grant grant = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Revisions and rollback.
+
+// ListPolicyRevisionsRequest carries the query of GET <base>/revisions.
+message ListPolicyRevisionsRequest {
+  // Return revisions older than this one (newest first). int64, a JSON
+  // string in ProtoJSON; the query parameter is a plain number.
+  optional int64 before = 1;
+  // Page size; the service picks a default and a maximum.
+  optional uint32 limit = 2;
+}
+
+// ListPolicyRevisionsResponse is the body of GET <base>/revisions, newest
+// first.
+message ListPolicyRevisionsResponse {
+  repeated PolicyRevision revisions = 1;
+  // Pass as before to get the next page; unset on the last page.
+  optional int64 next_before = 2;
+}
+
+// GetPolicyRevisionRequest carries the path of
+// GET <base>/revisions/{revision}.
+message GetPolicyRevisionRequest {
+  int64 revision = 1;
+}
+
+// GetPolicyRevisionResponse is the body of GET <base>/revisions/{revision}.
+message GetPolicyRevisionResponse {
+  PolicySnapshot snapshot = 1;
+}
+
+// RollbackPolicyRequest is the body of POST <base>/rollback.
+// The service's whole part of the document is restored, service_settings
+// included; sibling services' keys are left alone.
+message RollbackPolicyRequest {
+  // Revision whose content becomes the new current revision.
+  int64 revision = 1;
+  // As in ReplacePolicyRequest.
+  optional int64 base_revision = 2;
+  string note = 3;
+}
+
+// RollbackPolicyResponse is the body of POST <base>/rollback (and of 422
+// when the old content no longer validates, for example because it names a
+// capability or bundle that is gone, or its tests fail).
+message RollbackPolicyResponse {
+  bool saved = 1;
+  PolicyRevision revision = 2;
+  ValidationReport report = 3;
+}

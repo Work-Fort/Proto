@@ -40,4 +40,16 @@ message ServiceManifest {
   // at most 256 bytes: no scheme, host, "..", "//", "\\", query, fragment or
   // percent-encoded traversal. Omitted from ProtoJSON when empty.
   map<string, string> notification_sounds = 14;
+  // Shared contracts the service serves, so callers find them without
+  // probing (for example "workfort.policy.v1": the service serves the
+  // workfort.policy.v1 REST contract). Open strings; unknown entries are
+  // ignored. Omitted from ProtoJSON when empty.
+  repeated string capabilities = 15;
+  // Where each contract in capabilities is served: capability name to base
+  // path (for example "workfort.policy.v1": "/v1/policy/shared", or
+  // "/api/v1/policy/shared" for Combine). Required for "workfort.policy.v1".
+  // Each value is a safe "/"-prefixed path relative to the service's base
+  // URL, without a trailing slash: no scheme, host, "..", "//", "\\", query
+  // or fragment. Omitted from ProtoJSON when empty.
+  map<string, string> capability_base_paths = 16;
 }

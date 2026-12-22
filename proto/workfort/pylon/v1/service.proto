@@ -42,6 +42,16 @@ message ServiceEntry {
   // workfort.common.v1.ServiceManifest.notification_sounds. Omitted when
   // empty.
   map<string, string> notification_sounds = 16;
+  // Shared contracts the service serves (for example "workfort.policy.v1"),
+  // copied from the service's workfort.common.v1.ServiceManifest.capabilities.
+  // Omitted when empty.
+  repeated string capabilities = 17;
+  // Capability name to the base path its contract is served under, relative
+  // to base_url (for example "workfort.policy.v1": "/v1/policy/shared"),
+  // copied from the service's
+  // workfort.common.v1.ServiceManifest.capability_base_paths. Omitted when
+  // empty.
+  map<string, string> capability_base_paths = 18;
 }
 
 // ServiceList is the body of `GET /api/services`.

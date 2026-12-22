@@ -1736,6 +1736,12 @@ impl serde::Serialize for ServiceManifest {
         if !self.notification_sounds.is_empty() {
             len += 1;
         }
+        if !self.capabilities.is_empty() {
+            len += 1;
+        }
+        if !self.capability_base_paths.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.common.v1.ServiceManifest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -1779,6 +1785,12 @@ impl serde::Serialize for ServiceManifest {
         if !self.notification_sounds.is_empty() {
             struct_ser.serialize_field("notification_sounds", &self.notification_sounds)?;
         }
+        if !self.capabilities.is_empty() {
+            struct_ser.serialize_field("capabilities", &self.capabilities)?;
+        }
+        if !self.capability_base_paths.is_empty() {
+            struct_ser.serialize_field("capability_base_paths", &self.capability_base_paths)?;
+        }
         struct_ser.end()
     }
 }
@@ -1810,6 +1822,9 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
             "commandsPath",
             "notification_sounds",
             "notificationSounds",
+            "capabilities",
+            "capability_base_paths",
+            "capabilityBasePaths",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1828,6 +1843,8 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
             Metadata,
             CommandsPath,
             NotificationSounds,
+            Capabilities,
+            CapabilityBasePaths,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1864,6 +1881,8 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                             "metadata" => Ok(GeneratedField::Metadata),
                             "commandsPath" | "commands_path" => Ok(GeneratedField::CommandsPath),
                             "notificationSounds" | "notification_sounds" => Ok(GeneratedField::NotificationSounds),
+                            "capabilities" => Ok(GeneratedField::Capabilities),
+                            "capabilityBasePaths" | "capability_base_paths" => Ok(GeneratedField::CapabilityBasePaths),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1897,6 +1916,8 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                 let mut metadata__ = None;
                 let mut commands_path__ = None;
                 let mut notification_sounds__ = None;
+                let mut capabilities__ = None;
+                let mut capability_base_paths__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -1985,6 +2006,20 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::Capabilities => {
+                            if capabilities__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("capabilities"));
+                            }
+                            capabilities__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CapabilityBasePaths => {
+                            if capability_base_paths__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("capabilityBasePaths"));
+                            }
+                            capability_base_paths__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2005,6 +2040,8 @@ impl<'de> serde::Deserialize<'de> for ServiceManifest {
                     metadata: metadata__,
                     commands_path: commands_path__,
                     notification_sounds: notification_sounds__.unwrap_or_default(),
+                    capabilities: capabilities__.unwrap_or_default(),
+                    capability_base_paths: capability_base_paths__.unwrap_or_default(),
                 })
             }
         }
