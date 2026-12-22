@@ -38,8 +38,15 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/promote_web_bundle_request.json` | `workfort.combine.v1.PromoteWebBundleRequest` (first promotion, prior revision 0) |
 | `combine/v1/promote_web_bundle_response.json` | `workfort.combine.v1.PromoteWebBundleResponse` |
 | `combine/v1/web_bundle_error_stale_revision.json` | `workfort.combine.v1.WebBundleError` (`409`) |
+| `combine/v1/web_bundle_error_job_conflict.json` | `workfort.combine.v1.WebBundleError` (`409`, with the job's existing receipt) |
+| `combine/v1/get_web_bundle_visibility_request.json` | `workfort.combine.v1.GetWebBundleVisibilityRequest` |
+| `combine/v1/get_web_bundle_visibility_response.json` | `workfort.combine.v1.GetWebBundleVisibilityResponse` (`signed_in`, caller may change it) |
+| `combine/v1/get_web_bundle_visibility_response_default.json` | `workfort.combine.v1.GetWebBundleVisibilityResponse` (never set: `team`, no last change) |
+| `combine/v1/set_web_bundle_visibility_request.json` | `workfort.combine.v1.SetWebBundleVisibilityRequest` |
+| `combine/v1/set_web_bundle_visibility_response.json` | `workfort.combine.v1.SetWebBundleVisibilityResponse` |
 | `combine/v1/list_promoted_web_bundles_request.json` | `workfort.combine.v1.ListPromotedWebBundlesRequest` |
-| `combine/v1/list_promoted_web_bundles_response.json` | `workfort.combine.v1.ListPromotedWebBundlesResponse` |
+| `combine/v1/list_promoted_web_bundles_request_all_projects.json` | `workfort.combine.v1.ListPromotedWebBundlesRequest` (every project, two teams) |
+| `combine/v1/list_promoted_web_bundles_response.json` | `workfort.combine.v1.ListPromotedWebBundlesResponse` (with visibility, project name and owning team) |
 | `combine/v1/list_web_bundle_builds_response.json` | `workfort.combine.v1.ListWebBundleBuildsResponse` (two commits, one digest) |
 | `arcade/v1/list_save_slots_request.json` | `workfort.arcade.v1.ListSaveSlotsRequest` |
 | `arcade/v1/list_save_slots_response.json` | `workfort.arcade.v1.ListSaveSlotsResponse` (own, forked, shared and empty slots) |

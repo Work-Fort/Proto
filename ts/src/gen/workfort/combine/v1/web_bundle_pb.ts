@@ -6,13 +6,15 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { ActorRef } from "../../common/v1/refs_pb.js";
+import { file_workfort_common_v1_refs } from "../../common/v1/refs_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/combine/v1/web_bundle.proto.
  */
 export const file_workfort_combine_v1_web_bundle: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIqABChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhIKCnNvdXJjZV9zaGEYAyABKAkSDgoGam9iX2lkGAQgASgJEjgKCG1hbmlmZXN0GAUgASgLMiYud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVNYW5pZmVzdCKxAQocQmVnaW5XZWJCdW5kbGVVcGxvYWRSZXNwb25zZRIRCgl1cGxvYWRfaWQYASABKAkSFgoObWlzc2luZ19zaGEyNTYYAiADKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoHcmVjZWlwdBgEIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCI/ChpVcGxvYWRXZWJCdW5kbGVGaWxlUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkSDgoGc2hhMjU2GAIgASgJIjsKG1VwbG9hZFdlYkJ1bmRsZUZpbGVSZXNwb25zZRIOCgZzaGEyNTYYASABKAkSDAoEc2l6ZRgCIAEoAyIzCh5Db21wbGV0ZVdlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJIlkKH0NvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVzcG9uc2USNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCKcAQoQV2ViQnVuZGxlUmVjZWlwdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCK0AQoWV2ViQnVuZGxlUmVsZWFzZVRhcmdldBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRISCgpzb3VyY2Vfc2hhGAQgASgJEg4KBmRpZ2VzdBgFIAEoCRIkChdleHBlY3RlZF9wcmlvcl9yZXZpc2lvbhgGIAEoA0gAiAEBQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiKxAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEg4KBmRpZ2VzdBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoAxISCgpzb3VyY2Vfc2hhGAYgASgJEi8KC3Byb21vdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJWChdQcm9tb3RlV2ViQnVuZGxlUmVxdWVzdBI7CgZ0YXJnZXQYASABKAsyKy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQiVgoYUHJvbW90ZVdlYkJ1bmRsZVJlc3BvbnNlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uIoEBCh1MaXN0UHJvbW90ZWRXZWJCdW5kbGVzUmVxdWVzdBITCgtwcm9qZWN0X2lkcxgBIAMoCRITCgt0aXRsZV9xdWVyeRgCIAEoCRIPCgdjaGFubmVsGAMgASgJEhEKCXBhZ2Vfc2l6ZRgEIAEoBRISCgpwYWdlX3Rva2VuGAUgASgJInIKHkxpc3RQcm9tb3RlZFdlYkJ1bmRsZXNSZXNwb25zZRI3CgdidW5kbGVzGAEgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5Qcm9tb3RlZFdlYkJ1bmRsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkihQEKEVByb21vdGVkV2ViQnVuZGxlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoImgKGkxpc3RXZWJCdW5kbGVCdWlsZHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJrChtMaXN0V2ViQnVuZGxlQnVpbGRzUmVzcG9uc2USMwoGYnVpbGRzGAEgAygLMiMud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVCdWlsZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiXwoOV2ViQnVuZGxlQnVpbGQSNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdBIVCg1saXZlX2NoYW5uZWxzGAIgAygJInMKDldlYkJ1bmRsZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRJCChFjdXJyZW50X3Byb21vdGlvbhgDIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uQkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21iaW5lL3YxO2NvbWJpbmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIqABChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhIKCnNvdXJjZV9zaGEYAyABKAkSDgoGam9iX2lkGAQgASgJEjgKCG1hbmlmZXN0GAUgASgLMiYud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVNYW5pZmVzdCKxAQocQmVnaW5XZWJCdW5kbGVVcGxvYWRSZXNwb25zZRIRCgl1cGxvYWRfaWQYASABKAkSFgoObWlzc2luZ19zaGEyNTYYAiADKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoHcmVjZWlwdBgEIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCI/ChpVcGxvYWRXZWJCdW5kbGVGaWxlUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkSDgoGc2hhMjU2GAIgASgJIjsKG1VwbG9hZFdlYkJ1bmRsZUZpbGVSZXNwb25zZRIOCgZzaGEyNTYYASABKAkSDAoEc2l6ZRgCIAEoAyIzCh5Db21wbGV0ZVdlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJIlkKH0NvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVzcG9uc2USNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCKcAQoQV2ViQnVuZGxlUmVjZWlwdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCK0AQoWV2ViQnVuZGxlUmVsZWFzZVRhcmdldBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRISCgpzb3VyY2Vfc2hhGAQgASgJEg4KBmRpZ2VzdBgFIAEoCRIkChdleHBlY3RlZF9wcmlvcl9yZXZpc2lvbhgGIAEoA0gAiAEBQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiKxAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEg4KBmRpZ2VzdBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoAxISCgpzb3VyY2Vfc2hhGAYgASgJEi8KC3Byb21vdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJWChdQcm9tb3RlV2ViQnVuZGxlUmVxdWVzdBI7CgZ0YXJnZXQYASABKAsyKy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQiVgoYUHJvbW90ZVdlYkJ1bmRsZVJlc3BvbnNlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uItUBChNXZWJCdW5kbGVWaXNpYmlsaXR5EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkSMAoKdXBkYXRlZF9ieRgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpjYW5fY2hhbmdlGAcgASgIIlUKHUdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJIl4KHkdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXNwb25zZRI8Cgp2aXNpYmlsaXR5GAEgASgLMigud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVWaXNpYmlsaXR5ImkKHVNldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkiXgoeU2V0V2ViQnVuZGxlVmlzaWJpbGl0eVJlc3BvbnNlEjwKCnZpc2liaWxpdHkYASABKAsyKC53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVZpc2liaWxpdHkiqQEKHUxpc3RQcm9tb3RlZFdlYkJ1bmRsZXNSZXF1ZXN0EhMKC3Byb2plY3RfaWRzGAEgAygJEhMKC3RpdGxlX3F1ZXJ5GAIgASgJEg8KB2NoYW5uZWwYAyABKAkSEQoJcGFnZV9zaXplGAQgASgFEhIKCnBhZ2VfdG9rZW4YBSABKAkSFAoMYWxsX3Byb2plY3RzGAYgASgIEhAKCHRlYW1faWRzGAcgAygJInIKHkxpc3RQcm9tb3RlZFdlYkJ1bmRsZXNSZXNwb25zZRI3CgdidW5kbGVzGAEgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5Qcm9tb3RlZFdlYkJ1bmRsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAki2wEKEVByb21vdGVkV2ViQnVuZGxlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoEhIKCnZpc2liaWxpdHkYAyABKAkSFAoMcHJvamVjdF9uYW1lGAQgASgJEg8KB3RlYW1faWQYBSABKAkSGQoRdGVhbV9kaXNwbGF5X25hbWUYBiABKAkiaAoaTGlzdFdlYkJ1bmRsZUJ1aWxkc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJImsKG0xpc3RXZWJCdW5kbGVCdWlsZHNSZXNwb25zZRIzCgZidWlsZHMYASADKAsyIy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZUJ1aWxkEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJfCg5XZWJCdW5kbGVCdWlsZBI2CgdyZWNlaXB0GAEgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0EhUKDWxpdmVfY2hhbm5lbHMYAiADKAkitAEKDldlYkJ1bmRsZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRJCChFjdXJyZW50X3Byb21vdGlvbhgDIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uEj8KEGV4aXN0aW5nX3JlY2VpcHQYBCABKAsyJS53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlY2VpcHRCQVo/Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbWJpbmUvdjE7Y29tYmluZXYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_common_v1_refs]);
 
 /**
  * WebBundleFile is one entry of the file index.
@@ -167,6 +169,12 @@ export const WebBundleManifestSchema: GenMessage<WebBundleManifest> = /*@__PURE_
  * it and reserve space before any file is sent. Repeating the request for the
  * same job and content resumes the upload, or returns the receipt if it is
  * complete.
+ *
+ * A job can run again under the same ID and build slightly different files.
+ * Until the job's upload is completed, a request with different content or
+ * another source SHA replaces the unfinished upload and releases its reserved
+ * space. Only after completion is such a request refused, with 409
+ * job_conflict and the existing receipt.
  *
  * @generated from message workfort.combine.v1.BeginWebBundleUploadRequest
  */
@@ -585,24 +593,211 @@ export const PromoteWebBundleResponseSchema: GenMessage<PromoteWebBundleResponse
   messageDesc(file_workfort_combine_v1_web_bundle, 14);
 
 /**
+ * WebBundleVisibility is the setting for one project, game and channel.
+ *
+ * @generated from message workfort.combine.v1.WebBundleVisibility
+ */
+export type WebBundleVisibility = Message<"workfort.combine.v1.WebBundleVisibility"> & {
+  /**
+   * Hive project ID.
+   *
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * Stable game ID in the project.
+   *
+   * @generated from field: string game_id = 2;
+   */
+  gameId: string;
+
+  /**
+   * Open lowercase channel name.
+   *
+   * @generated from field: string channel = 3;
+   */
+  channel: string;
+
+  /**
+   * "team" or "signed_in"; see above. Combine always fills it in, also when
+   * nobody ever set it.
+   *
+   * @generated from field: string visibility = 4;
+   */
+  visibility: string;
+
+  /**
+   * Who changed the setting last. Unset when nobody ever changed it, and when
+   * the caller isn't in the owning team: other players never see its members.
+   *
+   * @generated from field: workfort.common.v1.ActorRef updated_by = 5;
+   */
+  updatedBy?: ActorRef | undefined;
+
+  /**
+   * When the setting was changed last. Unset whenever updated_by is.
+   *
+   * @generated from field: google.protobuf.Timestamp updated_at = 6;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * True when the caller may change this setting. A hint for showing the
+   * control; Combine checks again on every change.
+   *
+   * @generated from field: bool can_change = 7;
+   */
+  canChange: boolean;
+};
+
+/**
+ * Describes the message workfort.combine.v1.WebBundleVisibility.
+ * Use `create(WebBundleVisibilitySchema)` to create a new message.
+ */
+export const WebBundleVisibilitySchema: GenMessage<WebBundleVisibility> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 15);
+
+/**
+ * GetWebBundleVisibilityRequest reads the setting of one channel of a game.
+ * All fields are required.
+ *
+ * @generated from message workfort.combine.v1.GetWebBundleVisibilityRequest
+ */
+export type GetWebBundleVisibilityRequest = Message<"workfort.combine.v1.GetWebBundleVisibilityRequest"> & {
+  /**
+   * Hive project ID.
+   *
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * Stable game ID in the project.
+   *
+   * @generated from field: string game_id = 2;
+   */
+  gameId: string;
+
+  /**
+   * Open lowercase channel name.
+   *
+   * @generated from field: string channel = 3;
+   */
+  channel: string;
+};
+
+/**
+ * Describes the message workfort.combine.v1.GetWebBundleVisibilityRequest.
+ * Use `create(GetWebBundleVisibilityRequestSchema)` to create a new message.
+ */
+export const GetWebBundleVisibilityRequestSchema: GenMessage<GetWebBundleVisibilityRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 16);
+
+/**
+ * GetWebBundleVisibilityResponse carries the current setting.
+ *
+ * @generated from message workfort.combine.v1.GetWebBundleVisibilityResponse
+ */
+export type GetWebBundleVisibilityResponse = Message<"workfort.combine.v1.GetWebBundleVisibilityResponse"> & {
+  /**
+   * @generated from field: workfort.combine.v1.WebBundleVisibility visibility = 1;
+   */
+  visibility?: WebBundleVisibility | undefined;
+};
+
+/**
+ * Describes the message workfort.combine.v1.GetWebBundleVisibilityResponse.
+ * Use `create(GetWebBundleVisibilityResponseSchema)` to create a new message.
+ */
+export const GetWebBundleVisibilityResponseSchema: GenMessage<GetWebBundleVisibilityResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 17);
+
+/**
+ * SetWebBundleVisibilityRequest changes the setting of one channel of a game.
+ * Other channels keep theirs. All fields are required.
+ *
+ * @generated from message workfort.combine.v1.SetWebBundleVisibilityRequest
+ */
+export type SetWebBundleVisibilityRequest = Message<"workfort.combine.v1.SetWebBundleVisibilityRequest"> & {
+  /**
+   * Hive project ID.
+   *
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * Stable game ID in the project.
+   *
+   * @generated from field: string game_id = 2;
+   */
+  gameId: string;
+
+  /**
+   * Open lowercase channel name.
+   *
+   * @generated from field: string channel = 3;
+   */
+  channel: string;
+
+  /**
+   * "team" or "signed_in". An empty or unknown value is refused with
+   * invalid_request and changes nothing.
+   *
+   * @generated from field: string visibility = 4;
+   */
+  visibility: string;
+};
+
+/**
+ * Describes the message workfort.combine.v1.SetWebBundleVisibilityRequest.
+ * Use `create(SetWebBundleVisibilityRequestSchema)` to create a new message.
+ */
+export const SetWebBundleVisibilityRequestSchema: GenMessage<SetWebBundleVisibilityRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 18);
+
+/**
+ * SetWebBundleVisibilityResponse carries the setting after the change.
+ *
+ * @generated from message workfort.combine.v1.SetWebBundleVisibilityResponse
+ */
+export type SetWebBundleVisibilityResponse = Message<"workfort.combine.v1.SetWebBundleVisibilityResponse"> & {
+  /**
+   * @generated from field: workfort.combine.v1.WebBundleVisibility visibility = 1;
+   */
+  visibility?: WebBundleVisibility | undefined;
+};
+
+/**
+ * Describes the message workfort.combine.v1.SetWebBundleVisibilityResponse.
+ * Use `create(SetWebBundleVisibilityResponseSchema)` to create a new message.
+ */
+export const SetWebBundleVisibilityResponseSchema: GenMessage<SetWebBundleVisibilityResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 19);
+
+/**
  * ListPromotedWebBundlesRequest lists what is live. The caller's access, the
- * project set, the channel and the title search are all applied before paging.
+ * projects, the teams, the channel and the text search are all applied before
+ * paging.
  * Sent as a POST body, because the project set can be too long for a URL.
  *
  * @generated from message workfort.combine.v1.ListPromotedWebBundlesRequest
  */
 export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPromotedWebBundlesRequest"> & {
   /**
-   * Hive project IDs to list. An empty set never means all projects: it
-   * returns an empty list. Projects the caller can't see are skipped without
-   * an error.
+   * Hive project IDs to list. An empty set never means all projects: without
+   * all_projects it returns an empty list. Projects the caller can't see are
+   * skipped without an error.
    *
    * @generated from field: repeated string project_ids = 1;
    */
   projectIds: string[];
 
   /**
-   * Case-insensitive text to find in the title; empty matches every title.
+   * Case-insensitive text to find in the game's title or in the display name
+   * of the team that owns it; a match in either is enough. Empty matches every
+   * game.
    *
    * @generated from field: string title_query = 2;
    */
@@ -631,6 +826,24 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
    * @generated from field: string page_token = 5;
    */
   pageToken: string;
+
+  /**
+   * True lists every project, still only the games the caller may see. Sending
+   * project_ids as well is refused with invalid_request. False or missing
+   * lists project_ids only.
+   *
+   * @generated from field: bool all_projects = 6;
+   */
+  allProjects: boolean;
+
+  /**
+   * Hive team IDs: keep only games owned by one of these teams. Empty means no
+   * team filter. It only narrows what all_projects or project_ids selects and
+   * never adds anything, so with neither of them the list stays empty.
+   *
+   * @generated from field: repeated string team_ids = 7;
+   */
+  teamIds: string[];
 };
 
 /**
@@ -638,7 +851,7 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
  * Use `create(ListPromotedWebBundlesRequestSchema)` to create a new message.
  */
 export const ListPromotedWebBundlesRequestSchema: GenMessage<ListPromotedWebBundlesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 15);
+  messageDesc(file_workfort_combine_v1_web_bundle, 20);
 
 /**
  * ListPromotedWebBundlesResponse is one page, in a stable order: by title,
@@ -665,10 +878,12 @@ export type ListPromotedWebBundlesResponse = Message<"workfort.combine.v1.ListPr
  * Use `create(ListPromotedWebBundlesResponseSchema)` to create a new message.
  */
 export const ListPromotedWebBundlesResponseSchema: GenMessage<ListPromotedWebBundlesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 16);
+  messageDesc(file_workfort_combine_v1_web_bundle, 21);
 
 /**
- * PromotedWebBundle is one live build with what a launcher shows for it.
+ * PromotedWebBundle is one live build with what a launcher shows for it. The
+ * project and team names are there for every caller who may see the game, also
+ * outside the owning team, so a launcher needs no access to Hive.
  *
  * @generated from message workfort.combine.v1.PromotedWebBundle
  */
@@ -682,6 +897,37 @@ export type PromotedWebBundle = Message<"workfort.combine.v1.PromotedWebBundle">
    * @generated from field: workfort.combine.v1.WebBundleLaunch launch = 2;
    */
   launch?: WebBundleLaunch | undefined;
+
+  /**
+   * Who may see the game on this entry's channel: "team" or "signed_in". Read
+   * an empty or unknown value as "team".
+   *
+   * @generated from field: string visibility = 3;
+   */
+  visibility: string;
+
+  /**
+   * Name of the project, for display. Names can change; the ID in promotion
+   * doesn't.
+   *
+   * @generated from field: string project_name = 4;
+   */
+  projectName: string;
+
+  /**
+   * Hive ID of the team that owns the project, as used in
+   * ListPromotedWebBundlesRequest.team_ids.
+   *
+   * @generated from field: string team_id = 5;
+   */
+  teamId: string;
+
+  /**
+   * Display name of that team.
+   *
+   * @generated from field: string team_display_name = 6;
+   */
+  teamDisplayName: string;
 };
 
 /**
@@ -689,7 +935,7 @@ export type PromotedWebBundle = Message<"workfort.combine.v1.PromotedWebBundle">
  * Use `create(PromotedWebBundleSchema)` to create a new message.
  */
 export const PromotedWebBundleSchema: GenMessage<PromotedWebBundle> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 17);
+  messageDesc(file_workfort_combine_v1_web_bundle, 22);
 
 /**
  * ListWebBundleBuildsRequest lists every stored build of one game, promoted
@@ -733,7 +979,7 @@ export type ListWebBundleBuildsRequest = Message<"workfort.combine.v1.ListWebBun
  * Use `create(ListWebBundleBuildsRequestSchema)` to create a new message.
  */
 export const ListWebBundleBuildsRequestSchema: GenMessage<ListWebBundleBuildsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 18);
+  messageDesc(file_workfort_combine_v1_web_bundle, 23);
 
 /**
  * ListWebBundleBuildsResponse is one page of builds, newest upload first.
@@ -759,7 +1005,7 @@ export type ListWebBundleBuildsResponse = Message<"workfort.combine.v1.ListWebBu
  * Use `create(ListWebBundleBuildsResponseSchema)` to create a new message.
  */
 export const ListWebBundleBuildsResponseSchema: GenMessage<ListWebBundleBuildsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 19);
+  messageDesc(file_workfort_combine_v1_web_bundle, 24);
 
 /**
  * WebBundleBuild is one build of a game.
@@ -788,7 +1034,7 @@ export type WebBundleBuild = Message<"workfort.combine.v1.WebBundleBuild"> & {
  * Use `create(WebBundleBuildSchema)` to create a new message.
  */
 export const WebBundleBuildSchema: GenMessage<WebBundleBuild> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 20);
+  messageDesc(file_workfort_combine_v1_web_bundle, 25);
 
 /**
  * WebBundleError is the body of a refused web bundle request.
@@ -817,6 +1063,15 @@ export type WebBundleError = Message<"workfort.combine.v1.WebBundleError"> & {
    * @generated from field: workfort.combine.v1.WebBundlePromotion current_promotion = 3;
    */
   currentPromotion?: WebBundlePromotion | undefined;
+
+  /**
+   * With job_conflict: the receipt of the upload this job already completed.
+   * A job that ran again can finish with it, after checking that its source
+   * SHA is the job's own. Unset with every other code.
+   *
+   * @generated from field: workfort.combine.v1.WebBundleReceipt existing_receipt = 4;
+   */
+  existingReceipt?: WebBundleReceipt | undefined;
 };
 
 /**
@@ -824,5 +1079,5 @@ export type WebBundleError = Message<"workfort.combine.v1.WebBundleError"> & {
  * Use `create(WebBundleErrorSchema)` to create a new message.
  */
 export const WebBundleErrorSchema: GenMessage<WebBundleError> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 21);
+  messageDesc(file_workfort_combine_v1_web_bundle, 26);
 

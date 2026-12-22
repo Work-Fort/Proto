@@ -109,7 +109,54 @@ fn promotion() {
     assert_eq!(req.project_ids, ["prj_moose", "prj_demo"]);
     let list: ListPromotedWebBundlesResponse =
         sample("combine/v1/list_promoted_web_bundles_response.json");
-    assert_eq!(list.bundles[0].launch.as_ref().unwrap().cover, "cover.webp");
+    let entry = &list.bundles[0];
+    assert_eq!(entry.launch.as_ref().unwrap().cover, "cover.webp");
+    assert_eq!(entry.visibility, "signed_in");
+    assert_eq!(entry.project_name, "Antler Dash");
+    assert_eq!(entry.team_id, "team_moose");
+    assert_eq!(entry.team_display_name, "Moose Games");
+
+    let all: ListPromotedWebBundlesRequest =
+        sample("combine/v1/list_promoted_web_bundles_request_all_projects.json");
+    assert!(all.all_projects && all.project_ids.is_empty());
+    assert_eq!(all.team_ids, ["team_moose", "team_elk"]);
+    let old: ListPromotedWebBundlesRequest = from_wire_json("{}").unwrap();
+    assert!(!old.all_projects && old.team_ids.is_empty());
+}
+
+#[test]
+fn visibility() {
+    let get: GetWebBundleVisibilityRequest =
+        sample("combine/v1/get_web_bundle_visibility_request.json");
+    assert_eq!(get.channel, "live");
+    let set: SetWebBundleVisibilityRequest =
+        sample("combine/v1/set_web_bundle_visibility_request.json");
+    assert_eq!(set.visibility, "signed_in");
+
+    let got: GetWebBundleVisibilityResponse =
+        sample("combine/v1/get_web_bundle_visibility_response.json");
+    let after: SetWebBundleVisibilityResponse =
+        sample("combine/v1/set_web_bundle_visibility_response.json");
+    assert_eq!(got.visibility, after.visibility);
+    let setting = got.visibility.unwrap();
+    assert_eq!(setting.visibility, "signed_in");
+    assert_eq!(setting.updated_by.unwrap().username, "kaz");
+    assert!(setting.updated_at.is_some() && setting.can_change);
+
+    let untouched: GetWebBundleVisibilityResponse =
+        sample("combine/v1/get_web_bundle_visibility_response_default.json");
+    let setting = untouched.visibility.unwrap();
+    assert_eq!(setting.visibility, "team");
+    assert!(setting.updated_by.is_none() && setting.updated_at.is_none() && !setting.can_change);
+}
+
+#[test]
+fn job_conflict_returns_the_receipt() {
+    let error: WebBundleError = sample("combine/v1/web_bundle_error_job_conflict.json");
+    assert_eq!(error.code, "job_conflict");
+    assert_eq!(error.existing_receipt.unwrap().digest, DIGEST);
+    let other: WebBundleError = from_wire_json(r#"{"code":"too_large"}"#).unwrap();
+    assert!(other.existing_receipt.is_none());
 }
 
 #[test]

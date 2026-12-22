@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.combine.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
 
@@ -69,6 +70,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 // be added):
 //
 //   code            HTTP  meaning
+//   invalid_request 400   the request contradicts itself or has a value that
+//                         isn't allowed, for example all_projects together
+//                         with project_ids, or an unknown visibility
 //   invalid_bundle  422   the file index or launch metadata breaks a rule
 //   invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
 //   too_large       413   over the limit on bundle size, file size or number
@@ -80,8 +84,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //                         size; nothing is stored and the file can be sent
 //                         again
 //   missing_files   409   complete was called before every file was uploaded
-//   job_conflict    409   the job already uploaded different content, or named
-//                         a different source SHA
+//   job_conflict    409   the job already completed an upload for this game
+//                         with different content or another source SHA; never
+//                         sent before that upload was completed.
+//                         existing_receipt has the receipt
 //   no_receipt      422   promotion target without a receipt for the same
 //                         project, game, source SHA and digest
 //   stale_revision  409   expected_prior_revision isn't the current revision
@@ -146,6 +152,12 @@ message WebBundleManifest {
 // it and reserve space before any file is sent. Repeating the request for the
 // same job and content resumes the upload, or returns the receipt if it is
 // complete.
+//
+// A job can run again under the same ID and build slightly different files.
+// Until the job's upload is completed, a request with different content or
+// another source SHA replaces the unfinished upload and releases its reserved
+// space. Only after completion is such a request refused, with 409
+// job_conflict and the existing receipt.
 message BeginWebBundleUploadRequest {
   // Hive project ID.
   string project_id = 1;
@@ -286,17 +298,90 @@ message PromoteWebBundleResponse {
 }
 
 // ---------------------------------------------------------------------------
+// Visibility: who may see and play the promoted builds of a game on one
+// channel. The owning team sets it.
+//
+// Visibility is an open lowercase string:
+//
+//   team       members of the team that owns the project (the default)
+//   signed_in  every signed-in user of the fort
+//
+// Readers treat an empty or unknown value as "team", never as wider access.
+// Each channel has its own setting, so opening one channel never opens
+// another. It covers the builds that are or were promoted on that channel;
+// builds that were never promoted on it stay with the owning team.
+
+// WebBundleVisibility is the setting for one project, game and channel.
+message WebBundleVisibility {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Open lowercase channel name.
+  string channel = 3;
+  // "team" or "signed_in"; see above. Combine always fills it in, also when
+  // nobody ever set it.
+  string visibility = 4;
+  // Who changed the setting last. Unset when nobody ever changed it, and when
+  // the caller isn't in the owning team: other players never see its members.
+  workfort.common.v1.ActorRef updated_by = 5;
+  // When the setting was changed last. Unset whenever updated_by is.
+  google.protobuf.Timestamp updated_at = 6;
+  // True when the caller may change this setting. A hint for showing the
+  // control; Combine checks again on every change.
+  bool can_change = 7;
+}
+
+// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
+// All fields are required.
+message GetWebBundleVisibilityRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Open lowercase channel name.
+  string channel = 3;
+}
+
+// GetWebBundleVisibilityResponse carries the current setting.
+message GetWebBundleVisibilityResponse {
+  WebBundleVisibility visibility = 1;
+}
+
+// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
+// Other channels keep theirs. All fields are required.
+message SetWebBundleVisibilityRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Open lowercase channel name.
+  string channel = 3;
+  // "team" or "signed_in". An empty or unknown value is refused with
+  // invalid_request and changes nothing.
+  string visibility = 4;
+}
+
+// SetWebBundleVisibilityResponse carries the setting after the change.
+message SetWebBundleVisibilityResponse {
+  WebBundleVisibility visibility = 1;
+}
+
+// ---------------------------------------------------------------------------
 // Lists.
 
 // ListPromotedWebBundlesRequest lists what is live. The caller's access, the
-// project set, the channel and the title search are all applied before paging.
+// projects, the teams, the channel and the text search are all applied before
+// paging.
 // Sent as a POST body, because the project set can be too long for a URL.
 message ListPromotedWebBundlesRequest {
-  // Hive project IDs to list. An empty set never means all projects: it
-  // returns an empty list. Projects the caller can't see are skipped without
-  // an error.
+  // Hive project IDs to list. An empty set never means all projects: without
+  // all_projects it returns an empty list. Projects the caller can't see are
+  // skipped without an error.
   repeated string project_ids = 1;
-  // Case-insensitive text to find in the title; empty matches every title.
+  // Case-insensitive text to find in the game's title or in the display name
+  // of the team that owns it; a match in either is enough. Empty matches every
+  // game.
   string title_query = 2;
   // Only this channel; empty means every channel, with one entry per game and
   // channel.
@@ -307,6 +392,14 @@ message ListPromotedWebBundlesRequest {
   // next_page_token of the previous page, with the other fields unchanged.
   // Empty for the first page.
   string page_token = 5;
+  // True lists every project, still only the games the caller may see. Sending
+  // project_ids as well is refused with invalid_request. False or missing
+  // lists project_ids only.
+  bool all_projects = 6;
+  // Hive team IDs: keep only games owned by one of these teams. Empty means no
+  // team filter. It only narrows what all_projects or project_ids selects and
+  // never adds anything, so with neither of them the list stays empty.
+  repeated string team_ids = 7;
 }
 
 // ListPromotedWebBundlesResponse is one page, in a stable order: by title,
@@ -317,10 +410,23 @@ message ListPromotedWebBundlesResponse {
   string next_page_token = 2;
 }
 
-// PromotedWebBundle is one live build with what a launcher shows for it.
+// PromotedWebBundle is one live build with what a launcher shows for it. The
+// project and team names are there for every caller who may see the game, also
+// outside the owning team, so a launcher needs no access to Hive.
 message PromotedWebBundle {
   WebBundlePromotion promotion = 1;
   WebBundleLaunch launch = 2;
+  // Who may see the game on this entry's channel: "team" or "signed_in". Read
+  // an empty or unknown value as "team".
+  string visibility = 3;
+  // Name of the project, for display. Names can change; the ID in promotion
+  // doesn't.
+  string project_name = 4;
+  // Hive ID of the team that owns the project, as used in
+  // ListPromotedWebBundlesRequest.team_ids.
+  string team_id = 5;
+  // Display name of that team.
+  string team_display_name = 6;
 }
 
 // ListWebBundleBuildsRequest lists every stored build of one game, promoted
@@ -365,4 +471,8 @@ message WebBundleError {
   // With stale_revision: the channel's current promotion. Unset when nothing
   // was ever promoted on it.
   WebBundlePromotion current_promotion = 3;
+  // With job_conflict: the receipt of the upload this job already completed.
+  // A job that ran again can finish with it, after checking that its source
+  // SHA is the job's own. Unset with every other code.
+  WebBundleReceipt existing_receipt = 4;
 }
