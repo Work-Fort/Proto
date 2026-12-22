@@ -192,6 +192,29 @@ func TestSharkfinChannelTeamRoundTrip(t *testing.T) {
 	}
 }
 
+func TestSharkfinChannelDefaultRoundTrip(t *testing.T) {
+	for name, tc := range map[string]struct {
+		msg  proto.Message
+		json string
+	}{
+		"on":     {&sharkfinv1.SetChannelDefaultRequest{}, `{"channel":"ops","default":true}`},
+		"off":    {&sharkfinv1.SetChannelDefaultRequest{}, `{"default":false}`},
+		"result": {&sharkfinv1.SetChannelDefaultResponse{}, `{"uuid":"6f1c","name":"ops","default":false}`},
+		"event":  {&sharkfinv1.ChannelUpdated{}, `{"uuid":"6f1c","name":"ops","public":true,"default":false}`},
+	} {
+		t.Run(name, func(t *testing.T) { decodeReencode(t, tc.json, tc.msg, tc.json) })
+	}
+
+	// Leaving default out is not the same as false.
+	var req sharkfinv1.SetChannelDefaultRequest
+	if err := wire.Unmarshal([]byte(`{"channel":"ops"}`), &req); err != nil {
+		t.Fatal(err)
+	}
+	if req.Default != nil {
+		t.Errorf("default should be absent: %v", &req)
+	}
+}
+
 func TestResolveRefsRoundTrip(t *testing.T) {
 	// Flow leaves empty fields out; Hive sends "". Both decode the same.
 	flow := `{"refs":{"wi_1":{"id":"wi_1","kind":"work_item","title":"Add types","status":"In progress",` +
