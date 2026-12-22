@@ -145,6 +145,119 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
         deserializer.deserialize_struct("workfort.common.v1.ActorRef", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for AgentAttempt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.attempt.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.common.v1.AgentAttempt", len)?;
+        if let Some(v) = self.attempt.as_ref() {
+            match v {
+                agent_attempt::Attempt::Worker(v) => {
+                    struct_ser.serialize_field("worker", v)?;
+                }
+                agent_attempt::Attempt::Agent(v) => {
+                    struct_ser.serialize_field("agent", v)?;
+                }
+            }
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AgentAttempt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "worker",
+            "agent",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Worker,
+            Agent,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "worker" => Ok(GeneratedField::Worker),
+                            "agent" => Ok(GeneratedField::Agent),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AgentAttempt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.common.v1.AgentAttempt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AgentAttempt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut attempt__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Worker => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("worker"));
+                            }
+                            attempt__ = map_.next_value::<::std::option::Option<_>>()?.map(agent_attempt::Attempt::Worker)
+;
+                        }
+                        GeneratedField::Agent => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agent"));
+                            }
+                            attempt__ = map_.next_value::<::std::option::Option<_>>()?.map(agent_attempt::Attempt::Agent)
+;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AgentAttempt {
+                    attempt: attempt__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.common.v1.AgentAttempt", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for AgentRef {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1686,6 +1799,102 @@ impl<'de> serde::Deserialize<'de> for ResolveRefsResponse {
         deserializer.deserialize_struct("workfort.common.v1.ResolveRefsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RunnerIncarnation {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.incarnation_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.common.v1.RunnerIncarnation", len)?;
+        if !self.incarnation_id.is_empty() {
+            struct_ser.serialize_field("incarnation_id", &self.incarnation_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RunnerIncarnation {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "incarnation_id",
+            "incarnationId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IncarnationId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "incarnationId" | "incarnation_id" => Ok(GeneratedField::IncarnationId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RunnerIncarnation;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.common.v1.RunnerIncarnation")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RunnerIncarnation, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut incarnation_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IncarnationId => {
+                            if incarnation_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("incarnationId"));
+                            }
+                            incarnation_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RunnerIncarnation {
+                    incarnation_id: incarnation_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.common.v1.RunnerIncarnation", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ServiceManifest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -2304,5 +2513,119 @@ impl<'de> serde::Deserialize<'de> for WebhookEnvelope {
             }
         }
         deserializer.deserialize_struct("workfort.common.v1.WebhookEnvelope", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkerAttempt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.spawn_attempt_id.is_empty() {
+            len += 1;
+        }
+        if !self.vm_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.common.v1.WorkerAttempt", len)?;
+        if !self.spawn_attempt_id.is_empty() {
+            struct_ser.serialize_field("spawn_attempt_id", &self.spawn_attempt_id)?;
+        }
+        if !self.vm_id.is_empty() {
+            struct_ser.serialize_field("vm_id", &self.vm_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkerAttempt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "spawn_attempt_id",
+            "spawnAttemptId",
+            "vm_id",
+            "vmId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            SpawnAttemptId,
+            VmId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "spawnAttemptId" | "spawn_attempt_id" => Ok(GeneratedField::SpawnAttemptId),
+                            "vmId" | "vm_id" => Ok(GeneratedField::VmId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkerAttempt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.common.v1.WorkerAttempt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkerAttempt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut spawn_attempt_id__ = None;
+                let mut vm_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::SpawnAttemptId => {
+                            if spawn_attempt_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("spawnAttemptId"));
+                            }
+                            spawn_attempt_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VmId => {
+                            if vm_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmId"));
+                            }
+                            vm_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkerAttempt {
+                    spawn_attempt_id: spawn_attempt_id__.unwrap_or_default(),
+                    vm_id: vm_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.common.v1.WorkerAttempt", FIELDS, GeneratedVisitor)
     }
 }

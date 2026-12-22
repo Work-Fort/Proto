@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/attempt.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Holds: Flow owns the durable record that keeps an agent or worker stopped
+// until a person releases it. While a hold is open Flow starts nothing for
+// the target (wakes, slot starts and retries, restarts, auto start, hand-in
+// and requeue). Flow delivers the hold in parallel to the target's runner
+// (workfort.adjutant.v1 RunnerInterrupt) and to Nexus (VM hold, correlated by
+// hold_id); it never waits for the runner before Nexus.
+//
+// REST (Flow):
+//   POST /v1/holds                     CreateHoldRequest  -> Hold (201, or
+//                                      200 with the open hold: idempotent per
+//                                      target while a hold is open)
+//   GET  /v1/holds/{hold_id}           -> Hold
+//   GET  /v1/holds?target=<kind>:<id>&active=true
+//                                      -> ActiveHoldResponse (never 404:
+//                                      "active": false when there is none)
+//   POST /v1/holds/{hold_id}/release   ReleaseHoldRequest -> Hold, or 409
+//                                      HoldConflict when generation is stale
+// Events (Standard Webhooks): HoldEvent as "hold.<state>", for example
+// "hold.accepted", "hold.holding", "hold.quiesced", "hold.partial",
+// "hold.paused_unconfirmed", "hold.released".
+//
+// Records and events never carry prompts, turn content or secrets.
+
+// Hold is one hold record.
+message Hold {
+  // Opaque hold ID chosen by Flow (for example "hld_..."). Passed to the
+  // runner and to Nexus unchanged to correlate their sides.
+  string hold_id = 1;
+  // Flow's generation for this target: incremented by each new hold on the
+  // target, never reused. A release must name it. A JSON number. Nexus keeps
+  // its own per-VM generation (HoldDelivery.vm_hold_generation).
+  uint32 generation = 2;
+  HoldTarget target = 3;
+  // Open lowercase state: "accepted" (recorded, delivery started),
+  // "holding" (runner latched admission closed), "quiesced" (runner
+  // confirmed nothing runs), "partial" (runner did not confirm in time),
+  // "paused_unconfirmed" (Nexus paused the VM before the runner confirmed),
+  // "released".
+  string state = 4;
+  // Person who asked for the hold.
+  workfort.common.v1.ActorRef actor = 5;
+  // Service that acted for the actor (for example Sharkfin), when delegated.
+  // Unset when the actor called Flow directly.
+  workfort.common.v1.ActorRef delegate = 6;
+  // Human-readable reason given by the actor.
+  string reason = 7;
+  // The exact run the hold applies to, when one was running. Unset when the
+  // target had no running attempt.
+  workfort.common.v1.AgentAttempt attempt = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // Time of the last state change.
+  google.protobuf.Timestamp updated_at = 10;
+  // Set once released.
+  google.protobuf.Timestamp released_at = 11;
+  // Person who released it (and the delegate, if any).
+  workfort.common.v1.ActorRef released_by = 12;
+  workfort.common.v1.ActorRef released_delegate = 13;
+  // Delivery to the runner.
+  HoldDelivery runner = 14;
+  // Delivery to Nexus.
+  HoldDelivery vm = 15;
+}
+
+// HoldTarget names what is held.
+message HoldTarget {
+  // Open lowercase kind: "agent" (a long-lived agent) or "worker" (an
+  // ephemeral worker of a work item).
+  string kind = 1;
+  // Opaque ID of the agent or worker.
+  string id = 2;
+}
+
+// HoldDelivery is what one receiver (the runner or Nexus) reported.
+message HoldDelivery {
+  // Open lowercase status: "pending", "accepted", "holding", "quiesced",
+  // "partial", "refused", "unreachable" (runner); "pending", "held",
+  // "paused", "stopped", "released", "unreachable" (Nexus).
+  string status = 1;
+  // Redacted, human-readable detail. Never prompts or secrets.
+  string detail = 2;
+  google.protobuf.Timestamp updated_at = 3;
+  // Nexus's own hold generation for the VM, once known. A JSON number.
+  optional uint32 vm_hold_generation = 4;
+}
+
+// CreateHoldRequest is the body of POST /v1/holds. Only people may hold;
+// agent and service identities are refused, except a delegate service that
+// names the person in actor (that person's own permission is checked too).
+message CreateHoldRequest {
+  // "agent" or "worker".
+  string target_kind = 1;
+  string target_id = 2;
+  string reason = 3;
+  // The person a delegate service acts for. Only accepted from a delegate.
+  workfort.common.v1.ActorRef actor = 4;
+}
+
+// ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release. Only
+// people (or a delegate naming one) may release.
+message ReleaseHoldRequest {
+  // The hold's current generation. Any other value is refused with 409.
+  uint32 generation = 1;
+  // The person a delegate service acts for. Only accepted from a delegate.
+  workfort.common.v1.ActorRef actor = 2;
+}
+
+// ActiveHoldResponse answers GET /v1/holds?target=<kind>:<id>&active=true.
+// It is never a 404: without an open hold, active is false and hold unset.
+message ActiveHoldResponse {
+  // Always present in ProtoJSON, also when false.
+  optional bool active = 1;
+  // The open hold, when active.
+  Hold hold = 2;
+}
+
+// HoldConflict is the 409 body of a release naming a stale generation.
+message HoldConflict {
+  // Open lowercase code: "stale_generation", "already_released".
+  string code = 1;
+  // The hold as it is now; reload from it.
+  Hold hold = 2;
+}
+
+// HoldEvent is the Standard Webhooks payload of "hold.<state>" events, sent
+// on every state change.
+message HoldEvent {
+  workfort.common.v1.EventMeta meta = 1;
+  // The hold after the change.
+  Hold hold = 2;
+  // State before the change; empty for the first event.
+  string previous_state = 3;
+  google.protobuf.Timestamp timestamp = 4;
+}

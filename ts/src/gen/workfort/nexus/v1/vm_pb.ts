@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/vm.proto.
  */
 export const file_workfort_nexus_v1_vm: GenFile = /*@__PURE__*/
-  fileDesc("Chp3b3JrZm9ydC9uZXh1cy92MS92bS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEihgIKBVZtUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHbm9kZV9pZBgDIAEoCRINCgVvd25lchgEIAEoCRIPCgdydW5zX2FzGAUgASgJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSEAoIZHJhaW5pbmcYCSABKAgSDAoEdGFncxgKIAMoCRI0CgZsYWJlbHMYCyADKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbVJlZi5MYWJlbHNFbnRyeRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIt0DCgdWbUV2ZW50EisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEgwKBHR5cGUYAiABKAkSDQoFdm1faWQYAyABKAkSDwoHdm1fbmFtZRgEIAEoCRIPCgdub2RlX2lkGAUgASgJEg0KBW93bmVyGAYgASgJEg8KB3J1bnNfYXMYByABKAkSDQoFc3RhdGUYCCABKAkSFgoJZXhpdF9jb2RlGAkgASgFSACIAQESDgoGcmVhc29uGAogASgJEi0KCXRpbWVzdGFtcBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoOZHJhaW5fZGVhZGxpbmUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHRhZ3MYDSADKAkSNgoGbGFiZWxzGA4gAygLMiYud29ya2ZvcnQubmV4dXMudjEuVm1FdmVudC5MYWJlbHNFbnRyeRIpCghtZXRhZGF0YRgPIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
+  fileDesc("Chp3b3JrZm9ydC9uZXh1cy92MS92bS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEivwIKBVZtUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHbm9kZV9pZBgDIAEoCRINCgVvd25lchgEIAEoCRIPCgdydW5zX2FzGAUgASgJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSEAoIZHJhaW5pbmcYCSABKAgSDAoEdGFncxgKIAMoCRI0CgZsYWJlbHMYCyADKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbVJlZi5MYWJlbHNFbnRyeRInCgRob2xkGAwgASgLMhkud29ya2ZvcnQubmV4dXMudjEuVm1Ib2xkEg4KBnBhdXNlZBgNIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp8ECgdWbUV2ZW50EisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEgwKBHR5cGUYAiABKAkSDQoFdm1faWQYAyABKAkSDwoHdm1fbmFtZRgEIAEoCRIPCgdub2RlX2lkGAUgASgJEg0KBW93bmVyGAYgASgJEg8KB3J1bnNfYXMYByABKAkSDQoFc3RhdGUYCCABKAkSFgoJZXhpdF9jb2RlGAkgASgFSACIAQESDgoGcmVhc29uGAogASgJEi0KCXRpbWVzdGFtcBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoOZHJhaW5fZGVhZGxpbmUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHRhZ3MYDSADKAkSNgoGbGFiZWxzGA4gAygLMiYud29ya2ZvcnQubmV4dXMudjEuVm1FdmVudC5MYWJlbHNFbnRyeRIpCghtZXRhZGF0YRgPIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSJwoEaG9sZBgQIAEoCzIZLndvcmtmb3J0Lm5leHVzLnYxLlZtSG9sZBIXCg9yZWxlYXNlX291dGNvbWUYESABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlIl4KBlZtSG9sZBIMCgRoZWxkGAEgASgIEhIKCmdlbmVyYXRpb24YAiABKA0SDwoHaG9sZF9pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkSEQoJcHJpbmNpcGFsGAUgASgJIjAKDUhvbGRWbVJlcXVlc3QSDwoHaG9sZF9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiRQoQUmVsZWFzZVZtUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgNEg0KBWZvcmNlGAIgASgIEg4KBnJlc3VtZRgDIAEoCEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
 
 /**
  * VmRef identifies a Nexus VM or worker and its current state.
@@ -84,6 +84,21 @@ export type VmRef = Message<"workfort.nexus.v1.VmRef"> & {
    * @generated from field: map<string, string> labels = 11;
    */
   labels: { [key: string]: string };
+
+  /**
+   * The VM's hold, when it has ever been held. held false with a generation
+   * means the last hold was released.
+   *
+   * @generated from field: workfort.nexus.v1.VmHold hold = 12;
+   */
+  hold?: VmHold | undefined;
+
+  /**
+   * The VM is frozen (state "paused"); its memory and processes are kept.
+   *
+   * @generated from field: bool paused = 13;
+   */
+  paused: boolean;
 };
 
 /**
@@ -109,7 +124,8 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
   /**
    * Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
    * "health_error", "health_restart", "gave_up", "created", "started",
-   * "draining", "stopped", "deleted".
+   * "draining", "stopped", "deleted", "held", "released", "paused",
+   * "resumed".
    *
    * @generated from field: string type = 2;
    */
@@ -190,11 +206,29 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
   labels: { [key: string]: string };
 
   /**
-   * Schemaless escape hatch.
+   * Schemaless escape hatch. Hold events also copy the hold into metadata
+   * for older readers; read hold instead.
    *
    * @generated from field: google.protobuf.Struct metadata = 15;
    */
   metadata?: JsonObject | undefined;
+
+  /**
+   * The VM's hold after the event, for "held", "released", "paused" and
+   * "resumed" events.
+   *
+   * @generated from field: workfort.nexus.v1.VmHold hold = 16;
+   */
+  hold?: VmHold | undefined;
+
+  /**
+   * Open lowercase outcome of a "released" event: "stopped" (a paused VM was
+   * stopped, so its next start is a fresh launch), "resumed" (it was thawed
+   * on explicit request), "released" (it was not paused).
+   *
+   * @generated from field: string release_outcome = 17;
+   */
+  releaseOutcome: string;
 };
 
 /**
@@ -203,4 +237,125 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
  */
 export const VmEventSchema: GenMessage<VmEvent> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_vm, 1);
+
+/**
+ * VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
+ * (restart policy, health restart, reaper, wake, API start) except an
+ * explicit release. Nexus holds independently: it never waits for a runner
+ * or Flow. Routes: POST /v1/vms/{id}/hold (HoldVmRequest), POST
+ * /v1/vms/{id}/interrupt (pause + hold, HoldVmRequest), POST
+ * /v1/vms/{id}/pause and /resume, DELETE /v1/vms/{id}/hold
+ * (ReleaseVmRequest; a stale generation is refused with 409 and check
+ * "hold_generation").
+ *
+ * @generated from message workfort.nexus.v1.VmHold
+ */
+export type VmHold = Message<"workfort.nexus.v1.VmHold"> & {
+  /**
+   * @generated from field: bool held = 1;
+   */
+  held: boolean;
+
+  /**
+   * Nexus's own per-VM generation: incremented by each new hold, never
+   * reused, survives daemon restarts. A JSON number.
+   *
+   * @generated from field: uint32 generation = 2;
+   */
+  generation: number;
+
+  /**
+   * The caller's opaque hold ID (Flow passes its Hold.hold_id), for
+   * correlation only. Nexus does not interpret it.
+   *
+   * @generated from field: string hold_id = 3;
+   */
+  holdId: string;
+
+  /**
+   * Human-readable reason.
+   *
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+
+  /**
+   * Principal that set the hold, or for release events, the principal that
+   * released it.
+   *
+   * @generated from field: string principal = 5;
+   */
+  principal: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.VmHold.
+ * Use `create(VmHoldSchema)` to create a new message.
+ */
+export const VmHoldSchema: GenMessage<VmHold> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm, 2);
+
+/**
+ * HoldVmRequest is the optional body of POST /v1/vms/{id}/hold and
+ * /interrupt. Holding a held VM returns the current hold.
+ *
+ * @generated from message workfort.nexus.v1.HoldVmRequest
+ */
+export type HoldVmRequest = Message<"workfort.nexus.v1.HoldVmRequest"> & {
+  /**
+   * Caller's opaque hold ID, stored with the hold.
+   *
+   * @generated from field: string hold_id = 1;
+   */
+  holdId: string;
+
+  /**
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.HoldVmRequest.
+ * Use `create(HoldVmRequestSchema)` to create a new message.
+ */
+export const HoldVmRequestSchema: GenMessage<HoldVmRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm, 3);
+
+/**
+ * ReleaseVmRequest is the optional body of DELETE /v1/vms/{id}/hold (the
+ * same fields are accepted as query parameters).
+ *
+ * @generated from message workfort.nexus.v1.ReleaseVmRequest
+ */
+export type ReleaseVmRequest = Message<"workfort.nexus.v1.ReleaseVmRequest"> & {
+  /**
+   * The VM's current hold generation. Required unless force.
+   *
+   * @generated from field: uint32 generation = 1;
+   */
+  generation: number;
+
+  /**
+   * Release whatever the generation (logged with the principal).
+   *
+   * @generated from field: bool force = 2;
+   */
+  force: boolean;
+
+  /**
+   * Thaw a paused VM, continuing the interrupted command, instead of the
+   * default: stop it so the next start is a fresh launch.
+   *
+   * @generated from field: bool resume = 3;
+   */
+  resume: boolean;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ReleaseVmRequest.
+ * Use `create(ReleaseVmRequestSchema)` to create a new message.
+ */
+export const ReleaseVmRequestSchema: GenMessage<ReleaseVmRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm, 4);
 

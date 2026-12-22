@@ -149,6 +149,119 @@ impl<'de> serde::Deserialize<'de> for ArtifactRef {
         deserializer.deserialize_struct("workfort.nexus.v1.ArtifactRef", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for HoldVmRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.hold_id.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.HoldVmRequest", len)?;
+        if !self.hold_id.is_empty() {
+            struct_ser.serialize_field("hold_id", &self.hold_id)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for HoldVmRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "hold_id",
+            "holdId",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            HoldId,
+            Reason,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "holdId" | "hold_id" => Ok(GeneratedField::HoldId),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = HoldVmRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.HoldVmRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<HoldVmRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut hold_id__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::HoldId => {
+                            if hold_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holdId"));
+                            }
+                            hold_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(HoldVmRequest {
+                    hold_id: hold_id__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.HoldVmRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for JobArtifactsReady {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -2004,6 +2117,137 @@ impl<'de> serde::Deserialize<'de> for LabelSelector {
         deserializer.deserialize_struct("workfort.nexus.v1.LabelSelector", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ReleaseVmRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.generation != 0 {
+            len += 1;
+        }
+        if self.force {
+            len += 1;
+        }
+        if self.resume {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ReleaseVmRequest", len)?;
+        if self.generation != 0 {
+            struct_ser.serialize_field("generation", &self.generation)?;
+        }
+        if self.force {
+            struct_ser.serialize_field("force", &self.force)?;
+        }
+        if self.resume {
+            struct_ser.serialize_field("resume", &self.resume)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ReleaseVmRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "generation",
+            "force",
+            "resume",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Generation,
+            Force,
+            Resume,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "generation" => Ok(GeneratedField::Generation),
+                            "force" => Ok(GeneratedField::Force),
+                            "resume" => Ok(GeneratedField::Resume),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ReleaseVmRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ReleaseVmRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ReleaseVmRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut generation__ = None;
+                let mut force__ = None;
+                let mut resume__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Generation => {
+                            if generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("generation"));
+                            }
+                            generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Force => {
+                            if force__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("force"));
+                            }
+                            force__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Resume => {
+                            if resume__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resume"));
+                            }
+                            resume__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ReleaseVmRequest {
+                    generation: generation__.unwrap_or_default(),
+                    force: force__.unwrap_or_default(),
+                    resume: resume__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ReleaseVmRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for VmEvent {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -2057,6 +2301,12 @@ impl serde::Serialize for VmEvent {
         if self.metadata.is_some() {
             len += 1;
         }
+        if self.hold.is_some() {
+            len += 1;
+        }
+        if !self.release_outcome.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.VmEvent", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -2103,6 +2353,12 @@ impl serde::Serialize for VmEvent {
         if let Some(v) = self.metadata.as_ref() {
             struct_ser.serialize_field("metadata", v)?;
         }
+        if let Some(v) = self.hold.as_ref() {
+            struct_ser.serialize_field("hold", v)?;
+        }
+        if !self.release_outcome.is_empty() {
+            struct_ser.serialize_field("release_outcome", &self.release_outcome)?;
+        }
         struct_ser.end()
     }
 }
@@ -2134,6 +2390,9 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
             "tags",
             "labels",
             "metadata",
+            "hold",
+            "release_outcome",
+            "releaseOutcome",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2153,6 +2412,8 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
             Tags,
             Labels,
             Metadata,
+            Hold,
+            ReleaseOutcome,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2190,6 +2451,8 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
                             "tags" => Ok(GeneratedField::Tags),
                             "labels" => Ok(GeneratedField::Labels),
                             "metadata" => Ok(GeneratedField::Metadata),
+                            "hold" => Ok(GeneratedField::Hold),
+                            "releaseOutcome" | "release_outcome" => Ok(GeneratedField::ReleaseOutcome),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2224,6 +2487,8 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
                 let mut tags__ = None;
                 let mut labels__ = None;
                 let mut metadata__ = None;
+                let mut hold__ = None;
+                let mut release_outcome__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -2320,6 +2585,18 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
                             }
                             metadata__ = map_.next_value()?;
                         }
+                        GeneratedField::Hold => {
+                            if hold__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hold"));
+                            }
+                            hold__ = map_.next_value()?;
+                        }
+                        GeneratedField::ReleaseOutcome => {
+                            if release_outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("releaseOutcome"));
+                            }
+                            release_outcome__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2341,10 +2618,178 @@ impl<'de> serde::Deserialize<'de> for VmEvent {
                     tags: tags__.unwrap_or_default(),
                     labels: labels__.unwrap_or_default(),
                     metadata: metadata__,
+                    hold: hold__,
+                    release_outcome: release_outcome__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.VmEvent", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for VmHold {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.held {
+            len += 1;
+        }
+        if self.generation != 0 {
+            len += 1;
+        }
+        if !self.hold_id.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        if !self.principal.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.VmHold", len)?;
+        if self.held {
+            struct_ser.serialize_field("held", &self.held)?;
+        }
+        if self.generation != 0 {
+            struct_ser.serialize_field("generation", &self.generation)?;
+        }
+        if !self.hold_id.is_empty() {
+            struct_ser.serialize_field("hold_id", &self.hold_id)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        if !self.principal.is_empty() {
+            struct_ser.serialize_field("principal", &self.principal)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for VmHold {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "held",
+            "generation",
+            "hold_id",
+            "holdId",
+            "reason",
+            "principal",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Held,
+            Generation,
+            HoldId,
+            Reason,
+            Principal,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "held" => Ok(GeneratedField::Held),
+                            "generation" => Ok(GeneratedField::Generation),
+                            "holdId" | "hold_id" => Ok(GeneratedField::HoldId),
+                            "reason" => Ok(GeneratedField::Reason),
+                            "principal" => Ok(GeneratedField::Principal),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = VmHold;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.VmHold")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<VmHold, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut held__ = None;
+                let mut generation__ = None;
+                let mut hold_id__ = None;
+                let mut reason__ = None;
+                let mut principal__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Held => {
+                            if held__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("held"));
+                            }
+                            held__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Generation => {
+                            if generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("generation"));
+                            }
+                            generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::HoldId => {
+                            if hold_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holdId"));
+                            }
+                            hold_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Principal => {
+                            if principal__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("principal"));
+                            }
+                            principal__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(VmHold {
+                    held: held__.unwrap_or_default(),
+                    generation: generation__.unwrap_or_default(),
+                    hold_id: hold_id__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                    principal: principal__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.VmHold", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for VmRef {
@@ -2388,6 +2833,12 @@ impl serde::Serialize for VmRef {
         if !self.labels.is_empty() {
             len += 1;
         }
+        if self.hold.is_some() {
+            len += 1;
+        }
+        if self.paused {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.VmRef", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -2422,6 +2873,12 @@ impl serde::Serialize for VmRef {
         if !self.labels.is_empty() {
             struct_ser.serialize_field("labels", &self.labels)?;
         }
+        if let Some(v) = self.hold.as_ref() {
+            struct_ser.serialize_field("hold", v)?;
+        }
+        if self.paused {
+            struct_ser.serialize_field("paused", &self.paused)?;
+        }
         struct_ser.end()
     }
 }
@@ -2445,6 +2902,8 @@ impl<'de> serde::Deserialize<'de> for VmRef {
             "draining",
             "tags",
             "labels",
+            "hold",
+            "paused",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2460,6 +2919,8 @@ impl<'de> serde::Deserialize<'de> for VmRef {
             Draining,
             Tags,
             Labels,
+            Hold,
+            Paused,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2493,6 +2954,8 @@ impl<'de> serde::Deserialize<'de> for VmRef {
                             "draining" => Ok(GeneratedField::Draining),
                             "tags" => Ok(GeneratedField::Tags),
                             "labels" => Ok(GeneratedField::Labels),
+                            "hold" => Ok(GeneratedField::Hold),
+                            "paused" => Ok(GeneratedField::Paused),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2523,6 +2986,8 @@ impl<'de> serde::Deserialize<'de> for VmRef {
                 let mut draining__ = None;
                 let mut tags__ = None;
                 let mut labels__ = None;
+                let mut hold__ = None;
+                let mut paused__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -2593,6 +3058,18 @@ impl<'de> serde::Deserialize<'de> for VmRef {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::Hold => {
+                            if hold__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hold"));
+                            }
+                            hold__ = map_.next_value()?;
+                        }
+                        GeneratedField::Paused => {
+                            if paused__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("paused"));
+                            }
+                            paused__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2610,6 +3087,8 @@ impl<'de> serde::Deserialize<'de> for VmRef {
                     draining: draining__.unwrap_or_default(),
                     tags: tags__.unwrap_or_default(),
                     labels: labels__.unwrap_or_default(),
+                    hold: hold__,
+                    paused: paused__.unwrap_or_default(),
                 })
             }
         }

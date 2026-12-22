@@ -36,12 +36,17 @@ type VmRef struct {
 	// Identity the VM runs as.
 	RunsAs string `protobuf:"bytes,5,opt,name=runs_as,json=runsAs,proto3" json:"runs_as,omitempty"`
 	// Open lowercase state (for example "created", "running", "stopped").
-	State         string            `protobuf:"bytes,6,opt,name=state,proto3" json:"state,omitempty"`
-	Image         string            `protobuf:"bytes,7,opt,name=image,proto3" json:"image,omitempty"`
-	Runtime       string            `protobuf:"bytes,8,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	Draining      bool              `protobuf:"varint,9,opt,name=draining,proto3" json:"draining,omitempty"`
-	Tags          []string          `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty"`
-	Labels        map[string]string `protobuf:"bytes,11,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	State    string            `protobuf:"bytes,6,opt,name=state,proto3" json:"state,omitempty"`
+	Image    string            `protobuf:"bytes,7,opt,name=image,proto3" json:"image,omitempty"`
+	Runtime  string            `protobuf:"bytes,8,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	Draining bool              `protobuf:"varint,9,opt,name=draining,proto3" json:"draining,omitempty"`
+	Tags     []string          `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty"`
+	Labels   map[string]string `protobuf:"bytes,11,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The VM's hold, when it has ever been held. held false with a generation
+	// means the last hold was released.
+	Hold *VmHold `protobuf:"bytes,12,opt,name=hold,proto3" json:"hold,omitempty"`
+	// The VM is frozen (state "paused"); its memory and processes are kept.
+	Paused        bool `protobuf:"varint,13,opt,name=paused,proto3" json:"paused,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -153,6 +158,20 @@ func (x *VmRef) GetLabels() map[string]string {
 	return nil
 }
 
+func (x *VmRef) GetHold() *VmHold {
+	if x != nil {
+		return x.Hold
+	}
+	return nil
+}
+
+func (x *VmRef) GetPaused() bool {
+	if x != nil {
+		return x.Paused
+	}
+	return false
+}
+
 // VmEvent is a VM or worker lifecycle event, carried both by the
 // `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
 // payloads.
@@ -161,7 +180,8 @@ type VmEvent struct {
 	Meta  *v1.EventMeta          `protobuf:"bytes,1,opt,name=meta,proto3" json:"meta,omitempty"`
 	// Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
 	// "health_error", "health_restart", "gave_up", "created", "started",
-	// "draining", "stopped", "deleted".
+	// "draining", "stopped", "deleted", "held", "released", "paused",
+	// "resumed".
 	Type string `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
 	// Opaque VM ID.
 	VmId   string `protobuf:"bytes,3,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
@@ -183,10 +203,18 @@ type VmEvent struct {
 	DrainDeadline *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=drain_deadline,json=drainDeadline,proto3" json:"drain_deadline,omitempty"`
 	Tags          []string               `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
 	Labels        map[string]string      `protobuf:"bytes,14,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Schemaless escape hatch.
-	Metadata      *structpb.Struct `protobuf:"bytes,15,opt,name=metadata,proto3" json:"metadata,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Schemaless escape hatch. Hold events also copy the hold into metadata
+	// for older readers; read hold instead.
+	Metadata *structpb.Struct `protobuf:"bytes,15,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// The VM's hold after the event, for "held", "released", "paused" and
+	// "resumed" events.
+	Hold *VmHold `protobuf:"bytes,16,opt,name=hold,proto3" json:"hold,omitempty"`
+	// Open lowercase outcome of a "released" event: "stopped" (a paused VM was
+	// stopped, so its next start is a fresh launch), "resumed" (it was thawed
+	// on explicit request), "released" (it was not paused).
+	ReleaseOutcome string `protobuf:"bytes,17,opt,name=release_outcome,json=releaseOutcome,proto3" json:"release_outcome,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *VmEvent) Reset() {
@@ -324,11 +352,237 @@ func (x *VmEvent) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *VmEvent) GetHold() *VmHold {
+	if x != nil {
+		return x.Hold
+	}
+	return nil
+}
+
+func (x *VmEvent) GetReleaseOutcome() string {
+	if x != nil {
+		return x.ReleaseOutcome
+	}
+	return ""
+}
+
+// VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
+// (restart policy, health restart, reaper, wake, API start) except an
+// explicit release. Nexus holds independently: it never waits for a runner
+// or Flow. Routes: POST /v1/vms/{id}/hold (HoldVmRequest), POST
+// /v1/vms/{id}/interrupt (pause + hold, HoldVmRequest), POST
+// /v1/vms/{id}/pause and /resume, DELETE /v1/vms/{id}/hold
+// (ReleaseVmRequest; a stale generation is refused with 409 and check
+// "hold_generation").
+type VmHold struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Held  bool                   `protobuf:"varint,1,opt,name=held,proto3" json:"held,omitempty"`
+	// Nexus's own per-VM generation: incremented by each new hold, never
+	// reused, survives daemon restarts. A JSON number.
+	Generation uint32 `protobuf:"varint,2,opt,name=generation,proto3" json:"generation,omitempty"`
+	// The caller's opaque hold ID (Flow passes its Hold.hold_id), for
+	// correlation only. Nexus does not interpret it.
+	HoldId string `protobuf:"bytes,3,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	// Human-readable reason.
+	Reason string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Principal that set the hold, or for release events, the principal that
+	// released it.
+	Principal     string `protobuf:"bytes,5,opt,name=principal,proto3" json:"principal,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VmHold) Reset() {
+	*x = VmHold{}
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VmHold) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VmHold) ProtoMessage() {}
+
+func (x *VmHold) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VmHold.ProtoReflect.Descriptor instead.
+func (*VmHold) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *VmHold) GetHeld() bool {
+	if x != nil {
+		return x.Held
+	}
+	return false
+}
+
+func (x *VmHold) GetGeneration() uint32 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
+func (x *VmHold) GetHoldId() string {
+	if x != nil {
+		return x.HoldId
+	}
+	return ""
+}
+
+func (x *VmHold) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *VmHold) GetPrincipal() string {
+	if x != nil {
+		return x.Principal
+	}
+	return ""
+}
+
+// HoldVmRequest is the optional body of POST /v1/vms/{id}/hold and
+// /interrupt. Holding a held VM returns the current hold.
+type HoldVmRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Caller's opaque hold ID, stored with the hold.
+	HoldId        string `protobuf:"bytes,1,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HoldVmRequest) Reset() {
+	*x = HoldVmRequest{}
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HoldVmRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HoldVmRequest) ProtoMessage() {}
+
+func (x *HoldVmRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HoldVmRequest.ProtoReflect.Descriptor instead.
+func (*HoldVmRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *HoldVmRequest) GetHoldId() string {
+	if x != nil {
+		return x.HoldId
+	}
+	return ""
+}
+
+func (x *HoldVmRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// ReleaseVmRequest is the optional body of DELETE /v1/vms/{id}/hold (the
+// same fields are accepted as query parameters).
+type ReleaseVmRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The VM's current hold generation. Required unless force.
+	Generation uint32 `protobuf:"varint,1,opt,name=generation,proto3" json:"generation,omitempty"`
+	// Release whatever the generation (logged with the principal).
+	Force bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
+	// Thaw a paused VM, continuing the interrupted command, instead of the
+	// default: stop it so the next start is a fresh launch.
+	Resume        bool `protobuf:"varint,3,opt,name=resume,proto3" json:"resume,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseVmRequest) Reset() {
+	*x = ReleaseVmRequest{}
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseVmRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseVmRequest) ProtoMessage() {}
+
+func (x *ReleaseVmRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseVmRequest.ProtoReflect.Descriptor instead.
+func (*ReleaseVmRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ReleaseVmRequest) GetGeneration() uint32 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
+func (x *ReleaseVmRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
+}
+
+func (x *ReleaseVmRequest) GetResume() bool {
+	if x != nil {
+		return x.Resume
+	}
+	return false
+}
+
 var File_workfort_nexus_v1_vm_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_vm_proto_rawDesc = "" +
 	"\n" +
-	"\x1aworkfort/nexus/v1/vm.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xe2\x02\n" +
+	"\x1aworkfort/nexus/v1/vm.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xa9\x03\n" +
 	"\x05VmRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
@@ -341,10 +595,12 @@ const file_workfort_nexus_v1_vm_proto_rawDesc = "" +
 	"\bdraining\x18\t \x01(\bR\bdraining\x12\x12\n" +
 	"\x04tags\x18\n" +
 	" \x03(\tR\x04tags\x12<\n" +
-	"\x06labels\x18\v \x03(\v2$.workfort.nexus.v1.VmRef.LabelsEntryR\x06labels\x1a9\n" +
+	"\x06labels\x18\v \x03(\v2$.workfort.nexus.v1.VmRef.LabelsEntryR\x06labels\x12-\n" +
+	"\x04hold\x18\f \x01(\v2\x19.workfort.nexus.v1.VmHoldR\x04hold\x12\x16\n" +
+	"\x06paused\x18\r \x01(\bR\x06paused\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe5\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbd\x05\n" +
 	"\aVmEvent\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x13\n" +
@@ -361,12 +617,31 @@ const file_workfort_nexus_v1_vm_proto_rawDesc = "" +
 	"\x0edrain_deadline\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\rdrainDeadline\x12\x12\n" +
 	"\x04tags\x18\r \x03(\tR\x04tags\x12>\n" +
 	"\x06labels\x18\x0e \x03(\v2&.workfort.nexus.v1.VmEvent.LabelsEntryR\x06labels\x123\n" +
-	"\bmetadata\x18\x0f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
+	"\bmetadata\x18\x0f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12-\n" +
+	"\x04hold\x18\x10 \x01(\v2\x19.workfort.nexus.v1.VmHoldR\x04hold\x12'\n" +
+	"\x0frelease_outcome\x18\x11 \x01(\tR\x0ereleaseOutcome\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\f\n" +
 	"\n" +
-	"_exit_codeB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"_exit_code\"\x8b\x01\n" +
+	"\x06VmHold\x12\x12\n" +
+	"\x04held\x18\x01 \x01(\bR\x04held\x12\x1e\n" +
+	"\n" +
+	"generation\x18\x02 \x01(\rR\n" +
+	"generation\x12\x17\n" +
+	"\ahold_id\x18\x03 \x01(\tR\x06holdId\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1c\n" +
+	"\tprincipal\x18\x05 \x01(\tR\tprincipal\"@\n" +
+	"\rHoldVmRequest\x12\x17\n" +
+	"\ahold_id\x18\x01 \x01(\tR\x06holdId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"`\n" +
+	"\x10ReleaseVmRequest\x12\x1e\n" +
+	"\n" +
+	"generation\x18\x01 \x01(\rR\n" +
+	"generation\x12\x14\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\x12\x16\n" +
+	"\x06resume\x18\x03 \x01(\bR\x06resumeB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_vm_proto_rawDescOnce sync.Once
@@ -380,28 +655,33 @@ func file_workfort_nexus_v1_vm_proto_rawDescGZIP() []byte {
 	return file_workfort_nexus_v1_vm_proto_rawDescData
 }
 
-var file_workfort_nexus_v1_vm_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_workfort_nexus_v1_vm_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_nexus_v1_vm_proto_goTypes = []any{
 	(*VmRef)(nil),                 // 0: workfort.nexus.v1.VmRef
 	(*VmEvent)(nil),               // 1: workfort.nexus.v1.VmEvent
-	nil,                           // 2: workfort.nexus.v1.VmRef.LabelsEntry
-	nil,                           // 3: workfort.nexus.v1.VmEvent.LabelsEntry
-	(*v1.EventMeta)(nil),          // 4: workfort.common.v1.EventMeta
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 6: google.protobuf.Struct
+	(*VmHold)(nil),                // 2: workfort.nexus.v1.VmHold
+	(*HoldVmRequest)(nil),         // 3: workfort.nexus.v1.HoldVmRequest
+	(*ReleaseVmRequest)(nil),      // 4: workfort.nexus.v1.ReleaseVmRequest
+	nil,                           // 5: workfort.nexus.v1.VmRef.LabelsEntry
+	nil,                           // 6: workfort.nexus.v1.VmEvent.LabelsEntry
+	(*v1.EventMeta)(nil),          // 7: workfort.common.v1.EventMeta
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
 }
 var file_workfort_nexus_v1_vm_proto_depIdxs = []int32{
-	2, // 0: workfort.nexus.v1.VmRef.labels:type_name -> workfort.nexus.v1.VmRef.LabelsEntry
-	4, // 1: workfort.nexus.v1.VmEvent.meta:type_name -> workfort.common.v1.EventMeta
-	5, // 2: workfort.nexus.v1.VmEvent.timestamp:type_name -> google.protobuf.Timestamp
-	5, // 3: workfort.nexus.v1.VmEvent.drain_deadline:type_name -> google.protobuf.Timestamp
-	3, // 4: workfort.nexus.v1.VmEvent.labels:type_name -> workfort.nexus.v1.VmEvent.LabelsEntry
-	6, // 5: workfort.nexus.v1.VmEvent.metadata:type_name -> google.protobuf.Struct
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	5, // 0: workfort.nexus.v1.VmRef.labels:type_name -> workfort.nexus.v1.VmRef.LabelsEntry
+	2, // 1: workfort.nexus.v1.VmRef.hold:type_name -> workfort.nexus.v1.VmHold
+	7, // 2: workfort.nexus.v1.VmEvent.meta:type_name -> workfort.common.v1.EventMeta
+	8, // 3: workfort.nexus.v1.VmEvent.timestamp:type_name -> google.protobuf.Timestamp
+	8, // 4: workfort.nexus.v1.VmEvent.drain_deadline:type_name -> google.protobuf.Timestamp
+	6, // 5: workfort.nexus.v1.VmEvent.labels:type_name -> workfort.nexus.v1.VmEvent.LabelsEntry
+	9, // 6: workfort.nexus.v1.VmEvent.metadata:type_name -> google.protobuf.Struct
+	2, // 7: workfort.nexus.v1.VmEvent.hold:type_name -> workfort.nexus.v1.VmHold
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_vm_proto_init() }
@@ -416,7 +696,7 @@ func file_workfort_nexus_v1_vm_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_vm_proto_rawDesc), len(file_workfort_nexus_v1_vm_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

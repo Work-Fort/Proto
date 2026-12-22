@@ -25,6 +25,11 @@ message VmRef {
   bool draining = 9;
   repeated string tags = 10;
   map<string, string> labels = 11;
+  // The VM's hold, when it has ever been held. held false with a generation
+  // means the last hold was released.
+  VmHold hold = 12;
+  // The VM is frozen (state "paused"); its memory and processes are kept.
+  bool paused = 13;
 }
 
 // VmEvent is a VM or worker lifecycle event, carried both by the
@@ -34,7 +39,8 @@ message VmEvent {
   workfort.common.v1.EventMeta meta = 1;
   // Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
   // "health_error", "health_restart", "gave_up", "created", "started",
-  // "draining", "stopped", "deleted".
+  // "draining", "stopped", "deleted", "held", "released", "paused",
+  // "resumed".
   string type = 2;
   // Opaque VM ID.
   string vm_id = 3;
@@ -56,6 +62,57 @@ message VmEvent {
   google.protobuf.Timestamp drain_deadline = 12;
   repeated string tags = 13;
   map<string, string> labels = 14;
-  // Schemaless escape hatch.
+  // Schemaless escape hatch. Hold events also copy the hold into metadata
+  // for older readers; read hold instead.
   google.protobuf.Struct metadata = 15;
+  // The VM's hold after the event, for "held", "released", "paused" and
+  // "resumed" events.
+  VmHold hold = 16;
+  // Open lowercase outcome of a "released" event: "stopped" (a paused VM was
+  // stopped, so its next start is a fresh launch), "resumed" (it was thawed
+  // on explicit request), "released" (it was not paused).
+  string release_outcome = 17;
+}
+
+// VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
+// (restart policy, health restart, reaper, wake, API start) except an
+// explicit release. Nexus holds independently: it never waits for a runner
+// or Flow. Routes: POST /v1/vms/{id}/hold (HoldVmRequest), POST
+// /v1/vms/{id}/interrupt (pause + hold, HoldVmRequest), POST
+// /v1/vms/{id}/pause and /resume, DELETE /v1/vms/{id}/hold
+// (ReleaseVmRequest; a stale generation is refused with 409 and check
+// "hold_generation").
+message VmHold {
+  bool held = 1;
+  // Nexus's own per-VM generation: incremented by each new hold, never
+  // reused, survives daemon restarts. A JSON number.
+  uint32 generation = 2;
+  // The caller's opaque hold ID (Flow passes its Hold.hold_id), for
+  // correlation only. Nexus does not interpret it.
+  string hold_id = 3;
+  // Human-readable reason.
+  string reason = 4;
+  // Principal that set the hold, or for release events, the principal that
+  // released it.
+  string principal = 5;
+}
+
+// HoldVmRequest is the optional body of POST /v1/vms/{id}/hold and
+// /interrupt. Holding a held VM returns the current hold.
+message HoldVmRequest {
+  // Caller's opaque hold ID, stored with the hold.
+  string hold_id = 1;
+  string reason = 2;
+}
+
+// ReleaseVmRequest is the optional body of DELETE /v1/vms/{id}/hold (the
+// same fields are accepted as query parameters).
+message ReleaseVmRequest {
+  // The VM's current hold generation. Required unless force.
+  uint32 generation = 1;
+  // Release whatever the generation (logged with the principal).
+  bool force = 2;
+  // Thaw a paused VM, continuing the interrupted command, instead of the
+  // default: stop it so the next start is a fresh launch.
+  bool resume = 3;
 }

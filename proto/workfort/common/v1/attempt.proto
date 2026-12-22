@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// AgentAttempt names exactly one run of an agent or worker: an ephemeral
+// worker's spawn attempt on one Nexus VM, or one incarnation of a long-lived
+// agent's runner. It is immutable: a restart, relaunch or new spawn is a new
+// attempt with new IDs. Controls that carry it (holds, interrupts, releases)
+// apply only to that attempt.
+//
+// No wildcards: every ID set in the chosen variant is required, and a
+// receiver refuses an empty attempt, an empty ID, "*" or any pattern, and an
+// attempt that is not its own current one.
+message AgentAttempt {
+  oneof attempt {
+    // An ephemeral worker run.
+    WorkerAttempt worker = 1;
+    // A long-lived agent runner.
+    RunnerIncarnation agent = 2;
+  }
+}
+
+// WorkerAttempt is one spawn of an ephemeral worker.
+message WorkerAttempt {
+  // Opaque, immutable ID of the spawn attempt (one per spawn, never reused).
+  string spawn_attempt_id = 1;
+  // Opaque Nexus VM ID the attempt runs in.
+  string vm_id = 2;
+}
+
+// RunnerIncarnation is one start of a long-lived agent's runner.
+message RunnerIncarnation {
+  // Opaque, immutable ID the runner chose at start (a new one per start,
+  // never reused).
+  string incarnation_id = 1;
+}
