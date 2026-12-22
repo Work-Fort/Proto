@@ -2184,6 +2184,9 @@ impl serde::Serialize for BeginWebBundleUploadRequest {
         if !self.app_id.is_empty() {
             len += 1;
         }
+        if self.owner.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.BeginWebBundleUploadRequest", len)?;
         if !self.project_id.is_empty() {
             struct_ser.serialize_field("project_id", &self.project_id)?;
@@ -2202,6 +2205,9 @@ impl serde::Serialize for BeginWebBundleUploadRequest {
         }
         if !self.app_id.is_empty() {
             struct_ser.serialize_field("app_id", &self.app_id)?;
+        }
+        if let Some(v) = self.owner.as_ref() {
+            struct_ser.serialize_field("owner", v)?;
         }
         struct_ser.end()
     }
@@ -2224,6 +2230,7 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
             "manifest",
             "app_id",
             "appId",
+            "owner",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2234,6 +2241,7 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
             JobId,
             Manifest,
             AppId,
+            Owner,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2262,6 +2270,7 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
                             "jobId" | "job_id" => Ok(GeneratedField::JobId),
                             "manifest" => Ok(GeneratedField::Manifest),
                             "appId" | "app_id" => Ok(GeneratedField::AppId),
+                            "owner" => Ok(GeneratedField::Owner),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2287,6 +2296,7 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
                 let mut job_id__ = None;
                 let mut manifest__ = None;
                 let mut app_id__ = None;
+                let mut owner__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ProjectId => {
@@ -2325,6 +2335,12 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
                             }
                             app_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Owner => {
+                            if owner__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("owner"));
+                            }
+                            owner__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2337,6 +2353,7 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadRequest {
                     job_id: job_id__.unwrap_or_default(),
                     manifest: manifest__,
                     app_id: app_id__.unwrap_or_default(),
+                    owner: owner__,
                 })
             }
         }
@@ -10415,6 +10432,118 @@ impl<'de> serde::Deserialize<'de> for UploadAppStateFileResponse {
             }
         }
         deserializer.deserialize_struct("workfort.combine.v1.UploadAppStateFileResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UploadOwner {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.UploadOwner", len)?;
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UploadOwner {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "id",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            Id,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "id" => Ok(GeneratedField::Id),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UploadOwner;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.UploadOwner")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UploadOwner, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UploadOwner {
+                    kind: kind__.unwrap_or_default(),
+                    id: id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.UploadOwner", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UploadWebBundleFileRequest {

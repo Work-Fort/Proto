@@ -109,7 +109,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //   stale_revision  409   expected_prior_revision isn't the current revision
 //
 // A caller without access to a project gets the service's usual permission
-// error, not one of these codes.
+// error, not one of these codes. For an upload that is 403 forbidden, and an
+// unknown, malformed or unauthorized owner (BeginWebBundleUploadRequest.owner)
+// gets the same forbidden, with the same message, as any other refusal: the
+// answer never tells which principals exist or may upload.
 
 // WebBundleFile is one entry of the file index.
 message WebBundleFile {
@@ -194,6 +197,21 @@ message BeginWebBundleUploadRequest {
   // Stable app ID, unique in the project. It never changes when the app is
   // renamed. See "App ID and the deprecated game_id" above.
   string app_id = 6;
+  // The principal the upload is made for, such as the owner of a Nexus job. Set
+  // only by a service with bundle:upload-for-owner; the owner must hold
+  // bundle:upload on the app. Empty means the caller uploads for itself.
+  // Nexus never takes it from the job's contents: a limited job caller is the
+  // owner itself; a full-access caller (Flow, admins) names it.
+  optional UploadOwner owner = 7;
+}
+
+// UploadOwner names the principal an upload is made for.
+message UploadOwner {
+  // "user" or "agent", as in Hive's team directory. Any other value is
+  // refused with forbidden.
+  string kind = 1;
+  // The OIDC subject of a person, or the principal ID of an agent.
+  string id = 2;
 }
 
 // BeginWebBundleUploadResponse says what to send next.

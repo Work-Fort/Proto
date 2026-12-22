@@ -61,6 +61,11 @@ fn canonical(manifest: &WebBundleManifest) -> String {
 fn known_digest() {
     let begin: BeginWebBundleUploadRequest =
         sample("combine/v1/begin_web_bundle_upload_request.json");
+    let owner = begin.owner.as_ref().unwrap();
+    assert_eq!((owner.kind.as_str(), owner.id.as_str()), ("agent", "agt_moose"));
+    let own: BeginWebBundleUploadRequest = from_wire_json("{}").unwrap();
+    assert!(own.owner.is_none());
+
     let canonical = canonical(&begin.manifest.unwrap());
     assert_eq!(canonical, raw("combine/v1/web_bundle_canonical.txt"));
     let digest: String = Sha256::digest(canonical.as_bytes())
