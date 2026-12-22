@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/job.proto.
  */
 export const file_workfort_nexus_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9uZXh1cy92MS9qb2IucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIiQKCEpvYkxpbmtzEgsKA2FwaRgBIAEoCRILCgN3ZWIYAiABKAkiRwoLQXJ0aWZhY3RSZWYSDAoEbmFtZRgBIAEoCRINCgVieXRlcxgCIAEoAxIOCgZzaGEyNTYYAyABKAkSCwoDdXJsGAQgASgJIpcDCgxKb2JTdWJtaXR0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjsKBmxhYmVscxgEIAMoCzIrLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN1Ym1pdHRlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxIQCghwcmlvcml0eRgIIAEoBRIMCgRsYW5lGAkgASgJEg8KB2F0dGVtcHQYCiABKAUSEAoIcmV0cnlfb2YYCyABKAkSKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi7wIKCkpvYlN0YXJ0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjkKBmxhYmVscxgEIAMoCzIpLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0YXJ0ZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDwoHYXR0ZW1wdBgIIAEoBRIMCgRsYW5lGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp8ECg9Kb2JTdGVwRmluaXNoZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEj4KBmxhYmVscxgEIAMoCzIuLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0ZXBGaW5pc2hlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxISCgpzdGVwX2luZGV4GAggASgFEgwKBHN0ZXAYCSABKAkSDAoEdG9vbBgKIAEoCRIPCgdvdXRjb21lGAsgASgJEhYKCWV4aXRfY29kZRgMIAEoBUgAiAEBEg0KBWVycm9yGA0gASgJEhEKCXNraXBfd2hlbhgOIAEoCRIRCglwYXNzX3doZW4YDyABKAkSJwoGb3V0cHV0GBAgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIpCghtZXRhZGF0YRgRIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlIrkDChFKb2JBcnRpZmFjdHNSZWFkeRIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIOCgZqb2JfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSQAoGbGFiZWxzGAQgAygLMjAud29ya2ZvcnQubmV4dXMudjEuSm9iQXJ0aWZhY3RzUmVhZHkuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDgoGY29tbWl0GAggASgJEjEKCWFydGlmYWN0cxgJIAMoCzIeLndvcmtmb3J0Lm5leHVzLnYxLkFydGlmYWN0UmVmEhYKDmFydGlmYWN0X2J5dGVzGAogASgDEikKCG1ldGFkYXRhGAsgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIs4DCgtKb2JGaW5pc2hlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIOCgZqb2JfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSOgoGbGFiZWxzGAQgAygLMioud29ya2ZvcnQubmV4dXMudjEuSm9iRmluaXNoZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDQoFZXJyb3IYCCABKAkSFAoMZXJyb3JfZGV0YWlsGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBJCCg5idW5kbGVfcmVjZWlwdBgUIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdEgAiAEBGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCEQoPX2J1bmRsZV9yZWNlaXB0IlgKDUpvYk91dHB1dFNpbmsSDAoEdHlwZRgBIAEoCRISCgpwcm9qZWN0X2lkGAIgASgJEg8KB2dhbWVfaWQYAyABKAkSFAoMb3V0cHV0X25hbWVzGAQgAygJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_combine_v1_web_bundle, file_workfort_common_v1_webhook]);
+  fileDesc("Cht3b3JrZm9ydC9uZXh1cy92MS9qb2IucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIiQKCEpvYkxpbmtzEgsKA2FwaRgBIAEoCRILCgN3ZWIYAiABKAkiRwoLQXJ0aWZhY3RSZWYSDAoEbmFtZRgBIAEoCRINCgVieXRlcxgCIAEoAxIOCgZzaGEyNTYYAyABKAkSCwoDdXJsGAQgASgJIpcDCgxKb2JTdWJtaXR0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjsKBmxhYmVscxgEIAMoCzIrLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN1Ym1pdHRlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxIQCghwcmlvcml0eRgIIAEoBRIMCgRsYW5lGAkgASgJEg8KB2F0dGVtcHQYCiABKAUSEAoIcmV0cnlfb2YYCyABKAkSKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi7wIKCkpvYlN0YXJ0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjkKBmxhYmVscxgEIAMoCzIpLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0YXJ0ZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDwoHYXR0ZW1wdBgIIAEoBRIMCgRsYW5lGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp8ECg9Kb2JTdGVwRmluaXNoZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEj4KBmxhYmVscxgEIAMoCzIuLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0ZXBGaW5pc2hlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxISCgpzdGVwX2luZGV4GAggASgFEgwKBHN0ZXAYCSABKAkSDAoEdG9vbBgKIAEoCRIPCgdvdXRjb21lGAsgASgJEhYKCWV4aXRfY29kZRgMIAEoBUgAiAEBEg0KBWVycm9yGA0gASgJEhEKCXNraXBfd2hlbhgOIAEoCRIRCglwYXNzX3doZW4YDyABKAkSJwoGb3V0cHV0GBAgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIpCghtZXRhZGF0YRgRIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlIrkDChFKb2JBcnRpZmFjdHNSZWFkeRIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIOCgZqb2JfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSQAoGbGFiZWxzGAQgAygLMjAud29ya2ZvcnQubmV4dXMudjEuSm9iQXJ0aWZhY3RzUmVhZHkuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDgoGY29tbWl0GAggASgJEjEKCWFydGlmYWN0cxgJIAMoCzIeLndvcmtmb3J0Lm5leHVzLnYxLkFydGlmYWN0UmVmEhYKDmFydGlmYWN0X2J5dGVzGAogASgDEikKCG1ldGFkYXRhGAsgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIo4ECgtKb2JGaW5pc2hlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIOCgZqb2JfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSOgoGbGFiZWxzGAQgAygLMioud29ya2ZvcnQubmV4dXMudjEuSm9iRmluaXNoZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDQoFZXJyb3IYCCABKAkSFAoMZXJyb3JfZGV0YWlsGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBI6CgxzaW5rX3JlY2VpcHQYCyABKAsyJC53b3JrZm9ydC5uZXh1cy52MS5PdXRwdXRTaW5rUmVjZWlwdBJGCg5idW5kbGVfcmVjZWlwdBgUIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdEICGAFIAIgBARotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhEKD19idW5kbGVfcmVjZWlwdCI+ChFPdXRwdXRTaW5rUmVjZWlwdBIMCgR0eXBlGAEgASgJEgsKA3JlZhgCIAEoCRIOCgZkaWdlc3QYAyABKAkicAoNSm9iT3V0cHV0U2luaxIMCgR0eXBlGAEgASgJEhYKCnByb2plY3RfaWQYAiABKAlCAhgBEhMKB2dhbWVfaWQYAyABKAlCAhgBEhQKDG91dHB1dF9uYW1lcxgEIAMoCRIOCgZ0YXJnZXQYBSABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_combine_v1_web_bundle, file_workfort_common_v1_webhook]);
 
 /**
  * JobLinks points at the job in the Nexus API and web UI.
@@ -507,10 +507,19 @@ export type JobFinished = Message<"workfort.nexus.v1.JobFinished"> & {
   metadata?: JsonObject | undefined;
 
   /**
-   * Combine's receipt, passed on unchanged. Set only when the job uploaded a
-   * web bundle. Fields 11 to 19 are left free for other event fields.
+   * What the output sink returned for the job's uploaded outputs. Set only
+   * when the job had an output sink and the upload succeeded.
    *
-   * @generated from field: optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20;
+   * @generated from field: workfort.nexus.v1.OutputSinkReceipt sink_receipt = 11;
+   */
+  sinkReceipt?: OutputSinkReceipt | undefined;
+
+  /**
+   * Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
+   * Fields 12 to 19 are left free for other event fields.
+   *
+   * @generated from field: optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20 [deprecated = true];
+   * @deprecated
    */
   bundleReceipt?: WebBundleReceipt | undefined;
 };
@@ -523,6 +532,45 @@ export const JobFinishedSchema: GenMessage<JobFinished> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_job, 6);
 
 /**
+ * OutputSinkReceipt is what an output sink returned after Nexus uploaded a
+ * job's outputs to it, passed on unchanged.
+ *
+ * @generated from message workfort.nexus.v1.OutputSinkReceipt
+ */
+export type OutputSinkReceipt = Message<"workfort.nexus.v1.OutputSinkReceipt"> & {
+  /**
+   * Sink type that produced the receipt; the same value as
+   * JobOutputSink.type.
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * Opaque reference to the stored result that only the sink type
+   * interprets (for example an upload or build ID).
+   *
+   * @generated from field: string ref = 2;
+   */
+  ref: string;
+
+  /**
+   * Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
+   * sink type.
+   *
+   * @generated from field: string digest = 3;
+   */
+  digest: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.OutputSinkReceipt.
+ * Use `create(OutputSinkReceiptSchema)` to create a new message.
+ */
+export const OutputSinkReceiptSchema: GenMessage<OutputSinkReceipt> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_job, 7);
+
+/**
  * JobOutputSink says where Nexus uploads a job's outputs once its last step
  * succeeds. Nexus uploads with its own identity, so build scripts never see
  * the target or any credentials. It names no channel: uploading never changes
@@ -532,32 +580,43 @@ export const JobFinishedSchema: GenMessage<JobFinished> = /*@__PURE__*/
  */
 export type JobOutputSink = Message<"workfort.nexus.v1.JobOutputSink"> & {
   /**
-   * Open lowercase sink type (for example "combine-bundle").
+   * Open lowercase sink type (for example "blob-store"). The type defines how
+   * target is read and what the receipt holds.
    *
    * @generated from field: string type = 1;
    */
   type: string;
 
   /**
-   * Hive project ID.
+   * Legacy, do not use; see target. Nexus never reads or writes it.
    *
-   * @generated from field: string project_id = 2;
+   * @generated from field: string project_id = 2 [deprecated = true];
+   * @deprecated
    */
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Legacy, do not use; see target. Nexus never reads or writes it.
    *
-   * @generated from field: string game_id = 3;
+   * @generated from field: string game_id = 3 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
   /**
-   * Names of the job outputs that form the bundle.
+   * Names of the job outputs to upload.
    *
    * @generated from field: repeated string output_names = 4;
    */
   outputNames: string[];
+
+  /**
+   * Opaque reference to the resource the outputs go to. Only the sink type
+   * interprets it; Nexus passes it on unchanged.
+   *
+   * @generated from field: string target = 5;
+   */
+  target: string;
 };
 
 /**
@@ -565,5 +624,5 @@ export type JobOutputSink = Message<"workfort.nexus.v1.JobOutputSink"> & {
  * Use `create(JobOutputSinkSchema)` to create a new message.
  */
 export const JobOutputSinkSchema: GenMessage<JobOutputSink> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_job, 7);
+  messageDesc(file_workfort_nexus_v1_job, 8);
 

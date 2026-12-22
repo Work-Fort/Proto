@@ -12,6 +12,9 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/reflect/protoregistry"
+	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
@@ -177,11 +180,12 @@ func webBundleSamples() map[string]proto.Message {
 			CanApprove: true, CanReject: true, ReleaseTarget: sampleTarget(0),
 		},
 		"flow/v1/work_item_gate_no_target.json": &flowv1.WorkItemGate{},
-		"nexus/v1/job_finished_bundle_receipt.json": &nexusv1.JobFinished{
-			JobId: "job_41", Owner: "flow", State: "done", At: timestamppb.New(firedAt), BundleReceipt: receipt,
+		"nexus/v1/job_finished_sink_receipt.json": &nexusv1.JobFinished{
+			JobId: "job_41", Owner: "flow", State: "done", At: timestamppb.New(firedAt),
+			SinkReceipt: &nexusv1.OutputSinkReceipt{Type: "blob-store", Ref: "upl_1", Digest: webBundleDigest},
 		},
 		"nexus/v1/job_output_sink.json": &nexusv1.JobOutputSink{
-			Type: "combine-bundle", ProjectId: bundleProject, GameId: bundleGame, OutputNames: []string{"web"},
+			Type: "blob-store", OutputNames: []string{"web"}, Target: "store_main/builds/app_1",
 		},
 	}
 }
@@ -270,11 +274,14 @@ func TestWebBundlePresence(t *testing.T) {
 	if err := wire.Unmarshal([]byte(`{"job_id":"job_1","state":"done"}`), &job); err != nil {
 		t.Fatal(err)
 	}
-	if job.BundleReceipt != nil {
-		t.Error("a job without a bundle must have no receipt")
+	if job.SinkReceipt != nil || job.ProtoReflect().Has(job.ProtoReflect().Descriptor().Fields().ByName("bundle_receipt")) {
+		t.Error("a job without an output sink must have no receipt")
 	}
-	if n := job.ProtoReflect().Descriptor().Fields().ByName("bundle_receipt").Number(); n != 20 {
-		t.Errorf("bundle_receipt is field %d, want 20", n)
+	fields := job.ProtoReflect().Descriptor().Fields()
+	for name, want := range map[string]int32{"sink_receipt": 11, "bundle_receipt": 20} {
+		if n := fields.ByName(protoreflect.Name(name)).Number(); int32(n) != want {
+			t.Errorf("%s is field %d, want %d", name, n, want)
+		}
 	}
 }
 
@@ -311,6 +318,50 @@ func TestWebBundleVisibilityAndListDefaults(t *testing.T) {
 	}
 	if refused.ExistingReceipt != nil {
 		t.Error("a missing receipt must stay unset")
+	}
+}
+
+// TestNexusUsesCombineOnlyForLegacyReceipt keeps workfort.nexus.v1 generic:
+// the deprecated JobFinished.bundle_receipt is the only declaration allowed to
+// use a workfort.combine.v1 type, and the legacy fields stay deprecated.
+func TestNexusUsesCombineOnlyForLegacyReceipt(t *testing.T) {
+	_ = nexusv1.File_workfort_nexus_v1_job_proto // registers the package
+	var files []protoreflect.FileDescriptor
+	protoregistry.GlobalFiles.RangeFilesByPackage("workfort.nexus.v1", func(fd protoreflect.FileDescriptor) bool {
+		files = append(files, fd)
+		return true
+	})
+	if len(files) == 0 {
+		t.Fatal("no workfort.nexus.v1 files registered")
+	}
+	var visit func(protoreflect.MessageDescriptor)
+	visit = func(m protoreflect.MessageDescriptor) {
+		for i := range m.Fields().Len() {
+			f := m.Fields().Get(i)
+			if f.Message() == nil || !strings.HasPrefix(string(f.Message().FullName()), "workfort.combine.") {
+				continue
+			}
+			if f.FullName() != "workfort.nexus.v1.JobFinished.bundle_receipt" {
+				t.Errorf("%s uses %s; workfort.nexus.v1 must not use workfort.combine.v1 types", f.FullName(), f.Message().FullName())
+			}
+		}
+		for i := range m.Messages().Len() {
+			visit(m.Messages().Get(i))
+		}
+	}
+	for _, fd := range files {
+		for i := range fd.Messages().Len() {
+			visit(fd.Messages().Get(i))
+		}
+	}
+	for _, f := range []protoreflect.FieldDescriptor{
+		(&nexusv1.JobFinished{}).ProtoReflect().Descriptor().Fields().ByName("bundle_receipt"),
+		(&nexusv1.JobOutputSink{}).ProtoReflect().Descriptor().Fields().ByName("project_id"),
+		(&nexusv1.JobOutputSink{}).ProtoReflect().Descriptor().Fields().ByName("game_id"),
+	} {
+		if !f.Options().(*descriptorpb.FieldOptions).GetDeprecated() {
+			t.Errorf("%s must stay deprecated", f.FullName())
+		}
 	}
 }
 
