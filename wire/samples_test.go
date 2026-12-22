@@ -82,6 +82,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range gameLaunchSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range routeSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range arcadeSamples() {
 		samples[name] = msg
 	}
