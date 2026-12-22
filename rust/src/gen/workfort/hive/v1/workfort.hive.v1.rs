@@ -523,6 +523,93 @@ pub struct RolloutStatus {
     #[prost(message, optional, tag="18")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Hive's runtime image lookup: which image runs a runtime with a tool set.
+// Read by Flow when it starts a worker.
+//
+//    GET /v1/runtime-images          -> ListRuntimeImagesResponse
+//    GET /v1/runtime-images/resolve  ResolveRuntimeImageRequest (query)
+//                                    -> RuntimeImage, or 404 with
+//                                       RuntimeImageNotFound, or 400 for a
+//                                       bad request
+//
+// The 400 has Hive's usual problem body (RFC 9457: title, status, detail).
+// Both need the permission profile:resolve.
+
+/// RuntimeImage is the image for one runtime and tool set.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeImage {
+    /// Runtime name, with aliases resolved (for example "adjutant-acp" for
+    /// "acp"). It can differ from the name in the request.
+    #[prost(string, tag="1")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Tool set name (for example "dev").
+    #[prost(string, tag="2")]
+    pub tool_set: ::prost::alloc::string::String,
+    /// Image reference, including its tag.
+    #[prost(string, tag="3")]
+    pub image: ::prost::alloc::string::String,
+}
+/// ListRuntimeImagesResponse is the body of GET /v1/runtime-images: the whole
+/// map.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuntimeImagesResponse {
+    /// Left out of ProtoJSON when empty.
+    #[prost(message, repeated, tag="1")]
+    pub images: ::prost::alloc::vec::Vec<RuntimeImage>,
+}
+/// ResolveRuntimeImageRequest is the query of GET /v1/runtime-images/resolve.
+/// Set runtime and exactly one of tool_set and current_image. A missing runtime,
+/// or tool_set and current_image both set or both empty, gets 400 with Hive's
+/// usual problem body (RFC 9457: title, status, detail).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolveRuntimeImageRequest {
+    /// Runtime to run; aliases are accepted. Required.
+    #[prost(string, tag="1")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Tool set the image must have.
+    #[prost(string, tag="2")]
+    pub tool_set: ::prost::alloc::string::String,
+    /// Image in use now, instead of tool_set: Hive finds its tool set in the map
+    /// and answers with the image of the same tool set for runtime. It matches in
+    /// this order:
+    ///
+    ///    1. An exact match, tag or digest included, wins.
+    ///    2. Otherwise only the repository is compared, ignoring the tag and any
+    ///       "@sha256:" digest.
+    ///    3. If the repository matches no image, or more than one tool set, the
+    ///       answer is 404 with an empty tool_set in RuntimeImageNotFound; its
+    ///       detail says which case it was.
+    ///
+    /// Tool sets may share a repository and differ only by tag. Once the map moves
+    /// to new tags, an image with an old tag then fits more than one tool set and
+    /// gets the 404; the fix is to list its exact tag in the map.
+    #[prost(string, tag="3")]
+    pub current_image: ::prost::alloc::string::String,
+}
+/// RuntimeImageNotFound is the 404 body of GET /v1/runtime-images/resolve: no
+/// image for this runtime and tool set. It has the fields of Hive's other error
+/// bodies (RFC 9457: title, status, detail), plus what was looked up.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeImageNotFound {
+    /// Short text of the HTTP status: "Not Found".
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    /// HTTP status: 404.
+    #[prost(int32, tag="2")]
+    pub status: i32,
+    /// Human-readable explanation, safe to show. For a current_image whose tool
+    /// set is unknown it says why: "not listed", or "could be any of dev, base;
+    /// list its exact tag".
+    #[prost(string, tag="3")]
+    pub detail: ::prost::alloc::string::String,
+    /// Runtime that was looked up. Always set.
+    #[prost(string, tag="4")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Tool set that was looked up. Empty when current_image matches no image, or
+    /// more than one tool set, so its tool set is unknown.
+    #[prost(string, tag="5")]
+    pub tool_set: ::prost::alloc::string::String,
+}
 // Hive's team directory: GET /v1/directory/teams (source: Hive
 // internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and
 // Sharkfin.
