@@ -12,6 +12,7 @@ export * from "./gen/workfort/flow/v1/milestone_pb.js";
 export * from "./gen/workfort/flow/v1/worker_trace_pb.js";
 export * from "./gen/workfort/flow/v1/items_pb.js";
 export * from "./gen/workfort/flow/v1/gate_pb.js";
+export * from "./gen/workfort/flow/v1/item_gate_pb.js";
 export * from "./gen/workfort/arcade/v1/save_pb.js";
 export * from "./gen/workfort/arcade/v1/player_pb.js";
 export * from "./gen/workfort/arcade/v1/runtime_pb.js";

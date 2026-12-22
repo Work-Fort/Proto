@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// ItemGate is the body of GET /v1/items/{id}/gate: what the calling user may
+// do at the item's current gate, and exactly what they would approve. It says
+// nothing about who else may approve, and every approval is still checked on
+// its own. It replaces the deprecated WorkItemGate.
+message ItemGate {
+  // The calling user may approve the item now. False, and left out of
+  // ProtoJSON, when they may not or the item is not at a gate.
+  bool can_approve = 1;
+  // The calling user may reject the item now. False, and left out of
+  // ProtoJSON, when they may not or the item is not at a gate.
+  bool can_reject = 2;
+  // What an approval at this gate is for. Unset when the item is not at a
+  // gate or the gate has no subject.
+  ApprovalSubject subject = 3;
+}
+
+// ApprovalSubject is the exact, immutable action a gate approval is for. It is
+// generic: Flow does not interpret kind, ref or details, and the same message
+// carries a web bundle release, a container image deploy or any other action
+// a step supplies.
+//
+// Freezing and binding:
+//   - Flow freezes the subject when the item enters the gate, not on approval.
+//     Every input is resolved then: nothing editable is resolved for the first
+//     time at approval.
+//   - Flow shows the frozen subject, details included, to the approver.
+//   - An approval binds to this exact digest. Later edits to the item don't
+//     change the subject; changing any input means re-entering the gate, which
+//     freezes a new subject and needs a new approval.
+//   - The step that carries out the action resolves its target (destination,
+//     channel, expected prior revision, ...) and refuses when the digest it
+//     computes doesn't match the approved one.
+message ApprovalSubject {
+  // Open lowercase kind of action, named by the step that supplies it (for
+  // example "web-bundle-release", "container-image-deploy"). Flow does not
+  // interpret it.
+  string kind = 1;
+  // Immutable reference to what is acted on: a full commit SHA, an artifact
+  // ID or a content digest. Never a branch, tag or other movable name.
+  string ref = 2;
+  // Digest of the whole immutable action, not just the artifact bytes: kind,
+  // ref, the artifact's own digest, the destination, channel, expected prior
+  // revision, every detail below and whatever else the step supplies. The
+  // step that supplies the subject defines the canonical form and computes
+  // it; Flow compares it as an opaque string. An approval is valid only for
+  // this digest.
+  string digest = 3;
+  // What the approver sees before approving (destination, channel, ...), in
+  // display order. Covered by digest, so what is shown is what is approved.
+  repeated ApprovalSubjectDetail details = 4;
+}
+
+// ApprovalSubjectDetail is one line of an ApprovalSubject shown to the
+// approver.
+message ApprovalSubjectDetail {
+  // Stable machine key, lowercase (for example "destination", "channel").
+  string key = 1;
+  // Human-readable label (for example "Destination").
+  string label = 2;
+  // Value as shown (for example "prj_moose / live").
+  string value = 3;
+}

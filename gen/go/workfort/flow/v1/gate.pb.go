@@ -22,10 +22,17 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Deprecated: use workfort.flow.v1.ItemGate (item_gate.proto), whose generic
+// ApprovalSubject replaces the product-specific release_target. This message
+// stays, unchanged, until Flow has moved to ItemGate (wi_0698a797); retiring
+// it is a later, coordinated change.
+//
 // WorkItemGate is the body of GET /v1/items/{id}/gate: what the calling user
 // may do at the item's current gate, and what they would approve. It says
 // nothing about who else may approve, and every approval is still checked on
 // its own.
+//
+// Deprecated: Marked as deprecated in workfort/flow/v1/gate.proto.
 type WorkItemGate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The calling user may approve the item now. False, and left out of
@@ -34,8 +41,12 @@ type WorkItemGate struct {
 	// The calling user may reject the item now. False, and left out of
 	// ProtoJSON, when they may not or the item is not at a gate.
 	CanReject bool `protobuf:"varint,2,opt,name=can_reject,json=canReject,proto3" json:"can_reject,omitempty"`
+	// Deprecated: use ItemGate.subject (workfort.flow.v1.ApprovalSubject).
+	//
 	// The release target saved when the item entered the gate. Later edits to
 	// the item don't change it. Unset when the gate has none.
+	//
+	// Deprecated: Marked as deprecated in workfort/flow/v1/gate.proto.
 	ReleaseTarget *v1.WebBundleReleaseTarget `protobuf:"bytes,3,opt,name=release_target,json=releaseTarget,proto3" json:"release_target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -85,6 +96,7 @@ func (x *WorkItemGate) GetCanReject() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in workfort/flow/v1/gate.proto.
 func (x *WorkItemGate) GetReleaseTarget() *v1.WebBundleReleaseTarget {
 	if x != nil {
 		return x.ReleaseTarget
@@ -96,13 +108,13 @@ var File_workfort_flow_v1_gate_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_gate_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/flow/v1/gate.proto\x12\x10workfort.flow.v1\x1a$workfort/combine/v1/web_bundle.proto\"\xa2\x01\n" +
+	"\x1bworkfort/flow/v1/gate.proto\x12\x10workfort.flow.v1\x1a$workfort/combine/v1/web_bundle.proto\"\xaa\x01\n" +
 	"\fWorkItemGate\x12\x1f\n" +
 	"\vcan_approve\x18\x01 \x01(\bR\n" +
 	"canApprove\x12\x1d\n" +
 	"\n" +
-	"can_reject\x18\x02 \x01(\bR\tcanReject\x12R\n" +
-	"\x0erelease_target\x18\x03 \x01(\v2+.workfort.combine.v1.WebBundleReleaseTargetR\rreleaseTargetB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"can_reject\x18\x02 \x01(\bR\tcanReject\x12V\n" +
+	"\x0erelease_target\x18\x03 \x01(\v2+.workfort.combine.v1.WebBundleReleaseTargetB\x02\x18\x01R\rreleaseTarget:\x02\x18\x01B;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_gate_proto_rawDescOnce sync.Once
