@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/a2ui.proto.
  */
 export const file_workfort_sharkfin_v1_a2ui: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9hMnVpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSKXBAoNQTJVSVJlc3BvbmRlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSFgoOY2hhbm5lbF9wdWJsaWMYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoCRILCgNzZXEYByABKAMSLwoJcmVzcG9uZGVyGAggASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEg8KB2Nob2ljZXMYCSADKAkSFwoKb3RoZXJfdGV4dBgKIAEoCUgAiAEBEg8KB3N1bW1hcnkYCyABKAkSHQoQcmVwbHlfbWVzc2FnZV9pZBgMIAEoCUgBiAEBEhYKCXJlcGx5X3NlcRgNIAEoA0gCiAEBEjAKDHJlc3BvbmRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMQoNYTJ1aV9zdXJmYWNlcxgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSKQoIbWV0YWRhdGEYECABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Qg0KC19vdGhlcl90ZXh0QhMKEV9yZXBseV9tZXNzYWdlX2lkQgwKCl9yZXBseV9zZXFCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
+  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9hMnVpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSK3BAoNQTJVSVJlc3BvbmRlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSFgoOY2hhbm5lbF9wdWJsaWMYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoCRILCgNzZXEYByABKAMSLwoJcmVzcG9uZGVyGAggASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEg8KB2Nob2ljZXMYCSADKAkSFwoKb3RoZXJfdGV4dBgKIAEoCUgAiAEBEg8KB3N1bW1hcnkYCyABKAkSHQoQcmVwbHlfbWVzc2FnZV9pZBgMIAEoCUgBiAEBEhYKCXJlcGx5X3NlcRgNIAEoA0gCiAEBEjAKDHJlc3BvbmRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMQoNYTJ1aV9zdXJmYWNlcxgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSKQoIbWV0YWRhdGEYECABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhMKBnNvdXJjZRgRIAEoCUgDiAEBQg0KC19vdGhlcl90ZXh0QhMKEV9yZXBseV9tZXNzYWdlX2lkQgwKCl9yZXBseV9zZXFCCQoHX3NvdXJjZUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
 
 /**
  * A2UIResponded is the `a2ui.responded` event, emitted when a question card
@@ -124,6 +124,16 @@ export type A2UIResponded = Message<"workfort.sharkfin.v1.A2UIResponded"> & {
    * @generated from field: google.protobuf.Struct metadata = 16;
    */
   metadata?: JsonObject | undefined;
+
+  /**
+   * Name of the service that resolved the card on the responder's behalf (for
+   * example "flow"), so that it can recognize its own resolutions. Absent if
+   * the card was answered in Sharkfin. Unlike `meta.source`, which names the
+   * emitting service.
+   *
+   * @generated from field: optional string source = 17;
+   */
+  source?: string | undefined;
 };
 
 /**

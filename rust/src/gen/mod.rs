@@ -7,6 +7,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.adjutant.v1)
         }
     }
+    pub mod arcade {
+        // @@protoc_insertion_point(attribute:workfort.arcade.v1)
+        pub mod v1 {
+            include!("workfort/arcade/v1/workfort.arcade.v1.rs");
+            // @@protoc_insertion_point(workfort.arcade.v1)
+        }
+    }
     pub mod combine {
         // @@protoc_insertion_point(attribute:workfort.combine.v1)
         pub mod v1 {
