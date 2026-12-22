@@ -130,6 +130,7 @@ func webBundleSamples() map[string]proto.Message {
 	return map[string]proto.Message{
 		"combine/v1/begin_web_bundle_upload_request.json": &combinev1.BeginWebBundleUploadRequest{
 			ProjectId: bundleProject, AppId: bundleApp, SourceSha: bundleSHA, JobId: "job_41", Manifest: manifest,
+			Owner: &combinev1.UploadOwner{Kind: "agent", Id: "agt_moose"},
 		},
 		"combine/v1/begin_web_bundle_upload_response.json": &combinev1.BeginWebBundleUploadResponse{
 			UploadId: "upl_1", MissingSha256: []string{sha256Hex("pck")}, ExpiresAt: timestamppb.New(firedAt.Add(time.Hour)),

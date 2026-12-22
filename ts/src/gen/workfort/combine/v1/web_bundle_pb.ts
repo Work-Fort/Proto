@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/combine/v1/web_bundle.proto.
  */
 export const file_workfort_combine_v1_web_bundle: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIrQBChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARISCgpzb3VyY2Vfc2hhGAMgASgJEg4KBmpvYl9pZBgEIAEoCRI4CghtYW5pZmVzdBgFIAEoCzImLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTWFuaWZlc3QSDgoGYXBwX2lkGAYgASgJIrEBChxCZWdpbldlYkJ1bmRsZVVwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIWCg5taXNzaW5nX3NoYTI1NhgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgdyZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0Ij8KGlVwbG9hZFdlYkJ1bmRsZUZpbGVSZXF1ZXN0EhEKCXVwbG9hZF9pZBgBIAEoCRIOCgZzaGEyNTYYAiABKAkiOwobVXBsb2FkV2ViQnVuZGxlRmlsZVJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRIMCgRzaXplGAIgASgDIjMKHkNvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkiWQofQ29tcGxldGVXZWJCdW5kbGVVcGxvYWRSZXNwb25zZRI2CgdyZWNlaXB0GAEgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0IrABChBXZWJCdW5kbGVSZWNlaXB0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZhcHBfaWQYByABKAkiyAEKFldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnNvdXJjZV9zaGEYBCABKAkSDgoGZGlnZXN0GAUgASgJEiQKF2V4cGVjdGVkX3ByaW9yX3JldmlzaW9uGAYgASgDSACIAQESDgoGYXBwX2lkGAcgASgJQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiLFAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRIOCgZkaWdlc3QYBCABKAkSEAoIcmV2aXNpb24YBSABKAMSEgoKc291cmNlX3NoYRgGIAEoCRIvCgtwcm9tb3RlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGYXBwX2lkGAggASgJIlYKF1Byb21vdGVXZWJCdW5kbGVSZXF1ZXN0EjsKBnRhcmdldBgBIAEoCzIrLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVsZWFzZVRhcmdldCJWChhQcm9tb3RlV2ViQnVuZGxlUmVzcG9uc2USOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24i6QEKE1dlYkJ1bmRsZVZpc2liaWxpdHkSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkSMAoKdXBkYXRlZF9ieRgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpjYW5fY2hhbmdlGAcgASgIEg4KBmFwcF9pZBgIIAEoCSJpCh1HZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEg8KB2NoYW5uZWwYAyABKAkSDgoGYXBwX2lkGAQgASgJIl4KHkdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXNwb25zZRI8Cgp2aXNpYmlsaXR5GAEgASgLMigud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVWaXNpYmlsaXR5In0KHVNldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRISCgp2aXNpYmlsaXR5GAQgASgJEg4KBmFwcF9pZBgFIAEoCSJeCh5TZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVzcG9uc2USPAoKdmlzaWJpbGl0eRgBIAEoCzIoLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlVmlzaWJpbGl0eSKpAQodTGlzdFByb21vdGVkV2ViQnVuZGxlc1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkSEwoLdGl0bGVfcXVlcnkYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCRIUCgxhbGxfcHJvamVjdHMYBiABKAgSEAoIdGVhbV9pZHMYByADKAkicgoeTGlzdFByb21vdGVkV2ViQnVuZGxlc1Jlc3BvbnNlEjcKB2J1bmRsZXMYASADKAsyJi53b3JrZm9ydC5jb21iaW5lLnYxLlByb21vdGVkV2ViQnVuZGxlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLbAQoRUHJvbW90ZWRXZWJCdW5kbGUSOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24SNAoGbGF1bmNoGAIgASgLMiQud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVMYXVuY2gSEgoKdmlzaWJpbGl0eRgDIAEoCRIUCgxwcm9qZWN0X25hbWUYBCABKAkSDwoHdGVhbV9pZBgFIAEoCRIZChF0ZWFtX2Rpc3BsYXlfbmFtZRgGIAEoCSJ8ChpMaXN0V2ViQnVuZGxlQnVpbGRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJEg4KBmFwcF9pZBgFIAEoCSJrChtMaXN0V2ViQnVuZGxlQnVpbGRzUmVzcG9uc2USMwoGYnVpbGRzGAEgAygLMiMud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVCdWlsZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiXwoOV2ViQnVuZGxlQnVpbGQSNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdBIVCg1saXZlX2NoYW5uZWxzGAIgAygJIrQBCg5XZWJCdW5kbGVFcnJvchIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSQgoRY3VycmVudF9wcm9tb3Rpb24YAyABKAsyJy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVByb21vdGlvbhI/ChBleGlzdGluZ19yZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0QkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21iaW5lL3YxO2NvbWJpbmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_common_v1_refs]);
+  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIvQBChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARISCgpzb3VyY2Vfc2hhGAMgASgJEg4KBmpvYl9pZBgEIAEoCRI4CghtYW5pZmVzdBgFIAEoCzImLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTWFuaWZlc3QSDgoGYXBwX2lkGAYgASgJEjQKBW93bmVyGAcgASgLMiAud29ya2ZvcnQuY29tYmluZS52MS5VcGxvYWRPd25lckgAiAEBQggKBl9vd25lciInCgtVcGxvYWRPd25lchIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJIrEBChxCZWdpbldlYkJ1bmRsZVVwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIWCg5taXNzaW5nX3NoYTI1NhgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgdyZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0Ij8KGlVwbG9hZFdlYkJ1bmRsZUZpbGVSZXF1ZXN0EhEKCXVwbG9hZF9pZBgBIAEoCRIOCgZzaGEyNTYYAiABKAkiOwobVXBsb2FkV2ViQnVuZGxlRmlsZVJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRIMCgRzaXplGAIgASgDIjMKHkNvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkiWQofQ29tcGxldGVXZWJCdW5kbGVVcGxvYWRSZXNwb25zZRI2CgdyZWNlaXB0GAEgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0IrABChBXZWJCdW5kbGVSZWNlaXB0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZhcHBfaWQYByABKAkiyAEKFldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnNvdXJjZV9zaGEYBCABKAkSDgoGZGlnZXN0GAUgASgJEiQKF2V4cGVjdGVkX3ByaW9yX3JldmlzaW9uGAYgASgDSACIAQESDgoGYXBwX2lkGAcgASgJQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiLFAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRIOCgZkaWdlc3QYBCABKAkSEAoIcmV2aXNpb24YBSABKAMSEgoKc291cmNlX3NoYRgGIAEoCRIvCgtwcm9tb3RlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGYXBwX2lkGAggASgJIlYKF1Byb21vdGVXZWJCdW5kbGVSZXF1ZXN0EjsKBnRhcmdldBgBIAEoCzIrLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVsZWFzZVRhcmdldCJWChhQcm9tb3RlV2ViQnVuZGxlUmVzcG9uc2USOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24i6QEKE1dlYkJ1bmRsZVZpc2liaWxpdHkSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkSMAoKdXBkYXRlZF9ieRgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpjYW5fY2hhbmdlGAcgASgIEg4KBmFwcF9pZBgIIAEoCSJpCh1HZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEg8KB2NoYW5uZWwYAyABKAkSDgoGYXBwX2lkGAQgASgJIl4KHkdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXNwb25zZRI8Cgp2aXNpYmlsaXR5GAEgASgLMigud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVWaXNpYmlsaXR5In0KHVNldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRISCgp2aXNpYmlsaXR5GAQgASgJEg4KBmFwcF9pZBgFIAEoCSJeCh5TZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVzcG9uc2USPAoKdmlzaWJpbGl0eRgBIAEoCzIoLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlVmlzaWJpbGl0eSKpAQodTGlzdFByb21vdGVkV2ViQnVuZGxlc1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkSEwoLdGl0bGVfcXVlcnkYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCRIUCgxhbGxfcHJvamVjdHMYBiABKAgSEAoIdGVhbV9pZHMYByADKAkicgoeTGlzdFByb21vdGVkV2ViQnVuZGxlc1Jlc3BvbnNlEjcKB2J1bmRsZXMYASADKAsyJi53b3JrZm9ydC5jb21iaW5lLnYxLlByb21vdGVkV2ViQnVuZGxlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLbAQoRUHJvbW90ZWRXZWJCdW5kbGUSOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24SNAoGbGF1bmNoGAIgASgLMiQud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVMYXVuY2gSEgoKdmlzaWJpbGl0eRgDIAEoCRIUCgxwcm9qZWN0X25hbWUYBCABKAkSDwoHdGVhbV9pZBgFIAEoCRIZChF0ZWFtX2Rpc3BsYXlfbmFtZRgGIAEoCSJ8ChpMaXN0V2ViQnVuZGxlQnVpbGRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJEg4KBmFwcF9pZBgFIAEoCSJrChtMaXN0V2ViQnVuZGxlQnVpbGRzUmVzcG9uc2USMwoGYnVpbGRzGAEgAygLMiMud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVCdWlsZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiXwoOV2ViQnVuZGxlQnVpbGQSNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdBIVCg1saXZlX2NoYW5uZWxzGAIgAygJIrQBCg5XZWJCdW5kbGVFcnJvchIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSQgoRY3VycmVudF9wcm9tb3Rpb24YAyABKAsyJy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVByb21vdGlvbhI/ChBleGlzdGluZ19yZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0QkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21iaW5lL3YxO2NvbWJpbmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_common_v1_refs]);
 
 /**
  * WebBundleFile is one entry of the file index.
@@ -227,6 +227,17 @@ export type BeginWebBundleUploadRequest = Message<"workfort.combine.v1.BeginWebB
    * @generated from field: string app_id = 6;
    */
   appId: string;
+
+  /**
+   * The principal the upload is made for, such as the owner of a Nexus job. Set
+   * only by a service with bundle:upload-for-owner; the owner must hold
+   * bundle:upload on the app. Empty means the caller uploads for itself.
+   * Nexus never takes it from the job's contents: a limited job caller is the
+   * owner itself; a full-access caller (Flow, admins) names it.
+   *
+   * @generated from field: optional workfort.combine.v1.UploadOwner owner = 7;
+   */
+  owner?: UploadOwner | undefined;
 };
 
 /**
@@ -235,6 +246,35 @@ export type BeginWebBundleUploadRequest = Message<"workfort.combine.v1.BeginWebB
  */
 export const BeginWebBundleUploadRequestSchema: GenMessage<BeginWebBundleUploadRequest> = /*@__PURE__*/
   messageDesc(file_workfort_combine_v1_web_bundle, 4);
+
+/**
+ * UploadOwner names the principal an upload is made for.
+ *
+ * @generated from message workfort.combine.v1.UploadOwner
+ */
+export type UploadOwner = Message<"workfort.combine.v1.UploadOwner"> & {
+  /**
+   * "user" or "agent", as in Hive's team directory. Any other value is
+   * refused with forbidden.
+   *
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+
+  /**
+   * The OIDC subject of a person, or the principal ID of an agent.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message workfort.combine.v1.UploadOwner.
+ * Use `create(UploadOwnerSchema)` to create a new message.
+ */
+export const UploadOwnerSchema: GenMessage<UploadOwner> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_web_bundle, 5);
 
 /**
  * BeginWebBundleUploadResponse says what to send next.
@@ -280,7 +320,7 @@ export type BeginWebBundleUploadResponse = Message<"workfort.combine.v1.BeginWeb
  * Use `create(BeginWebBundleUploadResponseSchema)` to create a new message.
  */
 export const BeginWebBundleUploadResponseSchema: GenMessage<BeginWebBundleUploadResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 5);
+  messageDesc(file_workfort_combine_v1_web_bundle, 6);
 
 /**
  * UploadWebBundleFileRequest names the file being sent. Both fields travel in
@@ -307,7 +347,7 @@ export type UploadWebBundleFileRequest = Message<"workfort.combine.v1.UploadWebB
  * Use `create(UploadWebBundleFileRequestSchema)` to create a new message.
  */
 export const UploadWebBundleFileRequestSchema: GenMessage<UploadWebBundleFileRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 6);
+  messageDesc(file_workfort_combine_v1_web_bundle, 7);
 
 /**
  * UploadWebBundleFileResponse confirms that the file matched its declared
@@ -334,7 +374,7 @@ export type UploadWebBundleFileResponse = Message<"workfort.combine.v1.UploadWeb
  * Use `create(UploadWebBundleFileResponseSchema)` to create a new message.
  */
 export const UploadWebBundleFileResponseSchema: GenMessage<UploadWebBundleFileResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 7);
+  messageDesc(file_workfort_combine_v1_web_bundle, 8);
 
 /**
  * CompleteWebBundleUploadRequest finishes an upload once every file is
@@ -354,7 +394,7 @@ export type CompleteWebBundleUploadRequest = Message<"workfort.combine.v1.Comple
  * Use `create(CompleteWebBundleUploadRequestSchema)` to create a new message.
  */
 export const CompleteWebBundleUploadRequestSchema: GenMessage<CompleteWebBundleUploadRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 8);
+  messageDesc(file_workfort_combine_v1_web_bundle, 9);
 
 /**
  * CompleteWebBundleUploadResponse carries the receipt. Repeating the call
@@ -374,7 +414,7 @@ export type CompleteWebBundleUploadResponse = Message<"workfort.combine.v1.Compl
  * Use `create(CompleteWebBundleUploadResponseSchema)` to create a new message.
  */
 export const CompleteWebBundleUploadResponseSchema: GenMessage<CompleteWebBundleUploadResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 9);
+  messageDesc(file_workfort_combine_v1_web_bundle, 10);
 
 /**
  * WebBundleReceipt is Combine's proof that it checked and stored a bundle for
@@ -443,7 +483,7 @@ export type WebBundleReceipt = Message<"workfort.combine.v1.WebBundleReceipt"> &
  * Use `create(WebBundleReceiptSchema)` to create a new message.
  */
 export const WebBundleReceiptSchema: GenMessage<WebBundleReceipt> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 10);
+  messageDesc(file_workfort_combine_v1_web_bundle, 11);
 
 /**
  * WebBundleReleaseTarget is everything a promotion is approved for. Flow
@@ -514,7 +554,7 @@ export type WebBundleReleaseTarget = Message<"workfort.combine.v1.WebBundleRelea
  * Use `create(WebBundleReleaseTargetSchema)` to create a new message.
  */
 export const WebBundleReleaseTargetSchema: GenMessage<WebBundleReleaseTarget> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 11);
+  messageDesc(file_workfort_combine_v1_web_bundle, 12);
 
 /**
  * WebBundlePromotion is the promotion pointer: the build that is live for one
@@ -590,7 +630,7 @@ export type WebBundlePromotion = Message<"workfort.combine.v1.WebBundlePromotion
  * Use `create(WebBundlePromotionSchema)` to create a new message.
  */
 export const WebBundlePromotionSchema: GenMessage<WebBundlePromotion> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 12);
+  messageDesc(file_workfort_combine_v1_web_bundle, 13);
 
 /**
  * PromoteWebBundleRequest makes a build live on a channel. Rollback is the
@@ -613,7 +653,7 @@ export type PromoteWebBundleRequest = Message<"workfort.combine.v1.PromoteWebBun
  * Use `create(PromoteWebBundleRequestSchema)` to create a new message.
  */
 export const PromoteWebBundleRequestSchema: GenMessage<PromoteWebBundleRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 13);
+  messageDesc(file_workfort_combine_v1_web_bundle, 14);
 
 /**
  * PromoteWebBundleResponse carries the channel's promotion after the call.
@@ -632,7 +672,7 @@ export type PromoteWebBundleResponse = Message<"workfort.combine.v1.PromoteWebBu
  * Use `create(PromoteWebBundleResponseSchema)` to create a new message.
  */
 export const PromoteWebBundleResponseSchema: GenMessage<PromoteWebBundleResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 14);
+  messageDesc(file_workfort_combine_v1_web_bundle, 15);
 
 /**
  * WebBundleVisibility is the setting for one project, app and channel.
@@ -708,7 +748,7 @@ export type WebBundleVisibility = Message<"workfort.combine.v1.WebBundleVisibili
  * Use `create(WebBundleVisibilitySchema)` to create a new message.
  */
 export const WebBundleVisibilitySchema: GenMessage<WebBundleVisibility> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 15);
+  messageDesc(file_workfort_combine_v1_web_bundle, 16);
 
 /**
  * GetWebBundleVisibilityRequest reads the setting of one channel of an app.
@@ -755,7 +795,7 @@ export type GetWebBundleVisibilityRequest = Message<"workfort.combine.v1.GetWebB
  * Use `create(GetWebBundleVisibilityRequestSchema)` to create a new message.
  */
 export const GetWebBundleVisibilityRequestSchema: GenMessage<GetWebBundleVisibilityRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 16);
+  messageDesc(file_workfort_combine_v1_web_bundle, 17);
 
 /**
  * GetWebBundleVisibilityResponse carries the current setting.
@@ -774,7 +814,7 @@ export type GetWebBundleVisibilityResponse = Message<"workfort.combine.v1.GetWeb
  * Use `create(GetWebBundleVisibilityResponseSchema)` to create a new message.
  */
 export const GetWebBundleVisibilityResponseSchema: GenMessage<GetWebBundleVisibilityResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 17);
+  messageDesc(file_workfort_combine_v1_web_bundle, 18);
 
 /**
  * SetWebBundleVisibilityRequest changes the setting of one channel of an app.
@@ -829,7 +869,7 @@ export type SetWebBundleVisibilityRequest = Message<"workfort.combine.v1.SetWebB
  * Use `create(SetWebBundleVisibilityRequestSchema)` to create a new message.
  */
 export const SetWebBundleVisibilityRequestSchema: GenMessage<SetWebBundleVisibilityRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 18);
+  messageDesc(file_workfort_combine_v1_web_bundle, 19);
 
 /**
  * SetWebBundleVisibilityResponse carries the setting after the change.
@@ -848,7 +888,7 @@ export type SetWebBundleVisibilityResponse = Message<"workfort.combine.v1.SetWeb
  * Use `create(SetWebBundleVisibilityResponseSchema)` to create a new message.
  */
 export const SetWebBundleVisibilityResponseSchema: GenMessage<SetWebBundleVisibilityResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 19);
+  messageDesc(file_workfort_combine_v1_web_bundle, 20);
 
 /**
  * ListPromotedWebBundlesRequest lists what is live. The caller's access, the
@@ -925,7 +965,7 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
  * Use `create(ListPromotedWebBundlesRequestSchema)` to create a new message.
  */
 export const ListPromotedWebBundlesRequestSchema: GenMessage<ListPromotedWebBundlesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 20);
+  messageDesc(file_workfort_combine_v1_web_bundle, 21);
 
 /**
  * ListPromotedWebBundlesResponse is one page, in a stable order: by title,
@@ -952,7 +992,7 @@ export type ListPromotedWebBundlesResponse = Message<"workfort.combine.v1.ListPr
  * Use `create(ListPromotedWebBundlesResponseSchema)` to create a new message.
  */
 export const ListPromotedWebBundlesResponseSchema: GenMessage<ListPromotedWebBundlesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 21);
+  messageDesc(file_workfort_combine_v1_web_bundle, 22);
 
 /**
  * PromotedWebBundle is one live build with what a launcher shows for it. The
@@ -1009,7 +1049,7 @@ export type PromotedWebBundle = Message<"workfort.combine.v1.PromotedWebBundle">
  * Use `create(PromotedWebBundleSchema)` to create a new message.
  */
 export const PromotedWebBundleSchema: GenMessage<PromotedWebBundle> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 22);
+  messageDesc(file_workfort_combine_v1_web_bundle, 23);
 
 /**
  * ListWebBundleBuildsRequest lists every stored build of one app, promoted
@@ -1063,7 +1103,7 @@ export type ListWebBundleBuildsRequest = Message<"workfort.combine.v1.ListWebBun
  * Use `create(ListWebBundleBuildsRequestSchema)` to create a new message.
  */
 export const ListWebBundleBuildsRequestSchema: GenMessage<ListWebBundleBuildsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 23);
+  messageDesc(file_workfort_combine_v1_web_bundle, 24);
 
 /**
  * ListWebBundleBuildsResponse is one page of builds, newest upload first.
@@ -1089,7 +1129,7 @@ export type ListWebBundleBuildsResponse = Message<"workfort.combine.v1.ListWebBu
  * Use `create(ListWebBundleBuildsResponseSchema)` to create a new message.
  */
 export const ListWebBundleBuildsResponseSchema: GenMessage<ListWebBundleBuildsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 24);
+  messageDesc(file_workfort_combine_v1_web_bundle, 25);
 
 /**
  * WebBundleBuild is one build of an app.
@@ -1118,7 +1158,7 @@ export type WebBundleBuild = Message<"workfort.combine.v1.WebBundleBuild"> & {
  * Use `create(WebBundleBuildSchema)` to create a new message.
  */
 export const WebBundleBuildSchema: GenMessage<WebBundleBuild> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 25);
+  messageDesc(file_workfort_combine_v1_web_bundle, 26);
 
 /**
  * WebBundleError is the body of a refused web bundle request.
@@ -1163,5 +1203,5 @@ export type WebBundleError = Message<"workfort.combine.v1.WebBundleError"> & {
  * Use `create(WebBundleErrorSchema)` to create a new message.
  */
 export const WebBundleErrorSchema: GenMessage<WebBundleError> = /*@__PURE__*/
-  messageDesc(file_workfort_combine_v1_web_bundle, 26);
+  messageDesc(file_workfort_combine_v1_web_bundle, 27);
 

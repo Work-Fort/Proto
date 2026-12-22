@@ -856,7 +856,10 @@ pub struct UpstreamEventPage {
 //    stale_revision  409   expected_prior_revision isn't the current revision
 //
 // A caller without access to a project gets the service's usual permission
-// error, not one of these codes.
+// error, not one of these codes. For an upload that is 403 forbidden, and an
+// unknown, malformed or unauthorized owner (BeginWebBundleUploadRequest.owner)
+// gets the same forbidden, with the same message, as any other refusal: the
+// answer never tells which principals exist or may upload.
 
 /// WebBundleFile is one entry of the file index.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -961,6 +964,24 @@ pub struct BeginWebBundleUploadRequest {
     /// renamed. See "App ID and the deprecated game_id" above.
     #[prost(string, tag="6")]
     pub app_id: ::prost::alloc::string::String,
+    /// The principal the upload is made for, such as the owner of a Nexus job. Set
+    /// only by a service with bundle:upload-for-owner; the owner must hold
+    /// bundle:upload on the app. Empty means the caller uploads for itself.
+    /// Nexus never takes it from the job's contents: a limited job caller is the
+    /// owner itself; a full-access caller (Flow, admins) names it.
+    #[prost(message, optional, tag="7")]
+    pub owner: ::core::option::Option<UploadOwner>,
+}
+/// UploadOwner names the principal an upload is made for.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadOwner {
+    /// "user" or "agent", as in Hive's team directory. Any other value is
+    /// refused with forbidden.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// The OIDC subject of a person, or the principal ID of an agent.
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
 }
 /// BeginWebBundleUploadResponse says what to send next.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
