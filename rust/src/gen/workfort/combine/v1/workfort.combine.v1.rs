@@ -879,10 +879,12 @@ pub struct UpstreamEventPage {
 // itself and drops any copy a client sent. A build the user may not open, an
 // unknown build and an unknown path all get the same 404; 403 means the
 // service lacks a right.
-// The user may open a build when the user's OIDC subject is a member of the
-// Hive team that owns the project (on a server without Hive: when it is the
-// server's owner). Policy rules, usernames, groups and super admin status
-// don't count: Combine has no token of the user's, only the subject.
+// The user may open a build when the user's OIDC subject is an effective
+// member (workfort.hive.v1.DirectoryTeam.members) of the one team whose
+// DirectoryTeam.projects lists the project; Hive gives each project exactly
+// one owning team. On a server without Hive, only the server's owner may.
+// Policy rules, usernames, groups and super admin status don't count:
+// Combine has no token of the user's, only the subject.
 
 /// WebBundleFile is one entry of the file index.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
