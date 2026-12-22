@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package workfort.arcade.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/arcade/v1/save.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
+
+// RuntimeSaveService loads and saves one slot. Only the game gateway (Pylon)
+// calls it, with its own service identity; a player's sign-in is refused. It
+// can't list, fork, share, rename or delete, and never will: those calls are
+// in PlayerSaveService.
+//
+//   LoadSave        POST /arcade/v1/runtime/load
+//   LoadSaveFile    GET  /arcade/v1/runtime/snapshots/{snapshot_id}/files/{sha256}
+//   BeginSave       POST /arcade/v1/runtime/saves
+//   UploadSaveFile  PUT  /arcade/v1/runtime/saves/{save_id}/files/{sha256}
+//   CompleteSave    POST /arcade/v1/runtime/saves/{save_id}/complete
+//
+// LoadSaveFile and UploadSaveFile carry raw file bytes, streamed, never
+// ProtoJSON. Their other fields are in the URL, and the grant is in the
+// Arcade-Save-Grant header: its ProtoJSON in unpadded base64url.
+service RuntimeSaveService {
+  // LoadSave returns the slot's current snapshot.
+  rpc LoadSave(LoadSaveRequest) returns (LoadSaveResponse);
+  // LoadSaveFile returns the bytes of one file of a loaded snapshot.
+  rpc LoadSaveFile(LoadSaveFileRequest) returns (LoadSaveFileResponse);
+  // BeginSave declares a save and says which files to send.
+  rpc BeginSave(BeginSaveRequest) returns (BeginSaveResponse);
+  // UploadSaveFile sends one file.
+  rpc UploadSaveFile(UploadSaveFileRequest) returns (UploadSaveFileResponse);
+  // CompleteSave stores the snapshot once every file was sent.
+  rpc CompleteSave(CompleteSaveRequest) returns (CompleteSaveResponse);
+}
+
+// SaveGrant is the one player, build and slot a call is for. The gateway fills
+// it in from its own records of the launch, never from anything the game sent.
+// The save service checks on every call that the slot is this player's and of
+// this build, and that the player may still play it; any mismatch is
+// not_found.
+message SaveGrant {
+  // Immutable user ID of the player.
+  string user_id = 1;
+  SaveBuild build = 2;
+  string slot_id = 3;
+  // Host name the game is served on, without scheme or port. Writes must come
+  // from exactly this origin.
+  string host = 4;
+}
+
+message LoadSaveRequest {
+  SaveGrant grant = 1;
+}
+
+message LoadSaveResponse {
+  // The slot's current snapshot, never a conflict. Unset while the slot is
+  // empty: the first save then starts from revision 0.
+  SaveSnapshot snapshot = 1;
+}
+
+// LoadSaveFileRequest names a file by snapshot, so a hash alone reads nothing.
+message LoadSaveFileRequest {
+  SaveGrant grant = 1;
+  // A snapshot LoadSave returned for this slot. Anything else is not_found.
+  string snapshot_id = 2;
+  // SHA-256 of a file in that snapshot's index.
+  string sha256 = 3;
+}
+
+// LoadSaveFileResponse stands for the raw bytes; it is never sent as JSON.
+message LoadSaveFileResponse {}
+
+// BeginSaveRequest declares the whole save, so limits are checked before any
+// file is sent. A stale expected_revision isn't refused here: the upload is
+// kept as a conflict when it completes.
+message BeginSaveRequest {
+  SaveGrant grant = 1;
+  // Revision the game started from: the loaded snapshot's, or 0 for an empty
+  // slot. Required: a request without it is refused, and presence keeps 0
+  // distinct from a forgotten value. JSON string in ProtoJSON (int64).
+  optional int64 expected_revision = 2;
+  // Every file of the save, in any order, also the unchanged ones.
+  repeated SaveFile files = 3;
+  // Required; see "Idempotency keys" in save.proto. Repeating the request
+  // resumes the save, or returns its result if it is complete.
+  string idempotency_key = 4;
+}
+
+message BeginSaveResponse {
+  // Opaque ID for the file and complete calls. Empty when snapshot is set.
+  string save_id = 1;
+  // SHA-256 of each file still to send, each listed once. Only files already
+  // in this slot, or already sent for this save, are left out. A file the
+  // player has in another slot is still listed, so a game can't find out about
+  // the player's other saves. Empty: go straight to complete.
+  repeated string missing_sha256 = 2;
+  // When an unfinished save is dropped.
+  google.protobuf.Timestamp expires_at = 3;
+  // Set when this key's save already completed; nothing is left to do. If it
+  // ended in a conflict, the answer is the same stale_revision error instead.
+  SaveSnapshot snapshot = 4;
+}
+
+message UploadSaveFileRequest {
+  SaveGrant grant = 1;
+  string save_id = 2;
+  // SHA-256 of the content, as declared in the file index.
+  string sha256 = 3;
+}
+
+// UploadSaveFileResponse confirms that the file matched its declared SHA-256
+// and size. Sending a file again also succeeds.
+message UploadSaveFileResponse {
+  string sha256 = 1;
+  // Size in bytes. JSON string in ProtoJSON (int64), left out when 0.
+  int64 size = 2;
+}
+
+message CompleteSaveRequest {
+  SaveGrant grant = 1;
+  string save_id = 2;
+}
+
+// CompleteSaveResponse carries the new current snapshot. A stale save gets 409
+// with SaveError code stale_revision and the kept snapshot in
+// SaveError.conflict instead. Repeating the call returns the same answer. If
+// the slot was deleted meanwhile, the answer is not_found and nothing is kept.
+message CompleteSaveResponse {
+  SaveSnapshot snapshot = 1;
+}

@@ -1,0 +1,285 @@
+syntax = "proto3";
+
+package workfort.arcade.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/arcade/v1/save.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
+
+// PlayerSaveService manages the signed-in player's own saves. Scope calls it
+// with the player's session; the game gateway's identity is refused. The
+// player always comes from the sign-in, so no request has a field for it.
+// Another player's slot, snapshot or invitation is not_found.
+//
+//   ListSaveSlots          GET    /arcade/v1/player/slots
+//   CreateSaveSlot         POST   /arcade/v1/player/slots
+//   RenameSaveSlot         PATCH  /arcade/v1/player/slots/{slot_id}
+//   DeleteSaveSlot         DELETE /arcade/v1/player/slots/{slot_id}
+//   DeleteAllSaves         POST   /arcade/v1/player/delete-all-saves
+//   ListSaveSnapshots      GET    /arcade/v1/player/slots/{slot_id}/snapshots
+//   ForkSaveSnapshot       POST   /arcade/v1/player/snapshots/{snapshot_id}/fork
+//   DiscardSaveConflict    DELETE /arcade/v1/player/conflicts/{snapshot_id}
+//   ShareSaveSnapshot      POST   /arcade/v1/player/snapshots/{snapshot_id}/share
+//   ListSaveInvitations    GET    /arcade/v1/player/invitations
+//   WithdrawSaveInvitation POST   /arcade/v1/player/invitations/{invitation_id}/withdraw
+//   AcceptSaveInvitation   POST   /arcade/v1/player/invitations/{invitation_id}/accept
+//   DeclineSaveInvitation  POST   /arcade/v1/player/invitations/{invitation_id}/decline
+//
+// Fields named in the path are left out of the body; GET and DELETE take the
+// other fields as query parameters. Deleting everything has a path of its own,
+// so a delete with a missing slot ID can never do it.
+service PlayerSaveService {
+  rpc ListSaveSlots(ListSaveSlotsRequest) returns (ListSaveSlotsResponse);
+  // CreateSaveSlot makes an empty slot, for a new game.
+  rpc CreateSaveSlot(CreateSaveSlotRequest) returns (CreateSaveSlotResponse);
+  rpc RenameSaveSlot(RenameSaveSlotRequest) returns (RenameSaveSlotResponse);
+  // DeleteSaveSlot deletes a slot with all its snapshots.
+  rpc DeleteSaveSlot(DeleteSaveSlotRequest) returns (DeleteSaveSlotResponse);
+  // DeleteAllSaves deletes every slot of the player, in every game.
+  rpc DeleteAllSaves(DeleteAllSavesRequest) returns (DeleteAllSavesResponse);
+  // ListSaveSnapshots lists a slot's history and conflicts.
+  rpc ListSaveSnapshots(ListSaveSnapshotsRequest) returns (ListSaveSnapshotsResponse);
+  // ForkSaveSnapshot copies a snapshot into a new slot.
+  rpc ForkSaveSnapshot(ForkSaveSnapshotRequest) returns (ForkSaveSnapshotResponse);
+  // DiscardSaveConflict deletes one conflict.
+  rpc DiscardSaveConflict(DiscardSaveConflictRequest) returns (DiscardSaveConflictResponse);
+  // ShareSaveSnapshot invites named people to copy one snapshot.
+  rpc ShareSaveSnapshot(ShareSaveSnapshotRequest) returns (ShareSaveSnapshotResponse);
+  // ListSaveInvitations lists shares the player sent or received.
+  rpc ListSaveInvitations(ListSaveInvitationsRequest) returns (ListSaveInvitationsResponse);
+  // WithdrawSaveInvitation is for the sender.
+  rpc WithdrawSaveInvitation(WithdrawSaveInvitationRequest) returns (WithdrawSaveInvitationResponse);
+  // AcceptSaveInvitation is for the recipient.
+  rpc AcceptSaveInvitation(AcceptSaveInvitationRequest) returns (AcceptSaveInvitationResponse);
+  // DeclineSaveInvitation is for the recipient.
+  rpc DeclineSaveInvitation(DeclineSaveInvitationRequest) returns (DeclineSaveInvitationResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Slots.
+
+// ListSaveSlotsRequest lists the player's own slots. Filters combine, and
+// apply before paging; an empty filter matches everything.
+message ListSaveSlotsRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // Game ID; needs project_id.
+  string game_id = 2;
+  // Bundle digest of one build; needs project_id and game_id.
+  string bundle_digest = 3;
+  // Case-insensitive text to find in the label.
+  string label_query = 4;
+  // Only slots with a conflict that isn't discarded yet.
+  bool conflicts_only = 5;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 6;
+  // next_page_token of the previous page, with the other fields unchanged.
+  // Empty for the first page.
+  string page_token = 7;
+}
+
+// ListSaveSlotsResponse is one page, last updated first.
+message ListSaveSlotsResponse {
+  repeated SaveSlot slots = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message CreateSaveSlotRequest {
+  // A build the player may play; otherwise not_found.
+  SaveBuild build = 1;
+  string label = 2;
+}
+
+message CreateSaveSlotResponse {
+  SaveSlot slot = 1;
+}
+
+message RenameSaveSlotRequest {
+  string slot_id = 1;
+  string label = 2;
+}
+
+message RenameSaveSlotResponse {
+  SaveSlot slot = 1;
+}
+
+// DeleteSaveSlotRequest works also after the player lost access to the game.
+// It withdraws the pending invitations of the slot's snapshots and refuses
+// uploads still in progress. Copies other people already accepted are theirs
+// and stay.
+message DeleteSaveSlotRequest {
+  string slot_id = 1;
+}
+
+message DeleteSaveSlotResponse {}
+
+// DeleteAllSavesRequest does what DeleteSaveSlot does, for every slot of the
+// signed-in player.
+message DeleteAllSavesRequest {}
+
+message DeleteAllSavesResponse {}
+
+// ---------------------------------------------------------------------------
+// Snapshots.
+
+message ListSaveSnapshotsRequest {
+  string slot_id = 1;
+  // Only conflicts that aren't discarded yet.
+  bool conflicts_only = 2;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 3;
+  // next_page_token of the previous page. Empty for the first page.
+  string page_token = 4;
+}
+
+// ListSaveSnapshotsResponse is one page, newest first.
+message ListSaveSnapshotsResponse {
+  repeated SaveSnapshot snapshots = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// ForkSaveSnapshotRequest continues from a snapshot in a new slot, always: an
+// existing slot is never overwritten. It names a snapshot, not "the latest",
+// so the player gets the save they saw. The source, a conflict included, stays
+// as it is; discard a conflict separately once it is forked.
+message ForkSaveSnapshotRequest {
+  string snapshot_id = 1;
+  // Build the new slot is for, as the player confirmed it. It can be the
+  // snapshot's own build. Another project or game is wrong_game; a build the
+  // player may not play is not_found.
+  SaveBuild destination = 2;
+  // Label of the new slot.
+  string label = 3;
+}
+
+message ForkSaveSnapshotResponse {
+  // The new slot, at revision 1, with forked_from set.
+  SaveSlot slot = 1;
+}
+
+// DiscardSaveConflictRequest deletes a conflict for good. A snapshot that
+// isn't a conflict is not_found, so this can't delete normal history. Pending
+// invitations to it are withdrawn.
+message DiscardSaveConflictRequest {
+  string snapshot_id = 1;
+}
+
+message DiscardSaveConflictResponse {}
+
+// ---------------------------------------------------------------------------
+// Sharing. A share is an invitation to one named person for one fixed
+// snapshot, never a public link or a live slot. Accepting makes an independent
+// copy. Tell the player before they share: withdrawing stops invitations that
+// aren't accepted yet; someone who accepted keeps their copy, even if the
+// sender deletes the original.
+
+// SaveInvitation is one share, as its sender and its recipient see it. Show
+// the sender, both builds and the warning that a save may contain code before
+// the recipient accepts.
+message SaveInvitation {
+  // Opaque invitation ID. Useless to anyone but the sender and the recipient.
+  string id = 1;
+  SavePlayer sender = 2;
+  SavePlayer recipient = 3;
+  // The shared snapshot. Set for the sender only.
+  string snapshot_id = 4;
+  // Label of the sender's slot when it was shared. Plain text from another
+  // person: show it as such.
+  string label = 5;
+  // Build the snapshot was saved with.
+  SaveBuild source_build = 6;
+  // Build the recipient's new slot will be for.
+  SaveBuild destination_build = 7;
+  // Size of the save in bytes, charged to the recipient's storage limit on
+  // accept. JSON string in ProtoJSON (int64), left out when 0.
+  int64 size = 8;
+  // Open lowercase state: "pending", "accepted", "declined", "withdrawn" or
+  // "expired". Only a pending invitation can change.
+  string state = 9;
+  google.protobuf.Timestamp created_at = 10;
+  // When a pending invitation expires.
+  google.protobuf.Timestamp expires_at = 11;
+}
+
+message ShareSaveSnapshotRequest {
+  string snapshot_id = 1;
+  // User IDs of the people to invite, each once; at least one. Each must be
+  // allowed to play the destination build already: sharing never gives access
+  // to a build. If one isn't, the whole request is not_found.
+  repeated string recipient_user_ids = 2;
+  // Build the recipients will play it with; unset means the snapshot's own.
+  // Another project or game is wrong_game.
+  SaveBuild destination = 3;
+  // When the invitations expire; unset means the server default. The server
+  // may shorten it.
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message ShareSaveSnapshotResponse {
+  // One invitation per recipient, in the order of recipient_user_ids.
+  repeated SaveInvitation invitations = 1;
+}
+
+message ListSaveInvitationsRequest {
+  // "received" or "sent", from the signed-in player's side. Required.
+  string direction = 1;
+  // Only this state; empty matches every state.
+  string state = 2;
+  // Only invitations to this snapshot; used with "sent".
+  string snapshot_id = 3;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 4;
+  // next_page_token of the previous page, with the other fields unchanged.
+  // Empty for the first page.
+  string page_token = 5;
+}
+
+// ListSaveInvitationsResponse is one page, newest first.
+message ListSaveInvitationsResponse {
+  repeated SaveInvitation invitations = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// WithdrawSaveInvitationRequest stops a pending invitation. It doesn't touch a
+// copy that was already accepted: that is invitation_closed.
+message WithdrawSaveInvitationRequest {
+  string invitation_id = 1;
+}
+
+message WithdrawSaveInvitationResponse {
+  SaveInvitation invitation = 1;
+}
+
+// AcceptSaveInvitationRequest copies the shared snapshot into a new slot the
+// recipient owns. Never send it without the recipient's own action. The
+// invitation, the sender's ownership and the recipient's access to the
+// destination build are checked again in the same transaction. If the copy
+// fails (for example over_quota), the invitation stays pending.
+message AcceptSaveInvitationRequest {
+  string invitation_id = 1;
+  // Label of the new slot; empty means the invitation's label.
+  string label = 2;
+  // Required; see "Idempotency keys" in save.proto. A retry returns the same
+  // slot, never a second copy.
+  string idempotency_key = 3;
+}
+
+message AcceptSaveInvitationResponse {
+  // The new slot, at revision 1, with forked_from and shared_by set.
+  SaveSlot slot = 1;
+}
+
+message DeclineSaveInvitationRequest {
+  string invitation_id = 1;
+}
+
+message DeclineSaveInvitationResponse {
+  SaveInvitation invitation = 1;
+}

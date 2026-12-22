@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package workfort.arcade.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
+
+// Player saves: what a player's game wrote, kept as immutable snapshots in
+// save slots. Bodies are snake_case ProtoJSON under /arcade/v1. Combine hosts
+// them for now; nothing here depends on Combine, so clients don't change when
+// they move to a service of their own.
+//
+// A SAVE MAY CONTAIN CODE. Some engines run scripts embedded in the files a
+// game loads (for example Godot-family .tres and .res resources). Treat a save
+// from another person as code from that person: show who shared it before it is
+// accepted and wherever its slot is offered (SaveSlot.shared_by), and never
+// load it without the player's own action.
+//
+// Ownership
+// ---------
+// A save belongs to one player. Project permissions and admin roles give no
+// access to it. Files are stored by SHA-256 per player and never shared
+// between players: deleting really deletes, and nobody can find out whether
+// another player has a file.
+//
+// Two services with different credentials:
+//   - PlayerSaveService (player.proto), called by Scope with the signed-in
+//     player. The player always comes from the sign-in, never from a field.
+//   - RuntimeSaveService (runtime.proto), called by the game gateway with its
+//     own service identity, for one player, build and slot. Load and save only.
+//
+// Snapshots and conflicts
+// -----------------------
+// A save names the revision it started from. If that is still the slot's
+// current revision, the new snapshot becomes current. If not (two devices
+// played from the same save), the upload is kept as a detached snapshot in the
+// same slot, marked as a conflict, and the current revision doesn't move.
+// Nothing is overwritten or dropped. The player then forks the conflict into a
+// slot of its own or discards it.
+//
+// Old snapshots rotate out. Never removed by rotation: the current snapshot,
+// a conflict that isn't discarded yet, and a snapshot with a pending
+// invitation. All of them count toward the player's storage limit, as logical
+// bytes, even when files are stored once.
+//
+// Path rules
+// ----------
+// A path (SaveFile.path) is relative to the game's save folder and already
+// normalized. A save is refused with invalid_save unless each path:
+//   - is valid UTF-8 in Unicode NFC, 1 to 1024 bytes long;
+//   - uses "/" as its only separator, and has no "\" and no control
+//     characters (U+0000 to U+001F, U+007F);
+//   - doesn't start or end with "/" and has no empty, "." or ".." segment;
+//   - is unique in the snapshot, compared byte by byte (case matters).
+// A path is literal text, never percent-decoded. A value that breaks a rule is
+// refused, never corrected.
+//
+// Error codes
+// -----------
+// Errors carry SaveError with one of these codes (open strings, more can be
+// added):
+//
+//   code               HTTP  meaning
+//   not_found          404   no such slot, snapshot, build, invitation or
+//                            upload, OR it isn't the caller's. Both cases get
+//                            the same body, which never says which one it is
+//   stale_revision     409   the save didn't start from the current revision;
+//                            it was kept as a conflict (SaveError.conflict)
+//   wrong_game         422   the destination build is of another project or
+//                            game than the save
+//   too_large          413   over the limit on save size, file size or number
+//                            of files; never succeeds unchanged
+//   over_quota         507   over the player's storage limit; nothing was
+//                            stored. Succeeds once the player deletes saves
+//   too_many_requests  429   slow down; see SaveError.retry_after_seconds
+//   invalid_save       422   the file index breaks a rule
+//   hash_mismatch      422   the bytes sent for a file don't match its SHA-256
+//                            or size; the file can be sent again
+//   missing_files      409   complete was called before every file was sent
+//   key_reused         409   the idempotency key was used for a different
+//                            request
+//   invitation_closed  409   the invitation was already accepted, declined,
+//                            withdrawn or has expired
+//
+// After over_quota or a failed upload, the game page keeps its local copy
+// marked as not saved yet, and doesn't restore over it.
+//
+// Idempotency keys
+// ----------------
+// The caller makes up a key (for example a random UUID, 1 to 128 printable
+// ASCII characters) and sends the same key when it retries the same request.
+// The retry gets the first result again, a conflict included, and is charged
+// once. Keys are separate per player and per call.
+
+// SaveBuild names one build of one game.
+message SaveBuild {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID, unique in the project.
+  string game_id = 2;
+  // Bundle digest of the build: 64 lowercase hex characters.
+  string bundle_digest = 3;
+}
+
+// SavePlayer is a person as shown to another player.
+message SavePlayer {
+  // Immutable user ID.
+  string user_id = 1;
+  // Plain-text name to show.
+  string display_name = 2;
+}
+
+// SaveFile is one entry of a snapshot's file index. Contents are never carried
+// in these messages.
+message SaveFile {
+  // Normalized relative path (for example "slot1/world.json"); see the path
+  // rules above.
+  string path = 1;
+  // SHA-256 of the content, 64 lowercase hex characters.
+  string sha256 = 2;
+  // Size in bytes, 0 or more. JSON string in ProtoJSON (int64), left out when
+  // 0.
+  int64 size = 3;
+}
+
+// SaveSnapshot is one immutable save in a slot.
+message SaveSnapshot {
+  // Opaque snapshot ID.
+  string id = 1;
+  // Slot the snapshot is in.
+  string slot_id = 2;
+  // Revision this snapshot gave the slot: 1 for the first, then up by 1. 0
+  // (left out) for a conflict, which never was current. JSON string in
+  // ProtoJSON (int64).
+  int64 revision = 3;
+  // The file index, sorted by the UTF-8 bytes of the path.
+  repeated SaveFile files = 4;
+  // When the snapshot was stored.
+  google.protobuf.Timestamp created_at = 5;
+  // True for a detached snapshot kept from a stale save.
+  bool conflict = 6;
+  // Revision the save started from; 0 (left out) when the slot was empty. JSON
+  // string in ProtoJSON (int64).
+  int64 base_revision = 7;
+}
+
+// SaveOrigin is what a slot was forked from. It is a record, not a link: the
+// source may be deleted since.
+message SaveOrigin {
+  // Slot the snapshot was in. Empty for an accepted share: another player's
+  // slot ID is never shown.
+  string slot_id = 1;
+  // Build the snapshot was saved with.
+  SaveBuild build = 2;
+}
+
+// SaveSlot is one line of saves of one player for one build. A slot never
+// moves to another build; the player forks it instead.
+message SaveSlot {
+  // Opaque slot ID.
+  string id = 1;
+  // Build the slot belongs to.
+  SaveBuild build = 2;
+  // Plain-text name the player gave it.
+  string label = 3;
+  google.protobuf.Timestamp created_at = 4;
+  // Last save or rename.
+  google.protobuf.Timestamp updated_at = 5;
+  // Revision of the current snapshot; 0 (left out) while the slot is empty.
+  // JSON string in ProtoJSON (int64).
+  int64 current_revision = 6;
+  // Set when the slot was forked or came from a share.
+  SaveOrigin forked_from = 7;
+  // Who shared the save this slot came from. Forks of the slot keep it,
+  // because the files can still be that person's code. Always show it. Unset
+  // when the save is the player's own.
+  SavePlayer shared_by = 8;
+  // Number of conflicts that aren't discarded yet.
+  int32 conflict_count = 9;
+}
+
+// SaveConflict says that a save was stale and was kept on the side.
+message SaveConflict {
+  // The detached snapshot that holds the upload.
+  string snapshot_id = 1;
+  // The slot's current revision, which the save didn't change. JSON string in
+  // ProtoJSON (int64). Don't retry on top of it: later saves from the stale
+  // device keep the revision they really started from.
+  int64 current_revision = 2;
+}
+
+// SaveError is the body of a refused request in both services.
+message SaveError {
+  // Open lowercase code; see the error codes at the top of this file.
+  string code = 1;
+  // Plain-language explanation. Never carries secrets, and for not_found never
+  // tells "doesn't exist" from "not yours".
+  string message = 2;
+  // Set with stale_revision only.
+  SaveConflict conflict = 3;
+  // With too_many_requests: seconds to wait, same as the Retry-After header.
+  int32 retry_after_seconds = 4;
+}
