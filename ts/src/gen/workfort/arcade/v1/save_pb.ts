@@ -12,12 +12,15 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/arcade/v1/save.proto.
  */
 export const file_workfort_arcade_v1_save: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9hcmNhZGUvdjEvc2F2ZS5wcm90bxISd29ya2ZvcnQuYXJjYWRlLnYxIkcKCVNhdmVCdWlsZBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSFQoNYnVuZGxlX2RpZ2VzdBgDIAEoCSIzCgpTYXZlUGxheWVyEg8KB3VzZXJfaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJIjYKCFNhdmVGaWxlEgwKBHBhdGgYASABKAkSDgoGc2hhMjU2GAIgASgJEgwKBHNpemUYAyABKAMiwwEKDFNhdmVTbmFwc2hvdBIKCgJpZBgBIAEoCRIPCgdzbG90X2lkGAIgASgJEhAKCHJldmlzaW9uGAMgASgDEisKBWZpbGVzGAQgAygLMhwud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVGaWxlEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGNvbmZsaWN0GAYgASgIEhUKDWJhc2VfcmV2aXNpb24YByABKAMiSwoKU2F2ZU9yaWdpbhIPCgdzbG90X2lkGAEgASgJEiwKBWJ1aWxkGAIgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZCLNAgoIU2F2ZVNsb3QSCgoCaWQYASABKAkSLAoFYnVpbGQYAiABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUJ1aWxkEg0KBWxhYmVsGAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGN1cnJlbnRfcmV2aXNpb24YBiABKAMSMwoLZm9ya2VkX2Zyb20YByABKAsyHi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZU9yaWdpbhIxCglzaGFyZWRfYnkYCCABKAsyHi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVBsYXllchIWCg5jb25mbGljdF9jb3VudBgJIAEoBSI9CgxTYXZlQ29uZmxpY3QSEwoLc25hcHNob3RfaWQYASABKAkSGAoQY3VycmVudF9yZXZpc2lvbhgCIAEoAyJ7CglTYXZlRXJyb3ISDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEjIKCGNvbmZsaWN0GAMgASgLMiAud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVDb25mbGljdBIbChNyZXRyeV9hZnRlcl9zZWNvbmRzGAQgASgFQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcmNhZGUvdjE7YXJjYWRldjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch13b3JrZm9ydC9hcmNhZGUvdjEvc2F2ZS5wcm90bxISd29ya2ZvcnQuYXJjYWRlLnYxIksKCVNhdmVCdWlsZBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSFQoNYnVuZGxlX2RpZ2VzdBgDIAEoCToCGAEiNwoKU2F2ZVBsYXllchIPCgd1c2VyX2lkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCToCGAEiOgoIU2F2ZUZpbGUSDAoEcGF0aBgBIAEoCRIOCgZzaGEyNTYYAiABKAkSDAoEc2l6ZRgDIAEoAzoCGAEixwEKDFNhdmVTbmFwc2hvdBIKCgJpZBgBIAEoCRIPCgdzbG90X2lkGAIgASgJEhAKCHJldmlzaW9uGAMgASgDEisKBWZpbGVzGAQgAygLMhwud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVGaWxlEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGNvbmZsaWN0GAYgASgIEhUKDWJhc2VfcmV2aXNpb24YByABKAM6AhgBIk8KClNhdmVPcmlnaW4SDwoHc2xvdF9pZBgBIAEoCRIsCgVidWlsZBgCIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQnVpbGQ6AhgBItECCghTYXZlU2xvdBIKCgJpZBgBIAEoCRIsCgVidWlsZBgCIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQnVpbGQSDQoFbGFiZWwYAyABKAkSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQY3VycmVudF9yZXZpc2lvbhgGIAEoAxIzCgtmb3JrZWRfZnJvbRgHIAEoCzIeLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlT3JpZ2luEjEKCXNoYXJlZF9ieRgIIAEoCzIeLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlUGxheWVyEhYKDmNvbmZsaWN0X2NvdW50GAkgASgFOgIYASJBCgxTYXZlQ29uZmxpY3QSEwoLc25hcHNob3RfaWQYASABKAkSGAoQY3VycmVudF9yZXZpc2lvbhgCIAEoAzoCGAEifwoJU2F2ZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRIyCghjb25mbGljdBgDIAEoCzIgLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQ29uZmxpY3QSGwoTcmV0cnlfYWZ0ZXJfc2Vjb25kcxgEIAEoBToCGAFCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FyY2FkZS92MTthcmNhZGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * SaveBuild names one build of one game.
  *
+ * Deprecated: use workfort.combine.v1.AppStateBuild.
+ *
  * @generated from message workfort.arcade.v1.SaveBuild
+ * @deprecated
  */
 export type SaveBuild = Message<"workfort.arcade.v1.SaveBuild"> & {
   /**
@@ -45,6 +48,7 @@ export type SaveBuild = Message<"workfort.arcade.v1.SaveBuild"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveBuild.
  * Use `create(SaveBuildSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveBuildSchema: GenMessage<SaveBuild> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 0);
@@ -52,7 +56,10 @@ export const SaveBuildSchema: GenMessage<SaveBuild> = /*@__PURE__*/
 /**
  * SavePlayer is a person as shown to another player.
  *
+ * Deprecated: use workfort.combine.v1.AppStateUser.
+ *
  * @generated from message workfort.arcade.v1.SavePlayer
+ * @deprecated
  */
 export type SavePlayer = Message<"workfort.arcade.v1.SavePlayer"> & {
   /**
@@ -73,6 +80,7 @@ export type SavePlayer = Message<"workfort.arcade.v1.SavePlayer"> & {
 /**
  * Describes the message workfort.arcade.v1.SavePlayer.
  * Use `create(SavePlayerSchema)` to create a new message.
+ * @deprecated
  */
 export const SavePlayerSchema: GenMessage<SavePlayer> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 1);
@@ -81,7 +89,10 @@ export const SavePlayerSchema: GenMessage<SavePlayer> = /*@__PURE__*/
  * SaveFile is one entry of a snapshot's file index. Contents are never carried
  * in these messages.
  *
+ * Deprecated: use workfort.combine.v1.AppStateFile.
+ *
  * @generated from message workfort.arcade.v1.SaveFile
+ * @deprecated
  */
 export type SaveFile = Message<"workfort.arcade.v1.SaveFile"> & {
   /**
@@ -111,6 +122,7 @@ export type SaveFile = Message<"workfort.arcade.v1.SaveFile"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveFile.
  * Use `create(SaveFileSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveFileSchema: GenMessage<SaveFile> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 2);
@@ -118,7 +130,10 @@ export const SaveFileSchema: GenMessage<SaveFile> = /*@__PURE__*/
 /**
  * SaveSnapshot is one immutable save in a slot.
  *
+ * Deprecated: use workfort.combine.v1.AppStateSnapshot.
+ *
  * @generated from message workfort.arcade.v1.SaveSnapshot
+ * @deprecated
  */
 export type SaveSnapshot = Message<"workfort.arcade.v1.SaveSnapshot"> & {
   /**
@@ -177,6 +192,7 @@ export type SaveSnapshot = Message<"workfort.arcade.v1.SaveSnapshot"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveSnapshot.
  * Use `create(SaveSnapshotSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveSnapshotSchema: GenMessage<SaveSnapshot> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 3);
@@ -185,7 +201,10 @@ export const SaveSnapshotSchema: GenMessage<SaveSnapshot> = /*@__PURE__*/
  * SaveOrigin is what a slot was forked from. It is a record, not a link: the
  * source may be deleted since.
  *
+ * Deprecated: use workfort.combine.v1.AppStateOrigin.
+ *
  * @generated from message workfort.arcade.v1.SaveOrigin
+ * @deprecated
  */
 export type SaveOrigin = Message<"workfort.arcade.v1.SaveOrigin"> & {
   /**
@@ -207,6 +226,7 @@ export type SaveOrigin = Message<"workfort.arcade.v1.SaveOrigin"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveOrigin.
  * Use `create(SaveOriginSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveOriginSchema: GenMessage<SaveOrigin> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 4);
@@ -215,7 +235,10 @@ export const SaveOriginSchema: GenMessage<SaveOrigin> = /*@__PURE__*/
  * SaveSlot is one line of saves of one player for one build. A slot never
  * moves to another build; the player forks it instead.
  *
+ * Deprecated: use workfort.combine.v1.AppStateSlot.
+ *
  * @generated from message workfort.arcade.v1.SaveSlot
+ * @deprecated
  */
 export type SaveSlot = Message<"workfort.arcade.v1.SaveSlot"> & {
   /**
@@ -286,6 +309,7 @@ export type SaveSlot = Message<"workfort.arcade.v1.SaveSlot"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveSlot.
  * Use `create(SaveSlotSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveSlotSchema: GenMessage<SaveSlot> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 5);
@@ -293,7 +317,10 @@ export const SaveSlotSchema: GenMessage<SaveSlot> = /*@__PURE__*/
 /**
  * SaveConflict says that a save was stale and was kept on the side.
  *
+ * Deprecated: use workfort.combine.v1.AppStateConflict.
+ *
  * @generated from message workfort.arcade.v1.SaveConflict
+ * @deprecated
  */
 export type SaveConflict = Message<"workfort.arcade.v1.SaveConflict"> & {
   /**
@@ -316,6 +343,7 @@ export type SaveConflict = Message<"workfort.arcade.v1.SaveConflict"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveConflict.
  * Use `create(SaveConflictSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveConflictSchema: GenMessage<SaveConflict> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 6);
@@ -323,7 +351,10 @@ export const SaveConflictSchema: GenMessage<SaveConflict> = /*@__PURE__*/
 /**
  * SaveError is the body of a refused request in both services.
  *
+ * Deprecated: use workfort.combine.v1.AppStateError.
+ *
  * @generated from message workfort.arcade.v1.SaveError
+ * @deprecated
  */
 export type SaveError = Message<"workfort.arcade.v1.SaveError"> & {
   /**
@@ -359,6 +390,7 @@ export type SaveError = Message<"workfort.arcade.v1.SaveError"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveError.
  * Use `create(SaveErrorSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveErrorSchema: GenMessage<SaveError> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_save, 7);

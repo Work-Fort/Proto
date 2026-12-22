@@ -23,6 +23,10 @@ const (
 )
 
 // SaveBuild names one build of one game.
+//
+// Deprecated: use workfort.combine.v1.AppStateBuild.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveBuild struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
@@ -87,6 +91,10 @@ func (x *SaveBuild) GetBundleDigest() string {
 }
 
 // SavePlayer is a person as shown to another player.
+//
+// Deprecated: use workfort.combine.v1.AppStateUser.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SavePlayer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable user ID.
@@ -143,6 +151,10 @@ func (x *SavePlayer) GetDisplayName() string {
 
 // SaveFile is one entry of a snapshot's file index. Contents are never carried
 // in these messages.
+//
+// Deprecated: use workfort.combine.v1.AppStateFile.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveFile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Normalized relative path (for example "slot1/world.json"); see the path
@@ -209,6 +221,10 @@ func (x *SaveFile) GetSize() int64 {
 }
 
 // SaveSnapshot is one immutable save in a slot.
+//
+// Deprecated: use workfort.combine.v1.AppStateSnapshot.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveSnapshot struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque snapshot ID.
@@ -313,6 +329,10 @@ func (x *SaveSnapshot) GetBaseRevision() int64 {
 
 // SaveOrigin is what a slot was forked from. It is a record, not a link: the
 // source may be deleted since.
+//
+// Deprecated: use workfort.combine.v1.AppStateOrigin.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveOrigin struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Slot the snapshot was in. Empty for an accepted share: another player's
@@ -370,6 +390,10 @@ func (x *SaveOrigin) GetBuild() *SaveBuild {
 
 // SaveSlot is one line of saves of one player for one build. A slot never
 // moves to another build; the player forks it instead.
+//
+// Deprecated: use workfort.combine.v1.AppStateSlot.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveSlot struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque slot ID.
@@ -490,6 +514,10 @@ func (x *SaveSlot) GetConflictCount() int32 {
 }
 
 // SaveConflict says that a save was stale and was kept on the side.
+//
+// Deprecated: use workfort.combine.v1.AppStateConflict.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveConflict struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The detached snapshot that holds the upload.
@@ -547,6 +575,10 @@ func (x *SaveConflict) GetCurrentRevision() int64 {
 }
 
 // SaveError is the body of a refused request in both services.
+//
+// Deprecated: use workfort.combine.v1.AppStateError.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/save.proto.
 type SaveError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open lowercase code; see the error codes at the top of this file.
@@ -624,20 +656,20 @@ var File_workfort_arcade_v1_save_proto protoreflect.FileDescriptor
 
 const file_workfort_arcade_v1_save_proto_rawDesc = "" +
 	"\n" +
-	"\x1dworkfort/arcade/v1/save.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"h\n" +
+	"\x1dworkfort/arcade/v1/save.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"l\n" +
 	"\tSaveBuild\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
 	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12#\n" +
-	"\rbundle_digest\x18\x03 \x01(\tR\fbundleDigest\"H\n" +
+	"\rbundle_digest\x18\x03 \x01(\tR\fbundleDigest:\x02\x18\x01\"L\n" +
 	"\n" +
 	"SavePlayer\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
-	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"J\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName:\x02\x18\x01\"N\n" +
 	"\bSaveFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x12\x12\n" +
-	"\x04size\x18\x03 \x01(\x03R\x04size\"\x83\x02\n" +
+	"\x04size\x18\x03 \x01(\x03R\x04size:\x02\x18\x01\"\x87\x02\n" +
 	"\fSaveSnapshot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aslot_id\x18\x02 \x01(\tR\x06slotId\x12\x1a\n" +
@@ -646,11 +678,11 @@ const file_workfort_arcade_v1_save_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1a\n" +
 	"\bconflict\x18\x06 \x01(\bR\bconflict\x12#\n" +
-	"\rbase_revision\x18\a \x01(\x03R\fbaseRevision\"Z\n" +
+	"\rbase_revision\x18\a \x01(\x03R\fbaseRevision:\x02\x18\x01\"^\n" +
 	"\n" +
 	"SaveOrigin\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\tR\x06slotId\x123\n" +
-	"\x05build\x18\x02 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\x05build\"\xab\x03\n" +
+	"\x05build\x18\x02 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\x05build:\x02\x18\x01\"\xaf\x03\n" +
 	"\bSaveSlot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x123\n" +
 	"\x05build\x18\x02 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\x05build\x12\x14\n" +
@@ -663,16 +695,16 @@ const file_workfort_arcade_v1_save_proto_rawDesc = "" +
 	"\vforked_from\x18\a \x01(\v2\x1e.workfort.arcade.v1.SaveOriginR\n" +
 	"forkedFrom\x12;\n" +
 	"\tshared_by\x18\b \x01(\v2\x1e.workfort.arcade.v1.SavePlayerR\bsharedBy\x12%\n" +
-	"\x0econflict_count\x18\t \x01(\x05R\rconflictCount\"Z\n" +
+	"\x0econflict_count\x18\t \x01(\x05R\rconflictCount:\x02\x18\x01\"^\n" +
 	"\fSaveConflict\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
 	"snapshotId\x12)\n" +
-	"\x10current_revision\x18\x02 \x01(\x03R\x0fcurrentRevision\"\xa7\x01\n" +
+	"\x10current_revision\x18\x02 \x01(\x03R\x0fcurrentRevision:\x02\x18\x01\"\xab\x01\n" +
 	"\tSaveError\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12<\n" +
 	"\bconflict\x18\x03 \x01(\v2 .workfort.arcade.v1.SaveConflictR\bconflict\x12.\n" +
-	"\x13retry_after_seconds\x18\x04 \x01(\x05R\x11retryAfterSecondsB?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
+	"\x13retry_after_seconds\x18\x04 \x01(\x05R\x11retryAfterSeconds:\x02\x18\x01B?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
 
 var (
 	file_workfort_arcade_v1_save_proto_rawDescOnce sync.Once

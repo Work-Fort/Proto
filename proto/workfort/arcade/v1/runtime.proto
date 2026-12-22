@@ -7,6 +7,11 @@ import "workfort/arcade/v1/save.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
 
+// Deprecated: every type in this file has a generic replacement in
+// workfort.combine.v1 (app_state.proto, app_state_user.proto and
+// app_state_runtime.proto), keyed on app_id. Use those; these stay for
+// existing clients.
+
 // RuntimeSaveService loads and saves one slot. Only the game gateway (Pylon)
 // calls it, with its own service identity; a player's sign-in is refused. It
 // can't list, fork, share, rename or delete, and never will: those calls are
@@ -21,7 +26,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcade
 // LoadSaveFile and UploadSaveFile carry raw file bytes, streamed, never
 // ProtoJSON. Their other fields are in the URL, and the grant is in the
 // Arcade-Save-Grant header: its ProtoJSON in unpadded base64url.
+//
+// Deprecated: use workfort.combine.v1.RuntimeAppStateService.
 service RuntimeSaveService {
+  option deprecated = true;
   // LoadSave returns the slot's current snapshot.
   rpc LoadSave(LoadSaveRequest) returns (LoadSaveResponse);
   // LoadSaveFile returns the bytes of one file of a loaded snapshot.
@@ -39,7 +47,10 @@ service RuntimeSaveService {
 // The save service checks on every call that the slot is this player's and of
 // this build, and that the player may still play it; any mismatch is
 // not_found.
+//
+// Deprecated: use workfort.combine.v1.AppStateGrant.
 message SaveGrant {
+  option deprecated = true;
   // Immutable user ID of the player.
   string user_id = 1;
   SaveBuild build = 2;
@@ -49,18 +60,25 @@ message SaveGrant {
   string host = 4;
 }
 
+// Deprecated: use workfort.combine.v1.LoadAppStateRequest.
 message LoadSaveRequest {
+  option deprecated = true;
   SaveGrant grant = 1;
 }
 
+// Deprecated: use workfort.combine.v1.LoadAppStateResponse.
 message LoadSaveResponse {
+  option deprecated = true;
   // The slot's current snapshot, never a conflict. Unset while the slot is
   // empty: the first save then starts from revision 0.
   SaveSnapshot snapshot = 1;
 }
 
 // LoadSaveFileRequest names a file by snapshot, so a hash alone reads nothing.
+//
+// Deprecated: use workfort.combine.v1.LoadAppStateFileRequest.
 message LoadSaveFileRequest {
+  option deprecated = true;
   SaveGrant grant = 1;
   // A snapshot LoadSave returned for this slot. Anything else is not_found.
   string snapshot_id = 2;
@@ -69,12 +87,19 @@ message LoadSaveFileRequest {
 }
 
 // LoadSaveFileResponse stands for the raw bytes; it is never sent as JSON.
-message LoadSaveFileResponse {}
+//
+// Deprecated: use workfort.combine.v1.LoadAppStateFileResponse.
+message LoadSaveFileResponse {
+  option deprecated = true;
+}
 
 // BeginSaveRequest declares the whole save, so limits are checked before any
 // file is sent. A stale expected_revision isn't refused here: the upload is
 // kept as a conflict when it completes.
+//
+// Deprecated: use workfort.combine.v1.BeginAppStateWriteRequest.
 message BeginSaveRequest {
+  option deprecated = true;
   SaveGrant grant = 1;
   // Revision the game started from: the loaded snapshot's, or 0 for an empty
   // slot. Required: a request without it is refused, and presence keeps 0
@@ -87,7 +112,9 @@ message BeginSaveRequest {
   string idempotency_key = 4;
 }
 
+// Deprecated: use workfort.combine.v1.BeginAppStateWriteResponse.
 message BeginSaveResponse {
+  option deprecated = true;
   // Opaque ID for the file and complete calls. Empty when snapshot is set.
   string save_id = 1;
   // SHA-256 of each file still to send, each listed once. Only files already
@@ -102,7 +129,9 @@ message BeginSaveResponse {
   SaveSnapshot snapshot = 4;
 }
 
+// Deprecated: use workfort.combine.v1.UploadAppStateFileRequest.
 message UploadSaveFileRequest {
+  option deprecated = true;
   SaveGrant grant = 1;
   string save_id = 2;
   // SHA-256 of the content, as declared in the file index.
@@ -111,13 +140,18 @@ message UploadSaveFileRequest {
 
 // UploadSaveFileResponse confirms that the file matched its declared SHA-256
 // and size. Sending a file again also succeeds.
+//
+// Deprecated: use workfort.combine.v1.UploadAppStateFileResponse.
 message UploadSaveFileResponse {
+  option deprecated = true;
   string sha256 = 1;
   // Size in bytes. JSON string in ProtoJSON (int64), left out when 0.
   int64 size = 2;
 }
 
+// Deprecated: use workfort.combine.v1.CompleteAppStateWriteRequest.
 message CompleteSaveRequest {
+  option deprecated = true;
   SaveGrant grant = 1;
   string save_id = 2;
 }
@@ -126,6 +160,9 @@ message CompleteSaveRequest {
 // with SaveError code stale_revision and the kept snapshot in
 // SaveError.conflict instead. Repeating the call returns the same answer. If
 // the slot was deleted meanwhile, the answer is not_found and nothing is kept.
+//
+// Deprecated: use workfort.combine.v1.CompleteAppStateWriteResponse.
 message CompleteSaveResponse {
+  option deprecated = true;
   SaveSnapshot snapshot = 1;
 }

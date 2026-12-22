@@ -1,0 +1,1 @@
+{"code":"stale_revision","message":"another device wrote first; this write was kept separately","conflict":{"snapshot_id":"snap_3","current_revision":"2"}}

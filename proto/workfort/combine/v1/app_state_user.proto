@@ -1,0 +1,285 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/app_state.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// UserAppStateService manages the signed-in user's own snapshots. Scope calls it
+// with the user's session; the app gateway's identity is refused. The
+// user always comes from the sign-in, so no request has a field for it.
+// Another user's slot, snapshot or invitation is not_found.
+//
+//   ListAppStateSlots          GET    /combine/v1/app-state/user/slots
+//   CreateAppStateSlot         POST   /combine/v1/app-state/user/slots
+//   RenameAppStateSlot         PATCH  /combine/v1/app-state/user/slots/{slot_id}
+//   DeleteAppStateSlot         DELETE /combine/v1/app-state/user/slots/{slot_id}
+//   DeleteAllAppState          POST   /combine/v1/app-state/user/delete-all
+//   ListAppStateSnapshots      GET    /combine/v1/app-state/user/slots/{slot_id}/snapshots
+//   ForkAppStateSnapshot       POST   /combine/v1/app-state/user/snapshots/{snapshot_id}/fork
+//   DiscardAppStateConflict    DELETE /combine/v1/app-state/user/conflicts/{snapshot_id}
+//   ShareAppStateSnapshot      POST   /combine/v1/app-state/user/snapshots/{snapshot_id}/share
+//   ListAppStateInvitations    GET    /combine/v1/app-state/user/invitations
+//   WithdrawAppStateInvitation POST   /combine/v1/app-state/user/invitations/{invitation_id}/withdraw
+//   AcceptAppStateInvitation   POST   /combine/v1/app-state/user/invitations/{invitation_id}/accept
+//   DeclineAppStateInvitation  POST   /combine/v1/app-state/user/invitations/{invitation_id}/decline
+//
+// Fields named in the path are left out of the body; GET and DELETE take the
+// other fields as query parameters. Deleting everything has a path of its own,
+// so a delete with a missing slot ID can never do it.
+service UserAppStateService {
+  rpc ListAppStateSlots(ListAppStateSlotsRequest) returns (ListAppStateSlotsResponse);
+  // CreateAppStateSlot makes an empty slot, for a new app.
+  rpc CreateAppStateSlot(CreateAppStateSlotRequest) returns (CreateAppStateSlotResponse);
+  rpc RenameAppStateSlot(RenameAppStateSlotRequest) returns (RenameAppStateSlotResponse);
+  // DeleteAppStateSlot deletes a slot with all its snapshots.
+  rpc DeleteAppStateSlot(DeleteAppStateSlotRequest) returns (DeleteAppStateSlotResponse);
+  // DeleteAllAppState deletes every slot of the user, in every app.
+  rpc DeleteAllAppState(DeleteAllAppStateRequest) returns (DeleteAllAppStateResponse);
+  // ListAppStateSnapshots lists a slot's history and conflicts.
+  rpc ListAppStateSnapshots(ListAppStateSnapshotsRequest) returns (ListAppStateSnapshotsResponse);
+  // ForkAppStateSnapshot copies a snapshot into a new slot.
+  rpc ForkAppStateSnapshot(ForkAppStateSnapshotRequest) returns (ForkAppStateSnapshotResponse);
+  // DiscardAppStateConflict deletes one conflict.
+  rpc DiscardAppStateConflict(DiscardAppStateConflictRequest) returns (DiscardAppStateConflictResponse);
+  // ShareAppStateSnapshot invites named people to copy one snapshot.
+  rpc ShareAppStateSnapshot(ShareAppStateSnapshotRequest) returns (ShareAppStateSnapshotResponse);
+  // ListAppStateInvitations lists shares the user sent or received.
+  rpc ListAppStateInvitations(ListAppStateInvitationsRequest) returns (ListAppStateInvitationsResponse);
+  // WithdrawAppStateInvitation is for the sender.
+  rpc WithdrawAppStateInvitation(WithdrawAppStateInvitationRequest) returns (WithdrawAppStateInvitationResponse);
+  // AcceptAppStateInvitation is for the recipient.
+  rpc AcceptAppStateInvitation(AcceptAppStateInvitationRequest) returns (AcceptAppStateInvitationResponse);
+  // DeclineAppStateInvitation is for the recipient.
+  rpc DeclineAppStateInvitation(DeclineAppStateInvitationRequest) returns (DeclineAppStateInvitationResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Slots.
+
+// ListAppStateSlotsRequest lists the user's own slots. Filters combine, and
+// apply before paging; an empty filter matches everything.
+message ListAppStateSlotsRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // App ID; needs project_id.
+  string app_id = 2;
+  // Bundle digest of one build; needs project_id and app_id.
+  string bundle_digest = 3;
+  // Case-insensitive text to find in the label.
+  string label_query = 4;
+  // Only slots with a conflict that isn't discarded yet.
+  bool conflicts_only = 5;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 6;
+  // next_page_token of the previous page, with the other fields unchanged.
+  // Empty for the first page.
+  string page_token = 7;
+}
+
+// ListAppStateSlotsResponse is one page, last updated first.
+message ListAppStateSlotsResponse {
+  repeated AppStateSlot slots = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message CreateAppStateSlotRequest {
+  // A build the user may use; otherwise not_found.
+  AppStateBuild build = 1;
+  string label = 2;
+}
+
+message CreateAppStateSlotResponse {
+  AppStateSlot slot = 1;
+}
+
+message RenameAppStateSlotRequest {
+  string slot_id = 1;
+  string label = 2;
+}
+
+message RenameAppStateSlotResponse {
+  AppStateSlot slot = 1;
+}
+
+// DeleteAppStateSlotRequest works also after the user lost access to the app.
+// It withdraws the pending invitations of the slot's snapshots and refuses
+// uploads still in progress. Copies other people already accepted are theirs
+// and stay.
+message DeleteAppStateSlotRequest {
+  string slot_id = 1;
+}
+
+message DeleteAppStateSlotResponse {}
+
+// DeleteAllAppStateRequest does what DeleteAppStateSlot does, for every slot of the
+// signed-in user.
+message DeleteAllAppStateRequest {}
+
+message DeleteAllAppStateResponse {}
+
+// ---------------------------------------------------------------------------
+// Snapshots.
+
+message ListAppStateSnapshotsRequest {
+  string slot_id = 1;
+  // Only conflicts that aren't discarded yet.
+  bool conflicts_only = 2;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 3;
+  // next_page_token of the previous page. Empty for the first page.
+  string page_token = 4;
+}
+
+// ListAppStateSnapshotsResponse is one page, newest first.
+message ListAppStateSnapshotsResponse {
+  repeated AppStateSnapshot snapshots = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// ForkAppStateSnapshotRequest continues from a snapshot in a new slot, always: an
+// existing slot is never overwritten. It names a snapshot, not "the latest",
+// so the user gets the snapshot they saw. The source, a conflict included, stays
+// as it is; discard a conflict separately once it is forked.
+message ForkAppStateSnapshotRequest {
+  string snapshot_id = 1;
+  // Build the new slot is for, as the user confirmed it. It can be the
+  // snapshot's own build. Another project or app is wrong_app; a build the
+  // user may not use is not_found.
+  AppStateBuild destination = 2;
+  // Label of the new slot.
+  string label = 3;
+}
+
+message ForkAppStateSnapshotResponse {
+  // The new slot, at revision 1, with forked_from set.
+  AppStateSlot slot = 1;
+}
+
+// DiscardAppStateConflictRequest deletes a conflict for good. A snapshot that
+// isn't a conflict is not_found, so this can't delete normal history. Pending
+// invitations to it are withdrawn.
+message DiscardAppStateConflictRequest {
+  string snapshot_id = 1;
+}
+
+message DiscardAppStateConflictResponse {}
+
+// ---------------------------------------------------------------------------
+// Sharing. A share is an invitation to one named person for one fixed
+// snapshot, never a public link or a live slot. Accepting makes an independent
+// copy. Tell the user before they share: withdrawing stops invitations that
+// aren't accepted yet; someone who accepted keeps their copy, even if the
+// sender deletes the original.
+
+// AppStateInvitation is one share, as its sender and its recipient see it. Show
+// the sender, both builds and the warning that app state may contain code before
+// the recipient accepts.
+message AppStateInvitation {
+  // Opaque invitation ID. Useless to anyone but the sender and the recipient.
+  string id = 1;
+  AppStateUser sender = 2;
+  AppStateUser recipient = 3;
+  // The shared snapshot. Set for the sender only.
+  string snapshot_id = 4;
+  // Label of the sender's slot when it was shared. Plain text from another
+  // person: show it as such.
+  string label = 5;
+  // Build the snapshot was written with.
+  AppStateBuild source_build = 6;
+  // Build the recipient's new slot will be for.
+  AppStateBuild destination_build = 7;
+  // Size of the snapshot in bytes, charged to the recipient's storage limit on
+  // accept. JSON string in ProtoJSON (int64), left out when 0.
+  int64 size = 8;
+  // Open lowercase state: "pending", "accepted", "declined", "withdrawn" or
+  // "expired". Only a pending invitation can change.
+  string state = 9;
+  google.protobuf.Timestamp created_at = 10;
+  // When a pending invitation expires.
+  google.protobuf.Timestamp expires_at = 11;
+}
+
+message ShareAppStateSnapshotRequest {
+  string snapshot_id = 1;
+  // User IDs of the people to invite, each once; at least one. Each must be
+  // allowed to use the destination build already: sharing never gives access
+  // to a build. If one isn't, the whole request is not_found.
+  repeated string recipient_user_ids = 2;
+  // Build the recipients will use it with; unset means the snapshot's own.
+  // Another project or app is wrong_app.
+  AppStateBuild destination = 3;
+  // When the invitations expire; unset means the server default. The server
+  // may shorten it.
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message ShareAppStateSnapshotResponse {
+  // One invitation per recipient, in the order of recipient_user_ids.
+  repeated AppStateInvitation invitations = 1;
+}
+
+message ListAppStateInvitationsRequest {
+  // "received" or "sent", from the signed-in user's side. Required.
+  string direction = 1;
+  // Only this state; empty matches every state.
+  string state = 2;
+  // Only invitations to this snapshot; used with "sent".
+  string snapshot_id = 3;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 4;
+  // next_page_token of the previous page, with the other fields unchanged.
+  // Empty for the first page.
+  string page_token = 5;
+}
+
+// ListAppStateInvitationsResponse is one page, newest first.
+message ListAppStateInvitationsResponse {
+  repeated AppStateInvitation invitations = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// WithdrawAppStateInvitationRequest stops a pending invitation. It doesn't touch a
+// copy that was already accepted: that is invitation_closed.
+message WithdrawAppStateInvitationRequest {
+  string invitation_id = 1;
+}
+
+message WithdrawAppStateInvitationResponse {
+  AppStateInvitation invitation = 1;
+}
+
+// AcceptAppStateInvitationRequest copies the shared snapshot into a new slot the
+// recipient owns. Never send it without the recipient's own action. The
+// invitation, the sender's ownership and the recipient's access to the
+// destination build are checked again in the same transaction. If the copy
+// fails (for example over_quota), the invitation stays pending.
+message AcceptAppStateInvitationRequest {
+  string invitation_id = 1;
+  // Label of the new slot; empty means the invitation's label.
+  string label = 2;
+  // Required; see "Idempotency keys" in app_state.proto. A retry returns the same
+  // slot, never a second copy.
+  string idempotency_key = 3;
+}
+
+message AcceptAppStateInvitationResponse {
+  // The new slot, at revision 1, with forked_from and shared_by set.
+  AppStateSlot slot = 1;
+}
+
+message DeclineAppStateInvitationRequest {
+  string invitation_id = 1;
+}
+
+message DeclineAppStateInvitationResponse {
+  AppStateInvitation invitation = 1;
+}

@@ -14,13 +14,16 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/arcade/v1/player.proto.
  */
 export const file_workfort_arcade_v1_player: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9hcmNhZGUvdjEvcGxheWVyLnByb3RvEhJ3b3JrZm9ydC5hcmNhZGUudjEipgEKFExpc3RTYXZlU2xvdHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIVCg1idW5kbGVfZGlnZXN0GAMgASgJEhMKC2xhYmVsX3F1ZXJ5GAQgASgJEhYKDmNvbmZsaWN0c19vbmx5GAUgASgIEhEKCXBhZ2Vfc2l6ZRgGIAEoBRISCgpwYWdlX3Rva2VuGAcgASgJIl0KFUxpc3RTYXZlU2xvdHNSZXNwb25zZRIrCgVzbG90cxgBIAMoCzIcLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU2xvdBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiVAoVQ3JlYXRlU2F2ZVNsb3RSZXF1ZXN0EiwKBWJ1aWxkGAEgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBINCgVsYWJlbBgCIAEoCSJEChZDcmVhdGVTYXZlU2xvdFJlc3BvbnNlEioKBHNsb3QYASABKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNsb3QiNwoVUmVuYW1lU2F2ZVNsb3RSZXF1ZXN0Eg8KB3Nsb3RfaWQYASABKAkSDQoFbGFiZWwYAiABKAkiRAoWUmVuYW1lU2F2ZVNsb3RSZXNwb25zZRIqCgRzbG90GAEgASgLMhwud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVTbG90IigKFURlbGV0ZVNhdmVTbG90UmVxdWVzdBIPCgdzbG90X2lkGAEgASgJIhgKFkRlbGV0ZVNhdmVTbG90UmVzcG9uc2UiFwoVRGVsZXRlQWxsU2F2ZXNSZXF1ZXN0IhgKFkRlbGV0ZUFsbFNhdmVzUmVzcG9uc2UiagoYTGlzdFNhdmVTbmFwc2hvdHNSZXF1ZXN0Eg8KB3Nsb3RfaWQYASABKAkSFgoOY29uZmxpY3RzX29ubHkYAiABKAgSEQoJcGFnZV9zaXplGAMgASgFEhIKCnBhZ2VfdG9rZW4YBCABKAkiaQoZTGlzdFNhdmVTbmFwc2hvdHNSZXNwb25zZRIzCglzbmFwc2hvdHMYASADKAsyIC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNuYXBzaG90EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChdGb3JrU2F2ZVNuYXBzaG90UmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIyCgtkZXN0aW5hdGlvbhgCIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQnVpbGQSDQoFbGFiZWwYAyABKAkiRgoYRm9ya1NhdmVTbmFwc2hvdFJlc3BvbnNlEioKBHNsb3QYASABKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNsb3QiMQoaRGlzY2FyZFNhdmVDb25mbGljdFJlcXVlc3QSEwoLc25hcHNob3RfaWQYASABKAkiHQobRGlzY2FyZFNhdmVDb25mbGljdFJlc3BvbnNlIo8DCg5TYXZlSW52aXRhdGlvbhIKCgJpZBgBIAEoCRIuCgZzZW5kZXIYAiABKAsyHi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVBsYXllchIxCglyZWNpcGllbnQYAyABKAsyHi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVBsYXllchITCgtzbmFwc2hvdF9pZBgEIAEoCRINCgVsYWJlbBgFIAEoCRIzCgxzb3VyY2VfYnVpbGQYBiABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUJ1aWxkEjgKEWRlc3RpbmF0aW9uX2J1aWxkGAcgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBIMCgRzaXplGAggASgDEg0KBXN0YXRlGAkgASgJEi4KCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIq8BChhTaGFyZVNhdmVTbmFwc2hvdFJlcXVlc3QSEwoLc25hcHNob3RfaWQYASABKAkSGgoScmVjaXBpZW50X3VzZXJfaWRzGAIgAygJEjIKC2Rlc3RpbmF0aW9uGAMgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJUChlTaGFyZVNhdmVTbmFwc2hvdFJlc3BvbnNlEjcKC2ludml0YXRpb25zGAEgAygLMiIud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVJbnZpdGF0aW9uInoKGkxpc3RTYXZlSW52aXRhdGlvbnNSZXF1ZXN0EhEKCWRpcmVjdGlvbhgBIAEoCRINCgVzdGF0ZRgCIAEoCRITCgtzbmFwc2hvdF9pZBgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCSJvChtMaXN0U2F2ZUludml0YXRpb25zUmVzcG9uc2USNwoLaW52aXRhdGlvbnMYASADKAsyIi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUludml0YXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjYKHVdpdGhkcmF3U2F2ZUludml0YXRpb25SZXF1ZXN0EhUKDWludml0YXRpb25faWQYASABKAkiWAoeV2l0aGRyYXdTYXZlSW52aXRhdGlvblJlc3BvbnNlEjYKCmludml0YXRpb24YASABKAsyIi53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUludml0YXRpb24iXAobQWNjZXB0U2F2ZUludml0YXRpb25SZXF1ZXN0EhUKDWludml0YXRpb25faWQYASABKAkSDQoFbGFiZWwYAiABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIkoKHEFjY2VwdFNhdmVJbnZpdGF0aW9uUmVzcG9uc2USKgoEc2xvdBgBIAEoCzIcLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU2xvdCI1ChxEZWNsaW5lU2F2ZUludml0YXRpb25SZXF1ZXN0EhUKDWludml0YXRpb25faWQYASABKAkiVwodRGVjbGluZVNhdmVJbnZpdGF0aW9uUmVzcG9uc2USNgoKaW52aXRhdGlvbhgBIAEoCzIiLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlSW52aXRhdGlvbjLaCwoRUGxheWVyU2F2ZVNlcnZpY2USZAoNTGlzdFNhdmVTbG90cxIoLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZVNsb3RzUmVxdWVzdBopLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZVNsb3RzUmVzcG9uc2USZwoOQ3JlYXRlU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuQ3JlYXRlU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkNyZWF0ZVNhdmVTbG90UmVzcG9uc2USZwoOUmVuYW1lU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuUmVuYW1lU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLlJlbmFtZVNhdmVTbG90UmVzcG9uc2USZwoORGVsZXRlU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuRGVsZXRlU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkRlbGV0ZVNhdmVTbG90UmVzcG9uc2USZwoORGVsZXRlQWxsU2F2ZXMSKS53b3JrZm9ydC5hcmNhZGUudjEuRGVsZXRlQWxsU2F2ZXNSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkRlbGV0ZUFsbFNhdmVzUmVzcG9uc2UScAoRTGlzdFNhdmVTbmFwc2hvdHMSLC53b3JrZm9ydC5hcmNhZGUudjEuTGlzdFNhdmVTbmFwc2hvdHNSZXF1ZXN0Gi0ud29ya2ZvcnQuYXJjYWRlLnYxLkxpc3RTYXZlU25hcHNob3RzUmVzcG9uc2USbQoQRm9ya1NhdmVTbmFwc2hvdBIrLndvcmtmb3J0LmFyY2FkZS52MS5Gb3JrU2F2ZVNuYXBzaG90UmVxdWVzdBosLndvcmtmb3J0LmFyY2FkZS52MS5Gb3JrU2F2ZVNuYXBzaG90UmVzcG9uc2USdgoTRGlzY2FyZFNhdmVDb25mbGljdBIuLndvcmtmb3J0LmFyY2FkZS52MS5EaXNjYXJkU2F2ZUNvbmZsaWN0UmVxdWVzdBovLndvcmtmb3J0LmFyY2FkZS52MS5EaXNjYXJkU2F2ZUNvbmZsaWN0UmVzcG9uc2UScAoRU2hhcmVTYXZlU25hcHNob3QSLC53b3JrZm9ydC5hcmNhZGUudjEuU2hhcmVTYXZlU25hcHNob3RSZXF1ZXN0Gi0ud29ya2ZvcnQuYXJjYWRlLnYxLlNoYXJlU2F2ZVNuYXBzaG90UmVzcG9uc2USdgoTTGlzdFNhdmVJbnZpdGF0aW9ucxIuLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZUludml0YXRpb25zUmVxdWVzdBovLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZUludml0YXRpb25zUmVzcG9uc2USfwoWV2l0aGRyYXdTYXZlSW52aXRhdGlvbhIxLndvcmtmb3J0LmFyY2FkZS52MS5XaXRoZHJhd1NhdmVJbnZpdGF0aW9uUmVxdWVzdBoyLndvcmtmb3J0LmFyY2FkZS52MS5XaXRoZHJhd1NhdmVJbnZpdGF0aW9uUmVzcG9uc2USeQoUQWNjZXB0U2F2ZUludml0YXRpb24SLy53b3JrZm9ydC5hcmNhZGUudjEuQWNjZXB0U2F2ZUludml0YXRpb25SZXF1ZXN0GjAud29ya2ZvcnQuYXJjYWRlLnYxLkFjY2VwdFNhdmVJbnZpdGF0aW9uUmVzcG9uc2USfAoVRGVjbGluZVNhdmVJbnZpdGF0aW9uEjAud29ya2ZvcnQuYXJjYWRlLnYxLkRlY2xpbmVTYXZlSW52aXRhdGlvblJlcXVlc3QaMS53b3JrZm9ydC5hcmNhZGUudjEuRGVjbGluZVNhdmVJbnZpdGF0aW9uUmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FyY2FkZS92MTthcmNhZGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_arcade_v1_save]);
+  fileDesc("Ch93b3JrZm9ydC9hcmNhZGUvdjEvcGxheWVyLnByb3RvEhJ3b3JrZm9ydC5hcmNhZGUudjEiqgEKFExpc3RTYXZlU2xvdHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIVCg1idW5kbGVfZGlnZXN0GAMgASgJEhMKC2xhYmVsX3F1ZXJ5GAQgASgJEhYKDmNvbmZsaWN0c19vbmx5GAUgASgIEhEKCXBhZ2Vfc2l6ZRgGIAEoBRISCgpwYWdlX3Rva2VuGAcgASgJOgIYASJhChVMaXN0U2F2ZVNsb3RzUmVzcG9uc2USKwoFc2xvdHMYASADKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNsb3QSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJOgIYASJYChVDcmVhdGVTYXZlU2xvdFJlcXVlc3QSLAoFYnVpbGQYASABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUJ1aWxkEg0KBWxhYmVsGAIgASgJOgIYASJIChZDcmVhdGVTYXZlU2xvdFJlc3BvbnNlEioKBHNsb3QYASABKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNsb3Q6AhgBIjsKFVJlbmFtZVNhdmVTbG90UmVxdWVzdBIPCgdzbG90X2lkGAEgASgJEg0KBWxhYmVsGAIgASgJOgIYASJIChZSZW5hbWVTYXZlU2xvdFJlc3BvbnNlEioKBHNsb3QYASABKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNsb3Q6AhgBIiwKFURlbGV0ZVNhdmVTbG90UmVxdWVzdBIPCgdzbG90X2lkGAEgASgJOgIYASIcChZEZWxldGVTYXZlU2xvdFJlc3BvbnNlOgIYASIbChVEZWxldGVBbGxTYXZlc1JlcXVlc3Q6AhgBIhwKFkRlbGV0ZUFsbFNhdmVzUmVzcG9uc2U6AhgBIm4KGExpc3RTYXZlU25hcHNob3RzUmVxdWVzdBIPCgdzbG90X2lkGAEgASgJEhYKDmNvbmZsaWN0c19vbmx5GAIgASgIEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJOgIYASJtChlMaXN0U2F2ZVNuYXBzaG90c1Jlc3BvbnNlEjMKCXNuYXBzaG90cxgBIAMoCzIgLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU25hcHNob3QSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJOgIYASJ1ChdGb3JrU2F2ZVNuYXBzaG90UmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIyCgtkZXN0aW5hdGlvbhgCIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQnVpbGQSDQoFbGFiZWwYAyABKAk6AhgBIkoKGEZvcmtTYXZlU25hcHNob3RSZXNwb25zZRIqCgRzbG90GAEgASgLMhwud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVTbG90OgIYASI1ChpEaXNjYXJkU2F2ZUNvbmZsaWN0UmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCToCGAEiIQobRGlzY2FyZFNhdmVDb25mbGljdFJlc3BvbnNlOgIYASKTAwoOU2F2ZUludml0YXRpb24SCgoCaWQYASABKAkSLgoGc2VuZGVyGAIgASgLMh4ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVQbGF5ZXISMQoJcmVjaXBpZW50GAMgASgLMh4ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVQbGF5ZXISEwoLc25hcHNob3RfaWQYBCABKAkSDQoFbGFiZWwYBSABKAkSMwoMc291cmNlX2J1aWxkGAYgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBI4ChFkZXN0aW5hdGlvbl9idWlsZBgHIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlQnVpbGQSDAoEc2l6ZRgIIAEoAxINCgVzdGF0ZRgJIAEoCRIuCgpjcmVhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDoCGAEiswEKGFNoYXJlU2F2ZVNuYXBzaG90UmVxdWVzdBITCgtzbmFwc2hvdF9pZBgBIAEoCRIaChJyZWNpcGllbnRfdXNlcl9pZHMYAiADKAkSMgoLZGVzdGluYXRpb24YAyABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUJ1aWxkEi4KCmV4cGlyZXNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOgIYASJYChlTaGFyZVNhdmVTbmFwc2hvdFJlc3BvbnNlEjcKC2ludml0YXRpb25zGAEgAygLMiIud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVJbnZpdGF0aW9uOgIYASJ+ChpMaXN0U2F2ZUludml0YXRpb25zUmVxdWVzdBIRCglkaXJlY3Rpb24YASABKAkSDQoFc3RhdGUYAiABKAkSEwoLc25hcHNob3RfaWQYAyABKAkSEQoJcGFnZV9zaXplGAQgASgFEhIKCnBhZ2VfdG9rZW4YBSABKAk6AhgBInMKG0xpc3RTYXZlSW52aXRhdGlvbnNSZXNwb25zZRI3CgtpbnZpdGF0aW9ucxgBIAMoCzIiLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlSW52aXRhdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAk6AhgBIjoKHVdpdGhkcmF3U2F2ZUludml0YXRpb25SZXF1ZXN0EhUKDWludml0YXRpb25faWQYASABKAk6AhgBIlwKHldpdGhkcmF3U2F2ZUludml0YXRpb25SZXNwb25zZRI2CgppbnZpdGF0aW9uGAEgASgLMiIud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVJbnZpdGF0aW9uOgIYASJgChtBY2NlcHRTYXZlSW52aXRhdGlvblJlcXVlc3QSFQoNaW52aXRhdGlvbl9pZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAk6AhgBIk4KHEFjY2VwdFNhdmVJbnZpdGF0aW9uUmVzcG9uc2USKgoEc2xvdBgBIAEoCzIcLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU2xvdDoCGAEiOQocRGVjbGluZVNhdmVJbnZpdGF0aW9uUmVxdWVzdBIVCg1pbnZpdGF0aW9uX2lkGAEgASgJOgIYASJbCh1EZWNsaW5lU2F2ZUludml0YXRpb25SZXNwb25zZRI2CgppbnZpdGF0aW9uGAEgASgLMiIud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVJbnZpdGF0aW9uOgIYATLfCwoRUGxheWVyU2F2ZVNlcnZpY2USZAoNTGlzdFNhdmVTbG90cxIoLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZVNsb3RzUmVxdWVzdBopLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZVNsb3RzUmVzcG9uc2USZwoOQ3JlYXRlU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuQ3JlYXRlU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkNyZWF0ZVNhdmVTbG90UmVzcG9uc2USZwoOUmVuYW1lU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuUmVuYW1lU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLlJlbmFtZVNhdmVTbG90UmVzcG9uc2USZwoORGVsZXRlU2F2ZVNsb3QSKS53b3JrZm9ydC5hcmNhZGUudjEuRGVsZXRlU2F2ZVNsb3RSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkRlbGV0ZVNhdmVTbG90UmVzcG9uc2USZwoORGVsZXRlQWxsU2F2ZXMSKS53b3JrZm9ydC5hcmNhZGUudjEuRGVsZXRlQWxsU2F2ZXNSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLkRlbGV0ZUFsbFNhdmVzUmVzcG9uc2UScAoRTGlzdFNhdmVTbmFwc2hvdHMSLC53b3JrZm9ydC5hcmNhZGUudjEuTGlzdFNhdmVTbmFwc2hvdHNSZXF1ZXN0Gi0ud29ya2ZvcnQuYXJjYWRlLnYxLkxpc3RTYXZlU25hcHNob3RzUmVzcG9uc2USbQoQRm9ya1NhdmVTbmFwc2hvdBIrLndvcmtmb3J0LmFyY2FkZS52MS5Gb3JrU2F2ZVNuYXBzaG90UmVxdWVzdBosLndvcmtmb3J0LmFyY2FkZS52MS5Gb3JrU2F2ZVNuYXBzaG90UmVzcG9uc2USdgoTRGlzY2FyZFNhdmVDb25mbGljdBIuLndvcmtmb3J0LmFyY2FkZS52MS5EaXNjYXJkU2F2ZUNvbmZsaWN0UmVxdWVzdBovLndvcmtmb3J0LmFyY2FkZS52MS5EaXNjYXJkU2F2ZUNvbmZsaWN0UmVzcG9uc2UScAoRU2hhcmVTYXZlU25hcHNob3QSLC53b3JrZm9ydC5hcmNhZGUudjEuU2hhcmVTYXZlU25hcHNob3RSZXF1ZXN0Gi0ud29ya2ZvcnQuYXJjYWRlLnYxLlNoYXJlU2F2ZVNuYXBzaG90UmVzcG9uc2USdgoTTGlzdFNhdmVJbnZpdGF0aW9ucxIuLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZUludml0YXRpb25zUmVxdWVzdBovLndvcmtmb3J0LmFyY2FkZS52MS5MaXN0U2F2ZUludml0YXRpb25zUmVzcG9uc2USfwoWV2l0aGRyYXdTYXZlSW52aXRhdGlvbhIxLndvcmtmb3J0LmFyY2FkZS52MS5XaXRoZHJhd1NhdmVJbnZpdGF0aW9uUmVxdWVzdBoyLndvcmtmb3J0LmFyY2FkZS52MS5XaXRoZHJhd1NhdmVJbnZpdGF0aW9uUmVzcG9uc2USeQoUQWNjZXB0U2F2ZUludml0YXRpb24SLy53b3JrZm9ydC5hcmNhZGUudjEuQWNjZXB0U2F2ZUludml0YXRpb25SZXF1ZXN0GjAud29ya2ZvcnQuYXJjYWRlLnYxLkFjY2VwdFNhdmVJbnZpdGF0aW9uUmVzcG9uc2USfAoVRGVjbGluZVNhdmVJbnZpdGF0aW9uEjAud29ya2ZvcnQuYXJjYWRlLnYxLkRlY2xpbmVTYXZlSW52aXRhdGlvblJlcXVlc3QaMS53b3JrZm9ydC5hcmNhZGUudjEuRGVjbGluZVNhdmVJbnZpdGF0aW9uUmVzcG9uc2UaA4gCAUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJjYWRlL3YxO2FyY2FkZXYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_arcade_v1_save]);
 
 /**
  * ListSaveSlotsRequest lists the player's own slots. Filters combine, and
  * apply before paging; an empty filter matches everything.
  *
+ * Deprecated: use workfort.combine.v1.ListAppStateSlotsRequest.
+ *
  * @generated from message workfort.arcade.v1.ListSaveSlotsRequest
+ * @deprecated
  */
 export type ListSaveSlotsRequest = Message<"workfort.arcade.v1.ListSaveSlotsRequest"> & {
   /**
@@ -78,6 +81,7 @@ export type ListSaveSlotsRequest = Message<"workfort.arcade.v1.ListSaveSlotsRequ
 /**
  * Describes the message workfort.arcade.v1.ListSaveSlotsRequest.
  * Use `create(ListSaveSlotsRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveSlotsRequestSchema: GenMessage<ListSaveSlotsRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 0);
@@ -85,7 +89,10 @@ export const ListSaveSlotsRequestSchema: GenMessage<ListSaveSlotsRequest> = /*@_
 /**
  * ListSaveSlotsResponse is one page, last updated first.
  *
+ * Deprecated: use workfort.combine.v1.ListAppStateSlotsResponse.
+ *
  * @generated from message workfort.arcade.v1.ListSaveSlotsResponse
+ * @deprecated
  */
 export type ListSaveSlotsResponse = Message<"workfort.arcade.v1.ListSaveSlotsResponse"> & {
   /**
@@ -104,12 +111,16 @@ export type ListSaveSlotsResponse = Message<"workfort.arcade.v1.ListSaveSlotsRes
 /**
  * Describes the message workfort.arcade.v1.ListSaveSlotsResponse.
  * Use `create(ListSaveSlotsResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveSlotsResponseSchema: GenMessage<ListSaveSlotsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 1);
 
 /**
+ * Deprecated: use workfort.combine.v1.CreateAppStateSlotRequest.
+ *
  * @generated from message workfort.arcade.v1.CreateSaveSlotRequest
+ * @deprecated
  */
 export type CreateSaveSlotRequest = Message<"workfort.arcade.v1.CreateSaveSlotRequest"> & {
   /**
@@ -128,12 +139,16 @@ export type CreateSaveSlotRequest = Message<"workfort.arcade.v1.CreateSaveSlotRe
 /**
  * Describes the message workfort.arcade.v1.CreateSaveSlotRequest.
  * Use `create(CreateSaveSlotRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const CreateSaveSlotRequestSchema: GenMessage<CreateSaveSlotRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 2);
 
 /**
+ * Deprecated: use workfort.combine.v1.CreateAppStateSlotResponse.
+ *
  * @generated from message workfort.arcade.v1.CreateSaveSlotResponse
+ * @deprecated
  */
 export type CreateSaveSlotResponse = Message<"workfort.arcade.v1.CreateSaveSlotResponse"> & {
   /**
@@ -145,12 +160,16 @@ export type CreateSaveSlotResponse = Message<"workfort.arcade.v1.CreateSaveSlotR
 /**
  * Describes the message workfort.arcade.v1.CreateSaveSlotResponse.
  * Use `create(CreateSaveSlotResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const CreateSaveSlotResponseSchema: GenMessage<CreateSaveSlotResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 3);
 
 /**
+ * Deprecated: use workfort.combine.v1.RenameAppStateSlotRequest.
+ *
  * @generated from message workfort.arcade.v1.RenameSaveSlotRequest
+ * @deprecated
  */
 export type RenameSaveSlotRequest = Message<"workfort.arcade.v1.RenameSaveSlotRequest"> & {
   /**
@@ -167,12 +186,16 @@ export type RenameSaveSlotRequest = Message<"workfort.arcade.v1.RenameSaveSlotRe
 /**
  * Describes the message workfort.arcade.v1.RenameSaveSlotRequest.
  * Use `create(RenameSaveSlotRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const RenameSaveSlotRequestSchema: GenMessage<RenameSaveSlotRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 4);
 
 /**
+ * Deprecated: use workfort.combine.v1.RenameAppStateSlotResponse.
+ *
  * @generated from message workfort.arcade.v1.RenameSaveSlotResponse
+ * @deprecated
  */
 export type RenameSaveSlotResponse = Message<"workfort.arcade.v1.RenameSaveSlotResponse"> & {
   /**
@@ -184,6 +207,7 @@ export type RenameSaveSlotResponse = Message<"workfort.arcade.v1.RenameSaveSlotR
 /**
  * Describes the message workfort.arcade.v1.RenameSaveSlotResponse.
  * Use `create(RenameSaveSlotResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const RenameSaveSlotResponseSchema: GenMessage<RenameSaveSlotResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 5);
@@ -194,7 +218,10 @@ export const RenameSaveSlotResponseSchema: GenMessage<RenameSaveSlotResponse> = 
  * uploads still in progress. Copies other people already accepted are theirs
  * and stay.
  *
+ * Deprecated: use workfort.combine.v1.DeleteAppStateSlotRequest.
+ *
  * @generated from message workfort.arcade.v1.DeleteSaveSlotRequest
+ * @deprecated
  */
 export type DeleteSaveSlotRequest = Message<"workfort.arcade.v1.DeleteSaveSlotRequest"> & {
   /**
@@ -206,12 +233,16 @@ export type DeleteSaveSlotRequest = Message<"workfort.arcade.v1.DeleteSaveSlotRe
 /**
  * Describes the message workfort.arcade.v1.DeleteSaveSlotRequest.
  * Use `create(DeleteSaveSlotRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const DeleteSaveSlotRequestSchema: GenMessage<DeleteSaveSlotRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 6);
 
 /**
+ * Deprecated: use workfort.combine.v1.DeleteAppStateSlotResponse.
+ *
  * @generated from message workfort.arcade.v1.DeleteSaveSlotResponse
+ * @deprecated
  */
 export type DeleteSaveSlotResponse = Message<"workfort.arcade.v1.DeleteSaveSlotResponse"> & {
 };
@@ -219,6 +250,7 @@ export type DeleteSaveSlotResponse = Message<"workfort.arcade.v1.DeleteSaveSlotR
 /**
  * Describes the message workfort.arcade.v1.DeleteSaveSlotResponse.
  * Use `create(DeleteSaveSlotResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const DeleteSaveSlotResponseSchema: GenMessage<DeleteSaveSlotResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 7);
@@ -227,7 +259,10 @@ export const DeleteSaveSlotResponseSchema: GenMessage<DeleteSaveSlotResponse> = 
  * DeleteAllSavesRequest does what DeleteSaveSlot does, for every slot of the
  * signed-in player.
  *
+ * Deprecated: use workfort.combine.v1.DeleteAllAppStateRequest.
+ *
  * @generated from message workfort.arcade.v1.DeleteAllSavesRequest
+ * @deprecated
  */
 export type DeleteAllSavesRequest = Message<"workfort.arcade.v1.DeleteAllSavesRequest"> & {
 };
@@ -235,12 +270,16 @@ export type DeleteAllSavesRequest = Message<"workfort.arcade.v1.DeleteAllSavesRe
 /**
  * Describes the message workfort.arcade.v1.DeleteAllSavesRequest.
  * Use `create(DeleteAllSavesRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const DeleteAllSavesRequestSchema: GenMessage<DeleteAllSavesRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 8);
 
 /**
+ * Deprecated: use workfort.combine.v1.DeleteAllAppStateResponse.
+ *
  * @generated from message workfort.arcade.v1.DeleteAllSavesResponse
+ * @deprecated
  */
 export type DeleteAllSavesResponse = Message<"workfort.arcade.v1.DeleteAllSavesResponse"> & {
 };
@@ -248,12 +287,16 @@ export type DeleteAllSavesResponse = Message<"workfort.arcade.v1.DeleteAllSavesR
 /**
  * Describes the message workfort.arcade.v1.DeleteAllSavesResponse.
  * Use `create(DeleteAllSavesResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const DeleteAllSavesResponseSchema: GenMessage<DeleteAllSavesResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 9);
 
 /**
+ * Deprecated: use workfort.combine.v1.ListAppStateSnapshotsRequest.
+ *
  * @generated from message workfort.arcade.v1.ListSaveSnapshotsRequest
+ * @deprecated
  */
 export type ListSaveSnapshotsRequest = Message<"workfort.arcade.v1.ListSaveSnapshotsRequest"> & {
   /**
@@ -287,6 +330,7 @@ export type ListSaveSnapshotsRequest = Message<"workfort.arcade.v1.ListSaveSnaps
 /**
  * Describes the message workfort.arcade.v1.ListSaveSnapshotsRequest.
  * Use `create(ListSaveSnapshotsRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveSnapshotsRequestSchema: GenMessage<ListSaveSnapshotsRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 10);
@@ -294,7 +338,10 @@ export const ListSaveSnapshotsRequestSchema: GenMessage<ListSaveSnapshotsRequest
 /**
  * ListSaveSnapshotsResponse is one page, newest first.
  *
+ * Deprecated: use workfort.combine.v1.ListAppStateSnapshotsResponse.
+ *
  * @generated from message workfort.arcade.v1.ListSaveSnapshotsResponse
+ * @deprecated
  */
 export type ListSaveSnapshotsResponse = Message<"workfort.arcade.v1.ListSaveSnapshotsResponse"> & {
   /**
@@ -313,6 +360,7 @@ export type ListSaveSnapshotsResponse = Message<"workfort.arcade.v1.ListSaveSnap
 /**
  * Describes the message workfort.arcade.v1.ListSaveSnapshotsResponse.
  * Use `create(ListSaveSnapshotsResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveSnapshotsResponseSchema: GenMessage<ListSaveSnapshotsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 11);
@@ -323,7 +371,10 @@ export const ListSaveSnapshotsResponseSchema: GenMessage<ListSaveSnapshotsRespon
  * so the player gets the save they saw. The source, a conflict included, stays
  * as it is; discard a conflict separately once it is forked.
  *
+ * Deprecated: use workfort.combine.v1.ForkAppStateSnapshotRequest.
+ *
  * @generated from message workfort.arcade.v1.ForkSaveSnapshotRequest
+ * @deprecated
  */
 export type ForkSaveSnapshotRequest = Message<"workfort.arcade.v1.ForkSaveSnapshotRequest"> & {
   /**
@@ -351,12 +402,16 @@ export type ForkSaveSnapshotRequest = Message<"workfort.arcade.v1.ForkSaveSnapsh
 /**
  * Describes the message workfort.arcade.v1.ForkSaveSnapshotRequest.
  * Use `create(ForkSaveSnapshotRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const ForkSaveSnapshotRequestSchema: GenMessage<ForkSaveSnapshotRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 12);
 
 /**
+ * Deprecated: use workfort.combine.v1.ForkAppStateSnapshotResponse.
+ *
  * @generated from message workfort.arcade.v1.ForkSaveSnapshotResponse
+ * @deprecated
  */
 export type ForkSaveSnapshotResponse = Message<"workfort.arcade.v1.ForkSaveSnapshotResponse"> & {
   /**
@@ -370,6 +425,7 @@ export type ForkSaveSnapshotResponse = Message<"workfort.arcade.v1.ForkSaveSnaps
 /**
  * Describes the message workfort.arcade.v1.ForkSaveSnapshotResponse.
  * Use `create(ForkSaveSnapshotResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const ForkSaveSnapshotResponseSchema: GenMessage<ForkSaveSnapshotResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 13);
@@ -379,7 +435,10 @@ export const ForkSaveSnapshotResponseSchema: GenMessage<ForkSaveSnapshotResponse
  * isn't a conflict is not_found, so this can't delete normal history. Pending
  * invitations to it are withdrawn.
  *
+ * Deprecated: use workfort.combine.v1.DiscardAppStateConflictRequest.
+ *
  * @generated from message workfort.arcade.v1.DiscardSaveConflictRequest
+ * @deprecated
  */
 export type DiscardSaveConflictRequest = Message<"workfort.arcade.v1.DiscardSaveConflictRequest"> & {
   /**
@@ -391,12 +450,16 @@ export type DiscardSaveConflictRequest = Message<"workfort.arcade.v1.DiscardSave
 /**
  * Describes the message workfort.arcade.v1.DiscardSaveConflictRequest.
  * Use `create(DiscardSaveConflictRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const DiscardSaveConflictRequestSchema: GenMessage<DiscardSaveConflictRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 14);
 
 /**
+ * Deprecated: use workfort.combine.v1.DiscardAppStateConflictResponse.
+ *
  * @generated from message workfort.arcade.v1.DiscardSaveConflictResponse
+ * @deprecated
  */
 export type DiscardSaveConflictResponse = Message<"workfort.arcade.v1.DiscardSaveConflictResponse"> & {
 };
@@ -404,6 +467,7 @@ export type DiscardSaveConflictResponse = Message<"workfort.arcade.v1.DiscardSav
 /**
  * Describes the message workfort.arcade.v1.DiscardSaveConflictResponse.
  * Use `create(DiscardSaveConflictResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const DiscardSaveConflictResponseSchema: GenMessage<DiscardSaveConflictResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 15);
@@ -413,7 +477,10 @@ export const DiscardSaveConflictResponseSchema: GenMessage<DiscardSaveConflictRe
  * the sender, both builds and the warning that a save may contain code before
  * the recipient accepts.
  *
+ * Deprecated: use workfort.combine.v1.AppStateInvitation.
+ *
  * @generated from message workfort.arcade.v1.SaveInvitation
+ * @deprecated
  */
 export type SaveInvitation = Message<"workfort.arcade.v1.SaveInvitation"> & {
   /**
@@ -494,12 +561,16 @@ export type SaveInvitation = Message<"workfort.arcade.v1.SaveInvitation"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveInvitation.
  * Use `create(SaveInvitationSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveInvitationSchema: GenMessage<SaveInvitation> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 16);
 
 /**
+ * Deprecated: use workfort.combine.v1.ShareAppStateSnapshotRequest.
+ *
  * @generated from message workfort.arcade.v1.ShareSaveSnapshotRequest
+ * @deprecated
  */
 export type ShareSaveSnapshotRequest = Message<"workfort.arcade.v1.ShareSaveSnapshotRequest"> & {
   /**
@@ -536,12 +607,16 @@ export type ShareSaveSnapshotRequest = Message<"workfort.arcade.v1.ShareSaveSnap
 /**
  * Describes the message workfort.arcade.v1.ShareSaveSnapshotRequest.
  * Use `create(ShareSaveSnapshotRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const ShareSaveSnapshotRequestSchema: GenMessage<ShareSaveSnapshotRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 17);
 
 /**
+ * Deprecated: use workfort.combine.v1.ShareAppStateSnapshotResponse.
+ *
  * @generated from message workfort.arcade.v1.ShareSaveSnapshotResponse
+ * @deprecated
  */
 export type ShareSaveSnapshotResponse = Message<"workfort.arcade.v1.ShareSaveSnapshotResponse"> & {
   /**
@@ -555,12 +630,16 @@ export type ShareSaveSnapshotResponse = Message<"workfort.arcade.v1.ShareSaveSna
 /**
  * Describes the message workfort.arcade.v1.ShareSaveSnapshotResponse.
  * Use `create(ShareSaveSnapshotResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const ShareSaveSnapshotResponseSchema: GenMessage<ShareSaveSnapshotResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 18);
 
 /**
+ * Deprecated: use workfort.combine.v1.ListAppStateInvitationsRequest.
+ *
  * @generated from message workfort.arcade.v1.ListSaveInvitationsRequest
+ * @deprecated
  */
 export type ListSaveInvitationsRequest = Message<"workfort.arcade.v1.ListSaveInvitationsRequest"> & {
   /**
@@ -604,6 +683,7 @@ export type ListSaveInvitationsRequest = Message<"workfort.arcade.v1.ListSaveInv
 /**
  * Describes the message workfort.arcade.v1.ListSaveInvitationsRequest.
  * Use `create(ListSaveInvitationsRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveInvitationsRequestSchema: GenMessage<ListSaveInvitationsRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 19);
@@ -611,7 +691,10 @@ export const ListSaveInvitationsRequestSchema: GenMessage<ListSaveInvitationsReq
 /**
  * ListSaveInvitationsResponse is one page, newest first.
  *
+ * Deprecated: use workfort.combine.v1.ListAppStateInvitationsResponse.
+ *
  * @generated from message workfort.arcade.v1.ListSaveInvitationsResponse
+ * @deprecated
  */
 export type ListSaveInvitationsResponse = Message<"workfort.arcade.v1.ListSaveInvitationsResponse"> & {
   /**
@@ -630,6 +713,7 @@ export type ListSaveInvitationsResponse = Message<"workfort.arcade.v1.ListSaveIn
 /**
  * Describes the message workfort.arcade.v1.ListSaveInvitationsResponse.
  * Use `create(ListSaveInvitationsResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const ListSaveInvitationsResponseSchema: GenMessage<ListSaveInvitationsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 20);
@@ -638,7 +722,10 @@ export const ListSaveInvitationsResponseSchema: GenMessage<ListSaveInvitationsRe
  * WithdrawSaveInvitationRequest stops a pending invitation. It doesn't touch a
  * copy that was already accepted: that is invitation_closed.
  *
+ * Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationRequest.
+ *
  * @generated from message workfort.arcade.v1.WithdrawSaveInvitationRequest
+ * @deprecated
  */
 export type WithdrawSaveInvitationRequest = Message<"workfort.arcade.v1.WithdrawSaveInvitationRequest"> & {
   /**
@@ -650,12 +737,16 @@ export type WithdrawSaveInvitationRequest = Message<"workfort.arcade.v1.Withdraw
 /**
  * Describes the message workfort.arcade.v1.WithdrawSaveInvitationRequest.
  * Use `create(WithdrawSaveInvitationRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const WithdrawSaveInvitationRequestSchema: GenMessage<WithdrawSaveInvitationRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 21);
 
 /**
+ * Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationResponse.
+ *
  * @generated from message workfort.arcade.v1.WithdrawSaveInvitationResponse
+ * @deprecated
  */
 export type WithdrawSaveInvitationResponse = Message<"workfort.arcade.v1.WithdrawSaveInvitationResponse"> & {
   /**
@@ -667,6 +758,7 @@ export type WithdrawSaveInvitationResponse = Message<"workfort.arcade.v1.Withdra
 /**
  * Describes the message workfort.arcade.v1.WithdrawSaveInvitationResponse.
  * Use `create(WithdrawSaveInvitationResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const WithdrawSaveInvitationResponseSchema: GenMessage<WithdrawSaveInvitationResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 22);
@@ -678,7 +770,10 @@ export const WithdrawSaveInvitationResponseSchema: GenMessage<WithdrawSaveInvita
  * destination build are checked again in the same transaction. If the copy
  * fails (for example over_quota), the invitation stays pending.
  *
+ * Deprecated: use workfort.combine.v1.AcceptAppStateInvitationRequest.
+ *
  * @generated from message workfort.arcade.v1.AcceptSaveInvitationRequest
+ * @deprecated
  */
 export type AcceptSaveInvitationRequest = Message<"workfort.arcade.v1.AcceptSaveInvitationRequest"> & {
   /**
@@ -705,12 +800,16 @@ export type AcceptSaveInvitationRequest = Message<"workfort.arcade.v1.AcceptSave
 /**
  * Describes the message workfort.arcade.v1.AcceptSaveInvitationRequest.
  * Use `create(AcceptSaveInvitationRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const AcceptSaveInvitationRequestSchema: GenMessage<AcceptSaveInvitationRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 23);
 
 /**
+ * Deprecated: use workfort.combine.v1.AcceptAppStateInvitationResponse.
+ *
  * @generated from message workfort.arcade.v1.AcceptSaveInvitationResponse
+ * @deprecated
  */
 export type AcceptSaveInvitationResponse = Message<"workfort.arcade.v1.AcceptSaveInvitationResponse"> & {
   /**
@@ -724,12 +823,16 @@ export type AcceptSaveInvitationResponse = Message<"workfort.arcade.v1.AcceptSav
 /**
  * Describes the message workfort.arcade.v1.AcceptSaveInvitationResponse.
  * Use `create(AcceptSaveInvitationResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const AcceptSaveInvitationResponseSchema: GenMessage<AcceptSaveInvitationResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 24);
 
 /**
+ * Deprecated: use workfort.combine.v1.DeclineAppStateInvitationRequest.
+ *
  * @generated from message workfort.arcade.v1.DeclineSaveInvitationRequest
+ * @deprecated
  */
 export type DeclineSaveInvitationRequest = Message<"workfort.arcade.v1.DeclineSaveInvitationRequest"> & {
   /**
@@ -741,12 +844,16 @@ export type DeclineSaveInvitationRequest = Message<"workfort.arcade.v1.DeclineSa
 /**
  * Describes the message workfort.arcade.v1.DeclineSaveInvitationRequest.
  * Use `create(DeclineSaveInvitationRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const DeclineSaveInvitationRequestSchema: GenMessage<DeclineSaveInvitationRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 25);
 
 /**
+ * Deprecated: use workfort.combine.v1.DeclineAppStateInvitationResponse.
+ *
  * @generated from message workfort.arcade.v1.DeclineSaveInvitationResponse
+ * @deprecated
  */
 export type DeclineSaveInvitationResponse = Message<"workfort.arcade.v1.DeclineSaveInvitationResponse"> & {
   /**
@@ -758,6 +865,7 @@ export type DeclineSaveInvitationResponse = Message<"workfort.arcade.v1.DeclineS
 /**
  * Describes the message workfort.arcade.v1.DeclineSaveInvitationResponse.
  * Use `create(DeclineSaveInvitationResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const DeclineSaveInvitationResponseSchema: GenMessage<DeclineSaveInvitationResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_player, 26);
@@ -786,7 +894,10 @@ export const DeclineSaveInvitationResponseSchema: GenMessage<DeclineSaveInvitati
  * other fields as query parameters. Deleting everything has a path of its own,
  * so a delete with a missing slot ID can never do it.
  *
+ * Deprecated: use workfort.combine.v1.UserAppStateService.
+ *
  * @generated from service workfort.arcade.v1.PlayerSaveService
+ * @deprecated
  */
 export const PlayerSaveService: GenService<{
   /**

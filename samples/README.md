@@ -70,6 +70,28 @@ that have no generated bindings (Scope's Android parser tests,
 | `arcade/v1/save_error_wrong_game.json` | `workfort.arcade.v1.SaveError` (`422`) |
 | `arcade/v1/save_error_too_large.json` | `workfort.arcade.v1.SaveError` (`413`) |
 | `arcade/v1/save_error_too_many_requests.json` | `workfort.arcade.v1.SaveError` (`429`) |
+| `combine/v1/app_state/list_app_state_slots_request.json` | `workfort.combine.v1.ListAppStateSlotsRequest` |
+| `combine/v1/app_state/list_app_state_slots_response.json` | `workfort.combine.v1.ListAppStateSlotsResponse` (own, forked, shared and empty slots) |
+| `combine/v1/app_state/list_app_state_snapshots_response.json` | `workfort.combine.v1.ListAppStateSnapshotsResponse` (a conflict and normal history) |
+| `combine/v1/app_state/fork_app_state_snapshot_request.json` | `workfort.combine.v1.ForkAppStateSnapshotRequest` |
+| `combine/v1/app_state/fork_app_state_snapshot_response.json` | `workfort.combine.v1.ForkAppStateSnapshotResponse` |
+| `combine/v1/app_state/share_app_state_snapshot_request.json` | `workfort.combine.v1.ShareAppStateSnapshotRequest` |
+| `combine/v1/app_state/list_app_state_invitations_response.json` | `workfort.combine.v1.ListAppStateInvitationsResponse` (`received`) |
+| `combine/v1/app_state/accept_app_state_invitation_request.json` | `workfort.combine.v1.AcceptAppStateInvitationRequest` |
+| `combine/v1/app_state/accept_app_state_invitation_response.json` | `workfort.combine.v1.AcceptAppStateInvitationResponse` |
+| `combine/v1/app_state/decline_app_state_invitation_response.json` | `workfort.combine.v1.DeclineAppStateInvitationResponse` |
+| `combine/v1/app_state/load_app_state_request.json` | `workfort.combine.v1.LoadAppStateRequest` |
+| `combine/v1/app_state/load_app_state_response.json` | `workfort.combine.v1.LoadAppStateResponse` |
+| `combine/v1/app_state/load_app_state_response_empty.json` | `workfort.combine.v1.LoadAppStateResponse` (empty slot) |
+| `combine/v1/app_state/begin_app_state_write_request.json` | `workfort.combine.v1.BeginAppStateWriteRequest` |
+| `combine/v1/app_state/begin_app_state_write_request_first.json` | `workfort.combine.v1.BeginAppStateWriteRequest` (empty slot: revision 0 is sent) |
+| `combine/v1/app_state/begin_app_state_write_response.json` | `workfort.combine.v1.BeginAppStateWriteResponse` |
+| `combine/v1/app_state/complete_app_state_write_response.json` | `workfort.combine.v1.CompleteAppStateWriteResponse` |
+| `combine/v1/app_state/app_state_error_not_found.json` | `workfort.combine.v1.AppStateError` (`404`) |
+| `combine/v1/app_state/app_state_error_stale_revision.json` | `workfort.combine.v1.AppStateError` (`409`: kept as a conflict) |
+| `combine/v1/app_state/app_state_error_wrong_app.json` | `workfort.combine.v1.AppStateError` (`422`) |
+| `combine/v1/app_state/app_state_error_too_large.json` | `workfort.combine.v1.AppStateError` (`413`) |
+| `combine/v1/app_state/app_state_error_too_many_requests.json` | `workfort.combine.v1.AppStateError` (`429`) |
 | `flow/v1/work_item_gate.json` | `workfort.flow.v1.WorkItemGate` (deprecated, `GET /v1/items/{id}/gate`) |
 | `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (deprecated; nothing allowed, no target) |
 | `flow/v1/item_gate_web_bundle.json` | `workfort.flow.v1.ItemGate` (`GET /v1/items/{id}/gate`: a web bundle release subject) |
