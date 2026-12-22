@@ -6,6 +6,10 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
+// Deprecated: use route.proto, the protocol-neutral route contract
+// (#nexus#1201, #nexus#1213). These types stay only for Pylon v0.23.0 and
+// its callers; don't build new features on them.
+//
 // Starting a game from Arcade. Bodies are snake_case ProtoJSON.
 //
 //   1. Scope sends CreateGameLaunchRequest to Pylon with the player's sign-in.
@@ -53,6 +57,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // There is no player field on purpose: don't add one, and ignore anything in
 // the body that claims to name a player.
 message CreateGameLaunchRequest {
+  option deprecated = true;
+
   // Hive project ID. Required.
   string project_id = 1;
   // Stable game ID, unique in the project. It never changes when the game is
@@ -69,6 +75,8 @@ message CreateGameLaunchRequest {
 
 // CreateGameLaunchResponse says where to open the game.
 message CreateGameLaunchResponse {
+  option deprecated = true;
+
   // Absolute URL of the launch page, with the ticket in the fragment (after
   // "#"), never in the path or query. It has no user name or password. Open it
   // unchanged, and never log or store it. The scheme is https, except in Local
@@ -91,6 +99,8 @@ message CreateGameLaunchResponse {
 // RedeemGameTicketRequest is sent by the launch page to its own address, as a
 // POST body. A ticket works once, and only on the host it was made for.
 message RedeemGameTicketRequest {
+  option deprecated = true;
+
   // The ticket from the fragment of the launch URL. Opaque. Required.
   string ticket = 1;
 }
@@ -100,6 +110,8 @@ message RedeemGameTicketRequest {
 // player's session for this game is still live. A game's team supplies these
 // values: show them as plain text, never as HTML.
 message RedeemGameTicketResponse {
+  option deprecated = true;
+
   // Path in the bundle of the page to open (for example "index.html"),
   // relative and without a leading "/". It is literal text, not a URL:
   // percent-encode each segment to put it in one.
@@ -113,6 +125,8 @@ message RedeemGameTicketResponse {
 
 // GameControl describes one control in plain text.
 message GameControl {
+  option deprecated = true;
+
   // What the player uses (for example "Arrow keys").
   string input = 1;
   // What it does (for example "Move").
@@ -121,6 +135,8 @@ message GameControl {
 
 // GameLaunchError is the body of a refused launch or redeem request.
 message GameLaunchError {
+  option deprecated = true;
+
   // Open lowercase code; see the error codes at the top of this file.
   string code = 1;
   // Plain-language explanation. Never carries the ticket or other secrets,

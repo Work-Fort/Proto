@@ -82,6 +82,14 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/redeem_game_ticket_request.json` | `workfort.pylon.v1.RedeemGameTicketRequest` (made-up ticket) |
 | `pylon/v1/redeem_game_ticket_response.json` | `workfort.pylon.v1.RedeemGameTicketResponse` |
 | `pylon/v1/game_launch_error_ticket_invalid.json` | `workfort.pylon.v1.GameLaunchError` (`403`) |
+| `pylon/v1/create_route_request_http_service.json` | `workfort.pylon.v1.CreateRouteRequest` (plain HTTP service, no bundle) |
+| `pylon/v1/create_route_response_http_service.json` | `workfort.pylon.v1.CreateRouteResponse` (`201`) |
+| `pylon/v1/get_route_response_static_site.json` | `workfort.pylon.v1.GetRouteResponse` (static site from a bundle, open access) |
+| `pylon/v1/get_route_response_tcp_service.json` | `workfort.pylon.v1.GetRouteResponse` (TCP service, no bundle) |
+| `pylon/v1/get_route_response_udp_service.json` | `workfort.pylon.v1.GetRouteResponse` (UDP service, pending) |
+| `pylon/v1/list_routes_response.json` | `workfort.pylon.v1.ListRoutesResponse` (all four routes, one more page) |
+| `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
+| `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
