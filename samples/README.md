@@ -114,6 +114,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
+| `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
+| `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |
+| `hive/v1/resolve_runtime_image_request_current_image.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (same, by the image in use) |
+| `hive/v1/runtime_image.json` | `workfort.hive.v1.RuntimeImage` (the answer) |
+| `hive/v1/runtime_image_not_found.json` | `workfort.hive.v1.RuntimeImageNotFound` (`404`: no image for this runtime and tool set) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
 | `flow/v1/hold_released.json` | `workfort.flow.v1.Hold` (agent; released) |

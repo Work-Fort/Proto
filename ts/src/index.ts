@@ -30,6 +30,7 @@ export * from "./gen/workfort/hive/v1/agent_pb.js";
 export * from "./gen/workfort/hive/v1/memory_pb.js";
 export * from "./gen/workfort/hive/v1/operations_pb.js";
 export * from "./gen/workfort/hive/v1/model_issues_pb.js";
+export * from "./gen/workfort/hive/v1/runtime_image_pb.js";
 export * from "./gen/workfort/hive/v1/team_directory_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_pb.js";

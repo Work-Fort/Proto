@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's runtime image lookup: which image runs a runtime with a tool set.
+// Read by Flow when it starts a worker.
+//
+//   GET /v1/runtime-images          -> ListRuntimeImagesResponse
+//   GET /v1/runtime-images/resolve  ResolveRuntimeImageRequest (query)
+//                                   -> RuntimeImage, or 404 with
+//                                      RuntimeImageNotFound, or 400 for a
+//                                      bad request
+//
+// The 400 has Hive's usual problem body (RFC 9457: title, status, detail).
+// Both need the permission profile:resolve.
+
+// RuntimeImage is the image for one runtime and tool set.
+message RuntimeImage {
+  // Runtime name, with aliases resolved (for example "adjutant-acp" for
+  // "acp"). It can differ from the name in the request.
+  string runtime = 1;
+  // Tool set name (for example "dev").
+  string tool_set = 2;
+  // Image reference, including its tag.
+  string image = 3;
+}
+
+// ListRuntimeImagesResponse is the body of GET /v1/runtime-images: the whole
+// map.
+message ListRuntimeImagesResponse {
+  // Left out of ProtoJSON when empty.
+  repeated RuntimeImage images = 1;
+}
+
+// ResolveRuntimeImageRequest is the query of GET /v1/runtime-images/resolve.
+// Set runtime and exactly one of tool_set and current_image. A missing runtime,
+// or tool_set and current_image both set or both empty, gets 400 with Hive's
+// usual problem body (RFC 9457: title, status, detail).
+message ResolveRuntimeImageRequest {
+  // Runtime to run; aliases are accepted. Required.
+  string runtime = 1;
+  // Tool set the image must have.
+  string tool_set = 2;
+  // Image in use now, instead of tool_set: Hive finds its tool set in the map
+  // and answers with the image of the same tool set for runtime. It matches in
+  // this order:
+  //
+  //   1. An exact match, tag or digest included, wins.
+  //   2. Otherwise only the repository is compared, ignoring the tag and any
+  //      "@sha256:" digest.
+  //   3. If the repository matches no image, or more than one tool set, the
+  //      answer is 404 with an empty tool_set in RuntimeImageNotFound; its
+  //      detail says which case it was.
+  //
+  // Tool sets may share a repository and differ only by tag. Once the map moves
+  // to new tags, an image with an old tag then fits more than one tool set and
+  // gets the 404; the fix is to list its exact tag in the map.
+  string current_image = 3;
+}
+
+// RuntimeImageNotFound is the 404 body of GET /v1/runtime-images/resolve: no
+// image for this runtime and tool set. It has the fields of Hive's other error
+// bodies (RFC 9457: title, status, detail), plus what was looked up.
+message RuntimeImageNotFound {
+  // Short text of the HTTP status: "Not Found".
+  string title = 1;
+  // HTTP status: 404.
+  int32 status = 2;
+  // Human-readable explanation, safe to show. For a current_image whose tool
+  // set is unknown it says why: "not listed", or "could be any of dev, base;
+  // list its exact tag".
+  string detail = 3;
+  // Runtime that was looked up. Always set.
+  string runtime = 4;
+  // Tool set that was looked up. Empty when current_image matches no image, or
+  // more than one tool set, so its tool set is unknown.
+  string tool_set = 5;
+}

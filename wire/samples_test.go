@@ -97,6 +97,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range holdSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range runtimeImageSamples() {
+		samples[name] = msg
+	}
 	return samples
 }
 
