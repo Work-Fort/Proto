@@ -58,6 +58,10 @@ if [ -n "$untracked" ]; then
 fi
 """
 
+[tasks."check:domain"]
+description = "Fail on product wording or cross-service imports in service packages (README \"Domain neutrality\")"
+run = "go test -count=1 ./internal/domainguard/"
+
 [tasks."test:go"]
 run = "go test -race ./..."
 
@@ -80,6 +84,7 @@ depends = ["test:go", "test:ts", "test:rust"]
 description = "Run lint, drift check and all tests"
 run = [
   "mise run lint",
+  "mise run check:domain",
   "mise run check:drift",
   "mise run test",
 ]

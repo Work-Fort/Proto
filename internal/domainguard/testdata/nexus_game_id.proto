@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+// A sink that names the game it uploads for: product wording in a service
+// package.
+message JobOutputSink {
+  string type = 1;
+  string game_id = 3;
+  string target = 5;
+}

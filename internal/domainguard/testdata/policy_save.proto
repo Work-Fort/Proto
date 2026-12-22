@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package workfort.policy.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Plain words in comments pass: the service saves a new revision; a Save
+// button; "save" and "saved".
+service PolicyService {
+  // Saves the draft. Never saves on validate.
+  rpc ReplacePolicy(ReplacePolicyRequest) returns (ReplacePolicyResponse);
+}
+
+message ReplacePolicyRequest {
+  string draft = 1 [json_name = "draft"]; // save me
+  /* save, saves, saved */
+}
+
+message ReplacePolicyResponse {
+  // True when the draft was saved.
+  bool saved = 1;
+  optional int64 revision = 2;
+  string note = 3 [deprecated = true]; // "game" in a comment passes too
+  map<string, string> labels = 4;
+}

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+message GameControl {
+  string player_name = 1;
+  repeated SaveSlot saves = 2;
+  oneof target {
+    string app_id = 3;
+  }
+}
+
+message SaveSlot {
+  string slot_id = 1;
+}
+
+message ArcadeEntry {
+  string id = 1;
+}
+
+enum PlayerKind {
+  PLAYER_KIND_UNSPECIFIED = 0;
+}
+
+service GameControlService {
+  rpc LoadSave(SaveSlot) returns (GameControl);
+}
