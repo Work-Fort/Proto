@@ -472,12 +472,15 @@ func (x *Group) GetMembers() []string {
 type Grant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Permission name, three-part or (in local rules and tests only) an alias.
-	// "*" is allowed for the service and the resource parts.
+	// "*" is allowed for the service and the resource parts; a wildcard resource
+	// never matches a privileged permission. The bare "*" (every permission of
+	// the service, privileged ones included) is allowed only in a service's own
+	// rules, unscoped. See the naming rules at the top of this file.
 	Permission string `protobuf:"bytes,1,opt,name=permission,proto3" json:"permission,omitempty"`
 	// Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
 	// value pattern. Empty means everything: the editor must show that plainly
 	// (for example "all repositories, all branches"). Privileged permissions
-	// must be unscoped.
+	// and the bare "*" must be unscoped.
 	Scope         map[string]string `protobuf:"bytes,2,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -787,10 +790,12 @@ type Bundle struct {
 	Name        string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Label       string `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// Grants with three-part permission names (for example "*:*:read").
+	// Grants with three-part permission names (for example "*:*:read"); never
+	// the bare "*".
 	Grants []*Grant `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
-	// True when any grant is privileged; only policy-admin may change or
-	// assign such a bundle.
+	// True when any grant matches a privileged permission, "*:policy:admin"
+	// included ("*:*:read" never does); only policy-admin may change or assign
+	// such a bundle.
 	Privileged    bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -906,8 +911,20 @@ type ListBundlesResponse struct {
 	// assignment changes, including when a role's holders change.
 	Version string `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	// How long a service may use its cached copy (for example 15 minutes).
-	// Past it, privileged grants from bundles fail closed and plain reads keep
-	// working until the next successful fetch.
+	// Past it, until the next successful fetch, privileged grants from bundles
+	// fail closed and ordinary (non-privileged) ones, writes included, keep
+	// working.
+	//
+	// So an ordinary bundle grant that Hive has revoked can last until the next
+	// successful fetch. The service's own rules can't take it away, because
+	// grants only add. The emergency path during a Hive outage is outside
+	// policy: revoke the principal's credential (API key, agent key or
+	// certificate) at the service.
+	//
+	// Cold start: a service with no cached copy applies no bundle grants and no
+	// central assignments, only its own rules, until the first successful fetch.
+	// Keeping the last copy across restarts is optional; a kept copy follows the
+	// same max_age rules.
 	MaxAge  *durationpb.Duration `protobuf:"bytes,2,opt,name=max_age,json=maxAge,proto3" json:"max_age,omitempty"`
 	Bundles []*Bundle            `protobuf:"bytes,3,rep,name=bundles,proto3" json:"bundles,omitempty"`
 	// Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
@@ -1819,20 +1836,39 @@ func (x *AssertionResult) GetSources() []*GrantSource {
 	return nil
 }
 
-// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
-// answers "may this principal do X here, and why"; without one it answers
-// "who may do X here".
+// EvalPolicyRequest is the body of POST <base>/eval. Which fields are set
+// picks the question ("" counts as not set):
+//   - principal and permission: may this principal do X here, and why.
+//   - permission only: who may do X here. Paged.
+//   - principal only: everything this principal can do here.
+//   - neither: 400 Bad Request.
 type EvalPolicyRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Principal *string                `protobuf:"bytes,1,opt,name=principal,proto3,oneof" json:"principal,omitempty"`
 	// Permission to check (canonical or alias).
 	Permission string `protobuf:"bytes,2,opt,name=permission,proto3" json:"permission,omitempty"`
-	// The resource acted on: scope key to a concrete value. Empty for
-	// unscoped permissions.
+	// The resource acted on ("here"): scope key to a concrete value. Unless
+	// anywhere is set, a grant scoped by a key that is missing here (in its own
+	// scope or its bundle assignment's) does not match, so a scoped grant never
+	// looks global.
 	Resource map[string]string `protobuf:"bytes,3,rep,name=resource,proto3" json:"resource,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Evaluate this draft instead of the current revision (for the editor's
 	// "what if").
-	Draft         *PolicyDraft `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	Draft *PolicyDraft `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	// Page size for "who may do X"; the service picks a default and a maximum.
+	// limit, page_token and principal_query apply only without a principal.
+	Limit *uint32 `protobuf:"varint,5,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	// Opaque: EvalPolicyResponse.next_page_token of the previous page; unset for the
+	// first. A token belongs to one revision and one query, so send the other
+	// fields unchanged. If the policy has changed since, the service answers 409
+	// Conflict and the client restarts the list.
+	PageToken *string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3,oneof" json:"page_token,omitempty"`
+	// Return only principals whose name contains this text, ignoring case.
+	PrincipalQuery *string `protobuf:"bytes,7,opt,name=principal_query,json=principalQuery,proto3,oneof" json:"principal_query,omitempty"`
+	// Ask about any resource instead of a given one. resource must then be empty
+	// (otherwise 400 Bad Request), EvalDecision.allowed means "allowed on at
+	// least one resource", and sources lists every grant with its scope.
+	Anywhere      bool `protobuf:"varint,8,opt,name=anywhere,proto3" json:"anywhere,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1895,20 +1931,60 @@ func (x *EvalPolicyRequest) GetDraft() *PolicyDraft {
 	return nil
 }
 
+func (x *EvalPolicyRequest) GetLimit() uint32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+func (x *EvalPolicyRequest) GetPageToken() string {
+	if x != nil && x.PageToken != nil {
+		return *x.PageToken
+	}
+	return ""
+}
+
+func (x *EvalPolicyRequest) GetPrincipalQuery() string {
+	if x != nil && x.PrincipalQuery != nil {
+		return *x.PrincipalQuery
+	}
+	return ""
+}
+
+func (x *EvalPolicyRequest) GetAnywhere() bool {
+	if x != nil {
+		return x.Anywhere
+	}
+	return false
+}
+
 // EvalPolicyResponse is the body of POST <base>/eval.
 type EvalPolicyResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The permission in canonical form.
+	// The requested permission in canonical form; empty when the request named
+	// none (see EvalDecision.permission).
 	Permission string            `protobuf:"bytes,1,opt,name=permission,proto3" json:"permission,omitempty"`
 	Resource   map[string]string `protobuf:"bytes,2,rep,name=resource,proto3" json:"resource,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Revision evaluated; unset when a draft was evaluated. int64, a JSON
 	// string in ProtoJSON.
 	Revision *int64 `protobuf:"varint,3,opt,name=revision,proto3,oneof" json:"revision,omitempty"`
-	// One decision for the requested principal, or, without one, a decision
-	// for every principal that is allowed: groups and teams expanded to the
-	// members the service knows, a "*" grant as principal "*", and a team whose
-	// members the service doesn't know as "team:<slug>", unexpanded.
-	Decisions     []*EvalDecision `protobuf:"bytes,4,rep,name=decisions,proto3" json:"decisions,omitempty"`
+	// With a principal and a permission: one decision.
+	//
+	// With only a principal: one decision for every permission in the service's
+	// ListCapabilitiesResponse.capabilities, denied ones included.
+	//
+	// With only a permission: one page of the principals that are allowed, in a
+	// stable order by principal name. Groups and teams are expanded to the
+	// members the service knows, a "*" grant is principal "*", and a team whose
+	// members the service doesn't know is "team:<slug>", unexpanded.
+	Decisions []*EvalDecision `protobuf:"bytes,4,rep,name=decisions,proto3" json:"decisions,omitempty"`
+	// Pass as page_token to get the next page; unset on the last page.
+	NextPageToken *string `protobuf:"bytes,5,opt,name=next_page_token,json=nextPageToken,proto3,oneof" json:"next_page_token,omitempty"`
+	// How many principals match the whole query (principal_query included), not
+	// just this page. Set, also when 0, on every page of "who may do X"; unset
+	// when the request had a principal.
+	Total         *uint32 `protobuf:"varint,6,opt,name=total,proto3,oneof" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1971,6 +2047,20 @@ func (x *EvalPolicyResponse) GetDecisions() []*EvalDecision {
 	return nil
 }
 
+func (x *EvalPolicyResponse) GetNextPageToken() string {
+	if x != nil && x.NextPageToken != nil {
+		return *x.NextPageToken
+	}
+	return ""
+}
+
+func (x *EvalPolicyResponse) GetTotal() uint32 {
+	if x != nil && x.Total != nil {
+		return *x.Total
+	}
+	return 0
+}
+
 // EvalDecision is the answer for one principal.
 //
 // Teams whose members the service can't resolve:
@@ -1993,7 +2083,9 @@ type EvalDecision struct {
 	// "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
 	// calling key's scopes narrow it out), "team_membership_unknown" (only a
 	// grant to a team whose members the service can't resolve would allow it).
-	DeniedReason  string `protobuf:"bytes,4,opt,name=denied_reason,json=deniedReason,proto3" json:"denied_reason,omitempty"`
+	DeniedReason string `protobuf:"bytes,4,opt,name=denied_reason,json=deniedReason,proto3" json:"denied_reason,omitempty"`
+	// The permission decided, in canonical form. Set on every decision.
+	Permission    string `protobuf:"bytes,5,opt,name=permission,proto3" json:"permission,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2056,6 +2148,13 @@ func (x *EvalDecision) GetDeniedReason() string {
 	return ""
 }
 
+func (x *EvalDecision) GetPermission() string {
+	if x != nil {
+		return x.Permission
+	}
+	return ""
+}
+
 // GrantSource names where an allowing grant came from.
 type GrantSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2075,9 +2174,13 @@ type GrantSource struct {
 	// example "kaz", "group:leads", "team:flow", "*".
 	MatchedPrincipal string `protobuf:"bytes,5,opt,name=matched_principal,json=matchedPrincipal,proto3" json:"matched_principal,omitempty"`
 	// The grant as written in the rule or bundle.
-	Grant         *Grant `protobuf:"bytes,6,opt,name=grant,proto3" json:"grant,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Grant *Grant `protobuf:"bytes,6,opt,name=grant,proto3" json:"grant,omitempty"`
+	// Kind "bundle": the scope of the bundle assignment (BundleAssignment.scope).
+	// It narrows the grant beside grant.scope; both apply, so show both. Empty
+	// when the assignment has none.
+	AssignmentScope map[string]string `protobuf:"bytes,7,rep,name=assignment_scope,json=assignmentScope,proto3" json:"assignment_scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GrantSource) Reset() {
@@ -2148,6 +2251,13 @@ func (x *GrantSource) GetMatchedPrincipal() string {
 func (x *GrantSource) GetGrant() *Grant {
 	if x != nil {
 		return x.Grant
+	}
+	return nil
+}
+
+func (x *GrantSource) GetAssignmentScope() map[string]string {
+	if x != nil {
+		return x.AssignmentScope
 	}
 	return nil
 }
@@ -2636,42 +2746,61 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\asources\x18\t \x03(\v2\x1f.workfort.policy.v1.GrantSourceR\asources\x1a;\n" +
 	"\rResourceEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa9\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdf\x03\n" +
 	"\x11EvalPolicyRequest\x12!\n" +
 	"\tprincipal\x18\x01 \x01(\tH\x00R\tprincipal\x88\x01\x01\x12\x1e\n" +
 	"\n" +
 	"permission\x18\x02 \x01(\tR\n" +
 	"permission\x12O\n" +
 	"\bresource\x18\x03 \x03(\v23.workfort.policy.v1.EvalPolicyRequest.ResourceEntryR\bresource\x125\n" +
-	"\x05draft\x18\x04 \x01(\v2\x1f.workfort.policy.v1.PolicyDraftR\x05draft\x1a;\n" +
+	"\x05draft\x18\x04 \x01(\v2\x1f.workfort.policy.v1.PolicyDraftR\x05draft\x12\x19\n" +
+	"\x05limit\x18\x05 \x01(\rH\x01R\x05limit\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"page_token\x18\x06 \x01(\tH\x02R\tpageToken\x88\x01\x01\x12,\n" +
+	"\x0fprincipal_query\x18\a \x01(\tH\x03R\x0eprincipalQuery\x88\x01\x01\x12\x1a\n" +
+	"\banywhere\x18\b \x01(\bR\banywhere\x1a;\n" +
 	"\rResourceEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\f\n" +
 	"\n" +
-	"_principal\"\xb1\x02\n" +
+	"_principalB\b\n" +
+	"\x06_limitB\r\n" +
+	"\v_page_tokenB\x12\n" +
+	"\x10_principal_query\"\x97\x03\n" +
 	"\x12EvalPolicyResponse\x12\x1e\n" +
 	"\n" +
 	"permission\x18\x01 \x01(\tR\n" +
 	"permission\x12P\n" +
 	"\bresource\x18\x02 \x03(\v24.workfort.policy.v1.EvalPolicyResponse.ResourceEntryR\bresource\x12\x1f\n" +
 	"\brevision\x18\x03 \x01(\x03H\x00R\brevision\x88\x01\x01\x12>\n" +
-	"\tdecisions\x18\x04 \x03(\v2 .workfort.policy.v1.EvalDecisionR\tdecisions\x1a;\n" +
+	"\tdecisions\x18\x04 \x03(\v2 .workfort.policy.v1.EvalDecisionR\tdecisions\x12+\n" +
+	"\x0fnext_page_token\x18\x05 \x01(\tH\x01R\rnextPageToken\x88\x01\x01\x12\x19\n" +
+	"\x05total\x18\x06 \x01(\rH\x02R\x05total\x88\x01\x01\x1a;\n" +
 	"\rResourceEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
-	"\t_revision\"\xa6\x01\n" +
+	"\t_revisionB\x12\n" +
+	"\x10_next_page_tokenB\b\n" +
+	"\x06_total\"\xc6\x01\n" +
 	"\fEvalDecision\x12\x1c\n" +
 	"\tprincipal\x18\x01 \x01(\tR\tprincipal\x12\x18\n" +
 	"\aallowed\x18\x02 \x01(\bR\aallowed\x129\n" +
 	"\asources\x18\x03 \x03(\v2\x1f.workfort.policy.v1.GrantSourceR\asources\x12#\n" +
-	"\rdenied_reason\x18\x04 \x01(\tR\fdeniedReason\"\xd8\x01\n" +
+	"\rdenied_reason\x18\x04 \x01(\tR\fdeniedReason\x12\x1e\n" +
+	"\n" +
+	"permission\x18\x05 \x01(\tR\n" +
+	"permission\"\xfd\x02\n" +
 	"\vGrantSource\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x12\n" +
 	"\x04rule\x18\x02 \x01(\tR\x04rule\x12\x16\n" +
 	"\x06bundle\x18\x03 \x01(\tR\x06bundle\x12+\n" +
 	"\x11bundle_assignment\x18\x04 \x01(\tR\x10bundleAssignment\x12+\n" +
 	"\x11matched_principal\x18\x05 \x01(\tR\x10matchedPrincipal\x12/\n" +
-	"\x05grant\x18\x06 \x01(\v2\x19.workfort.policy.v1.GrantR\x05grant\"i\n" +
+	"\x05grant\x18\x06 \x01(\v2\x19.workfort.policy.v1.GrantR\x05grant\x12_\n" +
+	"\x10assignment_scope\x18\a \x03(\v24.workfort.policy.v1.GrantSource.AssignmentScopeEntryR\x0fassignmentScope\x1aB\n" +
+	"\x14AssignmentScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"i\n" +
 	"\x1aListPolicyRevisionsRequest\x12\x1b\n" +
 	"\x06before\x18\x01 \x01(\x03H\x00R\x06before\x88\x01\x01\x12\x19\n" +
 	"\x05limit\x18\x02 \x01(\rH\x01R\x05limit\x88\x01\x01B\t\n" +
@@ -2720,7 +2849,7 @@ func file_workfort_policy_v1_policy_proto_rawDescGZIP() []byte {
 	return file_workfort_policy_v1_policy_proto_rawDescData
 }
 
-var file_workfort_policy_v1_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_workfort_policy_v1_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_workfort_policy_v1_policy_proto_goTypes = []any{
 	(*ListCapabilitiesRequest)(nil),     // 0: workfort.policy.v1.ListCapabilitiesRequest
 	(*ListCapabilitiesResponse)(nil),    // 1: workfort.policy.v1.ListCapabilitiesResponse
@@ -2763,9 +2892,10 @@ var file_workfort_policy_v1_policy_proto_goTypes = []any{
 	nil,                                 // 38: workfort.policy.v1.AssertionResult.ResourceEntry
 	nil,                                 // 39: workfort.policy.v1.EvalPolicyRequest.ResourceEntry
 	nil,                                 // 40: workfort.policy.v1.EvalPolicyResponse.ResourceEntry
-	(*structpb.Struct)(nil),             // 41: google.protobuf.Struct
-	(*durationpb.Duration)(nil),         // 42: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),       // 43: google.protobuf.Timestamp
+	nil,                                 // 41: workfort.policy.v1.GrantSource.AssignmentScopeEntry
+	(*structpb.Struct)(nil),             // 42: google.protobuf.Struct
+	(*durationpb.Duration)(nil),         // 43: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),       // 44: google.protobuf.Timestamp
 }
 var file_workfort_policy_v1_policy_proto_depIdxs = []int32{
 	2,  // 0: workfort.policy.v1.ListCapabilitiesResponse.capabilities:type_name -> workfort.policy.v1.Capability
@@ -2774,16 +2904,16 @@ var file_workfort_policy_v1_policy_proto_depIdxs = []int32{
 	7,  // 3: workfort.policy.v1.Policy.bundle_assignments:type_name -> workfort.policy.v1.BundleAssignment
 	8,  // 4: workfort.policy.v1.Policy.rules:type_name -> workfort.policy.v1.Rule
 	9,  // 5: workfort.policy.v1.Policy.tests:type_name -> workfort.policy.v1.AssertionTest
-	41, // 6: workfort.policy.v1.Policy.service_settings:type_name -> google.protobuf.Struct
+	42, // 6: workfort.policy.v1.Policy.service_settings:type_name -> google.protobuf.Struct
 	35, // 7: workfort.policy.v1.Grant.scope:type_name -> workfort.policy.v1.Grant.ScopeEntry
 	36, // 8: workfort.policy.v1.BundleAssignment.scope:type_name -> workfort.policy.v1.BundleAssignment.ScopeEntry
 	6,  // 9: workfort.policy.v1.Rule.grants:type_name -> workfort.policy.v1.Grant
 	37, // 10: workfort.policy.v1.AssertionTest.resource:type_name -> workfort.policy.v1.AssertionTest.ResourceEntry
 	6,  // 11: workfort.policy.v1.Bundle.grants:type_name -> workfort.policy.v1.Grant
-	42, // 12: workfort.policy.v1.ListBundlesResponse.max_age:type_name -> google.protobuf.Duration
+	43, // 12: workfort.policy.v1.ListBundlesResponse.max_age:type_name -> google.protobuf.Duration
 	10, // 13: workfort.policy.v1.ListBundlesResponse.bundles:type_name -> workfort.policy.v1.Bundle
 	7,  // 14: workfort.policy.v1.ListBundlesResponse.assignments:type_name -> workfort.policy.v1.BundleAssignment
-	43, // 15: workfort.policy.v1.PolicyRevision.created_at:type_name -> google.protobuf.Timestamp
+	44, // 15: workfort.policy.v1.PolicyRevision.created_at:type_name -> google.protobuf.Timestamp
 	13, // 16: workfort.policy.v1.PolicySnapshot.revision:type_name -> workfort.policy.v1.PolicyRevision
 	4,  // 17: workfort.policy.v1.PolicySnapshot.policy:type_name -> workfort.policy.v1.Policy
 	14, // 18: workfort.policy.v1.GetPolicyResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
@@ -2803,33 +2933,34 @@ var file_workfort_policy_v1_policy_proto_depIdxs = []int32{
 	27, // 32: workfort.policy.v1.EvalPolicyResponse.decisions:type_name -> workfort.policy.v1.EvalDecision
 	28, // 33: workfort.policy.v1.EvalDecision.sources:type_name -> workfort.policy.v1.GrantSource
 	6,  // 34: workfort.policy.v1.GrantSource.grant:type_name -> workfort.policy.v1.Grant
-	13, // 35: workfort.policy.v1.ListPolicyRevisionsResponse.revisions:type_name -> workfort.policy.v1.PolicyRevision
-	14, // 36: workfort.policy.v1.GetPolicyRevisionResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
-	13, // 37: workfort.policy.v1.RollbackPolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
-	22, // 38: workfort.policy.v1.RollbackPolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
-	0,  // 39: workfort.policy.v1.PolicyService.ListCapabilities:input_type -> workfort.policy.v1.ListCapabilitiesRequest
-	15, // 40: workfort.policy.v1.PolicyService.GetPolicy:input_type -> workfort.policy.v1.GetPolicyRequest
-	18, // 41: workfort.policy.v1.PolicyService.ReplacePolicy:input_type -> workfort.policy.v1.ReplacePolicyRequest
-	20, // 42: workfort.policy.v1.PolicyService.ValidatePolicy:input_type -> workfort.policy.v1.ValidatePolicyRequest
-	25, // 43: workfort.policy.v1.PolicyService.EvalPolicy:input_type -> workfort.policy.v1.EvalPolicyRequest
-	29, // 44: workfort.policy.v1.PolicyService.ListPolicyRevisions:input_type -> workfort.policy.v1.ListPolicyRevisionsRequest
-	31, // 45: workfort.policy.v1.PolicyService.GetPolicyRevision:input_type -> workfort.policy.v1.GetPolicyRevisionRequest
-	33, // 46: workfort.policy.v1.PolicyService.RollbackPolicy:input_type -> workfort.policy.v1.RollbackPolicyRequest
-	11, // 47: workfort.policy.v1.BundleService.ListBundles:input_type -> workfort.policy.v1.ListBundlesRequest
-	1,  // 48: workfort.policy.v1.PolicyService.ListCapabilities:output_type -> workfort.policy.v1.ListCapabilitiesResponse
-	16, // 49: workfort.policy.v1.PolicyService.GetPolicy:output_type -> workfort.policy.v1.GetPolicyResponse
-	19, // 50: workfort.policy.v1.PolicyService.ReplacePolicy:output_type -> workfort.policy.v1.ReplacePolicyResponse
-	21, // 51: workfort.policy.v1.PolicyService.ValidatePolicy:output_type -> workfort.policy.v1.ValidatePolicyResponse
-	26, // 52: workfort.policy.v1.PolicyService.EvalPolicy:output_type -> workfort.policy.v1.EvalPolicyResponse
-	30, // 53: workfort.policy.v1.PolicyService.ListPolicyRevisions:output_type -> workfort.policy.v1.ListPolicyRevisionsResponse
-	32, // 54: workfort.policy.v1.PolicyService.GetPolicyRevision:output_type -> workfort.policy.v1.GetPolicyRevisionResponse
-	34, // 55: workfort.policy.v1.PolicyService.RollbackPolicy:output_type -> workfort.policy.v1.RollbackPolicyResponse
-	12, // 56: workfort.policy.v1.BundleService.ListBundles:output_type -> workfort.policy.v1.ListBundlesResponse
-	48, // [48:57] is the sub-list for method output_type
-	39, // [39:48] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	41, // 35: workfort.policy.v1.GrantSource.assignment_scope:type_name -> workfort.policy.v1.GrantSource.AssignmentScopeEntry
+	13, // 36: workfort.policy.v1.ListPolicyRevisionsResponse.revisions:type_name -> workfort.policy.v1.PolicyRevision
+	14, // 37: workfort.policy.v1.GetPolicyRevisionResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
+	13, // 38: workfort.policy.v1.RollbackPolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
+	22, // 39: workfort.policy.v1.RollbackPolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
+	0,  // 40: workfort.policy.v1.PolicyService.ListCapabilities:input_type -> workfort.policy.v1.ListCapabilitiesRequest
+	15, // 41: workfort.policy.v1.PolicyService.GetPolicy:input_type -> workfort.policy.v1.GetPolicyRequest
+	18, // 42: workfort.policy.v1.PolicyService.ReplacePolicy:input_type -> workfort.policy.v1.ReplacePolicyRequest
+	20, // 43: workfort.policy.v1.PolicyService.ValidatePolicy:input_type -> workfort.policy.v1.ValidatePolicyRequest
+	25, // 44: workfort.policy.v1.PolicyService.EvalPolicy:input_type -> workfort.policy.v1.EvalPolicyRequest
+	29, // 45: workfort.policy.v1.PolicyService.ListPolicyRevisions:input_type -> workfort.policy.v1.ListPolicyRevisionsRequest
+	31, // 46: workfort.policy.v1.PolicyService.GetPolicyRevision:input_type -> workfort.policy.v1.GetPolicyRevisionRequest
+	33, // 47: workfort.policy.v1.PolicyService.RollbackPolicy:input_type -> workfort.policy.v1.RollbackPolicyRequest
+	11, // 48: workfort.policy.v1.BundleService.ListBundles:input_type -> workfort.policy.v1.ListBundlesRequest
+	1,  // 49: workfort.policy.v1.PolicyService.ListCapabilities:output_type -> workfort.policy.v1.ListCapabilitiesResponse
+	16, // 50: workfort.policy.v1.PolicyService.GetPolicy:output_type -> workfort.policy.v1.GetPolicyResponse
+	19, // 51: workfort.policy.v1.PolicyService.ReplacePolicy:output_type -> workfort.policy.v1.ReplacePolicyResponse
+	21, // 52: workfort.policy.v1.PolicyService.ValidatePolicy:output_type -> workfort.policy.v1.ValidatePolicyResponse
+	26, // 53: workfort.policy.v1.PolicyService.EvalPolicy:output_type -> workfort.policy.v1.EvalPolicyResponse
+	30, // 54: workfort.policy.v1.PolicyService.ListPolicyRevisions:output_type -> workfort.policy.v1.ListPolicyRevisionsResponse
+	32, // 55: workfort.policy.v1.PolicyService.GetPolicyRevision:output_type -> workfort.policy.v1.GetPolicyRevisionResponse
+	34, // 56: workfort.policy.v1.PolicyService.RollbackPolicy:output_type -> workfort.policy.v1.RollbackPolicyResponse
+	12, // 57: workfort.policy.v1.BundleService.ListBundles:output_type -> workfort.policy.v1.ListBundlesResponse
+	49, // [49:58] is the sub-list for method output_type
+	40, // [40:49] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_workfort_policy_v1_policy_proto_init() }
@@ -2855,7 +2986,7 @@ func file_workfort_policy_v1_policy_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_policy_v1_policy_proto_rawDesc), len(file_workfort_policy_v1_policy_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

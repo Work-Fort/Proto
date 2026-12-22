@@ -36,9 +36,26 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policy
 //
 // Permission names follow `<service>:<resource>:<action>` (for example
 // "combine:repo:write"); "*" is allowed for the service and the resource
-// ("*:*:read" is read everywhere, "combine:*:read" is every Combine read).
-// Parts never contain ":" (use "_" or "-" inside a part, as in
-// "combine:repo:forge_admin"). A service's existing names stay accepted in its
+// ("*:*:read" is every ordinary read everywhere, "combine:*:read" is every
+// ordinary Combine read), never for the action ("combine:policy:*" is
+// invalid). Parts never contain ":" (use "_" or "-" inside a part, as in
+// "combine:repo:forge_admin").
+//
+// Wildcards and privileged permissions (Capability.privileged):
+//   - A wildcard resource never matches a privileged permission, so "*:*:read"
+//     covers only ordinary reads.
+//   - A wildcard service matches one when the resource and the action are
+//     exact. "*:policy:admin" grants policy administration in every service,
+//     ones added later included, and makes its bundle privileged.
+//   - The bare "*" below is the only other exception.
+//
+// The bare "*" is a permission of its own form: every permission of the
+// service whose policy it is in, privileged ones included. It is valid only
+// unscoped and only in a service's own rules (Policy.rules), never in a
+// bundle. It is kept as written: a structured get returns it as "*", and a
+// structured save stores it as "*".
+//
+// A service's existing names stay accepted in its
 // own rules and tests as aliases for at least one release; each Capability
 // lists its aliases explicitly. Most are two-part ("repo:write" for
 // "combine:repo:write"), but some older names already have three parts (Flow
@@ -187,12 +204,15 @@ message Group {
 // Grant is one permission, optionally narrowed by scope.
 message Grant {
   // Permission name, three-part or (in local rules and tests only) an alias.
-  // "*" is allowed for the service and the resource parts.
+  // "*" is allowed for the service and the resource parts; a wildcard resource
+  // never matches a privileged permission. The bare "*" (every permission of
+  // the service, privileged ones included) is allowed only in a service's own
+  // rules, unscoped. See the naming rules at the top of this file.
   string permission = 1;
   // Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
   // value pattern. Empty means everything: the editor must show that plainly
   // (for example "all repositories, all branches"). Privileged permissions
-  // must be unscoped.
+  // and the bare "*" must be unscoped.
   map<string, string> scope = 2;
 }
 
@@ -260,10 +280,12 @@ message Bundle {
   string name = 1;
   string label = 2;
   string description = 3;
-  // Grants with three-part permission names (for example "*:*:read").
+  // Grants with three-part permission names (for example "*:*:read"); never
+  // the bare "*".
   repeated Grant grants = 4;
-  // True when any grant is privileged; only policy-admin may change or
-  // assign such a bundle.
+  // True when any grant matches a privileged permission, "*:policy:admin"
+  // included ("*:*:read" never does); only policy-admin may change or assign
+  // such a bundle.
   bool privileged = 5;
 }
 
@@ -277,8 +299,20 @@ message ListBundlesResponse {
   // assignment changes, including when a role's holders change.
   string version = 1;
   // How long a service may use its cached copy (for example 15 minutes).
-  // Past it, privileged grants from bundles fail closed and plain reads keep
-  // working until the next successful fetch.
+  // Past it, until the next successful fetch, privileged grants from bundles
+  // fail closed and ordinary (non-privileged) ones, writes included, keep
+  // working.
+  //
+  // So an ordinary bundle grant that Hive has revoked can last until the next
+  // successful fetch. The service's own rules can't take it away, because
+  // grants only add. The emergency path during a Hive outage is outside
+  // policy: revoke the principal's credential (API key, agent key or
+  // certificate) at the service.
+  //
+  // Cold start: a service with no cached copy applies no bundle grants and no
+  // central assignments, only its own rules, until the first successful fetch.
+  // Keeping the last copy across restarts is optional; a kept copy follows the
+  // same max_age rules.
   google.protobuf.Duration max_age = 2;
   repeated Bundle bundles = 3;
   // Hive's central assignments (wi_1504c7e0) to teams, roles and agents. Every
@@ -431,34 +465,65 @@ message AssertionResult {
 // ---------------------------------------------------------------------------
 // Eval: who may do X, and why.
 
-// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
-// answers "may this principal do X here, and why"; without one it answers
-// "who may do X here".
+// EvalPolicyRequest is the body of POST <base>/eval. Which fields are set
+// picks the question ("" counts as not set):
+//   - principal and permission: may this principal do X here, and why.
+//   - permission only: who may do X here. Paged.
+//   - principal only: everything this principal can do here.
+//   - neither: 400 Bad Request.
 message EvalPolicyRequest {
   optional string principal = 1;
   // Permission to check (canonical or alias).
   string permission = 2;
-  // The resource acted on: scope key to a concrete value. Empty for
-  // unscoped permissions.
+  // The resource acted on ("here"): scope key to a concrete value. Unless
+  // anywhere is set, a grant scoped by a key that is missing here (in its own
+  // scope or its bundle assignment's) does not match, so a scoped grant never
+  // looks global.
   map<string, string> resource = 3;
   // Evaluate this draft instead of the current revision (for the editor's
   // "what if").
   PolicyDraft draft = 4;
+  // Page size for "who may do X"; the service picks a default and a maximum.
+  // limit, page_token and principal_query apply only without a principal.
+  optional uint32 limit = 5;
+  // Opaque: EvalPolicyResponse.next_page_token of the previous page; unset for the
+  // first. A token belongs to one revision and one query, so send the other
+  // fields unchanged. If the policy has changed since, the service answers 409
+  // Conflict and the client restarts the list.
+  optional string page_token = 6;
+  // Return only principals whose name contains this text, ignoring case.
+  optional string principal_query = 7;
+  // Ask about any resource instead of a given one. resource must then be empty
+  // (otherwise 400 Bad Request), EvalDecision.allowed means "allowed on at
+  // least one resource", and sources lists every grant with its scope.
+  bool anywhere = 8;
 }
 
 // EvalPolicyResponse is the body of POST <base>/eval.
 message EvalPolicyResponse {
-  // The permission in canonical form.
+  // The requested permission in canonical form; empty when the request named
+  // none (see EvalDecision.permission).
   string permission = 1;
   map<string, string> resource = 2;
   // Revision evaluated; unset when a draft was evaluated. int64, a JSON
   // string in ProtoJSON.
   optional int64 revision = 3;
-  // One decision for the requested principal, or, without one, a decision
-  // for every principal that is allowed: groups and teams expanded to the
-  // members the service knows, a "*" grant as principal "*", and a team whose
-  // members the service doesn't know as "team:<slug>", unexpanded.
+  // With a principal and a permission: one decision.
+  //
+  // With only a principal: one decision for every permission in the service's
+  // ListCapabilitiesResponse.capabilities, denied ones included.
+  //
+  // With only a permission: one page of the principals that are allowed, in a
+  // stable order by principal name. Groups and teams are expanded to the
+  // members the service knows, a "*" grant is principal "*", and a team whose
+  // members the service doesn't know is "team:<slug>", unexpanded.
   repeated EvalDecision decisions = 4;
+  // Pass as page_token to get the next page; unset on the last page.
+  optional string next_page_token = 5;
+  // How many principals match the whole query (principal_query included), not
+  // just this page. Set, also when 0, on every page of "who may do X"; unset
+  // when the request had a principal.
+  optional uint32 total = 6;
 }
 
 // EvalDecision is the answer for one principal.
@@ -483,6 +548,8 @@ message EvalDecision {
   // calling key's scopes narrow it out), "team_membership_unknown" (only a
   // grant to a team whose members the service can't resolve would allow it).
   string denied_reason = 4;
+  // The permission decided, in canonical form. Set on every decision.
+  string permission = 5;
 }
 
 // GrantSource names where an allowing grant came from.
@@ -504,6 +571,10 @@ message GrantSource {
   string matched_principal = 5;
   // The grant as written in the rule or bundle.
   Grant grant = 6;
+  // Kind "bundle": the scope of the bundle assignment (BundleAssignment.scope).
+  // It narrows the grant beside grant.scope; both apply, so show both. Empty
+  // when the assignment has none.
+  map<string, string> assignment_scope = 7;
 }
 
 // ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/policy/v1/policy.proto.
  */
 export const file_workfort_policy_v1_policy: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkiiQEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCSJjCghTY29wZUtleRILCgNrZXkYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSFAoMdmFsdWVfc3ludGF4GAQgASgJEhAKCGV4YW1wbGVzGAUgAygJIoMCCgZQb2xpY3kSKQoGZ3JvdXBzGAEgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyb3VwEkAKEmJ1bmRsZV9hc3NpZ25tZW50cxgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EicKBXJ1bGVzGAMgAygLMhgud29ya2ZvcnQucG9saWN5LnYxLlJ1bGUSMAoFdGVzdHMYBCADKAsyIS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdBIxChBzZXJ2aWNlX3NldHRpbmdzGAUgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCImCgVHcm91cBIMCgRuYW1lGAEgASgJEg8KB21lbWJlcnMYAiADKAkifgoFR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIzCgVzY29wZRgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5HcmFudC5TY29wZUVudHJ5GiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLFAQoQQnVuZGxlQXNzaWdubWVudBIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRI+CgVzY29wZRgEIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50LlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImYKBFJ1bGUSCgoCaWQYASABKAkSEgoKcHJpbmNpcGFscxgCIAMoCRIpCgZncmFudHMYAyADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSEwoLZGVzY3JpcHRpb24YBCABKAkiwQEKDUFzc2VydGlvblRlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSQQoIcmVzb3VyY2UYAyADKAsyLy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdC5SZXNvdXJjZUVudHJ5Eg0KBWFsbG93GAQgAygJEgwKBGRlbnkYBSADKAkaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInkKBkJ1bmRsZRIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBISCgpwcml2aWxlZ2VkGAUgASgIIhQKEkxpc3RCdW5kbGVzUmVxdWVzdCK6AQoTTGlzdEJ1bmRsZXNSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEioKB21heF9hZ2UYAiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SKwoHYnVuZGxlcxgDIAMoCzIaLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGUSOQoLYXNzaWdubWVudHMYBCADKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuQnVuZGxlQXNzaWdubWVudCK4AQoOUG9saWN5UmV2aXNpb24SEAoIcmV2aXNpb24YASABKAMSDgoGc2hhMjU2GAIgASgJEhIKCmNyZWF0ZWRfYnkYAyABKAkSDAoEbm90ZRgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChByb2xsZWRfYmFja19mcm9tGAYgASgDSACIAQFCEwoRX3JvbGxlZF9iYWNrX2Zyb20iggEKDlBvbGljeVNuYXBzaG90EjQKCHJldmlzaW9uGAEgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEioKBnBvbGljeRgCIAEoCzIaLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3kSDgoGaHVqc29uGAMgASgJIhIKEEdldFBvbGljeVJlcXVlc3QiXgoRR2V0UG9saWN5UmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QSEwoLY2FuX3JlcGxhY2UYAiABKAgiVwoLUG9saWN5RHJhZnQSLAoGcG9saWN5GAEgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeUgAEhAKBmh1anNvbhgCIAEoCUgAQggKBnNvdXJjZSKCAQoUUmVwbGFjZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikgEKFVJlcGxhY2VQb2xpY3lSZXNwb25zZRINCgVzYXZlZBgBIAEoCBI0CghyZXZpc2lvbhgCIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhI0CgZyZXBvcnQYAyABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCJHChVWYWxpZGF0ZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQiTgoWVmFsaWRhdGVQb2xpY3lSZXNwb25zZRI0CgZyZXBvcnQYASABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCKkAQoQVmFsaWRhdGlvblJlcG9ydBINCgV2YWxpZBgBIAEoCBIzCgZpc3N1ZXMYAiADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvbklzc3VlEjIKBXRlc3RzGAMgAygLMiMud29ya2ZvcnQucG9saWN5LnYxLkFzc2VydGlvblJlc3VsdBIYChBjb21tZW50c19kcm9wcGVkGAQgASgNIowBCg9WYWxpZGF0aW9uSXNzdWUSEAoIc2V2ZXJpdHkYASABKAkSDAoEY29kZRgCIAEoCRIMCgRwYXRoGAMgASgJEg8KB21lc3NhZ2UYBCABKAkSEQoEbGluZRgFIAEoDUgAiAEBEhMKBmNvbHVtbhgGIAEoDUgBiAEBQgcKBV9saW5lQgkKB19jb2x1bW4ivgIKD0Fzc2VydGlvblJlc3VsdBISCgp0ZXN0X2luZGV4GAEgASgNEhEKCXRlc3RfbmFtZRgCIAEoCRIRCglwcmluY2lwYWwYAyABKAkSQwoIcmVzb3VyY2UYBCADKAsyMS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uUmVzdWx0LlJlc291cmNlRW50cnkSEgoKcGVybWlzc2lvbhgFIAEoCRIUCgx3YW50X2FsbG93ZWQYBiABKAgSDwoHYWxsb3dlZBgHIAEoCBIOCgZwYXNzZWQYCCABKAgSMAoHc291cmNlcxgJIAMoCzIfLndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZRovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi9QEKEUV2YWxQb2xpY3lSZXF1ZXN0EhYKCXByaW5jaXBhbBgBIAEoCUgAiAEBEhIKCnBlcm1pc3Npb24YAiABKAkSRQoIcmVzb3VyY2UYAyADKAsyMy53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QuUmVzb3VyY2VFbnRyeRIuCgVkcmFmdBgEIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdBovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDAoKX3ByaW5jaXBhbCL6AQoSRXZhbFBvbGljeVJlc3BvbnNlEhIKCnBlcm1pc3Npb24YASABKAkSRgoIcmVzb3VyY2UYAiADKAsyNC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlLlJlc291cmNlRW50cnkSFQoIcmV2aXNpb24YAyABKANIAIgBARIzCglkZWNpc2lvbnMYBCADKAsyIC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbERlY2lzaW9uGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUILCglfcmV2aXNpb24iewoMRXZhbERlY2lzaW9uEhEKCXByaW5jaXBhbBgBIAEoCRIPCgdhbGxvd2VkGAIgASgIEjAKB3NvdXJjZXMYAyADKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnRTb3VyY2USFQoNZGVuaWVkX3JlYXNvbhgEIAEoCSKZAQoLR3JhbnRTb3VyY2USDAoEa2luZBgBIAEoCRIMCgRydWxlGAIgASgJEg4KBmJ1bmRsZRgDIAEoCRIZChFidW5kbGVfYXNzaWdubWVudBgEIAEoCRIZChFtYXRjaGVkX3ByaW5jaXBhbBgFIAEoCRIoCgVncmFudBgGIAEoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudCJaChpMaXN0UG9saWN5UmV2aXNpb25zUmVxdWVzdBITCgZiZWZvcmUYASABKANIAIgBARISCgVsaW1pdBgCIAEoDUgBiAEBQgkKB19iZWZvcmVCCAoGX2xpbWl0In4KG0xpc3RQb2xpY3lSZXZpc2lvbnNSZXNwb25zZRI1CglyZXZpc2lvbnMYASADKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SGAoLbmV4dF9iZWZvcmUYAiABKANIAIgBAUIOCgxfbmV4dF9iZWZvcmUiLAoYR2V0UG9saWN5UmV2aXNpb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDIlEKGUdldFBvbGljeVJldmlzaW9uUmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QiZQoVUm9sbGJhY2tQb2xpY3lSZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDEhoKDWJhc2VfcmV2aXNpb24YAiABKANIAIgBARIMCgRub3RlGAMgASgJQhAKDl9iYXNlX3JldmlzaW9uIpMBChZSb2xsYmFja1BvbGljeVJlc3BvbnNlEg0KBXNhdmVkGAEgASgIEjQKCHJldmlzaW9uGAIgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEjQKBnJlcG9ydBgDIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0MtcGCg1Qb2xpY3lTZXJ2aWNlEm0KEExpc3RDYXBhYmlsaXRpZXMSKy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1JlcXVlc3QaLC53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1Jlc3BvbnNlElgKCUdldFBvbGljeRIkLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXF1ZXN0GiUud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJlc3BvbnNlEmQKDVJlcGxhY2VQb2xpY3kSKC53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlcXVlc3QaKS53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlc3BvbnNlEmcKDlZhbGlkYXRlUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRlUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0ZVBvbGljeVJlc3BvbnNlElsKCkV2YWxQb2xpY3kSJS53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QaJi53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlEnYKE0xpc3RQb2xpY3lSZXZpc2lvbnMSLi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1JlcXVlc3QaLy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1Jlc3BvbnNlEnAKEUdldFBvbGljeVJldmlzaW9uEiwud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJldmlzaW9uUmVxdWVzdBotLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXZpc2lvblJlc3BvbnNlEmcKDlJvbGxiYWNrUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlJvbGxiYWNrUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5Sb2xsYmFja1BvbGljeVJlc3BvbnNlMm8KDUJ1bmRsZVNlcnZpY2USXgoLTGlzdEJ1bmRsZXMSJi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZXNSZXF1ZXN0Gicud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVzUmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3BvbGljeS92MTtwb2xpY3l2MWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkiiQEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCSJjCghTY29wZUtleRILCgNrZXkYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSFAoMdmFsdWVfc3ludGF4GAQgASgJEhAKCGV4YW1wbGVzGAUgAygJIoMCCgZQb2xpY3kSKQoGZ3JvdXBzGAEgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyb3VwEkAKEmJ1bmRsZV9hc3NpZ25tZW50cxgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EicKBXJ1bGVzGAMgAygLMhgud29ya2ZvcnQucG9saWN5LnYxLlJ1bGUSMAoFdGVzdHMYBCADKAsyIS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdBIxChBzZXJ2aWNlX3NldHRpbmdzGAUgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCImCgVHcm91cBIMCgRuYW1lGAEgASgJEg8KB21lbWJlcnMYAiADKAkifgoFR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIzCgVzY29wZRgCIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5HcmFudC5TY29wZUVudHJ5GiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLFAQoQQnVuZGxlQXNzaWdubWVudBIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRI+CgVzY29wZRgEIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50LlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImYKBFJ1bGUSCgoCaWQYASABKAkSEgoKcHJpbmNpcGFscxgCIAMoCRIpCgZncmFudHMYAyADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSEwoLZGVzY3JpcHRpb24YBCABKAkiwQEKDUFzc2VydGlvblRlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSQQoIcmVzb3VyY2UYAyADKAsyLy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uVGVzdC5SZXNvdXJjZUVudHJ5Eg0KBWFsbG93GAQgAygJEgwKBGRlbnkYBSADKAkaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInkKBkJ1bmRsZRIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBISCgpwcml2aWxlZ2VkGAUgASgIIhQKEkxpc3RCdW5kbGVzUmVxdWVzdCK6AQoTTGlzdEJ1bmRsZXNSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEioKB21heF9hZ2UYAiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SKwoHYnVuZGxlcxgDIAMoCzIaLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGUSOQoLYXNzaWdubWVudHMYBCADKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuQnVuZGxlQXNzaWdubWVudCK4AQoOUG9saWN5UmV2aXNpb24SEAoIcmV2aXNpb24YASABKAMSDgoGc2hhMjU2GAIgASgJEhIKCmNyZWF0ZWRfYnkYAyABKAkSDAoEbm90ZRgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChByb2xsZWRfYmFja19mcm9tGAYgASgDSACIAQFCEwoRX3JvbGxlZF9iYWNrX2Zyb20iggEKDlBvbGljeVNuYXBzaG90EjQKCHJldmlzaW9uGAEgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEioKBnBvbGljeRgCIAEoCzIaLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3kSDgoGaHVqc29uGAMgASgJIhIKEEdldFBvbGljeVJlcXVlc3QiXgoRR2V0UG9saWN5UmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QSEwoLY2FuX3JlcGxhY2UYAiABKAgiVwoLUG9saWN5RHJhZnQSLAoGcG9saWN5GAEgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeUgAEhAKBmh1anNvbhgCIAEoCUgAQggKBnNvdXJjZSKCAQoUUmVwbGFjZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikgEKFVJlcGxhY2VQb2xpY3lSZXNwb25zZRINCgVzYXZlZBgBIAEoCBI0CghyZXZpc2lvbhgCIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhI0CgZyZXBvcnQYAyABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCJHChVWYWxpZGF0ZVBvbGljeVJlcXVlc3QSLgoFZHJhZnQYASABKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5RHJhZnQiTgoWVmFsaWRhdGVQb2xpY3lSZXNwb25zZRI0CgZyZXBvcnQYASABKAsyJC53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvblJlcG9ydCKkAQoQVmFsaWRhdGlvblJlcG9ydBINCgV2YWxpZBgBIAEoCBIzCgZpc3N1ZXMYAiADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGlvbklzc3VlEjIKBXRlc3RzGAMgAygLMiMud29ya2ZvcnQucG9saWN5LnYxLkFzc2VydGlvblJlc3VsdBIYChBjb21tZW50c19kcm9wcGVkGAQgASgNIowBCg9WYWxpZGF0aW9uSXNzdWUSEAoIc2V2ZXJpdHkYASABKAkSDAoEY29kZRgCIAEoCRIMCgRwYXRoGAMgASgJEg8KB21lc3NhZ2UYBCABKAkSEQoEbGluZRgFIAEoDUgAiAEBEhMKBmNvbHVtbhgGIAEoDUgBiAEBQgcKBV9saW5lQgkKB19jb2x1bW4ivgIKD0Fzc2VydGlvblJlc3VsdBISCgp0ZXN0X2luZGV4GAEgASgNEhEKCXRlc3RfbmFtZRgCIAEoCRIRCglwcmluY2lwYWwYAyABKAkSQwoIcmVzb3VyY2UYBCADKAsyMS53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uUmVzdWx0LlJlc291cmNlRW50cnkSEgoKcGVybWlzc2lvbhgFIAEoCRIUCgx3YW50X2FsbG93ZWQYBiABKAgSDwoHYWxsb3dlZBgHIAEoCBIOCgZwYXNzZWQYCCABKAgSMAoHc291cmNlcxgJIAMoCzIfLndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZRovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi/wIKEUV2YWxQb2xpY3lSZXF1ZXN0EhYKCXByaW5jaXBhbBgBIAEoCUgAiAEBEhIKCnBlcm1pc3Npb24YAiABKAkSRQoIcmVzb3VyY2UYAyADKAsyMy53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QuUmVzb3VyY2VFbnRyeRIuCgVkcmFmdBgEIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdBISCgVsaW1pdBgFIAEoDUgBiAEBEhcKCnBhZ2VfdG9rZW4YBiABKAlIAogBARIcCg9wcmluY2lwYWxfcXVlcnkYByABKAlIA4gBARIQCghhbnl3aGVyZRgIIAEoCBovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDAoKX3ByaW5jaXBhbEIICgZfbGltaXRCDQoLX3BhZ2VfdG9rZW5CEgoQX3ByaW5jaXBhbF9xdWVyeSLKAgoSRXZhbFBvbGljeVJlc3BvbnNlEhIKCnBlcm1pc3Npb24YASABKAkSRgoIcmVzb3VyY2UYAiADKAsyNC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlLlJlc291cmNlRW50cnkSFQoIcmV2aXNpb24YAyABKANIAIgBARIzCglkZWNpc2lvbnMYBCADKAsyIC53b3JrZm9ydC5wb2xpY3kudjEuRXZhbERlY2lzaW9uEhwKD25leHRfcGFnZV90b2tlbhgFIAEoCUgBiAEBEhIKBXRvdGFsGAYgASgNSAKIAQEaLwoNUmVzb3VyY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgsKCV9yZXZpc2lvbkISChBfbmV4dF9wYWdlX3Rva2VuQggKBl90b3RhbCKPAQoMRXZhbERlY2lzaW9uEhEKCXByaW5jaXBhbBgBIAEoCRIPCgdhbGxvd2VkGAIgASgIEjAKB3NvdXJjZXMYAyADKAsyHy53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnRTb3VyY2USFQoNZGVuaWVkX3JlYXNvbhgEIAEoCRISCgpwZXJtaXNzaW9uGAUgASgJIqECCgtHcmFudFNvdXJjZRIMCgRraW5kGAEgASgJEgwKBHJ1bGUYAiABKAkSDgoGYnVuZGxlGAMgASgJEhkKEWJ1bmRsZV9hc3NpZ25tZW50GAQgASgJEhkKEW1hdGNoZWRfcHJpbmNpcGFsGAUgASgJEigKBWdyYW50GAYgASgLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyYW50Ek4KEGFzc2lnbm1lbnRfc2NvcGUYByADKAsyNC53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnRTb3VyY2UuQXNzaWdubWVudFNjb3BlRW50cnkaNgoUQXNzaWdubWVudFNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJaChpMaXN0UG9saWN5UmV2aXNpb25zUmVxdWVzdBITCgZiZWZvcmUYASABKANIAIgBARISCgVsaW1pdBgCIAEoDUgBiAEBQgkKB19iZWZvcmVCCAoGX2xpbWl0In4KG0xpc3RQb2xpY3lSZXZpc2lvbnNSZXNwb25zZRI1CglyZXZpc2lvbnMYASADKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SGAoLbmV4dF9iZWZvcmUYAiABKANIAIgBAUIOCgxfbmV4dF9iZWZvcmUiLAoYR2V0UG9saWN5UmV2aXNpb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDIlEKGUdldFBvbGljeVJldmlzaW9uUmVzcG9uc2USNAoIc25hcHNob3QYASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5U25hcHNob3QiZQoVUm9sbGJhY2tQb2xpY3lSZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDEhoKDWJhc2VfcmV2aXNpb24YAiABKANIAIgBARIMCgRub3RlGAMgASgJQhAKDl9iYXNlX3JldmlzaW9uIpMBChZSb2xsYmFja1BvbGljeVJlc3BvbnNlEg0KBXNhdmVkGAEgASgIEjQKCHJldmlzaW9uGAIgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEjQKBnJlcG9ydBgDIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0MtcGCg1Qb2xpY3lTZXJ2aWNlEm0KEExpc3RDYXBhYmlsaXRpZXMSKy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1JlcXVlc3QaLC53b3JrZm9ydC5wb2xpY3kudjEuTGlzdENhcGFiaWxpdGllc1Jlc3BvbnNlElgKCUdldFBvbGljeRIkLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXF1ZXN0GiUud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJlc3BvbnNlEmQKDVJlcGxhY2VQb2xpY3kSKC53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlcXVlc3QaKS53b3JrZm9ydC5wb2xpY3kudjEuUmVwbGFjZVBvbGljeVJlc3BvbnNlEmcKDlZhbGlkYXRlUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRlUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0ZVBvbGljeVJlc3BvbnNlElsKCkV2YWxQb2xpY3kSJS53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlcXVlc3QaJi53b3JrZm9ydC5wb2xpY3kudjEuRXZhbFBvbGljeVJlc3BvbnNlEnYKE0xpc3RQb2xpY3lSZXZpc2lvbnMSLi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1JlcXVlc3QaLy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdFBvbGljeVJldmlzaW9uc1Jlc3BvbnNlEnAKEUdldFBvbGljeVJldmlzaW9uEiwud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJldmlzaW9uUmVxdWVzdBotLndvcmtmb3J0LnBvbGljeS52MS5HZXRQb2xpY3lSZXZpc2lvblJlc3BvbnNlEmcKDlJvbGxiYWNrUG9saWN5Eikud29ya2ZvcnQucG9saWN5LnYxLlJvbGxiYWNrUG9saWN5UmVxdWVzdBoqLndvcmtmb3J0LnBvbGljeS52MS5Sb2xsYmFja1BvbGljeVJlc3BvbnNlMm8KDUJ1bmRsZVNlcnZpY2USXgoLTGlzdEJ1bmRsZXMSJi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZXNSZXF1ZXN0Gicud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVzUmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3BvbGljeS92MTtwb2xpY3l2MWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * ListCapabilitiesRequest is empty (GET <base>/capabilities).
@@ -283,7 +283,10 @@ export const GroupSchema: GenMessage<Group> = /*@__PURE__*/
 export type Grant = Message<"workfort.policy.v1.Grant"> & {
   /**
    * Permission name, three-part or (in local rules and tests only) an alias.
-   * "*" is allowed for the service and the resource parts.
+   * "*" is allowed for the service and the resource parts; a wildcard resource
+   * never matches a privileged permission. The bare "*" (every permission of
+   * the service, privileged ones included) is allowed only in a service's own
+   * rules, unscoped. See the naming rules at the top of this file.
    *
    * @generated from field: string permission = 1;
    */
@@ -293,7 +296,7 @@ export type Grant = Message<"workfort.policy.v1.Grant"> & {
    * Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
    * value pattern. Empty means everything: the editor must show that plainly
    * (for example "all repositories, all branches"). Privileged permissions
-   * must be unscoped.
+   * and the bare "*" must be unscoped.
    *
    * @generated from field: map<string, string> scope = 2;
    */
@@ -482,15 +485,17 @@ export type Bundle = Message<"workfort.policy.v1.Bundle"> & {
   description: string;
 
   /**
-   * Grants with three-part permission names (for example "*:*:read").
+   * Grants with three-part permission names (for example "*:*:read"); never
+   * the bare "*".
    *
    * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
    */
   grants: Grant[];
 
   /**
-   * True when any grant is privileged; only policy-admin may change or
-   * assign such a bundle.
+   * True when any grant matches a privileged permission, "*:policy:admin"
+   * included ("*:*:read" never does); only policy-admin may change or assign
+   * such a bundle.
    *
    * @generated from field: bool privileged = 5;
    */
@@ -536,8 +541,20 @@ export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesRespons
 
   /**
    * How long a service may use its cached copy (for example 15 minutes).
-   * Past it, privileged grants from bundles fail closed and plain reads keep
-   * working until the next successful fetch.
+   * Past it, until the next successful fetch, privileged grants from bundles
+   * fail closed and ordinary (non-privileged) ones, writes included, keep
+   * working.
+   *
+   * So an ordinary bundle grant that Hive has revoked can last until the next
+   * successful fetch. The service's own rules can't take it away, because
+   * grants only add. The emergency path during a Hive outage is outside
+   * policy: revoke the principal's credential (API key, agent key or
+   * certificate) at the service.
+   *
+   * Cold start: a service with no cached copy applies no bundle grants and no
+   * central assignments, only its own rules, until the first successful fetch.
+   * Keeping the last copy across restarts is optional; a kept copy follows the
+   * same max_age rules.
    *
    * @generated from field: google.protobuf.Duration max_age = 2;
    */
@@ -1014,9 +1031,12 @@ export const AssertionResultSchema: GenMessage<AssertionResult> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 24);
 
 /**
- * EvalPolicyRequest is the body of POST <base>/eval. With a principal it
- * answers "may this principal do X here, and why"; without one it answers
- * "who may do X here".
+ * EvalPolicyRequest is the body of POST <base>/eval. Which fields are set
+ * picks the question ("" counts as not set):
+ *   - principal and permission: may this principal do X here, and why.
+ *   - permission only: who may do X here. Paged.
+ *   - principal only: everything this principal can do here.
+ *   - neither: 400 Bad Request.
  *
  * @generated from message workfort.policy.v1.EvalPolicyRequest
  */
@@ -1034,8 +1054,10 @@ export type EvalPolicyRequest = Message<"workfort.policy.v1.EvalPolicyRequest"> 
   permission: string;
 
   /**
-   * The resource acted on: scope key to a concrete value. Empty for
-   * unscoped permissions.
+   * The resource acted on ("here"): scope key to a concrete value. Unless
+   * anywhere is set, a grant scoped by a key that is missing here (in its own
+   * scope or its bundle assignment's) does not match, so a scoped grant never
+   * looks global.
    *
    * @generated from field: map<string, string> resource = 3;
    */
@@ -1048,6 +1070,40 @@ export type EvalPolicyRequest = Message<"workfort.policy.v1.EvalPolicyRequest"> 
    * @generated from field: workfort.policy.v1.PolicyDraft draft = 4;
    */
   draft?: PolicyDraft | undefined;
+
+  /**
+   * Page size for "who may do X"; the service picks a default and a maximum.
+   * limit, page_token and principal_query apply only without a principal.
+   *
+   * @generated from field: optional uint32 limit = 5;
+   */
+  limit?: number | undefined;
+
+  /**
+   * Opaque: EvalPolicyResponse.next_page_token of the previous page; unset for the
+   * first. A token belongs to one revision and one query, so send the other
+   * fields unchanged. If the policy has changed since, the service answers 409
+   * Conflict and the client restarts the list.
+   *
+   * @generated from field: optional string page_token = 6;
+   */
+  pageToken?: string | undefined;
+
+  /**
+   * Return only principals whose name contains this text, ignoring case.
+   *
+   * @generated from field: optional string principal_query = 7;
+   */
+  principalQuery?: string | undefined;
+
+  /**
+   * Ask about any resource instead of a given one. resource must then be empty
+   * (otherwise 400 Bad Request), EvalDecision.allowed means "allowed on at
+   * least one resource", and sources lists every grant with its scope.
+   *
+   * @generated from field: bool anywhere = 8;
+   */
+  anywhere: boolean;
 };
 
 /**
@@ -1064,7 +1120,8 @@ export const EvalPolicyRequestSchema: GenMessage<EvalPolicyRequest> = /*@__PURE_
  */
 export type EvalPolicyResponse = Message<"workfort.policy.v1.EvalPolicyResponse"> & {
   /**
-   * The permission in canonical form.
+   * The requested permission in canonical form; empty when the request named
+   * none (see EvalDecision.permission).
    *
    * @generated from field: string permission = 1;
    */
@@ -1084,14 +1141,35 @@ export type EvalPolicyResponse = Message<"workfort.policy.v1.EvalPolicyResponse"
   revision?: bigint | undefined;
 
   /**
-   * One decision for the requested principal, or, without one, a decision
-   * for every principal that is allowed: groups and teams expanded to the
-   * members the service knows, a "*" grant as principal "*", and a team whose
-   * members the service doesn't know as "team:<slug>", unexpanded.
+   * With a principal and a permission: one decision.
+   *
+   * With only a principal: one decision for every permission in the service's
+   * ListCapabilitiesResponse.capabilities, denied ones included.
+   *
+   * With only a permission: one page of the principals that are allowed, in a
+   * stable order by principal name. Groups and teams are expanded to the
+   * members the service knows, a "*" grant is principal "*", and a team whose
+   * members the service doesn't know is "team:<slug>", unexpanded.
    *
    * @generated from field: repeated workfort.policy.v1.EvalDecision decisions = 4;
    */
   decisions: EvalDecision[];
+
+  /**
+   * Pass as page_token to get the next page; unset on the last page.
+   *
+   * @generated from field: optional string next_page_token = 5;
+   */
+  nextPageToken?: string | undefined;
+
+  /**
+   * How many principals match the whole query (principal_query included), not
+   * just this page. Set, also when 0, on every page of "who may do X"; unset
+   * when the request had a principal.
+   *
+   * @generated from field: optional uint32 total = 6;
+   */
+  total?: number | undefined;
 };
 
 /**
@@ -1145,6 +1223,13 @@ export type EvalDecision = Message<"workfort.policy.v1.EvalDecision"> & {
    * @generated from field: string denied_reason = 4;
    */
   deniedReason: string;
+
+  /**
+   * The permission decided, in canonical form. Set on every decision.
+   *
+   * @generated from field: string permission = 5;
+   */
+  permission: string;
 };
 
 /**
@@ -1206,6 +1291,15 @@ export type GrantSource = Message<"workfort.policy.v1.GrantSource"> & {
    * @generated from field: workfort.policy.v1.Grant grant = 6;
    */
   grant?: Grant | undefined;
+
+  /**
+   * Kind "bundle": the scope of the bundle assignment (BundleAssignment.scope).
+   * It narrows the grant beside grant.scope; both apply, so show both. Empty
+   * when the assignment has none.
+   *
+   * @generated from field: map<string, string> assignment_scope = 7;
+   */
+  assignmentScope: { [key: string]: string };
 };
 
 /**

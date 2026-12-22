@@ -1,1 +1,1 @@
-{"permission":"combine:repo:write","resource":{"branch":"master","repo":"flow"},"revision":"42","decisions":[{"principal":"flow-dev","denied_reason":"team_membership_unknown"}]}
+{"permission":"combine:repo:write","resource":{"branch":"master","repo":"flow"},"revision":"42","decisions":[{"principal":"flow-dev","denied_reason":"team_membership_unknown","permission":"combine:repo:write"}]}
