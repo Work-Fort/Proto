@@ -39,4 +39,9 @@ message A2UIResponded {
   // Optional updated/locked A2UI surface list.
   google.protobuf.ListValue a2ui_surfaces = 15;
   google.protobuf.Struct metadata = 16;
+  // Name of the service that resolved the card on the responder's behalf (for
+  // example "flow"), so that it can recognize its own resolutions. Absent if
+  // the card was answered in Sharkfin. Unlike `meta.source`, which names the
+  // emitting service.
+  optional string source = 17;
 }

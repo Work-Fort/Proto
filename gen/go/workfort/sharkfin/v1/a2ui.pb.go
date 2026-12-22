@@ -53,8 +53,13 @@ type A2UIResponded struct {
 	ReplySeq    *int64                 `protobuf:"varint,13,opt,name=reply_seq,json=replySeq,proto3,oneof" json:"reply_seq,omitempty"`
 	RespondedAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=responded_at,json=respondedAt,proto3" json:"responded_at,omitempty"`
 	// Optional updated/locked A2UI surface list.
-	A2UiSurfaces  *structpb.ListValue `protobuf:"bytes,15,opt,name=a2ui_surfaces,json=a2uiSurfaces,proto3" json:"a2ui_surfaces,omitempty"`
-	Metadata      *structpb.Struct    `protobuf:"bytes,16,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	A2UiSurfaces *structpb.ListValue `protobuf:"bytes,15,opt,name=a2ui_surfaces,json=a2uiSurfaces,proto3" json:"a2ui_surfaces,omitempty"`
+	Metadata     *structpb.Struct    `protobuf:"bytes,16,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Name of the service that resolved the card on the responder's behalf (for
+	// example "flow"), so that it can recognize its own resolutions. Absent if
+	// the card was answered in Sharkfin. Unlike `meta.source`, which names the
+	// emitting service.
+	Source        *string `protobuf:"bytes,17,opt,name=source,proto3,oneof" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,11 +206,18 @@ func (x *A2UIResponded) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *A2UIResponded) GetSource() string {
+	if x != nil && x.Source != nil {
+		return *x.Source
+	}
+	return ""
+}
+
 var File_workfort_sharkfin_v1_a2ui_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_a2ui_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/sharkfin/v1/a2ui.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xc6\x05\n" +
+	"\x1fworkfort/sharkfin/v1/a2ui.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xee\x05\n" +
 	"\rA2UIResponded\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12!\n" +
@@ -225,11 +237,13 @@ const file_workfort_sharkfin_v1_a2ui_proto_rawDesc = "" +
 	"\treply_seq\x18\r \x01(\x03H\x02R\breplySeq\x88\x01\x01\x12=\n" +
 	"\fresponded_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\vrespondedAt\x12?\n" +
 	"\ra2ui_surfaces\x18\x0f \x01(\v2\x1a.google.protobuf.ListValueR\fa2uiSurfaces\x123\n" +
-	"\bmetadata\x18\x10 \x01(\v2\x17.google.protobuf.StructR\bmetadataB\r\n" +
+	"\bmetadata\x18\x10 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12\x1b\n" +
+	"\x06source\x18\x11 \x01(\tH\x03R\x06source\x88\x01\x01B\r\n" +
 	"\v_other_textB\x13\n" +
 	"\x11_reply_message_idB\f\n" +
 	"\n" +
-	"_reply_seqBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
+	"_reply_seqB\t\n" +
+	"\a_sourceBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
 
 var (
 	file_workfort_sharkfin_v1_a2ui_proto_rawDescOnce sync.Once
