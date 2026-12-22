@@ -24,6 +24,10 @@ const (
 
 // ListSaveSlotsRequest lists the player's own slots. Filters combine, and
 // apply before paging; an empty filter matches everything.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSlotsRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveSlotsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
@@ -126,6 +130,10 @@ func (x *ListSaveSlotsRequest) GetPageToken() string {
 }
 
 // ListSaveSlotsResponse is one page, last updated first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSlotsResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveSlotsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Slots []*SaveSlot            `protobuf:"bytes,1,rep,name=slots,proto3" json:"slots,omitempty"`
@@ -179,6 +187,9 @@ func (x *ListSaveSlotsResponse) GetNextPageToken() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.CreateAppStateSlotRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type CreateSaveSlotRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A build the player may play; otherwise not_found.
@@ -232,6 +243,9 @@ func (x *CreateSaveSlotRequest) GetLabel() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.CreateAppStateSlotResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type CreateSaveSlotResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          *SaveSlot              `protobuf:"bytes,1,opt,name=slot,proto3" json:"slot,omitempty"`
@@ -276,6 +290,9 @@ func (x *CreateSaveSlotResponse) GetSlot() *SaveSlot {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.RenameAppStateSlotRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type RenameSaveSlotRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SlotId        string                 `protobuf:"bytes,1,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
@@ -328,6 +345,9 @@ func (x *RenameSaveSlotRequest) GetLabel() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.RenameAppStateSlotResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type RenameSaveSlotResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          *SaveSlot              `protobuf:"bytes,1,opt,name=slot,proto3" json:"slot,omitempty"`
@@ -376,6 +396,10 @@ func (x *RenameSaveSlotResponse) GetSlot() *SaveSlot {
 // It withdraws the pending invitations of the slot's snapshots and refuses
 // uploads still in progress. Copies other people already accepted are theirs
 // and stay.
+//
+// Deprecated: use workfort.combine.v1.DeleteAppStateSlotRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeleteSaveSlotRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SlotId        string                 `protobuf:"bytes,1,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
@@ -420,6 +444,9 @@ func (x *DeleteSaveSlotRequest) GetSlotId() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.DeleteAppStateSlotResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeleteSaveSlotResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -458,6 +485,10 @@ func (*DeleteSaveSlotResponse) Descriptor() ([]byte, []int) {
 
 // DeleteAllSavesRequest does what DeleteSaveSlot does, for every slot of the
 // signed-in player.
+//
+// Deprecated: use workfort.combine.v1.DeleteAllAppStateRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeleteAllSavesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -494,6 +525,9 @@ func (*DeleteAllSavesRequest) Descriptor() ([]byte, []int) {
 	return file_workfort_arcade_v1_player_proto_rawDescGZIP(), []int{8}
 }
 
+// Deprecated: use workfort.combine.v1.DeleteAllAppStateResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeleteAllSavesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -530,6 +564,9 @@ func (*DeleteAllSavesResponse) Descriptor() ([]byte, []int) {
 	return file_workfort_arcade_v1_player_proto_rawDescGZIP(), []int{9}
 }
 
+// Deprecated: use workfort.combine.v1.ListAppStateSnapshotsRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveSnapshotsRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	SlotId string                 `protobuf:"bytes,1,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
@@ -603,6 +640,10 @@ func (x *ListSaveSnapshotsRequest) GetPageToken() string {
 }
 
 // ListSaveSnapshotsResponse is one page, newest first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSnapshotsResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveSnapshotsResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Snapshots []*SaveSnapshot        `protobuf:"bytes,1,rep,name=snapshots,proto3" json:"snapshots,omitempty"`
@@ -660,6 +701,10 @@ func (x *ListSaveSnapshotsResponse) GetNextPageToken() string {
 // existing slot is never overwritten. It names a snapshot, not "the latest",
 // so the player gets the save they saw. The source, a conflict included, stays
 // as it is; discard a conflict separately once it is forked.
+//
+// Deprecated: use workfort.combine.v1.ForkAppStateSnapshotRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ForkSaveSnapshotRequest struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	SnapshotId string                 `protobuf:"bytes,1,opt,name=snapshot_id,json=snapshotId,proto3" json:"snapshot_id,omitempty"`
@@ -724,6 +769,9 @@ func (x *ForkSaveSnapshotRequest) GetLabel() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.ForkAppStateSnapshotResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ForkSaveSnapshotResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The new slot, at revision 1, with forked_from set.
@@ -772,6 +820,10 @@ func (x *ForkSaveSnapshotResponse) GetSlot() *SaveSlot {
 // DiscardSaveConflictRequest deletes a conflict for good. A snapshot that
 // isn't a conflict is not_found, so this can't delete normal history. Pending
 // invitations to it are withdrawn.
+//
+// Deprecated: use workfort.combine.v1.DiscardAppStateConflictRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DiscardSaveConflictRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SnapshotId    string                 `protobuf:"bytes,1,opt,name=snapshot_id,json=snapshotId,proto3" json:"snapshot_id,omitempty"`
@@ -816,6 +868,9 @@ func (x *DiscardSaveConflictRequest) GetSnapshotId() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.DiscardAppStateConflictResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DiscardSaveConflictResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -855,6 +910,10 @@ func (*DiscardSaveConflictResponse) Descriptor() ([]byte, []int) {
 // SaveInvitation is one share, as its sender and its recipient see it. Show
 // the sender, both builds and the warning that a save may contain code before
 // the recipient accepts.
+//
+// Deprecated: use workfort.combine.v1.AppStateInvitation.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type SaveInvitation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque invitation ID. Useless to anyone but the sender and the recipient.
@@ -990,6 +1049,9 @@ func (x *SaveInvitation) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.ShareAppStateSnapshotRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ShareSaveSnapshotRequest struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	SnapshotId string                 `protobuf:"bytes,1,opt,name=snapshot_id,json=snapshotId,proto3" json:"snapshot_id,omitempty"`
@@ -1065,6 +1127,9 @@ func (x *ShareSaveSnapshotRequest) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.ShareAppStateSnapshotResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ShareSaveSnapshotResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// One invitation per recipient, in the order of recipient_user_ids.
@@ -1110,6 +1175,9 @@ func (x *ShareSaveSnapshotResponse) GetInvitations() []*SaveInvitation {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.ListAppStateInvitationsRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveInvitationsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "received" or "sent", from the signed-in player's side. Required.
@@ -1194,6 +1262,10 @@ func (x *ListSaveInvitationsRequest) GetPageToken() string {
 }
 
 // ListSaveInvitationsResponse is one page, newest first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateInvitationsResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type ListSaveInvitationsResponse struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Invitations []*SaveInvitation      `protobuf:"bytes,1,rep,name=invitations,proto3" json:"invitations,omitempty"`
@@ -1249,6 +1321,10 @@ func (x *ListSaveInvitationsResponse) GetNextPageToken() string {
 
 // WithdrawSaveInvitationRequest stops a pending invitation. It doesn't touch a
 // copy that was already accepted: that is invitation_closed.
+//
+// Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type WithdrawSaveInvitationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	InvitationId  string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
@@ -1293,6 +1369,9 @@ func (x *WithdrawSaveInvitationRequest) GetInvitationId() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type WithdrawSaveInvitationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Invitation    *SaveInvitation        `protobuf:"bytes,1,opt,name=invitation,proto3" json:"invitation,omitempty"`
@@ -1342,6 +1421,10 @@ func (x *WithdrawSaveInvitationResponse) GetInvitation() *SaveInvitation {
 // invitation, the sender's ownership and the recipient's access to the
 // destination build are checked again in the same transaction. If the copy
 // fails (for example over_quota), the invitation stays pending.
+//
+// Deprecated: use workfort.combine.v1.AcceptAppStateInvitationRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type AcceptSaveInvitationRequest struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	InvitationId string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
@@ -1405,6 +1488,9 @@ func (x *AcceptSaveInvitationRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.AcceptAppStateInvitationResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type AcceptSaveInvitationResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The new slot, at revision 1, with forked_from and shared_by set.
@@ -1450,6 +1536,9 @@ func (x *AcceptSaveInvitationResponse) GetSlot() *SaveSlot {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.DeclineAppStateInvitationRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeclineSaveInvitationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	InvitationId  string                 `protobuf:"bytes,1,opt,name=invitation_id,json=invitationId,proto3" json:"invitation_id,omitempty"`
@@ -1494,6 +1583,9 @@ func (x *DeclineSaveInvitationRequest) GetInvitationId() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.DeclineAppStateInvitationResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/player.proto.
 type DeclineSaveInvitationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Invitation    *SaveInvitation        `protobuf:"bytes,1,opt,name=invitation,proto3" json:"invitation,omitempty"`
@@ -1542,7 +1634,7 @@ var File_workfort_arcade_v1_player_proto protoreflect.FileDescriptor
 
 const file_workfort_arcade_v1_player_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/arcade/v1/player.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/arcade/v1/save.proto\"\xf7\x01\n" +
+	"\x1fworkfort/arcade/v1/player.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/arcade/v1/save.proto\"\xfb\x01\n" +
 	"\x14ListSaveSlotsRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
@@ -1553,45 +1645,45 @@ const file_workfort_arcade_v1_player_proto_rawDesc = "" +
 	"\x0econflicts_only\x18\x05 \x01(\bR\rconflictsOnly\x12\x1b\n" +
 	"\tpage_size\x18\x06 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\a \x01(\tR\tpageToken\"s\n" +
+	"page_token\x18\a \x01(\tR\tpageToken:\x02\x18\x01\"w\n" +
 	"\x15ListSaveSlotsResponse\x122\n" +
 	"\x05slots\x18\x01 \x03(\v2\x1c.workfort.arcade.v1.SaveSlotR\x05slots\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken:\x02\x18\x01\"f\n" +
 	"\x15CreateSaveSlotRequest\x123\n" +
 	"\x05build\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\x05build\x12\x14\n" +
-	"\x05label\x18\x02 \x01(\tR\x05label\"J\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label:\x02\x18\x01\"N\n" +
 	"\x16CreateSaveSlotResponse\x120\n" +
-	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot\"F\n" +
+	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot:\x02\x18\x01\"J\n" +
 	"\x15RenameSaveSlotRequest\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\tR\x06slotId\x12\x14\n" +
-	"\x05label\x18\x02 \x01(\tR\x05label\"J\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label:\x02\x18\x01\"N\n" +
 	"\x16RenameSaveSlotResponse\x120\n" +
-	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot\"0\n" +
+	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot:\x02\x18\x01\"4\n" +
 	"\x15DeleteSaveSlotRequest\x12\x17\n" +
-	"\aslot_id\x18\x01 \x01(\tR\x06slotId\"\x18\n" +
-	"\x16DeleteSaveSlotResponse\"\x17\n" +
-	"\x15DeleteAllSavesRequest\"\x18\n" +
-	"\x16DeleteAllSavesResponse\"\x96\x01\n" +
+	"\aslot_id\x18\x01 \x01(\tR\x06slotId:\x02\x18\x01\"\x1c\n" +
+	"\x16DeleteSaveSlotResponse:\x02\x18\x01\"\x1b\n" +
+	"\x15DeleteAllSavesRequest:\x02\x18\x01\"\x1c\n" +
+	"\x16DeleteAllSavesResponse:\x02\x18\x01\"\x9a\x01\n" +
 	"\x18ListSaveSnapshotsRequest\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\tR\x06slotId\x12%\n" +
 	"\x0econflicts_only\x18\x02 \x01(\bR\rconflictsOnly\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageToken\"\x83\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken:\x02\x18\x01\"\x87\x01\n" +
 	"\x19ListSaveSnapshotsResponse\x12>\n" +
 	"\tsnapshots\x18\x01 \x03(\v2 .workfort.arcade.v1.SaveSnapshotR\tsnapshots\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x91\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken:\x02\x18\x01\"\x95\x01\n" +
 	"\x17ForkSaveSnapshotRequest\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
 	"snapshotId\x12?\n" +
 	"\vdestination\x18\x02 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\vdestination\x12\x14\n" +
-	"\x05label\x18\x03 \x01(\tR\x05label\"L\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label:\x02\x18\x01\"P\n" +
 	"\x18ForkSaveSnapshotResponse\x120\n" +
-	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot\"=\n" +
+	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot:\x02\x18\x01\"A\n" +
 	"\x1aDiscardSaveConflictRequest\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
-	"snapshotId\"\x1d\n" +
-	"\x1bDiscardSaveConflictResponse\"\xfb\x03\n" +
+	"snapshotId:\x02\x18\x01\"!\n" +
+	"\x1bDiscardSaveConflictResponse:\x02\x18\x01\"\xff\x03\n" +
 	"\x0eSaveInvitation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x126\n" +
 	"\x06sender\x18\x02 \x01(\v2\x1e.workfort.arcade.v1.SavePlayerR\x06sender\x12<\n" +
@@ -1607,16 +1699,16 @@ const file_workfort_arcade_v1_player_proto_rawDesc = "" +
 	"created_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xe5\x01\n" +
+	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt:\x02\x18\x01\"\xe9\x01\n" +
 	"\x18ShareSaveSnapshotRequest\x12\x1f\n" +
 	"\vsnapshot_id\x18\x01 \x01(\tR\n" +
 	"snapshotId\x12,\n" +
 	"\x12recipient_user_ids\x18\x02 \x03(\tR\x10recipientUserIds\x12?\n" +
 	"\vdestination\x18\x03 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\vdestination\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"a\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt:\x02\x18\x01\"e\n" +
 	"\x19ShareSaveSnapshotResponse\x12D\n" +
-	"\vinvitations\x18\x01 \x03(\v2\".workfort.arcade.v1.SaveInvitationR\vinvitations\"\xad\x01\n" +
+	"\vinvitations\x18\x01 \x03(\v2\".workfort.arcade.v1.SaveInvitationR\vinvitations:\x02\x18\x01\"\xb1\x01\n" +
 	"\x1aListSaveInvitationsRequest\x12\x1c\n" +
 	"\tdirection\x18\x01 \x01(\tR\tdirection\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12\x1f\n" +
@@ -1624,28 +1716,28 @@ const file_workfort_arcade_v1_player_proto_rawDesc = "" +
 	"snapshotId\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x05 \x01(\tR\tpageToken\"\x8b\x01\n" +
+	"page_token\x18\x05 \x01(\tR\tpageToken:\x02\x18\x01\"\x8f\x01\n" +
 	"\x1bListSaveInvitationsResponse\x12D\n" +
 	"\vinvitations\x18\x01 \x03(\v2\".workfort.arcade.v1.SaveInvitationR\vinvitations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"D\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken:\x02\x18\x01\"H\n" +
 	"\x1dWithdrawSaveInvitationRequest\x12#\n" +
-	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"d\n" +
+	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId:\x02\x18\x01\"h\n" +
 	"\x1eWithdrawSaveInvitationResponse\x12B\n" +
 	"\n" +
 	"invitation\x18\x01 \x01(\v2\".workfort.arcade.v1.SaveInvitationR\n" +
-	"invitation\"\x81\x01\n" +
+	"invitation:\x02\x18\x01\"\x85\x01\n" +
 	"\x1bAcceptSaveInvitationRequest\x12#\n" +
 	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12'\n" +
-	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"P\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey:\x02\x18\x01\"T\n" +
 	"\x1cAcceptSaveInvitationResponse\x120\n" +
-	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot\"C\n" +
+	"\x04slot\x18\x01 \x01(\v2\x1c.workfort.arcade.v1.SaveSlotR\x04slot:\x02\x18\x01\"G\n" +
 	"\x1cDeclineSaveInvitationRequest\x12#\n" +
-	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId\"c\n" +
+	"\rinvitation_id\x18\x01 \x01(\tR\finvitationId:\x02\x18\x01\"g\n" +
 	"\x1dDeclineSaveInvitationResponse\x12B\n" +
 	"\n" +
 	"invitation\x18\x01 \x01(\v2\".workfort.arcade.v1.SaveInvitationR\n" +
-	"invitation2\xda\v\n" +
+	"invitation:\x02\x18\x012\xdf\v\n" +
 	"\x11PlayerSaveService\x12d\n" +
 	"\rListSaveSlots\x12(.workfort.arcade.v1.ListSaveSlotsRequest\x1a).workfort.arcade.v1.ListSaveSlotsResponse\x12g\n" +
 	"\x0eCreateSaveSlot\x12).workfort.arcade.v1.CreateSaveSlotRequest\x1a*.workfort.arcade.v1.CreateSaveSlotResponse\x12g\n" +
@@ -1659,7 +1751,7 @@ const file_workfort_arcade_v1_player_proto_rawDesc = "" +
 	"\x13ListSaveInvitations\x12..workfort.arcade.v1.ListSaveInvitationsRequest\x1a/.workfort.arcade.v1.ListSaveInvitationsResponse\x12\x7f\n" +
 	"\x16WithdrawSaveInvitation\x121.workfort.arcade.v1.WithdrawSaveInvitationRequest\x1a2.workfort.arcade.v1.WithdrawSaveInvitationResponse\x12y\n" +
 	"\x14AcceptSaveInvitation\x12/.workfort.arcade.v1.AcceptSaveInvitationRequest\x1a0.workfort.arcade.v1.AcceptSaveInvitationResponse\x12|\n" +
-	"\x15DeclineSaveInvitation\x120.workfort.arcade.v1.DeclineSaveInvitationRequest\x1a1.workfort.arcade.v1.DeclineSaveInvitationResponseB?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
+	"\x15DeclineSaveInvitation\x120.workfort.arcade.v1.DeclineSaveInvitationRequest\x1a1.workfort.arcade.v1.DeclineSaveInvitationResponse\x1a\x03\x88\x02\x01B?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
 
 var (
 	file_workfort_arcade_v1_player_proto_rawDescOnce sync.Once

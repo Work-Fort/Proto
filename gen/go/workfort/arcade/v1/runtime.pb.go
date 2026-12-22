@@ -27,6 +27,10 @@ const (
 // The save service checks on every call that the slot is this player's and of
 // this build, and that the player may still play it; any mismatch is
 // not_found.
+//
+// Deprecated: use workfort.combine.v1.AppStateGrant.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type SaveGrant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable user ID of the player.
@@ -98,6 +102,9 @@ func (x *SaveGrant) GetHost() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.LoadAppStateRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type LoadSaveRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Grant         *SaveGrant             `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
@@ -142,6 +149,9 @@ func (x *LoadSaveRequest) GetGrant() *SaveGrant {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.LoadAppStateResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type LoadSaveResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The slot's current snapshot, never a conflict. Unset while the slot is
@@ -189,6 +199,10 @@ func (x *LoadSaveResponse) GetSnapshot() *SaveSnapshot {
 }
 
 // LoadSaveFileRequest names a file by snapshot, so a hash alone reads nothing.
+//
+// Deprecated: use workfort.combine.v1.LoadAppStateFileRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type LoadSaveFileRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Grant *SaveGrant             `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
@@ -252,6 +266,10 @@ func (x *LoadSaveFileRequest) GetSha256() string {
 }
 
 // LoadSaveFileResponse stands for the raw bytes; it is never sent as JSON.
+//
+// Deprecated: use workfort.combine.v1.LoadAppStateFileResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type LoadSaveFileResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -291,6 +309,10 @@ func (*LoadSaveFileResponse) Descriptor() ([]byte, []int) {
 // BeginSaveRequest declares the whole save, so limits are checked before any
 // file is sent. A stale expected_revision isn't refused here: the upload is
 // kept as a conflict when it completes.
+//
+// Deprecated: use workfort.combine.v1.BeginAppStateWriteRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type BeginSaveRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Grant *SaveGrant             `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
@@ -365,6 +387,9 @@ func (x *BeginSaveRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+// Deprecated: use workfort.combine.v1.BeginAppStateWriteResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type BeginSaveResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque ID for the file and complete calls. Empty when snapshot is set.
@@ -441,6 +466,9 @@ func (x *BeginSaveResponse) GetSnapshot() *SaveSnapshot {
 	return nil
 }
 
+// Deprecated: use workfort.combine.v1.UploadAppStateFileRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type UploadSaveFileRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Grant  *SaveGrant             `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
@@ -504,6 +532,10 @@ func (x *UploadSaveFileRequest) GetSha256() string {
 
 // UploadSaveFileResponse confirms that the file matched its declared SHA-256
 // and size. Sending a file again also succeeds.
+//
+// Deprecated: use workfort.combine.v1.UploadAppStateFileResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type UploadSaveFileResponse struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Sha256 string                 `protobuf:"bytes,1,opt,name=sha256,proto3" json:"sha256,omitempty"`
@@ -557,6 +589,9 @@ func (x *UploadSaveFileResponse) GetSize() int64 {
 	return 0
 }
 
+// Deprecated: use workfort.combine.v1.CompleteAppStateWriteRequest.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type CompleteSaveRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Grant         *SaveGrant             `protobuf:"bytes,1,opt,name=grant,proto3" json:"grant,omitempty"`
@@ -613,6 +648,10 @@ func (x *CompleteSaveRequest) GetSaveId() string {
 // with SaveError code stale_revision and the kept snapshot in
 // SaveError.conflict instead. Repeating the call returns the same answer. If
 // the slot was deleted meanwhile, the answer is not_found and nothing is kept.
+//
+// Deprecated: use workfort.combine.v1.CompleteAppStateWriteResponse.
+//
+// Deprecated: Marked as deprecated in workfort/arcade/v1/runtime.proto.
 type CompleteSaveResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Snapshot      *SaveSnapshot          `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
@@ -661,52 +700,52 @@ var File_workfort_arcade_v1_runtime_proto protoreflect.FileDescriptor
 
 const file_workfort_arcade_v1_runtime_proto_rawDesc = "" +
 	"\n" +
-	" workfort/arcade/v1/runtime.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/arcade/v1/save.proto\"\x86\x01\n" +
+	" workfort/arcade/v1/runtime.proto\x12\x12workfort.arcade.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/arcade/v1/save.proto\"\x8a\x01\n" +
 	"\tSaveGrant\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x123\n" +
 	"\x05build\x18\x02 \x01(\v2\x1d.workfort.arcade.v1.SaveBuildR\x05build\x12\x17\n" +
 	"\aslot_id\x18\x03 \x01(\tR\x06slotId\x12\x12\n" +
-	"\x04host\x18\x04 \x01(\tR\x04host\"F\n" +
+	"\x04host\x18\x04 \x01(\tR\x04host:\x02\x18\x01\"J\n" +
 	"\x0fLoadSaveRequest\x123\n" +
-	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant\"P\n" +
+	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant:\x02\x18\x01\"T\n" +
 	"\x10LoadSaveResponse\x12<\n" +
-	"\bsnapshot\x18\x01 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot\"\x83\x01\n" +
+	"\bsnapshot\x18\x01 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot:\x02\x18\x01\"\x87\x01\n" +
 	"\x13LoadSaveFileRequest\x123\n" +
 	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant\x12\x1f\n" +
 	"\vsnapshot_id\x18\x02 \x01(\tR\n" +
 	"snapshotId\x12\x16\n" +
-	"\x06sha256\x18\x03 \x01(\tR\x06sha256\"\x16\n" +
-	"\x14LoadSaveFileResponse\"\xec\x01\n" +
+	"\x06sha256\x18\x03 \x01(\tR\x06sha256:\x02\x18\x01\"\x1a\n" +
+	"\x14LoadSaveFileResponse:\x02\x18\x01\"\xf0\x01\n" +
 	"\x10BeginSaveRequest\x123\n" +
 	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant\x120\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03H\x00R\x10expectedRevision\x88\x01\x01\x122\n" +
 	"\x05files\x18\x03 \x03(\v2\x1c.workfort.arcade.v1.SaveFileR\x05files\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKeyB\x14\n" +
-	"\x12_expected_revision\"\xcc\x01\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey:\x02\x18\x01B\x14\n" +
+	"\x12_expected_revision\"\xd0\x01\n" +
 	"\x11BeginSaveResponse\x12\x17\n" +
 	"\asave_id\x18\x01 \x01(\tR\x06saveId\x12%\n" +
 	"\x0emissing_sha256\x18\x02 \x03(\tR\rmissingSha256\x129\n" +
 	"\n" +
 	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12<\n" +
-	"\bsnapshot\x18\x04 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot\"}\n" +
+	"\bsnapshot\x18\x04 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot:\x02\x18\x01\"\x81\x01\n" +
 	"\x15UploadSaveFileRequest\x123\n" +
 	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant\x12\x17\n" +
 	"\asave_id\x18\x02 \x01(\tR\x06saveId\x12\x16\n" +
-	"\x06sha256\x18\x03 \x01(\tR\x06sha256\"D\n" +
+	"\x06sha256\x18\x03 \x01(\tR\x06sha256:\x02\x18\x01\"H\n" +
 	"\x16UploadSaveFileResponse\x12\x16\n" +
 	"\x06sha256\x18\x01 \x01(\tR\x06sha256\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x03R\x04size\"c\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04size:\x02\x18\x01\"g\n" +
 	"\x13CompleteSaveRequest\x123\n" +
 	"\x05grant\x18\x01 \x01(\v2\x1d.workfort.arcade.v1.SaveGrantR\x05grant\x12\x17\n" +
-	"\asave_id\x18\x02 \x01(\tR\x06saveId\"T\n" +
+	"\asave_id\x18\x02 \x01(\tR\x06saveId:\x02\x18\x01\"X\n" +
 	"\x14CompleteSaveResponse\x12<\n" +
-	"\bsnapshot\x18\x01 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot2\xf4\x03\n" +
+	"\bsnapshot\x18\x01 \x01(\v2 .workfort.arcade.v1.SaveSnapshotR\bsnapshot:\x02\x18\x012\xf9\x03\n" +
 	"\x12RuntimeSaveService\x12U\n" +
 	"\bLoadSave\x12#.workfort.arcade.v1.LoadSaveRequest\x1a$.workfort.arcade.v1.LoadSaveResponse\x12a\n" +
 	"\fLoadSaveFile\x12'.workfort.arcade.v1.LoadSaveFileRequest\x1a(.workfort.arcade.v1.LoadSaveFileResponse\x12X\n" +
 	"\tBeginSave\x12$.workfort.arcade.v1.BeginSaveRequest\x1a%.workfort.arcade.v1.BeginSaveResponse\x12g\n" +
 	"\x0eUploadSaveFile\x12).workfort.arcade.v1.UploadSaveFileRequest\x1a*.workfort.arcade.v1.UploadSaveFileResponse\x12a\n" +
-	"\fCompleteSave\x12'.workfort.arcade.v1.CompleteSaveRequest\x1a(.workfort.arcade.v1.CompleteSaveResponseB?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
+	"\fCompleteSave\x12'.workfort.arcade.v1.CompleteSaveRequest\x1a(.workfort.arcade.v1.CompleteSaveResponse\x1a\x03\x88\x02\x01B?Z=github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1b\x06proto3"
 
 var (
 	file_workfort_arcade_v1_runtime_proto_rawDescOnce sync.Once

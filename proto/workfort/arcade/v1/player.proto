@@ -7,6 +7,11 @@ import "workfort/arcade/v1/save.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
 
+// Deprecated: every type in this file has a generic replacement in
+// workfort.combine.v1 (app_state.proto, app_state_user.proto and
+// app_state_runtime.proto), keyed on app_id. Use those; these stay for
+// existing clients.
+
 // PlayerSaveService manages the signed-in player's own saves. Scope calls it
 // with the player's session; the game gateway's identity is refused. The
 // player always comes from the sign-in, so no request has a field for it.
@@ -29,7 +34,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcade
 // Fields named in the path are left out of the body; GET and DELETE take the
 // other fields as query parameters. Deleting everything has a path of its own,
 // so a delete with a missing slot ID can never do it.
+//
+// Deprecated: use workfort.combine.v1.UserAppStateService.
 service PlayerSaveService {
+  option deprecated = true;
   rpc ListSaveSlots(ListSaveSlotsRequest) returns (ListSaveSlotsResponse);
   // CreateSaveSlot makes an empty slot, for a new game.
   rpc CreateSaveSlot(CreateSaveSlotRequest) returns (CreateSaveSlotResponse);
@@ -61,7 +69,10 @@ service PlayerSaveService {
 
 // ListSaveSlotsRequest lists the player's own slots. Filters combine, and
 // apply before paging; an empty filter matches everything.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSlotsRequest.
 message ListSaveSlotsRequest {
+  option deprecated = true;
   // Hive project ID.
   string project_id = 1;
   // Game ID; needs project_id.
@@ -81,28 +92,39 @@ message ListSaveSlotsRequest {
 }
 
 // ListSaveSlotsResponse is one page, last updated first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSlotsResponse.
 message ListSaveSlotsResponse {
+  option deprecated = true;
   repeated SaveSlot slots = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }
 
+// Deprecated: use workfort.combine.v1.CreateAppStateSlotRequest.
 message CreateSaveSlotRequest {
+  option deprecated = true;
   // A build the player may play; otherwise not_found.
   SaveBuild build = 1;
   string label = 2;
 }
 
+// Deprecated: use workfort.combine.v1.CreateAppStateSlotResponse.
 message CreateSaveSlotResponse {
+  option deprecated = true;
   SaveSlot slot = 1;
 }
 
+// Deprecated: use workfort.combine.v1.RenameAppStateSlotRequest.
 message RenameSaveSlotRequest {
+  option deprecated = true;
   string slot_id = 1;
   string label = 2;
 }
 
+// Deprecated: use workfort.combine.v1.RenameAppStateSlotResponse.
 message RenameSaveSlotResponse {
+  option deprecated = true;
   SaveSlot slot = 1;
 }
 
@@ -110,22 +132,37 @@ message RenameSaveSlotResponse {
 // It withdraws the pending invitations of the slot's snapshots and refuses
 // uploads still in progress. Copies other people already accepted are theirs
 // and stay.
+//
+// Deprecated: use workfort.combine.v1.DeleteAppStateSlotRequest.
 message DeleteSaveSlotRequest {
+  option deprecated = true;
   string slot_id = 1;
 }
 
-message DeleteSaveSlotResponse {}
+// Deprecated: use workfort.combine.v1.DeleteAppStateSlotResponse.
+message DeleteSaveSlotResponse {
+  option deprecated = true;
+}
 
 // DeleteAllSavesRequest does what DeleteSaveSlot does, for every slot of the
 // signed-in player.
-message DeleteAllSavesRequest {}
+//
+// Deprecated: use workfort.combine.v1.DeleteAllAppStateRequest.
+message DeleteAllSavesRequest {
+  option deprecated = true;
+}
 
-message DeleteAllSavesResponse {}
+// Deprecated: use workfort.combine.v1.DeleteAllAppStateResponse.
+message DeleteAllSavesResponse {
+  option deprecated = true;
+}
 
 // ---------------------------------------------------------------------------
 // Snapshots.
 
+// Deprecated: use workfort.combine.v1.ListAppStateSnapshotsRequest.
 message ListSaveSnapshotsRequest {
+  option deprecated = true;
   string slot_id = 1;
   // Only conflicts that aren't discarded yet.
   bool conflicts_only = 2;
@@ -137,7 +174,10 @@ message ListSaveSnapshotsRequest {
 }
 
 // ListSaveSnapshotsResponse is one page, newest first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateSnapshotsResponse.
 message ListSaveSnapshotsResponse {
+  option deprecated = true;
   repeated SaveSnapshot snapshots = 1;
   // Empty on the last page.
   string next_page_token = 2;
@@ -147,7 +187,10 @@ message ListSaveSnapshotsResponse {
 // existing slot is never overwritten. It names a snapshot, not "the latest",
 // so the player gets the save they saw. The source, a conflict included, stays
 // as it is; discard a conflict separately once it is forked.
+//
+// Deprecated: use workfort.combine.v1.ForkAppStateSnapshotRequest.
 message ForkSaveSnapshotRequest {
+  option deprecated = true;
   string snapshot_id = 1;
   // Build the new slot is for, as the player confirmed it. It can be the
   // snapshot's own build. Another project or game is wrong_game; a build the
@@ -157,7 +200,9 @@ message ForkSaveSnapshotRequest {
   string label = 3;
 }
 
+// Deprecated: use workfort.combine.v1.ForkAppStateSnapshotResponse.
 message ForkSaveSnapshotResponse {
+  option deprecated = true;
   // The new slot, at revision 1, with forked_from set.
   SaveSlot slot = 1;
 }
@@ -165,11 +210,17 @@ message ForkSaveSnapshotResponse {
 // DiscardSaveConflictRequest deletes a conflict for good. A snapshot that
 // isn't a conflict is not_found, so this can't delete normal history. Pending
 // invitations to it are withdrawn.
+//
+// Deprecated: use workfort.combine.v1.DiscardAppStateConflictRequest.
 message DiscardSaveConflictRequest {
+  option deprecated = true;
   string snapshot_id = 1;
 }
 
-message DiscardSaveConflictResponse {}
+// Deprecated: use workfort.combine.v1.DiscardAppStateConflictResponse.
+message DiscardSaveConflictResponse {
+  option deprecated = true;
+}
 
 // ---------------------------------------------------------------------------
 // Sharing. A share is an invitation to one named person for one fixed
@@ -181,7 +232,10 @@ message DiscardSaveConflictResponse {}
 // SaveInvitation is one share, as its sender and its recipient see it. Show
 // the sender, both builds and the warning that a save may contain code before
 // the recipient accepts.
+//
+// Deprecated: use workfort.combine.v1.AppStateInvitation.
 message SaveInvitation {
+  option deprecated = true;
   // Opaque invitation ID. Useless to anyone but the sender and the recipient.
   string id = 1;
   SavePlayer sender = 2;
@@ -206,7 +260,9 @@ message SaveInvitation {
   google.protobuf.Timestamp expires_at = 11;
 }
 
+// Deprecated: use workfort.combine.v1.ShareAppStateSnapshotRequest.
 message ShareSaveSnapshotRequest {
+  option deprecated = true;
   string snapshot_id = 1;
   // User IDs of the people to invite, each once; at least one. Each must be
   // allowed to play the destination build already: sharing never gives access
@@ -220,12 +276,16 @@ message ShareSaveSnapshotRequest {
   google.protobuf.Timestamp expires_at = 4;
 }
 
+// Deprecated: use workfort.combine.v1.ShareAppStateSnapshotResponse.
 message ShareSaveSnapshotResponse {
+  option deprecated = true;
   // One invitation per recipient, in the order of recipient_user_ids.
   repeated SaveInvitation invitations = 1;
 }
 
+// Deprecated: use workfort.combine.v1.ListAppStateInvitationsRequest.
 message ListSaveInvitationsRequest {
+  option deprecated = true;
   // "received" or "sent", from the signed-in player's side. Required.
   string direction = 1;
   // Only this state; empty matches every state.
@@ -241,7 +301,10 @@ message ListSaveInvitationsRequest {
 }
 
 // ListSaveInvitationsResponse is one page, newest first.
+//
+// Deprecated: use workfort.combine.v1.ListAppStateInvitationsResponse.
 message ListSaveInvitationsResponse {
+  option deprecated = true;
   repeated SaveInvitation invitations = 1;
   // Empty on the last page.
   string next_page_token = 2;
@@ -249,11 +312,16 @@ message ListSaveInvitationsResponse {
 
 // WithdrawSaveInvitationRequest stops a pending invitation. It doesn't touch a
 // copy that was already accepted: that is invitation_closed.
+//
+// Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationRequest.
 message WithdrawSaveInvitationRequest {
+  option deprecated = true;
   string invitation_id = 1;
 }
 
+// Deprecated: use workfort.combine.v1.WithdrawAppStateInvitationResponse.
 message WithdrawSaveInvitationResponse {
+  option deprecated = true;
   SaveInvitation invitation = 1;
 }
 
@@ -262,7 +330,10 @@ message WithdrawSaveInvitationResponse {
 // invitation, the sender's ownership and the recipient's access to the
 // destination build are checked again in the same transaction. If the copy
 // fails (for example over_quota), the invitation stays pending.
+//
+// Deprecated: use workfort.combine.v1.AcceptAppStateInvitationRequest.
 message AcceptSaveInvitationRequest {
+  option deprecated = true;
   string invitation_id = 1;
   // Label of the new slot; empty means the invitation's label.
   string label = 2;
@@ -271,15 +342,21 @@ message AcceptSaveInvitationRequest {
   string idempotency_key = 3;
 }
 
+// Deprecated: use workfort.combine.v1.AcceptAppStateInvitationResponse.
 message AcceptSaveInvitationResponse {
+  option deprecated = true;
   // The new slot, at revision 1, with forked_from and shared_by set.
   SaveSlot slot = 1;
 }
 
+// Deprecated: use workfort.combine.v1.DeclineAppStateInvitationRequest.
 message DeclineSaveInvitationRequest {
+  option deprecated = true;
   string invitation_id = 1;
 }
 
+// Deprecated: use workfort.combine.v1.DeclineAppStateInvitationResponse.
 message DeclineSaveInvitationResponse {
+  option deprecated = true;
   SaveInvitation invitation = 1;
 }

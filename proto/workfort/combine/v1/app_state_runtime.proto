@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/app_state.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// RuntimeAppStateService loads and writes one slot. Only the app gateway (Pylon)
+// calls it, with its own service identity; a user's sign-in is refused. It
+// can't list, fork, share, rename or delete, and never will: those calls are
+// in UserAppStateService.
+//
+//   LoadAppState          POST /combine/v1/app-state/runtime/load
+//   LoadAppStateFile      GET  /combine/v1/app-state/runtime/snapshots/{snapshot_id}/files/{sha256}
+//   BeginAppStateWrite    POST /combine/v1/app-state/runtime/writes
+//   UploadAppStateFile    PUT  /combine/v1/app-state/runtime/writes/{write_id}/files/{sha256}
+//   CompleteAppStateWrite POST /combine/v1/app-state/runtime/writes/{write_id}/complete
+//
+// LoadAppStateFile and UploadAppStateFile carry raw file bytes, streamed, never
+// ProtoJSON. Their other fields are in the URL, and the grant is in the
+// Combine-App-State-Grant header: its ProtoJSON in unpadded base64url.
+service RuntimeAppStateService {
+  // LoadAppState returns the slot's current snapshot.
+  rpc LoadAppState(LoadAppStateRequest) returns (LoadAppStateResponse);
+  // LoadAppStateFile returns the bytes of one file of a loaded snapshot.
+  rpc LoadAppStateFile(LoadAppStateFileRequest) returns (LoadAppStateFileResponse);
+  // BeginAppStateWrite declares a write and says which files to send.
+  rpc BeginAppStateWrite(BeginAppStateWriteRequest) returns (BeginAppStateWriteResponse);
+  // UploadAppStateFile sends one file.
+  rpc UploadAppStateFile(UploadAppStateFileRequest) returns (UploadAppStateFileResponse);
+  // CompleteAppStateWrite stores the snapshot once every file was sent.
+  rpc CompleteAppStateWrite(CompleteAppStateWriteRequest) returns (CompleteAppStateWriteResponse);
+}
+
+// AppStateGrant is the one user, build and slot a call is for. The gateway fills
+// it in from its own records of the launch, never from anything the app sent.
+// The app state service checks on every call that the slot is this user's and of
+// this build, and that the user may still use it; any mismatch is
+// not_found.
+message AppStateGrant {
+  // Immutable user ID of the user.
+  string user_id = 1;
+  AppStateBuild build = 2;
+  string slot_id = 3;
+  // Host name the app is served on, without scheme or port. Writes must come
+  // from exactly this origin.
+  string host = 4;
+}
+
+message LoadAppStateRequest {
+  AppStateGrant grant = 1;
+}
+
+message LoadAppStateResponse {
+  // The slot's current snapshot, never a conflict. Unset while the slot is
+  // empty: the first write then starts from revision 0.
+  AppStateSnapshot snapshot = 1;
+}
+
+// LoadAppStateFileRequest names a file by snapshot, so a hash alone reads nothing.
+message LoadAppStateFileRequest {
+  AppStateGrant grant = 1;
+  // A snapshot LoadAppState returned for this slot. Anything else is not_found.
+  string snapshot_id = 2;
+  // SHA-256 of a file in that snapshot's index.
+  string sha256 = 3;
+}
+
+// LoadAppStateFileResponse stands for the raw bytes; it is never sent as JSON.
+message LoadAppStateFileResponse {}
+
+// BeginAppStateWriteRequest declares the whole write, so limits are checked before any
+// file is sent. A stale expected_revision isn't refused here: the upload is
+// kept as a conflict when it completes.
+message BeginAppStateWriteRequest {
+  AppStateGrant grant = 1;
+  // Revision the app started from: the loaded snapshot's, or 0 for an empty
+  // slot. Required: a request without it is refused, and presence keeps 0
+  // distinct from a forgotten value. JSON string in ProtoJSON (int64).
+  optional int64 expected_revision = 2;
+  // Every file of the write, in any order, also the unchanged ones.
+  repeated AppStateFile files = 3;
+  // Required; see "Idempotency keys" in app_state.proto. Repeating the request
+  // resumes the write, or returns its result if it is complete.
+  string idempotency_key = 4;
+}
+
+message BeginAppStateWriteResponse {
+  // Opaque ID for the file and complete calls. Empty when snapshot is set.
+  string write_id = 1;
+  // SHA-256 of each file still to send, each listed once. Only files already
+  // in this slot, or already sent for this write, are left out. A file the
+  // user has in another slot is still listed, so an app can't find out about
+  // the user's other snapshots. Empty: go straight to complete.
+  repeated string missing_sha256 = 2;
+  // When an unfinished write is dropped.
+  google.protobuf.Timestamp expires_at = 3;
+  // Set when this key's write already completed; nothing is left to do. If it
+  // ended in a conflict, the answer is the same stale_revision error instead.
+  AppStateSnapshot snapshot = 4;
+}
+
+message UploadAppStateFileRequest {
+  AppStateGrant grant = 1;
+  string write_id = 2;
+  // SHA-256 of the content, as declared in the file index.
+  string sha256 = 3;
+}
+
+// UploadAppStateFileResponse confirms that the file matched its declared SHA-256
+// and size. Sending a file again also succeeds.
+message UploadAppStateFileResponse {
+  string sha256 = 1;
+  // Size in bytes. JSON string in ProtoJSON (int64), left out when 0.
+  int64 size = 2;
+}
+
+message CompleteAppStateWriteRequest {
+  AppStateGrant grant = 1;
+  string write_id = 2;
+}
+
+// CompleteAppStateWriteResponse carries the new current snapshot. A stale write gets 409
+// with AppStateError code stale_revision and the kept snapshot in
+// AppStateError.conflict instead. Repeating the call returns the same answer. If
+// the slot was deleted meanwhile, the answer is not_found and nothing is kept.
+message CompleteAppStateWriteResponse {
+  AppStateSnapshot snapshot = 1;
+}

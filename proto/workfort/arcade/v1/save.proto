@@ -6,6 +6,11 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcadev1";
 
+// Deprecated: every type in this file has a generic replacement in
+// workfort.combine.v1 (app_state.proto, app_state_user.proto and
+// app_state_runtime.proto), keyed on app_id. Use those; these stay for
+// existing clients.
+
 // Player saves: what a player's game wrote, kept as immutable snapshots in
 // save slots. Bodies are snake_case ProtoJSON under /arcade/v1. Combine hosts
 // them for now; nothing here depends on Combine, so clients don't change when
@@ -94,7 +99,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/arcade/v1;arcade
 // once. Keys are separate per player and per call.
 
 // SaveBuild names one build of one game.
+//
+// Deprecated: use workfort.combine.v1.AppStateBuild.
 message SaveBuild {
+  option deprecated = true;
   // Hive project ID.
   string project_id = 1;
   // Stable game ID, unique in the project.
@@ -104,7 +112,10 @@ message SaveBuild {
 }
 
 // SavePlayer is a person as shown to another player.
+//
+// Deprecated: use workfort.combine.v1.AppStateUser.
 message SavePlayer {
+  option deprecated = true;
   // Immutable user ID.
   string user_id = 1;
   // Plain-text name to show.
@@ -113,7 +124,10 @@ message SavePlayer {
 
 // SaveFile is one entry of a snapshot's file index. Contents are never carried
 // in these messages.
+//
+// Deprecated: use workfort.combine.v1.AppStateFile.
 message SaveFile {
+  option deprecated = true;
   // Normalized relative path (for example "slot1/world.json"); see the path
   // rules above.
   string path = 1;
@@ -125,7 +139,10 @@ message SaveFile {
 }
 
 // SaveSnapshot is one immutable save in a slot.
+//
+// Deprecated: use workfort.combine.v1.AppStateSnapshot.
 message SaveSnapshot {
+  option deprecated = true;
   // Opaque snapshot ID.
   string id = 1;
   // Slot the snapshot is in.
@@ -147,7 +164,10 @@ message SaveSnapshot {
 
 // SaveOrigin is what a slot was forked from. It is a record, not a link: the
 // source may be deleted since.
+//
+// Deprecated: use workfort.combine.v1.AppStateOrigin.
 message SaveOrigin {
+  option deprecated = true;
   // Slot the snapshot was in. Empty for an accepted share: another player's
   // slot ID is never shown.
   string slot_id = 1;
@@ -157,7 +177,10 @@ message SaveOrigin {
 
 // SaveSlot is one line of saves of one player for one build. A slot never
 // moves to another build; the player forks it instead.
+//
+// Deprecated: use workfort.combine.v1.AppStateSlot.
 message SaveSlot {
+  option deprecated = true;
   // Opaque slot ID.
   string id = 1;
   // Build the slot belongs to.
@@ -181,7 +204,10 @@ message SaveSlot {
 }
 
 // SaveConflict says that a save was stale and was kept on the side.
+//
+// Deprecated: use workfort.combine.v1.AppStateConflict.
 message SaveConflict {
+  option deprecated = true;
   // The detached snapshot that holds the upload.
   string snapshot_id = 1;
   // The slot's current revision, which the save didn't change. JSON string in
@@ -191,7 +217,10 @@ message SaveConflict {
 }
 
 // SaveError is the body of a refused request in both services.
+//
+// Deprecated: use workfort.combine.v1.AppStateError.
 message SaveError {
+  option deprecated = true;
   // Open lowercase code; see the error codes at the top of this file.
   string code = 1;
   // Plain-language explanation. Never carries secrets, and for not_found never

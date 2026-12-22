@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/arcade/v1/runtime.proto.
  */
 export const file_workfort_arcade_v1_runtime: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9hcmNhZGUvdjEvcnVudGltZS5wcm90bxISd29ya2ZvcnQuYXJjYWRlLnYxImkKCVNhdmVHcmFudBIPCgd1c2VyX2lkGAEgASgJEiwKBWJ1aWxkGAIgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBIPCgdzbG90X2lkGAMgASgJEgwKBGhvc3QYBCABKAkiPwoPTG9hZFNhdmVSZXF1ZXN0EiwKBWdyYW50GAEgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVHcmFudCJGChBMb2FkU2F2ZVJlc3BvbnNlEjIKCHNuYXBzaG90GAEgASgLMiAud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVTbmFwc2hvdCJoChNMb2FkU2F2ZUZpbGVSZXF1ZXN0EiwKBWdyYW50GAEgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVHcmFudBITCgtzbmFwc2hvdF9pZBgCIAEoCRIOCgZzaGEyNTYYAyABKAkiFgoUTG9hZFNhdmVGaWxlUmVzcG9uc2UivAEKEEJlZ2luU2F2ZVJlcXVlc3QSLAoFZ3JhbnQYASABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUdyYW50Eh4KEWV4cGVjdGVkX3JldmlzaW9uGAIgASgDSACIAQESKwoFZmlsZXMYAyADKAsyHC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUZpbGUSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJQhQKEl9leHBlY3RlZF9yZXZpc2lvbiKgAQoRQmVnaW5TYXZlUmVzcG9uc2USDwoHc2F2ZV9pZBgBIAEoCRIWCg5taXNzaW5nX3NoYTI1NhgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCghzbmFwc2hvdBgEIAEoCzIgLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU25hcHNob3QiZgoVVXBsb2FkU2F2ZUZpbGVSZXF1ZXN0EiwKBWdyYW50GAEgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVHcmFudBIPCgdzYXZlX2lkGAIgASgJEg4KBnNoYTI1NhgDIAEoCSI2ChZVcGxvYWRTYXZlRmlsZVJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRIMCgRzaXplGAIgASgDIlQKE0NvbXBsZXRlU2F2ZVJlcXVlc3QSLAoFZ3JhbnQYASABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUdyYW50Eg8KB3NhdmVfaWQYAiABKAkiSgoUQ29tcGxldGVTYXZlUmVzcG9uc2USMgoIc25hcHNob3QYASABKAsyIC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNuYXBzaG90MvQDChJSdW50aW1lU2F2ZVNlcnZpY2USVQoITG9hZFNhdmUSIy53b3JrZm9ydC5hcmNhZGUudjEuTG9hZFNhdmVSZXF1ZXN0GiQud29ya2ZvcnQuYXJjYWRlLnYxLkxvYWRTYXZlUmVzcG9uc2USYQoMTG9hZFNhdmVGaWxlEicud29ya2ZvcnQuYXJjYWRlLnYxLkxvYWRTYXZlRmlsZVJlcXVlc3QaKC53b3JrZm9ydC5hcmNhZGUudjEuTG9hZFNhdmVGaWxlUmVzcG9uc2USWAoJQmVnaW5TYXZlEiQud29ya2ZvcnQuYXJjYWRlLnYxLkJlZ2luU2F2ZVJlcXVlc3QaJS53b3JrZm9ydC5hcmNhZGUudjEuQmVnaW5TYXZlUmVzcG9uc2USZwoOVXBsb2FkU2F2ZUZpbGUSKS53b3JrZm9ydC5hcmNhZGUudjEuVXBsb2FkU2F2ZUZpbGVSZXF1ZXN0Gioud29ya2ZvcnQuYXJjYWRlLnYxLlVwbG9hZFNhdmVGaWxlUmVzcG9uc2USYQoMQ29tcGxldGVTYXZlEicud29ya2ZvcnQuYXJjYWRlLnYxLkNvbXBsZXRlU2F2ZVJlcXVlc3QaKC53b3JrZm9ydC5hcmNhZGUudjEuQ29tcGxldGVTYXZlUmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FyY2FkZS92MTthcmNhZGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_arcade_v1_save]);
+  fileDesc("CiB3b3JrZm9ydC9hcmNhZGUvdjEvcnVudGltZS5wcm90bxISd29ya2ZvcnQuYXJjYWRlLnYxIm0KCVNhdmVHcmFudBIPCgd1c2VyX2lkGAEgASgJEiwKBWJ1aWxkGAIgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVCdWlsZBIPCgdzbG90X2lkGAMgASgJEgwKBGhvc3QYBCABKAk6AhgBIkMKD0xvYWRTYXZlUmVxdWVzdBIsCgVncmFudBgBIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlR3JhbnQ6AhgBIkoKEExvYWRTYXZlUmVzcG9uc2USMgoIc25hcHNob3QYASABKAsyIC53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZVNuYXBzaG90OgIYASJsChNMb2FkU2F2ZUZpbGVSZXF1ZXN0EiwKBWdyYW50GAEgASgLMh0ud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVHcmFudBITCgtzbmFwc2hvdF9pZBgCIAEoCRIOCgZzaGEyNTYYAyABKAk6AhgBIhoKFExvYWRTYXZlRmlsZVJlc3BvbnNlOgIYASLAAQoQQmVnaW5TYXZlUmVxdWVzdBIsCgVncmFudBgBIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlR3JhbnQSHgoRZXhwZWN0ZWRfcmV2aXNpb24YAiABKANIAIgBARIrCgVmaWxlcxgDIAMoCzIcLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlRmlsZRIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAk6AhgBQhQKEl9leHBlY3RlZF9yZXZpc2lvbiKkAQoRQmVnaW5TYXZlUmVzcG9uc2USDwoHc2F2ZV9pZBgBIAEoCRIWCg5taXNzaW5nX3NoYTI1NhgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCghzbmFwc2hvdBgEIAEoCzIgLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlU25hcHNob3Q6AhgBImoKFVVwbG9hZFNhdmVGaWxlUmVxdWVzdBIsCgVncmFudBgBIAEoCzIdLndvcmtmb3J0LmFyY2FkZS52MS5TYXZlR3JhbnQSDwoHc2F2ZV9pZBgCIAEoCRIOCgZzaGEyNTYYAyABKAk6AhgBIjoKFlVwbG9hZFNhdmVGaWxlUmVzcG9uc2USDgoGc2hhMjU2GAEgASgJEgwKBHNpemUYAiABKAM6AhgBIlgKE0NvbXBsZXRlU2F2ZVJlcXVlc3QSLAoFZ3JhbnQYASABKAsyHS53b3JrZm9ydC5hcmNhZGUudjEuU2F2ZUdyYW50Eg8KB3NhdmVfaWQYAiABKAk6AhgBIk4KFENvbXBsZXRlU2F2ZVJlc3BvbnNlEjIKCHNuYXBzaG90GAEgASgLMiAud29ya2ZvcnQuYXJjYWRlLnYxLlNhdmVTbmFwc2hvdDoCGAEy+QMKElJ1bnRpbWVTYXZlU2VydmljZRJVCghMb2FkU2F2ZRIjLndvcmtmb3J0LmFyY2FkZS52MS5Mb2FkU2F2ZVJlcXVlc3QaJC53b3JrZm9ydC5hcmNhZGUudjEuTG9hZFNhdmVSZXNwb25zZRJhCgxMb2FkU2F2ZUZpbGUSJy53b3JrZm9ydC5hcmNhZGUudjEuTG9hZFNhdmVGaWxlUmVxdWVzdBooLndvcmtmb3J0LmFyY2FkZS52MS5Mb2FkU2F2ZUZpbGVSZXNwb25zZRJYCglCZWdpblNhdmUSJC53b3JrZm9ydC5hcmNhZGUudjEuQmVnaW5TYXZlUmVxdWVzdBolLndvcmtmb3J0LmFyY2FkZS52MS5CZWdpblNhdmVSZXNwb25zZRJnCg5VcGxvYWRTYXZlRmlsZRIpLndvcmtmb3J0LmFyY2FkZS52MS5VcGxvYWRTYXZlRmlsZVJlcXVlc3QaKi53b3JrZm9ydC5hcmNhZGUudjEuVXBsb2FkU2F2ZUZpbGVSZXNwb25zZRJhCgxDb21wbGV0ZVNhdmUSJy53b3JrZm9ydC5hcmNhZGUudjEuQ29tcGxldGVTYXZlUmVxdWVzdBooLndvcmtmb3J0LmFyY2FkZS52MS5Db21wbGV0ZVNhdmVSZXNwb25zZRoDiAIBQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcmNhZGUvdjE7YXJjYWRldjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_arcade_v1_save]);
 
 /**
  * SaveGrant is the one player, build and slot a call is for. The gateway fills
@@ -23,7 +23,10 @@ export const file_workfort_arcade_v1_runtime: GenFile = /*@__PURE__*/
  * this build, and that the player may still play it; any mismatch is
  * not_found.
  *
+ * Deprecated: use workfort.combine.v1.AppStateGrant.
+ *
  * @generated from message workfort.arcade.v1.SaveGrant
+ * @deprecated
  */
 export type SaveGrant = Message<"workfort.arcade.v1.SaveGrant"> & {
   /**
@@ -55,12 +58,16 @@ export type SaveGrant = Message<"workfort.arcade.v1.SaveGrant"> & {
 /**
  * Describes the message workfort.arcade.v1.SaveGrant.
  * Use `create(SaveGrantSchema)` to create a new message.
+ * @deprecated
  */
 export const SaveGrantSchema: GenMessage<SaveGrant> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 0);
 
 /**
+ * Deprecated: use workfort.combine.v1.LoadAppStateRequest.
+ *
  * @generated from message workfort.arcade.v1.LoadSaveRequest
+ * @deprecated
  */
 export type LoadSaveRequest = Message<"workfort.arcade.v1.LoadSaveRequest"> & {
   /**
@@ -72,12 +79,16 @@ export type LoadSaveRequest = Message<"workfort.arcade.v1.LoadSaveRequest"> & {
 /**
  * Describes the message workfort.arcade.v1.LoadSaveRequest.
  * Use `create(LoadSaveRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const LoadSaveRequestSchema: GenMessage<LoadSaveRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 1);
 
 /**
+ * Deprecated: use workfort.combine.v1.LoadAppStateResponse.
+ *
  * @generated from message workfort.arcade.v1.LoadSaveResponse
+ * @deprecated
  */
 export type LoadSaveResponse = Message<"workfort.arcade.v1.LoadSaveResponse"> & {
   /**
@@ -92,6 +103,7 @@ export type LoadSaveResponse = Message<"workfort.arcade.v1.LoadSaveResponse"> & 
 /**
  * Describes the message workfort.arcade.v1.LoadSaveResponse.
  * Use `create(LoadSaveResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const LoadSaveResponseSchema: GenMessage<LoadSaveResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 2);
@@ -99,7 +111,10 @@ export const LoadSaveResponseSchema: GenMessage<LoadSaveResponse> = /*@__PURE__*
 /**
  * LoadSaveFileRequest names a file by snapshot, so a hash alone reads nothing.
  *
+ * Deprecated: use workfort.combine.v1.LoadAppStateFileRequest.
+ *
  * @generated from message workfort.arcade.v1.LoadSaveFileRequest
+ * @deprecated
  */
 export type LoadSaveFileRequest = Message<"workfort.arcade.v1.LoadSaveFileRequest"> & {
   /**
@@ -125,6 +140,7 @@ export type LoadSaveFileRequest = Message<"workfort.arcade.v1.LoadSaveFileReques
 /**
  * Describes the message workfort.arcade.v1.LoadSaveFileRequest.
  * Use `create(LoadSaveFileRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const LoadSaveFileRequestSchema: GenMessage<LoadSaveFileRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 3);
@@ -132,7 +148,10 @@ export const LoadSaveFileRequestSchema: GenMessage<LoadSaveFileRequest> = /*@__P
 /**
  * LoadSaveFileResponse stands for the raw bytes; it is never sent as JSON.
  *
+ * Deprecated: use workfort.combine.v1.LoadAppStateFileResponse.
+ *
  * @generated from message workfort.arcade.v1.LoadSaveFileResponse
+ * @deprecated
  */
 export type LoadSaveFileResponse = Message<"workfort.arcade.v1.LoadSaveFileResponse"> & {
 };
@@ -140,6 +159,7 @@ export type LoadSaveFileResponse = Message<"workfort.arcade.v1.LoadSaveFileRespo
 /**
  * Describes the message workfort.arcade.v1.LoadSaveFileResponse.
  * Use `create(LoadSaveFileResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const LoadSaveFileResponseSchema: GenMessage<LoadSaveFileResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 4);
@@ -149,7 +169,10 @@ export const LoadSaveFileResponseSchema: GenMessage<LoadSaveFileResponse> = /*@_
  * file is sent. A stale expected_revision isn't refused here: the upload is
  * kept as a conflict when it completes.
  *
+ * Deprecated: use workfort.combine.v1.BeginAppStateWriteRequest.
+ *
  * @generated from message workfort.arcade.v1.BeginSaveRequest
+ * @deprecated
  */
 export type BeginSaveRequest = Message<"workfort.arcade.v1.BeginSaveRequest"> & {
   /**
@@ -185,12 +208,16 @@ export type BeginSaveRequest = Message<"workfort.arcade.v1.BeginSaveRequest"> & 
 /**
  * Describes the message workfort.arcade.v1.BeginSaveRequest.
  * Use `create(BeginSaveRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const BeginSaveRequestSchema: GenMessage<BeginSaveRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 5);
 
 /**
+ * Deprecated: use workfort.combine.v1.BeginAppStateWriteResponse.
+ *
  * @generated from message workfort.arcade.v1.BeginSaveResponse
+ * @deprecated
  */
 export type BeginSaveResponse = Message<"workfort.arcade.v1.BeginSaveResponse"> & {
   /**
@@ -229,12 +256,16 @@ export type BeginSaveResponse = Message<"workfort.arcade.v1.BeginSaveResponse"> 
 /**
  * Describes the message workfort.arcade.v1.BeginSaveResponse.
  * Use `create(BeginSaveResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const BeginSaveResponseSchema: GenMessage<BeginSaveResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 6);
 
 /**
+ * Deprecated: use workfort.combine.v1.UploadAppStateFileRequest.
+ *
  * @generated from message workfort.arcade.v1.UploadSaveFileRequest
+ * @deprecated
  */
 export type UploadSaveFileRequest = Message<"workfort.arcade.v1.UploadSaveFileRequest"> & {
   /**
@@ -258,6 +289,7 @@ export type UploadSaveFileRequest = Message<"workfort.arcade.v1.UploadSaveFileRe
 /**
  * Describes the message workfort.arcade.v1.UploadSaveFileRequest.
  * Use `create(UploadSaveFileRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const UploadSaveFileRequestSchema: GenMessage<UploadSaveFileRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 7);
@@ -266,7 +298,10 @@ export const UploadSaveFileRequestSchema: GenMessage<UploadSaveFileRequest> = /*
  * UploadSaveFileResponse confirms that the file matched its declared SHA-256
  * and size. Sending a file again also succeeds.
  *
+ * Deprecated: use workfort.combine.v1.UploadAppStateFileResponse.
+ *
  * @generated from message workfort.arcade.v1.UploadSaveFileResponse
+ * @deprecated
  */
 export type UploadSaveFileResponse = Message<"workfort.arcade.v1.UploadSaveFileResponse"> & {
   /**
@@ -285,12 +320,16 @@ export type UploadSaveFileResponse = Message<"workfort.arcade.v1.UploadSaveFileR
 /**
  * Describes the message workfort.arcade.v1.UploadSaveFileResponse.
  * Use `create(UploadSaveFileResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const UploadSaveFileResponseSchema: GenMessage<UploadSaveFileResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 8);
 
 /**
+ * Deprecated: use workfort.combine.v1.CompleteAppStateWriteRequest.
+ *
  * @generated from message workfort.arcade.v1.CompleteSaveRequest
+ * @deprecated
  */
 export type CompleteSaveRequest = Message<"workfort.arcade.v1.CompleteSaveRequest"> & {
   /**
@@ -307,6 +346,7 @@ export type CompleteSaveRequest = Message<"workfort.arcade.v1.CompleteSaveReques
 /**
  * Describes the message workfort.arcade.v1.CompleteSaveRequest.
  * Use `create(CompleteSaveRequestSchema)` to create a new message.
+ * @deprecated
  */
 export const CompleteSaveRequestSchema: GenMessage<CompleteSaveRequest> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 9);
@@ -317,7 +357,10 @@ export const CompleteSaveRequestSchema: GenMessage<CompleteSaveRequest> = /*@__P
  * SaveError.conflict instead. Repeating the call returns the same answer. If
  * the slot was deleted meanwhile, the answer is not_found and nothing is kept.
  *
+ * Deprecated: use workfort.combine.v1.CompleteAppStateWriteResponse.
+ *
  * @generated from message workfort.arcade.v1.CompleteSaveResponse
+ * @deprecated
  */
 export type CompleteSaveResponse = Message<"workfort.arcade.v1.CompleteSaveResponse"> & {
   /**
@@ -329,6 +372,7 @@ export type CompleteSaveResponse = Message<"workfort.arcade.v1.CompleteSaveRespo
 /**
  * Describes the message workfort.arcade.v1.CompleteSaveResponse.
  * Use `create(CompleteSaveResponseSchema)` to create a new message.
+ * @deprecated
  */
 export const CompleteSaveResponseSchema: GenMessage<CompleteSaveResponse> = /*@__PURE__*/
   messageDesc(file_workfort_arcade_v1_runtime, 10);
@@ -349,7 +393,10 @@ export const CompleteSaveResponseSchema: GenMessage<CompleteSaveResponse> = /*@_
  * ProtoJSON. Their other fields are in the URL, and the grant is in the
  * Arcade-Save-Grant header: its ProtoJSON in unpadded base64url.
  *
+ * Deprecated: use workfort.combine.v1.RuntimeAppStateService.
+ *
  * @generated from service workfort.arcade.v1.RuntimeSaveService
+ * @deprecated
  */
 export const RuntimeSaveService: GenService<{
   /**
