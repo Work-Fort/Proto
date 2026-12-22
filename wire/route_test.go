@@ -11,21 +11,25 @@ import (
 
 // routeSamples are Pylon route bodies for four kinds of route: a plain HTTP
 // service, a static site, a TCP service and a UDP service. The service routes
-// need no bundle, build, ticket or catalog.
+// need no bundle, build, ticket or catalog, and name a registered endpoint
+// instead of an address.
 func routeSamples() map[string]proto.Message {
 	created := timestamppb.New(firedAt)
 	updated := timestamppb.New(firedAt.Add(time.Minute))
 	authenticated := &pylonv1.Access{Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_AUTHENTICATED}
 	active := &pylonv1.RouteStatus{State: pylonv1.RouteState_ROUTE_STATE_ACTIVE}
+	privateBind := &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE, Address: "10.0.0.5"}
 
 	httpService := &pylonv1.Route{
 		ProjectId:   "prj_wiki",
 		DisplayName: "Team wiki",
 		Listener: &pylonv1.Listener{
-			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTP, Host: "wiki.apps.example", PathPrefix: "/",
+			Bind:     &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE},
+			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTP,
+			Match:    &pylonv1.ListenerMatch{Host: "wiki.apps.example", PathPrefix: "/"},
 		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
-			Address: "10.0.4.12", Port: 8080, Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTP,
+			EndpointId: "ep_wiki", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTP,
 		}}},
 		Access: authenticated,
 	}
@@ -34,12 +38,17 @@ func routeSamples() map[string]proto.Message {
 		ProjectId:   "prj_docs",
 		DisplayName: "Handbook",
 		Listener: &pylonv1.Listener{
-			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS, Host: "docs.apps.example", PathPrefix: "/handbook/",
+			Bind:     &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE},
+			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
+			Match:    &pylonv1.ListenerMatch{Host: "docs.apps.example", PathPrefix: "/handbook/"},
+			TlsMode:  pylonv1.TlsMode_TLS_MODE_TERMINATE,
 		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_StaticBundle{StaticBundle: &pylonv1.StaticBundle{
-			StoreRef: "combine:bundle/prj_docs/handbook", Digest: webBundleDigest, IndexPath: "index.html",
+			AppId: "app_handbook", Digest: webBundleDigest, IndexPath: "index.html",
 		}}},
-		Access:    &pylonv1.Access{Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_OPEN},
+		Access: &pylonv1.Access{
+			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_OPEN, PolicyRef: "pol_docs_public_read",
+		},
 		Status:    active,
 		Revision:  3,
 		CreatedAt: created,
@@ -49,11 +58,15 @@ func routeSamples() map[string]proto.Message {
 		Id:          "rte_pg",
 		ProjectId:   "prj_data",
 		DisplayName: "Postgres",
-		Listener:    &pylonv1.Listener{Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TCP, Port: 15432},
+		Listener: &pylonv1.Listener{
+			Bind: privateBind, Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TCP, Port: 15432,
+		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
-			Address: "db.internal.example", Port: 5432, Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TCP,
+			EndpointId: "ep_pg", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TCP,
 		}}},
-		Access:    authenticated,
+		Access: &pylonv1.Access{
+			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_NETWORK_POLICY, PolicyRef: "pol_data_clients",
+		},
 		Status:    active,
 		Revision:  1,
 		CreatedAt: created,
@@ -63,11 +76,15 @@ func routeSamples() map[string]proto.Message {
 		Id:          "rte_dns",
 		ProjectId:   "prj_net",
 		DisplayName: "Lab DNS",
-		Listener:    &pylonv1.Listener{Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_UDP, Port: 5353},
+		Listener: &pylonv1.Listener{
+			Bind: privateBind, Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_UDP, Port: 5353,
+		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
-			Address: "10.0.9.2", Port: 53,
+			EndpointId: "ep_dns",
 		}}},
-		Access:    authenticated,
+		Access: &pylonv1.Access{
+			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_NETWORK_POLICY, PolicyRef: "pol_lab_networks",
+		},
 		Status:    &pylonv1.RouteStatus{State: pylonv1.RouteState_ROUTE_STATE_PENDING, Message: "Waiting for a free UDP port."},
 		Revision:  1,
 		CreatedAt: created,
@@ -94,8 +111,13 @@ func routeSamples() map[string]proto.Message {
 			Id: "rte_pg", Route: tcpService, BaseRevision: 1, Disabled: proto.Bool(true),
 		},
 		"pylon/v1/route_error_invalid_route.json": &pylonv1.RouteError{
-			Code: "invalid_route", Message: "A tcp listener can't have a path prefix.",
-			Field: "route.listener.path_prefix",
+			Code: "invalid_route", Message: "A udp listener only takes network_policy access.",
+			Field: "route.access.mode",
+		},
+		"pylon/v1/route_error_listener_conflict.json": &pylonv1.RouteError{
+			Code:    "listener_conflict",
+			Message: "Route rte_pg already takes TCP port 15432 on 10.0.0.5; an https route can't share it.",
+			Field:   "route.listener",
 		},
 	}
 }

@@ -149,7 +149,7 @@ pub struct Route {
     #[prost(string, tag="1")]
     pub id: ::prost::alloc::string::String,
     /// Hive project that owns the route. Required. The caller needs permission
-    /// on this project.
+    /// on this project, and the upstream must be authorized for it.
     #[prost(string, tag="2")]
     pub project_id: ::prost::alloc::string::String,
     /// Plain-text name for people. Optional.
@@ -177,19 +177,48 @@ pub struct Route {
 /// Listener is where Pylon accepts traffic for a route.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Listener {
-    #[prost(enumeration="RouteProtocol", tag="1")]
+    /// Interface Pylon binds. Unset means loopback, all loopback addresses.
+    #[prost(message, optional, tag="1")]
+    pub bind: ::core::option::Option<ListenerBind>,
+    /// Required. Fixes the transport: udp is UDP, all others are TCP.
+    #[prost(enumeration="RouteProtocol", tag="2")]
     pub protocol: i32,
-    /// Lowercase host name without scheme, port or trailing dot. Required for
-    /// http and https; the SNI name for tls; empty for tcp and udp.
-    #[prost(string, tag="2")]
-    pub host: ::prost::alloc::string::String,
     /// Port Pylon listens on. Zero for http and https means the default port
     /// (80 or 443). Required for tcp, tls and udp.
     #[prost(uint32, tag="3")]
     pub port: u32,
+    /// How traffic is told apart on a shared address and port. Required for
+    /// http, https and tls; must be unset for tcp and udp.
+    #[prost(message, optional, tag="4")]
+    pub r#match: ::core::option::Option<ListenerMatch>,
+    /// Required for tls (passthrough or terminate). Unset or terminate for
+    /// https; unset for http, tcp and udp.
+    #[prost(enumeration="TlsMode", tag="5")]
+    pub tls_mode: i32,
+}
+/// ListenerBind is the interface a listener binds to.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListenerBind {
+    /// Unspecified means loopback.
+    #[prost(enumeration="BindScope", tag="1")]
+    pub scope: i32,
+    /// One IP address within the scope. Empty is a wildcard: every address of
+    /// the scope. A wildcard overlaps every specific address of its scope.
+    #[prost(string, tag="2")]
+    pub address: ::prost::alloc::string::String,
+}
+/// ListenerMatch selects a route among routes sharing an address and port.
+/// Plain tcp and udp have no match.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListenerMatch {
+    /// Lowercase host name without scheme, port or trailing dot. Required for
+    /// http and https (Host header, and SNI for https) and for tls (SNI). The
+    /// SNI name only selects a route; it never authenticates the client.
+    #[prost(string, tag="1")]
+    pub host: ::prost::alloc::string::String,
     /// Path prefix, starting with "/" (for example "/docs/"). http and https
-    /// only; empty means "/". Must be empty for tcp, tls and udp.
-    #[prost(string, tag="4")]
+    /// only; empty means "/".
+    #[prost(string, tag="2")]
     pub path_prefix: ::prost::alloc::string::String,
 }
 /// Upstream is where a route sends its traffic. Exactly one kind is set.
@@ -208,16 +237,19 @@ pub mod upstream {
         ServiceEndpoint(super::ServiceEndpoint),
     }
 }
-/// StaticBundle is immutable content in a store, served by Pylon's static
-/// server. Only http and https listeners can use it.
+/// StaticBundle is immutable content served by Pylon's static server. Only
+/// http and https listeners can use it.
+///
+/// Pylon resolves app_id under the route's authorized project_id; an app_id of
+/// another project gets upstream_not_allowed. Pylon checks the digest only as
+/// content integrity: a digest alone never grants access to any content.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StaticBundle {
-    /// Opaque reference to the content in its store (for example a Combine
-    /// bundle ref). Required.
+    /// App ID of the bundle within the route's project. Required.
     #[prost(string, tag="1")]
-    pub store_ref: ::prost::alloc::string::String,
-    /// Digest of the content: 64 lowercase hex characters. Required; Pylon
-    /// refuses content that doesn't match.
+    pub app_id: ::prost::alloc::string::String,
+    /// SHA-256 of the bundle: 64 lowercase hex characters, as Combine records
+    /// it. Required; Pylon refuses content that doesn't match.
     #[prost(string, tag="2")]
     pub digest: ::prost::alloc::string::String,
     /// Path of the page served for "/" (for example "index.html"), relative and
@@ -225,28 +257,35 @@ pub struct StaticBundle {
     #[prost(string, tag="3")]
     pub index_path: ::prost::alloc::string::String,
 }
-/// ServiceEndpoint is a running service Pylon forwards to. The address and
-/// port must be authorized for the route's project.
+/// ServiceEndpoint refers to a running service Pylon forwards to. It never
+/// carries an address: endpoints are registered with Pylon, and authorized
+/// for projects, by an operator through Pylon's endpoint registry (a separate
+/// contract). A route only names one by ID.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServiceEndpoint {
-    /// Host name or IP address of the service. Required.
+    /// ID of a registered endpoint authorized for the route's project (for
+    /// example "ep_4c1d"). Required.
     #[prost(string, tag="1")]
-    pub address: ::prost::alloc::string::String,
-    /// Port of the service. Required.
-    #[prost(uint32, tag="2")]
-    pub port: u32,
+    pub endpoint_id: ::prost::alloc::string::String,
     /// Protocol Pylon speaks to the service. Unspecified means the listener's
     /// protocol. Must be compatible with it: http or https behind an http or
-    /// https listener, tcp or tls behind a tcp or tls listener, udp behind udp.
-    #[prost(enumeration="RouteProtocol", tag="3")]
+    /// https listener; tcp or tls behind a tcp or tls listener; udp behind udp.
+    #[prost(enumeration="RouteProtocol", tag="2")]
     pub protocol: i32,
 }
-/// Access says who may use a route.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+/// Access says who may use a route. Required; see "Access" at the top of this
+/// file.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Access {
-    /// Unspecified means authenticated.
+    /// Required.
     #[prost(enumeration="RouteAccessMode", tag="1")]
     pub mode: i32,
+    /// Reference to the policy that grants access (for example a Hive policy
+    /// ID). Required for network_policy (the source networks or identities
+    /// allowed to connect) and open (the explicit grant); must be empty
+    /// otherwise.
+    #[prost(string, tag="2")]
+    pub policy_ref: ::prost::alloc::string::String,
 }
 /// RouteStatus is the serving state of a route. Output only.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -356,10 +395,18 @@ pub struct RouteError {
 // Routes: Pylon's protocol-neutral routing layer (#nexus#1201, #nexus#1213).
 // Bodies are snake_case ProtoJSON.
 //
-// A Route takes traffic arriving on a Listener (HTTP, HTTPS, TCP, TLS by SNI
-// or UDP) to one authorized Upstream: either a static bundle that Pylon's own
-// static server serves, or a running service endpoint. A route needs no
-// build, slot, ticket or catalog; any app or service can be routed this way.
+// A Route takes traffic arriving on a Listener (HTTP, HTTPS, TCP, TLS or UDP)
+// to one authorized Upstream: either a static bundle that Pylon's own static
+// server serves, or a registered service endpoint. A route needs no build,
+// slot, ticket or catalog; any app or service can be routed this way.
+//
+// An HTTP or HTTPS route is served on its own origin (its own host name),
+// never under Scope's origin.
+//
+// Callers only ever name a route by its ID. Pylon sends the traffic to the
+// upstream configured on that route; no request that uses a route may supply
+// an upstream address. Only creating or updating a route sets the upstream,
+// and that needs permission on the route's project.
 //
 // Endpoints (all under Pylon's API, with the caller's sign-in):
 //
@@ -370,6 +417,43 @@ pub struct RouteError {
 //    DELETE /v1/routes/{id}     DeleteRouteRequest  -> DeleteRouteResponse
 //
 // The caller is always taken from the request's sign-in, never from a body.
+//
+// Listeners and conflicts
+// -----------------------
+// A Listener has a bind (scope and optional address), a protocol and a port.
+// The protocol fixes the transport: http, https, tcp and tls use TCP; udp uses
+// UDP. Matching (HTTP host and path prefix, or TLS SNI) is a separate,
+// optional part.
+//
+// Conflicts are checked per transport, address and port. TCP and UDP may
+// share a port number. Two binds overlap when they name the same address, or
+// when one is a wildcard (empty address) of a scope that holds the other's
+// address. On an overlapping TCP address and port:
+//
+//    - http routes may share with other http routes, and https routes with
+//      other https routes, when their host or path prefix differ (compatible
+//      virtual hosts).
+//    - tls routes may share with other tls routes of a different SNI name.
+//    - raw tcp takes the whole address and port. Raw tcp plus any other route
+//      (including https) on the same address and port is refused.
+//    - http, https and tls don't share an address and port with each other.
+//
+// On an overlapping UDP address and port, only one route may listen.
+// Anything else gets listener_conflict.
+//
+// Binds default to loopback. Pylon only binds loopback or approved private
+// interfaces; exposing a listener on a public interface needs separately
+// approved infrastructure work (#nexus#1220) and can't be asked for here.
+//
+// Access
+// ------
+// Access is never implicit: a route without an access mode is refused, and
+// there is no fallback to open access.
+//
+//    - http and https routes take authenticated, ticket or open.
+//    - Raw socket routes (tcp, tls and udp) have no browser session. They take
+//      only network_policy with a policy_ref. authenticated and ticket on a
+//      raw socket get invalid_route.
 //
 // Error codes
 // -----------
@@ -383,13 +467,25 @@ pub struct RouteError {
 //    forbidden              403   the caller may see the route but not change
 //                                 it
 //    invalid_route          422   a field is missing or doesn't fit the
-//                                 listener's protocol (for example a
-//                                 path_prefix on a tcp listener, or ticket
-//                                 access on udp). RouteError.field names it
-//    listener_conflict      409   another route already uses this listener
-//                                 (same protocol, host or SNI, port and path
-//                                 prefix)
-//    upstream_not_allowed   403   the upstream address, port or store ref isn't
+//                                 listener's protocol. RouteError.field names
+//                                 it. Pylon returns it for at least:
+//                                 - a host, path_prefix or SNI on a listener
+//                                   that can't match on it (for example a path
+//                                   prefix on tcp or udp)
+//                                 - a missing or wrong tls_mode
+//                                 - a static bundle behind a tcp, tls or udp
+//                                   listener
+//                                 - a missing access mode, or an access mode
+//                                   the protocol doesn't support (for example
+//                                   authenticated or ticket on tcp, tls or
+//                                   udp, or network_policy without a
+//                                   policy_ref)
+//    listener_conflict      409   the listener overlaps another route's on the
+//                                 same transport; see "Listeners and
+//                                 conflicts" above
+//    bind_not_allowed       403   the bind address isn't a loopback or approved
+//                                 private address of the requested scope
+//    upstream_not_allowed   403   the endpoint or app isn't registered or isn't
 //                                 authorized for the route's project
 //    open_access_denied     403   access mode open needs an explicit policy
 //                                 grant the caller doesn't have
@@ -406,16 +502,17 @@ pub struct RouteError {
 #[repr(i32)]
 pub enum RouteProtocol {
     Unspecified = 0,
-    /// Plain HTTP. Routes by host and path prefix.
+    /// Plain HTTP over TCP. Matches by host and path prefix.
     Http = 1,
-    /// HTTP over TLS terminated by Pylon. Routes by host and path prefix.
+    /// HTTP over TLS, terminated by Pylon, over TCP. Matches by host (the SNI
+    /// and Host header) and path prefix.
     Https = 2,
-    /// Raw TCP. Routes by port only.
+    /// Raw TCP. No matching: the route takes the whole address and port.
     Tcp = 3,
-    /// TLS passed through by SNI, not terminated by Pylon. Routes by SNI and
-    /// port.
+    /// TLS over TCP, matched by SNI. Listener.tls_mode says whether Pylon
+    /// passes it through or terminates it.
     Tls = 4,
-    /// UDP datagrams. Routes by port only.
+    /// UDP datagrams. No matching: the route takes the whole address and port.
     Udp = 5,
 }
 impl RouteProtocol {
@@ -446,18 +543,92 @@ impl RouteProtocol {
         }
     }
 }
+/// BindScope is the kind of interface a listener binds to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BindScope {
+    /// Means loopback.
+    Unspecified = 0,
+    /// Loopback only (127.0.0.0/8, ::1). The default.
+    Loopback = 1,
+    /// An approved private interface of the Pylon host. Public interfaces are
+    /// never available here (#nexus#1220).
+    Private = 2,
+}
+impl BindScope {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "BIND_SCOPE_UNSPECIFIED",
+            Self::Loopback => "BIND_SCOPE_LOOPBACK",
+            Self::Private => "BIND_SCOPE_PRIVATE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BIND_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "BIND_SCOPE_LOOPBACK" => Some(Self::Loopback),
+            "BIND_SCOPE_PRIVATE" => Some(Self::Private),
+            _ => None,
+        }
+    }
+}
+/// TlsMode says what Pylon does with TLS on a tls listener.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum TlsMode {
+    /// Required to be unset for http, tcp and udp; for https it means
+    /// terminate. Never allowed for tls.
+    Unspecified = 0,
+    /// Pylon reads only the SNI name and forwards the TLS stream unchanged; the
+    /// upstream holds the certificate.
+    Passthrough = 1,
+    /// Pylon ends TLS with the route's certificate and forwards the plain
+    /// stream.
+    Terminate = 2,
+}
+impl TlsMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TLS_MODE_UNSPECIFIED",
+            Self::Passthrough => "TLS_MODE_PASSTHROUGH",
+            Self::Terminate => "TLS_MODE_TERMINATE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TLS_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "TLS_MODE_PASSTHROUGH" => Some(Self::Passthrough),
+            "TLS_MODE_TERMINATE" => Some(Self::Terminate),
+            _ => None,
+        }
+    }
+}
 /// RouteAccessMode says who may use a route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum RouteAccessMode {
+    /// Refused with invalid_route. There is no implicit default.
     Unspecified = 0,
-    /// Only signed-in callers the route's policy allows. The default.
+    /// Only signed-in callers the route's project allows. http and https only.
     Authenticated = 1,
-    /// A short-lived, single-use ticket opens a session. HTTP and HTTPS
-    /// listeners only.
+    /// A short-lived, single-use ticket opens a session. http and https only.
     Ticket = 2,
-    /// Anyone who can reach the listener. Needs an explicit policy grant to set.
+    /// Anyone who can reach the listener. http and https only, and needs an
+    /// explicit policy grant (Access.policy_ref) to set.
     Open = 3,
+    /// A network access policy (Access.policy_ref) decides which clients may
+    /// connect. The only mode for tcp, tls and udp.
+    NetworkPolicy = 4,
 }
 impl RouteAccessMode {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -470,6 +641,7 @@ impl RouteAccessMode {
             Self::Authenticated => "ROUTE_ACCESS_MODE_AUTHENTICATED",
             Self::Ticket => "ROUTE_ACCESS_MODE_TICKET",
             Self::Open => "ROUTE_ACCESS_MODE_OPEN",
+            Self::NetworkPolicy => "ROUTE_ACCESS_MODE_NETWORK_POLICY",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -479,6 +651,7 @@ impl RouteAccessMode {
             "ROUTE_ACCESS_MODE_AUTHENTICATED" => Some(Self::Authenticated),
             "ROUTE_ACCESS_MODE_TICKET" => Some(Self::Ticket),
             "ROUTE_ACCESS_MODE_OPEN" => Some(Self::Open),
+            "ROUTE_ACCESS_MODE_NETWORK_POLICY" => Some(Self::NetworkPolicy),
             _ => None,
         }
     }

@@ -10,11 +10,17 @@ impl serde::Serialize for Access {
         if self.mode != 0 {
             len += 1;
         }
+        if !self.policy_ref.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Access", len)?;
         if self.mode != 0 {
             let v = RouteAccessMode::try_from(self.mode)
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.mode)))?;
             struct_ser.serialize_field("mode", &v)?;
+        }
+        if !self.policy_ref.is_empty() {
+            struct_ser.serialize_field("policy_ref", &self.policy_ref)?;
         }
         struct_ser.end()
     }
@@ -27,11 +33,14 @@ impl<'de> serde::Deserialize<'de> for Access {
     {
         const FIELDS: &[&str] = &[
             "mode",
+            "policy_ref",
+            "policyRef",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Mode,
+            PolicyRef,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -55,6 +64,7 @@ impl<'de> serde::Deserialize<'de> for Access {
                     {
                         match value {
                             "mode" => Ok(GeneratedField::Mode),
+                            "policyRef" | "policy_ref" => Ok(GeneratedField::PolicyRef),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -75,6 +85,7 @@ impl<'de> serde::Deserialize<'de> for Access {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut mode__ = None;
+                let mut policy_ref__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mode => {
@@ -83,6 +94,12 @@ impl<'de> serde::Deserialize<'de> for Access {
                             }
                             mode__ = Some(map_.next_value::<RouteAccessMode>()? as i32);
                         }
+                        GeneratedField::PolicyRef => {
+                            if policy_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("policyRef"));
+                            }
+                            policy_ref__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -90,10 +107,85 @@ impl<'de> serde::Deserialize<'de> for Access {
                 }
                 Ok(Access {
                     mode: mode__.unwrap_or_default(),
+                    policy_ref: policy_ref__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.Access", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for BindScope {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "BIND_SCOPE_UNSPECIFIED",
+            Self::Loopback => "BIND_SCOPE_LOOPBACK",
+            Self::Private => "BIND_SCOPE_PRIVATE",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for BindScope {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "BIND_SCOPE_UNSPECIFIED",
+            "BIND_SCOPE_LOOPBACK",
+            "BIND_SCOPE_PRIVATE",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BindScope;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "BIND_SCOPE_UNSPECIFIED" => Ok(BindScope::Unspecified),
+                    "BIND_SCOPE_LOOPBACK" => Ok(BindScope::Loopback),
+                    "BIND_SCOPE_PRIVATE" => Ok(BindScope::Private),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }
 impl serde::Serialize for CreateGameLaunchRequest {
@@ -1515,32 +1607,40 @@ impl serde::Serialize for Listener {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
-        if self.protocol != 0 {
+        if self.bind.is_some() {
             len += 1;
         }
-        if !self.host.is_empty() {
+        if self.protocol != 0 {
             len += 1;
         }
         if self.port != 0 {
             len += 1;
         }
-        if !self.path_prefix.is_empty() {
+        if self.r#match.is_some() {
+            len += 1;
+        }
+        if self.tls_mode != 0 {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Listener", len)?;
+        if let Some(v) = self.bind.as_ref() {
+            struct_ser.serialize_field("bind", v)?;
+        }
         if self.protocol != 0 {
             let v = RouteProtocol::try_from(self.protocol)
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.protocol)))?;
             struct_ser.serialize_field("protocol", &v)?;
         }
-        if !self.host.is_empty() {
-            struct_ser.serialize_field("host", &self.host)?;
-        }
         if self.port != 0 {
             struct_ser.serialize_field("port", &self.port)?;
         }
-        if !self.path_prefix.is_empty() {
-            struct_ser.serialize_field("path_prefix", &self.path_prefix)?;
+        if let Some(v) = self.r#match.as_ref() {
+            struct_ser.serialize_field("match", v)?;
+        }
+        if self.tls_mode != 0 {
+            let v = TlsMode::try_from(self.tls_mode)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.tls_mode)))?;
+            struct_ser.serialize_field("tls_mode", &v)?;
         }
         struct_ser.end()
     }
@@ -1552,18 +1652,276 @@ impl<'de> serde::Deserialize<'de> for Listener {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
+            "bind",
             "protocol",
-            "host",
             "port",
+            "match",
+            "tls_mode",
+            "tlsMode",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Bind,
+            Protocol,
+            Port,
+            Match,
+            TlsMode,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "bind" => Ok(GeneratedField::Bind),
+                            "protocol" => Ok(GeneratedField::Protocol),
+                            "port" => Ok(GeneratedField::Port),
+                            "match" => Ok(GeneratedField::Match),
+                            "tlsMode" | "tls_mode" => Ok(GeneratedField::TlsMode),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Listener;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.Listener")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Listener, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut bind__ = None;
+                let mut protocol__ = None;
+                let mut port__ = None;
+                let mut r#match__ = None;
+                let mut tls_mode__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Bind => {
+                            if bind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bind"));
+                            }
+                            bind__ = map_.next_value()?;
+                        }
+                        GeneratedField::Protocol => {
+                            if protocol__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("protocol"));
+                            }
+                            protocol__ = Some(map_.next_value::<RouteProtocol>()? as i32);
+                        }
+                        GeneratedField::Port => {
+                            if port__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("port"));
+                            }
+                            port__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Match => {
+                            if r#match__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("match"));
+                            }
+                            r#match__ = map_.next_value()?;
+                        }
+                        GeneratedField::TlsMode => {
+                            if tls_mode__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tlsMode"));
+                            }
+                            tls_mode__ = Some(map_.next_value::<TlsMode>()? as i32);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(Listener {
+                    bind: bind__,
+                    protocol: protocol__.unwrap_or_default(),
+                    port: port__.unwrap_or_default(),
+                    r#match: r#match__,
+                    tls_mode: tls_mode__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.Listener", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListenerBind {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.scope != 0 {
+            len += 1;
+        }
+        if !self.address.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListenerBind", len)?;
+        if self.scope != 0 {
+            let v = BindScope::try_from(self.scope)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.scope)))?;
+            struct_ser.serialize_field("scope", &v)?;
+        }
+        if !self.address.is_empty() {
+            struct_ser.serialize_field("address", &self.address)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListenerBind {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "scope",
+            "address",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Scope,
+            Address,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "scope" => Ok(GeneratedField::Scope),
+                            "address" => Ok(GeneratedField::Address),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListenerBind;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListenerBind")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListenerBind, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut scope__ = None;
+                let mut address__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Scope => {
+                            if scope__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scope"));
+                            }
+                            scope__ = Some(map_.next_value::<BindScope>()? as i32);
+                        }
+                        GeneratedField::Address => {
+                            if address__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("address"));
+                            }
+                            address__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListenerBind {
+                    scope: scope__.unwrap_or_default(),
+                    address: address__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListenerBind", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListenerMatch {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.host.is_empty() {
+            len += 1;
+        }
+        if !self.path_prefix.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListenerMatch", len)?;
+        if !self.host.is_empty() {
+            struct_ser.serialize_field("host", &self.host)?;
+        }
+        if !self.path_prefix.is_empty() {
+            struct_ser.serialize_field("path_prefix", &self.path_prefix)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListenerMatch {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "host",
             "path_prefix",
             "pathPrefix",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
-            Protocol,
             Host,
-            Port,
             PathPrefix,
             __SkipField__,
         }
@@ -1587,9 +1945,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
                         E: serde::de::Error,
                     {
                         match value {
-                            "protocol" => Ok(GeneratedField::Protocol),
                             "host" => Ok(GeneratedField::Host),
-                            "port" => Ok(GeneratedField::Port),
                             "pathPrefix" | "path_prefix" => Ok(GeneratedField::PathPrefix),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
@@ -1600,41 +1956,25 @@ impl<'de> serde::Deserialize<'de> for Listener {
         }
         struct GeneratedVisitor;
         impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-            type Value = Listener;
+            type Value = ListenerMatch;
 
             fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                formatter.write_str("struct workfort.pylon.v1.Listener")
+                formatter.write_str("struct workfort.pylon.v1.ListenerMatch")
             }
 
-            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Listener, V::Error>
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListenerMatch, V::Error>
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                let mut protocol__ = None;
                 let mut host__ = None;
-                let mut port__ = None;
                 let mut path_prefix__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
-                        GeneratedField::Protocol => {
-                            if protocol__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("protocol"));
-                            }
-                            protocol__ = Some(map_.next_value::<RouteProtocol>()? as i32);
-                        }
                         GeneratedField::Host => {
                             if host__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("host"));
                             }
                             host__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Port => {
-                            if port__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("port"));
-                            }
-                            port__ = 
-                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
-                            ;
                         }
                         GeneratedField::PathPrefix => {
                             if path_prefix__.is_some() {
@@ -1647,15 +1987,13 @@ impl<'de> serde::Deserialize<'de> for Listener {
                         }
                     }
                 }
-                Ok(Listener {
-                    protocol: protocol__.unwrap_or_default(),
+                Ok(ListenerMatch {
                     host: host__.unwrap_or_default(),
-                    port: port__.unwrap_or_default(),
                     path_prefix: path_prefix__.unwrap_or_default(),
                 })
             }
         }
-        deserializer.deserialize_struct("workfort.pylon.v1.Listener", FIELDS, GeneratedVisitor)
+        deserializer.deserialize_struct("workfort.pylon.v1.ListenerMatch", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for OidcDiscovery {
@@ -2281,6 +2619,7 @@ impl serde::Serialize for RouteAccessMode {
             Self::Authenticated => "ROUTE_ACCESS_MODE_AUTHENTICATED",
             Self::Ticket => "ROUTE_ACCESS_MODE_TICKET",
             Self::Open => "ROUTE_ACCESS_MODE_OPEN",
+            Self::NetworkPolicy => "ROUTE_ACCESS_MODE_NETWORK_POLICY",
         };
         serializer.serialize_str(variant)
     }
@@ -2296,6 +2635,7 @@ impl<'de> serde::Deserialize<'de> for RouteAccessMode {
             "ROUTE_ACCESS_MODE_AUTHENTICATED",
             "ROUTE_ACCESS_MODE_TICKET",
             "ROUTE_ACCESS_MODE_OPEN",
+            "ROUTE_ACCESS_MODE_NETWORK_POLICY",
         ];
 
         struct GeneratedVisitor;
@@ -2340,6 +2680,7 @@ impl<'de> serde::Deserialize<'de> for RouteAccessMode {
                     "ROUTE_ACCESS_MODE_AUTHENTICATED" => Ok(RouteAccessMode::Authenticated),
                     "ROUTE_ACCESS_MODE_TICKET" => Ok(RouteAccessMode::Ticket),
                     "ROUTE_ACCESS_MODE_OPEN" => Ok(RouteAccessMode::Open),
+                    "ROUTE_ACCESS_MODE_NETWORK_POLICY" => Ok(RouteAccessMode::NetworkPolicy),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }
@@ -3204,21 +3545,15 @@ impl serde::Serialize for ServiceEndpoint {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
-        if !self.address.is_empty() {
-            len += 1;
-        }
-        if self.port != 0 {
+        if !self.endpoint_id.is_empty() {
             len += 1;
         }
         if self.protocol != 0 {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEndpoint", len)?;
-        if !self.address.is_empty() {
-            struct_ser.serialize_field("address", &self.address)?;
-        }
-        if self.port != 0 {
-            struct_ser.serialize_field("port", &self.port)?;
+        if !self.endpoint_id.is_empty() {
+            struct_ser.serialize_field("endpoint_id", &self.endpoint_id)?;
         }
         if self.protocol != 0 {
             let v = RouteProtocol::try_from(self.protocol)
@@ -3235,15 +3570,14 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
-            "address",
-            "port",
+            "endpoint_id",
+            "endpointId",
             "protocol",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
-            Address,
-            Port,
+            EndpointId,
             Protocol,
             __SkipField__,
         }
@@ -3267,8 +3601,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                         E: serde::de::Error,
                     {
                         match value {
-                            "address" => Ok(GeneratedField::Address),
-                            "port" => Ok(GeneratedField::Port),
+                            "endpointId" | "endpoint_id" => Ok(GeneratedField::EndpointId),
                             "protocol" => Ok(GeneratedField::Protocol),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
@@ -3289,24 +3622,15 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                let mut address__ = None;
-                let mut port__ = None;
+                let mut endpoint_id__ = None;
                 let mut protocol__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
-                        GeneratedField::Address => {
-                            if address__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("address"));
+                        GeneratedField::EndpointId => {
+                            if endpoint_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("endpointId"));
                             }
-                            address__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Port => {
-                            if port__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("port"));
-                            }
-                            port__ = 
-                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
-                            ;
+                            endpoint_id__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Protocol => {
                             if protocol__.is_some() {
@@ -3320,8 +3644,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                     }
                 }
                 Ok(ServiceEndpoint {
-                    address: address__.unwrap_or_default(),
-                    port: port__.unwrap_or_default(),
+                    endpoint_id: endpoint_id__.unwrap_or_default(),
                     protocol: protocol__.unwrap_or_default(),
                 })
             }
@@ -3829,7 +4152,7 @@ impl serde::Serialize for StaticBundle {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
-        if !self.store_ref.is_empty() {
+        if !self.app_id.is_empty() {
             len += 1;
         }
         if !self.digest.is_empty() {
@@ -3839,8 +4162,8 @@ impl serde::Serialize for StaticBundle {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.StaticBundle", len)?;
-        if !self.store_ref.is_empty() {
-            struct_ser.serialize_field("store_ref", &self.store_ref)?;
+        if !self.app_id.is_empty() {
+            struct_ser.serialize_field("app_id", &self.app_id)?;
         }
         if !self.digest.is_empty() {
             struct_ser.serialize_field("digest", &self.digest)?;
@@ -3858,8 +4181,8 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
-            "store_ref",
-            "storeRef",
+            "app_id",
+            "appId",
             "digest",
             "index_path",
             "indexPath",
@@ -3867,7 +4190,7 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
-            StoreRef,
+            AppId,
             Digest,
             IndexPath,
             __SkipField__,
@@ -3892,7 +4215,7 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
                         E: serde::de::Error,
                     {
                         match value {
-                            "storeRef" | "store_ref" => Ok(GeneratedField::StoreRef),
+                            "appId" | "app_id" => Ok(GeneratedField::AppId),
                             "digest" => Ok(GeneratedField::Digest),
                             "indexPath" | "index_path" => Ok(GeneratedField::IndexPath),
                             _ => Ok(GeneratedField::__SkipField__),
@@ -3914,16 +4237,16 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                let mut store_ref__ = None;
+                let mut app_id__ = None;
                 let mut digest__ = None;
                 let mut index_path__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
-                        GeneratedField::StoreRef => {
-                            if store_ref__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("storeRef"));
+                        GeneratedField::AppId => {
+                            if app_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("appId"));
                             }
-                            store_ref__ = Some(map_.next_value()?);
+                            app_id__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Digest => {
                             if digest__.is_some() {
@@ -3943,7 +4266,7 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
                     }
                 }
                 Ok(StaticBundle {
-                    store_ref: store_ref__.unwrap_or_default(),
+                    app_id: app_id__.unwrap_or_default(),
                     digest: digest__.unwrap_or_default(),
                     index_path: index_path__.unwrap_or_default(),
                 })
@@ -4148,6 +4471,80 @@ impl<'de> serde::Deserialize<'de> for ThemeUpdated {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.ThemeUpdated", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for TlsMode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "TLS_MODE_UNSPECIFIED",
+            Self::Passthrough => "TLS_MODE_PASSTHROUGH",
+            Self::Terminate => "TLS_MODE_TERMINATE",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for TlsMode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "TLS_MODE_UNSPECIFIED",
+            "TLS_MODE_PASSTHROUGH",
+            "TLS_MODE_TERMINATE",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = TlsMode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "TLS_MODE_UNSPECIFIED" => Ok(TlsMode::Unspecified),
+                    "TLS_MODE_PASSTHROUGH" => Ok(TlsMode::Passthrough),
+                    "TLS_MODE_TERMINATE" => Ok(TlsMode::Terminate),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }
 impl serde::Serialize for UpdateRouteRequest {
