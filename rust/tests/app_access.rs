@@ -42,7 +42,13 @@ fn launch() {
     let (address, fragment) = resp.launch_url.split_once('#').unwrap();
     assert_eq!(fragment, redeem.ticket);
     assert!(address.starts_with("https://"));
-    assert!(address.ends_with(&format!(".{}/", resp.app_domain)));
+    assert!(address.ends_with(&format!(
+        ".{}/.well-known/workfort/app-launch/",
+        resp.app_domain
+    )));
+    // A reloaded launch page sends an empty ticket with the session cookie.
+    let reload: RedeemAppTicketRequest = sample("pylon/v1/redeem_app_ticket_request_reload.json");
+    assert!(reload.ticket.is_empty());
     assert!(resp.ticket_expires_at.is_some());
 }
 

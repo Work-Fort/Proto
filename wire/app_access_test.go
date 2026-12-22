@@ -21,11 +21,14 @@ func appAccessSamples() map[string]proto.Message {
 			ProjectId: bundleProject, AppId: bundleApp, Digest: webBundleDigest,
 		},
 		"pylon/v1/create_app_launch_response.json": &pylonv1.CreateAppLaunchResponse{
-			LaunchUrl:       "https://k7q2m9.apps.example/#" + sampleTicket,
+			LaunchUrl:       "https://k7q2m9.apps.example/.well-known/workfort/app-launch/#" + sampleTicket,
 			AppDomain:       "apps.example",
 			TicketExpiresAt: timestamppb.New(firedAt.Add(time.Minute)),
 		},
 		"pylon/v1/redeem_app_ticket_request.json": &pylonv1.RedeemAppTicketRequest{Ticket: sampleTicket},
+		// A reloaded launch page sends an empty ticket and relies on the
+		// session cookie.
+		"pylon/v1/redeem_app_ticket_request_reload.json": &pylonv1.RedeemAppTicketRequest{},
 		"pylon/v1/redeem_app_ticket_response.json": &pylonv1.RedeemAppTicketResponse{
 			EntryPoint: "index.html",
 			Title:      "Antler Dash: Größe \"XL\"",
@@ -44,6 +47,10 @@ func appAccessSamples() map[string]proto.Message {
 	}
 }
 
+// appLaunchPath is the reserved path Pylon serves the launch page at on every
+// ticket origin.
+const appLaunchPath = "/.well-known/workfort/app-launch/"
+
 func TestAppAccessRoundTrip(t *testing.T) {
 	// A user named in the body is dropped: the type has nowhere to keep it.
 	var req pylonv1.CreateAppLaunchRequest
@@ -57,6 +64,9 @@ func TestAppAccessRoundTrip(t *testing.T) {
 	label, domain, _ := strings.Cut(u.Hostname(), ".")
 	if u.Scheme != "https" || label == "" || domain != resp.GetAppDomain() {
 		t.Errorf("launch URL %s isn't an https address under %s", u, resp.GetAppDomain())
+	}
+	if u.Path != appLaunchPath {
+		t.Errorf("launch URL %s isn't at the reserved launch path %s", u, appLaunchPath)
 	}
 	if u.Fragment != sampleTicket || u.RawQuery != "" || strings.Contains(u.Path, sampleTicket) {
 		t.Errorf("the ticket must be in the fragment only: %s", u)

@@ -207,6 +207,15 @@ const (
 	// Only signed-in callers the route's project allows. http and https only.
 	RouteAccessMode_ROUTE_ACCESS_MODE_AUTHENTICATED RouteAccessMode = 1
 	// A short-lived, single-use ticket opens a session. http and https only.
+	// See app_access.proto for the launch flow.
+	//
+	// The route's host (ListenerMatch.host) must be exactly one label followed
+	// by "." and the app domain (CreateAppLaunchResponse.app_domain); Pylon
+	// refuses any other host with invalid_route when the route is created. The
+	// launch origin is this fixed host, never a label made per launch or per
+	// user. Pylon serves the launch page and the redeem endpoint under the
+	// reserved path prefix "/.well-known/workfort/app-launch/" on the route's
+	// host and never forwards that prefix upstream.
 	RouteAccessMode_ROUTE_ACCESS_MODE_TICKET RouteAccessMode = 2
 	// Anyone who can reach the listener. http and https only, and needs an
 	// explicit policy grant (Access.policy_ref) to set.

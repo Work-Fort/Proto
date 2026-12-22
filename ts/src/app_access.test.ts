@@ -24,6 +24,7 @@ describe("app access", () => {
       [CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_app.json"],
       [CreateAppLaunchResponseSchema, "pylon/v1/create_app_launch_response.json"],
       [RedeemAppTicketRequestSchema, "pylon/v1/redeem_app_ticket_request.json"],
+      [RedeemAppTicketRequestSchema, "pylon/v1/redeem_app_ticket_request_reload.json"],
       [RedeemAppTicketResponseSchema, "pylon/v1/redeem_app_ticket_response.json"],
       [RedeemAppTicketResponseSchema, "pylon/v1/redeem_app_ticket_response_service.json"],
       [AppAccessErrorSchema, "pylon/v1/app_access_error_ticket_invalid.json"],
@@ -46,7 +47,12 @@ describe("app access", () => {
     expect(url.protocol).toBe("https:");
     expect(url.hostname.split(".").slice(1).join(".")).toBe(resp.appDomain);
     expect(url.hash).toBe(`#${ticket}`);
-    expect(url.pathname + url.search).toBe("/");
+    expect(url.pathname + url.search).toBe("/.well-known/workfort/app-launch/");
     expect(resp.ticketExpiresAt).toBeDefined();
+  });
+
+  it("sends an empty ticket when the launch page is reloaded", () => {
+    const reload = read(RedeemAppTicketRequestSchema, "pylon/v1/redeem_app_ticket_request_reload.json");
+    expect(reload.ticket).toBe("");
   });
 });

@@ -16,6 +16,27 @@
 //       the user on that origin and answers with the metadata the page needs
 //       to show and start the app.
 //
+// Origins
+// -------
+// The launch origin is the route's own fixed host (ListenerMatch.host in
+// route.proto), never a label made per launch or per user. A ticket route's
+// host must be exactly one label followed by "." and app_domain; Pylon
+// refuses any other host when the route is created. The app shell checks the
+// same rule on launch_url (see CreateAppLaunchResponse.app_domain).
+//
+// Launch page and redeem endpoint
+// -------------------------------
+// Pylon itself serves the launch page and the redeem endpoint on every ticket
+// origin, under the reserved path prefix "/.well-known/workfort/app-launch/":
+//
+//    GET  /.well-known/workfort/app-launch/         the launch page
+//    POST /.well-known/workfort/app-launch/redeem   RedeemAppTicketRequest
+//
+// Pylon never forwards any path under that prefix upstream, and apps must not
+// use it for their own content. This holds for ticket routes to a service
+// endpoint too: the service has no launch page of its own, so Pylon serves
+// it. Routes with another access mode have no launch page.
+//
 // The ticket is a short-lived credential: nobody may log it, store it or put
 // it in the path or query of a URL.
 //
@@ -32,7 +53,9 @@
 //    invalid_request       400   the request body isn't valid: neither or both
 //                                 of route_id and (project_id, app_id), missing
 //                                 or too long IDs, a digest that isn't 64
-//                                 lowercase hex characters, or not valid JSON.
+//                                 lowercase hex characters, a non-empty digest
+//                                 for a route to a service endpoint, or not
+//                                 valid JSON.
 //                                 413 instead when the body is too large. Also
 //                                 a route the user may see whose protocol isn't
 //                                 http or https, or whose access mode isn't
@@ -51,9 +74,11 @@
 //    ticket_invalid        403   the ticket is unknown, expired, already used
 //                                 or sent to the wrong host. Always this one
 //                                 code: the answer never says which
-//    session_expired       401   the launch page was reloaded, but the user's
-//                                 session for this app has ended. They need to
-//                                 launch the app again
+//    session_expired       401   the launch page was reloaded (a redeem
+//                                 request with an empty ticket), but the
+//                                 user's session for this app has ended: its
+//                                 time ran out, or the user signed out of
+//                                 WorkFort. They need to launch the app again
 //    rate_limited          429   too many launches by this user; try again
 //                                 later
 //    internal              500   Pylon failed in a way the caller can't fix;
@@ -91,15 +116,17 @@ pub struct CreateAppLaunchRequest {
     /// "latest". Empty means the build Pylon resolves: the digest of the route's
     /// static bundle. Set, it must equal that digest, or the request gets
     /// build_not_available. Must be empty for a route to a service endpoint,
-    /// which has no build.
+    /// which has no build: a non-empty digest there gets invalid_request.
     #[prost(string, tag="4")]
     pub digest: ::prost::alloc::string::String,
 }
 /// CreateAppLaunchResponse says where to open the app.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateAppLaunchResponse {
-    /// Absolute URL of the launch page, with the ticket in the fragment (after
-    /// "#"), never in the path or query. It has no user name or password. Open it
+    /// Absolute URL of the launch page on the route's own host, at the reserved
+    /// path "/.well-known/workfort/app-launch/" (for example
+    /// "<https://k7q2m9.apps.example/.well-known/workfort/app-launch/#<ticket>">),
+    /// with the ticket in the fragment (after "#"), never in the path or query. It has no user name or password. Open it
     /// unchanged, and never log or store it. The scheme is https, except in Local
     /// WorkFort: there it is http with a port, and only when app_domain is
     /// "localhost". The app shell refuses http for any other domain.
@@ -119,11 +146,18 @@ pub struct CreateAppLaunchResponse {
     #[prost(message, optional, tag="3")]
     pub ticket_expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
-/// RedeemAppTicketRequest is sent by the launch page to its own origin, as a
-/// POST body. A ticket works once, and only on the host it was made for.
+/// RedeemAppTicketRequest is sent by the launch page to its own origin, as the
+/// POST body of "/.well-known/workfort/app-launch/redeem". A ticket works once,
+/// and only on the host it was made for.
+///
+/// A reloaded launch page has no ticket any more: it sends this request with
+/// an empty ticket (the ProtoJSON body "{}") together with Pylon's session
+/// cookie for the origin. Pylon answers with RedeemAppTicketResponse while
+/// that session is live, and with session_expired once it has ended.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RedeemAppTicketRequest {
-    /// The ticket from the fragment of the launch URL. Opaque. Required.
+    /// The ticket from the fragment of the launch URL. Opaque. Required on the
+    /// first redeem; empty on a reload, which relies on the session cookie.
     #[prost(string, tag="1")]
     pub ticket: ::prost::alloc::string::String,
 }
@@ -651,6 +685,8 @@ pub struct RouteError {
 //                                 - a missing or wrong tls_mode
 //                                 - a static bundle behind a tcp, tls or udp
 //                                   listener
+//                                 - a ticket route whose host isn't exactly
+//                                   one label under the app domain
 //                                 - a missing access mode, or an access mode
 //                                   the protocol doesn't support (for example
 //                                   authenticated or ticket on tcp, tls or
@@ -798,6 +834,15 @@ pub enum RouteAccessMode {
     /// Only signed-in callers the route's project allows. http and https only.
     Authenticated = 1,
     /// A short-lived, single-use ticket opens a session. http and https only.
+    /// See app_access.proto for the launch flow.
+    ///
+    /// The route's host (ListenerMatch.host) must be exactly one label followed
+    /// by "." and the app domain (CreateAppLaunchResponse.app_domain); Pylon
+    /// refuses any other host with invalid_route when the route is created. The
+    /// launch origin is this fixed host, never a label made per launch or per
+    /// user. Pylon serves the launch page and the redeem endpoint under the
+    /// reserved path prefix "/.well-known/workfort/app-launch/" on the route's
+    /// host and never forwards that prefix upstream.
     Ticket = 2,
     /// Anyone who can reach the listener. http and https only, and needs an
     /// explicit policy grant (Access.policy_ref) to set.

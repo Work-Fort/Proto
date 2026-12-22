@@ -57,7 +57,7 @@ export type CreateAppLaunchRequest = Message<"workfort.pylon.v1.CreateAppLaunchR
    * "latest". Empty means the build Pylon resolves: the digest of the route's
    * static bundle. Set, it must equal that digest, or the request gets
    * build_not_available. Must be empty for a route to a service endpoint,
-   * which has no build.
+   * which has no build: a non-empty digest there gets invalid_request.
    *
    * @generated from field: string digest = 4;
    */
@@ -78,8 +78,10 @@ export const CreateAppLaunchRequestSchema: GenMessage<CreateAppLaunchRequest> = 
  */
 export type CreateAppLaunchResponse = Message<"workfort.pylon.v1.CreateAppLaunchResponse"> & {
   /**
-   * Absolute URL of the launch page, with the ticket in the fragment (after
-   * "#"), never in the path or query. It has no user name or password. Open it
+   * Absolute URL of the launch page on the route's own host, at the reserved
+   * path "/.well-known/workfort/app-launch/" (for example
+   * "https://k7q2m9.apps.example/.well-known/workfort/app-launch/#<ticket>"),
+   * with the ticket in the fragment (after "#"), never in the path or query. It has no user name or password. Open it
    * unchanged, and never log or store it. The scheme is https, except in Local
    * WorkFort: there it is http with a port, and only when app_domain is
    * "localhost". The app shell refuses http for any other domain.
@@ -118,14 +120,21 @@ export const CreateAppLaunchResponseSchema: GenMessage<CreateAppLaunchResponse> 
   messageDesc(file_workfort_pylon_v1_app_access, 1);
 
 /**
- * RedeemAppTicketRequest is sent by the launch page to its own origin, as a
- * POST body. A ticket works once, and only on the host it was made for.
+ * RedeemAppTicketRequest is sent by the launch page to its own origin, as the
+ * POST body of "/.well-known/workfort/app-launch/redeem". A ticket works once,
+ * and only on the host it was made for.
+ *
+ * A reloaded launch page has no ticket any more: it sends this request with
+ * an empty ticket (the ProtoJSON body "{}") together with Pylon's session
+ * cookie for the origin. Pylon answers with RedeemAppTicketResponse while
+ * that session is live, and with session_expired once it has ended.
  *
  * @generated from message workfort.pylon.v1.RedeemAppTicketRequest
  */
 export type RedeemAppTicketRequest = Message<"workfort.pylon.v1.RedeemAppTicketRequest"> & {
   /**
-   * The ticket from the fragment of the launch URL. Opaque. Required.
+   * The ticket from the fragment of the launch URL. Opaque. Required on the
+   * first redeem; empty on a reload, which relies on the session cookie.
    *
    * @generated from field: string ticket = 1;
    */

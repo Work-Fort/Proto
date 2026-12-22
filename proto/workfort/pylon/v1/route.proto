@@ -89,6 +89,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                                - a missing or wrong tls_mode
 //                                - a static bundle behind a tcp, tls or udp
 //                                  listener
+//                                - a ticket route whose host isn't exactly
+//                                  one label under the app domain
 //                                - a missing access mode, or an access mode
 //                                  the protocol doesn't support (for example
 //                                  authenticated or ticket on tcp, tls or
@@ -159,6 +161,15 @@ enum RouteAccessMode {
   // Only signed-in callers the route's project allows. http and https only.
   ROUTE_ACCESS_MODE_AUTHENTICATED = 1;
   // A short-lived, single-use ticket opens a session. http and https only.
+  // See app_access.proto for the launch flow.
+  //
+  // The route's host (ListenerMatch.host) must be exactly one label followed
+  // by "." and the app domain (CreateAppLaunchResponse.app_domain); Pylon
+  // refuses any other host with invalid_route when the route is created. The
+  // launch origin is this fixed host, never a label made per launch or per
+  // user. Pylon serves the launch page and the redeem endpoint under the
+  // reserved path prefix "/.well-known/workfort/app-launch/" on the route's
+  // host and never forwards that prefix upstream.
   ROUTE_ACCESS_MODE_TICKET = 2;
   // Anyone who can reach the listener. http and https only, and needs an
   // explicit policy grant (Access.policy_ref) to set.

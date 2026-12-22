@@ -46,7 +46,7 @@ type CreateAppLaunchRequest struct {
 	// "latest". Empty means the build Pylon resolves: the digest of the route's
 	// static bundle. Set, it must equal that digest, or the request gets
 	// build_not_available. Must be empty for a route to a service endpoint,
-	// which has no build.
+	// which has no build: a non-empty digest there gets invalid_request.
 	Digest        string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -113,8 +113,10 @@ func (x *CreateAppLaunchRequest) GetDigest() string {
 // CreateAppLaunchResponse says where to open the app.
 type CreateAppLaunchResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Absolute URL of the launch page, with the ticket in the fragment (after
-	// "#"), never in the path or query. It has no user name or password. Open it
+	// Absolute URL of the launch page on the route's own host, at the reserved
+	// path "/.well-known/workfort/app-launch/" (for example
+	// "https://k7q2m9.apps.example/.well-known/workfort/app-launch/#<ticket>"),
+	// with the ticket in the fragment (after "#"), never in the path or query. It has no user name or password. Open it
 	// unchanged, and never log or store it. The scheme is https, except in Local
 	// WorkFort: there it is http with a port, and only when app_domain is
 	// "localhost". The app shell refuses http for any other domain.
@@ -185,11 +187,18 @@ func (x *CreateAppLaunchResponse) GetTicketExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// RedeemAppTicketRequest is sent by the launch page to its own origin, as a
-// POST body. A ticket works once, and only on the host it was made for.
+// RedeemAppTicketRequest is sent by the launch page to its own origin, as the
+// POST body of "/.well-known/workfort/app-launch/redeem". A ticket works once,
+// and only on the host it was made for.
+//
+// A reloaded launch page has no ticket any more: it sends this request with
+// an empty ticket (the ProtoJSON body "{}") together with Pylon's session
+// cookie for the origin. Pylon answers with RedeemAppTicketResponse while
+// that session is live, and with session_expired once it has ended.
 type RedeemAppTicketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The ticket from the fragment of the launch URL. Opaque. Required.
+	// The ticket from the fragment of the launch URL. Opaque. Required on the
+	// first redeem; empty on a reload, which relies on the session cookie.
 	Ticket        string `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
