@@ -19,9 +19,25 @@ where
     let msg: T = from_wire_json(&raw).unwrap();
     let again: T = from_wire_json(&to_wire_json(&msg).unwrap()).unwrap();
     assert_eq!(again, msg, "{name}");
-    let want: serde_json::Value = serde_json::from_str(&raw).unwrap();
-    assert_eq!(to_wire_value(&msg).unwrap(), want, "{name}");
+    // Rust writes timestamps with +00:00 instead of Z (see wire.rs) and
+    // Struct numbers as floats.
+    let want: serde_json::Value = serde_json::from_str(&raw.replace("Z\"", "+00:00\"")).unwrap();
+    assert_eq!(integral(to_wire_value(&msg).unwrap()), want, "{name}");
     msg
+}
+
+/// Writes whole floats (Struct numbers) as integers.
+fn integral(v: serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    match v {
+        Value::Number(n) => match n.as_f64() {
+            Some(f) if n.is_f64() && f.fract() == 0.0 => Value::from(f as i64),
+            _ => Value::Number(n),
+        },
+        Value::Array(a) => Value::Array(a.into_iter().map(integral).collect()),
+        Value::Object(o) => Value::Object(o.into_iter().map(|(k, v)| (k, integral(v))).collect()),
+        other => other,
+    }
 }
 
 #[test]
@@ -30,7 +46,10 @@ fn flow_holds() {
     let hold: Hold = sample("flow/v1/hold_paused_unconfirmed.json");
     assert_eq!(hold.generation, 3);
     assert_eq!(hold.state, "paused_unconfirmed");
-    assert!(matches!(hold.attempt.and_then(|a| a.attempt), Some(Attempt::Worker(_))));
+    assert!(matches!(
+        hold.attempt.and_then(|a| a.attempt),
+        Some(Attempt::Worker(_))
+    ));
     let _: Hold = sample("flow/v1/hold_released.json");
     let _: ReleaseHoldRequest = sample("flow/v1/release_hold_request.json");
     let active: ActiveHoldResponse = sample("flow/v1/active_hold_response.json");
@@ -47,7 +66,10 @@ fn runner_control() {
     let _: RunnerInterrupt = sample("adjutant/v1/runner_interrupt.json");
     let _: RunnerRelease = sample("adjutant/v1/runner_release.json");
     let q: RunnerControlStatus = sample("adjutant/v1/runner_control_status_quiesced.json");
-    assert!(matches!(q.attempt.and_then(|a| a.attempt), Some(Attempt::Agent(_))));
+    assert!(matches!(
+        q.attempt.and_then(|a| a.attempt),
+        Some(Attempt::Agent(_))
+    ));
     let r: RunnerControlStatus = sample("adjutant/v1/runner_control_status_refused.json");
     assert_eq!(r.reason, "stale_generation");
 }
