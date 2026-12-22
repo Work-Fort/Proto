@@ -110,16 +110,31 @@ pub struct UpstreamEventPage {
     #[prost(bool, tag="6")]
     pub has_more: bool,
 }
-// Private web bundles: immutable static web builds (for example a Redot web
-// export) that Combine stores file by file, and the pointer that says which
-// build of a game is live on a channel. Bodies are snake_case ProtoJSON.
-// Written by Nexus's output collector, promoted by Flow, read by Pylon and
-// Scope. File contents are never carried in these messages.
+// Private web bundles: immutable static web builds of a web app (for example
+// a Redot web export or a single-page app) that Combine stores file by file,
+// and the pointer that says which build of an app is live on a channel.
+// Bodies are snake_case ProtoJSON. Written by Nexus's output collector,
+// promoted by Flow, read by Pylon and Scope; any catalog or launcher can sit
+// in front of them. File contents are never carried in these messages.
+//
+// App ID and the deprecated game_id
+// ---------------------------------
+// An app is named by app_id: a stable ID, unique in the project, that never
+// changes when the app is renamed. Messages that carry an app also have the
+// deprecated game_id from before the rename, kept only until every client
+// sends app_id. During the migration:
+//    - if game_id and app_id are both set and differ, the request is refused
+//      with invalid_request, before any authorization;
+//    - a request with only game_id is read as if app_id had that value, once,
+//      where the request enters Combine;
+//    - access checks and storage use only that canonical app_id;
+//    - responses set app_id, and also set game_id to the same value for
+//      readers that don't know app_id yet.
 //
 // Bundle digest
 // -------------
 // The digest is the lowercase hex SHA-256 of the canonical form of the file
-// index plus the launch metadata. It does not cover itself. Project, game,
+// index plus the launch metadata. It does not cover itself. Project, app,
 // source SHA and job are in the receipt only, so identical content built from
 // two commits has one digest and two receipts.
 //
@@ -175,7 +190,8 @@ pub struct UpstreamEventPage {
 //    code            HTTP  meaning
 //    invalid_request 400   the request contradicts itself or has a value that
 //                          isn't allowed, for example all_projects together
-//                          with project_ids, or an unknown visibility
+//                          with project_ids, an unknown visibility, or
+//                          game_id and app_id set to different values
 //    invalid_bundle  422   the file index or launch metadata breaks a rule
 //    invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
 //    too_large       413   over the limit on bundle size, file size or number
@@ -187,12 +203,12 @@ pub struct UpstreamEventPage {
 //                          size; nothing is stored and the file can be sent
 //                          again
 //    missing_files   409   complete was called before every file was uploaded
-//    job_conflict    409   the job already completed an upload for this game
+//    job_conflict    409   the job already completed an upload for this app
 //                          with different content or another source SHA; never
 //                          sent before that upload was completed.
 //                          existing_receipt has the receipt
 //    no_receipt      422   promotion target without a receipt for the same
-//                          project, game, source SHA and digest
+//                          project, app, source SHA and digest
 //    stale_revision  409   expected_prior_revision isn't the current revision
 //
 // A caller without access to a project gets the service's usual permission
@@ -217,16 +233,18 @@ pub struct WebBundleFile {
     #[prost(string, tag="4")]
     pub media_type: ::prost::alloc::string::String,
 }
-/// WebBundleLaunch is the launch metadata: what a launcher needs to show and
-/// start the bundle. It is covered by the digest, so it can't change without a
-/// new build.
+/// WebBundleLaunch is the app metadata: what a launcher needs to show and
+/// start the app. It is covered by the digest, so it can't change without a
+/// new build. Only entry_point is required: the title, cover and controls are
+/// optional, and an app without them is valid.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct WebBundleLaunch {
     /// Path in the file index of the page to open (for example "index.html").
     /// Required.
     #[prost(string, tag="1")]
     pub entry_point: ::prost::alloc::string::String,
-    /// Plain-text title shown to players. Required.
+    /// Plain-text title shown to users. Optional: empty when the app has none,
+    /// and a launcher then shows something else, such as the app ID.
     #[prost(string, tag="2")]
     pub title: ::prost::alloc::string::String,
     /// Path in the file index of the cover image, empty when there is none. The
@@ -235,14 +253,15 @@ pub struct WebBundleLaunch {
     /// Combine checks the content, not the name or the media type.
     #[prost(string, tag="3")]
     pub cover: ::prost::alloc::string::String,
-    /// Controls to show players, in display order.
+    /// Controls to show users, in display order. Optional: empty when the app
+    /// describes none.
     #[prost(message, repeated, tag="4")]
     pub controls: ::prost::alloc::vec::Vec<WebBundleControl>,
 }
 /// WebBundleControl describes one control in plain text.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WebBundleControl {
-    /// What the player uses (for example "Arrow keys").
+    /// What the user presses or uses (for example "Arrow keys").
     #[prost(string, tag="1")]
     pub input: ::prost::alloc::string::String,
     /// What it does (for example "Move").
@@ -278,8 +297,9 @@ pub struct BeginWebBundleUploadRequest {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID, unique in the project. It never changes when the game is
-    /// renamed.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Exact commit the bundle was built from: the full lowercase hex commit
@@ -288,11 +308,15 @@ pub struct BeginWebBundleUploadRequest {
     pub source_sha: ::prost::alloc::string::String,
     /// ID of the trusted job that built the bundle, set by the uploading service
     /// (Nexus), never by the project's build script. A job uploads at most one
-    /// bundle per game.
+    /// bundle per app.
     #[prost(string, tag="4")]
     pub job_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="5")]
     pub manifest: ::core::option::Option<WebBundleManifest>,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="6")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// BeginWebBundleUploadResponse says what to send next.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -356,7 +380,9 @@ pub struct WebBundleReceipt {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Full lowercase hex SHA of the commit the bundle was built from.
@@ -372,9 +398,13 @@ pub struct WebBundleReceipt {
     /// When the upload was completed.
     #[prost(message, optional, tag="6")]
     pub uploaded_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="7")]
+    pub app_id: ::prost::alloc::string::String,
 }
 // ---------------------------------------------------------------------------
-// Promotion: which build of a game is live on a channel. Flow decides,
+// Promotion: which build of an app is live on a channel. Flow decides,
 // Combine stores.
 
 /// WebBundleReleaseTarget is everything a promotion is approved for. Flow
@@ -385,7 +415,9 @@ pub struct WebBundleReleaseTarget {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Open lowercase channel name (for example "live", "preview").
@@ -403,15 +435,21 @@ pub struct WebBundleReleaseTarget {
     /// (int64).
     #[prost(int64, optional, tag="6")]
     pub expected_prior_revision: ::core::option::Option<i64>,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="7")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// WebBundlePromotion is the promotion pointer: the build that is live for one
-/// project, game and channel.
+/// project, app and channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WebBundlePromotion {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Open lowercase channel name.
@@ -431,6 +469,10 @@ pub struct WebBundlePromotion {
     /// When this revision was made.
     #[prost(message, optional, tag="7")]
     pub promoted_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="8")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// PromoteWebBundleRequest makes a build live on a channel. Rollback is the
 /// same request with an older build. Repeating the request that made the
@@ -449,7 +491,7 @@ pub struct PromoteWebBundleResponse {
     pub promotion: ::core::option::Option<WebBundlePromotion>,
 }
 // ---------------------------------------------------------------------------
-// Visibility: who may see and play the promoted builds of a game on one
+// Visibility: who may see and open the promoted builds of an app on one
 // channel. The owning team sets it.
 //
 // Visibility is an open lowercase string:
@@ -462,13 +504,15 @@ pub struct PromoteWebBundleResponse {
 // another. It covers the builds that are or were promoted on that channel;
 // builds that were never promoted on it stay with the owning team.
 
-/// WebBundleVisibility is the setting for one project, game and channel.
+/// WebBundleVisibility is the setting for one project, app and channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WebBundleVisibility {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Open lowercase channel name.
@@ -479,7 +523,7 @@ pub struct WebBundleVisibility {
     #[prost(string, tag="4")]
     pub visibility: ::prost::alloc::string::String,
     /// Who changed the setting last. Unset when nobody ever changed it, and when
-    /// the caller isn't in the owning team: other players never see its members.
+    /// the caller isn't in the owning team: other users never see its members.
     #[prost(message, optional, tag="5")]
     pub updated_by: ::core::option::Option<super::super::common::v1::ActorRef>,
     /// When the setting was changed last. Unset whenever updated_by is.
@@ -489,20 +533,31 @@ pub struct WebBundleVisibility {
     /// control; Combine checks again on every change.
     #[prost(bool, tag="7")]
     pub can_change: bool,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="8")]
+    pub app_id: ::prost::alloc::string::String,
 }
-/// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
-/// All fields are required.
+/// GetWebBundleVisibilityRequest reads the setting of one channel of an app.
+/// app_id (or, during the migration, game_id), project_id
+/// and channel are required.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetWebBundleVisibilityRequest {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Open lowercase channel name.
     #[prost(string, tag="3")]
     pub channel: ::prost::alloc::string::String,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="4")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// GetWebBundleVisibilityResponse carries the current setting.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -510,14 +565,17 @@ pub struct GetWebBundleVisibilityResponse {
     #[prost(message, optional, tag="1")]
     pub visibility: ::core::option::Option<WebBundleVisibility>,
 }
-/// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
-/// Other channels keep theirs. All fields are required.
+/// SetWebBundleVisibilityRequest changes the setting of one channel of an app.
+/// Other channels keep theirs. app_id (or, during the migration,
+/// game_id), project_id, channel and visibility are required.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetWebBundleVisibilityRequest {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Open lowercase channel name.
@@ -527,6 +585,10 @@ pub struct SetWebBundleVisibilityRequest {
     /// invalid_request and changes nothing.
     #[prost(string, tag="4")]
     pub visibility: ::prost::alloc::string::String,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="5")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// SetWebBundleVisibilityResponse carries the setting after the change.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -548,12 +610,12 @@ pub struct ListPromotedWebBundlesRequest {
     /// skipped without an error.
     #[prost(string, repeated, tag="1")]
     pub project_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Case-insensitive text to find in the game's title or in the display name
+    /// Case-insensitive text to find in the app's title or in the display name
     /// of the team that owns it; a match in either is enough. Empty matches every
-    /// game.
+    /// app.
     #[prost(string, tag="2")]
     pub title_query: ::prost::alloc::string::String,
-    /// Only this channel; empty means every channel, with one entry per game and
+    /// Only this channel; empty means every channel, with one entry per app and
     /// channel.
     #[prost(string, tag="3")]
     pub channel: ::prost::alloc::string::String,
@@ -565,19 +627,19 @@ pub struct ListPromotedWebBundlesRequest {
     /// Empty for the first page.
     #[prost(string, tag="5")]
     pub page_token: ::prost::alloc::string::String,
-    /// True lists every project, still only the games the caller may see. Sending
+    /// True lists every project, still only the apps the caller may see. Sending
     /// project_ids as well is refused with invalid_request. False or missing
     /// lists project_ids only.
     #[prost(bool, tag="6")]
     pub all_projects: bool,
-    /// Hive team IDs: keep only games owned by one of these teams. Empty means no
+    /// Hive team IDs: keep only apps owned by one of these teams. Empty means no
     /// team filter. It only narrows what all_projects or project_ids selects and
     /// never adds anything, so with neither of them the list stays empty.
     #[prost(string, repeated, tag="7")]
     pub team_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ListPromotedWebBundlesResponse is one page, in a stable order: by title,
-/// then project ID, game ID and channel.
+/// then project ID, app ID and channel.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListPromotedWebBundlesResponse {
     #[prost(message, repeated, tag="1")]
@@ -587,7 +649,7 @@ pub struct ListPromotedWebBundlesResponse {
     pub next_page_token: ::prost::alloc::string::String,
 }
 /// PromotedWebBundle is one live build with what a launcher shows for it. The
-/// project and team names are there for every caller who may see the game, also
+/// project and team names are there for every caller who may see the app, also
 /// outside the owning team, so a launcher needs no access to Hive.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PromotedWebBundle {
@@ -595,7 +657,7 @@ pub struct PromotedWebBundle {
     pub promotion: ::core::option::Option<WebBundlePromotion>,
     #[prost(message, optional, tag="2")]
     pub launch: ::core::option::Option<WebBundleLaunch>,
-    /// Who may see the game on this entry's channel: "team" or "signed_in". Read
+    /// Who may see the app on this entry's channel: "team" or "signed_in". Read
     /// an empty or unknown value as "team".
     #[prost(string, tag="3")]
     pub visibility: ::prost::alloc::string::String,
@@ -611,14 +673,16 @@ pub struct PromotedWebBundle {
     #[prost(string, tag="6")]
     pub team_display_name: ::prost::alloc::string::String,
 }
-/// ListWebBundleBuildsRequest lists every stored build of one game, promoted
+/// ListWebBundleBuildsRequest lists every stored build of one app, promoted
 /// or not.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListWebBundleBuildsRequest {
     /// Hive project ID.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Deprecated: use app_id. Same value as app_id, see "App ID and the
+    /// deprecated game_id" above.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub game_id: ::prost::alloc::string::String,
     /// Maximum builds to return; 0 means the server default. The server may
@@ -628,6 +692,10 @@ pub struct ListWebBundleBuildsRequest {
     /// next_page_token of the previous page. Empty for the first page.
     #[prost(string, tag="4")]
     pub page_token: ::prost::alloc::string::String,
+    /// Stable app ID, unique in the project. It never changes when the app is
+    /// renamed. See "App ID and the deprecated game_id" above.
+    #[prost(string, tag="5")]
+    pub app_id: ::prost::alloc::string::String,
 }
 /// ListWebBundleBuildsResponse is one page of builds, newest upload first.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -638,7 +706,7 @@ pub struct ListWebBundleBuildsResponse {
     #[prost(string, tag="2")]
     pub next_page_token: ::prost::alloc::string::String,
 }
-/// WebBundleBuild is one build of a game.
+/// WebBundleBuild is one build of an app.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WebBundleBuild {
     /// The build's receipt: source SHA, digest, job and upload time.

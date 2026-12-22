@@ -114,7 +114,7 @@ fn promotion() {
     assert_eq!(entry.visibility, "signed_in");
     assert_eq!(entry.project_name, "Antler Dash");
     assert_eq!(entry.team_id, "team_moose");
-    assert_eq!(entry.team_display_name, "Moose Games");
+    assert_eq!(entry.team_display_name, "Moose Studio");
 
     let all: ListPromotedWebBundlesRequest =
         sample("combine/v1/list_promoted_web_bundles_request_all_projects.json");
