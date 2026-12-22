@@ -113,6 +113,22 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 // unknown, malformed or unauthorized owner (BeginWebBundleUploadRequest.owner)
 // gets the same forbidden, with the same message, as any other refusal: the
 // answer never tells which principals exist or may upload.
+//
+// Reading a build for a user
+// --------------------------
+// A service with bundle:read and bundle:act-for-user (Pylon) reads one build
+// on behalf of a signed-in user:
+//   GET|HEAD <base>/manifests/{project_id}/{app_id}/{digest}
+//            WebBundleManifest of the build
+//   GET|HEAD <base>/files/{project_id}/{app_id}/{digest}/{path}
+//            the raw bytes of one file in the index, with Range, ETag, the
+//            stored media type and nosniff
+// <base> is the base path of the workfort.combine.v1.web-bundle capability.
+// The user's OIDC subject travels in exactly one X-WorkFort-User-Subject
+// header; a missing or repeated header is 400. The calling service sets it
+// itself and drops any copy a client sent. A build the user may not open, an
+// unknown build and an unknown path all get the same 404; 403 means the
+// service lacks a right.
 
 // WebBundleFile is one entry of the file index.
 message WebBundleFile {
