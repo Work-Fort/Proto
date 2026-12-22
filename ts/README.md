@@ -2,7 +2,7 @@
 
 WorkFort shared Protobuf bindings and `snake_case` ProtoJSON wire helpers for TypeScript.
 
-The package ships the generated [Protobuf-ES](https://github.com/bufbuild/protobuf-es) schemas for every `workfort.*.v1` package (common, flow, combine, hive, sharkfin, pylon, nexus, adjutant) and helpers that encode and decode them as deterministic `snake_case` ProtoJSON and [Standard Webhooks](https://www.standardwebhooks.com/) bodies (`{type, timestamp, data}`).
+The package ships the generated [Protobuf-ES](https://github.com/bufbuild/protobuf-es) schemas for every `workfort.*.v1` package (common, flow, combine, hive, sharkfin, pylon, nexus, adjutant, arcade) and helpers that encode and decode them as deterministic `snake_case` ProtoJSON and [Standard Webhooks](https://www.standardwebhooks.com/) bodies (`{type, timestamp, data}`).
 
 ## Install
 

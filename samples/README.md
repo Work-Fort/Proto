@@ -34,6 +34,28 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/list_promoted_web_bundles_request.json` | `workfort.combine.v1.ListPromotedWebBundlesRequest` |
 | `combine/v1/list_promoted_web_bundles_response.json` | `workfort.combine.v1.ListPromotedWebBundlesResponse` |
 | `combine/v1/list_web_bundle_builds_response.json` | `workfort.combine.v1.ListWebBundleBuildsResponse` (two commits, one digest) |
+| `arcade/v1/list_save_slots_request.json` | `workfort.arcade.v1.ListSaveSlotsRequest` |
+| `arcade/v1/list_save_slots_response.json` | `workfort.arcade.v1.ListSaveSlotsResponse` (own, forked, shared and empty slots) |
+| `arcade/v1/list_save_snapshots_response.json` | `workfort.arcade.v1.ListSaveSnapshotsResponse` (a conflict and normal history) |
+| `arcade/v1/fork_save_snapshot_request.json` | `workfort.arcade.v1.ForkSaveSnapshotRequest` |
+| `arcade/v1/fork_save_snapshot_response.json` | `workfort.arcade.v1.ForkSaveSnapshotResponse` |
+| `arcade/v1/share_save_snapshot_request.json` | `workfort.arcade.v1.ShareSaveSnapshotRequest` |
+| `arcade/v1/list_save_invitations_response.json` | `workfort.arcade.v1.ListSaveInvitationsResponse` (`received`) |
+| `arcade/v1/accept_save_invitation_request.json` | `workfort.arcade.v1.AcceptSaveInvitationRequest` |
+| `arcade/v1/accept_save_invitation_response.json` | `workfort.arcade.v1.AcceptSaveInvitationResponse` |
+| `arcade/v1/decline_save_invitation_response.json` | `workfort.arcade.v1.DeclineSaveInvitationResponse` |
+| `arcade/v1/load_save_request.json` | `workfort.arcade.v1.LoadSaveRequest` |
+| `arcade/v1/load_save_response.json` | `workfort.arcade.v1.LoadSaveResponse` |
+| `arcade/v1/load_save_response_empty.json` | `workfort.arcade.v1.LoadSaveResponse` (empty slot) |
+| `arcade/v1/begin_save_request.json` | `workfort.arcade.v1.BeginSaveRequest` |
+| `arcade/v1/begin_save_request_first.json` | `workfort.arcade.v1.BeginSaveRequest` (empty slot: revision 0 is sent) |
+| `arcade/v1/begin_save_response.json` | `workfort.arcade.v1.BeginSaveResponse` |
+| `arcade/v1/complete_save_response.json` | `workfort.arcade.v1.CompleteSaveResponse` |
+| `arcade/v1/save_error_not_found.json` | `workfort.arcade.v1.SaveError` (`404`) |
+| `arcade/v1/save_error_stale_revision.json` | `workfort.arcade.v1.SaveError` (`409`: kept as a conflict) |
+| `arcade/v1/save_error_wrong_game.json` | `workfort.arcade.v1.SaveError` (`422`) |
+| `arcade/v1/save_error_too_large.json` | `workfort.arcade.v1.SaveError` (`413`) |
+| `arcade/v1/save_error_too_many_requests.json` | `workfort.arcade.v1.SaveError` (`429`) |
 | `flow/v1/work_item_gate.json` | `workfort.flow.v1.WorkItemGate` (`GET /v1/items/{id}/gate`) |
 | `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (nothing allowed, no target) |
 | `nexus/v1/job_finished_bundle_receipt.json` | `workfort.nexus.v1.JobFinished` (with a bundle receipt) |
