@@ -110,6 +110,435 @@ pub struct UpstreamEventPage {
     #[prost(bool, tag="6")]
     pub has_more: bool,
 }
+// Private web bundles: immutable static web builds (for example a Redot web
+// export) that Combine stores file by file, and the pointer that says which
+// build of a game is live on a channel. Bodies are snake_case ProtoJSON.
+// Written by Nexus's output collector, promoted by Flow, read by Pylon and
+// Scope. File contents are never carried in these messages.
+//
+// Bundle digest
+// -------------
+// The digest is the lowercase hex SHA-256 of the canonical form of the file
+// index plus the launch metadata. It does not cover itself. Project, game,
+// source SHA and job are in the receipt only, so identical content built from
+// two commits has one digest and two receipts.
+//
+// The canonical form is a sequence of fields. Each field is written as
+//
+//      <n>:<bytes>\n
+//
+// where <bytes> is the value in UTF-8, <n> is its length in bytes (not
+// characters) and \n is one line feed (0x0A), also after the last field.
+// Numbers, <n> included, are ASCII decimal without sign or leading zeros
+// ("0" for zero). An empty string is "0:\n". The fields are, in order:
+//
+//    1. the literal "workfort.combine.v1.web-bundle"
+//    2. launch.entry_point
+//    3. launch.title
+//    4. launch.cover (empty when there is no cover)
+//    5. the number of launch.controls
+//    6. for each control, in the order given: input, action
+//    7. the number of files
+//    8. for each file, sorted by path: path, sha256, size, media_type
+//
+// Files are sorted by the UTF-8 bytes of their path, compared as unsigned
+// bytes. This is not the default string order of JavaScript or Java, which
+// compare UTF-16 units. The order of files in a message doesn't matter; the
+// order of controls does. Values are hashed exactly as given, with no Unicode
+// normalization, trimming or case change: a value that breaks a rule is
+// refused, never corrected.
+//
+// A field added to these messages later is not covered by the digest unless
+// field 1 changes too, so existing digests never change meaning.
+//
+// samples/combine/v1/web_bundle_canonical.txt has the exact bytes for
+// samples/combine/v1/begin_web_bundle_upload_request.json. Their digest is
+// 0b84c0e90dccc32642f2638cfa41ba5107ccf4ba9a813545dda6809ca6bf1ef7.
+//
+// Path rules
+// ----------
+// A path (WebBundleFile.path) is relative to the bundle root and already
+// normalized. Combine refuses the upload with invalid_bundle unless each path:
+//    - is valid UTF-8 in Unicode NFC, 1 to 1024 bytes long;
+//    - uses "/" as its only separator, and has no "\" and no control
+//      characters (U+0000 to U+001F, U+007F);
+//    - doesn't start or end with "/" and has no empty, "." or ".." segment;
+//    - is unique in the bundle, compared byte by byte (case matters).
+// A path is literal text, not a URL: "%2e" is three characters and is never
+// decoded. Clients percent-encode a path when they put it in a URL.
+//
+// Error codes
+// -----------
+// Errors carry WebBundleError with one of these codes (open strings, more can
+// be added):
+//
+//    code            HTTP  meaning
+//    invalid_bundle  422   the file index or launch metadata breaks a rule
+//    invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
+//    too_large       413   over the limit on bundle size, file size or number
+//                          of files; never succeeds unchanged
+//    over_budget     507   no room left in the total storage budget, which
+//                          counts uploads in progress; nothing is deleted to
+//                          make room
+//    hash_mismatch   422   the bytes sent for a file don't match its SHA-256 or
+//                          size; nothing is stored and the file can be sent
+//                          again
+//    missing_files   409   complete was called before every file was uploaded
+//    job_conflict    409   the job already uploaded different content, or named
+//                          a different source SHA
+//    no_receipt      422   promotion target without a receipt for the same
+//                          project, game, source SHA and digest
+//    stale_revision  409   expected_prior_revision isn't the current revision
+//
+// A caller without access to a project gets the service's usual permission
+// error, not one of these codes.
+
+/// WebBundleFile is one entry of the file index.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleFile {
+    /// Normalized relative path (for example "index.html"); see the path rules
+    /// above.
+    #[prost(string, tag="1")]
+    pub path: ::prost::alloc::string::String,
+    /// SHA-256 of the content, 64 lowercase hex characters.
+    #[prost(string, tag="2")]
+    pub sha256: ::prost::alloc::string::String,
+    /// Size in bytes, 0 or more. JSON string in ProtoJSON (int64), left out when
+    /// 0.
+    #[prost(int64, tag="3")]
+    pub size: i64,
+    /// Media type the file is served with (for example "application/wasm" or
+    /// "text/html; charset=utf-8"). Required; printable ASCII.
+    #[prost(string, tag="4")]
+    pub media_type: ::prost::alloc::string::String,
+}
+/// WebBundleLaunch is the launch metadata: what a launcher needs to show and
+/// start the bundle. It is covered by the digest, so it can't change without a
+/// new build.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WebBundleLaunch {
+    /// Path in the file index of the page to open (for example "index.html").
+    /// Required.
+    #[prost(string, tag="1")]
+    pub entry_point: ::prost::alloc::string::String,
+    /// Plain-text title shown to players. Required.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// Path in the file index of the cover image, empty when there is none. The
+    /// file must be PNG, JPEG or WebP and within Combine's cover size limit,
+    /// never SVG: a team supplies it and it is served on Scope's own address.
+    /// Combine checks the content, not the name or the media type.
+    #[prost(string, tag="3")]
+    pub cover: ::prost::alloc::string::String,
+    /// Controls to show players, in display order.
+    #[prost(message, repeated, tag="4")]
+    pub controls: ::prost::alloc::vec::Vec<WebBundleControl>,
+}
+/// WebBundleControl describes one control in plain text.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleControl {
+    /// What the player uses (for example "Arrow keys").
+    #[prost(string, tag="1")]
+    pub input: ::prost::alloc::string::String,
+    /// What it does (for example "Move").
+    #[prost(string, tag="2")]
+    pub action: ::prost::alloc::string::String,
+}
+/// WebBundleManifest is the content of a bundle: exactly what the digest
+/// covers.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WebBundleManifest {
+    /// The file index, in any order.
+    #[prost(message, repeated, tag="1")]
+    pub files: ::prost::alloc::vec::Vec<WebBundleFile>,
+    #[prost(message, optional, tag="2")]
+    pub launch: ::core::option::Option<WebBundleLaunch>,
+}
+// ---------------------------------------------------------------------------
+// Upload: begin, send each missing file, complete. Uploading never changes
+// what is live on a channel.
+
+/// BeginWebBundleUploadRequest declares the whole bundle, so Combine can check
+/// it and reserve space before any file is sent. Repeating the request for the
+/// same job and content resumes the upload, or returns the receipt if it is
+/// complete.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BeginWebBundleUploadRequest {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID, unique in the project. It never changes when the game is
+    /// renamed.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Exact commit the bundle was built from: the full lowercase hex commit
+    /// SHA, never a branch, tag or short SHA.
+    #[prost(string, tag="3")]
+    pub source_sha: ::prost::alloc::string::String,
+    /// ID of the trusted job that built the bundle, set by the uploading service
+    /// (Nexus), never by the project's build script. A job uploads at most one
+    /// bundle per game.
+    #[prost(string, tag="4")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub manifest: ::core::option::Option<WebBundleManifest>,
+}
+/// BeginWebBundleUploadResponse says what to send next.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BeginWebBundleUploadResponse {
+    /// Opaque upload ID for the file and complete calls. Empty when receipt is
+    /// set.
+    #[prost(string, tag="1")]
+    pub upload_id: ::prost::alloc::string::String,
+    /// SHA-256 of each file still to send, each listed once. Files the project
+    /// already stores are left out. Empty when every file is already stored: go
+    /// straight to complete.
+    #[prost(string, repeated, tag="2")]
+    pub missing_sha256: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// When an unfinished upload is dropped and its reserved space released.
+    #[prost(message, optional, tag="3")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Set when this job already completed the same upload; nothing is left to
+    /// do.
+    #[prost(message, optional, tag="4")]
+    pub receipt: ::core::option::Option<WebBundleReceipt>,
+}
+/// UploadWebBundleFileRequest names the file being sent. Both fields travel in
+/// the URL: the HTTP body is the file's raw bytes, streamed, never ProtoJSON.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadWebBundleFileRequest {
+    #[prost(string, tag="1")]
+    pub upload_id: ::prost::alloc::string::String,
+    /// SHA-256 of the content, as declared in the file index.
+    #[prost(string, tag="2")]
+    pub sha256: ::prost::alloc::string::String,
+}
+/// UploadWebBundleFileResponse confirms that the file matched its declared
+/// SHA-256 and size and is stored. Sending a stored file again also succeeds.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadWebBundleFileResponse {
+    #[prost(string, tag="1")]
+    pub sha256: ::prost::alloc::string::String,
+    /// Size in bytes. JSON string in ProtoJSON (int64), left out when 0.
+    #[prost(int64, tag="2")]
+    pub size: i64,
+}
+/// CompleteWebBundleUploadRequest finishes an upload once every file is
+/// stored.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CompleteWebBundleUploadRequest {
+    #[prost(string, tag="1")]
+    pub upload_id: ::prost::alloc::string::String,
+}
+/// CompleteWebBundleUploadResponse carries the receipt. Repeating the call
+/// returns the same receipt.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CompleteWebBundleUploadResponse {
+    #[prost(message, optional, tag="1")]
+    pub receipt: ::core::option::Option<WebBundleReceipt>,
+}
+/// WebBundleReceipt is Combine's proof that it checked and stored a bundle for
+/// one build. Combine computes the digest; other services pass the receipt on
+/// unchanged. A build without a receipt can't be promoted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleReceipt {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Full lowercase hex SHA of the commit the bundle was built from.
+    #[prost(string, tag="3")]
+    pub source_sha: ::prost::alloc::string::String,
+    /// ID of the trusted job that built the bundle.
+    #[prost(string, tag="4")]
+    pub job_id: ::prost::alloc::string::String,
+    /// Bundle digest: 64 lowercase hex characters, defined at the top of this
+    /// file.
+    #[prost(string, tag="5")]
+    pub digest: ::prost::alloc::string::String,
+    /// When the upload was completed.
+    #[prost(message, optional, tag="6")]
+    pub uploaded_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+// ---------------------------------------------------------------------------
+// Promotion: which build of a game is live on a channel. Flow decides,
+// Combine stores.
+
+/// WebBundleReleaseTarget is everything a promotion is approved for. Flow
+/// saves it when a work item enters the gate (workfort.flow.v1.WorkItemGate)
+/// and sends exactly the same target to Combine after approval.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleReleaseTarget {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Open lowercase channel name (for example "live", "preview").
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// Full lowercase hex commit SHA of the build.
+    #[prost(string, tag="4")]
+    pub source_sha: ::prost::alloc::string::String,
+    /// Bundle digest of the build. For a rollback, the digest of an older build.
+    #[prost(string, tag="5")]
+    pub digest: ::prost::alloc::string::String,
+    /// Revision of the channel's promotion that this one replaces; 0 when nothing
+    /// was ever promoted on it. Required: a request without it is refused, and
+    /// presence keeps 0 distinct from a forgotten value. JSON string in ProtoJSON
+    /// (int64).
+    #[prost(int64, optional, tag="6")]
+    pub expected_prior_revision: ::core::option::Option<i64>,
+}
+/// WebBundlePromotion is the promotion pointer: the build that is live for one
+/// project, game and channel.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundlePromotion {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Open lowercase channel name.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// Bundle digest of the live build.
+    #[prost(string, tag="4")]
+    pub digest: ::prost::alloc::string::String,
+    /// Starts at 1 and goes up by 1 with each promotion on this channel,
+    /// rollbacks included. JSON string in ProtoJSON (int64).
+    #[prost(int64, tag="5")]
+    pub revision: i64,
+    /// Commit of the live build. Two commits can share a digest, so the digest
+    /// alone doesn't name the build.
+    #[prost(string, tag="6")]
+    pub source_sha: ::prost::alloc::string::String,
+    /// When this revision was made.
+    #[prost(message, optional, tag="7")]
+    pub promoted_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// PromoteWebBundleRequest makes a build live on a channel. Rollback is the
+/// same request with an older build. Repeating the request that made the
+/// current revision succeeds without a new revision; otherwise, a target whose
+/// expected_prior_revision isn't the current revision gets 409 stale_revision
+/// and changes nothing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PromoteWebBundleRequest {
+    #[prost(message, optional, tag="1")]
+    pub target: ::core::option::Option<WebBundleReleaseTarget>,
+}
+/// PromoteWebBundleResponse carries the channel's promotion after the call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PromoteWebBundleResponse {
+    #[prost(message, optional, tag="1")]
+    pub promotion: ::core::option::Option<WebBundlePromotion>,
+}
+// ---------------------------------------------------------------------------
+// Lists.
+
+/// ListPromotedWebBundlesRequest lists what is live. The caller's access, the
+/// project set, the channel and the title search are all applied before paging.
+/// Sent as a POST body, because the project set can be too long for a URL.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPromotedWebBundlesRequest {
+    /// Hive project IDs to list. An empty set never means all projects: it
+    /// returns an empty list. Projects the caller can't see are skipped without
+    /// an error.
+    #[prost(string, repeated, tag="1")]
+    pub project_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Case-insensitive text to find in the title; empty matches every title.
+    #[prost(string, tag="2")]
+    pub title_query: ::prost::alloc::string::String,
+    /// Only this channel; empty means every channel, with one entry per game and
+    /// channel.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// Maximum entries to return; 0 means the server default. The server may
+    /// return fewer.
+    #[prost(int32, tag="4")]
+    pub page_size: i32,
+    /// next_page_token of the previous page, with the other fields unchanged.
+    /// Empty for the first page.
+    #[prost(string, tag="5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListPromotedWebBundlesResponse is one page, in a stable order: by title,
+/// then project ID, game ID and channel.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPromotedWebBundlesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub bundles: ::prost::alloc::vec::Vec<PromotedWebBundle>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// PromotedWebBundle is one live build with what a launcher shows for it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PromotedWebBundle {
+    #[prost(message, optional, tag="1")]
+    pub promotion: ::core::option::Option<WebBundlePromotion>,
+    #[prost(message, optional, tag="2")]
+    pub launch: ::core::option::Option<WebBundleLaunch>,
+}
+/// ListWebBundleBuildsRequest lists every stored build of one game, promoted
+/// or not.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListWebBundleBuildsRequest {
+    /// Hive project ID.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Maximum builds to return; 0 means the server default. The server may
+    /// return fewer.
+    #[prost(int32, tag="3")]
+    pub page_size: i32,
+    /// next_page_token of the previous page. Empty for the first page.
+    #[prost(string, tag="4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListWebBundleBuildsResponse is one page of builds, newest upload first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListWebBundleBuildsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub builds: ::prost::alloc::vec::Vec<WebBundleBuild>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// WebBundleBuild is one build of a game.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleBuild {
+    /// The build's receipt: source SHA, digest, job and upload time.
+    #[prost(message, optional, tag="1")]
+    pub receipt: ::core::option::Option<WebBundleReceipt>,
+    /// Channels whose promotion names this source SHA and digest, sorted by
+    /// name. Empty when the build isn't live anywhere.
+    #[prost(string, repeated, tag="2")]
+    pub live_channels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+// ---------------------------------------------------------------------------
+// Errors.
+
+/// WebBundleError is the body of a refused web bundle request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebBundleError {
+    /// Open lowercase code; see the error codes at the top of this file.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Plain-language explanation. Never carries secrets.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// With stale_revision: the channel's current promotion. Unset when nothing
+    /// was ever promoted on it.
+    #[prost(message, optional, tag="3")]
+    pub current_promotion: ::core::option::Option<WebBundlePromotion>,
+}
 // Native Combine repository Standard Webhooks payloads. Each event message is
 // the envelope `data` for the event types named in its comment and carries an
 // EventMeta. Actions, statuses, states and access levels are open lowercase

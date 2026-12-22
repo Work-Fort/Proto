@@ -201,6 +201,29 @@ pub struct JobFinished {
     /// Schemaless escape hatch.
     #[prost(message, optional, tag="10")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Combine's receipt, passed on unchanged. Set only when the job uploaded a
+    /// web bundle. Fields 11 to 19 are left free for other event fields.
+    #[prost(message, optional, tag="20")]
+    pub bundle_receipt: ::core::option::Option<super::super::combine::v1::WebBundleReceipt>,
+}
+/// JobOutputSink says where Nexus uploads a job's outputs once its last step
+/// succeeds. Nexus uploads with its own identity, so build scripts never see
+/// the target or any credentials. It names no channel: uploading never changes
+/// what is live.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobOutputSink {
+    /// Open lowercase sink type (for example "combine-bundle").
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Hive project ID.
+    #[prost(string, tag="2")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID in the project.
+    #[prost(string, tag="3")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Names of the job outputs that form the bundle.
+    #[prost(string, repeated, tag="4")]
+    pub output_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// VmRef identifies a Nexus VM or worker and its current state.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -1,0 +1,368 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Private web bundles: immutable static web builds (for example a Redot web
+// export) that Combine stores file by file, and the pointer that says which
+// build of a game is live on a channel. Bodies are snake_case ProtoJSON.
+// Written by Nexus's output collector, promoted by Flow, read by Pylon and
+// Scope. File contents are never carried in these messages.
+//
+// Bundle digest
+// -------------
+// The digest is the lowercase hex SHA-256 of the canonical form of the file
+// index plus the launch metadata. It does not cover itself. Project, game,
+// source SHA and job are in the receipt only, so identical content built from
+// two commits has one digest and two receipts.
+//
+// The canonical form is a sequence of fields. Each field is written as
+//
+//     <n>:<bytes>\n
+//
+// where <bytes> is the value in UTF-8, <n> is its length in bytes (not
+// characters) and \n is one line feed (0x0A), also after the last field.
+// Numbers, <n> included, are ASCII decimal without sign or leading zeros
+// ("0" for zero). An empty string is "0:\n". The fields are, in order:
+//
+//   1. the literal "workfort.combine.v1.web-bundle"
+//   2. launch.entry_point
+//   3. launch.title
+//   4. launch.cover (empty when there is no cover)
+//   5. the number of launch.controls
+//   6. for each control, in the order given: input, action
+//   7. the number of files
+//   8. for each file, sorted by path: path, sha256, size, media_type
+//
+// Files are sorted by the UTF-8 bytes of their path, compared as unsigned
+// bytes. This is not the default string order of JavaScript or Java, which
+// compare UTF-16 units. The order of files in a message doesn't matter; the
+// order of controls does. Values are hashed exactly as given, with no Unicode
+// normalization, trimming or case change: a value that breaks a rule is
+// refused, never corrected.
+//
+// A field added to these messages later is not covered by the digest unless
+// field 1 changes too, so existing digests never change meaning.
+//
+// samples/combine/v1/web_bundle_canonical.txt has the exact bytes for
+// samples/combine/v1/begin_web_bundle_upload_request.json. Their digest is
+// 0b84c0e90dccc32642f2638cfa41ba5107ccf4ba9a813545dda6809ca6bf1ef7.
+//
+// Path rules
+// ----------
+// A path (WebBundleFile.path) is relative to the bundle root and already
+// normalized. Combine refuses the upload with invalid_bundle unless each path:
+//   - is valid UTF-8 in Unicode NFC, 1 to 1024 bytes long;
+//   - uses "/" as its only separator, and has no "\" and no control
+//     characters (U+0000 to U+001F, U+007F);
+//   - doesn't start or end with "/" and has no empty, "." or ".." segment;
+//   - is unique in the bundle, compared byte by byte (case matters).
+// A path is literal text, not a URL: "%2e" is three characters and is never
+// decoded. Clients percent-encode a path when they put it in a URL.
+//
+// Error codes
+// -----------
+// Errors carry WebBundleError with one of these codes (open strings, more can
+// be added):
+//
+//   code            HTTP  meaning
+//   invalid_bundle  422   the file index or launch metadata breaks a rule
+//   invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
+//   too_large       413   over the limit on bundle size, file size or number
+//                         of files; never succeeds unchanged
+//   over_budget     507   no room left in the total storage budget, which
+//                         counts uploads in progress; nothing is deleted to
+//                         make room
+//   hash_mismatch   422   the bytes sent for a file don't match its SHA-256 or
+//                         size; nothing is stored and the file can be sent
+//                         again
+//   missing_files   409   complete was called before every file was uploaded
+//   job_conflict    409   the job already uploaded different content, or named
+//                         a different source SHA
+//   no_receipt      422   promotion target without a receipt for the same
+//                         project, game, source SHA and digest
+//   stale_revision  409   expected_prior_revision isn't the current revision
+//
+// A caller without access to a project gets the service's usual permission
+// error, not one of these codes.
+
+// WebBundleFile is one entry of the file index.
+message WebBundleFile {
+  // Normalized relative path (for example "index.html"); see the path rules
+  // above.
+  string path = 1;
+  // SHA-256 of the content, 64 lowercase hex characters.
+  string sha256 = 2;
+  // Size in bytes, 0 or more. JSON string in ProtoJSON (int64), left out when
+  // 0.
+  int64 size = 3;
+  // Media type the file is served with (for example "application/wasm" or
+  // "text/html; charset=utf-8"). Required; printable ASCII.
+  string media_type = 4;
+}
+
+// WebBundleLaunch is the launch metadata: what a launcher needs to show and
+// start the bundle. It is covered by the digest, so it can't change without a
+// new build.
+message WebBundleLaunch {
+  // Path in the file index of the page to open (for example "index.html").
+  // Required.
+  string entry_point = 1;
+  // Plain-text title shown to players. Required.
+  string title = 2;
+  // Path in the file index of the cover image, empty when there is none. The
+  // file must be PNG, JPEG or WebP and within Combine's cover size limit,
+  // never SVG: a team supplies it and it is served on Scope's own address.
+  // Combine checks the content, not the name or the media type.
+  string cover = 3;
+  // Controls to show players, in display order.
+  repeated WebBundleControl controls = 4;
+}
+
+// WebBundleControl describes one control in plain text.
+message WebBundleControl {
+  // What the player uses (for example "Arrow keys").
+  string input = 1;
+  // What it does (for example "Move").
+  string action = 2;
+}
+
+// WebBundleManifest is the content of a bundle: exactly what the digest
+// covers.
+message WebBundleManifest {
+  // The file index, in any order.
+  repeated WebBundleFile files = 1;
+  WebBundleLaunch launch = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Upload: begin, send each missing file, complete. Uploading never changes
+// what is live on a channel.
+
+// BeginWebBundleUploadRequest declares the whole bundle, so Combine can check
+// it and reserve space before any file is sent. Repeating the request for the
+// same job and content resumes the upload, or returns the receipt if it is
+// complete.
+message BeginWebBundleUploadRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID, unique in the project. It never changes when the game is
+  // renamed.
+  string game_id = 2;
+  // Exact commit the bundle was built from: the full lowercase hex commit
+  // SHA, never a branch, tag or short SHA.
+  string source_sha = 3;
+  // ID of the trusted job that built the bundle, set by the uploading service
+  // (Nexus), never by the project's build script. A job uploads at most one
+  // bundle per game.
+  string job_id = 4;
+  WebBundleManifest manifest = 5;
+}
+
+// BeginWebBundleUploadResponse says what to send next.
+message BeginWebBundleUploadResponse {
+  // Opaque upload ID for the file and complete calls. Empty when receipt is
+  // set.
+  string upload_id = 1;
+  // SHA-256 of each file still to send, each listed once. Files the project
+  // already stores are left out. Empty when every file is already stored: go
+  // straight to complete.
+  repeated string missing_sha256 = 2;
+  // When an unfinished upload is dropped and its reserved space released.
+  google.protobuf.Timestamp expires_at = 3;
+  // Set when this job already completed the same upload; nothing is left to
+  // do.
+  WebBundleReceipt receipt = 4;
+}
+
+// UploadWebBundleFileRequest names the file being sent. Both fields travel in
+// the URL: the HTTP body is the file's raw bytes, streamed, never ProtoJSON.
+message UploadWebBundleFileRequest {
+  string upload_id = 1;
+  // SHA-256 of the content, as declared in the file index.
+  string sha256 = 2;
+}
+
+// UploadWebBundleFileResponse confirms that the file matched its declared
+// SHA-256 and size and is stored. Sending a stored file again also succeeds.
+message UploadWebBundleFileResponse {
+  string sha256 = 1;
+  // Size in bytes. JSON string in ProtoJSON (int64), left out when 0.
+  int64 size = 2;
+}
+
+// CompleteWebBundleUploadRequest finishes an upload once every file is
+// stored.
+message CompleteWebBundleUploadRequest {
+  string upload_id = 1;
+}
+
+// CompleteWebBundleUploadResponse carries the receipt. Repeating the call
+// returns the same receipt.
+message CompleteWebBundleUploadResponse {
+  WebBundleReceipt receipt = 1;
+}
+
+// WebBundleReceipt is Combine's proof that it checked and stored a bundle for
+// one build. Combine computes the digest; other services pass the receipt on
+// unchanged. A build without a receipt can't be promoted.
+message WebBundleReceipt {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Full lowercase hex SHA of the commit the bundle was built from.
+  string source_sha = 3;
+  // ID of the trusted job that built the bundle.
+  string job_id = 4;
+  // Bundle digest: 64 lowercase hex characters, defined at the top of this
+  // file.
+  string digest = 5;
+  // When the upload was completed.
+  google.protobuf.Timestamp uploaded_at = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Promotion: which build of a game is live on a channel. Flow decides,
+// Combine stores.
+
+// WebBundleReleaseTarget is everything a promotion is approved for. Flow
+// saves it when a work item enters the gate (workfort.flow.v1.WorkItemGate)
+// and sends exactly the same target to Combine after approval.
+message WebBundleReleaseTarget {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Open lowercase channel name (for example "live", "preview").
+  string channel = 3;
+  // Full lowercase hex commit SHA of the build.
+  string source_sha = 4;
+  // Bundle digest of the build. For a rollback, the digest of an older build.
+  string digest = 5;
+  // Revision of the channel's promotion that this one replaces; 0 when nothing
+  // was ever promoted on it. Required: a request without it is refused, and
+  // presence keeps 0 distinct from a forgotten value. JSON string in ProtoJSON
+  // (int64).
+  optional int64 expected_prior_revision = 6;
+}
+
+// WebBundlePromotion is the promotion pointer: the build that is live for one
+// project, game and channel.
+message WebBundlePromotion {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Open lowercase channel name.
+  string channel = 3;
+  // Bundle digest of the live build.
+  string digest = 4;
+  // Starts at 1 and goes up by 1 with each promotion on this channel,
+  // rollbacks included. JSON string in ProtoJSON (int64).
+  int64 revision = 5;
+  // Commit of the live build. Two commits can share a digest, so the digest
+  // alone doesn't name the build.
+  string source_sha = 6;
+  // When this revision was made.
+  google.protobuf.Timestamp promoted_at = 7;
+}
+
+// PromoteWebBundleRequest makes a build live on a channel. Rollback is the
+// same request with an older build. Repeating the request that made the
+// current revision succeeds without a new revision; otherwise, a target whose
+// expected_prior_revision isn't the current revision gets 409 stale_revision
+// and changes nothing.
+message PromoteWebBundleRequest {
+  WebBundleReleaseTarget target = 1;
+}
+
+// PromoteWebBundleResponse carries the channel's promotion after the call.
+message PromoteWebBundleResponse {
+  WebBundlePromotion promotion = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Lists.
+
+// ListPromotedWebBundlesRequest lists what is live. The caller's access, the
+// project set, the channel and the title search are all applied before paging.
+// Sent as a POST body, because the project set can be too long for a URL.
+message ListPromotedWebBundlesRequest {
+  // Hive project IDs to list. An empty set never means all projects: it
+  // returns an empty list. Projects the caller can't see are skipped without
+  // an error.
+  repeated string project_ids = 1;
+  // Case-insensitive text to find in the title; empty matches every title.
+  string title_query = 2;
+  // Only this channel; empty means every channel, with one entry per game and
+  // channel.
+  string channel = 3;
+  // Maximum entries to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 4;
+  // next_page_token of the previous page, with the other fields unchanged.
+  // Empty for the first page.
+  string page_token = 5;
+}
+
+// ListPromotedWebBundlesResponse is one page, in a stable order: by title,
+// then project ID, game ID and channel.
+message ListPromotedWebBundlesResponse {
+  repeated PromotedWebBundle bundles = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// PromotedWebBundle is one live build with what a launcher shows for it.
+message PromotedWebBundle {
+  WebBundlePromotion promotion = 1;
+  WebBundleLaunch launch = 2;
+}
+
+// ListWebBundleBuildsRequest lists every stored build of one game, promoted
+// or not.
+message ListWebBundleBuildsRequest {
+  // Hive project ID.
+  string project_id = 1;
+  // Stable game ID in the project.
+  string game_id = 2;
+  // Maximum builds to return; 0 means the server default. The server may
+  // return fewer.
+  int32 page_size = 3;
+  // next_page_token of the previous page. Empty for the first page.
+  string page_token = 4;
+}
+
+// ListWebBundleBuildsResponse is one page of builds, newest upload first.
+message ListWebBundleBuildsResponse {
+  repeated WebBundleBuild builds = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// WebBundleBuild is one build of a game.
+message WebBundleBuild {
+  // The build's receipt: source SHA, digest, job and upload time.
+  WebBundleReceipt receipt = 1;
+  // Channels whose promotion names this source SHA and digest, sorted by
+  // name. Empty when the build isn't live anywhere.
+  repeated string live_channels = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Errors.
+
+// WebBundleError is the body of a refused web bundle request.
+message WebBundleError {
+  // Open lowercase code; see the error codes at the top of this file.
+  string code = 1;
+  // Plain-language explanation. Never carries secrets.
+  string message = 2;
+  // With stale_revision: the channel's current promotion. Unset when nothing
+  // was ever promoted on it.
+  WebBundlePromotion current_promotion = 3;
+}

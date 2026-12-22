@@ -25,6 +25,19 @@ that have no generated bindings (Scope's Android parser tests,
 | `policy/v1/validate_policy_response_comments_dropped.json` | `workfort.policy.v1.ValidatePolicyResponse` (`POST <base>/validate`: valid, but saving drops comments) |
 | `policy/v1/eval_response_who_may.json` | `workfort.policy.v1.EvalPolicyResponse` without a principal: an unexpanded team |
 | `policy/v1/eval_response_team_unknown.json` | `workfort.policy.v1.EvalPolicyResponse` denied: team membership unknown |
+| `combine/v1/begin_web_bundle_upload_request.json` | `workfort.combine.v1.BeginWebBundleUploadRequest` (its manifest is the digest sample) |
+| `combine/v1/begin_web_bundle_upload_response.json` | `workfort.combine.v1.BeginWebBundleUploadResponse` |
+| `combine/v1/complete_web_bundle_upload_response.json` | `workfort.combine.v1.CompleteWebBundleUploadResponse` (receipt with the known digest) |
+| `combine/v1/promote_web_bundle_request.json` | `workfort.combine.v1.PromoteWebBundleRequest` (first promotion, prior revision 0) |
+| `combine/v1/promote_web_bundle_response.json` | `workfort.combine.v1.PromoteWebBundleResponse` |
+| `combine/v1/web_bundle_error_stale_revision.json` | `workfort.combine.v1.WebBundleError` (`409`) |
+| `combine/v1/list_promoted_web_bundles_request.json` | `workfort.combine.v1.ListPromotedWebBundlesRequest` |
+| `combine/v1/list_promoted_web_bundles_response.json` | `workfort.combine.v1.ListPromotedWebBundlesResponse` |
+| `combine/v1/list_web_bundle_builds_response.json` | `workfort.combine.v1.ListWebBundleBuildsResponse` (two commits, one digest) |
+| `flow/v1/work_item_gate.json` | `workfort.flow.v1.WorkItemGate` (`GET /v1/items/{id}/gate`) |
+| `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (nothing allowed, no target) |
+| `nexus/v1/job_finished_bundle_receipt.json` | `workfort.nexus.v1.JobFinished` (with a bundle receipt) |
+| `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`).
@@ -34,3 +47,19 @@ For `policy/v1`, `<base>` is the path the service advertises in
 ```sh
 UPDATE_SAMPLES=1 go test ./wire -run TestSamples
 ```
+
+## Web bundle digest
+
+`combine/v1/web_bundle_canonical.txt` is not JSON: it holds the exact bytes
+that are hashed for the manifest in
+`combine/v1/begin_web_bundle_upload_request.json`. The rules are in
+`proto/workfort/combine/v1/web_bundle.proto`. To check an implementation,
+build the canonical form from the JSON, compare it with this file, and compare
+its SHA-256 with:
+
+```
+0b84c0e90dccc32642f2638cfa41ba5107ccf4ba9a813545dda6809ca6bf1ef7
+```
+
+The manifest lists its files out of order, and two of its paths sort
+differently in UTF-8 and UTF-16.
