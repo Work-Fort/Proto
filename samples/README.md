@@ -60,6 +60,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/work_item_gate_no_target.json` | `workfort.flow.v1.WorkItemGate` (nothing allowed, no target) |
 | `nexus/v1/job_finished_bundle_receipt.json` | `workfort.nexus.v1.JobFinished` (with a bundle receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
+| `pylon/v1/create_game_launch_request.json` | `workfort.pylon.v1.CreateGameLaunchRequest` |
+| `pylon/v1/create_game_launch_response.json` | `workfort.pylon.v1.CreateGameLaunchResponse` (made-up ticket) |
+| `pylon/v1/redeem_game_ticket_request.json` | `workfort.pylon.v1.RedeemGameTicketRequest` (made-up ticket) |
+| `pylon/v1/redeem_game_ticket_response.json` | `workfort.pylon.v1.RedeemGameTicketResponse` |
+| `pylon/v1/game_launch_error_ticket_invalid.json` | `workfort.pylon.v1.GameLaunchError` (`403`) |
+| `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`).

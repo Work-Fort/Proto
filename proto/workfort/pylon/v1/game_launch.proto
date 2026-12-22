@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Starting a game from Arcade. Bodies are snake_case ProtoJSON.
+//
+//   1. Scope sends CreateGameLaunchRequest to Pylon with the player's sign-in.
+//   2. Pylon answers with a launch URL on the game's own address. The URL
+//      carries a single-use ticket in its fragment, which browsers never send
+//      to a server.
+//   3. Scope checks the URL's host and opens the URL.
+//   4. The launch page removes the ticket from the address bar and sends it
+//      in RedeemGameTicketRequest to its own address. Pylon answers with what
+//      the page needs to show and start the game.
+//
+// The ticket is a short-lived credential: nobody may log it, store it or put
+// it in the path or query of a URL.
+//
+// Error codes
+// -----------
+// Errors carry GameLaunchError with one of these codes (open strings, more
+// can be added):
+//
+//   code                  HTTP  meaning
+//   no_access             404   the player may not open this game. Also the
+//                               answer when the project, game or build is
+//                               unknown to the player, so it never shows that
+//                               something exists
+//   build_not_available   409   the player may open the game, but this build
+//                               can't be played (for example, it was removed)
+//   ticket_invalid        403   the ticket is unknown, expired, already used
+//                               or sent to the wrong host. Always this one
+//                               code: the answer never says which
+//   session_expired       401   the launch page was reloaded, but the player's
+//                               session for this game has ended. They need to
+//                               open the game again from Arcade
+//   rate_limited          429   too many launches by this player; try again
+//                               later
+//   upstream_unreachable  502   Pylon couldn't reach a service it needs; the
+//                               same launch can be tried again later
+//
+// A launch request without a valid sign-in gets Pylon's usual sign-in error,
+// not one of these codes.
+
+// CreateGameLaunchRequest asks Pylon to start one build of a game for the
+// signed-in player.
+//
+// The player is always taken from the request's sign-in, never from the body.
+// There is no player field on purpose: don't add one, and ignore anything in
+// the body that claims to name a player.
+message CreateGameLaunchRequest {
+  // Hive project ID. Required.
+  string project_id = 1;
+  // Stable game ID, unique in the project. It never changes when the game is
+  // renamed. Required.
+  string game_id = 2;
+  // Digest of the build to play: 64 lowercase hex characters. Required; never
+  // "latest".
+  string bundle_digest = 3;
+  // Opaque ID of the save slot to play in. Compare for equality only.
+  // Required. Naming a slot gives no access to it: it must belong to the
+  // signed-in player.
+  string slot_id = 4;
+}
+
+// CreateGameLaunchResponse says where to open the game.
+message CreateGameLaunchResponse {
+  // Absolute URL of the launch page, with the ticket in the fragment (after
+  // "#"), never in the path or query. It has no user name or password. Open it
+  // unchanged, and never log or store it. The scheme is https, except in Local
+  // WorkFort: there it is http with a port, and only when game_domain is
+  // "localhost". Scope refuses http for any other domain.
+  string launch_url = 1;
+  // Domain all game addresses are under (for example "games.example"):
+  // lowercase host name only, without scheme, port, wildcard or leading or
+  // trailing dot. Before opening launch_url, Scope checks that its host is
+  // exactly one label followed by "." and this domain. Comparing only the end
+  // of the text isn't enough: "evilgames.example" must fail. In Local WorkFort
+  // it is "localhost", still without a port, and Scope also checks that the
+  // port of launch_url is the game port it chose.
+  string game_domain = 2;
+  // When the ticket stops working. An expired or used ticket needs a new
+  // launch request.
+  google.protobuf.Timestamp ticket_expires_at = 3;
+}
+
+// RedeemGameTicketRequest is sent by the launch page to its own address, as a
+// POST body. A ticket works once, and only on the host it was made for.
+message RedeemGameTicketRequest {
+  // The ticket from the fragment of the launch URL. Opaque. Required.
+  string ticket = 1;
+}
+
+// RedeemGameTicketResponse is what the launch page needs to show and start
+// the game. Pylon also answers with it when the page is reloaded while the
+// player's session for this game is still live. A game's team supplies these
+// values: show them as plain text, never as HTML.
+message RedeemGameTicketResponse {
+  // Path in the bundle of the page to open (for example "index.html"),
+  // relative and without a leading "/". It is literal text, not a URL:
+  // percent-encode each segment to put it in one.
+  string entry_point = 1;
+  // Plain-text title of the game.
+  string title = 2;
+  // Controls to show the player, in display order. Left out of ProtoJSON when
+  // empty.
+  repeated GameControl controls = 3;
+}
+
+// GameControl describes one control in plain text.
+message GameControl {
+  // What the player uses (for example "Arrow keys").
+  string input = 1;
+  // What it does (for example "Move").
+  string action = 2;
+}
+
+// GameLaunchError is the body of a refused launch or redeem request.
+message GameLaunchError {
+  // Open lowercase code; see the error codes at the top of this file.
+  string code = 1;
+  // Plain-language explanation. Never carries the ticket or other secrets,
+  // and with ticket_invalid never says why the ticket was refused.
+  string message = 2;
+}

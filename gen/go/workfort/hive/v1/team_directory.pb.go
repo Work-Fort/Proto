@@ -102,7 +102,11 @@ type DirectoryTeam struct {
 	SharkfinHandle *string `protobuf:"bytes,4,opt,name=sharkfin_handle,json=sharkfinHandle,proto3,oneof" json:"sharkfin_handle,omitempty"`
 	// Effective members. Left out of ProtoJSON when empty: readers must accept
 	// a team without members.
-	Members       []*DirectoryTeamMember `protobuf:"bytes,5,rep,name=members,proto3" json:"members,omitempty"`
+	Members []*DirectoryTeamMember `protobuf:"bytes,5,rep,name=members,proto3" json:"members,omitempty"`
+	// Projects the team owns; each project has exactly one owning team. Left out
+	// of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
+	// same, so readers must take a missing list as "owns no projects".
+	Projects      []*DirectoryProject `protobuf:"bytes,6,rep,name=projects,proto3" json:"projects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -172,6 +176,68 @@ func (x *DirectoryTeam) GetMembers() []*DirectoryTeamMember {
 	return nil
 }
 
+func (x *DirectoryTeam) GetProjects() []*DirectoryProject {
+	if x != nil {
+		return x.Projects
+	}
+	return nil
+}
+
+// DirectoryProject is one project owned by a team.
+type DirectoryProject struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Hive project ID. Match projects by this ID only.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Display name. It can change, so never match on it.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DirectoryProject) Reset() {
+	*x = DirectoryProject{}
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DirectoryProject) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DirectoryProject) ProtoMessage() {}
+
+func (x *DirectoryProject) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DirectoryProject.ProtoReflect.Descriptor instead.
+func (*DirectoryProject) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *DirectoryProject) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DirectoryProject) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 // DirectoryTeamMember is an effective member of a team.
 type DirectoryTeamMember struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -189,7 +255,7 @@ type DirectoryTeamMember struct {
 
 func (x *DirectoryTeamMember) Reset() {
 	*x = DirectoryTeamMember{}
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -201,7 +267,7 @@ func (x *DirectoryTeamMember) String() string {
 func (*DirectoryTeamMember) ProtoMessage() {}
 
 func (x *DirectoryTeamMember) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -214,7 +280,7 @@ func (x *DirectoryTeamMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryTeamMember.ProtoReflect.Descriptor instead.
 func (*DirectoryTeamMember) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{2}
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *DirectoryTeamMember) GetKind() string {
@@ -255,14 +321,18 @@ const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
 	"\x05teams\x18\x02 \x03(\v2\x1f.workfort.hive.v1.DirectoryTeamR\x05teams\x12\"\n" +
 	"\n" +
 	"team_count\x18\x03 \x01(\x05H\x00R\tteamCount\x88\x01\x01B\r\n" +
-	"\v_team_count\"\xd9\x01\n" +
+	"\v_team_count\"\x99\x02\n" +
 	"\rDirectoryTeam\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12,\n" +
 	"\x0fsharkfin_handle\x18\x04 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x12?\n" +
-	"\amembers\x18\x05 \x03(\v2%.workfort.hive.v1.DirectoryTeamMemberR\amembersB\x12\n" +
-	"\x10_sharkfin_handle\"\x8b\x01\n" +
+	"\amembers\x18\x05 \x03(\v2%.workfort.hive.v1.DirectoryTeamMemberR\amembers\x12>\n" +
+	"\bprojects\x18\x06 \x03(\v2\".workfort.hive.v1.DirectoryProjectR\bprojectsB\x12\n" +
+	"\x10_sharkfin_handle\"6\n" +
+	"\x10DirectoryProject\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\x8b\x01\n" +
 	"\x13DirectoryTeamMember\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12\x1a\n" +
@@ -281,20 +351,22 @@ func file_workfort_hive_v1_team_directory_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_team_directory_proto_rawDescData
 }
 
-var file_workfort_hive_v1_team_directory_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_workfort_hive_v1_team_directory_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_workfort_hive_v1_team_directory_proto_goTypes = []any{
 	(*TeamDirectory)(nil),       // 0: workfort.hive.v1.TeamDirectory
 	(*DirectoryTeam)(nil),       // 1: workfort.hive.v1.DirectoryTeam
-	(*DirectoryTeamMember)(nil), // 2: workfort.hive.v1.DirectoryTeamMember
+	(*DirectoryProject)(nil),    // 2: workfort.hive.v1.DirectoryProject
+	(*DirectoryTeamMember)(nil), // 3: workfort.hive.v1.DirectoryTeamMember
 }
 var file_workfort_hive_v1_team_directory_proto_depIdxs = []int32{
 	1, // 0: workfort.hive.v1.TeamDirectory.teams:type_name -> workfort.hive.v1.DirectoryTeam
-	2, // 1: workfort.hive.v1.DirectoryTeam.members:type_name -> workfort.hive.v1.DirectoryTeamMember
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 1: workfort.hive.v1.DirectoryTeam.members:type_name -> workfort.hive.v1.DirectoryTeamMember
+	2, // 2: workfort.hive.v1.DirectoryTeam.projects:type_name -> workfort.hive.v1.DirectoryProject
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_team_directory_proto_init() }
@@ -310,7 +382,7 @@ func file_workfort_hive_v1_team_directory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_team_directory_proto_rawDesc), len(file_workfort_hive_v1_team_directory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
