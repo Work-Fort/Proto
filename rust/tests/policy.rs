@@ -1,0 +1,78 @@
+//! Eval bodies of the shared permission contract: paging, everything a person
+//! can do, and "anywhere"; and a rule with the bare `*`.
+
+use serde::{de::DeserializeOwned, Serialize};
+use workfort_proto::wire::{from_wire_json, to_wire_json, to_wire_value};
+use workfort_proto::workfort::policy::v1::*;
+
+fn read(name: &str) -> String {
+    let path = format!("{}/../samples/policy/v1/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(path).unwrap()
+}
+
+/// Reads a sample and checks that it survives a round trip.
+fn sample<T: Serialize + DeserializeOwned>(name: &str) -> T {
+    let raw = read(name);
+    let msg: T = from_wire_json(&raw).unwrap();
+    let want: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(to_wire_value(&msg).unwrap(), want, "{name}");
+    msg
+}
+
+#[test]
+fn who_may_page() {
+    let req: EvalPolicyRequest = sample("eval_request_who_may_page.json");
+    assert_eq!(req.principal, None);
+    assert_eq!(req.limit, Some(2));
+    assert_eq!(req.principal_query.as_deref(), Some("LEAD"));
+    let page: EvalPolicyResponse = sample("eval_response_who_may_page.json");
+    assert_eq!(page.decisions.len(), 2);
+    assert_eq!(page.total, Some(5));
+    assert!(page.next_page_token.is_some());
+
+    // No match: an explicit 0 and no next page.
+    let none: EvalPolicyResponse = from_wire_json(r#"{"decisions":[],"total":0}"#).unwrap();
+    assert_eq!((none.total, &none.next_page_token), (Some(0), &None));
+    assert_eq!(to_wire_json(&none).unwrap(), r#"{"total":0}"#);
+}
+
+#[test]
+fn everything_a_person_can_do() {
+    let req: EvalPolicyRequest = sample("eval_request_person.json");
+    assert_eq!(req.permission, "");
+    let resp: EvalPolicyResponse = sample("eval_response_person.json");
+    assert_eq!(resp.permission, "");
+    assert_eq!(resp.total, None);
+    let caps: ListCapabilitiesResponse = from_wire_json(&read("capabilities.json")).unwrap();
+    let mut want: Vec<_> = caps.capabilities.iter().map(|c| &c.name).collect();
+    let mut got: Vec<_> = resp.decisions.iter().map(|d| &d.permission).collect();
+    want.sort();
+    got.sort();
+    assert_eq!(got, want);
+    assert!(resp.decisions.iter().any(|d| !d.allowed));
+}
+
+#[test]
+fn anywhere() {
+    let req: EvalPolicyRequest = sample("eval_request_anywhere.json");
+    assert!(req.anywhere && req.resource.is_empty());
+    let resp: EvalPolicyResponse = sample("eval_response_anywhere.json");
+    let sources = &resp.decisions[0].sources;
+    assert_eq!(sources[0].grant.as_ref().unwrap().scope["branch"], "release/*");
+    assert!(sources[0].assignment_scope.is_empty());
+    assert!(sources[1].grant.as_ref().unwrap().scope.is_empty());
+    assert_eq!(sources[1].assignment_scope["repo"], "flow*");
+}
+
+#[test]
+fn bare_wildcard() {
+    // Timestamps differ in form ("+00:00"), so compare the policy itself.
+    let raw = read("get_policy_response_bare_wildcard.json");
+    let resp: GetPolicyResponse = from_wire_json(&raw).unwrap();
+    let policy = resp.snapshot.unwrap().policy.unwrap();
+    let grant = &policy.rules[0].grants[0];
+    assert_eq!(grant.permission, "*");
+    assert!(grant.scope.is_empty());
+    let want: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(to_wire_value(&policy).unwrap(), want["snapshot"]["policy"]);
+}

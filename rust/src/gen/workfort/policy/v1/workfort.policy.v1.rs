@@ -133,13 +133,16 @@ pub struct Group {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Grant {
     /// Permission name, three-part or (in local rules and tests only) an alias.
-    /// "*" is allowed for the service and the resource parts.
+    /// "*" is allowed for the service and the resource parts; a wildcard resource
+    /// never matches a privileged permission. The bare "*" (every permission of
+    /// the service, privileged ones included) is allowed only in a service's own
+    /// rules, unscoped. See the naming rules at the top of this file.
     #[prost(string, tag="1")]
     pub permission: ::prost::alloc::string::String,
     /// Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
     /// value pattern. Empty means everything: the editor must show that plainly
     /// (for example "all repositories, all branches"). Privileged permissions
-    /// must be unscoped.
+    /// and the bare "*" must be unscoped.
     #[prost(map="string, string", tag="2")]
     pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
@@ -225,11 +228,13 @@ pub struct Bundle {
     pub label: ::prost::alloc::string::String,
     #[prost(string, tag="3")]
     pub description: ::prost::alloc::string::String,
-    /// Grants with three-part permission names (for example "*:*:read").
+    /// Grants with three-part permission names (for example "*:*:read"); never
+    /// the bare "*".
     #[prost(message, repeated, tag="4")]
     pub grants: ::prost::alloc::vec::Vec<Grant>,
-    /// True when any grant is privileged; only policy-admin may change or
-    /// assign such a bundle.
+    /// True when any grant matches a privileged permission, "*:policy:admin"
+    /// included ("*:*:read" never does); only policy-admin may change or assign
+    /// such a bundle.
     #[prost(bool, tag="5")]
     pub privileged: bool,
 }
@@ -246,8 +251,20 @@ pub struct ListBundlesResponse {
     #[prost(string, tag="1")]
     pub version: ::prost::alloc::string::String,
     /// How long a service may use its cached copy (for example 15 minutes).
-    /// Past it, privileged grants from bundles fail closed and plain reads keep
-    /// working until the next successful fetch.
+    /// Past it, until the next successful fetch, privileged grants from bundles
+    /// fail closed and ordinary (non-privileged) ones, writes included, keep
+    /// working.
+    ///
+    /// So an ordinary bundle grant that Hive has revoked can last until the next
+    /// successful fetch. The service's own rules can't take it away, because
+    /// grants only add. The emergency path during a Hive outage is outside
+    /// policy: revoke the principal's credential (API key, agent key or
+    /// certificate) at the service.
+    ///
+    /// Cold start: a service with no cached copy applies no bundle grants and no
+    /// central assignments, only its own rules, until the first successful fetch.
+    /// Keeping the last copy across restarts is optional; a kept copy follows the
+    /// same max_age rules.
     #[prost(message, optional, tag="2")]
     pub max_age: ::core::option::Option<::pbjson_types::Duration>,
     #[prost(message, repeated, tag="3")]
@@ -449,9 +466,12 @@ pub struct AssertionResult {
 // ---------------------------------------------------------------------------
 // Eval: who may do X, and why.
 
-/// EvalPolicyRequest is the body of POST <base>/eval. With a principal it
-/// answers "may this principal do X here, and why"; without one it answers
-/// "who may do X here".
+/// EvalPolicyRequest is the body of POST <base>/eval. Which fields are set
+/// picks the question ("" counts as not set):
+///    - principal and permission: may this principal do X here, and why.
+///    - permission only: who may do X here. Paged.
+///    - principal only: everything this principal can do here.
+///    - neither: 400 Bad Request.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EvalPolicyRequest {
     #[prost(string, optional, tag="1")]
@@ -459,19 +479,40 @@ pub struct EvalPolicyRequest {
     /// Permission to check (canonical or alias).
     #[prost(string, tag="2")]
     pub permission: ::prost::alloc::string::String,
-    /// The resource acted on: scope key to a concrete value. Empty for
-    /// unscoped permissions.
+    /// The resource acted on ("here"): scope key to a concrete value. Unless
+    /// anywhere is set, a grant scoped by a key that is missing here (in its own
+    /// scope or its bundle assignment's) does not match, so a scoped grant never
+    /// looks global.
     #[prost(map="string, string", tag="3")]
     pub resource: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Evaluate this draft instead of the current revision (for the editor's
     /// "what if").
     #[prost(message, optional, tag="4")]
     pub draft: ::core::option::Option<PolicyDraft>,
+    /// Page size for "who may do X"; the service picks a default and a maximum.
+    /// limit, page_token and principal_query apply only without a principal.
+    #[prost(uint32, optional, tag="5")]
+    pub limit: ::core::option::Option<u32>,
+    /// Opaque: EvalPolicyResponse.next_page_token of the previous page; unset for the
+    /// first. A token belongs to one revision and one query, so send the other
+    /// fields unchanged. If the policy has changed since, the service answers 409
+    /// Conflict and the client restarts the list.
+    #[prost(string, optional, tag="6")]
+    pub page_token: ::core::option::Option<::prost::alloc::string::String>,
+    /// Return only principals whose name contains this text, ignoring case.
+    #[prost(string, optional, tag="7")]
+    pub principal_query: ::core::option::Option<::prost::alloc::string::String>,
+    /// Ask about any resource instead of a given one. resource must then be empty
+    /// (otherwise 400 Bad Request), EvalDecision.allowed means "allowed on at
+    /// least one resource", and sources lists every grant with its scope.
+    #[prost(bool, tag="8")]
+    pub anywhere: bool,
 }
 /// EvalPolicyResponse is the body of POST <base>/eval.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EvalPolicyResponse {
-    /// The permission in canonical form.
+    /// The requested permission in canonical form; empty when the request named
+    /// none (see EvalDecision.permission).
     #[prost(string, tag="1")]
     pub permission: ::prost::alloc::string::String,
     #[prost(map="string, string", tag="2")]
@@ -480,12 +521,25 @@ pub struct EvalPolicyResponse {
     /// string in ProtoJSON.
     #[prost(int64, optional, tag="3")]
     pub revision: ::core::option::Option<i64>,
-    /// One decision for the requested principal, or, without one, a decision
-    /// for every principal that is allowed: groups and teams expanded to the
-    /// members the service knows, a "*" grant as principal "*", and a team whose
-    /// members the service doesn't know as "team:<slug>", unexpanded.
+    /// With a principal and a permission: one decision.
+    ///
+    /// With only a principal: one decision for every permission in the service's
+    /// ListCapabilitiesResponse.capabilities, denied ones included.
+    ///
+    /// With only a permission: one page of the principals that are allowed, in a
+    /// stable order by principal name. Groups and teams are expanded to the
+    /// members the service knows, a "*" grant is principal "*", and a team whose
+    /// members the service doesn't know is "team:<slug>", unexpanded.
     #[prost(message, repeated, tag="4")]
     pub decisions: ::prost::alloc::vec::Vec<EvalDecision>,
+    /// Pass as page_token to get the next page; unset on the last page.
+    #[prost(string, optional, tag="5")]
+    pub next_page_token: ::core::option::Option<::prost::alloc::string::String>,
+    /// How many principals match the whole query (principal_query included), not
+    /// just this page. Set, also when 0, on every page of "who may do X"; unset
+    /// when the request had a principal.
+    #[prost(uint32, optional, tag="6")]
+    pub total: ::core::option::Option<u32>,
 }
 /// EvalDecision is the answer for one principal.
 ///
@@ -514,6 +568,9 @@ pub struct EvalDecision {
     /// grant to a team whose members the service can't resolve would allow it).
     #[prost(string, tag="4")]
     pub denied_reason: ::prost::alloc::string::String,
+    /// The permission decided, in canonical form. Set on every decision.
+    #[prost(string, tag="5")]
+    pub permission: ::prost::alloc::string::String,
 }
 /// GrantSource names where an allowing grant came from.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -541,6 +598,11 @@ pub struct GrantSource {
     /// The grant as written in the rule or bundle.
     #[prost(message, optional, tag="6")]
     pub grant: ::core::option::Option<Grant>,
+    /// Kind "bundle": the scope of the bundle assignment (BundleAssignment.scope).
+    /// It narrows the grant beside grant.scope; both apply, so show both. Empty
+    /// when the assignment has none.
+    #[prost(map="string, string", tag="7")]
+    pub assignment_scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 // ---------------------------------------------------------------------------
 // Revisions and rollback.

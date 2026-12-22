@@ -18,6 +18,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `policy/v1/eval_request.json` | `workfort.policy.v1.EvalPolicyRequest` (`POST <base>/eval`) |
 | `policy/v1/eval_response.json` | `workfort.policy.v1.EvalPolicyResponse` (allowed by a rule and a bundle) |
 | `policy/v1/eval_response_denied.json` | `workfort.policy.v1.EvalPolicyResponse` (denied) |
+| `policy/v1/get_policy_response_bare_wildcard.json` | `workfort.policy.v1.GetPolicyResponse` with a rule that grants the bare `*` |
+| `policy/v1/eval_request_who_may_page.json` | `workfort.policy.v1.EvalPolicyRequest` without a principal: page 2 of a filtered list |
+| `policy/v1/eval_response_who_may_page.json` | `workfort.policy.v1.EvalPolicyResponse`: one page, with `next_page_token` and `total` |
+| `policy/v1/eval_request_person.json` | `workfort.policy.v1.EvalPolicyRequest` without a permission: everything one person can do on a resource |
+| `policy/v1/eval_response_person.json` | `workfort.policy.v1.EvalPolicyResponse`: one decision per capability, denied ones included |
+| `policy/v1/eval_request_anywhere.json` | `workfort.policy.v1.EvalPolicyRequest` with `anywhere` |
+| `policy/v1/eval_response_anywhere.json` | `workfort.policy.v1.EvalPolicyResponse`: a scoped grant and a bundle grant with `assignment_scope` |
 | `policy/v1/list_policy_revisions_response.json` | `workfort.policy.v1.ListPolicyRevisionsResponse` (`GET <base>/revisions`) |
 | `policy/v1/rollback_policy_request.json` | `workfort.policy.v1.RollbackPolicyRequest` (`POST <base>/rollback`) |
 | `policy/v1/list_bundles_response.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <base>/bundles`: bundles and central assignments) |

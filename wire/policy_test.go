@@ -105,6 +105,106 @@ func TestPolicyEvalUnknownTeam(t *testing.T) {
 	}
 }
 
+func TestPolicyEvalPaging(t *testing.T) {
+	var req policyv1.EvalPolicyRequest
+	decodeReencode(t, `{"permission":"repo:write","limit":"50","pageToken":"t1","principalQuery":"lead"}`, &req,
+		`{"permission":"repo:write","limit":50,"page_token":"t1","principal_query":"lead"}`)
+	if req.GetLimit() != 50 || req.Principal != nil || req.GetAnywhere() {
+		t.Fatalf("request: %v", &req)
+	}
+	var page policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_who_may_page.json", &page)
+	if page.GetTotal() != 5 || len(page.GetDecisions()) != 2 || page.GetNextPageToken() == "" {
+		t.Fatalf("page: %v", &page)
+	}
+	// No match: total is an explicit 0, and there is no next page.
+	var none policyv1.EvalPolicyResponse
+	decodeReencode(t, `{"permission":"combine:repo:write","decisions":[],"total":0}`, &none,
+		`{"permission":"combine:repo:write","total":0}`)
+	if none.Total == nil || none.NextPageToken != nil {
+		t.Fatalf("empty page: %v", &none)
+	}
+}
+
+func TestPolicyEvalPerson(t *testing.T) {
+	// One decision for every capability, in canonical form, denied included.
+	var caps policyv1.ListCapabilitiesResponse
+	readSample(t, "policy/v1/capabilities.json", &caps)
+	var req policyv1.EvalPolicyRequest
+	readSample(t, "policy/v1/eval_request_person.json", &req)
+	if req.GetPrincipal() == "" || req.GetPermission() != "" {
+		t.Fatalf("request: %v", &req)
+	}
+	var resp policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_person.json", &resp)
+	if resp.GetPermission() != "" || resp.Total != nil {
+		t.Fatalf("response: %v", &resp)
+	}
+	got := map[string]bool{}
+	for _, d := range resp.GetDecisions() {
+		got[d.GetPermission()] = d.GetAllowed()
+	}
+	if len(got) != len(caps.GetCapabilities()) || len(got) != len(resp.GetDecisions()) {
+		t.Fatalf("decisions: %v", got)
+	}
+	for _, c := range caps.GetCapabilities() {
+		allowed, ok := got[c.GetName()]
+		if !ok {
+			t.Errorf("no decision for %s", c.GetName())
+		}
+		if c.GetPrivileged() && allowed {
+			t.Errorf("%s is privileged and only wildcard-resource grants apply", c.GetName())
+		}
+	}
+}
+
+func TestPolicyEvalAnywhere(t *testing.T) {
+	var req policyv1.EvalPolicyRequest
+	readSample(t, "policy/v1/eval_request_anywhere.json", &req)
+	if !req.GetAnywhere() || len(req.GetResource()) != 0 {
+		t.Fatalf("request: %v", &req)
+	}
+	var resp policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_anywhere.json", &resp)
+	src := resp.GetDecisions()[0].GetSources()
+	if src[0].GetGrant().GetScope()["branch"] != "release/*" || len(src[0].GetAssignmentScope()) != 0 {
+		t.Fatalf("rule source: %v", src[0])
+	}
+	if src[1].GetAssignmentScope()["repo"] != "flow*" || len(src[1].GetGrant().GetScope()) != 0 {
+		t.Fatalf("bundle source: %v", src[1])
+	}
+}
+
+func TestPolicyBareWildcard(t *testing.T) {
+	// "*" survives a structured get and the save that follows.
+	var got policyv1.GetPolicyResponse
+	readSample(t, "policy/v1/get_policy_response_bare_wildcard.json", &got)
+	save := &policyv1.ReplacePolicyRequest{Draft: &policyv1.PolicyDraft{
+		Source: &policyv1.PolicyDraft_Policy{Policy: got.GetSnapshot().GetPolicy()}}}
+	raw, err := wire.Marshal(save)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back policyv1.ReplacePolicyRequest
+	if err := wire.Unmarshal(raw, &back); err != nil {
+		t.Fatal(err)
+	}
+	grant := back.GetDraft().GetPolicy().GetRules()[0].GetGrants()[0]
+	if grant.GetPermission() != "*" || len(grant.GetScope()) != 0 {
+		t.Fatalf("grant: %v", grant)
+	}
+	// Never in bundles.
+	var bundles policyv1.ListBundlesResponse
+	readSample(t, "policy/v1/list_bundles_response.json", &bundles)
+	for _, b := range bundles.GetBundles() {
+		for _, g := range b.GetGrants() {
+			if g.GetPermission() == "*" {
+				t.Errorf("bundle %s grants the bare *", b.GetName())
+			}
+		}
+	}
+}
+
 func readSample(t *testing.T, name string, msg proto.Message) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "samples", filepath.FromSlash(name)))

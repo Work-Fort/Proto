@@ -31,8 +31,18 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   with scope `repo: flow*` gives `combine:repo:write` on `flow*`, and gives
   nothing for `flow:item:write`, which has no `repo` key.
 - **Permission names** are `<service>:<resource>:<action>`. `*` is allowed for
-  the service and the resource: `*:*:read` is read everywhere,
-  `combine:*:read` is every Combine read. Parts never contain `:`.
+  the service and the resource: `*:*:read` is every ordinary read everywhere,
+  `combine:*:read` is every ordinary Combine read. It's never allowed for the
+  action (`combine:policy:*` is invalid). Parts never contain `:`.
+- **Wildcards and privileged permissions.** A wildcard resource never matches a
+  privileged permission, so `*:*:read` covers only ordinary reads. A wildcard
+  service matches one when the resource and action are exact: `*:policy:admin`
+  works, makes its bundle privileged, and is meant to cover services added
+  later too. The bare `*` is the only other exception.
+- **Bare `*`** means every permission of the service whose policy it's in,
+  privileged ones included. It's valid only in a service's own `rules`, unscoped,
+  and never in a bundle. It's kept as written: a structured get returns `*`, and
+  a structured save stores `*`.
 - **Aliases.** The names services use today stay accepted in their own rules
   and tests for at least one release (no breaking change). Each capability
   lists its aliases explicitly in `Capability.aliases`. Most are two-part
@@ -40,15 +50,25 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   Hive `team:memory:write` already have three parts, so they're looked up,
   never derived. Bundles are cross-service and use canonical names only.
   Validation reports an alias as a warning (`code: "alias"`).
-- **Privileged capabilities** (`Capability.privileged`, for example Combine
-  `policy:*`, `repo:forge_admin` and `agent-key:manage`, and Hive `policy:admin`
+- **Privileged capabilities** (`Capability.privileged`, for example all of
+  Combine's `policy` permissions, `repo:forge_admin` and `agent-key:manage`, and Hive `policy:admin`
   and `policy:manage`) are valid only unscoped. Only `policy:admin` may put
   them in a bundle (`Bundle.privileged`) or assign such a bundle. Validation
   rejects a scoped assignment of a privileged bundle (`privileged_scoped`). API key
   scopes still narrow a bundle (`denied_reason: "api_key_scope"`).
 - **Bundle cache.** Services cache Hive's bundles with `version` and `max_age`
-  (for example 15 minutes). Past `max_age`, privileged grants from bundles fail
-  closed (`denied_reason: "bundles_stale"`), and plain reads keep working.
+  (for example 15 minutes). Past `max_age`, until the next successful fetch,
+  privileged grants from bundles fail closed (`denied_reason: "bundles_stale"`)
+  and ordinary (non-privileged) ones, writes included, keep working.
+  - **Limit:** an ordinary bundle grant that Hive has revoked can last until the
+    next successful fetch. The service's own rules can't take it away, because
+    grants only add. The emergency path during a Hive outage is outside policy:
+    revoke the principal's credential (API key, agent key or certificate) at the
+    service.
+  - **Cold start:** a service with no cached copy applies no bundle grants and no
+    central assignments, only its own rules, until the first successful fetch.
+    Keeping the last copy across restarts is optional; a kept copy follows the
+    same `max_age` rules.
 - **Central assignments.** Hive also assigns bundles to teams, roles and agents
   (`ListBundlesResponse.assignments`). Every service applies them together with
   its own `bundle_assignments`; the two only add. `version` changes when a
@@ -101,7 +121,7 @@ rollback need policy-admin.
 | `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save. |
 | `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
 | `POST <base>/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks and `comments_dropped`, never saves. Always `200` for a well-formed request; read `report.valid`. |
-| `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | With `principal`: may they do X here, and why. Without: who may (unknown teams stay `team:<slug>`). Each allowed decision lists every `GrantSource` (rule, bundle and assignment, matched principal, grant as written). `draft` evaluates an unsaved draft. |
+| `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | May this person do X, who may do X, or everything a person can do; see [Eval](#eval). Each allowed decision lists every `GrantSource` (rule, bundle and assignment with its scope, matched principal, grant as written). `draft` evaluates an unsaved draft. `400` when both `principal` and `permission` are empty. `409` when the policy changed since the `page_token` was issued. |
 | `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
 | `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
 | `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
@@ -127,6 +147,37 @@ A replace with `draft.policy` changes only `groups`, `bundle_assignments`,
 - **The editor can warn first.** `ValidationReport.comments_dropped` counts the
   comments that saving would drop. Both validate and replace return it. It's
   always 0 for `draft.hujson`, and it doesn't make a draft invalid.
+
+### Eval
+
+The fields that are set pick the question. Every decision names its `permission`
+in canonical form.
+
+| `principal` | `permission` | Answer |
+| --- | --- | --- |
+| set | set | One decision: may they do X here, and why. |
+| empty | set | Who may do X here: one page of the principals that are allowed. |
+| set | empty | Everything they can do here: one decision for every permission in the service's capabilities, denied ones included. |
+| empty | empty | `400`. |
+
+- **Paging "who may do X".** `limit` sets the page size (the service picks a
+  default and a maximum), and `principal_query` keeps only principals whose name
+  contains the text, ignoring case. The order is stable, by principal name.
+  `total` counts every match of the query, not just the page, and
+  `next_page_token` is unset on the last page. Teams the service can't resolve
+  are listed as `team:<slug>`.
+- **A page token belongs to one revision and one query.** Send the other fields
+  unchanged with it. If the policy has changed since, the service answers `409`
+  and the client restarts the list.
+- **"Here" is `resource`.** A grant scoped by a key that `resource` lacks, in its
+  own scope or its bundle assignment's, does not match. So a scoped grant never
+  looks global.
+- **"Anywhere" is `anywhere: true`.** `resource` must then be empty (otherwise
+  `400`), `allowed` means "allowed on at least one resource", and `sources` lists
+  every grant with its scope. It works with each question above.
+- **Show both scopes.** For a bundle grant, `GrantSource.grant.scope` is the
+  grant's own scope and `GrantSource.assignment_scope` is the assignment's. Both
+  apply, so the editor needs both to show the full restriction.
 
 ### Discovery
 
@@ -169,8 +220,8 @@ Surveyed from each service's `master` on 2026-12-21.
   `bundle_assignments`, resolving them against Hive's cached bundles, and apply
   Hive's central assignments. Keep unmodeled keys on a structured replace. Move assertion tests into the document and run them on PUT and
   rollback. Return `GrantSource` from eval.
-- **Combine:** build `eval` on the existing `check` and add sources. `policy:*` and
-  `agent-key:manage` are privileged. Map `branches[]` to one grant per branch
+- **Combine:** build `eval` on the existing `check` and add sources. All
+  `policy` permissions and `agent-key:manage` are privileged. Map `branches[]` to one grant per branch
   pattern with scope `branch`.
 - **Flow:** list `runtime:agents:write` under a canonical name (for example
   `flow:runtime_agents:write`) with the old name as an alias. Add `team:`

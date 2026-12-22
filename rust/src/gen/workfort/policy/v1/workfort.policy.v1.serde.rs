@@ -948,6 +948,9 @@ impl serde::Serialize for EvalDecision {
         if !self.denied_reason.is_empty() {
             len += 1;
         }
+        if !self.permission.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.EvalDecision", len)?;
         if !self.principal.is_empty() {
             struct_ser.serialize_field("principal", &self.principal)?;
@@ -960,6 +963,9 @@ impl serde::Serialize for EvalDecision {
         }
         if !self.denied_reason.is_empty() {
             struct_ser.serialize_field("denied_reason", &self.denied_reason)?;
+        }
+        if !self.permission.is_empty() {
+            struct_ser.serialize_field("permission", &self.permission)?;
         }
         struct_ser.end()
     }
@@ -976,6 +982,7 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
             "sources",
             "denied_reason",
             "deniedReason",
+            "permission",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -984,6 +991,7 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
             Allowed,
             Sources,
             DeniedReason,
+            Permission,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1010,6 +1018,7 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
                             "allowed" => Ok(GeneratedField::Allowed),
                             "sources" => Ok(GeneratedField::Sources),
                             "deniedReason" | "denied_reason" => Ok(GeneratedField::DeniedReason),
+                            "permission" => Ok(GeneratedField::Permission),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1033,6 +1042,7 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
                 let mut allowed__ = None;
                 let mut sources__ = None;
                 let mut denied_reason__ = None;
+                let mut permission__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Principal => {
@@ -1059,6 +1069,12 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
                             }
                             denied_reason__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Permission => {
+                            if permission__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("permission"));
+                            }
+                            permission__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1069,6 +1085,7 @@ impl<'de> serde::Deserialize<'de> for EvalDecision {
                     allowed: allowed__.unwrap_or_default(),
                     sources: sources__.unwrap_or_default(),
                     denied_reason: denied_reason__.unwrap_or_default(),
+                    permission: permission__.unwrap_or_default(),
                 })
             }
         }
@@ -1095,6 +1112,18 @@ impl serde::Serialize for EvalPolicyRequest {
         if self.draft.is_some() {
             len += 1;
         }
+        if self.limit.is_some() {
+            len += 1;
+        }
+        if self.page_token.is_some() {
+            len += 1;
+        }
+        if self.principal_query.is_some() {
+            len += 1;
+        }
+        if self.anywhere {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.EvalPolicyRequest", len)?;
         if let Some(v) = self.principal.as_ref() {
             struct_ser.serialize_field("principal", v)?;
@@ -1107,6 +1136,18 @@ impl serde::Serialize for EvalPolicyRequest {
         }
         if let Some(v) = self.draft.as_ref() {
             struct_ser.serialize_field("draft", v)?;
+        }
+        if let Some(v) = self.limit.as_ref() {
+            struct_ser.serialize_field("limit", v)?;
+        }
+        if let Some(v) = self.page_token.as_ref() {
+            struct_ser.serialize_field("page_token", v)?;
+        }
+        if let Some(v) = self.principal_query.as_ref() {
+            struct_ser.serialize_field("principal_query", v)?;
+        }
+        if self.anywhere {
+            struct_ser.serialize_field("anywhere", &self.anywhere)?;
         }
         struct_ser.end()
     }
@@ -1122,6 +1163,12 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
             "permission",
             "resource",
             "draft",
+            "limit",
+            "page_token",
+            "pageToken",
+            "principal_query",
+            "principalQuery",
+            "anywhere",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1130,6 +1177,10 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
             Permission,
             Resource,
             Draft,
+            Limit,
+            PageToken,
+            PrincipalQuery,
+            Anywhere,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1156,6 +1207,10 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
                             "permission" => Ok(GeneratedField::Permission),
                             "resource" => Ok(GeneratedField::Resource),
                             "draft" => Ok(GeneratedField::Draft),
+                            "limit" => Ok(GeneratedField::Limit),
+                            "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
+                            "principalQuery" | "principal_query" => Ok(GeneratedField::PrincipalQuery),
+                            "anywhere" => Ok(GeneratedField::Anywhere),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1179,6 +1234,10 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
                 let mut permission__ = None;
                 let mut resource__ = None;
                 let mut draft__ = None;
+                let mut limit__ = None;
+                let mut page_token__ = None;
+                let mut principal_query__ = None;
+                let mut anywhere__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Principal => {
@@ -1207,6 +1266,32 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
                             }
                             draft__ = map_.next_value()?;
                         }
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::PageToken => {
+                            if page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageToken"));
+                            }
+                            page_token__ = map_.next_value()?;
+                        }
+                        GeneratedField::PrincipalQuery => {
+                            if principal_query__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("principalQuery"));
+                            }
+                            principal_query__ = map_.next_value()?;
+                        }
+                        GeneratedField::Anywhere => {
+                            if anywhere__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("anywhere"));
+                            }
+                            anywhere__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1217,6 +1302,10 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyRequest {
                     permission: permission__.unwrap_or_default(),
                     resource: resource__.unwrap_or_default(),
                     draft: draft__,
+                    limit: limit__,
+                    page_token: page_token__,
+                    principal_query: principal_query__,
+                    anywhere: anywhere__.unwrap_or_default(),
                 })
             }
         }
@@ -1243,6 +1332,12 @@ impl serde::Serialize for EvalPolicyResponse {
         if !self.decisions.is_empty() {
             len += 1;
         }
+        if self.next_page_token.is_some() {
+            len += 1;
+        }
+        if self.total.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.EvalPolicyResponse", len)?;
         if !self.permission.is_empty() {
             struct_ser.serialize_field("permission", &self.permission)?;
@@ -1258,6 +1353,12 @@ impl serde::Serialize for EvalPolicyResponse {
         if !self.decisions.is_empty() {
             struct_ser.serialize_field("decisions", &self.decisions)?;
         }
+        if let Some(v) = self.next_page_token.as_ref() {
+            struct_ser.serialize_field("next_page_token", v)?;
+        }
+        if let Some(v) = self.total.as_ref() {
+            struct_ser.serialize_field("total", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1272,6 +1373,9 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
             "resource",
             "revision",
             "decisions",
+            "next_page_token",
+            "nextPageToken",
+            "total",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1280,6 +1384,8 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
             Resource,
             Revision,
             Decisions,
+            NextPageToken,
+            Total,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1306,6 +1412,8 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
                             "resource" => Ok(GeneratedField::Resource),
                             "revision" => Ok(GeneratedField::Revision),
                             "decisions" => Ok(GeneratedField::Decisions),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            "total" => Ok(GeneratedField::Total),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1329,6 +1437,8 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
                 let mut resource__ = None;
                 let mut revision__ = None;
                 let mut decisions__ = None;
+                let mut next_page_token__ = None;
+                let mut total__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Permission => {
@@ -1359,6 +1469,20 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
                             }
                             decisions__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = map_.next_value()?;
+                        }
+                        GeneratedField::Total => {
+                            if total__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("total"));
+                            }
+                            total__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1369,6 +1493,8 @@ impl<'de> serde::Deserialize<'de> for EvalPolicyResponse {
                     resource: resource__.unwrap_or_default(),
                     revision: revision__,
                     decisions: decisions__.unwrap_or_default(),
+                    next_page_token: next_page_token__,
+                    total: total__,
                 })
             }
         }
@@ -1894,6 +2020,9 @@ impl serde::Serialize for GrantSource {
         if self.grant.is_some() {
             len += 1;
         }
+        if !self.assignment_scope.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.GrantSource", len)?;
         if !self.kind.is_empty() {
             struct_ser.serialize_field("kind", &self.kind)?;
@@ -1913,6 +2042,9 @@ impl serde::Serialize for GrantSource {
         if let Some(v) = self.grant.as_ref() {
             struct_ser.serialize_field("grant", v)?;
         }
+        if !self.assignment_scope.is_empty() {
+            struct_ser.serialize_field("assignment_scope", &self.assignment_scope)?;
+        }
         struct_ser.end()
     }
 }
@@ -1931,6 +2063,8 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
             "matched_principal",
             "matchedPrincipal",
             "grant",
+            "assignment_scope",
+            "assignmentScope",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1941,6 +2075,7 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
             BundleAssignment,
             MatchedPrincipal,
             Grant,
+            AssignmentScope,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1969,6 +2104,7 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
                             "bundleAssignment" | "bundle_assignment" => Ok(GeneratedField::BundleAssignment),
                             "matchedPrincipal" | "matched_principal" => Ok(GeneratedField::MatchedPrincipal),
                             "grant" => Ok(GeneratedField::Grant),
+                            "assignmentScope" | "assignment_scope" => Ok(GeneratedField::AssignmentScope),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1994,6 +2130,7 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
                 let mut bundle_assignment__ = None;
                 let mut matched_principal__ = None;
                 let mut grant__ = None;
+                let mut assignment_scope__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -2032,6 +2169,14 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
                             }
                             grant__ = map_.next_value()?;
                         }
+                        GeneratedField::AssignmentScope => {
+                            if assignment_scope__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assignmentScope"));
+                            }
+                            assignment_scope__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2044,6 +2189,7 @@ impl<'de> serde::Deserialize<'de> for GrantSource {
                     bundle_assignment: bundle_assignment__.unwrap_or_default(),
                     matched_principal: matched_principal__.unwrap_or_default(),
                     grant: grant__,
+                    assignment_scope: assignment_scope__.unwrap_or_default(),
                 })
             }
         }

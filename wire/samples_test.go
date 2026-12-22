@@ -134,6 +134,10 @@ func policySamples(t *testing.T) map[string]proto.Message {
 				Allow:    []string{"combine:repo:read"}, Deny: []string{"combine:repo:write"}},
 		},
 	}
+	releaseRule := &policyv1.GrantSource{Kind: "rule", Rule: "leads-release", MatchedPrincipal: "group:leads",
+		Grant: &policyv1.Grant{Permission: "combine:repo:write", Scope: map[string]string{"branch": "release/*"}}}
+	flowBundle := &policyv1.GrantSource{Kind: "bundle", Bundle: "writer", BundleAssignment: "flow-team-writes", MatchedPrincipal: "team:flow",
+		Grant: &policyv1.Grant{Permission: "*:repo:write"}, AssignmentScope: map[string]string{"repo": "flow*"}}
 	return map[string]proto.Message{
 		"policy/v1/capabilities.json": &policyv1.ListCapabilitiesResponse{
 			Service: "combine",
@@ -213,18 +217,18 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Resource:   map[string]string{"repo": "flow", "branch": "release/1.2"},
 			Revision:   rev(42),
 			Decisions: []*policyv1.EvalDecision{
-				{Principal: "flow-lead", Allowed: true, Sources: []*policyv1.GrantSource{
+				{Principal: "flow-lead", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{
 					{Kind: "rule", Rule: "leads-release", MatchedPrincipal: "group:leads",
 						Grant: &policyv1.Grant{Permission: "combine:repo:write", Scope: map[string]string{"branch": "release/*"}}},
 					{Kind: "bundle", Bundle: "writer", BundleAssignment: "flow-team-writes", MatchedPrincipal: "team:flow",
-						Grant: &policyv1.Grant{Permission: "*:repo:write"}},
+						Grant: &policyv1.Grant{Permission: "*:repo:write"}, AssignmentScope: map[string]string{"repo": "flow*"}},
 				}},
 			},
 		},
 		"policy/v1/eval_response_denied.json": &policyv1.EvalPolicyResponse{
 			Permission: "combine:policy:admin",
 			Revision:   rev(42),
-			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-lead", DeniedReason: "no_grant"}},
+			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-lead", Permission: "combine:policy:admin", DeniedReason: "no_grant"}},
 		},
 		// No principal in the request; the service can't list team:flow.
 		"policy/v1/eval_response_who_may.json": &policyv1.EvalPolicyResponse{
@@ -232,9 +236,9 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Resource:   map[string]string{"repo": "flow", "branch": "master"},
 			Revision:   rev(42),
 			Decisions: []*policyv1.EvalDecision{
-				{Principal: "team:flow", Allowed: true, Sources: []*policyv1.GrantSource{
+				{Principal: "team:flow", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{
 					{Kind: "bundle", Bundle: "writer", BundleAssignment: "hive:flow-team-writes", MatchedPrincipal: "team:flow",
-						Grant: &policyv1.Grant{Permission: "*:repo:write"}},
+						Grant: &policyv1.Grant{Permission: "*:repo:write"}, AssignmentScope: map[string]string{"repo": "flow*"}},
 				}},
 			},
 		},
@@ -243,7 +247,69 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Permission: "combine:repo:write",
 			Resource:   map[string]string{"repo": "flow", "branch": "master"},
 			Revision:   rev(42),
-			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-dev", DeniedReason: "team_membership_unknown"}},
+			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-dev", Permission: "combine:repo:write", DeniedReason: "team_membership_unknown"}},
+		},
+		// The bare "*": everything in Combine, privileged permissions included.
+		"policy/v1/get_policy_response_bare_wildcard.json": &policyv1.GetPolicyResponse{
+			Snapshot: &policyv1.PolicySnapshot{
+				Revision: &policyv1.PolicyRevision{Revision: 43, CreatedBy: "kaz", CreatedAt: timestamppb.New(firedAt)},
+				Policy: &policyv1.Policy{
+					Rules: []*policyv1.Rule{{Id: "kaz-everything", Principals: []string{"kaz"},
+						Description: "Everything in Combine, including privileged permissions",
+						Grants:      []*policyv1.Grant{{Permission: "*"}}}},
+				},
+			},
+			CanReplace: true,
+		},
+		// "Who may do X", filtered and paged: page 2 of 3.
+		"policy/v1/eval_request_who_may_page.json": &policyv1.EvalPolicyRequest{
+			Permission:     "combine:repo:write",
+			Resource:       map[string]string{"repo": "flow", "branch": "release/1.2"},
+			Limit:          proto.Uint32(2),
+			PageToken:      proto.String("r42.2"),
+			PrincipalQuery: proto.String("LEAD"),
+		},
+		"policy/v1/eval_response_who_may_page.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:repo:write",
+			Resource:   map[string]string{"repo": "flow", "branch": "release/1.2"},
+			Revision:   rev(42),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "combine-lead", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{releaseRule}},
+				{Principal: "flow-lead", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{releaseRule, flowBundle}},
+			},
+			NextPageToken: proto.String("r42.4"),
+			Total:         proto.Uint32(5),
+		},
+		// "Everything this person can do" on one resource: a decision for each
+		// permission in capabilities.json.
+		"policy/v1/eval_request_person.json": &policyv1.EvalPolicyRequest{
+			Principal: &principal,
+			Resource:  map[string]string{"repo": "flow", "branch": "master"},
+		},
+		"policy/v1/eval_response_person.json": &policyv1.EvalPolicyResponse{
+			Resource: map[string]string{"repo": "flow", "branch": "master"},
+			Revision: rev(42),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "flow-lead", Permission: "combine:repo:read", Allowed: true, Sources: []*policyv1.GrantSource{
+					{Kind: "bundle", Bundle: "reader", BundleAssignment: "everyone-reads", MatchedPrincipal: "*",
+						Grant: &policyv1.Grant{Permission: "*:*:read"}},
+				}},
+				{Principal: "flow-lead", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{flowBundle}},
+				{Principal: "flow-lead", Permission: "combine:repo:forge_admin", DeniedReason: "no_grant"},
+				{Principal: "flow-lead", Permission: "combine:policy:admin", DeniedReason: "no_grant"},
+			},
+		},
+		// "Anywhere": no resource, every grant with its scope.
+		"policy/v1/eval_request_anywhere.json": &policyv1.EvalPolicyRequest{
+			Principal: &principal, Permission: "combine:repo:write", Anywhere: true,
+		},
+		"policy/v1/eval_response_anywhere.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:repo:write",
+			Revision:   rev(42),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "flow-lead", Permission: "combine:repo:write", Allowed: true,
+					Sources: []*policyv1.GrantSource{releaseRule, flowBundle}},
+			},
 		},
 		"policy/v1/list_policy_revisions_response.json": &policyv1.ListPolicyRevisionsResponse{
 			Revisions: []*policyv1.PolicyRevision{
@@ -261,7 +327,7 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Version: "bv-17",
 			MaxAge:  durationpb.New(15 * time.Minute),
 			Bundles: []*policyv1.Bundle{
-				{Name: "reader", Label: "Read everything", Description: "Read access in every service.",
+				{Name: "reader", Label: "Read everything", Description: "Read access in every service, except privileged permissions.",
 					Grants: []*policyv1.Grant{{Permission: "*:*:read"}}},
 				{Name: "writer", Label: "Write repositories and work items",
 					Grants: []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}}},
