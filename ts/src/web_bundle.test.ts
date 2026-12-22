@@ -154,7 +154,7 @@ describe("web bundles", () => {
       visibility: "signed_in",
       projectName: "Antler Dash",
       teamId: "team_moose",
-      teamDisplayName: "Moose Games",
+      teamDisplayName: "Moose Studio",
     });
 
     const all = read(

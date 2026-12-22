@@ -28,7 +28,7 @@ const (
 	webBundleDigest = "0b84c0e90dccc32642f2638cfa41ba5107ccf4ba9a813545dda6809ca6bf1ef7"
 
 	bundleProject = "prj_moose"
-	bundleGame    = "game_antler_dash"
+	bundleApp     = "app_antler_dash"
 	bundleSHA     = "0123456789abcdef0123456789abcdef01234567"
 	bundleSHA2    = "89abcdef0123456789abcdef0123456789abcdef"
 )
@@ -95,14 +95,14 @@ func sampleManifest() *combinev1.WebBundleManifest {
 
 func sampleReceipt() *combinev1.WebBundleReceipt {
 	return &combinev1.WebBundleReceipt{
-		ProjectId: bundleProject, GameId: bundleGame, SourceSha: bundleSHA, JobId: "job_41",
+		ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, SourceSha: bundleSHA, JobId: "job_41",
 		Digest: webBundleDigest, UploadedAt: timestamppb.New(firedAt),
 	}
 }
 
 func sampleTarget(prior int64) *combinev1.WebBundleReleaseTarget {
 	return &combinev1.WebBundleReleaseTarget{
-		ProjectId: bundleProject, GameId: bundleGame, Channel: "live", SourceSha: bundleSHA,
+		ProjectId: bundleProject, AppId: bundleApp, Channel: "live", SourceSha: bundleSHA,
 		Digest: webBundleDigest, ExpectedPriorRevision: &prior,
 	}
 }
@@ -115,18 +115,18 @@ func webBundleSamples() map[string]proto.Message {
 	receipt2.SourceSha, receipt2.JobId = bundleSHA2, "job_42"
 	receipt2.UploadedAt = timestamppb.New(firedAt.Add(time.Hour))
 	promotion := &combinev1.WebBundlePromotion{
-		ProjectId: bundleProject, GameId: bundleGame, Channel: "live", Digest: webBundleDigest,
+		ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "live", Digest: webBundleDigest,
 		Revision: 1, SourceSha: bundleSHA, PromotedAt: timestamppb.New(firedAt.Add(2 * time.Hour)),
 	}
 	manifest := sampleManifest()
 	visibility := &combinev1.WebBundleVisibility{
-		ProjectId: bundleProject, GameId: bundleGame, Channel: "live", Visibility: "signed_in",
+		ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "live", Visibility: "signed_in",
 		UpdatedBy: &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
 		UpdatedAt: timestamppb.New(firedAt.Add(3 * time.Hour)), CanChange: true,
 	}
 	return map[string]proto.Message{
 		"combine/v1/begin_web_bundle_upload_request.json": &combinev1.BeginWebBundleUploadRequest{
-			ProjectId: bundleProject, GameId: bundleGame, SourceSha: bundleSHA, JobId: "job_41", Manifest: manifest,
+			ProjectId: bundleProject, AppId: bundleApp, SourceSha: bundleSHA, JobId: "job_41", Manifest: manifest,
 		},
 		"combine/v1/begin_web_bundle_upload_response.json": &combinev1.BeginWebBundleUploadResponse{
 			UploadId: "upl_1", MissingSha256: []string{sha256Hex("pck")}, ExpiresAt: timestamppb.New(firedAt.Add(time.Hour)),
@@ -138,19 +138,19 @@ func webBundleSamples() map[string]proto.Message {
 			Code: "stale_revision", Message: "live is at revision 1, not 0", CurrentPromotion: promotion,
 		},
 		"combine/v1/web_bundle_error_job_conflict.json": &combinev1.WebBundleError{
-			Code: "job_conflict", Message: "job_41 already uploaded another build of this game", ExistingReceipt: receipt,
+			Code: "job_conflict", Message: "job_41 already uploaded another build of this app", ExistingReceipt: receipt,
 		},
 		"combine/v1/get_web_bundle_visibility_request.json": &combinev1.GetWebBundleVisibilityRequest{
-			ProjectId: bundleProject, GameId: bundleGame, Channel: "live",
+			ProjectId: bundleProject, AppId: bundleApp, Channel: "live",
 		},
 		"combine/v1/get_web_bundle_visibility_response.json": &combinev1.GetWebBundleVisibilityResponse{Visibility: visibility},
 		"combine/v1/get_web_bundle_visibility_response_default.json": &combinev1.GetWebBundleVisibilityResponse{
 			Visibility: &combinev1.WebBundleVisibility{
-				ProjectId: bundleProject, GameId: bundleGame, Channel: "preview", Visibility: "team",
+				ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "preview", Visibility: "team",
 			},
 		},
 		"combine/v1/set_web_bundle_visibility_request.json": &combinev1.SetWebBundleVisibilityRequest{
-			ProjectId: bundleProject, GameId: bundleGame, Channel: "live", Visibility: "signed_in",
+			ProjectId: bundleProject, AppId: bundleApp, Channel: "live", Visibility: "signed_in",
 		},
 		"combine/v1/set_web_bundle_visibility_response.json": &combinev1.SetWebBundleVisibilityResponse{Visibility: visibility},
 		"combine/v1/list_promoted_web_bundles_request_all_projects.json": &combinev1.ListPromotedWebBundlesRequest{
@@ -162,7 +162,7 @@ func webBundleSamples() map[string]proto.Message {
 		"combine/v1/list_promoted_web_bundles_response.json": &combinev1.ListPromotedWebBundlesResponse{
 			Bundles: []*combinev1.PromotedWebBundle{{
 				Promotion: promotion, Launch: manifest.Launch, Visibility: "signed_in",
-				ProjectName: "Antler Dash", TeamId: "team_moose", TeamDisplayName: "Moose Games",
+				ProjectName: "Antler Dash", TeamId: "team_moose", TeamDisplayName: "Moose Studio",
 			}},
 			NextPageToken: "p2",
 		},

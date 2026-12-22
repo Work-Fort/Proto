@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/combine/v1/web_bundle.proto.
  */
 export const file_workfort_combine_v1_web_bundle: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIqABChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhIKCnNvdXJjZV9zaGEYAyABKAkSDgoGam9iX2lkGAQgASgJEjgKCG1hbmlmZXN0GAUgASgLMiYud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVNYW5pZmVzdCKxAQocQmVnaW5XZWJCdW5kbGVVcGxvYWRSZXNwb25zZRIRCgl1cGxvYWRfaWQYASABKAkSFgoObWlzc2luZ19zaGEyNTYYAiADKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoHcmVjZWlwdBgEIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCI/ChpVcGxvYWRXZWJCdW5kbGVGaWxlUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkSDgoGc2hhMjU2GAIgASgJIjsKG1VwbG9hZFdlYkJ1bmRsZUZpbGVSZXNwb25zZRIOCgZzaGEyNTYYASABKAkSDAoEc2l6ZRgCIAEoAyIzCh5Db21wbGV0ZVdlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEQoJdXBsb2FkX2lkGAEgASgJIlkKH0NvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVzcG9uc2USNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdCKcAQoQV2ViQnVuZGxlUmVjZWlwdBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCK0AQoWV2ViQnVuZGxlUmVsZWFzZVRhcmdldBISCgpwcm9qZWN0X2lkGAEgASgJEg8KB2dhbWVfaWQYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRISCgpzb3VyY2Vfc2hhGAQgASgJEg4KBmRpZ2VzdBgFIAEoCRIkChdleHBlY3RlZF9wcmlvcl9yZXZpc2lvbhgGIAEoA0gAiAEBQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiKxAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEg4KBmRpZ2VzdBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoAxISCgpzb3VyY2Vfc2hhGAYgASgJEi8KC3Byb21vdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJWChdQcm9tb3RlV2ViQnVuZGxlUmVxdWVzdBI7CgZ0YXJnZXQYASABKAsyKy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQiVgoYUHJvbW90ZVdlYkJ1bmRsZVJlc3BvbnNlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uItUBChNXZWJCdW5kbGVWaXNpYmlsaXR5EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkSMAoKdXBkYXRlZF9ieRgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpjYW5fY2hhbmdlGAcgASgIIlUKHUdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJIl4KHkdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXNwb25zZRI8Cgp2aXNpYmlsaXR5GAEgASgLMigud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVWaXNpYmlsaXR5ImkKHVNldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDwoHZ2FtZV9pZBgCIAEoCRIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkiXgoeU2V0V2ViQnVuZGxlVmlzaWJpbGl0eVJlc3BvbnNlEjwKCnZpc2liaWxpdHkYASABKAsyKC53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVZpc2liaWxpdHkiqQEKHUxpc3RQcm9tb3RlZFdlYkJ1bmRsZXNSZXF1ZXN0EhMKC3Byb2plY3RfaWRzGAEgAygJEhMKC3RpdGxlX3F1ZXJ5GAIgASgJEg8KB2NoYW5uZWwYAyABKAkSEQoJcGFnZV9zaXplGAQgASgFEhIKCnBhZ2VfdG9rZW4YBSABKAkSFAoMYWxsX3Byb2plY3RzGAYgASgIEhAKCHRlYW1faWRzGAcgAygJInIKHkxpc3RQcm9tb3RlZFdlYkJ1bmRsZXNSZXNwb25zZRI3CgdidW5kbGVzGAEgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5Qcm9tb3RlZFdlYkJ1bmRsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAki2wEKEVByb21vdGVkV2ViQnVuZGxlEjoKCXByb21vdGlvbhgBIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoEhIKCnZpc2liaWxpdHkYAyABKAkSFAoMcHJvamVjdF9uYW1lGAQgASgJEg8KB3RlYW1faWQYBSABKAkSGQoRdGVhbV9kaXNwbGF5X25hbWUYBiABKAkiaAoaTGlzdFdlYkJ1bmRsZUJ1aWxkc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRIPCgdnYW1lX2lkGAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJImsKG0xpc3RXZWJCdW5kbGVCdWlsZHNSZXNwb25zZRIzCgZidWlsZHMYASADKAsyIy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZUJ1aWxkEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJfCg5XZWJCdW5kbGVCdWlsZBI2CgdyZWNlaXB0GAEgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0EhUKDWxpdmVfY2hhbm5lbHMYAiADKAkitAEKDldlYkJ1bmRsZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRJCChFjdXJyZW50X3Byb21vdGlvbhgDIAEoCzInLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUHJvbW90aW9uEj8KEGV4aXN0aW5nX3JlY2VpcHQYBCABKAsyJS53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVJlY2VpcHRCQVo/Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbWJpbmUvdjE7Y29tYmluZXYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_common_v1_refs]);
+  fileDesc("CiR3b3JrZm9ydC9jb21iaW5lL3YxL3dlYl9idW5kbGUucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiTwoNV2ViQnVuZGxlRmlsZRIMCgRwYXRoGAEgASgJEg4KBnNoYTI1NhgCIAEoCRIMCgRzaXplGAMgASgDEhIKCm1lZGlhX3R5cGUYBCABKAkifQoPV2ViQnVuZGxlTGF1bmNoEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEg0KBWNvdmVyGAMgASgJEjcKCGNvbnRyb2xzGAQgAygLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVDb250cm9sIjEKEFdlYkJ1bmRsZUNvbnRyb2wSDQoFaW5wdXQYASABKAkSDgoGYWN0aW9uGAIgASgJInwKEVdlYkJ1bmRsZU1hbmlmZXN0EjEKBWZpbGVzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVGaWxlEjQKBmxhdW5jaBgCIAEoCzIkLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTGF1bmNoIrQBChtCZWdpbldlYkJ1bmRsZVVwbG9hZFJlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARISCgpzb3VyY2Vfc2hhGAMgASgJEg4KBmpvYl9pZBgEIAEoCRI4CghtYW5pZmVzdBgFIAEoCzImLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlTWFuaWZlc3QSDgoGYXBwX2lkGAYgASgJIrEBChxCZWdpbldlYkJ1bmRsZVVwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIWCg5taXNzaW5nX3NoYTI1NhgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgdyZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0Ij8KGlVwbG9hZFdlYkJ1bmRsZUZpbGVSZXF1ZXN0EhEKCXVwbG9hZF9pZBgBIAEoCRIOCgZzaGEyNTYYAiABKAkiOwobVXBsb2FkV2ViQnVuZGxlRmlsZVJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRIMCgRzaXplGAIgASgDIjMKHkNvbXBsZXRlV2ViQnVuZGxlVXBsb2FkUmVxdWVzdBIRCgl1cGxvYWRfaWQYASABKAkiWQofQ29tcGxldGVXZWJCdW5kbGVVcGxvYWRSZXNwb25zZRI2CgdyZWNlaXB0GAEgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0IrABChBXZWJCdW5kbGVSZWNlaXB0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESEgoKc291cmNlX3NoYRgDIAEoCRIOCgZqb2JfaWQYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KC3VwbG9hZGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZhcHBfaWQYByABKAkiyAEKFldlYkJ1bmRsZVJlbGVhc2VUYXJnZXQSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnNvdXJjZV9zaGEYBCABKAkSDgoGZGlnZXN0GAUgASgJEiQKF2V4cGVjdGVkX3ByaW9yX3JldmlzaW9uGAYgASgDSACIAQESDgoGYXBwX2lkGAcgASgJQhoKGF9leHBlY3RlZF9wcmlvcl9yZXZpc2lvbiLFAQoSV2ViQnVuZGxlUHJvbW90aW9uEhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRIOCgZkaWdlc3QYBCABKAkSEAoIcmV2aXNpb24YBSABKAMSEgoKc291cmNlX3NoYRgGIAEoCRIvCgtwcm9tb3RlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGYXBwX2lkGAggASgJIlYKF1Byb21vdGVXZWJCdW5kbGVSZXF1ZXN0EjsKBnRhcmdldBgBIAEoCzIrLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVsZWFzZVRhcmdldCJWChhQcm9tb3RlV2ViQnVuZGxlUmVzcG9uc2USOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24i6QEKE1dlYkJ1bmRsZVZpc2liaWxpdHkSEgoKcHJvamVjdF9pZBgBIAEoCRITCgdnYW1lX2lkGAIgASgJQgIYARIPCgdjaGFubmVsGAMgASgJEhIKCnZpc2liaWxpdHkYBCABKAkSMAoKdXBkYXRlZF9ieRgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpjYW5fY2hhbmdlGAcgASgIEg4KBmFwcF9pZBgIIAEoCSJpCh1HZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEg8KB2NoYW5uZWwYAyABKAkSDgoGYXBwX2lkGAQgASgJIl4KHkdldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXNwb25zZRI8Cgp2aXNpYmlsaXR5GAEgASgLMigud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVWaXNpYmlsaXR5In0KHVNldFdlYkJ1bmRsZVZpc2liaWxpdHlSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSEwoHZ2FtZV9pZBgCIAEoCUICGAESDwoHY2hhbm5lbBgDIAEoCRISCgp2aXNpYmlsaXR5GAQgASgJEg4KBmFwcF9pZBgFIAEoCSJeCh5TZXRXZWJCdW5kbGVWaXNpYmlsaXR5UmVzcG9uc2USPAoKdmlzaWJpbGl0eRgBIAEoCzIoLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlVmlzaWJpbGl0eSKpAQodTGlzdFByb21vdGVkV2ViQnVuZGxlc1JlcXVlc3QSEwoLcHJvamVjdF9pZHMYASADKAkSEwoLdGl0bGVfcXVlcnkYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCRIUCgxhbGxfcHJvamVjdHMYBiABKAgSEAoIdGVhbV9pZHMYByADKAkicgoeTGlzdFByb21vdGVkV2ViQnVuZGxlc1Jlc3BvbnNlEjcKB2J1bmRsZXMYASADKAsyJi53b3JrZm9ydC5jb21iaW5lLnYxLlByb21vdGVkV2ViQnVuZGxlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLbAQoRUHJvbW90ZWRXZWJCdW5kbGUSOgoJcHJvbW90aW9uGAEgASgLMicud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVQcm9tb3Rpb24SNAoGbGF1bmNoGAIgASgLMiQud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVMYXVuY2gSEgoKdmlzaWJpbGl0eRgDIAEoCRIUCgxwcm9qZWN0X25hbWUYBCABKAkSDwoHdGVhbV9pZBgFIAEoCRIZChF0ZWFtX2Rpc3BsYXlfbmFtZRgGIAEoCSJ8ChpMaXN0V2ViQnVuZGxlQnVpbGRzUmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEhMKB2dhbWVfaWQYAiABKAlCAhgBEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJEg4KBmFwcF9pZBgFIAEoCSJrChtMaXN0V2ViQnVuZGxlQnVpbGRzUmVzcG9uc2USMwoGYnVpbGRzGAEgAygLMiMud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVCdWlsZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiXwoOV2ViQnVuZGxlQnVpbGQSNgoHcmVjZWlwdBgBIAEoCzIlLndvcmtmb3J0LmNvbWJpbmUudjEuV2ViQnVuZGxlUmVjZWlwdBIVCg1saXZlX2NoYW5uZWxzGAIgAygJIrQBCg5XZWJCdW5kbGVFcnJvchIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSQgoRY3VycmVudF9wcm9tb3Rpb24YAyABKAsyJy53b3JrZm9ydC5jb21iaW5lLnYxLldlYkJ1bmRsZVByb21vdGlvbhI/ChBleGlzdGluZ19yZWNlaXB0GAQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0QkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21iaW5lL3YxO2NvbWJpbmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_common_v1_refs]);
 
 /**
  * WebBundleFile is one entry of the file index.
@@ -62,9 +62,10 @@ export const WebBundleFileSchema: GenMessage<WebBundleFile> = /*@__PURE__*/
   messageDesc(file_workfort_combine_v1_web_bundle, 0);
 
 /**
- * WebBundleLaunch is the launch metadata: what a launcher needs to show and
- * start the bundle. It is covered by the digest, so it can't change without a
- * new build.
+ * WebBundleLaunch is the app metadata: what a launcher needs to show and
+ * start the app. It is covered by the digest, so it can't change without a
+ * new build. Only entry_point is required: the title, cover and controls are
+ * optional, and an app without them is valid.
  *
  * @generated from message workfort.combine.v1.WebBundleLaunch
  */
@@ -78,7 +79,8 @@ export type WebBundleLaunch = Message<"workfort.combine.v1.WebBundleLaunch"> & {
   entryPoint: string;
 
   /**
-   * Plain-text title shown to players. Required.
+   * Plain-text title shown to users. Optional: empty when the app has none,
+   * and a launcher then shows something else, such as the app ID.
    *
    * @generated from field: string title = 2;
    */
@@ -95,7 +97,8 @@ export type WebBundleLaunch = Message<"workfort.combine.v1.WebBundleLaunch"> & {
   cover: string;
 
   /**
-   * Controls to show players, in display order.
+   * Controls to show users, in display order. Optional: empty when the app
+   * describes none.
    *
    * @generated from field: repeated workfort.combine.v1.WebBundleControl controls = 4;
    */
@@ -116,7 +119,7 @@ export const WebBundleLaunchSchema: GenMessage<WebBundleLaunch> = /*@__PURE__*/
  */
 export type WebBundleControl = Message<"workfort.combine.v1.WebBundleControl"> & {
   /**
-   * What the player uses (for example "Arrow keys").
+   * What the user presses or uses (for example "Arrow keys").
    *
    * @generated from field: string input = 1;
    */
@@ -187,10 +190,11 @@ export type BeginWebBundleUploadRequest = Message<"workfort.combine.v1.BeginWebB
   projectId: string;
 
   /**
-   * Stable game ID, unique in the project. It never changes when the game is
-   * renamed.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -205,7 +209,7 @@ export type BeginWebBundleUploadRequest = Message<"workfort.combine.v1.BeginWebB
   /**
    * ID of the trusted job that built the bundle, set by the uploading service
    * (Nexus), never by the project's build script. A job uploads at most one
-   * bundle per game.
+   * bundle per app.
    *
    * @generated from field: string job_id = 4;
    */
@@ -215,6 +219,14 @@ export type BeginWebBundleUploadRequest = Message<"workfort.combine.v1.BeginWebB
    * @generated from field: workfort.combine.v1.WebBundleManifest manifest = 5;
    */
   manifest?: WebBundleManifest | undefined;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 6;
+   */
+  appId: string;
 };
 
 /**
@@ -380,9 +392,11 @@ export type WebBundleReceipt = Message<"workfort.combine.v1.WebBundleReceipt"> &
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -414,6 +428,14 @@ export type WebBundleReceipt = Message<"workfort.combine.v1.WebBundleReceipt"> &
    * @generated from field: google.protobuf.Timestamp uploaded_at = 6;
    */
   uploadedAt?: Timestamp | undefined;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 7;
+   */
+  appId: string;
 };
 
 /**
@@ -439,9 +461,11 @@ export type WebBundleReleaseTarget = Message<"workfort.combine.v1.WebBundleRelea
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -475,6 +499,14 @@ export type WebBundleReleaseTarget = Message<"workfort.combine.v1.WebBundleRelea
    * @generated from field: optional int64 expected_prior_revision = 6;
    */
   expectedPriorRevision?: bigint | undefined;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 7;
+   */
+  appId: string;
 };
 
 /**
@@ -486,7 +518,7 @@ export const WebBundleReleaseTargetSchema: GenMessage<WebBundleReleaseTarget> = 
 
 /**
  * WebBundlePromotion is the promotion pointer: the build that is live for one
- * project, game and channel.
+ * project, app and channel.
  *
  * @generated from message workfort.combine.v1.WebBundlePromotion
  */
@@ -499,9 +531,11 @@ export type WebBundlePromotion = Message<"workfort.combine.v1.WebBundlePromotion
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -541,6 +575,14 @@ export type WebBundlePromotion = Message<"workfort.combine.v1.WebBundlePromotion
    * @generated from field: google.protobuf.Timestamp promoted_at = 7;
    */
   promotedAt?: Timestamp | undefined;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 8;
+   */
+  appId: string;
 };
 
 /**
@@ -593,7 +635,7 @@ export const PromoteWebBundleResponseSchema: GenMessage<PromoteWebBundleResponse
   messageDesc(file_workfort_combine_v1_web_bundle, 14);
 
 /**
- * WebBundleVisibility is the setting for one project, game and channel.
+ * WebBundleVisibility is the setting for one project, app and channel.
  *
  * @generated from message workfort.combine.v1.WebBundleVisibility
  */
@@ -606,9 +648,11 @@ export type WebBundleVisibility = Message<"workfort.combine.v1.WebBundleVisibili
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -629,7 +673,7 @@ export type WebBundleVisibility = Message<"workfort.combine.v1.WebBundleVisibili
 
   /**
    * Who changed the setting last. Unset when nobody ever changed it, and when
-   * the caller isn't in the owning team: other players never see its members.
+   * the caller isn't in the owning team: other users never see its members.
    *
    * @generated from field: workfort.common.v1.ActorRef updated_by = 5;
    */
@@ -649,6 +693,14 @@ export type WebBundleVisibility = Message<"workfort.combine.v1.WebBundleVisibili
    * @generated from field: bool can_change = 7;
    */
   canChange: boolean;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 8;
+   */
+  appId: string;
 };
 
 /**
@@ -659,8 +711,9 @@ export const WebBundleVisibilitySchema: GenMessage<WebBundleVisibility> = /*@__P
   messageDesc(file_workfort_combine_v1_web_bundle, 15);
 
 /**
- * GetWebBundleVisibilityRequest reads the setting of one channel of a game.
- * All fields are required.
+ * GetWebBundleVisibilityRequest reads the setting of one channel of an app.
+ * app_id (or, during the migration, game_id), project_id
+ * and channel are required.
  *
  * @generated from message workfort.combine.v1.GetWebBundleVisibilityRequest
  */
@@ -673,9 +726,11 @@ export type GetWebBundleVisibilityRequest = Message<"workfort.combine.v1.GetWebB
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -685,6 +740,14 @@ export type GetWebBundleVisibilityRequest = Message<"workfort.combine.v1.GetWebB
    * @generated from field: string channel = 3;
    */
   channel: string;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 4;
+   */
+  appId: string;
 };
 
 /**
@@ -714,8 +777,9 @@ export const GetWebBundleVisibilityResponseSchema: GenMessage<GetWebBundleVisibi
   messageDesc(file_workfort_combine_v1_web_bundle, 17);
 
 /**
- * SetWebBundleVisibilityRequest changes the setting of one channel of a game.
- * Other channels keep theirs. All fields are required.
+ * SetWebBundleVisibilityRequest changes the setting of one channel of an app.
+ * Other channels keep theirs. app_id (or, during the migration,
+ * game_id), project_id, channel and visibility are required.
  *
  * @generated from message workfort.combine.v1.SetWebBundleVisibilityRequest
  */
@@ -728,9 +792,11 @@ export type SetWebBundleVisibilityRequest = Message<"workfort.combine.v1.SetWebB
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -748,6 +814,14 @@ export type SetWebBundleVisibilityRequest = Message<"workfort.combine.v1.SetWebB
    * @generated from field: string visibility = 4;
    */
   visibility: string;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 5;
+   */
+  appId: string;
 };
 
 /**
@@ -795,16 +869,16 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
   projectIds: string[];
 
   /**
-   * Case-insensitive text to find in the game's title or in the display name
+   * Case-insensitive text to find in the app's title or in the display name
    * of the team that owns it; a match in either is enough. Empty matches every
-   * game.
+   * app.
    *
    * @generated from field: string title_query = 2;
    */
   titleQuery: string;
 
   /**
-   * Only this channel; empty means every channel, with one entry per game and
+   * Only this channel; empty means every channel, with one entry per app and
    * channel.
    *
    * @generated from field: string channel = 3;
@@ -828,7 +902,7 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
   pageToken: string;
 
   /**
-   * True lists every project, still only the games the caller may see. Sending
+   * True lists every project, still only the apps the caller may see. Sending
    * project_ids as well is refused with invalid_request. False or missing
    * lists project_ids only.
    *
@@ -837,7 +911,7 @@ export type ListPromotedWebBundlesRequest = Message<"workfort.combine.v1.ListPro
   allProjects: boolean;
 
   /**
-   * Hive team IDs: keep only games owned by one of these teams. Empty means no
+   * Hive team IDs: keep only apps owned by one of these teams. Empty means no
    * team filter. It only narrows what all_projects or project_ids selects and
    * never adds anything, so with neither of them the list stays empty.
    *
@@ -855,7 +929,7 @@ export const ListPromotedWebBundlesRequestSchema: GenMessage<ListPromotedWebBund
 
 /**
  * ListPromotedWebBundlesResponse is one page, in a stable order: by title,
- * then project ID, game ID and channel.
+ * then project ID, app ID and channel.
  *
  * @generated from message workfort.combine.v1.ListPromotedWebBundlesResponse
  */
@@ -882,7 +956,7 @@ export const ListPromotedWebBundlesResponseSchema: GenMessage<ListPromotedWebBun
 
 /**
  * PromotedWebBundle is one live build with what a launcher shows for it. The
- * project and team names are there for every caller who may see the game, also
+ * project and team names are there for every caller who may see the app, also
  * outside the owning team, so a launcher needs no access to Hive.
  *
  * @generated from message workfort.combine.v1.PromotedWebBundle
@@ -899,7 +973,7 @@ export type PromotedWebBundle = Message<"workfort.combine.v1.PromotedWebBundle">
   launch?: WebBundleLaunch | undefined;
 
   /**
-   * Who may see the game on this entry's channel: "team" or "signed_in". Read
+   * Who may see the app on this entry's channel: "team" or "signed_in". Read
    * an empty or unknown value as "team".
    *
    * @generated from field: string visibility = 3;
@@ -938,7 +1012,7 @@ export const PromotedWebBundleSchema: GenMessage<PromotedWebBundle> = /*@__PURE_
   messageDesc(file_workfort_combine_v1_web_bundle, 22);
 
 /**
- * ListWebBundleBuildsRequest lists every stored build of one game, promoted
+ * ListWebBundleBuildsRequest lists every stored build of one app, promoted
  * or not.
  *
  * @generated from message workfort.combine.v1.ListWebBundleBuildsRequest
@@ -952,9 +1026,11 @@ export type ListWebBundleBuildsRequest = Message<"workfort.combine.v1.ListWebBun
   projectId: string;
 
   /**
-   * Stable game ID in the project.
+   * Deprecated: use app_id. Same value as app_id, see "App ID and the
+   * deprecated game_id" above.
    *
-   * @generated from field: string game_id = 2;
+   * @generated from field: string game_id = 2 [deprecated = true];
+   * @deprecated
    */
   gameId: string;
 
@@ -972,6 +1048,14 @@ export type ListWebBundleBuildsRequest = Message<"workfort.combine.v1.ListWebBun
    * @generated from field: string page_token = 4;
    */
   pageToken: string;
+
+  /**
+   * Stable app ID, unique in the project. It never changes when the app is
+   * renamed. See "App ID and the deprecated game_id" above.
+   *
+   * @generated from field: string app_id = 5;
+   */
+  appId: string;
 };
 
 /**
@@ -1008,7 +1092,7 @@ export const ListWebBundleBuildsResponseSchema: GenMessage<ListWebBundleBuildsRe
   messageDesc(file_workfort_combine_v1_web_bundle, 24);
 
 /**
- * WebBundleBuild is one build of a game.
+ * WebBundleBuild is one build of an app.
  *
  * @generated from message workfort.combine.v1.WebBundleBuild
  */

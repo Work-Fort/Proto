@@ -99,22 +99,25 @@ func (x *WebBundleFile) GetMediaType() string {
 	return ""
 }
 
-// WebBundleLaunch is the launch metadata: what a launcher needs to show and
-// start the bundle. It is covered by the digest, so it can't change without a
-// new build.
+// WebBundleLaunch is the app metadata: what a launcher needs to show and
+// start the app. It is covered by the digest, so it can't change without a
+// new build. Only entry_point is required: the title, cover and controls are
+// optional, and an app without them is valid.
 type WebBundleLaunch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path in the file index of the page to open (for example "index.html").
 	// Required.
 	EntryPoint string `protobuf:"bytes,1,opt,name=entry_point,json=entryPoint,proto3" json:"entry_point,omitempty"`
-	// Plain-text title shown to players. Required.
+	// Plain-text title shown to users. Optional: empty when the app has none,
+	// and a launcher then shows something else, such as the app ID.
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
 	// Path in the file index of the cover image, empty when there is none. The
 	// file must be PNG, JPEG or WebP and within Combine's cover size limit,
 	// never SVG: a team supplies it and it is served on Scope's own address.
 	// Combine checks the content, not the name or the media type.
 	Cover string `protobuf:"bytes,3,opt,name=cover,proto3" json:"cover,omitempty"`
-	// Controls to show players, in display order.
+	// Controls to show users, in display order. Optional: empty when the app
+	// describes none.
 	Controls      []*WebBundleControl `protobuf:"bytes,4,rep,name=controls,proto3" json:"controls,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -181,7 +184,7 @@ func (x *WebBundleLaunch) GetControls() []*WebBundleControl {
 // WebBundleControl describes one control in plain text.
 type WebBundleControl struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// What the player uses (for example "Arrow keys").
+	// What the user presses or uses (for example "Arrow keys").
 	Input string `protobuf:"bytes,1,opt,name=input,proto3" json:"input,omitempty"`
 	// What it does (for example "Move").
 	Action        string `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
@@ -302,17 +305,22 @@ type BeginWebBundleUploadRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID, unique in the project. It never changes when the game is
-	// renamed.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Exact commit the bundle was built from: the full lowercase hex commit
 	// SHA, never a branch, tag or short SHA.
 	SourceSha string `protobuf:"bytes,3,opt,name=source_sha,json=sourceSha,proto3" json:"source_sha,omitempty"`
 	// ID of the trusted job that built the bundle, set by the uploading service
 	// (Nexus), never by the project's build script. A job uploads at most one
-	// bundle per game.
-	JobId         string             `protobuf:"bytes,4,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	Manifest      *WebBundleManifest `protobuf:"bytes,5,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	// bundle per app.
+	JobId    string             `protobuf:"bytes,4,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	Manifest *WebBundleManifest `protobuf:"bytes,5,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,6,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -354,6 +362,7 @@ func (x *BeginWebBundleUploadRequest) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *BeginWebBundleUploadRequest) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -380,6 +389,13 @@ func (x *BeginWebBundleUploadRequest) GetManifest() *WebBundleManifest {
 		return x.Manifest
 	}
 	return nil
+}
+
+func (x *BeginWebBundleUploadRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
 }
 
 // BeginWebBundleUploadResponse says what to send next.
@@ -668,7 +684,10 @@ type WebBundleReceipt struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Full lowercase hex SHA of the commit the bundle was built from.
 	SourceSha string `protobuf:"bytes,3,opt,name=source_sha,json=sourceSha,proto3" json:"source_sha,omitempty"`
@@ -678,7 +697,10 @@ type WebBundleReceipt struct {
 	// file.
 	Digest string `protobuf:"bytes,5,opt,name=digest,proto3" json:"digest,omitempty"`
 	// When the upload was completed.
-	UploadedAt    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=uploaded_at,json=uploadedAt,proto3" json:"uploaded_at,omitempty"`
+	UploadedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=uploaded_at,json=uploadedAt,proto3" json:"uploaded_at,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,7,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -720,6 +742,7 @@ func (x *WebBundleReceipt) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *WebBundleReceipt) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -755,6 +778,13 @@ func (x *WebBundleReceipt) GetUploadedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WebBundleReceipt) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
 // WebBundleReleaseTarget is everything a promotion is approved for. Flow
 // saves it when a work item enters the gate (workfort.flow.v1.WorkItemGate)
 // and sends exactly the same target to Combine after approval.
@@ -762,7 +792,10 @@ type WebBundleReleaseTarget struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Open lowercase channel name (for example "live", "preview").
 	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
@@ -775,8 +808,11 @@ type WebBundleReleaseTarget struct {
 	// presence keeps 0 distinct from a forgotten value. JSON string in ProtoJSON
 	// (int64).
 	ExpectedPriorRevision *int64 `protobuf:"varint,6,opt,name=expected_prior_revision,json=expectedPriorRevision,proto3,oneof" json:"expected_prior_revision,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,7,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WebBundleReleaseTarget) Reset() {
@@ -816,6 +852,7 @@ func (x *WebBundleReleaseTarget) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *WebBundleReleaseTarget) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -851,13 +888,23 @@ func (x *WebBundleReleaseTarget) GetExpectedPriorRevision() int64 {
 	return 0
 }
 
+func (x *WebBundleReleaseTarget) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
 // WebBundlePromotion is the promotion pointer: the build that is live for one
-// project, game and channel.
+// project, app and channel.
 type WebBundlePromotion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Open lowercase channel name.
 	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
@@ -870,7 +917,10 @@ type WebBundlePromotion struct {
 	// alone doesn't name the build.
 	SourceSha string `protobuf:"bytes,6,opt,name=source_sha,json=sourceSha,proto3" json:"source_sha,omitempty"`
 	// When this revision was made.
-	PromotedAt    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=promoted_at,json=promotedAt,proto3" json:"promoted_at,omitempty"`
+	PromotedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=promoted_at,json=promotedAt,proto3" json:"promoted_at,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -912,6 +962,7 @@ func (x *WebBundlePromotion) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *WebBundlePromotion) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -952,6 +1003,13 @@ func (x *WebBundlePromotion) GetPromotedAt() *timestamppb.Timestamp {
 		return x.PromotedAt
 	}
 	return nil
+}
+
+func (x *WebBundlePromotion) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
 }
 
 // PromoteWebBundleRequest makes a build live on a channel. Rollback is the
@@ -1048,12 +1106,15 @@ func (x *PromoteWebBundleResponse) GetPromotion() *WebBundlePromotion {
 	return nil
 }
 
-// WebBundleVisibility is the setting for one project, game and channel.
+// WebBundleVisibility is the setting for one project, app and channel.
 type WebBundleVisibility struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Open lowercase channel name.
 	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
@@ -1061,13 +1122,16 @@ type WebBundleVisibility struct {
 	// nobody ever set it.
 	Visibility string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
 	// Who changed the setting last. Unset when nobody ever changed it, and when
-	// the caller isn't in the owning team: other players never see its members.
+	// the caller isn't in the owning team: other users never see its members.
 	UpdatedBy *v1.ActorRef `protobuf:"bytes,5,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	// When the setting was changed last. Unset whenever updated_by is.
 	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// True when the caller may change this setting. A hint for showing the
 	// control; Combine checks again on every change.
-	CanChange     bool `protobuf:"varint,7,opt,name=can_change,json=canChange,proto3" json:"can_change,omitempty"`
+	CanChange bool `protobuf:"varint,7,opt,name=can_change,json=canChange,proto3" json:"can_change,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1109,6 +1173,7 @@ func (x *WebBundleVisibility) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *WebBundleVisibility) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -1151,16 +1216,30 @@ func (x *WebBundleVisibility) GetCanChange() bool {
 	return false
 }
 
-// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
-// All fields are required.
+func (x *WebBundleVisibility) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+// GetWebBundleVisibilityRequest reads the setting of one channel of an app.
+// app_id (or, during the migration, game_id), project_id
+// and channel are required.
 type GetWebBundleVisibilityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Open lowercase channel name.
-	Channel       string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
+	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,4,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1202,6 +1281,7 @@ func (x *GetWebBundleVisibilityRequest) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *GetWebBundleVisibilityRequest) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -1212,6 +1292,13 @@ func (x *GetWebBundleVisibilityRequest) GetGameId() string {
 func (x *GetWebBundleVisibilityRequest) GetChannel() string {
 	if x != nil {
 		return x.Channel
+	}
+	return ""
+}
+
+func (x *GetWebBundleVisibilityRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
 	}
 	return ""
 }
@@ -1261,19 +1348,26 @@ func (x *GetWebBundleVisibilityResponse) GetVisibility() *WebBundleVisibility {
 	return nil
 }
 
-// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
-// Other channels keep theirs. All fields are required.
+// SetWebBundleVisibilityRequest changes the setting of one channel of an app.
+// Other channels keep theirs. app_id (or, during the migration,
+// game_id), project_id, channel and visibility are required.
 type SetWebBundleVisibilityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Open lowercase channel name.
 	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
 	// "team" or "signed_in". An empty or unknown value is refused with
 	// invalid_request and changes nothing.
-	Visibility    string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	Visibility string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,5,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1315,6 +1409,7 @@ func (x *SetWebBundleVisibilityRequest) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *SetWebBundleVisibilityRequest) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -1332,6 +1427,13 @@ func (x *SetWebBundleVisibilityRequest) GetChannel() string {
 func (x *SetWebBundleVisibilityRequest) GetVisibility() string {
 	if x != nil {
 		return x.Visibility
+	}
+	return ""
+}
+
+func (x *SetWebBundleVisibilityRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
 	}
 	return ""
 }
@@ -1391,11 +1493,11 @@ type ListPromotedWebBundlesRequest struct {
 	// all_projects it returns an empty list. Projects the caller can't see are
 	// skipped without an error.
 	ProjectIds []string `protobuf:"bytes,1,rep,name=project_ids,json=projectIds,proto3" json:"project_ids,omitempty"`
-	// Case-insensitive text to find in the game's title or in the display name
+	// Case-insensitive text to find in the app's title or in the display name
 	// of the team that owns it; a match in either is enough. Empty matches every
-	// game.
+	// app.
 	TitleQuery string `protobuf:"bytes,2,opt,name=title_query,json=titleQuery,proto3" json:"title_query,omitempty"`
-	// Only this channel; empty means every channel, with one entry per game and
+	// Only this channel; empty means every channel, with one entry per app and
 	// channel.
 	Channel string `protobuf:"bytes,3,opt,name=channel,proto3" json:"channel,omitempty"`
 	// Maximum entries to return; 0 means the server default. The server may
@@ -1404,11 +1506,11 @@ type ListPromotedWebBundlesRequest struct {
 	// next_page_token of the previous page, with the other fields unchanged.
 	// Empty for the first page.
 	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// True lists every project, still only the games the caller may see. Sending
+	// True lists every project, still only the apps the caller may see. Sending
 	// project_ids as well is refused with invalid_request. False or missing
 	// lists project_ids only.
 	AllProjects bool `protobuf:"varint,6,opt,name=all_projects,json=allProjects,proto3" json:"all_projects,omitempty"`
-	// Hive team IDs: keep only games owned by one of these teams. Empty means no
+	// Hive team IDs: keep only apps owned by one of these teams. Empty means no
 	// team filter. It only narrows what all_projects or project_ids selects and
 	// never adds anything, so with neither of them the list stays empty.
 	TeamIds       []string `protobuf:"bytes,7,rep,name=team_ids,json=teamIds,proto3" json:"team_ids,omitempty"`
@@ -1496,7 +1598,7 @@ func (x *ListPromotedWebBundlesRequest) GetTeamIds() []string {
 }
 
 // ListPromotedWebBundlesResponse is one page, in a stable order: by title,
-// then project ID, game ID and channel.
+// then project ID, app ID and channel.
 type ListPromotedWebBundlesResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Bundles []*PromotedWebBundle   `protobuf:"bytes,1,rep,name=bundles,proto3" json:"bundles,omitempty"`
@@ -1551,13 +1653,13 @@ func (x *ListPromotedWebBundlesResponse) GetNextPageToken() string {
 }
 
 // PromotedWebBundle is one live build with what a launcher shows for it. The
-// project and team names are there for every caller who may see the game, also
+// project and team names are there for every caller who may see the app, also
 // outside the owning team, so a launcher needs no access to Hive.
 type PromotedWebBundle struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Promotion *WebBundlePromotion    `protobuf:"bytes,1,opt,name=promotion,proto3" json:"promotion,omitempty"`
 	Launch    *WebBundleLaunch       `protobuf:"bytes,2,opt,name=launch,proto3" json:"launch,omitempty"`
-	// Who may see the game on this entry's channel: "team" or "signed_in". Read
+	// Who may see the app on this entry's channel: "team" or "signed_in". Read
 	// an empty or unknown value as "team".
 	Visibility string `protobuf:"bytes,3,opt,name=visibility,proto3" json:"visibility,omitempty"`
 	// Name of the project, for display. Names can change; the ID in promotion
@@ -1644,19 +1746,25 @@ func (x *PromotedWebBundle) GetTeamDisplayName() string {
 	return ""
 }
 
-// ListWebBundleBuildsRequest lists every stored build of one game, promoted
+// ListWebBundleBuildsRequest lists every stored build of one app, promoted
 // or not.
 type ListWebBundleBuildsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Deprecated: use app_id. Same value as app_id, see "App ID and the
+	// deprecated game_id" above.
+	//
+	// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 	GameId string `protobuf:"bytes,2,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
 	// Maximum builds to return; 0 means the server default. The server may
 	// return fewer.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// next_page_token of the previous page. Empty for the first page.
-	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Stable app ID, unique in the project. It never changes when the app is
+	// renamed. See "App ID and the deprecated game_id" above.
+	AppId         string `protobuf:"bytes,5,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1698,6 +1806,7 @@ func (x *ListWebBundleBuildsRequest) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/combine/v1/web_bundle.proto.
 func (x *ListWebBundleBuildsRequest) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -1715,6 +1824,13 @@ func (x *ListWebBundleBuildsRequest) GetPageSize() int32 {
 func (x *ListWebBundleBuildsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListWebBundleBuildsRequest) GetAppId() string {
+	if x != nil {
+		return x.AppId
 	}
 	return ""
 }
@@ -1773,7 +1889,7 @@ func (x *ListWebBundleBuildsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// WebBundleBuild is one build of a game.
+// WebBundleBuild is one build of an app.
 type WebBundleBuild struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The build's receipt: source SHA, digest, job and upload time.
@@ -1927,15 +2043,16 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x06action\x18\x02 \x01(\tR\x06action\"\x8b\x01\n" +
 	"\x11WebBundleManifest\x128\n" +
 	"\x05files\x18\x01 \x03(\v2\".workfort.combine.v1.WebBundleFileR\x05files\x12<\n" +
-	"\x06launch\x18\x02 \x01(\v2$.workfort.combine.v1.WebBundleLaunchR\x06launch\"\xcf\x01\n" +
+	"\x06launch\x18\x02 \x01(\v2$.workfort.combine.v1.WebBundleLaunchR\x06launch\"\xea\x01\n" +
 	"\x1bBeginWebBundleUploadRequest\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x1d\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x1d\n" +
 	"\n" +
 	"source_sha\x18\x03 \x01(\tR\tsourceSha\x12\x15\n" +
 	"\x06job_id\x18\x04 \x01(\tR\x05jobId\x12B\n" +
-	"\bmanifest\x18\x05 \x01(\v2&.workfort.combine.v1.WebBundleManifestR\bmanifest\"\xde\x01\n" +
+	"\bmanifest\x18\x05 \x01(\v2&.workfort.combine.v1.WebBundleManifestR\bmanifest\x12\x15\n" +
+	"\x06app_id\x18\x06 \x01(\tR\x05appId\"\xde\x01\n" +
 	"\x1cBeginWebBundleUploadResponse\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\x12%\n" +
 	"\x0emissing_sha256\x18\x02 \x03(\tR\rmissingSha256\x129\n" +
@@ -1951,46 +2068,49 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x1eCompleteWebBundleUploadRequest\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\"b\n" +
 	"\x1fCompleteWebBundleUploadResponse\x12?\n" +
-	"\areceipt\x18\x01 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\areceipt\"\xd5\x01\n" +
+	"\areceipt\x18\x01 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\areceipt\"\xf0\x01\n" +
 	"\x10WebBundleReceipt\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x1d\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x1d\n" +
 	"\n" +
 	"source_sha\x18\x03 \x01(\tR\tsourceSha\x12\x15\n" +
 	"\x06job_id\x18\x04 \x01(\tR\x05jobId\x12\x16\n" +
 	"\x06digest\x18\x05 \x01(\tR\x06digest\x12;\n" +
 	"\vuploaded_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"uploadedAt\"\xfa\x01\n" +
+	"uploadedAt\x12\x15\n" +
+	"\x06app_id\x18\a \x01(\tR\x05appId\"\x95\x02\n" +
 	"\x16WebBundleReleaseTarget\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1d\n" +
 	"\n" +
 	"source_sha\x18\x04 \x01(\tR\tsourceSha\x12\x16\n" +
 	"\x06digest\x18\x05 \x01(\tR\x06digest\x12;\n" +
-	"\x17expected_prior_revision\x18\x06 \x01(\x03H\x00R\x15expectedPriorRevision\x88\x01\x01B\x1a\n" +
-	"\x18_expected_prior_revision\"\xf6\x01\n" +
+	"\x17expected_prior_revision\x18\x06 \x01(\x03H\x00R\x15expectedPriorRevision\x88\x01\x01\x12\x15\n" +
+	"\x06app_id\x18\a \x01(\tR\x05appIdB\x1a\n" +
+	"\x18_expected_prior_revision\"\x91\x02\n" +
 	"\x12WebBundlePromotion\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x16\n" +
 	"\x06digest\x18\x04 \x01(\tR\x06digest\x12\x1a\n" +
 	"\brevision\x18\x05 \x01(\x03R\brevision\x12\x1d\n" +
 	"\n" +
 	"source_sha\x18\x06 \x01(\tR\tsourceSha\x12;\n" +
 	"\vpromoted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"promotedAt\"^\n" +
+	"promotedAt\x12\x15\n" +
+	"\x06app_id\x18\b \x01(\tR\x05appId\"^\n" +
 	"\x17PromoteWebBundleRequest\x12C\n" +
 	"\x06target\x18\x01 \x01(\v2+.workfort.combine.v1.WebBundleReleaseTargetR\x06target\"a\n" +
 	"\x18PromoteWebBundleResponse\x12E\n" +
-	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\x9e\x02\n" +
+	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\xb9\x02\n" +
 	"\x13WebBundleVisibility\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1e\n" +
 	"\n" +
 	"visibility\x18\x04 \x01(\tR\n" +
@@ -2000,24 +2120,27 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
-	"can_change\x18\a \x01(\bR\tcanChange\"q\n" +
+	"can_change\x18\a \x01(\bR\tcanChange\x12\x15\n" +
+	"\x06app_id\x18\b \x01(\tR\x05appId\"\x8c\x01\n" +
 	"\x1dGetWebBundleVisibilityRequest\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
-	"\achannel\x18\x03 \x01(\tR\achannel\"j\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x18\n" +
+	"\achannel\x18\x03 \x01(\tR\achannel\x12\x15\n" +
+	"\x06app_id\x18\x04 \x01(\tR\x05appId\"j\n" +
 	"\x1eGetWebBundleVisibilityResponse\x12H\n" +
 	"\n" +
 	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
-	"visibility\"\x91\x01\n" +
+	"visibility\"\xac\x01\n" +
 	"\x1dSetWebBundleVisibilityRequest\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x18\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12\x1e\n" +
 	"\n" +
 	"visibility\x18\x04 \x01(\tR\n" +
-	"visibility\"j\n" +
+	"visibility\x12\x15\n" +
+	"\x06app_id\x18\x05 \x01(\tR\x05appId\"j\n" +
 	"\x1eSetWebBundleVisibilityResponse\x12H\n" +
 	"\n" +
 	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
@@ -2044,14 +2167,15 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"visibility\x12!\n" +
 	"\fproject_name\x18\x04 \x01(\tR\vprojectName\x12\x17\n" +
 	"\ateam_id\x18\x05 \x01(\tR\x06teamId\x12*\n" +
-	"\x11team_display_name\x18\x06 \x01(\tR\x0fteamDisplayName\"\x90\x01\n" +
+	"\x11team_display_name\x18\x06 \x01(\tR\x0fteamDisplayName\"\xab\x01\n" +
 	"\x1aListWebBundleBuildsRequest\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x02 \x01(\tR\x06gameId\x12\x1b\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x02 \x01(\tB\x02\x18\x01R\x06gameId\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageToken\"\x82\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12\x15\n" +
+	"\x06app_id\x18\x05 \x01(\tR\x05appId\"\x82\x01\n" +
 	"\x1bListWebBundleBuildsResponse\x12;\n" +
 	"\x06builds\x18\x01 \x03(\v2#.workfort.combine.v1.WebBundleBuildR\x06builds\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +

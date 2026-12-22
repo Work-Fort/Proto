@@ -15,6 +15,10 @@ import (
 
 const sampleTicket = "example-ticket"
 
+// bundleGame is the legacy game ID of the Pylon and Nexus samples, which still
+// use game_id; the Combine samples use bundleApp.
+const bundleGame = "game_antler_dash"
+
 // gameLaunchSamples are the bodies for starting a game from Arcade, and the
 // team directory that says which team owns the game's project.
 func gameLaunchSamples() map[string]proto.Message {

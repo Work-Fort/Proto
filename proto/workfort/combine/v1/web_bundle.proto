@@ -7,16 +7,31 @@ import "workfort/common/v1/refs.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
 
-// Private web bundles: immutable static web builds (for example a Redot web
-// export) that Combine stores file by file, and the pointer that says which
-// build of a game is live on a channel. Bodies are snake_case ProtoJSON.
-// Written by Nexus's output collector, promoted by Flow, read by Pylon and
-// Scope. File contents are never carried in these messages.
+// Private web bundles: immutable static web builds of a web app (for example
+// a Redot web export or a single-page app) that Combine stores file by file,
+// and the pointer that says which build of an app is live on a channel.
+// Bodies are snake_case ProtoJSON. Written by Nexus's output collector,
+// promoted by Flow, read by Pylon and Scope; any catalog or launcher can sit
+// in front of them. File contents are never carried in these messages.
+//
+// App ID and the deprecated game_id
+// ---------------------------------
+// An app is named by app_id: a stable ID, unique in the project, that never
+// changes when the app is renamed. Messages that carry an app also have the
+// deprecated game_id from before the rename, kept only until every client
+// sends app_id. During the migration:
+//   - if game_id and app_id are both set and differ, the request is refused
+//     with invalid_request, before any authorization;
+//   - a request with only game_id is read as if app_id had that value, once,
+//     where the request enters Combine;
+//   - access checks and storage use only that canonical app_id;
+//   - responses set app_id, and also set game_id to the same value for
+//     readers that don't know app_id yet.
 //
 // Bundle digest
 // -------------
 // The digest is the lowercase hex SHA-256 of the canonical form of the file
-// index plus the launch metadata. It does not cover itself. Project, game,
+// index plus the launch metadata. It does not cover itself. Project, app,
 // source SHA and job are in the receipt only, so identical content built from
 // two commits has one digest and two receipts.
 //
@@ -72,7 +87,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //   code            HTTP  meaning
 //   invalid_request 400   the request contradicts itself or has a value that
 //                         isn't allowed, for example all_projects together
-//                         with project_ids, or an unknown visibility
+//                         with project_ids, an unknown visibility, or
+//                         game_id and app_id set to different values
 //   invalid_bundle  422   the file index or launch metadata breaks a rule
 //   invalid_cover   422   the cover isn't PNG, JPEG or WebP, or is too large
 //   too_large       413   over the limit on bundle size, file size or number
@@ -84,12 +100,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //                         size; nothing is stored and the file can be sent
 //                         again
 //   missing_files   409   complete was called before every file was uploaded
-//   job_conflict    409   the job already completed an upload for this game
+//   job_conflict    409   the job already completed an upload for this app
 //                         with different content or another source SHA; never
 //                         sent before that upload was completed.
 //                         existing_receipt has the receipt
 //   no_receipt      422   promotion target without a receipt for the same
-//                         project, game, source SHA and digest
+//                         project, app, source SHA and digest
 //   stale_revision  409   expected_prior_revision isn't the current revision
 //
 // A caller without access to a project gets the service's usual permission
@@ -110,27 +126,30 @@ message WebBundleFile {
   string media_type = 4;
 }
 
-// WebBundleLaunch is the launch metadata: what a launcher needs to show and
-// start the bundle. It is covered by the digest, so it can't change without a
-// new build.
+// WebBundleLaunch is the app metadata: what a launcher needs to show and
+// start the app. It is covered by the digest, so it can't change without a
+// new build. Only entry_point is required: the title, cover and controls are
+// optional, and an app without them is valid.
 message WebBundleLaunch {
   // Path in the file index of the page to open (for example "index.html").
   // Required.
   string entry_point = 1;
-  // Plain-text title shown to players. Required.
+  // Plain-text title shown to users. Optional: empty when the app has none,
+  // and a launcher then shows something else, such as the app ID.
   string title = 2;
   // Path in the file index of the cover image, empty when there is none. The
   // file must be PNG, JPEG or WebP and within Combine's cover size limit,
   // never SVG: a team supplies it and it is served on Scope's own address.
   // Combine checks the content, not the name or the media type.
   string cover = 3;
-  // Controls to show players, in display order.
+  // Controls to show users, in display order. Optional: empty when the app
+  // describes none.
   repeated WebBundleControl controls = 4;
 }
 
 // WebBundleControl describes one control in plain text.
 message WebBundleControl {
-  // What the player uses (for example "Arrow keys").
+  // What the user presses or uses (for example "Arrow keys").
   string input = 1;
   // What it does (for example "Move").
   string action = 2;
@@ -161,17 +180,20 @@ message WebBundleManifest {
 message BeginWebBundleUploadRequest {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID, unique in the project. It never changes when the game is
-  // renamed.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Exact commit the bundle was built from: the full lowercase hex commit
   // SHA, never a branch, tag or short SHA.
   string source_sha = 3;
   // ID of the trusted job that built the bundle, set by the uploading service
   // (Nexus), never by the project's build script. A job uploads at most one
-  // bundle per game.
+  // bundle per app.
   string job_id = 4;
   WebBundleManifest manifest = 5;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 6;
 }
 
 // BeginWebBundleUploadResponse says what to send next.
@@ -224,8 +246,9 @@ message CompleteWebBundleUploadResponse {
 message WebBundleReceipt {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Full lowercase hex SHA of the commit the bundle was built from.
   string source_sha = 3;
   // ID of the trusted job that built the bundle.
@@ -235,10 +258,13 @@ message WebBundleReceipt {
   string digest = 5;
   // When the upload was completed.
   google.protobuf.Timestamp uploaded_at = 6;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 7;
 }
 
 // ---------------------------------------------------------------------------
-// Promotion: which build of a game is live on a channel. Flow decides,
+// Promotion: which build of an app is live on a channel. Flow decides,
 // Combine stores.
 
 // WebBundleReleaseTarget is everything a promotion is approved for. Flow
@@ -247,8 +273,9 @@ message WebBundleReceipt {
 message WebBundleReleaseTarget {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Open lowercase channel name (for example "live", "preview").
   string channel = 3;
   // Full lowercase hex commit SHA of the build.
@@ -260,15 +287,19 @@ message WebBundleReleaseTarget {
   // presence keeps 0 distinct from a forgotten value. JSON string in ProtoJSON
   // (int64).
   optional int64 expected_prior_revision = 6;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 7;
 }
 
 // WebBundlePromotion is the promotion pointer: the build that is live for one
-// project, game and channel.
+// project, app and channel.
 message WebBundlePromotion {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Open lowercase channel name.
   string channel = 3;
   // Bundle digest of the live build.
@@ -281,6 +312,9 @@ message WebBundlePromotion {
   string source_sha = 6;
   // When this revision was made.
   google.protobuf.Timestamp promoted_at = 7;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 8;
 }
 
 // PromoteWebBundleRequest makes a build live on a channel. Rollback is the
@@ -298,7 +332,7 @@ message PromoteWebBundleResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Visibility: who may see and play the promoted builds of a game on one
+// Visibility: who may see and open the promoted builds of an app on one
 // channel. The owning team sets it.
 //
 // Visibility is an open lowercase string:
@@ -311,36 +345,45 @@ message PromoteWebBundleResponse {
 // another. It covers the builds that are or were promoted on that channel;
 // builds that were never promoted on it stay with the owning team.
 
-// WebBundleVisibility is the setting for one project, game and channel.
+// WebBundleVisibility is the setting for one project, app and channel.
 message WebBundleVisibility {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Open lowercase channel name.
   string channel = 3;
   // "team" or "signed_in"; see above. Combine always fills it in, also when
   // nobody ever set it.
   string visibility = 4;
   // Who changed the setting last. Unset when nobody ever changed it, and when
-  // the caller isn't in the owning team: other players never see its members.
+  // the caller isn't in the owning team: other users never see its members.
   workfort.common.v1.ActorRef updated_by = 5;
   // When the setting was changed last. Unset whenever updated_by is.
   google.protobuf.Timestamp updated_at = 6;
   // True when the caller may change this setting. A hint for showing the
   // control; Combine checks again on every change.
   bool can_change = 7;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 8;
 }
 
-// GetWebBundleVisibilityRequest reads the setting of one channel of a game.
-// All fields are required.
+// GetWebBundleVisibilityRequest reads the setting of one channel of an app.
+// app_id (or, during the migration, game_id), project_id
+// and channel are required.
 message GetWebBundleVisibilityRequest {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Open lowercase channel name.
   string channel = 3;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 4;
 }
 
 // GetWebBundleVisibilityResponse carries the current setting.
@@ -348,18 +391,23 @@ message GetWebBundleVisibilityResponse {
   WebBundleVisibility visibility = 1;
 }
 
-// SetWebBundleVisibilityRequest changes the setting of one channel of a game.
-// Other channels keep theirs. All fields are required.
+// SetWebBundleVisibilityRequest changes the setting of one channel of an app.
+// Other channels keep theirs. app_id (or, during the migration,
+// game_id), project_id, channel and visibility are required.
 message SetWebBundleVisibilityRequest {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Open lowercase channel name.
   string channel = 3;
   // "team" or "signed_in". An empty or unknown value is refused with
   // invalid_request and changes nothing.
   string visibility = 4;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 5;
 }
 
 // SetWebBundleVisibilityResponse carries the setting after the change.
@@ -379,11 +427,11 @@ message ListPromotedWebBundlesRequest {
   // all_projects it returns an empty list. Projects the caller can't see are
   // skipped without an error.
   repeated string project_ids = 1;
-  // Case-insensitive text to find in the game's title or in the display name
+  // Case-insensitive text to find in the app's title or in the display name
   // of the team that owns it; a match in either is enough. Empty matches every
-  // game.
+  // app.
   string title_query = 2;
-  // Only this channel; empty means every channel, with one entry per game and
+  // Only this channel; empty means every channel, with one entry per app and
   // channel.
   string channel = 3;
   // Maximum entries to return; 0 means the server default. The server may
@@ -392,18 +440,18 @@ message ListPromotedWebBundlesRequest {
   // next_page_token of the previous page, with the other fields unchanged.
   // Empty for the first page.
   string page_token = 5;
-  // True lists every project, still only the games the caller may see. Sending
+  // True lists every project, still only the apps the caller may see. Sending
   // project_ids as well is refused with invalid_request. False or missing
   // lists project_ids only.
   bool all_projects = 6;
-  // Hive team IDs: keep only games owned by one of these teams. Empty means no
+  // Hive team IDs: keep only apps owned by one of these teams. Empty means no
   // team filter. It only narrows what all_projects or project_ids selects and
   // never adds anything, so with neither of them the list stays empty.
   repeated string team_ids = 7;
 }
 
 // ListPromotedWebBundlesResponse is one page, in a stable order: by title,
-// then project ID, game ID and channel.
+// then project ID, app ID and channel.
 message ListPromotedWebBundlesResponse {
   repeated PromotedWebBundle bundles = 1;
   // Empty on the last page.
@@ -411,12 +459,12 @@ message ListPromotedWebBundlesResponse {
 }
 
 // PromotedWebBundle is one live build with what a launcher shows for it. The
-// project and team names are there for every caller who may see the game, also
+// project and team names are there for every caller who may see the app, also
 // outside the owning team, so a launcher needs no access to Hive.
 message PromotedWebBundle {
   WebBundlePromotion promotion = 1;
   WebBundleLaunch launch = 2;
-  // Who may see the game on this entry's channel: "team" or "signed_in". Read
+  // Who may see the app on this entry's channel: "team" or "signed_in". Read
   // an empty or unknown value as "team".
   string visibility = 3;
   // Name of the project, for display. Names can change; the ID in promotion
@@ -429,18 +477,22 @@ message PromotedWebBundle {
   string team_display_name = 6;
 }
 
-// ListWebBundleBuildsRequest lists every stored build of one game, promoted
+// ListWebBundleBuildsRequest lists every stored build of one app, promoted
 // or not.
 message ListWebBundleBuildsRequest {
   // Hive project ID.
   string project_id = 1;
-  // Stable game ID in the project.
-  string game_id = 2;
+  // Deprecated: use app_id. Same value as app_id, see "App ID and the
+  // deprecated game_id" above.
+  string game_id = 2 [deprecated = true];
   // Maximum builds to return; 0 means the server default. The server may
   // return fewer.
   int32 page_size = 3;
   // next_page_token of the previous page. Empty for the first page.
   string page_token = 4;
+  // Stable app ID, unique in the project. It never changes when the app is
+  // renamed. See "App ID and the deprecated game_id" above.
+  string app_id = 5;
 }
 
 // ListWebBundleBuildsResponse is one page of builds, newest upload first.
@@ -450,7 +502,7 @@ message ListWebBundleBuildsResponse {
   string next_page_token = 2;
 }
 
-// WebBundleBuild is one build of a game.
+// WebBundleBuild is one build of an app.
 message WebBundleBuild {
   // The build's receipt: source SHA, digest, job and upload time.
   WebBundleReceipt receipt = 1;
