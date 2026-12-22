@@ -1,0 +1,1 @@
+{"id":"vm_5e6f7a8b","name":"flow-worker-1234","node_id":"node_a","runs_as":"flow-dev","state":"paused","hold":{"held":true,"generation":7,"hold_id":"hld_0a1b2c3d","reason":"deleting files outside its repository","principal":"flow"},"paused":true}

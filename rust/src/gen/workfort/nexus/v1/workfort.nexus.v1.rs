@@ -254,6 +254,13 @@ pub struct VmRef {
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(map="string, string", tag="11")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// The VM's hold, when it has ever been held. held false with a generation
+    /// means the last hold was released.
+    #[prost(message, optional, tag="12")]
+    pub hold: ::core::option::Option<VmHold>,
+    /// The VM is frozen (state "paused"); its memory and processes are kept.
+    #[prost(bool, tag="13")]
+    pub paused: bool,
 }
 /// VmEvent is a VM or worker lifecycle event, carried both by the
 /// `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
@@ -264,7 +271,8 @@ pub struct VmEvent {
     pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
     /// Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
     /// "health_error", "health_restart", "gave_up", "created", "started",
-    /// "draining", "stopped", "deleted".
+    /// "draining", "stopped", "deleted", "held", "released", "paused",
+    /// "resumed".
     #[prost(string, tag="2")]
     pub r#type: ::prost::alloc::string::String,
     /// Opaque VM ID.
@@ -299,9 +307,72 @@ pub struct VmEvent {
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(map="string, string", tag="14")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Schemaless escape hatch.
+    /// Schemaless escape hatch. Hold events also copy the hold into metadata
+    /// for older readers; read hold instead.
     #[prost(message, optional, tag="15")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// The VM's hold after the event, for "held", "released", "paused" and
+    /// "resumed" events.
+    #[prost(message, optional, tag="16")]
+    pub hold: ::core::option::Option<VmHold>,
+    /// Open lowercase outcome of a "released" event: "stopped" (a paused VM was
+    /// stopped, so its next start is a fresh launch), "resumed" (it was thawed
+    /// on explicit request), "released" (it was not paused).
+    #[prost(string, tag="17")]
+    pub release_outcome: ::prost::alloc::string::String,
+}
+/// VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
+/// (restart policy, health restart, reaper, wake, API start) except an
+/// explicit release. Nexus holds independently: it never waits for a runner
+/// or Flow. Routes: POST /v1/vms/{id}/hold (HoldVmRequest), POST
+/// /v1/vms/{id}/interrupt (pause + hold, HoldVmRequest), POST
+/// /v1/vms/{id}/pause and /resume, DELETE /v1/vms/{id}/hold
+/// (ReleaseVmRequest; a stale generation is refused with 409 and check
+/// "hold_generation").
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmHold {
+    #[prost(bool, tag="1")]
+    pub held: bool,
+    /// Nexus's own per-VM generation: incremented by each new hold, never
+    /// reused, survives daemon restarts. A JSON number.
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+    /// The caller's opaque hold ID (Flow passes its Hold.hold_id), for
+    /// correlation only. Nexus does not interpret it.
+    #[prost(string, tag="3")]
+    pub hold_id: ::prost::alloc::string::String,
+    /// Human-readable reason.
+    #[prost(string, tag="4")]
+    pub reason: ::prost::alloc::string::String,
+    /// Principal that set the hold, or for release events, the principal that
+    /// released it.
+    #[prost(string, tag="5")]
+    pub principal: ::prost::alloc::string::String,
+}
+/// HoldVmRequest is the optional body of POST /v1/vms/{id}/hold and
+/// /interrupt. Holding a held VM returns the current hold.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HoldVmRequest {
+    /// Caller's opaque hold ID, stored with the hold.
+    #[prost(string, tag="1")]
+    pub hold_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// ReleaseVmRequest is the optional body of DELETE /v1/vms/{id}/hold (the
+/// same fields are accepted as query parameters).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleaseVmRequest {
+    /// The VM's current hold generation. Required unless force.
+    #[prost(uint32, tag="1")]
+    pub generation: u32,
+    /// Release whatever the generation (logged with the principal).
+    #[prost(bool, tag="2")]
+    pub force: bool,
+    /// Thaw a paused VM, continuing the interrupted command, instead of the
+    /// default: stop it so the next start is a fresh launch.
+    #[prost(bool, tag="3")]
+    pub resume: bool,
 }
 /// LabelSelector matches one label. With `has_value` false it matches any job
 /// carrying `key`; with `has_value` true it matches `key` equal to `value`.

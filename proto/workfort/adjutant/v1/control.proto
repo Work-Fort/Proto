@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package workfort.adjutant.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/attempt.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1";
+
+// Runner control: how Flow interrupts and releases one run of an agent or
+// worker, out of band. The runner accepts these only from Flow's own
+// authenticated identity, never from the agent's credentials, message text,
+// mentions or model output. Flow owns the hold record and its generation;
+// the runner keeps its side durably (it survives runner restarts and wakes).
+//
+// A control applies only when hold_id names the hold, generation matches,
+// and attempt is the runner's own current attempt (no wildcard). Otherwise
+// the runner answers with status "refused". Controls are idempotent: a
+// repeat answers with the current status.
+
+// RunnerInterrupt asks the runner to latch admission closed at once (inbox,
+// cron, retries, reload, warmup, background starts, hand-in and requeue),
+// then cancel the running turn and its local tool processes.
+message RunnerInterrupt {
+  // Flow's opaque hold ID.
+  string hold_id = 1;
+  // Flow's hold generation. A JSON number.
+  uint32 generation = 2;
+  // The exact run to interrupt.
+  workfort.common.v1.AgentAttempt attempt = 3;
+  // Human-readable reason, for the runner's log and status.
+  string reason = 4;
+}
+
+// RunnerRelease ends the runner's hold. The interrupted turn is never
+// re-run or resumed; the next start is a fresh one.
+message RunnerRelease {
+  string hold_id = 1;
+  // Must match the held generation.
+  uint32 generation = 2;
+  workfort.common.v1.AgentAttempt attempt = 3;
+}
+
+// RunnerControlStatus is the runner's answer to a control, and the body of
+// its status read. States are reported in order: accepted, holding,
+// quiesced; or partial when it cannot confirm cleanup in time. The runner
+// never claims remote actions were undone.
+message RunnerControlStatus {
+  string hold_id = 1;
+  uint32 generation = 2;
+  workfort.common.v1.AgentAttempt attempt = 3;
+  // Open lowercase status: "accepted", "holding", "quiesced", "partial",
+  // "released", "refused".
+  string status = 4;
+  // Open lowercase reason for "refused" or "partial" (for example
+  // "stale_generation", "attempt_mismatch", "unknown_hold",
+  // "cleanup_timeout").
+  string reason = 5;
+  // Redacted, human-readable detail. Never prompts or secrets.
+  string detail = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}

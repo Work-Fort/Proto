@@ -27,6 +27,175 @@ pub struct WorkItemGate {
     #[prost(message, optional, tag="3")]
     pub release_target: ::core::option::Option<super::super::combine::v1::WebBundleReleaseTarget>,
 }
+// Holds: Flow owns the durable record that keeps an agent or worker stopped
+// until a person releases it. While a hold is open Flow starts nothing for
+// the target (wakes, slot starts and retries, restarts, auto start, hand-in
+// and requeue). Flow delivers the hold in parallel to the target's runner
+// (workfort.adjutant.v1 RunnerInterrupt) and to Nexus (VM hold, correlated by
+// hold_id); it never waits for the runner before Nexus.
+//
+// REST (Flow):
+//    POST /v1/holds                     CreateHoldRequest  -> Hold (201, or
+//                                       200 with the open hold: idempotent per
+//                                       target while a hold is open)
+//    GET  /v1/holds/{hold_id}           -> Hold
+//    GET  /v1/holds?target=<kind>:<id>&active=true
+//                                       -> ActiveHoldResponse (never 404:
+//                                       "active": false when there is none)
+//    POST /v1/holds/{hold_id}/release   ReleaseHoldRequest -> Hold, or 409
+//                                       HoldConflict when generation is stale
+// Events (Standard Webhooks): HoldEvent as "hold.<state>", for example
+// "hold.accepted", "hold.holding", "hold.quiesced", "hold.partial",
+// "hold.paused_unconfirmed", "hold.released".
+//
+// Records and events never carry prompts, turn content or secrets.
+
+/// Hold is one hold record.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Hold {
+    /// Opaque hold ID chosen by Flow (for example "hld_..."). Passed to the
+    /// runner and to Nexus unchanged to correlate their sides.
+    #[prost(string, tag="1")]
+    pub hold_id: ::prost::alloc::string::String,
+    /// Flow's generation for this target: incremented by each new hold on the
+    /// target, never reused. A release must name it. A JSON number. Nexus keeps
+    /// its own per-VM generation (HoldDelivery.vm_hold_generation).
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+    #[prost(message, optional, tag="3")]
+    pub target: ::core::option::Option<HoldTarget>,
+    /// Open lowercase state: "accepted" (recorded, delivery started),
+    /// "holding" (runner latched admission closed), "quiesced" (runner
+    /// confirmed nothing runs), "partial" (runner did not confirm in time),
+    /// "paused_unconfirmed" (Nexus paused the VM before the runner confirmed),
+    /// "released".
+    #[prost(string, tag="4")]
+    pub state: ::prost::alloc::string::String,
+    /// Person who asked for the hold.
+    #[prost(message, optional, tag="5")]
+    pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
+    /// Service that acted for the actor (for example Sharkfin), when delegated.
+    /// Unset when the actor called Flow directly.
+    #[prost(message, optional, tag="6")]
+    pub delegate: ::core::option::Option<super::super::common::v1::ActorRef>,
+    /// Human-readable reason given by the actor.
+    #[prost(string, tag="7")]
+    pub reason: ::prost::alloc::string::String,
+    /// The exact run the hold applies to, when one was running. Unset when the
+    /// target had no running attempt.
+    #[prost(message, optional, tag="8")]
+    pub attempt: ::core::option::Option<super::super::common::v1::AgentAttempt>,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Time of the last state change.
+    #[prost(message, optional, tag="10")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Set once released.
+    #[prost(message, optional, tag="11")]
+    pub released_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Person who released it (and the delegate, if any).
+    #[prost(message, optional, tag="12")]
+    pub released_by: ::core::option::Option<super::super::common::v1::ActorRef>,
+    #[prost(message, optional, tag="13")]
+    pub released_delegate: ::core::option::Option<super::super::common::v1::ActorRef>,
+    /// Delivery to the runner.
+    #[prost(message, optional, tag="14")]
+    pub runner: ::core::option::Option<HoldDelivery>,
+    /// Delivery to Nexus.
+    #[prost(message, optional, tag="15")]
+    pub vm: ::core::option::Option<HoldDelivery>,
+}
+/// HoldTarget names what is held.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HoldTarget {
+    /// Open lowercase kind: "agent" (a long-lived agent) or "worker" (an
+    /// ephemeral worker of a work item).
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Opaque ID of the agent or worker.
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
+}
+/// HoldDelivery is what one receiver (the runner or Nexus) reported.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HoldDelivery {
+    /// Open lowercase status: "pending", "accepted", "holding", "quiesced",
+    /// "partial", "refused", "unreachable" (runner); "pending", "held",
+    /// "paused", "stopped", "released", "unreachable" (Nexus).
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    /// Redacted, human-readable detail. Never prompts or secrets.
+    #[prost(string, tag="2")]
+    pub detail: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Nexus's own hold generation for the VM, once known. A JSON number.
+    #[prost(uint32, optional, tag="4")]
+    pub vm_hold_generation: ::core::option::Option<u32>,
+}
+/// CreateHoldRequest is the body of POST /v1/holds. Only people may hold;
+/// agent and service identities are refused, except a delegate service that
+/// names the person in actor (that person's own permission is checked too).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateHoldRequest {
+    /// "agent" or "worker".
+    #[prost(string, tag="1")]
+    pub target_kind: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub target_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+    /// The person a delegate service acts for. Only accepted from a delegate.
+    #[prost(message, optional, tag="4")]
+    pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
+}
+/// ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release. Only
+/// people (or a delegate naming one) may release.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleaseHoldRequest {
+    /// The hold's current generation. Any other value is refused with 409.
+    #[prost(uint32, tag="1")]
+    pub generation: u32,
+    /// The person a delegate service acts for. Only accepted from a delegate.
+    #[prost(message, optional, tag="2")]
+    pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
+}
+/// ActiveHoldResponse answers GET /v1/holds?target=<kind>:<id>&active=true.
+/// It is never a 404: without an open hold, active is false and hold unset.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ActiveHoldResponse {
+    /// Always present in ProtoJSON, also when false.
+    #[prost(bool, optional, tag="1")]
+    pub active: ::core::option::Option<bool>,
+    /// The open hold, when active.
+    #[prost(message, optional, tag="2")]
+    pub hold: ::core::option::Option<Hold>,
+}
+/// HoldConflict is the 409 body of a release naming a stale generation.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HoldConflict {
+    /// Open lowercase code: "stale_generation", "already_released".
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// The hold as it is now; reload from it.
+    #[prost(message, optional, tag="2")]
+    pub hold: ::core::option::Option<Hold>,
+}
+/// HoldEvent is the Standard Webhooks payload of "hold.<state>" events, sent
+/// on every state change.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct HoldEvent {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// The hold after the change.
+    #[prost(message, optional, tag="2")]
+    pub hold: ::core::option::Option<Hold>,
+    /// State before the change; empty for the first event.
+    #[prost(string, tag="3")]
+    pub previous_state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub timestamp: ::core::option::Option<::pbjson_types::Timestamp>,
+}
 /// ItemGate is the body of GET /v1/items/{id}/gate: what the calling user may
 /// do at the item's current gate, and exactly what they would approve. It says
 /// nothing about who else may approve, and every approval is still checked on

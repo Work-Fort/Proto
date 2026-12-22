@@ -1,0 +1,1 @@
+{"meta":{"source":"nexus","subject":"vm_5e6f7a8b"},"type":"released","vm_id":"vm_5e6f7a8b","vm_name":"flow-worker-1234","node_id":"node_a","runs_as":"flow-dev","state":"stopped","timestamp":"2026-12-17T08:30:02Z","hold":{"generation":7,"hold_id":"hld_0a1b2c3d","principal":"kaz"},"release_outcome":"stopped"}

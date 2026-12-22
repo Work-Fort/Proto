@@ -83,6 +83,23 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/redeem_game_ticket_response.json` | `workfort.pylon.v1.RedeemGameTicketResponse` |
 | `pylon/v1/game_launch_error_ticket_invalid.json` | `workfort.pylon.v1.GameLaunchError` (`403`) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
+| `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
+| `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
+| `flow/v1/hold_released.json` | `workfort.flow.v1.Hold` (agent; released) |
+| `flow/v1/release_hold_request.json` | `workfort.flow.v1.ReleaseHoldRequest` (`POST /v1/holds/{hold_id}/release`) |
+| `flow/v1/active_hold_response.json` | `workfort.flow.v1.ActiveHoldResponse` (open hold) |
+| `flow/v1/active_hold_response_none.json` | `workfort.flow.v1.ActiveHoldResponse` (no hold: `active: false`, never 404) |
+| `flow/v1/hold_conflict.json` | `workfort.flow.v1.HoldConflict` (`409`: stale generation) |
+| `flow/v1/hold_event_released.json` | `workfort.flow.v1.HoldEvent` (`hold.released`) |
+| `adjutant/v1/runner_interrupt.json` | `workfort.adjutant.v1.RunnerInterrupt` (Flow → runner, worker attempt) |
+| `adjutant/v1/runner_release.json` | `workfort.adjutant.v1.RunnerRelease` (Flow → runner, agent incarnation) |
+| `adjutant/v1/runner_control_status_quiesced.json` | `workfort.adjutant.v1.RunnerControlStatus` (quiesced) |
+| `adjutant/v1/runner_control_status_refused.json` | `workfort.adjutant.v1.RunnerControlStatus` (refused: stale generation) |
+| `nexus/v1/hold_vm_request.json` | `workfort.nexus.v1.HoldVmRequest` (`POST /v1/vms/{id}/hold` or `/interrupt`) |
+| `nexus/v1/release_vm_request.json` | `workfort.nexus.v1.ReleaseVmRequest` (`DELETE /v1/vms/{id}/hold`) |
+| `nexus/v1/vm_event_held.json` | `workfort.nexus.v1.VmEvent` (`vm.held`; typed hold plus the legacy metadata copy) |
+| `nexus/v1/vm_event_released_stopped.json` | `workfort.nexus.v1.VmEvent` (`vm.released`, outcome `stopped`) |
+| `nexus/v1/vm_ref_held.json` | `workfort.nexus.v1.VmRef` (held and paused) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`).
