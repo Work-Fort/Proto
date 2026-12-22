@@ -744,6 +744,9 @@ impl serde::Serialize for ChannelUpdated {
         if self.team.is_some() {
             len += 1;
         }
+        if self.default.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ChannelUpdated", len)?;
         if !self.uuid.is_empty() {
             struct_ser.serialize_field("uuid", &self.uuid)?;
@@ -756,6 +759,9 @@ impl serde::Serialize for ChannelUpdated {
         }
         if let Some(v) = self.team.as_ref() {
             struct_ser.serialize_field("team", v)?;
+        }
+        if let Some(v) = self.default.as_ref() {
+            struct_ser.serialize_field("default", v)?;
         }
         struct_ser.end()
     }
@@ -771,6 +777,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
             "name",
             "public",
             "team",
+            "default",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -779,6 +786,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
             Name,
             Public,
             Team,
+            Default,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -805,6 +813,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                             "name" => Ok(GeneratedField::Name),
                             "public" => Ok(GeneratedField::Public),
                             "team" => Ok(GeneratedField::Team),
+                            "default" => Ok(GeneratedField::Default),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -828,6 +837,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                 let mut name__ = None;
                 let mut public__ = None;
                 let mut team__ = None;
+                let mut default__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Uuid => {
@@ -854,6 +864,12 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                             }
                             team__ = map_.next_value()?;
                         }
+                        GeneratedField::Default => {
+                            if default__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("default"));
+                            }
+                            default__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -864,6 +880,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                     name: name__.unwrap_or_default(),
                     public: public__,
                     team: team__,
+                    default: default__,
                 })
             }
         }
@@ -1629,6 +1646,247 @@ impl<'de> serde::Deserialize<'de> for MessagePosted {
             }
         }
         deserializer.deserialize_struct("workfort.sharkfin.v1.MessagePosted", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetChannelDefaultRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if self.default.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SetChannelDefaultRequest", len)?;
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if let Some(v) = self.default.as_ref() {
+            struct_ser.serialize_field("default", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetChannelDefaultRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "channel",
+            "default",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Channel,
+            Default,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "channel" => Ok(GeneratedField::Channel),
+                            "default" => Ok(GeneratedField::Default),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetChannelDefaultRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.SetChannelDefaultRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetChannelDefaultRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut channel__ = None;
+                let mut default__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Default => {
+                            if default__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("default"));
+                            }
+                            default__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetChannelDefaultRequest {
+                    channel: channel__.unwrap_or_default(),
+                    default: default__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.SetChannelDefaultRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetChannelDefaultResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.uuid.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if self.default.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SetChannelDefaultResponse", len)?;
+        if !self.uuid.is_empty() {
+            struct_ser.serialize_field("uuid", &self.uuid)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if let Some(v) = self.default.as_ref() {
+            struct_ser.serialize_field("default", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetChannelDefaultResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "uuid",
+            "name",
+            "default",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Uuid,
+            Name,
+            Default,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "uuid" => Ok(GeneratedField::Uuid),
+                            "name" => Ok(GeneratedField::Name),
+                            "default" => Ok(GeneratedField::Default),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetChannelDefaultResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.SetChannelDefaultResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetChannelDefaultResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut uuid__ = None;
+                let mut name__ = None;
+                let mut default__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Uuid => {
+                            if uuid__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("uuid"));
+                            }
+                            uuid__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Default => {
+                            if default__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("default"));
+                            }
+                            default__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetChannelDefaultResponse {
+                    uuid: uuid__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    default: default__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.SetChannelDefaultResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SetChannelTeamRequest {

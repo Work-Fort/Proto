@@ -90,8 +90,32 @@ pub struct SetChannelTeamResponse {
     #[prost(message, optional, tag="3")]
     pub team: ::core::option::Option<ChannelTeam>,
 }
+/// SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
+/// of the `channel_set_default` WebSocket request. New users join the default
+/// channels when they first connect; existing members are not changed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelDefaultRequest {
+    /// Channel name or UUID. Left out over REST, where the path names it.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Required: a request without it is refused.
+    #[prost(bool, optional, tag="2")]
+    pub default: ::core::option::Option<bool>,
+}
+/// SetChannelDefaultResponse is the channel after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelDefaultResponse {
+    #[prost(string, tag="1")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Always set by the sender, also when false.
+    #[prost(bool, optional, tag="3")]
+    pub default: ::core::option::Option<bool>,
+}
 /// ChannelUpdated is the `channel.updated` WebSocket event, sent when a
-/// channel's visibility or team changes. It carries the state of both.
+/// channel's visibility, team or default flag changes. It carries the state of
+/// all three.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChannelUpdated {
     #[prost(string, tag="1")]
@@ -104,6 +128,9 @@ pub struct ChannelUpdated {
     /// Absent when the channel has no team or the receiver may not see it.
     #[prost(message, optional, tag="4")]
     pub team: ::core::option::Option<ChannelTeam>,
+    /// Whether new users join the channel. Absent from older senders.
+    #[prost(bool, optional, tag="5")]
+    pub default: ::core::option::Option<bool>,
 }
 /// ClientCapabilities is the reply to the `capabilities` WebSocket request,
 /// which clients load when they start.

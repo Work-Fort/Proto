@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/channel.proto.
  */
 export const file_workfort_sharkfin_v1_channel: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtImUKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbSJ9Cg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQgkKB19wdWJsaWMiWwoSQ2xpZW50Q2FwYWJpbGl0aWVzEhMKC3Blcm1pc3Npb25zGAEgAygJEjAKBXRlYW1zGAIgAygLMiEud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhbm5lbFRlYW1CQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw");
+  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtImUKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbSJNChhTZXRDaGFubmVsRGVmYXVsdFJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRIUCgdkZWZhdWx0GAIgASgISACIAQFCCgoIX2RlZmF1bHQiWQoZU2V0Q2hhbm5lbERlZmF1bHRSZXNwb25zZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoHZGVmYXVsdBgDIAEoCEgAiAEBQgoKCF9kZWZhdWx0Ip8BCg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtEhQKB2RlZmF1bHQYBSABKAhIAYgBAUIJCgdfcHVibGljQgoKCF9kZWZhdWx0IlsKEkNsaWVudENhcGFiaWxpdGllcxITCgtwZXJtaXNzaW9ucxgBIAMoCRIwCgV0ZWFtcxgCIAMoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
 
 /**
  * ChannelTeam is the team a channel is grouped under. It is for grouping only
@@ -109,8 +109,70 @@ export const SetChannelTeamResponseSchema: GenMessage<SetChannelTeamResponse> = 
   messageDesc(file_workfort_sharkfin_v1_channel, 2);
 
 /**
+ * SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
+ * of the `channel_set_default` WebSocket request. New users join the default
+ * channels when they first connect; existing members are not changed.
+ *
+ * @generated from message workfort.sharkfin.v1.SetChannelDefaultRequest
+ */
+export type SetChannelDefaultRequest = Message<"workfort.sharkfin.v1.SetChannelDefaultRequest"> & {
+  /**
+   * Channel name or UUID. Left out over REST, where the path names it.
+   *
+   * @generated from field: string channel = 1;
+   */
+  channel: string;
+
+  /**
+   * Required: a request without it is refused.
+   *
+   * @generated from field: optional bool default = 2;
+   */
+  default?: boolean | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.SetChannelDefaultRequest.
+ * Use `create(SetChannelDefaultRequestSchema)` to create a new message.
+ */
+export const SetChannelDefaultRequestSchema: GenMessage<SetChannelDefaultRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_channel, 3);
+
+/**
+ * SetChannelDefaultResponse is the channel after the change.
+ *
+ * @generated from message workfort.sharkfin.v1.SetChannelDefaultResponse
+ */
+export type SetChannelDefaultResponse = Message<"workfort.sharkfin.v1.SetChannelDefaultResponse"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * Always set by the sender, also when false.
+   *
+   * @generated from field: optional bool default = 3;
+   */
+  default?: boolean | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.SetChannelDefaultResponse.
+ * Use `create(SetChannelDefaultResponseSchema)` to create a new message.
+ */
+export const SetChannelDefaultResponseSchema: GenMessage<SetChannelDefaultResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_channel, 4);
+
+/**
  * ChannelUpdated is the `channel.updated` WebSocket event, sent when a
- * channel's visibility or team changes. It carries the state of both.
+ * channel's visibility, team or default flag changes. It carries the state of
+ * all three.
  *
  * @generated from message workfort.sharkfin.v1.ChannelUpdated
  */
@@ -138,6 +200,13 @@ export type ChannelUpdated = Message<"workfort.sharkfin.v1.ChannelUpdated"> & {
    * @generated from field: workfort.sharkfin.v1.ChannelTeam team = 4;
    */
   team?: ChannelTeam | undefined;
+
+  /**
+   * Whether new users join the channel. Absent from older senders.
+   *
+   * @generated from field: optional bool default = 5;
+   */
+  default?: boolean | undefined;
 };
 
 /**
@@ -145,7 +214,7 @@ export type ChannelUpdated = Message<"workfort.sharkfin.v1.ChannelUpdated"> & {
  * Use `create(ChannelUpdatedSchema)` to create a new message.
  */
 export const ChannelUpdatedSchema: GenMessage<ChannelUpdated> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_channel, 3);
+  messageDesc(file_workfort_sharkfin_v1_channel, 5);
 
 /**
  * ClientCapabilities is the reply to the `capabilities` WebSocket request,
@@ -174,5 +243,5 @@ export type ClientCapabilities = Message<"workfort.sharkfin.v1.ClientCapabilitie
  * Use `create(ClientCapabilitiesSchema)` to create a new message.
  */
 export const ClientCapabilitiesSchema: GenMessage<ClientCapabilities> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_channel, 4);
+  messageDesc(file_workfort_sharkfin_v1_channel, 6);
 

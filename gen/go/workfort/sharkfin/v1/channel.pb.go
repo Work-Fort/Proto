@@ -204,8 +204,128 @@ func (x *SetChannelTeamResponse) GetTeam() *ChannelTeam {
 	return nil
 }
 
+// SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
+// of the `channel_set_default` WebSocket request. New users join the default
+// channels when they first connect; existing members are not changed.
+type SetChannelDefaultRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Channel name or UUID. Left out over REST, where the path names it.
+	Channel string `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
+	// Required: a request without it is refused.
+	Default       *bool `protobuf:"varint,2,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetChannelDefaultRequest) Reset() {
+	*x = SetChannelDefaultRequest{}
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetChannelDefaultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetChannelDefaultRequest) ProtoMessage() {}
+
+func (x *SetChannelDefaultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetChannelDefaultRequest.ProtoReflect.Descriptor instead.
+func (*SetChannelDefaultRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SetChannelDefaultRequest) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *SetChannelDefaultRequest) GetDefault() bool {
+	if x != nil && x.Default != nil {
+		return *x.Default
+	}
+	return false
+}
+
+// SetChannelDefaultResponse is the channel after the change.
+type SetChannelDefaultResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
+	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// Always set by the sender, also when false.
+	Default       *bool `protobuf:"varint,3,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetChannelDefaultResponse) Reset() {
+	*x = SetChannelDefaultResponse{}
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetChannelDefaultResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetChannelDefaultResponse) ProtoMessage() {}
+
+func (x *SetChannelDefaultResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetChannelDefaultResponse.ProtoReflect.Descriptor instead.
+func (*SetChannelDefaultResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SetChannelDefaultResponse) GetUuid() string {
+	if x != nil {
+		return x.Uuid
+	}
+	return ""
+}
+
+func (x *SetChannelDefaultResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetChannelDefaultResponse) GetDefault() bool {
+	if x != nil && x.Default != nil {
+		return *x.Default
+	}
+	return false
+}
+
 // ChannelUpdated is the `channel.updated` WebSocket event, sent when a
-// channel's visibility or team changes. It carries the state of both.
+// channel's visibility, team or default flag changes. It carries the state of
+// all three.
 type ChannelUpdated struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
@@ -213,14 +333,16 @@ type ChannelUpdated struct {
 	// Always set by the sender, also when false.
 	Public *bool `protobuf:"varint,3,opt,name=public,proto3,oneof" json:"public,omitempty"`
 	// Absent when the channel has no team or the receiver may not see it.
-	Team          *ChannelTeam `protobuf:"bytes,4,opt,name=team,proto3" json:"team,omitempty"`
+	Team *ChannelTeam `protobuf:"bytes,4,opt,name=team,proto3" json:"team,omitempty"`
+	// Whether new users join the channel. Absent from older senders.
+	Default       *bool `protobuf:"varint,5,opt,name=default,proto3,oneof" json:"default,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ChannelUpdated) Reset() {
 	*x = ChannelUpdated{}
-	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[3]
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +354,7 @@ func (x *ChannelUpdated) String() string {
 func (*ChannelUpdated) ProtoMessage() {}
 
 func (x *ChannelUpdated) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[3]
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -245,7 +367,7 @@ func (x *ChannelUpdated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelUpdated.ProtoReflect.Descriptor instead.
 func (*ChannelUpdated) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{3}
+	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ChannelUpdated) GetUuid() string {
@@ -276,6 +398,13 @@ func (x *ChannelUpdated) GetTeam() *ChannelTeam {
 	return nil
 }
 
+func (x *ChannelUpdated) GetDefault() bool {
+	if x != nil && x.Default != nil {
+		return *x.Default
+	}
+	return false
+}
+
 // ClientCapabilities is the reply to the `capabilities` WebSocket request,
 // which clients load when they start.
 type ClientCapabilities struct {
@@ -290,7 +419,7 @@ type ClientCapabilities struct {
 
 func (x *ClientCapabilities) Reset() {
 	*x = ClientCapabilities{}
-	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[4]
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -302,7 +431,7 @@ func (x *ClientCapabilities) String() string {
 func (*ClientCapabilities) ProtoMessage() {}
 
 func (x *ClientCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[4]
+	mi := &file_workfort_sharkfin_v1_channel_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -315,7 +444,7 @@ func (x *ClientCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientCapabilities.ProtoReflect.Descriptor instead.
 func (*ClientCapabilities) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{4}
+	return file_workfort_sharkfin_v1_channel_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ClientCapabilities) GetPermissions() []string {
@@ -348,13 +477,27 @@ const file_workfort_sharkfin_v1_channel_proto_rawDesc = "" +
 	"\x16SetChannelTeamResponse\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x125\n" +
-	"\x04team\x18\x03 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\"\x97\x01\n" +
+	"\x04team\x18\x03 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\"_\n" +
+	"\x18SetChannelDefaultRequest\x12\x18\n" +
+	"\achannel\x18\x01 \x01(\tR\achannel\x12\x1d\n" +
+	"\adefault\x18\x02 \x01(\bH\x00R\adefault\x88\x01\x01B\n" +
+	"\n" +
+	"\b_default\"n\n" +
+	"\x19SetChannelDefaultResponse\x12\x12\n" +
+	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\adefault\x18\x03 \x01(\bH\x00R\adefault\x88\x01\x01B\n" +
+	"\n" +
+	"\b_default\"\xc2\x01\n" +
 	"\x0eChannelUpdated\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\x06public\x18\x03 \x01(\bH\x00R\x06public\x88\x01\x01\x125\n" +
-	"\x04team\x18\x04 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04teamB\t\n" +
-	"\a_public\"o\n" +
+	"\x04team\x18\x04 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\x12\x1d\n" +
+	"\adefault\x18\x05 \x01(\bH\x01R\adefault\x88\x01\x01B\t\n" +
+	"\a_publicB\n" +
+	"\n" +
+	"\b_default\"o\n" +
 	"\x12ClientCapabilities\x12 \n" +
 	"\vpermissions\x18\x01 \x03(\tR\vpermissions\x127\n" +
 	"\x05teams\x18\x02 \x03(\v2!.workfort.sharkfin.v1.ChannelTeamR\x05teamsBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
@@ -371,13 +514,15 @@ func file_workfort_sharkfin_v1_channel_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_channel_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_channel_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_sharkfin_v1_channel_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_sharkfin_v1_channel_proto_goTypes = []any{
-	(*ChannelTeam)(nil),            // 0: workfort.sharkfin.v1.ChannelTeam
-	(*SetChannelTeamRequest)(nil),  // 1: workfort.sharkfin.v1.SetChannelTeamRequest
-	(*SetChannelTeamResponse)(nil), // 2: workfort.sharkfin.v1.SetChannelTeamResponse
-	(*ChannelUpdated)(nil),         // 3: workfort.sharkfin.v1.ChannelUpdated
-	(*ClientCapabilities)(nil),     // 4: workfort.sharkfin.v1.ClientCapabilities
+	(*ChannelTeam)(nil),               // 0: workfort.sharkfin.v1.ChannelTeam
+	(*SetChannelTeamRequest)(nil),     // 1: workfort.sharkfin.v1.SetChannelTeamRequest
+	(*SetChannelTeamResponse)(nil),    // 2: workfort.sharkfin.v1.SetChannelTeamResponse
+	(*SetChannelDefaultRequest)(nil),  // 3: workfort.sharkfin.v1.SetChannelDefaultRequest
+	(*SetChannelDefaultResponse)(nil), // 4: workfort.sharkfin.v1.SetChannelDefaultResponse
+	(*ChannelUpdated)(nil),            // 5: workfort.sharkfin.v1.ChannelUpdated
+	(*ClientCapabilities)(nil),        // 6: workfort.sharkfin.v1.ClientCapabilities
 }
 var file_workfort_sharkfin_v1_channel_proto_depIdxs = []int32{
 	0, // 0: workfort.sharkfin.v1.SetChannelTeamResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
@@ -397,13 +542,15 @@ func file_workfort_sharkfin_v1_channel_proto_init() {
 	}
 	file_workfort_sharkfin_v1_channel_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_channel_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_channel_proto_msgTypes[4].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_channel_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_channel_proto_rawDesc), len(file_workfort_sharkfin_v1_channel_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
