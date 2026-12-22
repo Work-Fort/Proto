@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "workfort/combine/v1/web_bundle.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// WorkItemGate is the body of GET /v1/items/{id}/gate: what the calling user
+// may do at the item's current gate, and what they would approve. It says
+// nothing about who else may approve, and every approval is still checked on
+// its own.
+message WorkItemGate {
+  // The calling user may approve the item now. False, and left out of
+  // ProtoJSON, when they may not or the item is not at a gate.
+  bool can_approve = 1;
+  // The calling user may reject the item now. False, and left out of
+  // ProtoJSON, when they may not or the item is not at a gate.
+  bool can_reject = 2;
+  // The release target saved when the item entered the gate. Later edits to
+  // the item don't change it. Unset when the gate has none.
+  workfort.combine.v1.WebBundleReleaseTarget release_target = 3;
+}

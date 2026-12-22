@@ -2244,6 +2244,138 @@ impl<'de> serde::Deserialize<'de> for SearchWorkItemsResponse {
         deserializer.deserialize_struct("workfort.flow.v1.SearchWorkItemsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for WorkItemGate {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.can_approve {
+            len += 1;
+        }
+        if self.can_reject {
+            len += 1;
+        }
+        if self.release_target.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemGate", len)?;
+        if self.can_approve {
+            struct_ser.serialize_field("can_approve", &self.can_approve)?;
+        }
+        if self.can_reject {
+            struct_ser.serialize_field("can_reject", &self.can_reject)?;
+        }
+        if let Some(v) = self.release_target.as_ref() {
+            struct_ser.serialize_field("release_target", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkItemGate {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "can_approve",
+            "canApprove",
+            "can_reject",
+            "canReject",
+            "release_target",
+            "releaseTarget",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            CanApprove,
+            CanReject,
+            ReleaseTarget,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "canApprove" | "can_approve" => Ok(GeneratedField::CanApprove),
+                            "canReject" | "can_reject" => Ok(GeneratedField::CanReject),
+                            "releaseTarget" | "release_target" => Ok(GeneratedField::ReleaseTarget),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkItemGate;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkItemGate")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkItemGate, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut can_approve__ = None;
+                let mut can_reject__ = None;
+                let mut release_target__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::CanApprove => {
+                            if can_approve__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canApprove"));
+                            }
+                            can_approve__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CanReject => {
+                            if can_reject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canReject"));
+                            }
+                            can_reject__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ReleaseTarget => {
+                            if release_target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("releaseTarget"));
+                            }
+                            release_target__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkItemGate {
+                    can_approve: can_approve__.unwrap_or_default(),
+                    can_reject: can_reject__.unwrap_or_default(),
+                    release_target: release_target__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkItemGate", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for WorkItemPullRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

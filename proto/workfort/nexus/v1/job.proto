@@ -4,6 +4,7 @@ package workfort.nexus.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/web_bundle.proto";
 import "workfort/common/v1/webhook.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
@@ -142,4 +143,22 @@ message JobFinished {
   string error_detail = 9;
   // Schemaless escape hatch.
   google.protobuf.Struct metadata = 10;
+  // Combine's receipt, passed on unchanged. Set only when the job uploaded a
+  // web bundle. Fields 11 to 19 are left free for other event fields.
+  optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20;
+}
+
+// JobOutputSink says where Nexus uploads a job's outputs once its last step
+// succeeds. Nexus uploads with its own identity, so build scripts never see
+// the target or any credentials. It names no channel: uploading never changes
+// what is live.
+message JobOutputSink {
+  // Open lowercase sink type (for example "combine-bundle").
+  string type = 1;
+  // Hive project ID.
+  string project_id = 2;
+  // Stable game ID in the project.
+  string game_id = 3;
+  // Names of the job outputs that form the bundle.
+  repeated string output_names = 4;
 }

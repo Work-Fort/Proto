@@ -76,6 +76,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range policySamples(t) {
 		samples[name] = msg
 	}
+	for name, msg := range webBundleSamples() {
+		samples[name] = msg
+	}
 	return samples
 }
 
