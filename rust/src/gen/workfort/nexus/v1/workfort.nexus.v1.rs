@@ -201,10 +201,32 @@ pub struct JobFinished {
     /// Schemaless escape hatch.
     #[prost(message, optional, tag="10")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-    /// Combine's receipt, passed on unchanged. Set only when the job uploaded a
-    /// web bundle. Fields 11 to 19 are left free for other event fields.
+    /// What the output sink returned for the job's uploaded outputs. Set only
+    /// when the job had an output sink and the upload succeeded.
+    #[prost(message, optional, tag="11")]
+    pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
+    /// Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
+    /// Fields 12 to 19 are left free for other event fields.
+    #[deprecated]
     #[prost(message, optional, tag="20")]
     pub bundle_receipt: ::core::option::Option<super::super::combine::v1::WebBundleReceipt>,
+}
+/// OutputSinkReceipt is what an output sink returned after Nexus uploaded a
+/// job's outputs to it, passed on unchanged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OutputSinkReceipt {
+    /// Sink type that produced the receipt; the same value as
+    /// JobOutputSink.type.
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Opaque reference to the stored result that only the sink type
+    /// interprets (for example an upload or build ID).
+    #[prost(string, tag="2")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
+    /// sink type.
+    #[prost(string, tag="3")]
+    pub digest: ::prost::alloc::string::String,
 }
 /// JobOutputSink says where Nexus uploads a job's outputs once its last step
 /// succeeds. Nexus uploads with its own identity, so build scripts never see
@@ -212,18 +234,25 @@ pub struct JobFinished {
 /// what is live.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JobOutputSink {
-    /// Open lowercase sink type (for example "combine-bundle").
+    /// Open lowercase sink type (for example "blob-store"). The type defines how
+    /// target is read and what the receipt holds.
     #[prost(string, tag="1")]
     pub r#type: ::prost::alloc::string::String,
-    /// Hive project ID.
+    /// Legacy, do not use; see target. Nexus never reads or writes it.
+    #[deprecated]
     #[prost(string, tag="2")]
     pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID in the project.
+    /// Legacy, do not use; see target. Nexus never reads or writes it.
+    #[deprecated]
     #[prost(string, tag="3")]
     pub game_id: ::prost::alloc::string::String,
-    /// Names of the job outputs that form the bundle.
+    /// Names of the job outputs to upload.
     #[prost(string, repeated, tag="4")]
     pub output_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Opaque reference to the resource the outputs go to. Only the sink type
+    /// interprets it; Nexus passes it on unchanged.
+    #[prost(string, tag="5")]
+    pub target: ::prost::alloc::string::String,
 }
 /// VmRef identifies a Nexus VM or worker and its current state.
 #[derive(Clone, PartialEq, ::prost::Message)]

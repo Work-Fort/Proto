@@ -91,7 +91,7 @@ describe("web bundles", () => {
       [ListWebBundleBuildsResponseSchema, "combine/v1/list_web_bundle_builds_response.json"],
       [WorkItemGateSchema, "flow/v1/work_item_gate.json"],
       [WorkItemGateSchema, "flow/v1/work_item_gate_no_target.json"],
-      [JobFinishedSchema, "nexus/v1/job_finished_bundle_receipt.json"],
+      [JobFinishedSchema, "nexus/v1/job_finished_sink_receipt.json"],
       [JobOutputSinkSchema, "nexus/v1/job_output_sink.json"],
     ];
     for (const [schema, name] of samples) {
@@ -179,7 +179,10 @@ describe("web bundles", () => {
     expect(gate.canApprove).toBe(true);
     expect(gate.canReject).toBe(false);
     expect(gate.releaseTarget).toBeUndefined();
-    expect(fromWireJson(JobFinishedSchema, { job_id: "job_1" }).bundleReceipt).toBeUndefined();
+    const job = fromWireJson(JobFinishedSchema, { job_id: "job_1" });
+    expect(job.sinkReceipt).toBeUndefined();
+    expect(job.bundleReceipt).toBeUndefined();
+    expect(JobFinishedSchema.field.sinkReceipt.number).toBe(11);
     expect(JobFinishedSchema.field.bundleReceipt.number).toBe(20);
   });
 });

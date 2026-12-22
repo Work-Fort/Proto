@@ -745,8 +745,13 @@ type JobFinished struct {
 	ErrorDetail string `protobuf:"bytes,9,opt,name=error_detail,json=errorDetail,proto3" json:"error_detail,omitempty"`
 	// Schemaless escape hatch.
 	Metadata *structpb.Struct `protobuf:"bytes,10,opt,name=metadata,proto3" json:"metadata,omitempty"`
-	// Combine's receipt, passed on unchanged. Set only when the job uploaded a
-	// web bundle. Fields 11 to 19 are left free for other event fields.
+	// What the output sink returned for the job's uploaded outputs. Set only
+	// when the job had an output sink and the upload succeeded.
+	SinkReceipt *OutputSinkReceipt `protobuf:"bytes,11,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
+	// Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
+	// Fields 12 to 19 are left free for other event fields.
+	//
+	// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 	BundleReceipt *v11.WebBundleReceipt `protobuf:"bytes,20,opt,name=bundle_receipt,json=bundleReceipt,proto3,oneof" json:"bundle_receipt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -852,11 +857,87 @@ func (x *JobFinished) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *JobFinished) GetSinkReceipt() *OutputSinkReceipt {
+	if x != nil {
+		return x.SinkReceipt
+	}
+	return nil
+}
+
+// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 func (x *JobFinished) GetBundleReceipt() *v11.WebBundleReceipt {
 	if x != nil {
 		return x.BundleReceipt
 	}
 	return nil
+}
+
+// OutputSinkReceipt is what an output sink returned after Nexus uploaded a
+// job's outputs to it, passed on unchanged.
+type OutputSinkReceipt struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Sink type that produced the receipt; the same value as
+	// JobOutputSink.type.
+	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	// Opaque reference to the stored result that only the sink type
+	// interprets (for example an upload or build ID).
+	Ref string `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`
+	// Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
+	// sink type.
+	Digest        string `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OutputSinkReceipt) Reset() {
+	*x = OutputSinkReceipt{}
+	mi := &file_workfort_nexus_v1_job_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutputSinkReceipt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutputSinkReceipt) ProtoMessage() {}
+
+func (x *OutputSinkReceipt) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_job_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutputSinkReceipt.ProtoReflect.Descriptor instead.
+func (*OutputSinkReceipt) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_job_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *OutputSinkReceipt) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *OutputSinkReceipt) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *OutputSinkReceipt) GetDigest() string {
+	if x != nil {
+		return x.Digest
+	}
+	return ""
 }
 
 // JobOutputSink says where Nexus uploads a job's outputs once its last step
@@ -865,21 +946,29 @@ func (x *JobFinished) GetBundleReceipt() *v11.WebBundleReceipt {
 // what is live.
 type JobOutputSink struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Open lowercase sink type (for example "combine-bundle").
+	// Open lowercase sink type (for example "blob-store"). The type defines how
+	// target is read and what the receipt holds.
 	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
-	// Hive project ID.
+	// Legacy, do not use; see target. Nexus never reads or writes it.
+	//
+	// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	// Stable game ID in the project.
+	// Legacy, do not use; see target. Nexus never reads or writes it.
+	//
+	// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 	GameId string `protobuf:"bytes,3,opt,name=game_id,json=gameId,proto3" json:"game_id,omitempty"`
-	// Names of the job outputs that form the bundle.
-	OutputNames   []string `protobuf:"bytes,4,rep,name=output_names,json=outputNames,proto3" json:"output_names,omitempty"`
+	// Names of the job outputs to upload.
+	OutputNames []string `protobuf:"bytes,4,rep,name=output_names,json=outputNames,proto3" json:"output_names,omitempty"`
+	// Opaque reference to the resource the outputs go to. Only the sink type
+	// interprets it; Nexus passes it on unchanged.
+	Target        string `protobuf:"bytes,5,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *JobOutputSink) Reset() {
 	*x = JobOutputSink{}
-	mi := &file_workfort_nexus_v1_job_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_job_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -891,7 +980,7 @@ func (x *JobOutputSink) String() string {
 func (*JobOutputSink) ProtoMessage() {}
 
 func (x *JobOutputSink) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_job_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_job_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -904,7 +993,7 @@ func (x *JobOutputSink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JobOutputSink.ProtoReflect.Descriptor instead.
 func (*JobOutputSink) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_job_proto_rawDescGZIP(), []int{7}
+	return file_workfort_nexus_v1_job_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *JobOutputSink) GetType() string {
@@ -914,6 +1003,7 @@ func (x *JobOutputSink) GetType() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 func (x *JobOutputSink) GetProjectId() string {
 	if x != nil {
 		return x.ProjectId
@@ -921,6 +1011,7 @@ func (x *JobOutputSink) GetProjectId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 func (x *JobOutputSink) GetGameId() string {
 	if x != nil {
 		return x.GameId
@@ -933,6 +1024,13 @@ func (x *JobOutputSink) GetOutputNames() []string {
 		return x.OutputNames
 	}
 	return nil
+}
+
+func (x *JobOutputSink) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
 }
 
 var File_workfort_nexus_v1_job_proto protoreflect.FileDescriptor
@@ -1021,7 +1119,7 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\bmetadata\x18\v \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb5\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x82\x05\n" +
 	"\vJobFinished\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12\x14\n" +
@@ -1033,18 +1131,24 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\x05error\x18\b \x01(\tR\x05error\x12!\n" +
 	"\ferror_detail\x18\t \x01(\tR\verrorDetail\x123\n" +
 	"\bmetadata\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12Q\n" +
-	"\x0ebundle_receipt\x18\x14 \x01(\v2%.workfort.combine.v1.WebBundleReceiptH\x00R\rbundleReceipt\x88\x01\x01\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12G\n" +
+	"\fsink_receipt\x18\v \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12U\n" +
+	"\x0ebundle_receipt\x18\x14 \x01(\v2%.workfort.combine.v1.WebBundleReceiptB\x02\x18\x01H\x00R\rbundleReceipt\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x11\n" +
-	"\x0f_bundle_receipt\"~\n" +
+	"\x0f_bundle_receipt\"Q\n" +
+	"\x11OutputSinkReceipt\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x10\n" +
+	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x16\n" +
+	"\x06digest\x18\x03 \x01(\tR\x06digest\"\x9e\x01\n" +
 	"\rJobOutputSink\x12\x12\n" +
-	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1d\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12!\n" +
 	"\n" +
-	"project_id\x18\x02 \x01(\tR\tprojectId\x12\x17\n" +
-	"\agame_id\x18\x03 \x01(\tR\x06gameId\x12!\n" +
-	"\foutput_names\x18\x04 \x03(\tR\voutputNamesB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"project_id\x18\x02 \x01(\tB\x02\x18\x01R\tprojectId\x12\x1b\n" +
+	"\agame_id\x18\x03 \x01(\tB\x02\x18\x01R\x06gameId\x12!\n" +
+	"\foutput_names\x18\x04 \x03(\tR\voutputNames\x12\x16\n" +
+	"\x06target\x18\x05 \x01(\tR\x06targetB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_job_proto_rawDescOnce sync.Once
@@ -1058,7 +1162,7 @@ func file_workfort_nexus_v1_job_proto_rawDescGZIP() []byte {
 	return file_workfort_nexus_v1_job_proto_rawDescData
 }
 
-var file_workfort_nexus_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_workfort_nexus_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_workfort_nexus_v1_job_proto_goTypes = []any{
 	(*JobLinks)(nil),              // 0: workfort.nexus.v1.JobLinks
 	(*ArtifactRef)(nil),           // 1: workfort.nexus.v1.ArtifactRef
@@ -1067,51 +1171,53 @@ var file_workfort_nexus_v1_job_proto_goTypes = []any{
 	(*JobStepFinished)(nil),       // 4: workfort.nexus.v1.JobStepFinished
 	(*JobArtifactsReady)(nil),     // 5: workfort.nexus.v1.JobArtifactsReady
 	(*JobFinished)(nil),           // 6: workfort.nexus.v1.JobFinished
-	(*JobOutputSink)(nil),         // 7: workfort.nexus.v1.JobOutputSink
-	nil,                           // 8: workfort.nexus.v1.JobSubmitted.LabelsEntry
-	nil,                           // 9: workfort.nexus.v1.JobStarted.LabelsEntry
-	nil,                           // 10: workfort.nexus.v1.JobStepFinished.LabelsEntry
-	nil,                           // 11: workfort.nexus.v1.JobArtifactsReady.LabelsEntry
-	nil,                           // 12: workfort.nexus.v1.JobFinished.LabelsEntry
-	(*v1.EventMeta)(nil),          // 13: workfort.common.v1.EventMeta
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 15: google.protobuf.Struct
-	(*v11.WebBundleReceipt)(nil),  // 16: workfort.combine.v1.WebBundleReceipt
+	(*OutputSinkReceipt)(nil),     // 7: workfort.nexus.v1.OutputSinkReceipt
+	(*JobOutputSink)(nil),         // 8: workfort.nexus.v1.JobOutputSink
+	nil,                           // 9: workfort.nexus.v1.JobSubmitted.LabelsEntry
+	nil,                           // 10: workfort.nexus.v1.JobStarted.LabelsEntry
+	nil,                           // 11: workfort.nexus.v1.JobStepFinished.LabelsEntry
+	nil,                           // 12: workfort.nexus.v1.JobArtifactsReady.LabelsEntry
+	nil,                           // 13: workfort.nexus.v1.JobFinished.LabelsEntry
+	(*v1.EventMeta)(nil),          // 14: workfort.common.v1.EventMeta
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 16: google.protobuf.Struct
+	(*v11.WebBundleReceipt)(nil),  // 17: workfort.combine.v1.WebBundleReceipt
 }
 var file_workfort_nexus_v1_job_proto_depIdxs = []int32{
-	13, // 0: workfort.nexus.v1.JobSubmitted.meta:type_name -> workfort.common.v1.EventMeta
-	8,  // 1: workfort.nexus.v1.JobSubmitted.labels:type_name -> workfort.nexus.v1.JobSubmitted.LabelsEntry
-	14, // 2: workfort.nexus.v1.JobSubmitted.at:type_name -> google.protobuf.Timestamp
+	14, // 0: workfort.nexus.v1.JobSubmitted.meta:type_name -> workfort.common.v1.EventMeta
+	9,  // 1: workfort.nexus.v1.JobSubmitted.labels:type_name -> workfort.nexus.v1.JobSubmitted.LabelsEntry
+	15, // 2: workfort.nexus.v1.JobSubmitted.at:type_name -> google.protobuf.Timestamp
 	0,  // 3: workfort.nexus.v1.JobSubmitted.links:type_name -> workfort.nexus.v1.JobLinks
-	15, // 4: workfort.nexus.v1.JobSubmitted.metadata:type_name -> google.protobuf.Struct
-	13, // 5: workfort.nexus.v1.JobStarted.meta:type_name -> workfort.common.v1.EventMeta
-	9,  // 6: workfort.nexus.v1.JobStarted.labels:type_name -> workfort.nexus.v1.JobStarted.LabelsEntry
-	14, // 7: workfort.nexus.v1.JobStarted.at:type_name -> google.protobuf.Timestamp
+	16, // 4: workfort.nexus.v1.JobSubmitted.metadata:type_name -> google.protobuf.Struct
+	14, // 5: workfort.nexus.v1.JobStarted.meta:type_name -> workfort.common.v1.EventMeta
+	10, // 6: workfort.nexus.v1.JobStarted.labels:type_name -> workfort.nexus.v1.JobStarted.LabelsEntry
+	15, // 7: workfort.nexus.v1.JobStarted.at:type_name -> google.protobuf.Timestamp
 	0,  // 8: workfort.nexus.v1.JobStarted.links:type_name -> workfort.nexus.v1.JobLinks
-	15, // 9: workfort.nexus.v1.JobStarted.metadata:type_name -> google.protobuf.Struct
-	13, // 10: workfort.nexus.v1.JobStepFinished.meta:type_name -> workfort.common.v1.EventMeta
-	10, // 11: workfort.nexus.v1.JobStepFinished.labels:type_name -> workfort.nexus.v1.JobStepFinished.LabelsEntry
-	14, // 12: workfort.nexus.v1.JobStepFinished.at:type_name -> google.protobuf.Timestamp
+	16, // 9: workfort.nexus.v1.JobStarted.metadata:type_name -> google.protobuf.Struct
+	14, // 10: workfort.nexus.v1.JobStepFinished.meta:type_name -> workfort.common.v1.EventMeta
+	11, // 11: workfort.nexus.v1.JobStepFinished.labels:type_name -> workfort.nexus.v1.JobStepFinished.LabelsEntry
+	15, // 12: workfort.nexus.v1.JobStepFinished.at:type_name -> google.protobuf.Timestamp
 	0,  // 13: workfort.nexus.v1.JobStepFinished.links:type_name -> workfort.nexus.v1.JobLinks
-	15, // 14: workfort.nexus.v1.JobStepFinished.output:type_name -> google.protobuf.Struct
-	15, // 15: workfort.nexus.v1.JobStepFinished.metadata:type_name -> google.protobuf.Struct
-	13, // 16: workfort.nexus.v1.JobArtifactsReady.meta:type_name -> workfort.common.v1.EventMeta
-	11, // 17: workfort.nexus.v1.JobArtifactsReady.labels:type_name -> workfort.nexus.v1.JobArtifactsReady.LabelsEntry
-	14, // 18: workfort.nexus.v1.JobArtifactsReady.at:type_name -> google.protobuf.Timestamp
+	16, // 14: workfort.nexus.v1.JobStepFinished.output:type_name -> google.protobuf.Struct
+	16, // 15: workfort.nexus.v1.JobStepFinished.metadata:type_name -> google.protobuf.Struct
+	14, // 16: workfort.nexus.v1.JobArtifactsReady.meta:type_name -> workfort.common.v1.EventMeta
+	12, // 17: workfort.nexus.v1.JobArtifactsReady.labels:type_name -> workfort.nexus.v1.JobArtifactsReady.LabelsEntry
+	15, // 18: workfort.nexus.v1.JobArtifactsReady.at:type_name -> google.protobuf.Timestamp
 	0,  // 19: workfort.nexus.v1.JobArtifactsReady.links:type_name -> workfort.nexus.v1.JobLinks
 	1,  // 20: workfort.nexus.v1.JobArtifactsReady.artifacts:type_name -> workfort.nexus.v1.ArtifactRef
-	15, // 21: workfort.nexus.v1.JobArtifactsReady.metadata:type_name -> google.protobuf.Struct
-	13, // 22: workfort.nexus.v1.JobFinished.meta:type_name -> workfort.common.v1.EventMeta
-	12, // 23: workfort.nexus.v1.JobFinished.labels:type_name -> workfort.nexus.v1.JobFinished.LabelsEntry
-	14, // 24: workfort.nexus.v1.JobFinished.at:type_name -> google.protobuf.Timestamp
+	16, // 21: workfort.nexus.v1.JobArtifactsReady.metadata:type_name -> google.protobuf.Struct
+	14, // 22: workfort.nexus.v1.JobFinished.meta:type_name -> workfort.common.v1.EventMeta
+	13, // 23: workfort.nexus.v1.JobFinished.labels:type_name -> workfort.nexus.v1.JobFinished.LabelsEntry
+	15, // 24: workfort.nexus.v1.JobFinished.at:type_name -> google.protobuf.Timestamp
 	0,  // 25: workfort.nexus.v1.JobFinished.links:type_name -> workfort.nexus.v1.JobLinks
-	15, // 26: workfort.nexus.v1.JobFinished.metadata:type_name -> google.protobuf.Struct
-	16, // 27: workfort.nexus.v1.JobFinished.bundle_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	16, // 26: workfort.nexus.v1.JobFinished.metadata:type_name -> google.protobuf.Struct
+	7,  // 27: workfort.nexus.v1.JobFinished.sink_receipt:type_name -> workfort.nexus.v1.OutputSinkReceipt
+	17, // 28: workfort.nexus.v1.JobFinished.bundle_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_job_proto_init() }
@@ -1127,7 +1233,7 @@ func file_workfort_nexus_v1_job_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_job_proto_rawDesc), len(file_workfort_nexus_v1_job_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
