@@ -72,9 +72,11 @@ export const CreateGameLaunchRequestSchema: GenMessage<CreateGameLaunchRequest> 
  */
 export type CreateGameLaunchResponse = Message<"workfort.pylon.v1.CreateGameLaunchResponse"> & {
   /**
-   * Absolute https URL of the launch page, with the ticket in the fragment
-   * (after "#"), never in the path or query. It has no user name or password.
-   * Open it unchanged, and never log or store it.
+   * Absolute URL of the launch page, with the ticket in the fragment (after
+   * "#"), never in the path or query. It has no user name or password. Open it
+   * unchanged, and never log or store it. The scheme is https, except in Local
+   * WorkFort: there it is http with a port, and only when game_domain is
+   * "localhost". Scope refuses http for any other domain.
    *
    * @generated from field: string launch_url = 1;
    */
@@ -85,7 +87,9 @@ export type CreateGameLaunchResponse = Message<"workfort.pylon.v1.CreateGameLaun
    * lowercase host name only, without scheme, port, wildcard or leading or
    * trailing dot. Before opening launch_url, Scope checks that its host is
    * exactly one label followed by "." and this domain. Comparing only the end
-   * of the text isn't enough: "evilgames.example" must fail.
+   * of the text isn't enough: "evilgames.example" must fail. In Local WorkFort
+   * it is "localhost", still without a port, and Scope also checks that the
+   * port of launch_url is the game port it chose.
    *
    * @generated from field: string game_domain = 2;
    */
@@ -131,8 +135,9 @@ export const RedeemGameTicketRequestSchema: GenMessage<RedeemGameTicketRequest> 
 
 /**
  * RedeemGameTicketResponse is what the launch page needs to show and start
- * the game. A game's team supplies these values: show them as plain text,
- * never as HTML.
+ * the game. Pylon also answers with it when the page is reloaded while the
+ * player's session for this game is still live. A game's team supplies these
+ * values: show them as plain text, never as HTML.
  *
  * @generated from message workfort.pylon.v1.RedeemGameTicketResponse
  */
