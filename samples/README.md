@@ -153,6 +153,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/set_endpoint_disabled_request.json` | `workfort.pylon.v1.SetEndpointDisabledRequest` (operator turns an endpoint off) |
 | `pylon/v1/set_endpoint_disabled_response.json` | `workfort.pylon.v1.SetEndpointDisabledResponse` (still available, but disabled) |
 | `pylon/v1/endpoint_error_forbidden.json` | `workfort.pylon.v1.EndpointError` (`403`, an operator editing another source's entry) |
+| `pylon/v1/create_network_policy_request.json` | `workfort.pylon.v1.CreateNetworkPolicyRequest` (a CIDR and a bare IP address) |
+| `pylon/v1/create_network_policy_response.json` | `workfort.pylon.v1.CreateNetworkPolicyResponse` (`201`, the bare address in CIDR form) |
+| `pylon/v1/list_network_policies_response.json` | `workfort.pylon.v1.ListNetworkPoliciesResponse` (two policies, one more page) |
+| `pylon/v1/update_network_policy_request.json` | `workfort.pylon.v1.UpdateNetworkPolicyRequest` (replaces the source networks) |
+| `pylon/v1/update_network_policy_response.json` | `workfort.pylon.v1.UpdateNetworkPolicyResponse` (next revision) |
+| `pylon/v1/network_policy_error_invalid_policy.json` | `workfort.pylon.v1.NetworkPolicyError` (`422`, a CIDR that isn't valid) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |

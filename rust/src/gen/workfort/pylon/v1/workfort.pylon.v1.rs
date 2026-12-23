@@ -439,7 +439,8 @@ pub struct Access {
     pub mode: i32,
     /// Reference to the policy that grants access (for example a Hive policy
     /// ID). Required for network_policy (the source networks or identities
-    /// allowed to connect) and open (the explicit grant); must be empty
+    /// allowed to connect; the name of a NetworkPolicy, see
+    /// network_policy.proto) and open (the explicit grant); must be empty
     /// otherwise.
     #[prost(string, tag="2")]
     pub policy_ref: ::prost::alloc::string::String,
@@ -1444,6 +1445,172 @@ pub struct GameLaunchError {
     /// and with ticket_invalid never says why the ticket was refused.
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
+}
+// Network access policies: named lists of source networks that may connect. A
+// route with access mode network_policy (route.proto,
+// ROUTE_ACCESS_MODE_NETWORK_POLICY) names one in Access.policy_ref. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (all under Pylon's API, with the caller's sign-in or mTLS
+// identity; operators only):
+//
+//    POST   /v1/network-policies         CreateNetworkPolicyRequest
+//                                          -> CreateNetworkPolicyResponse (201)
+//    GET    /v1/network-policies/{name}  GetNetworkPolicyRequest
+//                                          -> GetNetworkPolicyResponse
+//    GET    /v1/network-policies         ListNetworkPoliciesRequest
+//                                          -> ListNetworkPoliciesResponse
+//    PATCH  /v1/network-policies/{name}  UpdateNetworkPolicyRequest
+//                                          -> UpdateNetworkPolicyResponse
+//    DELETE /v1/network-policies/{name}  DeleteNetworkPolicyRequest
+//                                          -> DeleteNetworkPolicyResponse
+//
+// The caller is always taken from the request's identity, never from a body.
+//
+// Effect on routes
+// ----------------
+// A change applies at once to every route that names the policy, and Pylon
+// closes open connections that the policy no longer allows.
+//
+// A policy that routes name can be deleted. Those routes go to state failed
+// (ROUTE_STATE_FAILED) and stay there until a policy with that name exists
+// again.
+//
+// Error codes
+// -----------
+// Errors carry NetworkPolicyError with one of these codes (open strings, more
+// can be added):
+//
+//    code             HTTP  meaning
+//    not_found        404   no policy with this name
+//    forbidden        403   the caller isn't an operator
+//    invalid_policy   422   a field is missing or not valid.
+//                           NetworkPolicyError.field names it
+//    policy_exists    409   a policy with this name exists
+//    stale_revision   409   UpdateNetworkPolicyRequest.base_revision isn't the
+//                           policy's current revision
+
+/// NetworkPolicy is one named list of source networks that may connect.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NetworkPolicy {
+    /// What Access.policy_ref names (for example "office-networks"). Unique.
+    /// Required; can't change.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Networks that clients may connect from, as IPv4 or IPv6 CIDRs (for example
+    /// "10.20.0.0/16", "fd00:20::/64"). A bare IP address means that one address.
+    /// Pylon returns them in canonical CIDR form, so "10.0.0.5" comes back as
+    /// "10.0.0.5/32". Required; an empty list gets invalid_policy.
+    #[prost(string, repeated, tag="2")]
+    pub source_cidrs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Starts at 1 and increases with every change, so it's never zero. A missing
+    /// or zero UpdateNetworkPolicyRequest.base_revision therefore always gets
+    /// stale_revision. Output only.
+    #[prost(int64, tag="3")]
+    pub revision: i64,
+    /// Output only.
+    #[prost(message, optional, tag="4")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Output only.
+    #[prost(message, optional, tag="5")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CreateNetworkPolicyRequest adds a policy. Operators only. Output-only fields
+/// of policy are ignored. Routes that already name the policy start to use it
+/// at once.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateNetworkPolicyRequest {
+    #[prost(message, optional, tag="1")]
+    pub policy: ::core::option::Option<NetworkPolicy>,
+}
+/// CreateNetworkPolicyResponse is the stored policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateNetworkPolicyResponse {
+    #[prost(message, optional, tag="1")]
+    pub policy: ::core::option::Option<NetworkPolicy>,
+}
+/// GetNetworkPolicyRequest reads one policy. Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetNetworkPolicyRequest {
+    /// Policy name (from the path). Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// GetNetworkPolicyResponse is the policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetNetworkPolicyResponse {
+    #[prost(message, optional, tag="1")]
+    pub policy: ::core::option::Option<NetworkPolicy>,
+}
+/// ListNetworkPoliciesRequest lists the policies, newest first. Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListNetworkPoliciesRequest {
+    /// At most this many policies; Pylon may cap it. Zero means Pylon's default.
+    #[prost(uint32, tag="1")]
+    pub limit: u32,
+    /// From ListNetworkPoliciesResponse.next_page_token. Opaque.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListNetworkPoliciesResponse is one page of policies.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListNetworkPoliciesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub policies: ::prost::alloc::vec::Vec<NetworkPolicy>,
+    /// Set when there are more policies. Opaque.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// UpdateNetworkPolicyRequest replaces a policy's source networks. Operators
+/// only. The change applies to the affected routes at once and closes
+/// connections the policy no longer allows.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateNetworkPolicyRequest {
+    /// Policy name (from the path). Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// The complete new list, in the same form as NetworkPolicy.source_cidrs; it
+    /// replaces the old one. Required; an empty list gets invalid_policy.
+    #[prost(string, repeated, tag="2")]
+    pub source_cidrs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Revision the change is based on. Required; a different current revision
+    /// gets stale_revision. Revisions start at 1, so a missing or zero
+    /// base_revision always gets stale_revision.
+    #[prost(int64, tag="3")]
+    pub base_revision: i64,
+}
+/// UpdateNetworkPolicyResponse is the stored policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateNetworkPolicyResponse {
+    #[prost(message, optional, tag="1")]
+    pub policy: ::core::option::Option<NetworkPolicy>,
+}
+/// DeleteNetworkPolicyRequest removes a policy. Operators only. Allowed while
+/// routes name it: those routes go to state failed until a policy with that
+/// name exists again.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteNetworkPolicyRequest {
+    /// Policy name (from the path). Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// DeleteNetworkPolicyResponse is empty on success.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteNetworkPolicyResponse {
+}
+/// NetworkPolicyError is the body of a refused network policy request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NetworkPolicyError {
+    /// Open lowercase code; see the error codes at the top of this file.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Plain-language explanation. Never carries secrets.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Field the error is about, as a path (for example
+    /// "policy.source_cidrs\[1\]"). Set with invalid_policy.
+    #[prost(string, tag="3")]
+    pub field: ::prost::alloc::string::String,
 }
 /// ServiceEntry is one item of `GET /api/services`: a service discovered and
 /// probed by Pylon (Pylon `domain.ServiceEntry`, Scope `TrackedService`).

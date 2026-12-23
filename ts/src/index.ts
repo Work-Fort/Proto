@@ -59,6 +59,7 @@ export * from "./gen/workfort/pylon/v1/app_access_pb.js";
 export * from "./gen/workfort/pylon/v1/game_launch_pb.js";
 export * from "./gen/workfort/pylon/v1/route_pb.js";
 export * from "./gen/workfort/pylon/v1/endpoint_pb.js";
+export * from "./gen/workfort/pylon/v1/network_policy_pb.js";
 export * from "./gen/workfort/nexus/v1/cloud_pb.js";
 export * from "./gen/workfort/nexus/v1/job_pb.js";
 export * from "./gen/workfort/nexus/v1/job_api_pb.js";
