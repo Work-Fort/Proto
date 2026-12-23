@@ -73,6 +73,11 @@ message JobStarted {
   string lane = 9;
   // Schemaless escape hatch.
   google.protobuf.Struct metadata = 10;
+  // Build profile runtime that ran the job (for example "podman" or
+  // "cloud:burst"); empty for the default runtime.
+  string runtime = 11;
+  // Cloud pool the job runs in; empty for a local job.
+  string cloud_pool = 12;
 }
 
 // JobStepFinished is the `job.step_finished` event.
@@ -150,8 +155,13 @@ message JobFinished {
   // What the output sink returned for the job's uploaded outputs. Set only
   // when the job had an output sink and the upload succeeded.
   OutputSinkReceipt sink_receipt = 11;
+  // Build profile runtime that ran the job (for example "podman" or
+  // "cloud:burst"); empty for the default runtime.
+  string runtime = 12;
+  // Cloud pool the job ran in; empty for a local job.
+  string cloud_pool = 13;
   // Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
-  // Fields 12 to 19 are left free for other event fields.
+  // Fields 14 to 19 are left free for other event fields.
   optional workfort.combine.v1.WebBundleReceipt bundle_receipt = 20 [deprecated = true];
 }
 

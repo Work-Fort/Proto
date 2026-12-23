@@ -305,7 +305,12 @@ type JobStarted struct {
 	// Open scheduling lane.
 	Lane string `protobuf:"bytes,9,opt,name=lane,proto3" json:"lane,omitempty"`
 	// Schemaless escape hatch.
-	Metadata      *structpb.Struct `protobuf:"bytes,10,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata *structpb.Struct `protobuf:"bytes,10,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Build profile runtime that ran the job (for example "podman" or
+	// "cloud:burst"); empty for the default runtime.
+	Runtime string `protobuf:"bytes,11,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	// Cloud pool the job runs in; empty for a local job.
+	CloudPool     string `protobuf:"bytes,12,opt,name=cloud_pool,json=cloudPool,proto3" json:"cloud_pool,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -408,6 +413,20 @@ func (x *JobStarted) GetMetadata() *structpb.Struct {
 		return x.Metadata
 	}
 	return nil
+}
+
+func (x *JobStarted) GetRuntime() string {
+	if x != nil {
+		return x.Runtime
+	}
+	return ""
+}
+
+func (x *JobStarted) GetCloudPool() string {
+	if x != nil {
+		return x.CloudPool
+	}
+	return ""
 }
 
 // JobStepFinished is the `job.step_finished` event.
@@ -748,8 +767,13 @@ type JobFinished struct {
 	// What the output sink returned for the job's uploaded outputs. Set only
 	// when the job had an output sink and the upload succeeded.
 	SinkReceipt *OutputSinkReceipt `protobuf:"bytes,11,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
+	// Build profile runtime that ran the job (for example "podman" or
+	// "cloud:burst"); empty for the default runtime.
+	Runtime string `protobuf:"bytes,12,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	// Cloud pool the job ran in; empty for a local job.
+	CloudPool string `protobuf:"bytes,13,opt,name=cloud_pool,json=cloudPool,proto3" json:"cloud_pool,omitempty"`
 	// Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
-	// Fields 12 to 19 are left free for other event fields.
+	// Fields 14 to 19 are left free for other event fields.
 	//
 	// Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
 	BundleReceipt *v11.WebBundleReceipt `protobuf:"bytes,20,opt,name=bundle_receipt,json=bundleReceipt,proto3,oneof" json:"bundle_receipt,omitempty"`
@@ -862,6 +886,20 @@ func (x *JobFinished) GetSinkReceipt() *OutputSinkReceipt {
 		return x.SinkReceipt
 	}
 	return nil
+}
+
+func (x *JobFinished) GetRuntime() string {
+	if x != nil {
+		return x.Runtime
+	}
+	return ""
+}
+
+func (x *JobFinished) GetCloudPool() string {
+	if x != nil {
+		return x.CloudPool
+	}
+	return ""
 }
 
 // Deprecated: Marked as deprecated in workfort/nexus/v1/job.proto.
@@ -1062,7 +1100,7 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\bmetadata\x18\f \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc2\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfb\x03\n" +
 	"\n" +
 	"JobStarted\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x15\n" +
@@ -1075,7 +1113,10 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\aattempt\x18\b \x01(\x05R\aattempt\x12\x12\n" +
 	"\x04lane\x18\t \x01(\tR\x04lane\x123\n" +
 	"\bmetadata\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12\x18\n" +
+	"\aruntime\x18\v \x01(\tR\aruntime\x12\x1d\n" +
+	"\n" +
+	"cloud_pool\x18\f \x01(\tR\tcloudPool\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb0\x05\n" +
@@ -1119,7 +1160,7 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\bmetadata\x18\v \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x82\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbb\x05\n" +
 	"\vJobFinished\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12\x14\n" +
@@ -1132,7 +1173,10 @@ const file_workfort_nexus_v1_job_proto_rawDesc = "" +
 	"\ferror_detail\x18\t \x01(\tR\verrorDetail\x123\n" +
 	"\bmetadata\x18\n" +
 	" \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12G\n" +
-	"\fsink_receipt\x18\v \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12U\n" +
+	"\fsink_receipt\x18\v \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12\x18\n" +
+	"\aruntime\x18\f \x01(\tR\aruntime\x12\x1d\n" +
+	"\n" +
+	"cloud_pool\x18\r \x01(\tR\tcloudPool\x12U\n" +
 	"\x0ebundle_receipt\x18\x14 \x01(\v2%.workfort.combine.v1.WebBundleReceiptB\x02\x18\x01H\x00R\rbundleReceipt\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

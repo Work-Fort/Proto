@@ -150,6 +150,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/vm_event_held.json` | `workfort.nexus.v1.VmEvent` (`vm.held`; typed hold plus the legacy metadata copy) |
 | `nexus/v1/vm_event_released_stopped.json` | `workfort.nexus.v1.VmEvent` (`vm.released`, outcome `stopped`) |
 | `nexus/v1/vm_ref_held.json` | `workfort.nexus.v1.VmRef` (held and paused) |
+| `nexus/v1/list_cloud_pools_response.json` | `workfort.nexus.v1.ListCloudPoolsResponse` (`GET /v1/cloud/pools`) |
+| `nexus/v1/cloud_pool_detail.json` | `workfort.nexus.v1.CloudPool` (admin detail, `GET /v1/cloud/pools/{name}`) |
+| `nexus/v1/cloud_pool_check.json` | `workfort.nexus.v1.CloudPoolCheck` (`POST /v1/cloud/pools/{name}/check`) |
+| `nexus/v1/cloud_usage_response.json` | `workfort.nexus.v1.CloudUsageResponse` (`GET /v1/usage/cloud`) |
+| `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
+| `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
+| `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`).

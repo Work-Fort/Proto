@@ -1,0 +1,1 @@
+{"pool":"burst","provider":"aws-batch","task_name":"nexus-job_41-1","provider_job_id":"task-0001","log_cursor":"c1","state":"running","status_reason":"Task started","queued_seconds":"42","running_seconds":"120","estimated_cost":0.004,"currency":"USD"}
