@@ -22,6 +22,7 @@ describe("app access", () => {
     const samples: [DescMessage, string][] = [
       [CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_route.json"],
       [CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_app.json"],
+      [CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_test_build.json"],
       [CreateAppLaunchResponseSchema, "pylon/v1/create_app_launch_response.json"],
       [RedeemAppTicketRequestSchema, "pylon/v1/redeem_app_ticket_request.json"],
       [RedeemAppTicketRequestSchema, "pylon/v1/redeem_app_ticket_request_reload.json"],
@@ -38,6 +39,14 @@ describe("app access", () => {
   it("drops a user named in the launch request", () => {
     const req = fromWireJson(CreateAppLaunchRequestSchema, { route_id: "r", user_id: "sub-2" });
     expect(toWireJson(CreateAppLaunchRequestSchema, req)).toEqual({ route_id: "r" });
+  });
+
+  it("names a build that isn't live by its digest", () => {
+    const live = read(CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_app.json");
+    const test = read(CreateAppLaunchRequestSchema, "pylon/v1/create_app_launch_request_test_build.json");
+    expect(test.appId).toBe(live.appId);
+    expect(test.digest).toMatch(/^[0-9a-f]{64}$/);
+    expect(test.digest).not.toBe(live.digest);
   });
 
   it("carries the ticket in the fragment of an address under the app domain", () => {

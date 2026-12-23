@@ -32,6 +32,11 @@ fn launch() {
     let by_app: CreateAppLaunchRequest = sample("pylon/v1/create_app_launch_request_app.json");
     assert!(by_app.route_id.is_empty());
     assert_eq!(by_app.digest.len(), 64);
+    // A build that isn't live, of the same app.
+    let test_build: CreateAppLaunchRequest = sample("pylon/v1/create_app_launch_request_test_build.json");
+    assert_eq!(test_build.app_id, by_app.app_id);
+    assert_eq!(test_build.digest.len(), 64);
+    assert_ne!(test_build.digest, by_app.digest);
     // A user named in the body is dropped.
     let req: CreateAppLaunchRequest =
         from_wire_json(r#"{"route_id":"r","user_id":"sub-2"}"#).unwrap();

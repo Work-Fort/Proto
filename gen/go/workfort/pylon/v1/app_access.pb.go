@@ -47,8 +47,12 @@ type CreateAppLaunchRequest struct {
 	AppId string `protobuf:"bytes,3,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
 	// Digest of the build to open: 64 lowercase hex characters. Optional; never
 	// "latest". Empty means the build Pylon resolves: the digest of the route's
-	// static bundle. Set, it must equal that digest, or the request gets
-	// build_not_available. Must be empty for a route to a service endpoint,
+	// static bundle. Naming that same digest means the same as empty. Any other
+	// digest names a build of the route's app in Combine's app bundle store that
+	// isn't live: the user must be allowed to test it, and Pylon pins it to the
+	// session this launch opens. A user who may not gets no_access; one who may
+	// gets build_not_available when the build was removed or is unknown. See
+	// "Test builds" at the top of this file. Must be empty for a route to a service endpoint,
 	// which has no build: a non-empty digest there gets invalid_request.
 	Digest        string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -250,8 +254,8 @@ func (x *RedeemAppTicketRequest) GetTicket() string {
 // session for this app is still live.
 //
 // For a static bundle, the values are the app metadata Combine's app bundle
-// store recorded for the build (the bundle's launch metadata), covered by its
-// digest. For a service endpoint, entry_point is empty, title is the route's
+// store recorded for the build the session is served from (the bundle's launch
+// metadata), covered by its digest. For a service endpoint, entry_point is empty, title is the route's
 // display name and controls are empty. An app's team supplies these values:
 // show them as plain text, never as HTML.
 type RedeemAppTicketResponse struct {

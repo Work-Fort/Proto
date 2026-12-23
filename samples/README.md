@@ -101,6 +101,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |
 | `pylon/v1/create_app_launch_request_app.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by project and app, with a digest) |
+| `pylon/v1/create_app_launch_request_test_build.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (a build that isn't live, for test play) |
 | `pylon/v1/create_app_launch_response.json` | `workfort.pylon.v1.CreateAppLaunchResponse` (made-up ticket) |
 | `pylon/v1/redeem_app_ticket_request.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (made-up ticket) |
 | `pylon/v1/redeem_app_ticket_request_reload.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (reloaded launch page: empty ticket, session cookie) |
