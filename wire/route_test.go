@@ -1,6 +1,7 @@
 package wire_test
 
 import (
+	"testing"
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -9,8 +10,9 @@ import (
 	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
 )
 
-// routeSamples are Pylon route bodies for four kinds of route: a plain HTTP
-// service, a static site, a TCP service and a UDP service. The service routes
+// routeSamples are Pylon route bodies for five kinds of route: a plain HTTP
+// service, a static site with a public certificate, a TCP service, a UDP
+// service and a TLS service whose certificate was denied. The service routes
 // need no bundle, build, ticket or catalog, and name a registered endpoint
 // instead of an address.
 func routeSamples() map[string]proto.Message {
@@ -42,6 +44,8 @@ func routeSamples() map[string]proto.Message {
 			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
 			Match:    &pylonv1.ListenerMatch{Host: "docs.apps.example", PathPrefix: "/handbook/"},
 			TlsMode:  pylonv1.TlsMode_TLS_MODE_TERMINATE,
+
+			Certificate: &pylonv1.ListenerCertificate{Source: "public"},
 		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_StaticBundle{StaticBundle: &pylonv1.StaticBundle{
 			AppId: "app_handbook", Digest: webBundleDigest, IndexPath: "index.html",
@@ -49,7 +53,12 @@ func routeSamples() map[string]proto.Message {
 		Access: &pylonv1.Access{
 			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_OPEN, PolicyRef: "pol_docs_public_read",
 		},
-		Status:    active,
+		Status: &pylonv1.RouteStatus{
+			State: pylonv1.RouteState_ROUTE_STATE_ACTIVE,
+			Certificate: &pylonv1.CertificateStatus{
+				NotAfter: timestamppb.New(firedAt.Add(90 * 24 * time.Hour)), Source: "public",
+			},
+		},
 		Revision:  3,
 		CreatedAt: created,
 		UpdatedAt: updated,
@@ -90,6 +99,33 @@ func routeSamples() map[string]proto.Message {
 		CreatedAt: created,
 		UpdatedAt: created,
 	}
+	tlsDenied := &pylonv1.Route{
+		Id:          "rte_mq",
+		ProjectId:   "prj_data",
+		DisplayName: "Message queue",
+		Listener: &pylonv1.Listener{
+			Bind: privateBind, Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TLS, Port: 7443,
+			Match:       &pylonv1.ListenerMatch{Host: "mq.data.hosted.example"},
+			TlsMode:     pylonv1.TlsMode_TLS_MODE_TERMINATE,
+			Certificate: &pylonv1.ListenerCertificate{Source: "internal"},
+		},
+		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
+			EndpointId: "ep_mq", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_TCP,
+		}}},
+		Access: &pylonv1.Access{
+			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_NETWORK_POLICY, PolicyRef: "pol_data_clients",
+		},
+		Status: &pylonv1.RouteStatus{
+			State:   pylonv1.RouteState_ROUTE_STATE_FAILED,
+			Message: "The internal CA refused a certificate for mq.data.hosted.example.",
+			Certificate: &pylonv1.CertificateStatus{
+				Source: "internal", LastError: "The CA's policy doesn't allow this name.",
+			},
+		},
+		Revision:  1,
+		CreatedAt: created,
+		UpdatedAt: updated,
+	}
 	httpStored := proto.Clone(httpService).(*pylonv1.Route)
 	httpStored.Id = "rte_wiki"
 	httpStored.Status = active
@@ -98,11 +134,12 @@ func routeSamples() map[string]proto.Message {
 	httpStored.UpdatedAt = created
 
 	return map[string]proto.Message{
-		"pylon/v1/create_route_request_http_service.json":  &pylonv1.CreateRouteRequest{Route: httpService},
-		"pylon/v1/create_route_response_http_service.json": &pylonv1.CreateRouteResponse{Route: httpStored},
-		"pylon/v1/get_route_response_static_site.json":     &pylonv1.GetRouteResponse{Route: staticSite},
-		"pylon/v1/get_route_response_tcp_service.json":     &pylonv1.GetRouteResponse{Route: tcpService},
-		"pylon/v1/get_route_response_udp_service.json":     &pylonv1.GetRouteResponse{Route: udpService},
+		"pylon/v1/create_route_request_http_service.json":     &pylonv1.CreateRouteRequest{Route: httpService},
+		"pylon/v1/create_route_response_http_service.json":    &pylonv1.CreateRouteResponse{Route: httpStored},
+		"pylon/v1/get_route_response_static_site.json":        &pylonv1.GetRouteResponse{Route: staticSite},
+		"pylon/v1/get_route_response_tcp_service.json":        &pylonv1.GetRouteResponse{Route: tcpService},
+		"pylon/v1/get_route_response_udp_service.json":        &pylonv1.GetRouteResponse{Route: udpService},
+		"pylon/v1/get_route_response_certificate_denied.json": &pylonv1.GetRouteResponse{Route: tlsDenied},
 		"pylon/v1/list_routes_response.json": &pylonv1.ListRoutesResponse{
 			Routes:        []*pylonv1.Route{httpStored, staticSite, tcpService, udpService},
 			NextPageToken: "p2",
@@ -119,5 +156,56 @@ func routeSamples() map[string]proto.Message {
 			Message: "Route rte_pg already takes TCP port 15432 on 10.0.0.5; an https route can't share it.",
 			Field:   "route.listener",
 		},
+		"pylon/v1/route_error_name_not_allowed.json": &pylonv1.RouteError{
+			Code:    "name_not_allowed",
+			Message: "Project prj_wiki may not use host names under data.hosted.example.",
+			Field:   "route.listener.match.host",
+		},
+	}
+}
+
+// Every sample route has a certificate exactly where the contract requires
+// one, both sources are covered, and the status never claims an expiry for a
+// certificate that was denied.
+func TestRouteCertificates(t *testing.T) {
+	routes := map[string]*pylonv1.Route{}
+	samples := routeSamples()
+	for name, msg := range endpointSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range samples {
+		if m, ok := msg.(interface{ GetRoute() *pylonv1.Route }); ok && m.GetRoute() != nil {
+			routes[name] = m.GetRoute()
+		}
+	}
+	sources := map[string]bool{}
+	for name, route := range routes {
+		l := route.GetListener()
+		want := l.GetProtocol() == pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS ||
+			l.GetProtocol() == pylonv1.RouteProtocol_ROUTE_PROTOCOL_TLS && l.GetTlsMode() == pylonv1.TlsMode_TLS_MODE_TERMINATE
+		if got := l.GetCertificate() != nil; got != want {
+			t.Errorf("%s: certificate set = %v, want %v", name, got, want)
+		}
+		if want {
+			sources[l.GetCertificate().GetSource()] = true
+		}
+	}
+	if !sources["public"] || !sources["internal"] {
+		t.Errorf("sources covered = %v, want public and internal", sources)
+	}
+
+	issued := roundTrip(t, routes["pylon/v1/get_route_response_static_site.json"]).(*pylonv1.Route).GetStatus().GetCertificate()
+	if issued.GetSource() != "public" || issued.GetNotAfter() == nil || issued.GetLastError() != "" {
+		t.Errorf("issued = %v", issued)
+	}
+	denied := roundTrip(t, routes["pylon/v1/get_route_response_certificate_denied.json"]).(*pylonv1.Route).GetStatus()
+	if c := denied.GetCertificate(); denied.GetState() != pylonv1.RouteState_ROUTE_STATE_FAILED ||
+		c.GetNotAfter() != nil || c.GetLastError() == "" {
+		t.Errorf("denied = %v", denied)
+	}
+	// source is an open string: a value this package doesn't know survives.
+	other := roundTrip(t, &pylonv1.ListenerCertificate{Source: "partner"}).(*pylonv1.ListenerCertificate)
+	if other.GetSource() != "partner" {
+		t.Errorf("source = %q", other.GetSource())
 	}
 }
