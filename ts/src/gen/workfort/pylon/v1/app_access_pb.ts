@@ -46,7 +46,10 @@ export type CreateAppLaunchRequest = Message<"workfort.pylon.v1.CreateAppLaunchR
    * Stable app ID, unique in the project, as Combine's app bundle store
    * records it. It never changes when the app is renamed. Set together with
    * project_id, without route_id. Pylon uses the project's ticket route for
-   * this app; none gets no_access.
+   * this app; none gets no_access. There is never more than one: the route
+   * registry allows at most one ticket route per (project_id, app_id), and
+   * creating a second gets listener_conflict. Other routes to the app are
+   * named with route_id.
    *
    * @generated from field: string app_id = 3;
    */
@@ -81,10 +84,11 @@ export type CreateAppLaunchResponse = Message<"workfort.pylon.v1.CreateAppLaunch
    * Absolute URL of the launch page on the route's own host, at the reserved
    * path "/.well-known/workfort/app-launch/" (for example
    * "https://k7q2m9.apps.example/.well-known/workfort/app-launch/#<ticket>"),
-   * with the ticket in the fragment (after "#"), never in the path or query. It has no user name or password. Open it
-   * unchanged, and never log or store it. The scheme is https, except in Local
-   * WorkFort: there it is http with a port, and only when app_domain is
-   * "localhost". The app shell refuses http for any other domain.
+   * with the ticket in the fragment (after "#"), never in the path or query.
+   * It has no user name or password. Open it unchanged, and never log or
+   * store it. The scheme is https, except in Local WorkFort: there it is http
+   * with a port, and only when app_domain is "localhost". The app shell
+   * refuses http for any other domain.
    *
    * @generated from field: string launch_url = 1;
    */

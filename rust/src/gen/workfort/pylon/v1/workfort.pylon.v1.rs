@@ -24,6 +24,23 @@
 // refuses any other host when the route is created. The app shell checks the
 // same rule on launch_url (see CreateAppLaunchResponse.app_domain).
 //
+// Each app has one fixed address: at most one ticket route per (project_id,
+// app_id), with no routes per build (route.proto, ROUTE_ACCESS_MODE_TICKET).
+// A new build is served on the same host.
+//
+// Trade-off of one origin per app: all users and all builds of an app share
+// one origin in the browser, so they share its storage and cookies. Apps stay
+// separated from each other, but storage and cookies are not separated per
+// user or per build in v1. An app must not assume they are, and must expect
+// data left by an older build. Saved data that must outlast the browser goes
+// through the launch page and Combine, not browser storage. Pylon's session
+// cookie is host-only (no Domain attribute) and is replaced when a different
+// user redeems a ticket on that origin. Pylon removes its own session cookie
+// from requests before forwarding them upstream, so a service endpoint never
+// sees it. This reverses the per-user labels planned earlier: tls-alpn-01
+// without wildcard DNS or wildcard certificates needs fixed hosts. Per-user
+// or per-build labels could be added later as a new route field (additive).
+//
 // Launch page and redeem endpoint
 // -------------------------------
 // Pylon itself serves the launch page and the redeem endpoint on every ticket
@@ -109,7 +126,10 @@ pub struct CreateAppLaunchRequest {
     /// Stable app ID, unique in the project, as Combine's app bundle store
     /// records it. It never changes when the app is renamed. Set together with
     /// project_id, without route_id. Pylon uses the project's ticket route for
-    /// this app; none gets no_access.
+    /// this app; none gets no_access. There is never more than one: the route
+    /// registry allows at most one ticket route per (project_id, app_id), and
+    /// creating a second gets listener_conflict. Other routes to the app are
+    /// named with route_id.
     #[prost(string, tag="3")]
     pub app_id: ::prost::alloc::string::String,
     /// Digest of the build to open: 64 lowercase hex characters. Optional; never
@@ -126,10 +146,11 @@ pub struct CreateAppLaunchResponse {
     /// Absolute URL of the launch page on the route's own host, at the reserved
     /// path "/.well-known/workfort/app-launch/" (for example
     /// "<https://k7q2m9.apps.example/.well-known/workfort/app-launch/#<ticket>">),
-    /// with the ticket in the fragment (after "#"), never in the path or query. It has no user name or password. Open it
-    /// unchanged, and never log or store it. The scheme is https, except in Local
-    /// WorkFort: there it is http with a port, and only when app_domain is
-    /// "localhost". The app shell refuses http for any other domain.
+    /// with the ticket in the fragment (after "#"), never in the path or query.
+    /// It has no user name or password. Open it unchanged, and never log or
+    /// store it. The scheme is https, except in Local WorkFort: there it is http
+    /// with a port, and only when app_domain is "localhost". The app shell
+    /// refuses http for any other domain.
     #[prost(string, tag="1")]
     pub launch_url: ::prost::alloc::string::String,
     /// Domain all app origins are under (for example "apps.example"): lowercase
@@ -694,7 +715,10 @@ pub struct RouteError {
 //                                   policy_ref)
 //    listener_conflict      409   the listener overlaps another route's on the
 //                                 same transport; see "Listeners and
-//                                 conflicts" above
+//                                 conflicts" above. Also a second ticket
+//                                 route to the same app: at most one per
+//                                 (project_id, app_id), see
+//                                 ROUTE_ACCESS_MODE_TICKET
 //    bind_not_allowed       403   the bind address isn't a loopback or approved
 //                                 private address of the requested scope
 //    upstream_not_allowed   403   the endpoint or app isn't registered or isn't
@@ -843,6 +867,26 @@ pub enum RouteAccessMode {
     /// user. Pylon serves the launch page and the redeem endpoint under the
     /// reserved path prefix "/.well-known/workfort/app-launch/" on the route's
     /// host and never forwards that prefix upstream.
+    ///
+    /// One fixed address per app: the route registry allows at most one ticket
+    /// route per (project_id, app_id) of a static bundle; creating a second gets
+    /// listener_conflict. There are no routes per build: a new build of the app
+    /// is served by updating this route's StaticBundle.digest (UpdateRoute), so
+    /// the app keeps its host. Routes to the same app with another access mode
+    /// don't count; callers name those with their route_id.
+    ///
+    /// Trade-off: all users and all builds of an app share one origin in the
+    /// browser, so they share its storage and cookies. Apps stay separated from
+    /// each other (each has its own host), but storage and cookies are not
+    /// separated per user or per build in v1: an app must not assume they are,
+    /// and must expect data left by an older build. Saved data that must
+    /// outlast the browser goes through the launch page and Combine, not browser
+    /// storage. Pylon's session cookie is host-only (no Domain attribute), is
+    /// replaced when a different user redeems a ticket on that origin, and is
+    /// removed from requests before Pylon forwards them upstream, so a service
+    /// endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
+    /// wildcard DNS or wildcard certificates; per-user or per-build labels could
+    /// come later as a new route field (additive).
     Ticket = 2,
     /// Anyone who can reach the listener. http and https only, and needs an
     /// explicit policy grant (Access.policy_ref) to set.

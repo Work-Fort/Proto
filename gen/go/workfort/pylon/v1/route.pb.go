@@ -216,6 +216,26 @@ const (
 	// user. Pylon serves the launch page and the redeem endpoint under the
 	// reserved path prefix "/.well-known/workfort/app-launch/" on the route's
 	// host and never forwards that prefix upstream.
+	//
+	// One fixed address per app: the route registry allows at most one ticket
+	// route per (project_id, app_id) of a static bundle; creating a second gets
+	// listener_conflict. There are no routes per build: a new build of the app
+	// is served by updating this route's StaticBundle.digest (UpdateRoute), so
+	// the app keeps its host. Routes to the same app with another access mode
+	// don't count; callers name those with their route_id.
+	//
+	// Trade-off: all users and all builds of an app share one origin in the
+	// browser, so they share its storage and cookies. Apps stay separated from
+	// each other (each has its own host), but storage and cookies are not
+	// separated per user or per build in v1: an app must not assume they are,
+	// and must expect data left by an older build. Saved data that must
+	// outlast the browser goes through the launch page and Combine, not browser
+	// storage. Pylon's session cookie is host-only (no Domain attribute), is
+	// replaced when a different user redeems a ticket on that origin, and is
+	// removed from requests before Pylon forwards them upstream, so a service
+	// endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
+	// wildcard DNS or wildcard certificates; per-user or per-build labels could
+	// come later as a new route field (additive).
 	RouteAccessMode_ROUTE_ACCESS_MODE_TICKET RouteAccessMode = 2
 	// Anyone who can reach the listener. http and https only, and needs an
 	// explicit policy grant (Access.policy_ref) to set.
