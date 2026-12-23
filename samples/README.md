@@ -99,7 +99,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
-| `pylon/v1/create_game_launch_request.json` | `workfort.pylon.v1.CreateGameLaunchRequest` |
+| `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |
+| `pylon/v1/create_app_launch_request_app.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by project and app, with a digest) |
+| `pylon/v1/create_app_launch_response.json` | `workfort.pylon.v1.CreateAppLaunchResponse` (made-up ticket) |
+| `pylon/v1/redeem_app_ticket_request.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (made-up ticket) |
+| `pylon/v1/redeem_app_ticket_request_reload.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (reloaded launch page: empty ticket, session cookie) |
+| `pylon/v1/redeem_app_ticket_response.json` | `workfort.pylon.v1.RedeemAppTicketResponse` (static bundle metadata) |
+| `pylon/v1/redeem_app_ticket_response_service.json` | `workfort.pylon.v1.RedeemAppTicketResponse` (service endpoint: title only) |
+| `pylon/v1/app_access_error_ticket_invalid.json` | `workfort.pylon.v1.AppAccessError` (`403`) |
+| `pylon/v1/app_access_error_people_only.json` | `workfort.pylon.v1.AppAccessError` (`403`, not a person) |
+| `pylon/v1/create_game_launch_request.json` | `workfort.pylon.v1.CreateGameLaunchRequest` (deprecated) |
 | `pylon/v1/create_game_launch_response.json` | `workfort.pylon.v1.CreateGameLaunchResponse` (made-up ticket) |
 | `pylon/v1/redeem_game_ticket_request.json` | `workfort.pylon.v1.RedeemGameTicketRequest` (made-up ticket) |
 | `pylon/v1/redeem_game_ticket_response.json` | `workfort.pylon.v1.RedeemGameTicketResponse` |

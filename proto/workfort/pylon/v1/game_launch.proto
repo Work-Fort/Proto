@@ -6,9 +6,11 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
-// Deprecated: use route.proto, the protocol-neutral route contract
-// (#nexus#1201, #nexus#1213). These types stay only for Pylon v0.23.0 and
-// its callers; don't build new features on them.
+// Deprecated: use app_access.proto (CreateAppLaunchRequest,
+// RedeemAppTicketRequest, AppAccessError) on top of route.proto, the
+// protocol-neutral route contract (#nexus#1201, #nexus#1213). These types
+// stay only for Pylon v0.23.0 and its callers; don't build new features on
+// them.
 //
 // Starting a game from Arcade. Bodies are snake_case ProtoJSON.
 //
