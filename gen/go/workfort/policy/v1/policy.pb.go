@@ -963,7 +963,12 @@ type ListBundlesResponse struct {
 	// names the role. Consumers never resolve roles. Hive sends no "role:"
 	// principal, and a consumer that meets one matches it to nobody. Teams stay
 	// as "team:<slug>".
-	Assignments   []*BundleAssignment `protobuf:"bytes,4,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	Assignments []*BundleAssignment `protobuf:"bytes,4,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	// The current bundles revision (see BundleService), to send back as
+	// base_revision. Not for caching: it doesn't change with a role's holders,
+	// so use version for that. Unset from a service that doesn't check
+	// revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
+	Revision      int64 `protobuf:"varint,5,opt,name=revision,proto3" json:"revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1026,6 +1031,1285 @@ func (x *ListBundlesResponse) GetAssignments() []*BundleAssignment {
 	return nil
 }
 
+func (x *ListBundlesResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
+type GetBundleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBundleRequest) Reset() {
+	*x = GetBundleRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBundleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBundleRequest) ProtoMessage() {}
+
+func (x *GetBundleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBundleRequest.ProtoReflect.Descriptor instead.
+func (*GetBundleRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetBundleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// GetBundleResponse is the body of GET <manage>/bundles/{name}: the fields of
+// Bundle, not nested, and the bundles revision.
+type GetBundleResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label       string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Grants      []*Grant               `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
+	// As in Bundle.
+	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
+	// Whether the caller may save or delete this bundle, worked out as in
+	// GetPolicyResponse.can_replace.
+	CanReplace bool `protobuf:"varint,6,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
+	// The current bundles revision (see BundleService), to send back as
+	// base_revision. int64, a JSON string in ProtoJSON.
+	Revision      int64 `protobuf:"varint,7,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBundleResponse) Reset() {
+	*x = GetBundleResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBundleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBundleResponse) ProtoMessage() {}
+
+func (x *GetBundleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBundleResponse.ProtoReflect.Descriptor instead.
+func (*GetBundleResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetBundleResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetBundleResponse) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *GetBundleResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *GetBundleResponse) GetGrants() []*Grant {
+	if x != nil {
+		return x.Grants
+	}
+	return nil
+}
+
+func (x *GetBundleResponse) GetPrivileged() bool {
+	if x != nil {
+		return x.Privileged
+	}
+	return false
+}
+
+func (x *GetBundleResponse) GetCanReplace() bool {
+	if x != nil {
+		return x.CanReplace
+	}
+	return false
+}
+
+func (x *GetBundleResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// CreateBundleRequest is the body of POST <manage>/bundles: the fields of
+// Bundle a caller sets, not nested, and the revision check. The read-only
+// fields of GetBundleResponse are ignored when sent, so a bundle that was read
+// can be saved back; its `revision` is never used as the check.
+type CreateBundleRequest struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label       string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Grants      []*Grant               `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
+	// Optimistic concurrency: the bundles revision the change was based on. When
+	// set and not the current revision, the service answers 409 Conflict and
+	// saves nothing; absent means no check. int64, a JSON string in ProtoJSON.
+	BaseRevision  *int64 `protobuf:"varint,5,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBundleRequest) Reset() {
+	*x = CreateBundleRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBundleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBundleRequest) ProtoMessage() {}
+
+func (x *CreateBundleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBundleRequest.ProtoReflect.Descriptor instead.
+func (*CreateBundleRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *CreateBundleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateBundleRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *CreateBundleRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateBundleRequest) GetGrants() []*Grant {
+	if x != nil {
+		return x.Grants
+	}
+	return nil
+}
+
+func (x *CreateBundleRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// CreateBundleResponse is the created bundle, as in GetBundleResponse.
+type CreateBundleResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label       string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Grants      []*Grant               `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
+	// As in Bundle.
+	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
+	// Whether the caller may save or delete this bundle, worked out as in
+	// GetPolicyResponse.can_replace.
+	CanReplace bool `protobuf:"varint,6,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
+	// The new bundles revision, which this write saved.
+	Revision      int64 `protobuf:"varint,7,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBundleResponse) Reset() {
+	*x = CreateBundleResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBundleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBundleResponse) ProtoMessage() {}
+
+func (x *CreateBundleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBundleResponse.ProtoReflect.Descriptor instead.
+func (*CreateBundleResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *CreateBundleResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateBundleResponse) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *CreateBundleResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateBundleResponse) GetGrants() []*Grant {
+	if x != nil {
+		return x.Grants
+	}
+	return nil
+}
+
+func (x *CreateBundleResponse) GetPrivileged() bool {
+	if x != nil {
+		return x.Privileged
+	}
+	return false
+}
+
+func (x *CreateBundleResponse) GetCanReplace() bool {
+	if x != nil {
+		return x.CanReplace
+	}
+	return false
+}
+
+func (x *CreateBundleResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// UpdateBundleRequest is the body of PUT <manage>/bundles/{name}, as in
+// CreateBundleRequest.
+type UpdateBundleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// From the path. Optional in the body, where it must match: bundles can't be
+	// renamed.
+	Name        string   `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label       string   `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Description string   `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Grants      []*Grant `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
+	// As in CreateBundleRequest.
+	BaseRevision  *int64 `protobuf:"varint,5,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBundleRequest) Reset() {
+	*x = UpdateBundleRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBundleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBundleRequest) ProtoMessage() {}
+
+func (x *UpdateBundleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBundleRequest.ProtoReflect.Descriptor instead.
+func (*UpdateBundleRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *UpdateBundleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateBundleRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *UpdateBundleRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UpdateBundleRequest) GetGrants() []*Grant {
+	if x != nil {
+		return x.Grants
+	}
+	return nil
+}
+
+func (x *UpdateBundleRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// UpdateBundleResponse is the saved bundle, as in GetBundleResponse.
+type UpdateBundleResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label       string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Grants      []*Grant               `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
+	// As in Bundle.
+	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
+	// Whether the caller may save or delete this bundle, worked out as in
+	// GetPolicyResponse.can_replace.
+	CanReplace bool `protobuf:"varint,6,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
+	// The new bundles revision, which this write saved.
+	Revision      int64 `protobuf:"varint,7,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBundleResponse) Reset() {
+	*x = UpdateBundleResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBundleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBundleResponse) ProtoMessage() {}
+
+func (x *UpdateBundleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBundleResponse.ProtoReflect.Descriptor instead.
+func (*UpdateBundleResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *UpdateBundleResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateBundleResponse) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *UpdateBundleResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UpdateBundleResponse) GetGrants() []*Grant {
+	if x != nil {
+		return x.Grants
+	}
+	return nil
+}
+
+func (x *UpdateBundleResponse) GetPrivileged() bool {
+	if x != nil {
+		return x.Privileged
+	}
+	return false
+}
+
+func (x *UpdateBundleResponse) GetCanReplace() bool {
+	if x != nil {
+		return x.CanReplace
+	}
+	return false
+}
+
+func (x *UpdateBundleResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// DeleteBundleRequest names the bundle of DELETE <manage>/bundles/{name}. A
+// bundle that is still assigned can't be deleted.
+type DeleteBundleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+	BaseRevision  *int64 `protobuf:"varint,2,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBundleRequest) Reset() {
+	*x = DeleteBundleRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBundleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBundleRequest) ProtoMessage() {}
+
+func (x *DeleteBundleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBundleRequest.ProtoReflect.Descriptor instead.
+func (*DeleteBundleRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *DeleteBundleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteBundleRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// DeleteBundleResponse is empty (204); the new revision is in the headers.
+type DeleteBundleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBundleResponse) Reset() {
+	*x = DeleteBundleResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBundleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBundleResponse) ProtoMessage() {}
+
+func (x *DeleteBundleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBundleResponse.ProtoReflect.Descriptor instead.
+func (*DeleteBundleResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{20}
+}
+
+// ListBundleAssignmentsRequest is empty (GET <manage>/assignments).
+type ListBundleAssignmentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBundleAssignmentsRequest) Reset() {
+	*x = ListBundleAssignmentsRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBundleAssignmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBundleAssignmentsRequest) ProtoMessage() {}
+
+func (x *ListBundleAssignmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBundleAssignmentsRequest.ProtoReflect.Descriptor instead.
+func (*ListBundleAssignmentsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{21}
+}
+
+// ListBundleAssignmentsResponse is the body of GET <manage>/assignments:
+// Hive's central assignments as they were saved. Unlike in
+// ListBundlesResponse, roles are not expanded: a role's assignment has the
+// principal "role:<name>".
+type ListBundleAssignmentsResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Assignments []*BundleAssignment    `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	// The current bundles revision (see BundleService), to send back as
+	// base_revision. int64, a JSON string in ProtoJSON.
+	Revision      int64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBundleAssignmentsResponse) Reset() {
+	*x = ListBundleAssignmentsResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBundleAssignmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBundleAssignmentsResponse) ProtoMessage() {}
+
+func (x *ListBundleAssignmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBundleAssignmentsResponse.ProtoReflect.Descriptor instead.
+func (*ListBundleAssignmentsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ListBundleAssignmentsResponse) GetAssignments() []*BundleAssignment {
+	if x != nil {
+		return x.Assignments
+	}
+	return nil
+}
+
+func (x *ListBundleAssignmentsResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// GetBundleAssignmentRequest names the assignment of
+// GET <manage>/assignments/{id}.
+type GetBundleAssignmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBundleAssignmentRequest) Reset() {
+	*x = GetBundleAssignmentRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBundleAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBundleAssignmentRequest) ProtoMessage() {}
+
+func (x *GetBundleAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBundleAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*GetBundleAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GetBundleAssignmentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+// GetBundleAssignmentResponse is the body of GET <manage>/assignments/{id}: the
+// fields of BundleAssignment, not nested, and the bundles revision.
+type GetBundleAssignmentResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Bundle string                 `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// One target: "team:<slug>", "role:<name>" or an agent name.
+	Principals  []string          `protobuf:"bytes,3,rep,name=principals,proto3" json:"principals,omitempty"`
+	Scope       map[string]string `protobuf:"bytes,4,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description string            `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// The current bundles revision (see BundleService), to send back as
+	// base_revision. int64, a JSON string in ProtoJSON.
+	Revision      int64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBundleAssignmentResponse) Reset() {
+	*x = GetBundleAssignmentResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBundleAssignmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBundleAssignmentResponse) ProtoMessage() {}
+
+func (x *GetBundleAssignmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBundleAssignmentResponse.ProtoReflect.Descriptor instead.
+func (*GetBundleAssignmentResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetBundleAssignmentResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GetBundleAssignmentResponse) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *GetBundleAssignmentResponse) GetPrincipals() []string {
+	if x != nil {
+		return x.Principals
+	}
+	return nil
+}
+
+func (x *GetBundleAssignmentResponse) GetScope() map[string]string {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *GetBundleAssignmentResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *GetBundleAssignmentResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// CreateBundleAssignmentRequest is the body of POST <manage>/assignments: the
+// fields of BundleAssignment, not nested, and the revision check. A `revision`
+// is ignored when sent, as in CreateBundleRequest.
+type CreateBundleAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional; the service makes one when empty.
+	Id     string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Bundle string `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// One target: "team:<slug>", "role:<name>" or an agent name.
+	Principals  []string          `protobuf:"bytes,3,rep,name=principals,proto3" json:"principals,omitempty"`
+	Scope       map[string]string `protobuf:"bytes,4,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description string            `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// As in CreateBundleRequest.
+	BaseRevision  *int64 `protobuf:"varint,6,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBundleAssignmentRequest) Reset() {
+	*x = CreateBundleAssignmentRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBundleAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBundleAssignmentRequest) ProtoMessage() {}
+
+func (x *CreateBundleAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBundleAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*CreateBundleAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateBundleAssignmentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentRequest) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentRequest) GetPrincipals() []string {
+	if x != nil {
+		return x.Principals
+	}
+	return nil
+}
+
+func (x *CreateBundleAssignmentRequest) GetScope() map[string]string {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *CreateBundleAssignmentRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// CreateBundleAssignmentResponse is the created assignment, as in
+// GetBundleAssignmentResponse.
+type CreateBundleAssignmentResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Bundle string                 `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// One target: "team:<slug>", "role:<name>" or an agent name.
+	Principals  []string          `protobuf:"bytes,3,rep,name=principals,proto3" json:"principals,omitempty"`
+	Scope       map[string]string `protobuf:"bytes,4,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description string            `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// The new bundles revision, which this write saved.
+	Revision      int64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBundleAssignmentResponse) Reset() {
+	*x = CreateBundleAssignmentResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBundleAssignmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBundleAssignmentResponse) ProtoMessage() {}
+
+func (x *CreateBundleAssignmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBundleAssignmentResponse.ProtoReflect.Descriptor instead.
+func (*CreateBundleAssignmentResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *CreateBundleAssignmentResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentResponse) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentResponse) GetPrincipals() []string {
+	if x != nil {
+		return x.Principals
+	}
+	return nil
+}
+
+func (x *CreateBundleAssignmentResponse) GetScope() map[string]string {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *CreateBundleAssignmentResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateBundleAssignmentResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// UpdateBundleAssignmentRequest is the body of PUT <manage>/assignments/{id},
+// as in CreateBundleAssignmentRequest.
+type UpdateBundleAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// From the path. Optional in the body, where it must match.
+	Id     string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Bundle string `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// One target: "team:<slug>", "role:<name>" or an agent name.
+	Principals  []string          `protobuf:"bytes,3,rep,name=principals,proto3" json:"principals,omitempty"`
+	Scope       map[string]string `protobuf:"bytes,4,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description string            `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// As in CreateBundleRequest.
+	BaseRevision  *int64 `protobuf:"varint,6,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBundleAssignmentRequest) Reset() {
+	*x = UpdateBundleAssignmentRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBundleAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBundleAssignmentRequest) ProtoMessage() {}
+
+func (x *UpdateBundleAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBundleAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateBundleAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UpdateBundleAssignmentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentRequest) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentRequest) GetPrincipals() []string {
+	if x != nil {
+		return x.Principals
+	}
+	return nil
+}
+
+func (x *UpdateBundleAssignmentRequest) GetScope() map[string]string {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *UpdateBundleAssignmentRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// UpdateBundleAssignmentResponse is the saved assignment, as in
+// GetBundleAssignmentResponse.
+type UpdateBundleAssignmentResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Bundle string                 `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// One target: "team:<slug>", "role:<name>" or an agent name.
+	Principals  []string          `protobuf:"bytes,3,rep,name=principals,proto3" json:"principals,omitempty"`
+	Scope       map[string]string `protobuf:"bytes,4,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description string            `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// The new bundles revision, which this write saved.
+	Revision      int64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBundleAssignmentResponse) Reset() {
+	*x = UpdateBundleAssignmentResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBundleAssignmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBundleAssignmentResponse) ProtoMessage() {}
+
+func (x *UpdateBundleAssignmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBundleAssignmentResponse.ProtoReflect.Descriptor instead.
+func (*UpdateBundleAssignmentResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UpdateBundleAssignmentResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentResponse) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentResponse) GetPrincipals() []string {
+	if x != nil {
+		return x.Principals
+	}
+	return nil
+}
+
+func (x *UpdateBundleAssignmentResponse) GetScope() map[string]string {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *UpdateBundleAssignmentResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UpdateBundleAssignmentResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// DeleteBundleAssignmentRequest names the assignment of
+// DELETE <manage>/assignments/{id}.
+type DeleteBundleAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+	BaseRevision  *int64 `protobuf:"varint,2,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBundleAssignmentRequest) Reset() {
+	*x = DeleteBundleAssignmentRequest{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBundleAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBundleAssignmentRequest) ProtoMessage() {}
+
+func (x *DeleteBundleAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBundleAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*DeleteBundleAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *DeleteBundleAssignmentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DeleteBundleAssignmentRequest) GetBaseRevision() int64 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
+// DeleteBundleAssignmentResponse is empty (204); the new revision is in the
+// headers.
+type DeleteBundleAssignmentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBundleAssignmentResponse) Reset() {
+	*x = DeleteBundleAssignmentResponse{}
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBundleAssignmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBundleAssignmentResponse) ProtoMessage() {}
+
+func (x *DeleteBundleAssignmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBundleAssignmentResponse.ProtoReflect.Descriptor instead.
+func (*DeleteBundleAssignmentResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{30}
+}
+
 // PolicyRevision is the metadata of one immutable saved version.
 type PolicyRevision struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1045,7 +2329,7 @@ type PolicyRevision struct {
 
 func (x *PolicyRevision) Reset() {
 	*x = PolicyRevision{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[13]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1057,7 +2341,7 @@ func (x *PolicyRevision) String() string {
 func (*PolicyRevision) ProtoMessage() {}
 
 func (x *PolicyRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[13]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1070,7 +2354,7 @@ func (x *PolicyRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PolicyRevision.ProtoReflect.Descriptor instead.
 func (*PolicyRevision) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{13}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *PolicyRevision) GetRevision() int64 {
@@ -1130,7 +2414,7 @@ type PolicySnapshot struct {
 
 func (x *PolicySnapshot) Reset() {
 	*x = PolicySnapshot{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[14]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1142,7 +2426,7 @@ func (x *PolicySnapshot) String() string {
 func (*PolicySnapshot) ProtoMessage() {}
 
 func (x *PolicySnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[14]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1155,7 +2439,7 @@ func (x *PolicySnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PolicySnapshot.ProtoReflect.Descriptor instead.
 func (*PolicySnapshot) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{14}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *PolicySnapshot) GetRevision() *PolicyRevision {
@@ -1188,7 +2472,7 @@ type GetPolicyRequest struct {
 
 func (x *GetPolicyRequest) Reset() {
 	*x = GetPolicyRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[15]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1200,7 +2484,7 @@ func (x *GetPolicyRequest) String() string {
 func (*GetPolicyRequest) ProtoMessage() {}
 
 func (x *GetPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[15]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1213,7 +2497,7 @@ func (x *GetPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPolicyRequest.ProtoReflect.Descriptor instead.
 func (*GetPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{15}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{33}
 }
 
 // GetPolicyResponse is the body of GET <base>: the current revision.
@@ -1230,7 +2514,7 @@ type GetPolicyResponse struct {
 
 func (x *GetPolicyResponse) Reset() {
 	*x = GetPolicyResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[16]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1242,7 +2526,7 @@ func (x *GetPolicyResponse) String() string {
 func (*GetPolicyResponse) ProtoMessage() {}
 
 func (x *GetPolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[16]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1255,7 +2539,7 @@ func (x *GetPolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPolicyResponse.ProtoReflect.Descriptor instead.
 func (*GetPolicyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{16}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetPolicyResponse) GetSnapshot() *PolicySnapshot {
@@ -1286,7 +2570,7 @@ type PolicyDraft struct {
 
 func (x *PolicyDraft) Reset() {
 	*x = PolicyDraft{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[17]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1298,7 +2582,7 @@ func (x *PolicyDraft) String() string {
 func (*PolicyDraft) ProtoMessage() {}
 
 func (x *PolicyDraft) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[17]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1311,7 +2595,7 @@ func (x *PolicyDraft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PolicyDraft.ProtoReflect.Descriptor instead.
 func (*PolicyDraft) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{17}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *PolicyDraft) GetSource() isPolicyDraft_Source {
@@ -1368,7 +2652,7 @@ type ReplacePolicyRequest struct {
 	Draft *PolicyDraft           `protobuf:"bytes,1,opt,name=draft,proto3" json:"draft,omitempty"`
 	// Optimistic concurrency: the revision the draft was based on. When set and
 	// not the current revision, the service answers 409 Conflict and saves
-	// nothing. int64, a JSON string in ProtoJSON.
+	// nothing; absent means no check. int64, a JSON string in ProtoJSON.
 	BaseRevision *int64 `protobuf:"varint,2,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
 	// Why the change was made; stored on the revision.
 	Note          string `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
@@ -1378,7 +2662,7 @@ type ReplacePolicyRequest struct {
 
 func (x *ReplacePolicyRequest) Reset() {
 	*x = ReplacePolicyRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[18]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +2674,7 @@ func (x *ReplacePolicyRequest) String() string {
 func (*ReplacePolicyRequest) ProtoMessage() {}
 
 func (x *ReplacePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[18]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +2687,7 @@ func (x *ReplacePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplacePolicyRequest.ProtoReflect.Descriptor instead.
 func (*ReplacePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{18}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ReplacePolicyRequest) GetDraft() *PolicyDraft {
@@ -1441,7 +2725,7 @@ type ReplacePolicyResponse struct {
 
 func (x *ReplacePolicyResponse) Reset() {
 	*x = ReplacePolicyResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[19]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +2737,7 @@ func (x *ReplacePolicyResponse) String() string {
 func (*ReplacePolicyResponse) ProtoMessage() {}
 
 func (x *ReplacePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[19]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +2750,7 @@ func (x *ReplacePolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplacePolicyResponse.ProtoReflect.Descriptor instead.
 func (*ReplacePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{19}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ReplacePolicyResponse) GetSaved() bool {
@@ -1500,7 +2784,7 @@ type ValidatePolicyRequest struct {
 
 func (x *ValidatePolicyRequest) Reset() {
 	*x = ValidatePolicyRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[20]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1512,7 +2796,7 @@ func (x *ValidatePolicyRequest) String() string {
 func (*ValidatePolicyRequest) ProtoMessage() {}
 
 func (x *ValidatePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[20]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1525,7 +2809,7 @@ func (x *ValidatePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePolicyRequest.ProtoReflect.Descriptor instead.
 func (*ValidatePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{20}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ValidatePolicyRequest) GetDraft() *PolicyDraft {
@@ -1546,7 +2830,7 @@ type ValidatePolicyResponse struct {
 
 func (x *ValidatePolicyResponse) Reset() {
 	*x = ValidatePolicyResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[21]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +2842,7 @@ func (x *ValidatePolicyResponse) String() string {
 func (*ValidatePolicyResponse) ProtoMessage() {}
 
 func (x *ValidatePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[21]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,7 +2855,7 @@ func (x *ValidatePolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePolicyResponse.ProtoReflect.Descriptor instead.
 func (*ValidatePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{21}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ValidatePolicyResponse) GetReport() *ValidationReport {
@@ -1600,7 +2884,7 @@ type ValidationReport struct {
 
 func (x *ValidationReport) Reset() {
 	*x = ValidationReport{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[22]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1612,7 +2896,7 @@ func (x *ValidationReport) String() string {
 func (*ValidationReport) ProtoMessage() {}
 
 func (x *ValidationReport) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[22]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1625,7 +2909,7 @@ func (x *ValidationReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationReport.ProtoReflect.Descriptor instead.
 func (*ValidationReport) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{22}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ValidationReport) GetValid() bool {
@@ -1693,7 +2977,7 @@ type ValidationIssue struct {
 
 func (x *ValidationIssue) Reset() {
 	*x = ValidationIssue{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[23]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1705,7 +2989,7 @@ func (x *ValidationIssue) String() string {
 func (*ValidationIssue) ProtoMessage() {}
 
 func (x *ValidationIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[23]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1718,7 +3002,7 @@ func (x *ValidationIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationIssue.ProtoReflect.Descriptor instead.
 func (*ValidationIssue) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{23}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ValidationIssue) GetSeverity() string {
@@ -1785,7 +3069,7 @@ type AssertionResult struct {
 
 func (x *AssertionResult) Reset() {
 	*x = AssertionResult{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[24]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1797,7 +3081,7 @@ func (x *AssertionResult) String() string {
 func (*AssertionResult) ProtoMessage() {}
 
 func (x *AssertionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[24]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1810,7 +3094,7 @@ func (x *AssertionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssertionResult.ProtoReflect.Descriptor instead.
 func (*AssertionResult) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{24}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AssertionResult) GetTestIndex() uint32 {
@@ -1925,7 +3209,7 @@ type EvalPolicyRequest struct {
 
 func (x *EvalPolicyRequest) Reset() {
 	*x = EvalPolicyRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[25]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1937,7 +3221,7 @@ func (x *EvalPolicyRequest) String() string {
 func (*EvalPolicyRequest) ProtoMessage() {}
 
 func (x *EvalPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[25]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1950,7 +3234,7 @@ func (x *EvalPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvalPolicyRequest.ProtoReflect.Descriptor instead.
 func (*EvalPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{25}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *EvalPolicyRequest) GetPrincipal() string {
@@ -2041,7 +3325,7 @@ type EvalPolicyResponse struct {
 
 func (x *EvalPolicyResponse) Reset() {
 	*x = EvalPolicyResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[26]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2053,7 +3337,7 @@ func (x *EvalPolicyResponse) String() string {
 func (*EvalPolicyResponse) ProtoMessage() {}
 
 func (x *EvalPolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[26]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2066,7 +3350,7 @@ func (x *EvalPolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvalPolicyResponse.ProtoReflect.Descriptor instead.
 func (*EvalPolicyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{26}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *EvalPolicyResponse) GetPermission() string {
@@ -2144,7 +3428,7 @@ type EvalDecision struct {
 
 func (x *EvalDecision) Reset() {
 	*x = EvalDecision{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[27]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2156,7 +3440,7 @@ func (x *EvalDecision) String() string {
 func (*EvalDecision) ProtoMessage() {}
 
 func (x *EvalDecision) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[27]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2169,7 +3453,7 @@ func (x *EvalDecision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvalDecision.ProtoReflect.Descriptor instead.
 func (*EvalDecision) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{27}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *EvalDecision) GetPrincipal() string {
@@ -2237,7 +3521,7 @@ type GrantSource struct {
 
 func (x *GrantSource) Reset() {
 	*x = GrantSource{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[28]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2249,7 +3533,7 @@ func (x *GrantSource) String() string {
 func (*GrantSource) ProtoMessage() {}
 
 func (x *GrantSource) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[28]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2262,7 +3546,7 @@ func (x *GrantSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantSource.ProtoReflect.Descriptor instead.
 func (*GrantSource) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{28}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GrantSource) GetKind() string {
@@ -2328,7 +3612,7 @@ type ListPolicyRevisionsRequest struct {
 
 func (x *ListPolicyRevisionsRequest) Reset() {
 	*x = ListPolicyRevisionsRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[29]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2340,7 +3624,7 @@ func (x *ListPolicyRevisionsRequest) String() string {
 func (*ListPolicyRevisionsRequest) ProtoMessage() {}
 
 func (x *ListPolicyRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[29]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2353,7 +3637,7 @@ func (x *ListPolicyRevisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPolicyRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListPolicyRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{29}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ListPolicyRevisionsRequest) GetBefore() int64 {
@@ -2383,7 +3667,7 @@ type ListPolicyRevisionsResponse struct {
 
 func (x *ListPolicyRevisionsResponse) Reset() {
 	*x = ListPolicyRevisionsResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[30]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2395,7 +3679,7 @@ func (x *ListPolicyRevisionsResponse) String() string {
 func (*ListPolicyRevisionsResponse) ProtoMessage() {}
 
 func (x *ListPolicyRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[30]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2408,7 +3692,7 @@ func (x *ListPolicyRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPolicyRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListPolicyRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{30}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListPolicyRevisionsResponse) GetRevisions() []*PolicyRevision {
@@ -2436,7 +3720,7 @@ type GetPolicyRevisionRequest struct {
 
 func (x *GetPolicyRevisionRequest) Reset() {
 	*x = GetPolicyRevisionRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[31]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2448,7 +3732,7 @@ func (x *GetPolicyRevisionRequest) String() string {
 func (*GetPolicyRevisionRequest) ProtoMessage() {}
 
 func (x *GetPolicyRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[31]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2461,7 +3745,7 @@ func (x *GetPolicyRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPolicyRevisionRequest.ProtoReflect.Descriptor instead.
 func (*GetPolicyRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{31}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *GetPolicyRevisionRequest) GetRevision() int64 {
@@ -2481,7 +3765,7 @@ type GetPolicyRevisionResponse struct {
 
 func (x *GetPolicyRevisionResponse) Reset() {
 	*x = GetPolicyRevisionResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[32]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2493,7 +3777,7 @@ func (x *GetPolicyRevisionResponse) String() string {
 func (*GetPolicyRevisionResponse) ProtoMessage() {}
 
 func (x *GetPolicyRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[32]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2506,7 +3790,7 @@ func (x *GetPolicyRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPolicyRevisionResponse.ProtoReflect.Descriptor instead.
 func (*GetPolicyRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{32}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GetPolicyRevisionResponse) GetSnapshot() *PolicySnapshot {
@@ -2532,7 +3816,7 @@ type RollbackPolicyRequest struct {
 
 func (x *RollbackPolicyRequest) Reset() {
 	*x = RollbackPolicyRequest{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[33]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2544,7 +3828,7 @@ func (x *RollbackPolicyRequest) String() string {
 func (*RollbackPolicyRequest) ProtoMessage() {}
 
 func (x *RollbackPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[33]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2557,7 +3841,7 @@ func (x *RollbackPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackPolicyRequest.ProtoReflect.Descriptor instead.
 func (*RollbackPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{33}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *RollbackPolicyRequest) GetRevision() int64 {
@@ -2595,7 +3879,7 @@ type RollbackPolicyResponse struct {
 
 func (x *RollbackPolicyResponse) Reset() {
 	*x = RollbackPolicyResponse{}
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[34]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2607,7 +3891,7 @@ func (x *RollbackPolicyResponse) String() string {
 func (*RollbackPolicyResponse) ProtoMessage() {}
 
 func (x *RollbackPolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_policy_v1_policy_proto_msgTypes[34]
+	mi := &file_workfort_policy_v1_policy_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2620,7 +3904,7 @@ func (x *RollbackPolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackPolicyResponse.ProtoReflect.Descriptor instead.
 func (*RollbackPolicyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{34}
+	return file_workfort_policy_v1_policy_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *RollbackPolicyResponse) GetSaved() bool {
@@ -2728,12 +4012,145 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\n" +
 	"privileged\x18\x05 \x01(\bR\n" +
 	"privileged\"\x14\n" +
-	"\x12ListBundlesRequest\"\xe1\x01\n" +
+	"\x12ListBundlesRequest\"\xfd\x01\n" +
 	"\x13ListBundlesResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x122\n" +
 	"\amax_age\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x06maxAge\x124\n" +
 	"\abundles\x18\x03 \x03(\v2\x1a.workfort.policy.v1.BundleR\abundles\x12F\n" +
-	"\vassignments\x18\x04 \x03(\v2$.workfort.policy.v1.BundleAssignmentR\vassignments\"\xf6\x01\n" +
+	"\vassignments\x18\x04 \x03(\v2$.workfort.policy.v1.BundleAssignmentR\vassignments\x12\x1a\n" +
+	"\brevision\x18\x05 \x01(\x03R\brevision\"&\n" +
+	"\x10GetBundleRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\xef\x01\n" +
+	"\x11GetBundleResponse\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x121\n" +
+	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12\x1e\n" +
+	"\n" +
+	"privileged\x18\x05 \x01(\bR\n" +
+	"privileged\x12\x1f\n" +
+	"\vcan_replace\x18\x06 \x01(\bR\n" +
+	"canReplace\x12\x1a\n" +
+	"\brevision\x18\a \x01(\x03R\brevision\"\xd0\x01\n" +
+	"\x13CreateBundleRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x121\n" +
+	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12(\n" +
+	"\rbase_revision\x18\x05 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01B\x10\n" +
+	"\x0e_base_revision\"\xf2\x01\n" +
+	"\x14CreateBundleResponse\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x121\n" +
+	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12\x1e\n" +
+	"\n" +
+	"privileged\x18\x05 \x01(\bR\n" +
+	"privileged\x12\x1f\n" +
+	"\vcan_replace\x18\x06 \x01(\bR\n" +
+	"canReplace\x12\x1a\n" +
+	"\brevision\x18\a \x01(\x03R\brevision\"\xd0\x01\n" +
+	"\x13UpdateBundleRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x121\n" +
+	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12(\n" +
+	"\rbase_revision\x18\x05 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01B\x10\n" +
+	"\x0e_base_revision\"\xf2\x01\n" +
+	"\x14UpdateBundleResponse\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x121\n" +
+	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12\x1e\n" +
+	"\n" +
+	"privileged\x18\x05 \x01(\bR\n" +
+	"privileged\x12\x1f\n" +
+	"\vcan_replace\x18\x06 \x01(\bR\n" +
+	"canReplace\x12\x1a\n" +
+	"\brevision\x18\a \x01(\x03R\brevision\"e\n" +
+	"\x13DeleteBundleRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12(\n" +
+	"\rbase_revision\x18\x02 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01B\x10\n" +
+	"\x0e_base_revision\"\x16\n" +
+	"\x14DeleteBundleResponse\"\x1e\n" +
+	"\x1cListBundleAssignmentsRequest\"\x83\x01\n" +
+	"\x1dListBundleAssignmentsResponse\x12F\n" +
+	"\vassignments\x18\x01 \x03(\v2$.workfort.policy.v1.BundleAssignmentR\vassignments\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x03R\brevision\",\n" +
+	"\x1aGetBundleAssignmentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\xaf\x02\n" +
+	"\x1bGetBundleAssignmentResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12\x1e\n" +
+	"\n" +
+	"principals\x18\x03 \x03(\tR\n" +
+	"principals\x12P\n" +
+	"\x05scope\x18\x04 \x03(\v2:.workfort.policy.v1.GetBundleAssignmentResponse.ScopeEntryR\x05scope\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1a\n" +
+	"\brevision\x18\x06 \x01(\x03R\brevision\x1a8\n" +
+	"\n" +
+	"ScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\x02\n" +
+	"\x1dCreateBundleAssignmentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12\x1e\n" +
+	"\n" +
+	"principals\x18\x03 \x03(\tR\n" +
+	"principals\x12R\n" +
+	"\x05scope\x18\x04 \x03(\v2<.workfort.policy.v1.CreateBundleAssignmentRequest.ScopeEntryR\x05scope\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12(\n" +
+	"\rbase_revision\x18\x06 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01\x1a8\n" +
+	"\n" +
+	"ScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
+	"\x0e_base_revision\"\xb5\x02\n" +
+	"\x1eCreateBundleAssignmentResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12\x1e\n" +
+	"\n" +
+	"principals\x18\x03 \x03(\tR\n" +
+	"principals\x12S\n" +
+	"\x05scope\x18\x04 \x03(\v2=.workfort.policy.v1.CreateBundleAssignmentResponse.ScopeEntryR\x05scope\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1a\n" +
+	"\brevision\x18\x06 \x01(\x03R\brevision\x1a8\n" +
+	"\n" +
+	"ScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\x02\n" +
+	"\x1dUpdateBundleAssignmentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12\x1e\n" +
+	"\n" +
+	"principals\x18\x03 \x03(\tR\n" +
+	"principals\x12R\n" +
+	"\x05scope\x18\x04 \x03(\v2<.workfort.policy.v1.UpdateBundleAssignmentRequest.ScopeEntryR\x05scope\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12(\n" +
+	"\rbase_revision\x18\x06 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01\x1a8\n" +
+	"\n" +
+	"ScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
+	"\x0e_base_revision\"\xb5\x02\n" +
+	"\x1eUpdateBundleAssignmentResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12\x1e\n" +
+	"\n" +
+	"principals\x18\x03 \x03(\tR\n" +
+	"principals\x12S\n" +
+	"\x05scope\x18\x04 \x03(\v2=.workfort.policy.v1.UpdateBundleAssignmentResponse.ScopeEntryR\x05scope\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1a\n" +
+	"\brevision\x18\x06 \x01(\x03R\brevision\x1a8\n" +
+	"\n" +
+	"ScopeEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"k\n" +
+	"\x1dDeleteBundleAssignmentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
+	"\rbase_revision\x18\x02 \x01(\x03H\x00R\fbaseRevision\x88\x01\x01B\x10\n" +
+	"\x0e_base_revision\" \n" +
+	"\x1eDeleteBundleAssignmentResponse\"\xf6\x01\n" +
 	"\x0ePolicyRevision\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x03R\brevision\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x12\x1d\n" +
@@ -2886,9 +4303,18 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"EvalPolicy\x12%.workfort.policy.v1.EvalPolicyRequest\x1a&.workfort.policy.v1.EvalPolicyResponse\x12v\n" +
 	"\x13ListPolicyRevisions\x12..workfort.policy.v1.ListPolicyRevisionsRequest\x1a/.workfort.policy.v1.ListPolicyRevisionsResponse\x12p\n" +
 	"\x11GetPolicyRevision\x12,.workfort.policy.v1.GetPolicyRevisionRequest\x1a-.workfort.policy.v1.GetPolicyRevisionResponse\x12g\n" +
-	"\x0eRollbackPolicy\x12).workfort.policy.v1.RollbackPolicyRequest\x1a*.workfort.policy.v1.RollbackPolicyResponse2o\n" +
+	"\x0eRollbackPolicy\x12).workfort.policy.v1.RollbackPolicyRequest\x1a*.workfort.policy.v1.RollbackPolicyResponse2\xeb\b\n" +
 	"\rBundleService\x12^\n" +
-	"\vListBundles\x12&.workfort.policy.v1.ListBundlesRequest\x1a'.workfort.policy.v1.ListBundlesResponseB?Z=github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policyv1b\x06proto3"
+	"\vListBundles\x12&.workfort.policy.v1.ListBundlesRequest\x1a'.workfort.policy.v1.ListBundlesResponse\x12X\n" +
+	"\tGetBundle\x12$.workfort.policy.v1.GetBundleRequest\x1a%.workfort.policy.v1.GetBundleResponse\x12a\n" +
+	"\fCreateBundle\x12'.workfort.policy.v1.CreateBundleRequest\x1a(.workfort.policy.v1.CreateBundleResponse\x12a\n" +
+	"\fUpdateBundle\x12'.workfort.policy.v1.UpdateBundleRequest\x1a(.workfort.policy.v1.UpdateBundleResponse\x12a\n" +
+	"\fDeleteBundle\x12'.workfort.policy.v1.DeleteBundleRequest\x1a(.workfort.policy.v1.DeleteBundleResponse\x12|\n" +
+	"\x15ListBundleAssignments\x120.workfort.policy.v1.ListBundleAssignmentsRequest\x1a1.workfort.policy.v1.ListBundleAssignmentsResponse\x12v\n" +
+	"\x13GetBundleAssignment\x12..workfort.policy.v1.GetBundleAssignmentRequest\x1a/.workfort.policy.v1.GetBundleAssignmentResponse\x12\x7f\n" +
+	"\x16CreateBundleAssignment\x121.workfort.policy.v1.CreateBundleAssignmentRequest\x1a2.workfort.policy.v1.CreateBundleAssignmentResponse\x12\x7f\n" +
+	"\x16UpdateBundleAssignment\x121.workfort.policy.v1.UpdateBundleAssignmentRequest\x1a2.workfort.policy.v1.UpdateBundleAssignmentResponse\x12\x7f\n" +
+	"\x16DeleteBundleAssignment\x121.workfort.policy.v1.DeleteBundleAssignmentRequest\x1a2.workfort.policy.v1.DeleteBundleAssignmentResponseB?Z=github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policyv1b\x06proto3"
 
 var (
 	file_workfort_policy_v1_policy_proto_rawDescOnce sync.Once
@@ -2902,53 +4328,76 @@ func file_workfort_policy_v1_policy_proto_rawDescGZIP() []byte {
 	return file_workfort_policy_v1_policy_proto_rawDescData
 }
 
-var file_workfort_policy_v1_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_workfort_policy_v1_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_workfort_policy_v1_policy_proto_goTypes = []any{
-	(*ListCapabilitiesRequest)(nil),     // 0: workfort.policy.v1.ListCapabilitiesRequest
-	(*ListCapabilitiesResponse)(nil),    // 1: workfort.policy.v1.ListCapabilitiesResponse
-	(*Capability)(nil),                  // 2: workfort.policy.v1.Capability
-	(*ScopeKey)(nil),                    // 3: workfort.policy.v1.ScopeKey
-	(*Policy)(nil),                      // 4: workfort.policy.v1.Policy
-	(*Group)(nil),                       // 5: workfort.policy.v1.Group
-	(*Grant)(nil),                       // 6: workfort.policy.v1.Grant
-	(*BundleAssignment)(nil),            // 7: workfort.policy.v1.BundleAssignment
-	(*Rule)(nil),                        // 8: workfort.policy.v1.Rule
-	(*AssertionTest)(nil),               // 9: workfort.policy.v1.AssertionTest
-	(*Bundle)(nil),                      // 10: workfort.policy.v1.Bundle
-	(*ListBundlesRequest)(nil),          // 11: workfort.policy.v1.ListBundlesRequest
-	(*ListBundlesResponse)(nil),         // 12: workfort.policy.v1.ListBundlesResponse
-	(*PolicyRevision)(nil),              // 13: workfort.policy.v1.PolicyRevision
-	(*PolicySnapshot)(nil),              // 14: workfort.policy.v1.PolicySnapshot
-	(*GetPolicyRequest)(nil),            // 15: workfort.policy.v1.GetPolicyRequest
-	(*GetPolicyResponse)(nil),           // 16: workfort.policy.v1.GetPolicyResponse
-	(*PolicyDraft)(nil),                 // 17: workfort.policy.v1.PolicyDraft
-	(*ReplacePolicyRequest)(nil),        // 18: workfort.policy.v1.ReplacePolicyRequest
-	(*ReplacePolicyResponse)(nil),       // 19: workfort.policy.v1.ReplacePolicyResponse
-	(*ValidatePolicyRequest)(nil),       // 20: workfort.policy.v1.ValidatePolicyRequest
-	(*ValidatePolicyResponse)(nil),      // 21: workfort.policy.v1.ValidatePolicyResponse
-	(*ValidationReport)(nil),            // 22: workfort.policy.v1.ValidationReport
-	(*ValidationIssue)(nil),             // 23: workfort.policy.v1.ValidationIssue
-	(*AssertionResult)(nil),             // 24: workfort.policy.v1.AssertionResult
-	(*EvalPolicyRequest)(nil),           // 25: workfort.policy.v1.EvalPolicyRequest
-	(*EvalPolicyResponse)(nil),          // 26: workfort.policy.v1.EvalPolicyResponse
-	(*EvalDecision)(nil),                // 27: workfort.policy.v1.EvalDecision
-	(*GrantSource)(nil),                 // 28: workfort.policy.v1.GrantSource
-	(*ListPolicyRevisionsRequest)(nil),  // 29: workfort.policy.v1.ListPolicyRevisionsRequest
-	(*ListPolicyRevisionsResponse)(nil), // 30: workfort.policy.v1.ListPolicyRevisionsResponse
-	(*GetPolicyRevisionRequest)(nil),    // 31: workfort.policy.v1.GetPolicyRevisionRequest
-	(*GetPolicyRevisionResponse)(nil),   // 32: workfort.policy.v1.GetPolicyRevisionResponse
-	(*RollbackPolicyRequest)(nil),       // 33: workfort.policy.v1.RollbackPolicyRequest
-	(*RollbackPolicyResponse)(nil),      // 34: workfort.policy.v1.RollbackPolicyResponse
-	nil,                                 // 35: workfort.policy.v1.Grant.ScopeEntry
-	nil,                                 // 36: workfort.policy.v1.BundleAssignment.ScopeEntry
-	nil,                                 // 37: workfort.policy.v1.AssertionTest.ResourceEntry
-	nil,                                 // 38: workfort.policy.v1.AssertionResult.ResourceEntry
-	nil,                                 // 39: workfort.policy.v1.EvalPolicyRequest.ResourceEntry
-	nil,                                 // 40: workfort.policy.v1.EvalPolicyResponse.ResourceEntry
-	nil,                                 // 41: workfort.policy.v1.GrantSource.AssignmentScopeEntry
-	(*structpb.Struct)(nil),             // 42: google.protobuf.Struct
-	(*durationpb.Duration)(nil),         // 43: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),       // 44: google.protobuf.Timestamp
+	(*ListCapabilitiesRequest)(nil),        // 0: workfort.policy.v1.ListCapabilitiesRequest
+	(*ListCapabilitiesResponse)(nil),       // 1: workfort.policy.v1.ListCapabilitiesResponse
+	(*Capability)(nil),                     // 2: workfort.policy.v1.Capability
+	(*ScopeKey)(nil),                       // 3: workfort.policy.v1.ScopeKey
+	(*Policy)(nil),                         // 4: workfort.policy.v1.Policy
+	(*Group)(nil),                          // 5: workfort.policy.v1.Group
+	(*Grant)(nil),                          // 6: workfort.policy.v1.Grant
+	(*BundleAssignment)(nil),               // 7: workfort.policy.v1.BundleAssignment
+	(*Rule)(nil),                           // 8: workfort.policy.v1.Rule
+	(*AssertionTest)(nil),                  // 9: workfort.policy.v1.AssertionTest
+	(*Bundle)(nil),                         // 10: workfort.policy.v1.Bundle
+	(*ListBundlesRequest)(nil),             // 11: workfort.policy.v1.ListBundlesRequest
+	(*ListBundlesResponse)(nil),            // 12: workfort.policy.v1.ListBundlesResponse
+	(*GetBundleRequest)(nil),               // 13: workfort.policy.v1.GetBundleRequest
+	(*GetBundleResponse)(nil),              // 14: workfort.policy.v1.GetBundleResponse
+	(*CreateBundleRequest)(nil),            // 15: workfort.policy.v1.CreateBundleRequest
+	(*CreateBundleResponse)(nil),           // 16: workfort.policy.v1.CreateBundleResponse
+	(*UpdateBundleRequest)(nil),            // 17: workfort.policy.v1.UpdateBundleRequest
+	(*UpdateBundleResponse)(nil),           // 18: workfort.policy.v1.UpdateBundleResponse
+	(*DeleteBundleRequest)(nil),            // 19: workfort.policy.v1.DeleteBundleRequest
+	(*DeleteBundleResponse)(nil),           // 20: workfort.policy.v1.DeleteBundleResponse
+	(*ListBundleAssignmentsRequest)(nil),   // 21: workfort.policy.v1.ListBundleAssignmentsRequest
+	(*ListBundleAssignmentsResponse)(nil),  // 22: workfort.policy.v1.ListBundleAssignmentsResponse
+	(*GetBundleAssignmentRequest)(nil),     // 23: workfort.policy.v1.GetBundleAssignmentRequest
+	(*GetBundleAssignmentResponse)(nil),    // 24: workfort.policy.v1.GetBundleAssignmentResponse
+	(*CreateBundleAssignmentRequest)(nil),  // 25: workfort.policy.v1.CreateBundleAssignmentRequest
+	(*CreateBundleAssignmentResponse)(nil), // 26: workfort.policy.v1.CreateBundleAssignmentResponse
+	(*UpdateBundleAssignmentRequest)(nil),  // 27: workfort.policy.v1.UpdateBundleAssignmentRequest
+	(*UpdateBundleAssignmentResponse)(nil), // 28: workfort.policy.v1.UpdateBundleAssignmentResponse
+	(*DeleteBundleAssignmentRequest)(nil),  // 29: workfort.policy.v1.DeleteBundleAssignmentRequest
+	(*DeleteBundleAssignmentResponse)(nil), // 30: workfort.policy.v1.DeleteBundleAssignmentResponse
+	(*PolicyRevision)(nil),                 // 31: workfort.policy.v1.PolicyRevision
+	(*PolicySnapshot)(nil),                 // 32: workfort.policy.v1.PolicySnapshot
+	(*GetPolicyRequest)(nil),               // 33: workfort.policy.v1.GetPolicyRequest
+	(*GetPolicyResponse)(nil),              // 34: workfort.policy.v1.GetPolicyResponse
+	(*PolicyDraft)(nil),                    // 35: workfort.policy.v1.PolicyDraft
+	(*ReplacePolicyRequest)(nil),           // 36: workfort.policy.v1.ReplacePolicyRequest
+	(*ReplacePolicyResponse)(nil),          // 37: workfort.policy.v1.ReplacePolicyResponse
+	(*ValidatePolicyRequest)(nil),          // 38: workfort.policy.v1.ValidatePolicyRequest
+	(*ValidatePolicyResponse)(nil),         // 39: workfort.policy.v1.ValidatePolicyResponse
+	(*ValidationReport)(nil),               // 40: workfort.policy.v1.ValidationReport
+	(*ValidationIssue)(nil),                // 41: workfort.policy.v1.ValidationIssue
+	(*AssertionResult)(nil),                // 42: workfort.policy.v1.AssertionResult
+	(*EvalPolicyRequest)(nil),              // 43: workfort.policy.v1.EvalPolicyRequest
+	(*EvalPolicyResponse)(nil),             // 44: workfort.policy.v1.EvalPolicyResponse
+	(*EvalDecision)(nil),                   // 45: workfort.policy.v1.EvalDecision
+	(*GrantSource)(nil),                    // 46: workfort.policy.v1.GrantSource
+	(*ListPolicyRevisionsRequest)(nil),     // 47: workfort.policy.v1.ListPolicyRevisionsRequest
+	(*ListPolicyRevisionsResponse)(nil),    // 48: workfort.policy.v1.ListPolicyRevisionsResponse
+	(*GetPolicyRevisionRequest)(nil),       // 49: workfort.policy.v1.GetPolicyRevisionRequest
+	(*GetPolicyRevisionResponse)(nil),      // 50: workfort.policy.v1.GetPolicyRevisionResponse
+	(*RollbackPolicyRequest)(nil),          // 51: workfort.policy.v1.RollbackPolicyRequest
+	(*RollbackPolicyResponse)(nil),         // 52: workfort.policy.v1.RollbackPolicyResponse
+	nil,                                    // 53: workfort.policy.v1.Grant.ScopeEntry
+	nil,                                    // 54: workfort.policy.v1.BundleAssignment.ScopeEntry
+	nil,                                    // 55: workfort.policy.v1.AssertionTest.ResourceEntry
+	nil,                                    // 56: workfort.policy.v1.GetBundleAssignmentResponse.ScopeEntry
+	nil,                                    // 57: workfort.policy.v1.CreateBundleAssignmentRequest.ScopeEntry
+	nil,                                    // 58: workfort.policy.v1.CreateBundleAssignmentResponse.ScopeEntry
+	nil,                                    // 59: workfort.policy.v1.UpdateBundleAssignmentRequest.ScopeEntry
+	nil,                                    // 60: workfort.policy.v1.UpdateBundleAssignmentResponse.ScopeEntry
+	nil,                                    // 61: workfort.policy.v1.AssertionResult.ResourceEntry
+	nil,                                    // 62: workfort.policy.v1.EvalPolicyRequest.ResourceEntry
+	nil,                                    // 63: workfort.policy.v1.EvalPolicyResponse.ResourceEntry
+	nil,                                    // 64: workfort.policy.v1.GrantSource.AssignmentScopeEntry
+	(*structpb.Struct)(nil),                // 65: google.protobuf.Struct
+	(*durationpb.Duration)(nil),            // 66: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),          // 67: google.protobuf.Timestamp
 }
 var file_workfort_policy_v1_policy_proto_depIdxs = []int32{
 	2,  // 0: workfort.policy.v1.ListCapabilitiesResponse.capabilities:type_name -> workfort.policy.v1.Capability
@@ -2957,63 +4406,92 @@ var file_workfort_policy_v1_policy_proto_depIdxs = []int32{
 	7,  // 3: workfort.policy.v1.Policy.bundle_assignments:type_name -> workfort.policy.v1.BundleAssignment
 	8,  // 4: workfort.policy.v1.Policy.rules:type_name -> workfort.policy.v1.Rule
 	9,  // 5: workfort.policy.v1.Policy.tests:type_name -> workfort.policy.v1.AssertionTest
-	42, // 6: workfort.policy.v1.Policy.service_settings:type_name -> google.protobuf.Struct
-	35, // 7: workfort.policy.v1.Grant.scope:type_name -> workfort.policy.v1.Grant.ScopeEntry
-	36, // 8: workfort.policy.v1.BundleAssignment.scope:type_name -> workfort.policy.v1.BundleAssignment.ScopeEntry
+	65, // 6: workfort.policy.v1.Policy.service_settings:type_name -> google.protobuf.Struct
+	53, // 7: workfort.policy.v1.Grant.scope:type_name -> workfort.policy.v1.Grant.ScopeEntry
+	54, // 8: workfort.policy.v1.BundleAssignment.scope:type_name -> workfort.policy.v1.BundleAssignment.ScopeEntry
 	6,  // 9: workfort.policy.v1.Rule.grants:type_name -> workfort.policy.v1.Grant
-	37, // 10: workfort.policy.v1.AssertionTest.resource:type_name -> workfort.policy.v1.AssertionTest.ResourceEntry
+	55, // 10: workfort.policy.v1.AssertionTest.resource:type_name -> workfort.policy.v1.AssertionTest.ResourceEntry
 	6,  // 11: workfort.policy.v1.Bundle.grants:type_name -> workfort.policy.v1.Grant
-	43, // 12: workfort.policy.v1.ListBundlesResponse.max_age:type_name -> google.protobuf.Duration
+	66, // 12: workfort.policy.v1.ListBundlesResponse.max_age:type_name -> google.protobuf.Duration
 	10, // 13: workfort.policy.v1.ListBundlesResponse.bundles:type_name -> workfort.policy.v1.Bundle
 	7,  // 14: workfort.policy.v1.ListBundlesResponse.assignments:type_name -> workfort.policy.v1.BundleAssignment
-	44, // 15: workfort.policy.v1.PolicyRevision.created_at:type_name -> google.protobuf.Timestamp
-	13, // 16: workfort.policy.v1.PolicySnapshot.revision:type_name -> workfort.policy.v1.PolicyRevision
-	4,  // 17: workfort.policy.v1.PolicySnapshot.policy:type_name -> workfort.policy.v1.Policy
-	14, // 18: workfort.policy.v1.GetPolicyResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
-	4,  // 19: workfort.policy.v1.PolicyDraft.policy:type_name -> workfort.policy.v1.Policy
-	17, // 20: workfort.policy.v1.ReplacePolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
-	13, // 21: workfort.policy.v1.ReplacePolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
-	22, // 22: workfort.policy.v1.ReplacePolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
-	17, // 23: workfort.policy.v1.ValidatePolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
-	22, // 24: workfort.policy.v1.ValidatePolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
-	23, // 25: workfort.policy.v1.ValidationReport.issues:type_name -> workfort.policy.v1.ValidationIssue
-	24, // 26: workfort.policy.v1.ValidationReport.tests:type_name -> workfort.policy.v1.AssertionResult
-	38, // 27: workfort.policy.v1.AssertionResult.resource:type_name -> workfort.policy.v1.AssertionResult.ResourceEntry
-	28, // 28: workfort.policy.v1.AssertionResult.sources:type_name -> workfort.policy.v1.GrantSource
-	39, // 29: workfort.policy.v1.EvalPolicyRequest.resource:type_name -> workfort.policy.v1.EvalPolicyRequest.ResourceEntry
-	17, // 30: workfort.policy.v1.EvalPolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
-	40, // 31: workfort.policy.v1.EvalPolicyResponse.resource:type_name -> workfort.policy.v1.EvalPolicyResponse.ResourceEntry
-	27, // 32: workfort.policy.v1.EvalPolicyResponse.decisions:type_name -> workfort.policy.v1.EvalDecision
-	28, // 33: workfort.policy.v1.EvalDecision.sources:type_name -> workfort.policy.v1.GrantSource
-	6,  // 34: workfort.policy.v1.GrantSource.grant:type_name -> workfort.policy.v1.Grant
-	41, // 35: workfort.policy.v1.GrantSource.assignment_scope:type_name -> workfort.policy.v1.GrantSource.AssignmentScopeEntry
-	13, // 36: workfort.policy.v1.ListPolicyRevisionsResponse.revisions:type_name -> workfort.policy.v1.PolicyRevision
-	14, // 37: workfort.policy.v1.GetPolicyRevisionResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
-	13, // 38: workfort.policy.v1.RollbackPolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
-	22, // 39: workfort.policy.v1.RollbackPolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
-	0,  // 40: workfort.policy.v1.PolicyService.ListCapabilities:input_type -> workfort.policy.v1.ListCapabilitiesRequest
-	15, // 41: workfort.policy.v1.PolicyService.GetPolicy:input_type -> workfort.policy.v1.GetPolicyRequest
-	18, // 42: workfort.policy.v1.PolicyService.ReplacePolicy:input_type -> workfort.policy.v1.ReplacePolicyRequest
-	20, // 43: workfort.policy.v1.PolicyService.ValidatePolicy:input_type -> workfort.policy.v1.ValidatePolicyRequest
-	25, // 44: workfort.policy.v1.PolicyService.EvalPolicy:input_type -> workfort.policy.v1.EvalPolicyRequest
-	29, // 45: workfort.policy.v1.PolicyService.ListPolicyRevisions:input_type -> workfort.policy.v1.ListPolicyRevisionsRequest
-	31, // 46: workfort.policy.v1.PolicyService.GetPolicyRevision:input_type -> workfort.policy.v1.GetPolicyRevisionRequest
-	33, // 47: workfort.policy.v1.PolicyService.RollbackPolicy:input_type -> workfort.policy.v1.RollbackPolicyRequest
-	11, // 48: workfort.policy.v1.BundleService.ListBundles:input_type -> workfort.policy.v1.ListBundlesRequest
-	1,  // 49: workfort.policy.v1.PolicyService.ListCapabilities:output_type -> workfort.policy.v1.ListCapabilitiesResponse
-	16, // 50: workfort.policy.v1.PolicyService.GetPolicy:output_type -> workfort.policy.v1.GetPolicyResponse
-	19, // 51: workfort.policy.v1.PolicyService.ReplacePolicy:output_type -> workfort.policy.v1.ReplacePolicyResponse
-	21, // 52: workfort.policy.v1.PolicyService.ValidatePolicy:output_type -> workfort.policy.v1.ValidatePolicyResponse
-	26, // 53: workfort.policy.v1.PolicyService.EvalPolicy:output_type -> workfort.policy.v1.EvalPolicyResponse
-	30, // 54: workfort.policy.v1.PolicyService.ListPolicyRevisions:output_type -> workfort.policy.v1.ListPolicyRevisionsResponse
-	32, // 55: workfort.policy.v1.PolicyService.GetPolicyRevision:output_type -> workfort.policy.v1.GetPolicyRevisionResponse
-	34, // 56: workfort.policy.v1.PolicyService.RollbackPolicy:output_type -> workfort.policy.v1.RollbackPolicyResponse
-	12, // 57: workfort.policy.v1.BundleService.ListBundles:output_type -> workfort.policy.v1.ListBundlesResponse
-	49, // [49:58] is the sub-list for method output_type
-	40, // [40:49] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	6,  // 15: workfort.policy.v1.GetBundleResponse.grants:type_name -> workfort.policy.v1.Grant
+	6,  // 16: workfort.policy.v1.CreateBundleRequest.grants:type_name -> workfort.policy.v1.Grant
+	6,  // 17: workfort.policy.v1.CreateBundleResponse.grants:type_name -> workfort.policy.v1.Grant
+	6,  // 18: workfort.policy.v1.UpdateBundleRequest.grants:type_name -> workfort.policy.v1.Grant
+	6,  // 19: workfort.policy.v1.UpdateBundleResponse.grants:type_name -> workfort.policy.v1.Grant
+	7,  // 20: workfort.policy.v1.ListBundleAssignmentsResponse.assignments:type_name -> workfort.policy.v1.BundleAssignment
+	56, // 21: workfort.policy.v1.GetBundleAssignmentResponse.scope:type_name -> workfort.policy.v1.GetBundleAssignmentResponse.ScopeEntry
+	57, // 22: workfort.policy.v1.CreateBundleAssignmentRequest.scope:type_name -> workfort.policy.v1.CreateBundleAssignmentRequest.ScopeEntry
+	58, // 23: workfort.policy.v1.CreateBundleAssignmentResponse.scope:type_name -> workfort.policy.v1.CreateBundleAssignmentResponse.ScopeEntry
+	59, // 24: workfort.policy.v1.UpdateBundleAssignmentRequest.scope:type_name -> workfort.policy.v1.UpdateBundleAssignmentRequest.ScopeEntry
+	60, // 25: workfort.policy.v1.UpdateBundleAssignmentResponse.scope:type_name -> workfort.policy.v1.UpdateBundleAssignmentResponse.ScopeEntry
+	67, // 26: workfort.policy.v1.PolicyRevision.created_at:type_name -> google.protobuf.Timestamp
+	31, // 27: workfort.policy.v1.PolicySnapshot.revision:type_name -> workfort.policy.v1.PolicyRevision
+	4,  // 28: workfort.policy.v1.PolicySnapshot.policy:type_name -> workfort.policy.v1.Policy
+	32, // 29: workfort.policy.v1.GetPolicyResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
+	4,  // 30: workfort.policy.v1.PolicyDraft.policy:type_name -> workfort.policy.v1.Policy
+	35, // 31: workfort.policy.v1.ReplacePolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
+	31, // 32: workfort.policy.v1.ReplacePolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
+	40, // 33: workfort.policy.v1.ReplacePolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
+	35, // 34: workfort.policy.v1.ValidatePolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
+	40, // 35: workfort.policy.v1.ValidatePolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
+	41, // 36: workfort.policy.v1.ValidationReport.issues:type_name -> workfort.policy.v1.ValidationIssue
+	42, // 37: workfort.policy.v1.ValidationReport.tests:type_name -> workfort.policy.v1.AssertionResult
+	61, // 38: workfort.policy.v1.AssertionResult.resource:type_name -> workfort.policy.v1.AssertionResult.ResourceEntry
+	46, // 39: workfort.policy.v1.AssertionResult.sources:type_name -> workfort.policy.v1.GrantSource
+	62, // 40: workfort.policy.v1.EvalPolicyRequest.resource:type_name -> workfort.policy.v1.EvalPolicyRequest.ResourceEntry
+	35, // 41: workfort.policy.v1.EvalPolicyRequest.draft:type_name -> workfort.policy.v1.PolicyDraft
+	63, // 42: workfort.policy.v1.EvalPolicyResponse.resource:type_name -> workfort.policy.v1.EvalPolicyResponse.ResourceEntry
+	45, // 43: workfort.policy.v1.EvalPolicyResponse.decisions:type_name -> workfort.policy.v1.EvalDecision
+	46, // 44: workfort.policy.v1.EvalDecision.sources:type_name -> workfort.policy.v1.GrantSource
+	6,  // 45: workfort.policy.v1.GrantSource.grant:type_name -> workfort.policy.v1.Grant
+	64, // 46: workfort.policy.v1.GrantSource.assignment_scope:type_name -> workfort.policy.v1.GrantSource.AssignmentScopeEntry
+	31, // 47: workfort.policy.v1.ListPolicyRevisionsResponse.revisions:type_name -> workfort.policy.v1.PolicyRevision
+	32, // 48: workfort.policy.v1.GetPolicyRevisionResponse.snapshot:type_name -> workfort.policy.v1.PolicySnapshot
+	31, // 49: workfort.policy.v1.RollbackPolicyResponse.revision:type_name -> workfort.policy.v1.PolicyRevision
+	40, // 50: workfort.policy.v1.RollbackPolicyResponse.report:type_name -> workfort.policy.v1.ValidationReport
+	0,  // 51: workfort.policy.v1.PolicyService.ListCapabilities:input_type -> workfort.policy.v1.ListCapabilitiesRequest
+	33, // 52: workfort.policy.v1.PolicyService.GetPolicy:input_type -> workfort.policy.v1.GetPolicyRequest
+	36, // 53: workfort.policy.v1.PolicyService.ReplacePolicy:input_type -> workfort.policy.v1.ReplacePolicyRequest
+	38, // 54: workfort.policy.v1.PolicyService.ValidatePolicy:input_type -> workfort.policy.v1.ValidatePolicyRequest
+	43, // 55: workfort.policy.v1.PolicyService.EvalPolicy:input_type -> workfort.policy.v1.EvalPolicyRequest
+	47, // 56: workfort.policy.v1.PolicyService.ListPolicyRevisions:input_type -> workfort.policy.v1.ListPolicyRevisionsRequest
+	49, // 57: workfort.policy.v1.PolicyService.GetPolicyRevision:input_type -> workfort.policy.v1.GetPolicyRevisionRequest
+	51, // 58: workfort.policy.v1.PolicyService.RollbackPolicy:input_type -> workfort.policy.v1.RollbackPolicyRequest
+	11, // 59: workfort.policy.v1.BundleService.ListBundles:input_type -> workfort.policy.v1.ListBundlesRequest
+	13, // 60: workfort.policy.v1.BundleService.GetBundle:input_type -> workfort.policy.v1.GetBundleRequest
+	15, // 61: workfort.policy.v1.BundleService.CreateBundle:input_type -> workfort.policy.v1.CreateBundleRequest
+	17, // 62: workfort.policy.v1.BundleService.UpdateBundle:input_type -> workfort.policy.v1.UpdateBundleRequest
+	19, // 63: workfort.policy.v1.BundleService.DeleteBundle:input_type -> workfort.policy.v1.DeleteBundleRequest
+	21, // 64: workfort.policy.v1.BundleService.ListBundleAssignments:input_type -> workfort.policy.v1.ListBundleAssignmentsRequest
+	23, // 65: workfort.policy.v1.BundleService.GetBundleAssignment:input_type -> workfort.policy.v1.GetBundleAssignmentRequest
+	25, // 66: workfort.policy.v1.BundleService.CreateBundleAssignment:input_type -> workfort.policy.v1.CreateBundleAssignmentRequest
+	27, // 67: workfort.policy.v1.BundleService.UpdateBundleAssignment:input_type -> workfort.policy.v1.UpdateBundleAssignmentRequest
+	29, // 68: workfort.policy.v1.BundleService.DeleteBundleAssignment:input_type -> workfort.policy.v1.DeleteBundleAssignmentRequest
+	1,  // 69: workfort.policy.v1.PolicyService.ListCapabilities:output_type -> workfort.policy.v1.ListCapabilitiesResponse
+	34, // 70: workfort.policy.v1.PolicyService.GetPolicy:output_type -> workfort.policy.v1.GetPolicyResponse
+	37, // 71: workfort.policy.v1.PolicyService.ReplacePolicy:output_type -> workfort.policy.v1.ReplacePolicyResponse
+	39, // 72: workfort.policy.v1.PolicyService.ValidatePolicy:output_type -> workfort.policy.v1.ValidatePolicyResponse
+	44, // 73: workfort.policy.v1.PolicyService.EvalPolicy:output_type -> workfort.policy.v1.EvalPolicyResponse
+	48, // 74: workfort.policy.v1.PolicyService.ListPolicyRevisions:output_type -> workfort.policy.v1.ListPolicyRevisionsResponse
+	50, // 75: workfort.policy.v1.PolicyService.GetPolicyRevision:output_type -> workfort.policy.v1.GetPolicyRevisionResponse
+	52, // 76: workfort.policy.v1.PolicyService.RollbackPolicy:output_type -> workfort.policy.v1.RollbackPolicyResponse
+	12, // 77: workfort.policy.v1.BundleService.ListBundles:output_type -> workfort.policy.v1.ListBundlesResponse
+	14, // 78: workfort.policy.v1.BundleService.GetBundle:output_type -> workfort.policy.v1.GetBundleResponse
+	16, // 79: workfort.policy.v1.BundleService.CreateBundle:output_type -> workfort.policy.v1.CreateBundleResponse
+	18, // 80: workfort.policy.v1.BundleService.UpdateBundle:output_type -> workfort.policy.v1.UpdateBundleResponse
+	20, // 81: workfort.policy.v1.BundleService.DeleteBundle:output_type -> workfort.policy.v1.DeleteBundleResponse
+	22, // 82: workfort.policy.v1.BundleService.ListBundleAssignments:output_type -> workfort.policy.v1.ListBundleAssignmentsResponse
+	24, // 83: workfort.policy.v1.BundleService.GetBundleAssignment:output_type -> workfort.policy.v1.GetBundleAssignmentResponse
+	26, // 84: workfort.policy.v1.BundleService.CreateBundleAssignment:output_type -> workfort.policy.v1.CreateBundleAssignmentResponse
+	28, // 85: workfort.policy.v1.BundleService.UpdateBundleAssignment:output_type -> workfort.policy.v1.UpdateBundleAssignmentResponse
+	30, // 86: workfort.policy.v1.BundleService.DeleteBundleAssignment:output_type -> workfort.policy.v1.DeleteBundleAssignmentResponse
+	69, // [69:87] is the sub-list for method output_type
+	51, // [51:69] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_workfort_policy_v1_policy_proto_init() }
@@ -3021,25 +4499,31 @@ func file_workfort_policy_v1_policy_proto_init() {
 	if File_workfort_policy_v1_policy_proto != nil {
 		return
 	}
-	file_workfort_policy_v1_policy_proto_msgTypes[13].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[17].OneofWrappers = []any{
+	file_workfort_policy_v1_policy_proto_msgTypes[15].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[17].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[19].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[25].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[27].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[29].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[31].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[35].OneofWrappers = []any{
 		(*PolicyDraft_Policy)(nil),
 		(*PolicyDraft_Hujson)(nil),
 	}
-	file_workfort_policy_v1_policy_proto_msgTypes[18].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[23].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[25].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[26].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[29].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[30].OneofWrappers = []any{}
-	file_workfort_policy_v1_policy_proto_msgTypes[33].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[36].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[41].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[43].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[44].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[47].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[48].OneofWrappers = []any{}
+	file_workfort_policy_v1_policy_proto_msgTypes[51].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_policy_v1_policy_proto_rawDesc), len(file_workfort_policy_v1_policy_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   42,
+			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

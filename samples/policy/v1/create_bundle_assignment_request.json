@@ -1,0 +1,1 @@
+{"id":"hive-team-writes","bundle":"writer","principals":["team:hive"],"scope":{"repo":"hive*"},"base_revision":"12"}

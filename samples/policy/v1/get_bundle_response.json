@@ -1,0 +1,1 @@
+{"name":"writer","label":"Write repositories and work items","grants":[{"permission":"*:repo:write"},{"permission":"flow:item:write"}],"can_replace":true,"revision":"12"}

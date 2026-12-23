@@ -20,6 +20,27 @@ fn sample<T: Serialize + DeserializeOwned>(name: &str) -> T {
 }
 
 #[test]
+fn bundle_revisions() {
+    let got: GetBundleResponse = sample("get_bundle_response.json");
+    let save: UpdateBundleRequest = sample("update_bundle_request.json");
+    assert_eq!(got.revision, 12);
+    assert_eq!(save.base_revision, Some(got.revision));
+    let list: ListBundlesResponse = sample("list_bundles_response.json");
+    assert_eq!(list.revision, 12);
+    let assignments: ListBundleAssignmentsResponse =
+        sample("list_bundle_assignments_response.json");
+    assert_eq!(assignments.revision, 12);
+    let assign: CreateBundleAssignmentRequest = sample("create_bundle_assignment_request.json");
+    assert_eq!(assign.base_revision, Some(12));
+
+    // Without base_revision there is no check.
+    let raw = r#"{"name":"writer"}"#;
+    let unchecked: UpdateBundleRequest = from_wire_json(raw).unwrap();
+    assert_eq!(unchecked.base_revision, None);
+    assert_eq!(to_wire_json(&unchecked).unwrap(), raw);
+}
+
+#[test]
 fn who_may_page() {
     let req: EvalPolicyRequest = sample("eval_request_who_may_page.json");
     assert_eq!(req.principal, None);

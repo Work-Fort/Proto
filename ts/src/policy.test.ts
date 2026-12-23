@@ -3,11 +3,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  CreateBundleAssignmentRequestSchema,
   EvalPolicyRequestSchema,
   EvalPolicyResponseSchema,
+  GetBundleResponseSchema,
   GetPolicyResponseSchema,
+  ListBundleAssignmentsResponseSchema,
   ListBundlesResponseSchema,
   ListCapabilitiesResponseSchema,
+  UpdateBundleRequestSchema,
   fromWireJson,
   toWireJson,
 } from "./index.js";
@@ -22,6 +26,10 @@ describe("policy", () => {
     const samples: [DescMessage, string][] = [
       [GetPolicyResponseSchema, "get_policy_response_bare_wildcard.json"],
       [ListBundlesResponseSchema, "list_bundles_response.json"],
+      [GetBundleResponseSchema, "get_bundle_response.json"],
+      [UpdateBundleRequestSchema, "update_bundle_request.json"],
+      [ListBundleAssignmentsResponseSchema, "list_bundle_assignments_response.json"],
+      [CreateBundleAssignmentRequestSchema, "create_bundle_assignment_request.json"],
       [EvalPolicyRequestSchema, "eval_request.json"],
       [EvalPolicyResponseSchema, "eval_response.json"],
       [EvalPolicyRequestSchema, "eval_request_who_may_page.json"],
@@ -34,6 +42,16 @@ describe("policy", () => {
     for (const [schema, name] of samples) {
       expect(toWireJson(schema, read(schema, name)), name).toEqual(JSON.parse(sample(name)));
     }
+  });
+
+  it("saves a bundle based on the revision that was read", () => {
+    const got = read(GetBundleResponseSchema, "get_bundle_response.json");
+    const save = read(UpdateBundleRequestSchema, "update_bundle_request.json");
+    expect(got.revision).toBe(12n);
+    expect(save.baseRevision).toBe(got.revision);
+    const unchecked = fromWireJson(UpdateBundleRequestSchema, { name: "writer" });
+    expect(unchecked.baseRevision).toBeUndefined();
+    expect(toWireJson(UpdateBundleRequestSchema, unchecked)).toEqual({ name: "writer" });
   });
 
   it("reads one page of who may do something", () => {

@@ -1,0 +1,1 @@
+{"assignments":[{"id":"flow-team-writes","bundle":"writer","principals":["team:flow"],"scope":{"repo":"flow*"}},{"id":"role-policy-admins","bundle":"policy-admins","principals":["role:policy-admin"]}],"revision":"12"}
