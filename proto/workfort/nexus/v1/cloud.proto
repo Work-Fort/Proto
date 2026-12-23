@@ -1,0 +1,205 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus cloud job runtime (bring your own compute). A build profile with
+// `runtime: cloud:<pool>` runs its jobs as provider tasks in a cloud pool.
+// These are the bodies of the pool, pool check and cloud usage routes and the
+// `remote` object of a cloud job's status. Providers, states, outcomes and
+// check items are open lowercase strings so new values never require a schema
+// change. None of these messages carries credential material or cloud
+// account identifiers beyond the names an operator configured.
+
+// CloudPoolLimits are a pool's per-job resource limits.
+message CloudPoolLimits {
+  int32 vcpus = 1;
+  int32 memory_gib = 2;
+  int32 gpus = 3;
+  int32 disk_gib = 4;
+}
+
+// CloudProfileMisfit is a local build profile that names a pool but no longer
+// fits its current definition. Its jobs are refused with `cloud_limits`.
+message CloudProfileMisfit {
+  // Build profile name.
+  string profile = 1;
+  // Human-readable reason (for example "memory_gib 128 exceeds the pool
+  // limit 64").
+  string reason = 2;
+}
+
+// CloudPool is one cloud pool as listed by `GET /v1/cloud/pools` (any
+// principal) and returned by `GET /v1/cloud/pools/{name}` (`node:admin`).
+// Fields 1 to 19 are the list view. Fields 20 and up are set only by the
+// admin detail route and are always empty in the list view. Never carries
+// credentials.
+message CloudPool {
+  // Pool name: [a-z0-9-], 1 to 32 characters.
+  string name = 1;
+  // Open lowercase provider (for example "aws-batch").
+  string provider = 2;
+  CloudPoolLimits limits = 3;
+  int32 max_concurrent = 4;
+  int32 max_job_minutes = 5;
+  int32 max_queue_minutes = 6;
+  // Provider tasks of this pool that are running.
+  int32 running = 7;
+  // Jobs waiting for this pool (in the lane or queued at the provider).
+  int32 pending = 8;
+  // Paused by an operator: no new submissions; running tasks continue.
+  bool paused = 9;
+  // Last check passed every required item. An unhealthy pool admits nothing.
+  bool healthy = 10;
+  // This node holds the pool's account and can submit to it.
+  bool brokered = 11;
+  // Today's estimated spend, in `currency`, per day in the usage timezone.
+  // An estimate from the pool's declared prices, not the provider's bill.
+  double estimated_spend_today = 12;
+  // ISO 4217 currency of the estimates (for example "USD"); empty when the
+  // pool declares no price.
+  string currency = 13;
+  // Daily budget on the estimate; 0 means no budget.
+  double daily_budget = 14;
+  // Local build profiles that no longer fit this pool.
+  repeated CloudProfileMisfit unfit_profiles = 15;
+  // Device classes the pool offers (for example "gpu").
+  repeated string device_classes = 16;
+  // Architectures the pool runs (for example "amd64", "arm64").
+  repeated string architectures = 17;
+
+  // Admin detail only (`GET /v1/cloud/pools/{name}`).
+
+  // Bootstrap account name the pool uses.
+  string account = 20;
+  // Provider region.
+  string region = 21;
+  // Provider queue (name or resource name).
+  string queue = 22;
+  // Role the provider uses to start tasks.
+  string execution_role = 23;
+  // Role the task runs as; empty means the task has no cloud permissions.
+  string job_role = 24;
+  // Staging bucket.
+  string bucket = 25;
+  // Result of the most recent check, when one has run.
+  CloudPoolCheck last_check = 26;
+}
+
+// ListCloudPoolsResponse is the body of `GET /v1/cloud/pools`.
+message ListCloudPoolsResponse {
+  repeated CloudPool pools = 1;
+}
+
+// CloudPoolCheckItem is one preflight item of a pool check.
+message CloudPoolCheckItem {
+  // Open lowercase item ID (for example "credentials", "queue_enabled",
+  // "queue_time_limit", "staging_put", "staging_sign", "log_group",
+  // "stager_image", "bucket_expiry", "metadata_block", "instance_metadata").
+  string name = 1;
+  // A failed required item marks the pool unhealthy.
+  bool required = 2;
+  // Open lowercase result: "ok", "failed", "warning", "skipped".
+  string status = 3;
+  // Human-readable detail (for example the credential lifetime, or whether
+  // uploads are size-enforced). Never credential material.
+  string detail = 4;
+}
+
+// CloudPoolCheck is the body of `POST /v1/cloud/pools/{name}/check`, and
+// `CloudPool.last_check`.
+message CloudPoolCheck {
+  string pool = 1;
+  // Every required item passed.
+  bool healthy = 2;
+  google.protobuf.Timestamp checked_at = 3;
+  repeated CloudPoolCheckItem items = 4;
+}
+
+// CloudUsageRow is one provider task (one attempt of one job).
+message CloudUsageRow {
+  // Opaque job ID.
+  string job_id = 1;
+  int32 attempt = 2;
+  string owner = 3;
+  string pool = 4;
+  // Open lowercase provider (for example "aws-batch").
+  string provider = 5;
+  string provider_job_id = 6;
+  // Resources the task was sized to, after rounding.
+  int32 vcpus_milli = 7;
+  int32 memory_mib = 8;
+  int32 gpus = 9;
+  int32 disk_gib = 10;
+  string arch = 11;
+  google.protobuf.Timestamp submitted_at = 12;
+  google.protobuf.Timestamp started_at = 13;
+  google.protobuf.Timestamp finished_at = 14;
+  // Provider start-to-stop time with its minimum applied. ProtoJSON
+  // serializes int64 as a JSON string; decoders accept both strings and
+  // numbers.
+  int64 billed_seconds = 15;
+  // Open lowercase outcome (for example "done", "failed", "cancelled",
+  // "expired").
+  string outcome = 16;
+  // Error code or provider reason, when not done.
+  string reason = 17;
+  // `billed_seconds` times the pool's declared prices. An estimate.
+  double estimated_cost = 18;
+  // ISO 4217 currency of `estimated_cost`; empty when the pool has no price.
+  string currency = 19;
+}
+
+// CloudUsageTotal sums usage rows of one currency. Rows without a price
+// (empty currency) are summed in a total with an empty currency.
+message CloudUsageTotal {
+  string currency = 1;
+  // Number of provider tasks. JSON string in ProtoJSON.
+  int64 tasks = 2;
+  // JSON string in ProtoJSON.
+  int64 billed_seconds = 3;
+  double estimated_cost = 4;
+}
+
+// CloudUsageRequest holds the query parameters of `GET /v1/usage/cloud`.
+message CloudUsageRequest {
+  google.protobuf.Timestamp since = 1;
+  google.protobuf.Timestamp until = 2;
+  string pool = 3;
+  string owner = 4;
+}
+
+// CloudUsageResponse is the body of `GET /v1/usage/cloud`.
+message CloudUsageResponse {
+  repeated CloudUsageRow rows = 1;
+  repeated CloudUsageTotal totals = 2;
+}
+
+// JobRemoteStatus is the `remote` object of a cloud job's status
+// (`GET /v1/jobs/{id}`, under `run.build.remote`). Absent for local jobs.
+message JobRemoteStatus {
+  string pool = 1;
+  // Open lowercase provider (for example "aws-batch").
+  string provider = 2;
+  // Provider task name Nexus chose.
+  string task_name = 3;
+  string provider_job_id = 4;
+  // Opaque cursor into the provider's log stream.
+  string log_cursor = 5;
+  // Open lowercase provider state: "queued", "starting", "running",
+  // "finished".
+  string state = 6;
+  // Provider's human-readable status reason.
+  string status_reason = 7;
+  // JSON string in ProtoJSON.
+  int64 queued_seconds = 8;
+  // JSON string in ProtoJSON.
+  int64 running_seconds = 9;
+  // Estimate from the pool's declared prices.
+  double estimated_cost = 10;
+  // ISO 4217 currency of `estimated_cost`; empty when the pool has no price.
+  string currency = 11;
+}

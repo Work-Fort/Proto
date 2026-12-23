@@ -1,0 +1,1 @@
+{"pool":"burst","checked_at":"2026-12-17T08:30:00Z","items":[{"name":"credentials","required":true,"status":"ok","detail":"expires in 55m"},{"name":"queue_time_limit","required":true,"status":"failed","detail":"no time-limit action on the queue"},{"name":"instance_metadata","status":"warning","detail":"options not readable by the pool identity"}]}
