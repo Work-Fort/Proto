@@ -45,6 +45,25 @@ A message cannot describe a JSON array at the root. These answers have one:
 Until the server sends the wrapper, decode each element with the element type.
 Moving to the wrapper breaks old readers, so readers must accept both first.
 
+### Keys named after data
+
+Allot's `GET /v1/status` puts the state of each quota window under a key named
+after the window (`"weekly": {...}`), in the report and in each project. A message
+cannot describe such keys, and readers ignore them. Decode the value under each
+`windows[].id` with `WindowReport`, or `ProjectWindowUsage` in a project, until
+Allot sends the maps `window_reports` and `window_usage`.
+
+### Before a writer switches
+
+Some hand-written readers would misread the generated form without an error:
+
+- **Allot ingest.** The hub reads `int64` only from JSON numbers and only
+  `lowerCamelCase` keys. It would refuse every item, under HTTP 200.
+- **Nexus jobs.** Nexus refuses a job with a top-level key it does not know, so it
+  must adopt a new field before a caller sends it.
+- **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
+  Adjutant and skips its credential check. The wire helpers leave empty lists out.
+
 ## Inventory
 
 "Typed" means both sides already use the generated type. "Defined" means the type
@@ -61,7 +80,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
-| Flow → Nexus | jobs (`/v1/jobs`) | None | Gap: large job document |
+| Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`) | Defined; `run` stays an open map |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | wake events | `WakeEvent` | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
@@ -70,7 +89,7 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Flow | holds | `ActiveHoldResponse` | Typed |
 | Hive → Flow | runtime agent start, stop | `flow/v1/runtime_agent.proto` | Defined |
 | Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
-| Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | None | Gap: CLI output |
+| Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | `DrainStatus` (`adjutant/v1/drain.proto`) | Defined |
 | Nexus → Hive | permission check | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
@@ -80,8 +99,8 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
-| Scope → Sharkfin | `/api/v1/auth/session` | None | Gap |
-| Allot clients → Allot hub | ingest, status, budget, health | None | Gap |
+| Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
+| Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
@@ -92,7 +111,7 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
   not listed one by one and mostly have no type. A rough count of registered
   routes: Nexus 320, Hive 200, Combine 200, Sharkfin 180, Flow 130, Pylon 60
   (including its admin API).
-- **The gaps above**, plus the Flow badge frame (`wi_2b3432e2`) and Pylon
+- **The gap above** (`wi_fe20e18a`), plus the Flow badge frame (`wi_2b3432e2`) and Pylon
   settings (`wi_4856e5bd`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
@@ -105,5 +124,8 @@ Read from the source of both sides, not tested against running services.
   Sharkfin reads `other`, and `image` or `media` on options, and ignores the
   rest. Free-text answers and option pictures from Flow are lost.
   `AskQuestionRequest` uses Sharkfin's names.
+- **Job links and device leases.** Flow reads top-level `links` and
+  `remote_devices` from Nexus's job. Nexus sends neither, so `Job` has no such
+  fields. The devices a job asked for are in `spec.remote_devices`.
 - **Wake answer.** Hive already sends `hold_check`, `hold_id` and the statuses
   `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
