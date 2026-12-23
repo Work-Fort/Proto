@@ -101,6 +101,8 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
+| Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
+| Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |

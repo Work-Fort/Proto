@@ -161,6 +161,10 @@ func routeSamples() map[string]proto.Message {
 			Message: "Project prj_wiki may not use host names under data.hosted.example.",
 			Field:   "route.listener.match.host",
 		},
+		"pylon/v1/route_error_name_quota_exceeded.json": &pylonv1.RouteError{
+			Code:    "name_quota_exceeded",
+			Message: "Project prj_wiki has used up its new public certificate names for now. Try again after 2026-12-28T09:00:00Z.",
+		},
 	}
 }
 

@@ -1011,6 +1011,190 @@ impl<'de> serde::Deserialize<'de> for ApprovalSubjectDetail {
         deserializer.deserialize_struct("workfort.flow.v1.ApprovalSubjectDetail", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ApproveWorkItemRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.comment.is_empty() {
+            len += 1;
+        }
+        if self.commit.is_some() {
+            len += 1;
+        }
+        if self.fields_patch.is_some() {
+            len += 1;
+        }
+        if !self.transition_id.is_empty() {
+            len += 1;
+        }
+        if !self.subject_digest.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ApproveWorkItemRequest", len)?;
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if !self.comment.is_empty() {
+            struct_ser.serialize_field("comment", &self.comment)?;
+        }
+        if let Some(v) = self.commit.as_ref() {
+            struct_ser.serialize_field("commit", v)?;
+        }
+        if let Some(v) = self.fields_patch.as_ref() {
+            struct_ser.serialize_field("fields_patch", v)?;
+        }
+        if !self.transition_id.is_empty() {
+            struct_ser.serialize_field("transition_id", &self.transition_id)?;
+        }
+        if !self.subject_digest.is_empty() {
+            struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "agent_id",
+            "agentId",
+            "comment",
+            "commit",
+            "fields_patch",
+            "fieldsPatch",
+            "transition_id",
+            "transitionId",
+            "subject_digest",
+            "subjectDigest",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AgentId,
+            Comment,
+            Commit,
+            FieldsPatch,
+            TransitionId,
+            SubjectDigest,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "comment" => Ok(GeneratedField::Comment),
+                            "commit" => Ok(GeneratedField::Commit),
+                            "fieldsPatch" | "fields_patch" => Ok(GeneratedField::FieldsPatch),
+                            "transitionId" | "transition_id" => Ok(GeneratedField::TransitionId),
+                            "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ApproveWorkItemRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ApproveWorkItemRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ApproveWorkItemRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut agent_id__ = None;
+                let mut comment__ = None;
+                let mut commit__ = None;
+                let mut fields_patch__ = None;
+                let mut transition_id__ = None;
+                let mut subject_digest__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Comment => {
+                            if comment__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("comment"));
+                            }
+                            comment__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Commit => {
+                            if commit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commit"));
+                            }
+                            commit__ = map_.next_value()?;
+                        }
+                        GeneratedField::FieldsPatch => {
+                            if fields_patch__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fieldsPatch"));
+                            }
+                            fields_patch__ = map_.next_value()?;
+                        }
+                        GeneratedField::TransitionId => {
+                            if transition_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("transitionId"));
+                            }
+                            transition_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectDigest => {
+                            if subject_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectDigest"));
+                            }
+                            subject_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ApproveWorkItemRequest {
+                    agent_id: agent_id__.unwrap_or_default(),
+                    comment: comment__.unwrap_or_default(),
+                    commit: commit__,
+                    fields_patch: fields_patch__,
+                    transition_id: transition_id__.unwrap_or_default(),
+                    subject_digest: subject_digest__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ApproveWorkItemRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CreateHoldRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -3390,6 +3574,119 @@ impl<'de> serde::Deserialize<'de> for MilestoneCompleted {
         deserializer.deserialize_struct("workfort.flow.v1.MilestoneCompleted", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RejectWorkItemRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.comment.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RejectWorkItemRequest", len)?;
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if !self.comment.is_empty() {
+            struct_ser.serialize_field("comment", &self.comment)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "agent_id",
+            "agentId",
+            "comment",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AgentId,
+            Comment,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "comment" => Ok(GeneratedField::Comment),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RejectWorkItemRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.RejectWorkItemRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RejectWorkItemRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut agent_id__ = None;
+                let mut comment__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Comment => {
+                            if comment__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("comment"));
+                            }
+                            comment__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RejectWorkItemRequest {
+                    agent_id: agent_id__.unwrap_or_default(),
+                    comment: comment__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.RejectWorkItemRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ReleaseHoldRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -4845,6 +5142,440 @@ impl<'de> serde::Deserialize<'de> for ScheduleFired {
         deserializer.deserialize_struct("workfort.flow.v1.ScheduleFired", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SearchWorkItemsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.q.is_empty() {
+            len += 1;
+        }
+        if self.limit != 0 {
+            len += 1;
+        }
+        if self.offset != 0 {
+            len += 1;
+        }
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.instance_id.is_empty() {
+            len += 1;
+        }
+        if !self.template_id.is_empty() {
+            len += 1;
+        }
+        if !self.assignee.is_empty() {
+            len += 1;
+        }
+        if self.needs_my_action {
+            len += 1;
+        }
+        if !self.action_kind.is_empty() {
+            len += 1;
+        }
+        if !self.priority.is_empty() {
+            len += 1;
+        }
+        if !self.state.is_empty() {
+            len += 1;
+        }
+        if !self.step_type.is_empty() {
+            len += 1;
+        }
+        if !self.step_id.is_empty() {
+            len += 1;
+        }
+        if !self.sort.is_empty() {
+            len += 1;
+        }
+        if !self.pr_repo.is_empty() {
+            len += 1;
+        }
+        if !self.pr_number.is_empty() {
+            len += 1;
+        }
+        if self.has_pr {
+            len += 1;
+        }
+        if !self.subject_kind.is_empty() {
+            len += 1;
+        }
+        if !self.subject_action.is_empty() {
+            len += 1;
+        }
+        if !self.include.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.SearchWorkItemsRequest", len)?;
+        if !self.q.is_empty() {
+            struct_ser.serialize_field("q", &self.q)?;
+        }
+        if self.limit != 0 {
+            struct_ser.serialize_field("limit", &self.limit)?;
+        }
+        if self.offset != 0 {
+            struct_ser.serialize_field("offset", &self.offset)?;
+        }
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.instance_id.is_empty() {
+            struct_ser.serialize_field("instance_id", &self.instance_id)?;
+        }
+        if !self.template_id.is_empty() {
+            struct_ser.serialize_field("template_id", &self.template_id)?;
+        }
+        if !self.assignee.is_empty() {
+            struct_ser.serialize_field("assignee", &self.assignee)?;
+        }
+        if self.needs_my_action {
+            struct_ser.serialize_field("needs_my_action", &self.needs_my_action)?;
+        }
+        if !self.action_kind.is_empty() {
+            struct_ser.serialize_field("action_kind", &self.action_kind)?;
+        }
+        if !self.priority.is_empty() {
+            struct_ser.serialize_field("priority", &self.priority)?;
+        }
+        if !self.state.is_empty() {
+            struct_ser.serialize_field("state", &self.state)?;
+        }
+        if !self.step_type.is_empty() {
+            struct_ser.serialize_field("step_type", &self.step_type)?;
+        }
+        if !self.step_id.is_empty() {
+            struct_ser.serialize_field("step_id", &self.step_id)?;
+        }
+        if !self.sort.is_empty() {
+            struct_ser.serialize_field("sort", &self.sort)?;
+        }
+        if !self.pr_repo.is_empty() {
+            struct_ser.serialize_field("pr_repo", &self.pr_repo)?;
+        }
+        if !self.pr_number.is_empty() {
+            struct_ser.serialize_field("pr_number", &self.pr_number)?;
+        }
+        if self.has_pr {
+            struct_ser.serialize_field("has_pr", &self.has_pr)?;
+        }
+        if !self.subject_kind.is_empty() {
+            struct_ser.serialize_field("subject_kind", &self.subject_kind)?;
+        }
+        if !self.subject_action.is_empty() {
+            struct_ser.serialize_field("subject_action", &self.subject_action)?;
+        }
+        if !self.include.is_empty() {
+            struct_ser.serialize_field("include", &self.include)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SearchWorkItemsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "q",
+            "limit",
+            "offset",
+            "project_id",
+            "projectId",
+            "instance_id",
+            "instanceId",
+            "template_id",
+            "templateId",
+            "assignee",
+            "needs_my_action",
+            "needsMyAction",
+            "action_kind",
+            "actionKind",
+            "priority",
+            "state",
+            "step_type",
+            "stepType",
+            "step_id",
+            "stepId",
+            "sort",
+            "pr_repo",
+            "prRepo",
+            "pr_number",
+            "prNumber",
+            "has_pr",
+            "hasPr",
+            "subject_kind",
+            "subjectKind",
+            "subject_action",
+            "subjectAction",
+            "include",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Q,
+            Limit,
+            Offset,
+            ProjectId,
+            InstanceId,
+            TemplateId,
+            Assignee,
+            NeedsMyAction,
+            ActionKind,
+            Priority,
+            State,
+            StepType,
+            StepId,
+            Sort,
+            PrRepo,
+            PrNumber,
+            HasPr,
+            SubjectKind,
+            SubjectAction,
+            Include,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "q" => Ok(GeneratedField::Q),
+                            "limit" => Ok(GeneratedField::Limit),
+                            "offset" => Ok(GeneratedField::Offset),
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "instanceId" | "instance_id" => Ok(GeneratedField::InstanceId),
+                            "templateId" | "template_id" => Ok(GeneratedField::TemplateId),
+                            "assignee" => Ok(GeneratedField::Assignee),
+                            "needsMyAction" | "needs_my_action" => Ok(GeneratedField::NeedsMyAction),
+                            "actionKind" | "action_kind" => Ok(GeneratedField::ActionKind),
+                            "priority" => Ok(GeneratedField::Priority),
+                            "state" => Ok(GeneratedField::State),
+                            "stepType" | "step_type" => Ok(GeneratedField::StepType),
+                            "stepId" | "step_id" => Ok(GeneratedField::StepId),
+                            "sort" => Ok(GeneratedField::Sort),
+                            "prRepo" | "pr_repo" => Ok(GeneratedField::PrRepo),
+                            "prNumber" | "pr_number" => Ok(GeneratedField::PrNumber),
+                            "hasPr" | "has_pr" => Ok(GeneratedField::HasPr),
+                            "subjectKind" | "subject_kind" => Ok(GeneratedField::SubjectKind),
+                            "subjectAction" | "subject_action" => Ok(GeneratedField::SubjectAction),
+                            "include" => Ok(GeneratedField::Include),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SearchWorkItemsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.SearchWorkItemsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SearchWorkItemsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut q__ = None;
+                let mut limit__ = None;
+                let mut offset__ = None;
+                let mut project_id__ = None;
+                let mut instance_id__ = None;
+                let mut template_id__ = None;
+                let mut assignee__ = None;
+                let mut needs_my_action__ = None;
+                let mut action_kind__ = None;
+                let mut priority__ = None;
+                let mut state__ = None;
+                let mut step_type__ = None;
+                let mut step_id__ = None;
+                let mut sort__ = None;
+                let mut pr_repo__ = None;
+                let mut pr_number__ = None;
+                let mut has_pr__ = None;
+                let mut subject_kind__ = None;
+                let mut subject_action__ = None;
+                let mut include__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Q => {
+                            if q__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("q"));
+                            }
+                            q__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Offset => {
+                            if offset__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("offset"));
+                            }
+                            offset__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InstanceId => {
+                            if instance_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("instanceId"));
+                            }
+                            instance_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TemplateId => {
+                            if template_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("templateId"));
+                            }
+                            template_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Assignee => {
+                            if assignee__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assignee"));
+                            }
+                            assignee__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NeedsMyAction => {
+                            if needs_my_action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("needsMyAction"));
+                            }
+                            needs_my_action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ActionKind => {
+                            if action_kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actionKind"));
+                            }
+                            action_kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Priority => {
+                            if priority__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("priority"));
+                            }
+                            priority__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::State => {
+                            if state__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("state"));
+                            }
+                            state__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StepType => {
+                            if step_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stepType"));
+                            }
+                            step_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StepId => {
+                            if step_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stepId"));
+                            }
+                            step_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sort => {
+                            if sort__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sort"));
+                            }
+                            sort__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PrRepo => {
+                            if pr_repo__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("prRepo"));
+                            }
+                            pr_repo__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PrNumber => {
+                            if pr_number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("prNumber"));
+                            }
+                            pr_number__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::HasPr => {
+                            if has_pr__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hasPr"));
+                            }
+                            has_pr__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectKind => {
+                            if subject_kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectKind"));
+                            }
+                            subject_kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectAction => {
+                            if subject_action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectAction"));
+                            }
+                            subject_action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Include => {
+                            if include__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("include"));
+                            }
+                            include__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SearchWorkItemsRequest {
+                    q: q__.unwrap_or_default(),
+                    limit: limit__.unwrap_or_default(),
+                    offset: offset__.unwrap_or_default(),
+                    project_id: project_id__.unwrap_or_default(),
+                    instance_id: instance_id__.unwrap_or_default(),
+                    template_id: template_id__.unwrap_or_default(),
+                    assignee: assignee__.unwrap_or_default(),
+                    needs_my_action: needs_my_action__.unwrap_or_default(),
+                    action_kind: action_kind__.unwrap_or_default(),
+                    priority: priority__.unwrap_or_default(),
+                    state: state__.unwrap_or_default(),
+                    step_type: step_type__.unwrap_or_default(),
+                    step_id: step_id__.unwrap_or_default(),
+                    sort: sort__.unwrap_or_default(),
+                    pr_repo: pr_repo__.unwrap_or_default(),
+                    pr_number: pr_number__.unwrap_or_default(),
+                    has_pr: has_pr__.unwrap_or_default(),
+                    subject_kind: subject_kind__.unwrap_or_default(),
+                    subject_action: subject_action__.unwrap_or_default(),
+                    include: include__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.SearchWorkItemsRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for SearchWorkItemsResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5471,6 +6202,639 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.UserPreferences", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkItem {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.instance_id.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.description.is_empty() {
+            len += 1;
+        }
+        if !self.current_step_id.is_empty() {
+            len += 1;
+        }
+        if !self.assigned_agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.priority.is_empty() {
+            len += 1;
+        }
+        if self.fields.is_some() {
+            len += 1;
+        }
+        if !self.approved_commit.is_empty() {
+            len += 1;
+        }
+        if !self.external_links.is_empty() {
+            len += 1;
+        }
+        if !self.milestone_id.is_empty() {
+            len += 1;
+        }
+        if !self.bucket.is_empty() {
+            len += 1;
+        }
+        if self.rank != 0 {
+            len += 1;
+        }
+        if !self.horizon.is_empty() {
+            len += 1;
+        }
+        if self.sharkfin.is_some() {
+            len += 1;
+        }
+        if self.can_write.is_some() {
+            len += 1;
+        }
+        if self.can_comment.is_some() {
+            len += 1;
+        }
+        if !self.blocked_by.is_empty() {
+            len += 1;
+        }
+        if !self.warnings.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItem", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.instance_id.is_empty() {
+            struct_ser.serialize_field("instance_id", &self.instance_id)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.description.is_empty() {
+            struct_ser.serialize_field("description", &self.description)?;
+        }
+        if !self.current_step_id.is_empty() {
+            struct_ser.serialize_field("current_step_id", &self.current_step_id)?;
+        }
+        if !self.assigned_agent_id.is_empty() {
+            struct_ser.serialize_field("assigned_agent_id", &self.assigned_agent_id)?;
+        }
+        if !self.priority.is_empty() {
+            struct_ser.serialize_field("priority", &self.priority)?;
+        }
+        if let Some(v) = self.fields.as_ref() {
+            struct_ser.serialize_field("fields", v)?;
+        }
+        if !self.approved_commit.is_empty() {
+            struct_ser.serialize_field("approved_commit", &self.approved_commit)?;
+        }
+        if !self.external_links.is_empty() {
+            struct_ser.serialize_field("external_links", &self.external_links)?;
+        }
+        if !self.milestone_id.is_empty() {
+            struct_ser.serialize_field("milestone_id", &self.milestone_id)?;
+        }
+        if !self.bucket.is_empty() {
+            struct_ser.serialize_field("bucket", &self.bucket)?;
+        }
+        if self.rank != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("rank", ToString::to_string(&self.rank).as_str())?;
+        }
+        if !self.horizon.is_empty() {
+            struct_ser.serialize_field("horizon", &self.horizon)?;
+        }
+        if let Some(v) = self.sharkfin.as_ref() {
+            struct_ser.serialize_field("sharkfin", v)?;
+        }
+        if let Some(v) = self.can_write.as_ref() {
+            struct_ser.serialize_field("can_write", v)?;
+        }
+        if let Some(v) = self.can_comment.as_ref() {
+            struct_ser.serialize_field("can_comment", v)?;
+        }
+        if !self.blocked_by.is_empty() {
+            struct_ser.serialize_field("blocked_by", &self.blocked_by)?;
+        }
+        if !self.warnings.is_empty() {
+            struct_ser.serialize_field("warnings", &self.warnings)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkItem {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "instance_id",
+            "instanceId",
+            "title",
+            "description",
+            "current_step_id",
+            "currentStepId",
+            "assigned_agent_id",
+            "assignedAgentId",
+            "priority",
+            "fields",
+            "approved_commit",
+            "approvedCommit",
+            "external_links",
+            "externalLinks",
+            "milestone_id",
+            "milestoneId",
+            "bucket",
+            "rank",
+            "horizon",
+            "sharkfin",
+            "can_write",
+            "canWrite",
+            "can_comment",
+            "canComment",
+            "blocked_by",
+            "blockedBy",
+            "warnings",
+            "created_at",
+            "createdAt",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            InstanceId,
+            Title,
+            Description,
+            CurrentStepId,
+            AssignedAgentId,
+            Priority,
+            Fields,
+            ApprovedCommit,
+            ExternalLinks,
+            MilestoneId,
+            Bucket,
+            Rank,
+            Horizon,
+            Sharkfin,
+            CanWrite,
+            CanComment,
+            BlockedBy,
+            Warnings,
+            CreatedAt,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "instanceId" | "instance_id" => Ok(GeneratedField::InstanceId),
+                            "title" => Ok(GeneratedField::Title),
+                            "description" => Ok(GeneratedField::Description),
+                            "currentStepId" | "current_step_id" => Ok(GeneratedField::CurrentStepId),
+                            "assignedAgentId" | "assigned_agent_id" => Ok(GeneratedField::AssignedAgentId),
+                            "priority" => Ok(GeneratedField::Priority),
+                            "fields" => Ok(GeneratedField::Fields),
+                            "approvedCommit" | "approved_commit" => Ok(GeneratedField::ApprovedCommit),
+                            "externalLinks" | "external_links" => Ok(GeneratedField::ExternalLinks),
+                            "milestoneId" | "milestone_id" => Ok(GeneratedField::MilestoneId),
+                            "bucket" => Ok(GeneratedField::Bucket),
+                            "rank" => Ok(GeneratedField::Rank),
+                            "horizon" => Ok(GeneratedField::Horizon),
+                            "sharkfin" => Ok(GeneratedField::Sharkfin),
+                            "canWrite" | "can_write" => Ok(GeneratedField::CanWrite),
+                            "canComment" | "can_comment" => Ok(GeneratedField::CanComment),
+                            "blockedBy" | "blocked_by" => Ok(GeneratedField::BlockedBy),
+                            "warnings" => Ok(GeneratedField::Warnings),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkItem;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkItem")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkItem, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut instance_id__ = None;
+                let mut title__ = None;
+                let mut description__ = None;
+                let mut current_step_id__ = None;
+                let mut assigned_agent_id__ = None;
+                let mut priority__ = None;
+                let mut fields__ = None;
+                let mut approved_commit__ = None;
+                let mut external_links__ = None;
+                let mut milestone_id__ = None;
+                let mut bucket__ = None;
+                let mut rank__ = None;
+                let mut horizon__ = None;
+                let mut sharkfin__ = None;
+                let mut can_write__ = None;
+                let mut can_comment__ = None;
+                let mut blocked_by__ = None;
+                let mut warnings__ = None;
+                let mut created_at__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InstanceId => {
+                            if instance_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("instanceId"));
+                            }
+                            instance_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Description => {
+                            if description__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("description"));
+                            }
+                            description__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CurrentStepId => {
+                            if current_step_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("currentStepId"));
+                            }
+                            current_step_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AssignedAgentId => {
+                            if assigned_agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assignedAgentId"));
+                            }
+                            assigned_agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Priority => {
+                            if priority__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("priority"));
+                            }
+                            priority__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Fields => {
+                            if fields__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fields"));
+                            }
+                            fields__ = map_.next_value()?;
+                        }
+                        GeneratedField::ApprovedCommit => {
+                            if approved_commit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedCommit"));
+                            }
+                            approved_commit__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExternalLinks => {
+                            if external_links__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("externalLinks"));
+                            }
+                            external_links__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MilestoneId => {
+                            if milestone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("milestoneId"));
+                            }
+                            milestone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Bucket => {
+                            if bucket__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bucket"));
+                            }
+                            bucket__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Rank => {
+                            if rank__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rank"));
+                            }
+                            rank__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Horizon => {
+                            if horizon__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("horizon"));
+                            }
+                            horizon__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sharkfin => {
+                            if sharkfin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sharkfin"));
+                            }
+                            sharkfin__ = map_.next_value()?;
+                        }
+                        GeneratedField::CanWrite => {
+                            if can_write__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canWrite"));
+                            }
+                            can_write__ = map_.next_value()?;
+                        }
+                        GeneratedField::CanComment => {
+                            if can_comment__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canComment"));
+                            }
+                            can_comment__ = map_.next_value()?;
+                        }
+                        GeneratedField::BlockedBy => {
+                            if blocked_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("blockedBy"));
+                            }
+                            blocked_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Warnings => {
+                            if warnings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("warnings"));
+                            }
+                            warnings__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkItem {
+                    id: id__.unwrap_or_default(),
+                    instance_id: instance_id__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    description: description__.unwrap_or_default(),
+                    current_step_id: current_step_id__.unwrap_or_default(),
+                    assigned_agent_id: assigned_agent_id__.unwrap_or_default(),
+                    priority: priority__.unwrap_or_default(),
+                    fields: fields__,
+                    approved_commit: approved_commit__.unwrap_or_default(),
+                    external_links: external_links__.unwrap_or_default(),
+                    milestone_id: milestone_id__.unwrap_or_default(),
+                    bucket: bucket__.unwrap_or_default(),
+                    rank: rank__.unwrap_or_default(),
+                    horizon: horizon__.unwrap_or_default(),
+                    sharkfin: sharkfin__,
+                    can_write: can_write__,
+                    can_comment: can_comment__,
+                    blocked_by: blocked_by__.unwrap_or_default(),
+                    warnings: warnings__.unwrap_or_default(),
+                    created_at: created_at__,
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkItem", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkItemExternalLink {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.work_item_id.is_empty() {
+            len += 1;
+        }
+        if !self.service_type.is_empty() {
+            len += 1;
+        }
+        if !self.adapter.is_empty() {
+            len += 1;
+        }
+        if !self.external_id.is_empty() {
+            len += 1;
+        }
+        if !self.url.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemExternalLink", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.work_item_id.is_empty() {
+            struct_ser.serialize_field("work_item_id", &self.work_item_id)?;
+        }
+        if !self.service_type.is_empty() {
+            struct_ser.serialize_field("service_type", &self.service_type)?;
+        }
+        if !self.adapter.is_empty() {
+            struct_ser.serialize_field("adapter", &self.adapter)?;
+        }
+        if !self.external_id.is_empty() {
+            struct_ser.serialize_field("external_id", &self.external_id)?;
+        }
+        if !self.url.is_empty() {
+            struct_ser.serialize_field("url", &self.url)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkItemExternalLink {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "work_item_id",
+            "workItemId",
+            "service_type",
+            "serviceType",
+            "adapter",
+            "external_id",
+            "externalId",
+            "url",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            WorkItemId,
+            ServiceType,
+            Adapter,
+            ExternalId,
+            Url,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "workItemId" | "work_item_id" => Ok(GeneratedField::WorkItemId),
+                            "serviceType" | "service_type" => Ok(GeneratedField::ServiceType),
+                            "adapter" => Ok(GeneratedField::Adapter),
+                            "externalId" | "external_id" => Ok(GeneratedField::ExternalId),
+                            "url" => Ok(GeneratedField::Url),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkItemExternalLink;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkItemExternalLink")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkItemExternalLink, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut work_item_id__ = None;
+                let mut service_type__ = None;
+                let mut adapter__ = None;
+                let mut external_id__ = None;
+                let mut url__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WorkItemId => {
+                            if work_item_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("workItemId"));
+                            }
+                            work_item_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ServiceType => {
+                            if service_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("serviceType"));
+                            }
+                            service_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Adapter => {
+                            if adapter__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("adapter"));
+                            }
+                            adapter__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExternalId => {
+                            if external_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("externalId"));
+                            }
+                            external_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Url => {
+                            if url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("url"));
+                            }
+                            url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkItemExternalLink {
+                    id: id__.unwrap_or_default(),
+                    work_item_id: work_item_id__.unwrap_or_default(),
+                    service_type: service_type__.unwrap_or_default(),
+                    adapter: adapter__.unwrap_or_default(),
+                    external_id: external_id__.unwrap_or_default(),
+                    url: url__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkItemExternalLink", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkItemGate {
@@ -6176,6 +7540,9 @@ impl serde::Serialize for WorkItemRow {
         if self.pr.is_some() {
             len += 1;
         }
+        if self.subject.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemRow", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -6246,6 +7613,9 @@ impl serde::Serialize for WorkItemRow {
         if let Some(v) = self.pr.as_ref() {
             struct_ser.serialize_field("pr", v)?;
         }
+        if let Some(v) = self.subject.as_ref() {
+            struct_ser.serialize_field("subject", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -6294,6 +7664,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
             "updated_at",
             "updatedAt",
             "pr",
+            "subject",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6321,6 +7692,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
             CreatedAt,
             UpdatedAt,
             Pr,
+            Subject,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -6366,6 +7738,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
                             "pr" => Ok(GeneratedField::Pr),
+                            "subject" => Ok(GeneratedField::Subject),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -6408,6 +7781,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                 let mut created_at__ = None;
                 let mut updated_at__ = None;
                 let mut pr__ = None;
+                let mut subject__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -6550,6 +7924,12 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                             }
                             pr__ = map_.next_value()?;
                         }
+                        GeneratedField::Subject => {
+                            if subject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subject"));
+                            }
+                            subject__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -6579,10 +7959,179 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                     created_at: created_at__,
                     updated_at: updated_at__,
                     pr: pr__,
+                    subject: subject__,
                 })
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.WorkItemRow", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkItemSharkfinLink {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.channel.is_empty() {
+            len += 1;
+        }
+        if self.seq != 0 {
+            len += 1;
+        }
+        if !self.url.is_empty() {
+            len += 1;
+        }
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.gate_card_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemSharkfinLink", len)?;
+        if !self.channel.is_empty() {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
+        if self.seq != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("seq", ToString::to_string(&self.seq).as_str())?;
+        }
+        if !self.url.is_empty() {
+            struct_ser.serialize_field("url", &self.url)?;
+        }
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.gate_card_id.is_empty() {
+            struct_ser.serialize_field("gate_card_id", &self.gate_card_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkItemSharkfinLink {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "channel",
+            "seq",
+            "url",
+            "source",
+            "gate_card_id",
+            "gateCardId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Channel,
+            Seq,
+            Url,
+            Source,
+            GateCardId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "channel" => Ok(GeneratedField::Channel),
+                            "seq" => Ok(GeneratedField::Seq),
+                            "url" => Ok(GeneratedField::Url),
+                            "source" => Ok(GeneratedField::Source),
+                            "gateCardId" | "gate_card_id" => Ok(GeneratedField::GateCardId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkItemSharkfinLink;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkItemSharkfinLink")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkItemSharkfinLink, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut channel__ = None;
+                let mut seq__ = None;
+                let mut url__ = None;
+                let mut source__ = None;
+                let mut gate_card_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Seq => {
+                            if seq__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("seq"));
+                            }
+                            seq__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Url => {
+                            if url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("url"));
+                            }
+                            url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GateCardId => {
+                            if gate_card_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("gateCardId"));
+                            }
+                            gate_card_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkItemSharkfinLink {
+                    channel: channel__.unwrap_or_default(),
+                    seq: seq__.unwrap_or_default(),
+                    url: url__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                    gate_card_id: gate_card_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkItemSharkfinLink", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkItemTransitioned {

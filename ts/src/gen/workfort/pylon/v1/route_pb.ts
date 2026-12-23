@@ -371,7 +371,8 @@ export type Access = Message<"workfort.pylon.v1.Access"> & {
   /**
    * Reference to the policy that grants access (for example a Hive policy
    * ID). Required for network_policy (the source networks or identities
-   * allowed to connect) and open (the explicit grant); must be empty
+   * allowed to connect; the name of a NetworkPolicy, see
+   * network_policy.proto) and open (the explicit grant); must be empty
    * otherwise.
    *
    * @generated from field: string policy_ref = 2;

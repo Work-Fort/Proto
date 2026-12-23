@@ -105,6 +105,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/item_gate_web_bundle.json` | `workfort.flow.v1.ItemGate` (`GET /v1/items/{id}/gate`: a web bundle release subject) |
 | `flow/v1/item_gate_container_image.json` | `workfort.flow.v1.ItemGate` (a container image deploy subject: the subject is generic) |
 | `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
+| `flow/v1/search_work_items_request_subject.json` | `workfort.flow.v1.SearchWorkItemsRequest` (query of `GET /v1/items`: two `subject_action`, the second value contains a colon) |
+| `flow/v1/search_work_items_response_subject.json` | `workfort.flow.v1.SearchWorkItemsResponse` (`GET /v1/items?include=subject`: a row with `subject`) |
+| `flow/v1/approve_work_item_request_subject.json` | `workfort.flow.v1.ApproveWorkItemRequest` (`POST /v1/items/{id}/approve`: the subject of `item_gate_container_image.json`; a `null` in `fields_patch` deletes the key) |
+| `flow/v1/approve_work_item_request_commit.json` | `workfort.flow.v1.ApproveWorkItemRequest` (a new head of the open pull request) |
+| `flow/v1/reject_work_item_request.json` | `workfort.flow.v1.RejectWorkItemRequest` (`POST /v1/items/{id}/reject`) |
+| `flow/v1/work_item.json` | `workfort.flow.v1.WorkItem` (`GET /v1/items/{id}`; approve and reject answer it without the GET-only fields) |
 | `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
 | `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |
 | `flow/v1/update_my_preferences_request.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (`PATCH /v1/me/preferences`: set the window) |
@@ -140,6 +146,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
 | `pylon/v1/route_error_name_not_allowed.json` | `workfort.pylon.v1.RouteError` (`403`, a host name under a suffix not granted to the project) |
+| `pylon/v1/route_error_name_quota_exceeded.json` | `workfort.pylon.v1.RouteError` (`429`, no new public certificate names left for now) |
 | `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role, `internal` certificate) |
 | `pylon/v1/create_endpoint_request_nexus.json` | `workfort.pylon.v1.CreateEndpointRequest` (a VM's endpoint, source `nexus`) |
 | `pylon/v1/create_endpoint_response_nexus.json` | `workfort.pylon.v1.CreateEndpointResponse` (`201`) |
@@ -149,6 +156,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/set_endpoint_disabled_request.json` | `workfort.pylon.v1.SetEndpointDisabledRequest` (operator turns an endpoint off) |
 | `pylon/v1/set_endpoint_disabled_response.json` | `workfort.pylon.v1.SetEndpointDisabledResponse` (still available, but disabled) |
 | `pylon/v1/endpoint_error_forbidden.json` | `workfort.pylon.v1.EndpointError` (`403`, an operator editing another source's entry) |
+| `pylon/v1/create_network_policy_request.json` | `workfort.pylon.v1.CreateNetworkPolicyRequest` (a CIDR and a bare IP address) |
+| `pylon/v1/create_network_policy_response.json` | `workfort.pylon.v1.CreateNetworkPolicyResponse` (`201`, the bare address in CIDR form) |
+| `pylon/v1/list_network_policies_response.json` | `workfort.pylon.v1.ListNetworkPoliciesResponse` (two policies, one more page) |
+| `pylon/v1/update_network_policy_request.json` | `workfort.pylon.v1.UpdateNetworkPolicyRequest` (replaces the source networks) |
+| `pylon/v1/update_network_policy_response.json` | `workfort.pylon.v1.UpdateNetworkPolicyResponse` (next revision) |
+| `pylon/v1/network_policy_error_invalid_policy.json` | `workfort.pylon.v1.NetworkPolicyError` (`422`, a CIDR that isn't valid) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
@@ -191,6 +204,9 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
 | `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
+| `sharkfin/v1/card_updated.json` | `workfort.sharkfin.v1.CardUpdated` (`d` of the `card.updated` WebSocket event) |
+| `sharkfin/v1/card_updated_closed.json` | `workfort.sharkfin.v1.CardUpdated` (the agent closed the card) |
+| `sharkfin/v1/a2ui_card_action.json` | `workfort.sharkfin.v1.A2UICardAction` (message metadata `a2ui_card_action`) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

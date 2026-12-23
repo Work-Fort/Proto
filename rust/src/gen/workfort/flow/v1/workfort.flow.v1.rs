@@ -238,6 +238,190 @@ pub struct HoldEvent {
     #[prost(message, optional, tag="4")]
     pub timestamp: ::core::option::Option<::pbjson_types::Timestamp>,
 }
+// Approving and rejecting a work item, and the work item both answer (source:
+// Flow internal/daemon/rest_types.go and rest_huma.go).
+//
+// REST (Flow):
+//    POST /v1/items/{id}/approve  ApproveWorkItemRequest -> WorkItem
+//    POST /v1/items/{id}/reject   RejectWorkItemRequest  -> WorkItem
+//    GET  /v1/items/{id}          -> WorkItem
+//
+// Both decisions answer 200 with the bare WorkItem as it is afterwards, not a
+// wrapper. What may be decided, and the subject to approve, is ItemGate
+// (GET /v1/items/{id}/gate).
+//
+// Error statuses of approve and reject:
+//    400  validation: for example commit is not a full SHA
+//    403  the caller may not decide on this item
+//    404  no such work item
+//    409  nothing was approved: subject_digest is missing, stale or sent to a
+//         gate without a subject; or commit is not the pull request's current
+//         head, or the item is not at a step with an open pull request
+//    422  the item is not at a gate step, the gate has no saved subject to
+//         approve, a guard refused, transition_id is not usable here, or commit
+//         came with fields_patch or transition_id
+//    502  a blocking hook of the transition failed
+
+/// ApproveWorkItemRequest is the body of POST /v1/items/{id}/approve. Without
+/// commit it approves the item's current gate step; with commit it approves a
+/// new head of the item's open pull request, and the item keeps its step.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApproveWorkItemRequest {
+    /// Only without authentication: the approver. An authenticated caller is
+    /// always the approver; another name given here is recorded as on_behalf_of.
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Approval comment.
+    #[prost(string, tag="2")]
+    pub comment: ::prost::alloc::string::String,
+    /// Full SHA of the linked GitHub pull request's current head. Approves that
+    /// commit for merging while the pull request is open, instead of approving a
+    /// gate step; the item keeps its step. Refused for the item's own worker.
+    /// Excludes fields_patch and transition_id. Optional: when set, even to an
+    /// empty string, the request approves a commit.
+    #[prost(string, optional, tag="3")]
+    pub commit: ::core::option::Option<::prost::alloc::string::String>,
+    /// Per-key merge onto the item's fields (a null value deletes the key),
+    /// applied with the approval before the item advances, so the next step sees
+    /// them. Not with commit.
+    #[prost(message, optional, tag="4")]
+    pub fields_patch: ::core::option::Option<::pbjson_types::Struct>,
+    /// Outgoing transition of the gate step the approval takes once the threshold
+    /// is met (not the rejection branch); its guard must pass for the approver.
+    /// Not with commit.
+    #[prost(string, tag="5")]
+    pub transition_id: ::prost::alloc::string::String,
+    /// ItemGate.subject.digest (GET /v1/items/{id}/gate), as the approver saw it.
+    /// Required at a gate with an approval subject; another one is refused with
+    /// 409. Has no effect with commit.
+    #[prost(string, tag="6")]
+    pub subject_digest: ::prost::alloc::string::String,
+}
+/// RejectWorkItemRequest is the body of POST /v1/items/{id}/reject.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RejectWorkItemRequest {
+    /// Only without authentication: the approver. An authenticated caller is
+    /// always the approver; another name given here is recorded as on_behalf_of.
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Rejection comment.
+    #[prost(string, tag="2")]
+    pub comment: ::prost::alloc::string::String,
+}
+/// WorkItem is one work item as Flow's REST API sends it: the body of
+/// GET /v1/items/{id} and the answer to approve and reject. Fields marked "GET
+/// only" are missing from the answers to approve and reject: read the item
+/// again for them.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkItem {
+    /// Work item ID ("wi_...").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub instance_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+    /// Markdown.
+    #[prost(string, tag="4")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub current_step_id: ::prost::alloc::string::String,
+    /// Empty when unassigned.
+    #[prost(string, tag="6")]
+    pub assigned_agent_id: ::prost::alloc::string::String,
+    /// Open priority (for example "low", "normal", "high", "critical").
+    #[prost(string, tag="7")]
+    pub priority: ::prost::alloc::string::String,
+    /// Template-defined work item fields.
+    #[prost(message, optional, tag="8")]
+    pub fields: ::core::option::Option<::pbjson_types::Struct>,
+    /// The only pull request head Flow may merge (read-only; set by approval).
+    #[prost(string, tag="9")]
+    pub approved_commit: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="10")]
+    pub external_links: ::prost::alloc::vec::Vec<WorkItemExternalLink>,
+    /// Milestone the item is planned in; empty when unassigned.
+    #[prost(string, tag="11")]
+    pub milestone_id: ::prost::alloc::string::String,
+    /// Open lowercase planning bucket (for example "backlog" or "icebox").
+    #[prost(string, tag="12")]
+    pub bucket: ::prost::alloc::string::String,
+    /// Order within the item's milestone and bucket, ascending. A JSON string in
+    /// ProtoJSON; Flow's hand-written body sends a number, which readers accept.
+    #[prost(int64, tag="13")]
+    pub rank: i64,
+    /// Open stack band, set in instance listings (for example "active", "planned",
+    /// "unassigned", "completed", "icebox").
+    #[prost(string, tag="14")]
+    pub horizon: ::prost::alloc::string::String,
+    /// Linked Sharkfin message. GET only; unset when there is none.
+    #[prost(message, optional, tag="15")]
+    pub sharkfin: ::core::option::Option<WorkItemSharkfinLink>,
+    /// Whether the caller may change the item; a gate may still refuse its
+    /// approval. GET only. Optional so false is still sent and differs from
+    /// unknown.
+    #[prost(bool, optional, tag="16")]
+    pub can_write: ::core::option::Option<bool>,
+    /// Whether the caller may comment on the item and attach files. GET only.
+    /// Optional so false is still sent and differs from unknown.
+    #[prost(bool, optional, tag="17")]
+    pub can_comment: ::core::option::Option<bool>,
+    /// IDs of the open items blocking this one. GET only: elsewhere an empty list
+    /// does not mean that nothing blocks the item.
+    #[prost(string, repeated, tag="18")]
+    pub blocked_by: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// On create and update only: parts of the request that Flow stored but
+    /// ignores.
+    #[prost(string, repeated, tag="19")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="20")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="21")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// WorkItemExternalLink links a work item to an object in another system, or to
+/// another work item.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkItemExternalLink {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub work_item_id: ::prost::alloc::string::String,
+    /// Open type of the link (for example "issue", "pull_request", "branch",
+    /// "blocks", "blocked_by", "related").
+    #[prost(string, tag="3")]
+    pub service_type: ::prost::alloc::string::String,
+    /// Open adapter name (for example "combine", "github", "flow").
+    #[prost(string, tag="4")]
+    pub adapter: ::prost::alloc::string::String,
+    /// Identifier in the other system (for example "owner/repo#42"); for adapter
+    /// "flow", the other work item's ID.
+    #[prost(string, tag="5")]
+    pub external_id: ::prost::alloc::string::String,
+    /// Canonical web URL; empty when unknown.
+    #[prost(string, tag="6")]
+    pub url: ::prost::alloc::string::String,
+}
+/// WorkItemSharkfinLink is the Sharkfin message a work item is linked to.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkItemSharkfinLink {
+    /// Channel name.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Message number in the channel; 0, and left out, when the link is to the
+    /// channel only. A JSON string in ProtoJSON; readers accept a number.
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    /// Relative link ("/chat?channel=<channel>&seq=<seq>").
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    /// Open origin of the link (for example "fields", "gate_card").
+    #[prost(string, tag="4")]
+    pub source: ::prost::alloc::string::String,
+    /// Set when the link comes from a gate question card.
+    #[prost(string, tag="5")]
+    pub gate_card_id: ::prost::alloc::string::String,
+}
 /// ItemGate is the body of GET /v1/items/{id}/gate: what the calling user may
 /// do at the item's current gate, and exactly what they would approve. It says
 /// nothing about who else may approve, and every approval is still checked on
@@ -314,6 +498,96 @@ pub struct ApprovalSubjectDetail {
 // Flow's work item search: GET /v1/items (source: Flow
 // internal/daemon/rest_search.go and rest_search_pr.go). Read by Combine.
 
+/// SearchWorkItemsRequest holds the query parameters of GET /v1/items, named as
+/// the fields. A repeated field is a parameter given once per entry; a field
+/// described as comma-separated is one parameter that matches any of its
+/// values. Different filters combine with AND. Every filter only narrows the
+/// items the caller may read: it never reveals an item or a subject they can't
+/// see.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchWorkItemsRequest {
+    /// Matches a work item ID (exact or prefix, with or without "wi_"), or part
+    /// of a title or description, ignoring case.
+    #[prost(string, tag="1")]
+    pub q: ::prost::alloc::string::String,
+    /// Maximum number of rows, 1 to 200. Unset is 15.
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+    /// Number of matching items to skip.
+    #[prost(int32, tag="3")]
+    pub offset: i32,
+    /// Comma-separated project IDs or keys.
+    #[prost(string, tag="4")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Comma-separated instance IDs or keys.
+    #[prost(string, tag="5")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// Comma-separated template IDs or keys.
+    #[prost(string, tag="6")]
+    pub template_id: ::prost::alloc::string::String,
+    /// Comma-separated: "me" (the caller), "unassigned", or a principal or
+    /// username.
+    #[prost(string, tag="7")]
+    pub assignee: ::prost::alloc::string::String,
+    /// Only open items waiting for the caller: assigned to them, or at a gate
+    /// that targets them and that they may still approve.
+    #[prost(bool, tag="8")]
+    pub needs_my_action: bool,
+    /// Narrows needs_my_action, and implies it: "assigned" or "approval".
+    #[prost(string, tag="9")]
+    pub action_kind: ::prost::alloc::string::String,
+    /// Comma-separated: "critical", "high", "normal", "low".
+    #[prost(string, tag="10")]
+    pub priority: ::prost::alloc::string::String,
+    /// "open", "closed" or "all". Unset is "open" with needs_my_action, else
+    /// "all".
+    #[prost(string, tag="11")]
+    pub state: ::prost::alloc::string::String,
+    /// Step type: "task" or "gate".
+    #[prost(string, tag="12")]
+    pub step_type: ::prost::alloc::string::String,
+    /// Comma-separated step IDs or keys.
+    #[prost(string, tag="13")]
+    pub step_id: ::prost::alloc::string::String,
+    /// "updated_desc" (default), "priority_desc", "created_desc" or "due_asc".
+    #[prost(string, tag="14")]
+    pub sort: ::prost::alloc::string::String,
+    /// Comma-separated repositories of the linked pull request: forge
+    /// "owner/name" or Combine repository.
+    #[prost(string, tag="15")]
+    pub pr_repo: ::prost::alloc::string::String,
+    /// Comma-separated numbers of the linked pull request.
+    #[prost(string, tag="16")]
+    pub pr_number: ::prost::alloc::string::String,
+    /// Only items linked to a pull request or a Combine branch.
+    #[prost(bool, tag="17")]
+    pub has_pr: bool,
+    /// Only items whose current gate visit has a frozen subject of exactly this
+    /// kind (ApprovalSubject.kind). Items not at a gate, and gates without a
+    /// subject, never match; subjects of earlier visits don't count. Combines
+    /// with needs_my_action.
+    #[prost(string, tag="18")]
+    pub subject_kind: ::prost::alloc::string::String,
+    /// Only items whose current gate visit has a frozen subject with all of
+    /// these action inputs. Each entry is "<key>:<value>", split on the first
+    /// ":", so a value may contain colons. Key and value match exactly, and
+    /// every entry must match (AND). Items not at a gate never match. Can be
+    /// used with or without subject_kind, and combines with needs_my_action.
+    ///
+    /// The keys are the action inputs named by the resolver of the gate step,
+    /// the machine values it resolved when the subject was frozen. They are not
+    /// ApprovalSubjectDetail keys, which are display text, and ApprovalSubject
+    /// doesn't carry them: Flow shows them nowhere else, so take them from the
+    /// documentation of the resolver.
+    ///
+    /// At most 8 entries, a key of 1 to 63 bytes and a value of at most 256
+    /// bytes. Above that, or without a ":", the answer is 400.
+    #[prost(string, repeated, tag="19")]
+    pub subject_action: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional parts of each row to add. Known: "subject" (WorkItemRow.subject).
+    #[prost(string, repeated, tag="20")]
+    pub include: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 /// SearchWorkItemsResponse is the body of GET /v1/items.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchWorkItemsResponse {
@@ -327,7 +601,7 @@ pub struct SearchWorkItemsResponse {
     pub total: ::core::option::Option<i32>,
 }
 /// WorkItemRow is one row of GET /v1/items.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct WorkItemRow {
     /// Work item ID ("wi_...").
     #[prost(string, tag="1")]
@@ -390,6 +664,12 @@ pub struct WorkItemRow {
     /// request nor a Combine branch.
     #[prost(message, optional, tag="23")]
     pub pr: ::core::option::Option<WorkItemPullRequest>,
+    /// Frozen subject of the item's current gate visit, the same as
+    /// ItemGate.subject. Set only when the request asks for it with
+    /// include=subject, and missing when the item is not at a gate or the gate
+    /// has no subject.
+    #[prost(message, optional, tag="24")]
+    pub subject: ::core::option::Option<ApprovalSubject>,
 }
 /// WorkItemPullRequest is the pull request and Combine branch of a work item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

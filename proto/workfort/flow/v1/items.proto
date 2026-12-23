@@ -3,11 +3,82 @@ syntax = "proto3";
 package workfort.flow.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/item_gate.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 
 // Flow's work item search: GET /v1/items (source: Flow
 // internal/daemon/rest_search.go and rest_search_pr.go). Read by Combine.
+
+// SearchWorkItemsRequest holds the query parameters of GET /v1/items, named as
+// the fields. A repeated field is a parameter given once per entry; a field
+// described as comma-separated is one parameter that matches any of its
+// values. Different filters combine with AND. Every filter only narrows the
+// items the caller may read: it never reveals an item or a subject they can't
+// see.
+message SearchWorkItemsRequest {
+  // Matches a work item ID (exact or prefix, with or without "wi_"), or part
+  // of a title or description, ignoring case.
+  string q = 1;
+  // Maximum number of rows, 1 to 200. Unset is 15.
+  int32 limit = 2;
+  // Number of matching items to skip.
+  int32 offset = 3;
+  // Comma-separated project IDs or keys.
+  string project_id = 4;
+  // Comma-separated instance IDs or keys.
+  string instance_id = 5;
+  // Comma-separated template IDs or keys.
+  string template_id = 6;
+  // Comma-separated: "me" (the caller), "unassigned", or a principal or
+  // username.
+  string assignee = 7;
+  // Only open items waiting for the caller: assigned to them, or at a gate
+  // that targets them and that they may still approve.
+  bool needs_my_action = 8;
+  // Narrows needs_my_action, and implies it: "assigned" or "approval".
+  string action_kind = 9;
+  // Comma-separated: "critical", "high", "normal", "low".
+  string priority = 10;
+  // "open", "closed" or "all". Unset is "open" with needs_my_action, else
+  // "all".
+  string state = 11;
+  // Step type: "task" or "gate".
+  string step_type = 12;
+  // Comma-separated step IDs or keys.
+  string step_id = 13;
+  // "updated_desc" (default), "priority_desc", "created_desc" or "due_asc".
+  string sort = 14;
+  // Comma-separated repositories of the linked pull request: forge
+  // "owner/name" or Combine repository.
+  string pr_repo = 15;
+  // Comma-separated numbers of the linked pull request.
+  string pr_number = 16;
+  // Only items linked to a pull request or a Combine branch.
+  bool has_pr = 17;
+  // Only items whose current gate visit has a frozen subject of exactly this
+  // kind (ApprovalSubject.kind). Items not at a gate, and gates without a
+  // subject, never match; subjects of earlier visits don't count. Combines
+  // with needs_my_action.
+  string subject_kind = 18;
+  // Only items whose current gate visit has a frozen subject with all of
+  // these action inputs. Each entry is "<key>:<value>", split on the first
+  // ":", so a value may contain colons. Key and value match exactly, and
+  // every entry must match (AND). Items not at a gate never match. Can be
+  // used with or without subject_kind, and combines with needs_my_action.
+  //
+  // The keys are the action inputs named by the resolver of the gate step,
+  // the machine values it resolved when the subject was frozen. They are not
+  // ApprovalSubjectDetail keys, which are display text, and ApprovalSubject
+  // doesn't carry them: Flow shows them nowhere else, so take them from the
+  // documentation of the resolver.
+  //
+  // At most 8 entries, a key of 1 to 63 bytes and a value of at most 256
+  // bytes. Above that, or without a ":", the answer is 400.
+  repeated string subject_action = 19;
+  // Optional parts of each row to add. Known: "subject" (WorkItemRow.subject).
+  repeated string include = 20;
+}
 
 // SearchWorkItemsResponse is the body of GET /v1/items.
 message SearchWorkItemsResponse {
@@ -59,6 +130,11 @@ message WorkItemRow {
   // Pull request the item is linked to; missing when it has neither a pull
   // request nor a Combine branch.
   WorkItemPullRequest pr = 23;
+  // Frozen subject of the item's current gate visit, the same as
+  // ItemGate.subject. Set only when the request asks for it with
+  // include=subject, and missing when the item is not at a gate or the gate
+  // has no subject.
+  ApprovalSubject subject = 24;
 }
 
 // WorkItemPullRequest is the pull request and Combine branch of a work item.

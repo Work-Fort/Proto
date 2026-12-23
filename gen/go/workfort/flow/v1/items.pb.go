@@ -22,6 +22,249 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// SearchWorkItemsRequest holds the query parameters of GET /v1/items, named as
+// the fields. A repeated field is a parameter given once per entry; a field
+// described as comma-separated is one parameter that matches any of its
+// values. Different filters combine with AND. Every filter only narrows the
+// items the caller may read: it never reveals an item or a subject they can't
+// see.
+type SearchWorkItemsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Matches a work item ID (exact or prefix, with or without "wi_"), or part
+	// of a title or description, ignoring case.
+	Q string `protobuf:"bytes,1,opt,name=q,proto3" json:"q,omitempty"`
+	// Maximum number of rows, 1 to 200. Unset is 15.
+	Limit int32 `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	// Number of matching items to skip.
+	Offset int32 `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	// Comma-separated project IDs or keys.
+	ProjectId string `protobuf:"bytes,4,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Comma-separated instance IDs or keys.
+	InstanceId string `protobuf:"bytes,5,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	// Comma-separated template IDs or keys.
+	TemplateId string `protobuf:"bytes,6,opt,name=template_id,json=templateId,proto3" json:"template_id,omitempty"`
+	// Comma-separated: "me" (the caller), "unassigned", or a principal or
+	// username.
+	Assignee string `protobuf:"bytes,7,opt,name=assignee,proto3" json:"assignee,omitempty"`
+	// Only open items waiting for the caller: assigned to them, or at a gate
+	// that targets them and that they may still approve.
+	NeedsMyAction bool `protobuf:"varint,8,opt,name=needs_my_action,json=needsMyAction,proto3" json:"needs_my_action,omitempty"`
+	// Narrows needs_my_action, and implies it: "assigned" or "approval".
+	ActionKind string `protobuf:"bytes,9,opt,name=action_kind,json=actionKind,proto3" json:"action_kind,omitempty"`
+	// Comma-separated: "critical", "high", "normal", "low".
+	Priority string `protobuf:"bytes,10,opt,name=priority,proto3" json:"priority,omitempty"`
+	// "open", "closed" or "all". Unset is "open" with needs_my_action, else
+	// "all".
+	State string `protobuf:"bytes,11,opt,name=state,proto3" json:"state,omitempty"`
+	// Step type: "task" or "gate".
+	StepType string `protobuf:"bytes,12,opt,name=step_type,json=stepType,proto3" json:"step_type,omitempty"`
+	// Comma-separated step IDs or keys.
+	StepId string `protobuf:"bytes,13,opt,name=step_id,json=stepId,proto3" json:"step_id,omitempty"`
+	// "updated_desc" (default), "priority_desc", "created_desc" or "due_asc".
+	Sort string `protobuf:"bytes,14,opt,name=sort,proto3" json:"sort,omitempty"`
+	// Comma-separated repositories of the linked pull request: forge
+	// "owner/name" or Combine repository.
+	PrRepo string `protobuf:"bytes,15,opt,name=pr_repo,json=prRepo,proto3" json:"pr_repo,omitempty"`
+	// Comma-separated numbers of the linked pull request.
+	PrNumber string `protobuf:"bytes,16,opt,name=pr_number,json=prNumber,proto3" json:"pr_number,omitempty"`
+	// Only items linked to a pull request or a Combine branch.
+	HasPr bool `protobuf:"varint,17,opt,name=has_pr,json=hasPr,proto3" json:"has_pr,omitempty"`
+	// Only items whose current gate visit has a frozen subject of exactly this
+	// kind (ApprovalSubject.kind). Items not at a gate, and gates without a
+	// subject, never match; subjects of earlier visits don't count. Combines
+	// with needs_my_action.
+	SubjectKind string `protobuf:"bytes,18,opt,name=subject_kind,json=subjectKind,proto3" json:"subject_kind,omitempty"`
+	// Only items whose current gate visit has a frozen subject with all of
+	// these action inputs. Each entry is "<key>:<value>", split on the first
+	// ":", so a value may contain colons. Key and value match exactly, and
+	// every entry must match (AND). Items not at a gate never match. Can be
+	// used with or without subject_kind, and combines with needs_my_action.
+	//
+	// The keys are the action inputs named by the resolver of the gate step,
+	// the machine values it resolved when the subject was frozen. They are not
+	// ApprovalSubjectDetail keys, which are display text, and ApprovalSubject
+	// doesn't carry them: Flow shows them nowhere else, so take them from the
+	// documentation of the resolver.
+	//
+	// At most 8 entries, a key of 1 to 63 bytes and a value of at most 256
+	// bytes. Above that, or without a ":", the answer is 400.
+	SubjectAction []string `protobuf:"bytes,19,rep,name=subject_action,json=subjectAction,proto3" json:"subject_action,omitempty"`
+	// Optional parts of each row to add. Known: "subject" (WorkItemRow.subject).
+	Include       []string `protobuf:"bytes,20,rep,name=include,proto3" json:"include,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchWorkItemsRequest) Reset() {
+	*x = SearchWorkItemsRequest{}
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchWorkItemsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchWorkItemsRequest) ProtoMessage() {}
+
+func (x *SearchWorkItemsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchWorkItemsRequest.ProtoReflect.Descriptor instead.
+func (*SearchWorkItemsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *SearchWorkItemsRequest) GetQ() string {
+	if x != nil {
+		return x.Q
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *SearchWorkItemsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *SearchWorkItemsRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetTemplateId() string {
+	if x != nil {
+		return x.TemplateId
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetAssignee() string {
+	if x != nil {
+		return x.Assignee
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetNeedsMyAction() bool {
+	if x != nil {
+		return x.NeedsMyAction
+	}
+	return false
+}
+
+func (x *SearchWorkItemsRequest) GetActionKind() string {
+	if x != nil {
+		return x.ActionKind
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetPriority() string {
+	if x != nil {
+		return x.Priority
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetStepType() string {
+	if x != nil {
+		return x.StepType
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetStepId() string {
+	if x != nil {
+		return x.StepId
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetSort() string {
+	if x != nil {
+		return x.Sort
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetPrRepo() string {
+	if x != nil {
+		return x.PrRepo
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetPrNumber() string {
+	if x != nil {
+		return x.PrNumber
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetHasPr() bool {
+	if x != nil {
+		return x.HasPr
+	}
+	return false
+}
+
+func (x *SearchWorkItemsRequest) GetSubjectKind() string {
+	if x != nil {
+		return x.SubjectKind
+	}
+	return ""
+}
+
+func (x *SearchWorkItemsRequest) GetSubjectAction() []string {
+	if x != nil {
+		return x.SubjectAction
+	}
+	return nil
+}
+
+func (x *SearchWorkItemsRequest) GetInclude() []string {
+	if x != nil {
+		return x.Include
+	}
+	return nil
+}
+
 // SearchWorkItemsResponse is the body of GET /v1/items.
 type SearchWorkItemsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -37,7 +280,7 @@ type SearchWorkItemsResponse struct {
 
 func (x *SearchWorkItemsResponse) Reset() {
 	*x = SearchWorkItemsResponse{}
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[0]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -49,7 +292,7 @@ func (x *SearchWorkItemsResponse) String() string {
 func (*SearchWorkItemsResponse) ProtoMessage() {}
 
 func (x *SearchWorkItemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[0]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62,7 +305,7 @@ func (x *SearchWorkItemsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchWorkItemsResponse.ProtoReflect.Descriptor instead.
 func (*SearchWorkItemsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{0}
+	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *SearchWorkItemsResponse) GetItems() []*WorkItemRow {
@@ -119,14 +362,19 @@ type WorkItemRow struct {
 	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Pull request the item is linked to; missing when it has neither a pull
 	// request nor a Combine branch.
-	Pr            *WorkItemPullRequest `protobuf:"bytes,23,opt,name=pr,proto3" json:"pr,omitempty"`
+	Pr *WorkItemPullRequest `protobuf:"bytes,23,opt,name=pr,proto3" json:"pr,omitempty"`
+	// Frozen subject of the item's current gate visit, the same as
+	// ItemGate.subject. Set only when the request asks for it with
+	// include=subject, and missing when the item is not at a gate or the gate
+	// has no subject.
+	Subject       *ApprovalSubject `protobuf:"bytes,24,opt,name=subject,proto3" json:"subject,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkItemRow) Reset() {
 	*x = WorkItemRow{}
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -138,7 +386,7 @@ func (x *WorkItemRow) String() string {
 func (*WorkItemRow) ProtoMessage() {}
 
 func (x *WorkItemRow) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -151,7 +399,7 @@ func (x *WorkItemRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkItemRow.ProtoReflect.Descriptor instead.
 func (*WorkItemRow) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{1}
+	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *WorkItemRow) GetId() string {
@@ -315,6 +563,13 @@ func (x *WorkItemRow) GetPr() *WorkItemPullRequest {
 	return nil
 }
 
+func (x *WorkItemRow) GetSubject() *ApprovalSubject {
+	if x != nil {
+		return x.Subject
+	}
+	return nil
+}
+
 // WorkItemPullRequest is the pull request and Combine branch of a work item.
 type WorkItemPullRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -335,7 +590,7 @@ type WorkItemPullRequest struct {
 
 func (x *WorkItemPullRequest) Reset() {
 	*x = WorkItemPullRequest{}
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +602,7 @@ func (x *WorkItemPullRequest) String() string {
 func (*WorkItemPullRequest) ProtoMessage() {}
 
 func (x *WorkItemPullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_items_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_items_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +615,7 @@ func (x *WorkItemPullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkItemPullRequest.ProtoReflect.Descriptor instead.
 func (*WorkItemPullRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_items_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *WorkItemPullRequest) GetForge() string {
@@ -416,11 +671,37 @@ var File_workfort_flow_v1_items_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_items_proto_rawDesc = "" +
 	"\n" +
-	"\x1cworkfort/flow/v1/items.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"s\n" +
+	"\x1cworkfort/flow/v1/items.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/flow/v1/item_gate.proto\"\xc7\x04\n" +
+	"\x16SearchWorkItemsRequest\x12\f\n" +
+	"\x01q\x18\x01 \x01(\tR\x01q\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x04 \x01(\tR\tprojectId\x12\x1f\n" +
+	"\vinstance_id\x18\x05 \x01(\tR\n" +
+	"instanceId\x12\x1f\n" +
+	"\vtemplate_id\x18\x06 \x01(\tR\n" +
+	"templateId\x12\x1a\n" +
+	"\bassignee\x18\a \x01(\tR\bassignee\x12&\n" +
+	"\x0fneeds_my_action\x18\b \x01(\bR\rneedsMyAction\x12\x1f\n" +
+	"\vaction_kind\x18\t \x01(\tR\n" +
+	"actionKind\x12\x1a\n" +
+	"\bpriority\x18\n" +
+	" \x01(\tR\bpriority\x12\x14\n" +
+	"\x05state\x18\v \x01(\tR\x05state\x12\x1b\n" +
+	"\tstep_type\x18\f \x01(\tR\bstepType\x12\x17\n" +
+	"\astep_id\x18\r \x01(\tR\x06stepId\x12\x12\n" +
+	"\x04sort\x18\x0e \x01(\tR\x04sort\x12\x17\n" +
+	"\apr_repo\x18\x0f \x01(\tR\x06prRepo\x12\x1b\n" +
+	"\tpr_number\x18\x10 \x01(\tR\bprNumber\x12\x15\n" +
+	"\x06has_pr\x18\x11 \x01(\bR\x05hasPr\x12!\n" +
+	"\fsubject_kind\x18\x12 \x01(\tR\vsubjectKind\x12%\n" +
+	"\x0esubject_action\x18\x13 \x03(\tR\rsubjectAction\x12\x18\n" +
+	"\ainclude\x18\x14 \x03(\tR\ainclude\"s\n" +
 	"\x17SearchWorkItemsResponse\x123\n" +
 	"\x05items\x18\x01 \x03(\v2\x1d.workfort.flow.v1.WorkItemRowR\x05items\x12\x19\n" +
 	"\x05total\x18\x02 \x01(\x05H\x00R\x05total\x88\x01\x01B\b\n" +
-	"\x06_total\"\xaf\x06\n" +
+	"\x06_total\"\xec\x06\n" +
 	"\vWorkItemRow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1f\n" +
@@ -452,7 +733,8 @@ const file_workfort_flow_v1_items_proto_rawDesc = "" +
 	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x125\n" +
-	"\x02pr\x18\x17 \x01(\v2%.workfort.flow.v1.WorkItemPullRequestR\x02prB\x0e\n" +
+	"\x02pr\x18\x17 \x01(\v2%.workfort.flow.v1.WorkItemPullRequestR\x02pr\x12;\n" +
+	"\asubject\x18\x18 \x01(\v2!.workfort.flow.v1.ApprovalSubjectR\asubjectB\x0e\n" +
 	"\f_is_terminal\"\xc9\x01\n" +
 	"\x13WorkItemPullRequest\x12\x14\n" +
 	"\x05forge\x18\x01 \x01(\tR\x05forge\x12\x12\n" +
@@ -475,23 +757,26 @@ func file_workfort_flow_v1_items_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_items_proto_rawDescData
 }
 
-var file_workfort_flow_v1_items_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_workfort_flow_v1_items_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_workfort_flow_v1_items_proto_goTypes = []any{
-	(*SearchWorkItemsResponse)(nil), // 0: workfort.flow.v1.SearchWorkItemsResponse
-	(*WorkItemRow)(nil),             // 1: workfort.flow.v1.WorkItemRow
-	(*WorkItemPullRequest)(nil),     // 2: workfort.flow.v1.WorkItemPullRequest
-	(*timestamppb.Timestamp)(nil),   // 3: google.protobuf.Timestamp
+	(*SearchWorkItemsRequest)(nil),  // 0: workfort.flow.v1.SearchWorkItemsRequest
+	(*SearchWorkItemsResponse)(nil), // 1: workfort.flow.v1.SearchWorkItemsResponse
+	(*WorkItemRow)(nil),             // 2: workfort.flow.v1.WorkItemRow
+	(*WorkItemPullRequest)(nil),     // 3: workfort.flow.v1.WorkItemPullRequest
+	(*timestamppb.Timestamp)(nil),   // 4: google.protobuf.Timestamp
+	(*ApprovalSubject)(nil),         // 5: workfort.flow.v1.ApprovalSubject
 }
 var file_workfort_flow_v1_items_proto_depIdxs = []int32{
-	1, // 0: workfort.flow.v1.SearchWorkItemsResponse.items:type_name -> workfort.flow.v1.WorkItemRow
-	3, // 1: workfort.flow.v1.WorkItemRow.created_at:type_name -> google.protobuf.Timestamp
-	3, // 2: workfort.flow.v1.WorkItemRow.updated_at:type_name -> google.protobuf.Timestamp
-	2, // 3: workfort.flow.v1.WorkItemRow.pr:type_name -> workfort.flow.v1.WorkItemPullRequest
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	2, // 0: workfort.flow.v1.SearchWorkItemsResponse.items:type_name -> workfort.flow.v1.WorkItemRow
+	4, // 1: workfort.flow.v1.WorkItemRow.created_at:type_name -> google.protobuf.Timestamp
+	4, // 2: workfort.flow.v1.WorkItemRow.updated_at:type_name -> google.protobuf.Timestamp
+	3, // 3: workfort.flow.v1.WorkItemRow.pr:type_name -> workfort.flow.v1.WorkItemPullRequest
+	5, // 4: workfort.flow.v1.WorkItemRow.subject:type_name -> workfort.flow.v1.ApprovalSubject
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_items_proto_init() }
@@ -499,15 +784,16 @@ func file_workfort_flow_v1_items_proto_init() {
 	if File_workfort_flow_v1_items_proto != nil {
 		return
 	}
-	file_workfort_flow_v1_items_proto_msgTypes[0].OneofWrappers = []any{}
+	file_workfort_flow_v1_item_gate_proto_init()
 	file_workfort_flow_v1_items_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_flow_v1_items_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_items_proto_rawDesc), len(file_workfort_flow_v1_items_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -180,6 +180,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                                the project, or the project may not use the
 //                                certificate source for it; see "Host names"
 //                                above. RouteError.field names which
+//   name_quota_exceeded    429   the project has used up its new public
+//                                certificate names for now. RouteError.message
+//                                says when it can try again. Only new names
+//                                count: renewals and existing names never do
 //   bind_not_allowed       403   the bind address isn't a loopback or approved
 //                                private address of the requested scope
 //   upstream_not_allowed   403   the endpoint or app isn't registered or isn't
@@ -425,7 +429,8 @@ message Access {
   RouteAccessMode mode = 1;
   // Reference to the policy that grants access (for example a Hive policy
   // ID). Required for network_policy (the source networks or identities
-  // allowed to connect) and open (the explicit grant); must be empty
+  // allowed to connect; the name of a NetworkPolicy, see
+  // network_policy.proto) and open (the explicit grant); must be empty
   // otherwise.
   string policy_ref = 2;
   // Hive role ID the signed-in caller must also hold, on top of being allowed

@@ -91,6 +91,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range endpointSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range networkPolicySamples() {
+		samples[name] = msg
+	}
 	for name, msg := range appAccessSamples() {
 		samples[name] = msg
 	}
@@ -98,6 +101,12 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		samples[name] = msg
 	}
 	for name, msg := range appStateSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range itemDecisionSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range itemSearchSamples() {
 		samples[name] = msg
 	}
 	for name, msg := range itemGateSamples() {
@@ -125,6 +134,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		samples[name] = msg
 	}
 	for name, msg := range cloudSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range cardSamples(t) {
 		samples[name] = msg
 	}
 	return samples
