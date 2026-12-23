@@ -24,8 +24,14 @@ const (
 // IngestRequest is the body of POST /v1/ingest: what one machine used.
 //
 // Today's hub cannot read this from the wire helpers: it takes only JSON numbers
-// for int64 and only the lowerCamelCase keys, and counts an item it cannot read
-// as `refused` under HTTP 200. The hub must accept both forms first.
+// for int64 and only the lowerCamelCase keys. Anything else is refused or
+// silently read as 0:
+//   - A string `ts` reads as -1, and the item counts as `refused` under HTTP 200.
+//   - A snake_case `resets_at` or `retry_at` is ignored and stored as 0.
+//   - A string token count (`input`, `output`, `cw5m`, `cw1h`, `cr`) is stored
+//     as 0 when `ts` is a number.
+//
+// The hub must accept both forms first (Allot wi_ea2a801e).
 type IngestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required with a hub key; empty takes the name in the client certificate.
@@ -708,8 +714,11 @@ func (x *CheckBudgetResponse) GetReason() string {
 //
 // Today each window's WindowReport sits beside the fields below, under a key
 // named after the window ID ("weekly": {...}). No message can describe such keys,
-// and readers ignore them. Until Allot sends `window_reports`, decode the value
-// under each windows[].id as a WindowReport.
+// and by default protojson fails on them. Until Allot sends `window_reports`
+// (Allot wi_ea2a801e), readers must decode this message with unknown fields
+// discarded (Go `protojson.UnmarshalOptions{DiscardUnknown: true}`, TypeScript
+// `ignoreUnknownFields`), and decode the value under each windows[].id as a
+// WindowReport.
 type AccountReport struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Provider    string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
@@ -1240,7 +1249,8 @@ func (x *WindowCalibration) GetError() float64 {
 //
 // As in AccountReport, today each window's ProjectWindowUsage sits under a key
 // named after the window ID. A "<primary window ID>ByModel" key repeats
-// `by_model`.
+// `by_model`. Until Allot sends `window_usage` (Allot wi_ea2a801e), readers must
+// decode this message with unknown fields discarded, as described there.
 type ReportProject struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Path        string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`

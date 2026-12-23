@@ -18,8 +18,13 @@ export const file_workfort_allot_v1_hub_api: GenFile = /*@__PURE__*/
  * IngestRequest is the body of POST /v1/ingest: what one machine used.
  *
  * Today's hub cannot read this from the wire helpers: it takes only JSON numbers
- * for int64 and only the lowerCamelCase keys, and counts an item it cannot read
- * as `refused` under HTTP 200. The hub must accept both forms first.
+ * for int64 and only the lowerCamelCase keys. Anything else is refused or
+ * silently read as 0:
+ *   - A string `ts` reads as -1, and the item counts as `refused` under HTTP 200.
+ *   - A snake_case `resets_at` or `retry_at` is ignored and stored as 0.
+ *   - A string token count (`input`, `output`, `cw5m`, `cw1h`, `cr`) is stored
+ *     as 0 when `ts` is a number.
+ * The hub must accept both forms first (Allot wi_ea2a801e).
  *
  * @generated from message workfort.allot.v1.IngestRequest
  */
@@ -408,8 +413,11 @@ export const CheckBudgetResponseSchema: GenMessage<CheckBudgetResponse> = /*@__P
  *
  * Today each window's WindowReport sits beside the fields below, under a key
  * named after the window ID ("weekly": {...}). No message can describe such keys,
- * and readers ignore them. Until Allot sends `window_reports`, decode the value
- * under each windows[].id as a WindowReport.
+ * and by default protojson fails on them. Until Allot sends `window_reports`
+ * (Allot wi_ea2a801e), readers must decode this message with unknown fields
+ * discarded (Go `protojson.UnmarshalOptions{DiscardUnknown: true}`, TypeScript
+ * `ignoreUnknownFields`), and decode the value under each windows[].id as a
+ * WindowReport.
  *
  * @generated from message workfort.allot.v1.AccountReport
  */
@@ -700,7 +708,8 @@ export const WindowCalibrationSchema: GenMessage<WindowCalibration> = /*@__PURE_
  *
  * As in AccountReport, today each window's ProjectWindowUsage sits under a key
  * named after the window ID. A "<primary window ID>ByModel" key repeats
- * `by_model`.
+ * `by_model`. Until Allot sends `window_usage` (Allot wi_ea2a801e), readers must
+ * decode this message with unknown fields discarded, as described there.
  *
  * @generated from message workfort.allot.v1.ReportProject
  */
