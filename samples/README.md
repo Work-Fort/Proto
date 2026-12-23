@@ -11,6 +11,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `common/v1/notification_dismissed.json` | `workfort.common.v1.NotificationDismissed` |
 | `common/v1/resolve_refs_response.json` | `workfort.common.v1.ResolveRefsResponse` (`POST /v1/refs`) |
 | `common/v1/resolve_refs_response_empty.json` | `workfort.common.v1.ResolveRefsResponse` with no refs |
+| `common/v1/slash_command_manifest.json` | `workfort.common.v1.SlashCommandManifest` (`GET <commands_path>`: Nexus's two commands) |
+| `common/v1/slash_command_manifest_all_fields.json` | `workfort.common.v1.SlashCommandManifest` (every field and both kinds of action) |
+| `common/v1/slash_command_answer.json` | `workfort.common.v1.SlashCommandAnswer` (Nexus `GET /v1/commands/cluster`) |
+| `common/v1/slash_command_answer_empty.json` | `workfort.common.v1.SlashCommandAnswer` (empty body, not shareable: both keys stay) |
 | `policy/v1/capabilities.json` | `workfort.policy.v1.ListCapabilitiesResponse` (`GET <base>/capabilities`) |
 | `policy/v1/get_policy_response.json` | `workfort.policy.v1.GetPolicyResponse` (`GET <base>`) |
 | `policy/v1/replace_policy_request.json` | `workfort.policy.v1.ReplacePolicyRequest` (`PUT <base>`, structured draft) |

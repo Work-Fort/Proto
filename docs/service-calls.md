@@ -80,6 +80,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
+| Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
 | Scope → Sharkfin | `/api/v1/auth/session` | None | Gap |
 | Allot clients → Allot hub | ingest, status, budget, health | None | Gap |
 | Anvil, Voidable | none found | | |
@@ -107,3 +108,7 @@ Read from the source of both sides, not tested against running services.
   `AskQuestionRequest` uses Sharkfin's names.
 - **Wake answer.** Hive already sends `hold_check`, `hold_id` and the statuses
   `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
+- **Slash commands.** Nexus writes `kind`, `endpoint` and `route` directly on
+  each command. Scope reads them only inside `action`, as Hive sends them, so it
+  skips Nexus's `/cluster` and `/machines`. `SlashCommand` has `action` and not
+  the flat keys, which nothing reads. Nexus is moving to `action`.

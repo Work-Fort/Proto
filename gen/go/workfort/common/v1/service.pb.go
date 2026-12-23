@@ -45,8 +45,9 @@ type ServiceManifest struct {
 	Status *string `protobuf:"bytes,11,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Schemaless escape hatch; omitted from ProtoJSON when unset.
 	Metadata *structpb.Struct `protobuf:"bytes,12,opt,name=metadata,proto3" json:"metadata,omitempty"`
-	// Path of the service's declarative slash-command manifest (for example
-	// "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+	// Path of the service's declarative slash-command manifest, a
+	// SlashCommandManifest (for example "/v1/commands" or "/ui/commands.json").
+	// A safe "/"-prefixed path relative
 	// to the service's base URL: no scheme, host or ".." segments. Omitted when
 	// unset.
 	CommandsPath *string `protobuf:"bytes,13,opt,name=commands_path,json=commandsPath,proto3,oneof" json:"commands_path,omitempty"`

@@ -91,8 +91,9 @@ export type ServiceManifest = Message<"workfort.common.v1.ServiceManifest"> & {
   metadata?: JsonObject | undefined;
 
   /**
-   * Path of the service's declarative slash-command manifest (for example
-   * "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+   * Path of the service's declarative slash-command manifest, a
+   * SlashCommandManifest (for example "/v1/commands" or "/ui/commands.json").
+   * A safe "/"-prefixed path relative
    * to the service's base URL: no scheme, host or ".." segments. Omitted when
    * unset.
    *
