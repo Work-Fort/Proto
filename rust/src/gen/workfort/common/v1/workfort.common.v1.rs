@@ -44,6 +44,106 @@ pub struct RunnerIncarnation {
     #[prost(string, tag="1")]
     pub incarnation_id: ::prost::alloc::string::String,
 }
+/// SlashCommandManifest is the body a service answers at the path it advertises
+/// in ServiceManifest.commands_path: the slash commands the shell offers for it.
+///
+/// Readers treat it as untrusted. They skip a command they can't use and keep
+/// the others. A generated reader refuses the whole body when a value has the
+/// wrong JSON type, so a reader that must skip such a command decodes the
+/// elements of commands one by one.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SlashCommandManifest {
+    /// Schema version, currently 1. Readers refuse any other value, 0 or absent
+    /// included.
+    #[prost(int32, tag="1")]
+    pub version: i32,
+    /// At most 32; readers ignore the rest. Absent means none.
+    #[prost(message, repeated, tag="2")]
+    pub commands: ::prost::alloc::vec::Vec<SlashCommand>,
+}
+/// SlashCommand is one command of a SlashCommandManifest.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SlashCommand {
+    /// Name without the leading "/", unique in the manifest. Matches
+    /// ^[a-z][a-z0-9-]{0,31}$.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Other names, at most 4, with the same syntax as name.
+    #[prost(string, repeated, tag="2")]
+    pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// One line for the command list, 1 to 120 characters. Required.
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    /// How to type the command (for example "/status \[host\]"), at most 120
+    /// characters. When empty, readers build it from name and arg_placeholder.
+    #[prost(string, tag="4")]
+    pub usage: ::prost::alloc::string::String,
+    /// What the argument is (for example "host"), at most 60 characters. Empty
+    /// when there is nothing to show.
+    #[prost(string, tag="5")]
+    pub arg_placeholder: ::prost::alloc::string::String,
+    /// Whether the command needs an argument.
+    #[prost(bool, tag="6")]
+    pub requires_arg: bool,
+    /// Whether the user may share the output, for example to a channel. Absent
+    /// means true for a "markdown" action, so write false explicitly. Output of
+    /// a "navigate" action is never shareable.
+    #[prost(bool, optional, tag="7")]
+    pub shareable: ::core::option::Option<bool>,
+    /// What the command does. Required.
+    #[prost(message, optional, tag="8")]
+    pub action: ::core::option::Option<SlashCommandAction>,
+}
+/// SlashCommandAction is what a SlashCommand does.
+///
+/// endpoint, route and empty_route are "/"-prefixed paths that may have a query
+/// or fragment, without scheme, host, "." or ".." segments, "//", "\\" or
+/// percent-encoded traversal. In endpoint and route, "{arg}" stands for the
+/// percent-encoded argument.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SlashCommandAction {
+    /// "markdown" (show text: exactly one of body and endpoint) or "navigate"
+    /// (open route). Open string; readers skip commands with an unknown kind.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// "markdown": path relative to the service's base URL. GET answers a
+    /// SlashCommandAnswer.
+    #[prost(string, tag="2")]
+    pub endpoint: ::prost::alloc::string::String,
+    /// "markdown": fixed Markdown text, at most 16 KiB.
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    /// "markdown": title of the output, at most 120 characters. The title of a
+    /// SlashCommandAnswer replaces it.
+    #[prost(string, tag="4")]
+    pub title: ::prost::alloc::string::String,
+    /// "navigate": path relative to the service's UI route
+    /// (ServiceManifest.route).
+    #[prost(string, tag="5")]
+    pub route: ::prost::alloc::string::String,
+    /// "navigate": path opened instead of route when route has "{arg}" and the
+    /// user gave no argument. Must not contain "{arg}".
+    #[prost(string, tag="6")]
+    pub empty_route: ::prost::alloc::string::String,
+}
+/// SlashCommandAnswer is the body a "markdown" action's endpoint answers. At
+/// most 32 KiB of JSON.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SlashCommandAnswer {
+    /// Title of the output, at most 120 characters. When empty, readers use the
+    /// action's title.
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    /// Markdown text. Always set it, also when empty: readers refuse an answer
+    /// without it.
+    #[prost(string, optional, tag="2")]
+    pub body: ::core::option::Option<::prost::alloc::string::String>,
+    /// Whether the user may share this output. Absent means true, so write false
+    /// explicitly. Output is shareable only if SlashCommand.shareable allows it
+    /// too.
+    #[prost(bool, optional, tag="3")]
+    pub shareable: ::core::option::Option<bool>,
+}
 /// Notification is a frame on the `/notifications/subscribe` WebSocket stream.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Notification {
@@ -278,8 +378,9 @@ pub struct ServiceManifest {
     /// Schemaless escape hatch; omitted from ProtoJSON when unset.
     #[prost(message, optional, tag="12")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-    /// Path of the service's declarative slash-command manifest (for example
-    /// "/v1/commands" or "/ui/commands.json"). A safe "/"-prefixed path relative
+    /// Path of the service's declarative slash-command manifest, a
+    /// SlashCommandManifest (for example "/v1/commands" or "/ui/commands.json").
+    /// A safe "/"-prefixed path relative
     /// to the service's base URL: no scheme, host or ".." segments. Omitted when
     /// unset.
     #[prost(string, optional, tag="13")]
