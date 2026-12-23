@@ -1,7 +1,7 @@
 //! Bodies services send today with other key styles decode in Rust too.
 
 use workfort_proto::wire::{from_wire_json, to_wire_value};
-use workfort_proto::workfort::{allot, hive};
+use workfort_proto::workfort::{adjutant, allot, hive, nexus, sharkfin};
 
 #[test]
 fn reads_pascal_case_agent() {
@@ -31,4 +31,51 @@ fn select_writes_snake_case_avoid_cold_start() {
     assert_eq!(to_wire_value(&request).unwrap(), body);
     // Without the wire helpers too: Allot's hub reads only this key.
     assert_eq!(serde_json::to_value(&request).unwrap(), body);
+}
+
+#[test]
+fn drain_status_keeps_false_and_zero() {
+    let body = serde_json::json!({
+        "state": "running", "profile_revision": 0, "ready": false, "healthy": false,
+        "background_task_count": 0
+    });
+    let status: adjutant::v1::DrainStatus = from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(to_wire_value(&status).unwrap(), body);
+}
+
+#[test]
+fn round_trips_job_unions_and_explicit_defaults() {
+    let spec = serde_json::json!({
+        "owner": "flow", "server": "baseline", "gpu_clocks": {"level": "auto"},
+        "tolerations": ["*", {"key": "a"}], "guards": {"min_mem_available_gib": 0.0},
+        "notify": {"spans": false}, "gpu_settle_s": 0, "quiet": false
+    });
+    let request: nexus::v1::SubmitJobRequest = from_wire_json(&spec.to_string()).unwrap();
+    assert_eq!(to_wire_value(&request).unwrap(), spec);
+
+    let body = serde_json::json!({
+        "id": "j1", "state": "done", "spec": spec,
+        "spans": [{"step": "s", "name": "n", "data": ["a"]}]
+    });
+    let job: nexus::v1::Job = from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(to_wire_value(&job).unwrap(), body);
+}
+
+#[test]
+fn reads_ingest_and_session() {
+    let batch: allot::v1::IngestRequest = from_wire_json(
+        r#"{"messages":[{"ts":1797809994014,"cw5m":1,"cw1h":2}],"readings":[{"percent":0,"resetsAt":1797998400000}]}"#,
+    )
+    .unwrap();
+    assert_eq!((batch.messages[0].cw5m, batch.messages[0].cw1h), (1, 2));
+    assert_eq!(batch.readings[0].percent, Some(0.0));
+    assert_eq!(batch.readings[0].resets_at, 1797998400000);
+
+    // Scope reads this one.
+    let session: sharkfin::v1::GetSessionResponse = from_wire_json(
+        r#"{"auth_method":"session","expires_at":"2026-12-24T10:00:00Z","identity":{"id":"u-1","groups":[]}}"#,
+    )
+    .unwrap();
+    assert_eq!(session.expires_at, "2026-12-24T10:00:00Z");
+    assert_eq!(session.identity.unwrap().id, "u-1");
 }

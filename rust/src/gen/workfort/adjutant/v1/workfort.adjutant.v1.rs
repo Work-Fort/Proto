@@ -76,6 +76,69 @@ pub struct RunnerControlStatus {
     #[prost(message, optional, tag="7")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
+/// DrainStatus is the output of `adjutant drain \[--status | --cancel\] --json`.
+/// Hive runs that command in the agent's VM through Nexus exec.
+///
+/// The three optional fields are always written, also when 0 or false, because
+/// a reader takes a missing one to mean a runner too old to report it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DrainStatus {
+    /// "running", "draining" or "drained".
+    #[prost(string, tag="1")]
+    pub state: ::prost::alloc::string::String,
+    /// When the runner entered `state`; absent before the first change.
+    #[prost(message, optional, tag="2")]
+    pub since: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Applied Hive profile revision; 0 for none. uint32 as in ProfileRef, so it
+    /// stays a JSON number.
+    #[prost(uint32, optional, tag="3")]
+    pub profile_revision: ::core::option::Option<u32>,
+    /// The agent started with that revision.
+    #[prost(bool, optional, tag="4")]
+    pub ready: ::core::option::Option<bool>,
+    /// Why the agent could not start.
+    #[prost(string, tag="5")]
+    pub error: ::prost::alloc::string::String,
+    /// The agent gets work done.
+    #[prost(bool, optional, tag="6")]
+    pub healthy: ::core::option::Option<bool>,
+    /// Why it is not healthy. Open: "starting", "start_failed", "sign_in",
+    /// "provider_limit", "prompt_failed", "watch_stalled" or "cron_failed".
+    #[prost(string, tag="7")]
+    pub unhealthy_reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub unhealthy_since: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The latest failure; never holds secrets.
+    #[prost(string, tag="9")]
+    pub unhealthy_detail: ::prost::alloc::string::String,
+    /// Names, never contents, of the credential refs mounted now. The wire helpers
+    /// leave an empty list out, but Hive takes a missing list to mean "not
+    /// reported" and then skips its check that the credential is mounted. Hive must
+    /// read a missing list as "none mounted" before Adjutant writes this type.
+    #[prost(string, repeated, tag="10")]
+    pub auth_refs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="11")]
+    pub secret_refs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Running background tasks, at most 20. See background_task_count.
+    #[prost(message, repeated, tag="12")]
+    pub background_tasks: ::prost::alloc::vec::Vec<DrainBackgroundTask>,
+    /// How many background tasks run, also beyond the 20 listed. Present only when
+    /// the runner can tell: 0 means none, absent means unknown. Today's output
+    /// also writes an empty list for none; the wire helpers leave it out, so read
+    /// "known" from this field.
+    #[prost(int32, optional, tag="13")]
+    pub background_task_count: ::core::option::Option<i32>,
+}
+/// DrainBackgroundTask is one running background task.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DrainBackgroundTask {
+    /// Open kind, for example "bash" or "agent".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// One line, at most 200 characters.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+}
 // Adjutant runner and turn lifecycle events (Standard Webhooks payloads).
 // Only the Adjutant runtime is modeled here: schedules belong in
 // workfort.flow.v1, Hive agent lifecycle in workfort.hive.v1, chat in

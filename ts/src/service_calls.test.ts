@@ -3,8 +3,13 @@ import { expect, it } from "vitest";
 
 import {
   AgentRecordSchema,
+  DrainStatusSchema,
+  GetSessionResponseSchema,
+  IngestRequestSchema,
+  JobSchema,
   ListPoolsResponseSchema,
   SelectAccountRequestSchema,
+  SubmitJobRequestSchema,
   fromWireJson,
   toWireJson,
 } from "./index.js";
@@ -30,4 +35,37 @@ it("writes avoid_cold_start in snake_case, the only key Allot's hub reads", () =
   expect(toWireJson(SelectAccountRequestSchema, request)).toEqual(body);
   // Without the wire helpers too.
   expect(toJson(SelectAccountRequestSchema, request)).toEqual(body);
+});
+
+it("keeps false and 0 of Adjutant's drain status", () => {
+  const body = { state: "running", profile_revision: 0, ready: false, healthy: false, background_task_count: 0 };
+  const status = fromWireJson(DrainStatusSchema, { ...body, auth_refs: [], background_tasks: [] });
+  expect(toWireJson(DrainStatusSchema, status)).toEqual(body);
+});
+
+it("round-trips Nexus's job unions and explicit defaults", () => {
+  const body = {
+    owner: "flow",
+    server: { flags: { "--ctx": 8192, "--x": null } },
+    gpu_clocks: "auto",
+    tolerations: ["*", { key: "a" }],
+    guards: { min_mem_available_gib: 0 },
+    notify: { spans: false },
+    quiet: false,
+  };
+  expect(toWireJson(SubmitJobRequestSchema, fromWireJson(SubmitJobRequestSchema, body))).toEqual(body);
+
+  const job = { id: "j1", state: "done", spec: body, spans: [{ step: "s", name: "n", data: [1, "a"] }] };
+  const today = { ...job, $schema: "x", spec: { ...body, cluster_job: true } };
+  expect(toWireJson(JobSchema, fromWireJson(JobSchema, today))).toEqual(job);
+});
+
+it("reads Allot's ingest and Sharkfin's session", () => {
+  const batch = fromWireJson(IngestRequestSchema, {
+    readings: [{ percent: 0, ts: 1797809994014, resetsAt: 1797998400000 }],
+  });
+  expect(batch.readings[0]).toMatchObject({ percent: 0, ts: 1797809994014n, resetsAt: 1797998400000n });
+
+  const session = { auth_method: "mtls", identity: { id: "u-1", username: "dev" } };
+  expect(toWireJson(GetSessionResponseSchema, fromWireJson(GetSessionResponseSchema, session))).toEqual(session);
 });

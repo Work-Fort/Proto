@@ -432,6 +432,429 @@ impl<'de> serde::Deserialize<'de> for AgentStateChanged {
         deserializer.deserialize_struct("workfort.adjutant.v1.AgentStateChanged", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for DrainBackgroundTask {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.r#type.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.adjutant.v1.DrainBackgroundTask", len)?;
+        if !self.r#type.is_empty() {
+            struct_ser.serialize_field("type", &self.r#type)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DrainBackgroundTask {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "type",
+            "name",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Type,
+            Name,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "type" => Ok(GeneratedField::Type),
+                            "name" => Ok(GeneratedField::Name),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DrainBackgroundTask;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.adjutant.v1.DrainBackgroundTask")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DrainBackgroundTask, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut r#type__ = None;
+                let mut name__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Type => {
+                            if r#type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("type"));
+                            }
+                            r#type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DrainBackgroundTask {
+                    r#type: r#type__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.adjutant.v1.DrainBackgroundTask", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DrainStatus {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.state.is_empty() {
+            len += 1;
+        }
+        if self.since.is_some() {
+            len += 1;
+        }
+        if self.profile_revision.is_some() {
+            len += 1;
+        }
+        if self.ready.is_some() {
+            len += 1;
+        }
+        if !self.error.is_empty() {
+            len += 1;
+        }
+        if self.healthy.is_some() {
+            len += 1;
+        }
+        if !self.unhealthy_reason.is_empty() {
+            len += 1;
+        }
+        if self.unhealthy_since.is_some() {
+            len += 1;
+        }
+        if !self.unhealthy_detail.is_empty() {
+            len += 1;
+        }
+        if !self.auth_refs.is_empty() {
+            len += 1;
+        }
+        if !self.secret_refs.is_empty() {
+            len += 1;
+        }
+        if !self.background_tasks.is_empty() {
+            len += 1;
+        }
+        if self.background_task_count.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.adjutant.v1.DrainStatus", len)?;
+        if !self.state.is_empty() {
+            struct_ser.serialize_field("state", &self.state)?;
+        }
+        if let Some(v) = self.since.as_ref() {
+            struct_ser.serialize_field("since", v)?;
+        }
+        if let Some(v) = self.profile_revision.as_ref() {
+            struct_ser.serialize_field("profile_revision", v)?;
+        }
+        if let Some(v) = self.ready.as_ref() {
+            struct_ser.serialize_field("ready", v)?;
+        }
+        if !self.error.is_empty() {
+            struct_ser.serialize_field("error", &self.error)?;
+        }
+        if let Some(v) = self.healthy.as_ref() {
+            struct_ser.serialize_field("healthy", v)?;
+        }
+        if !self.unhealthy_reason.is_empty() {
+            struct_ser.serialize_field("unhealthy_reason", &self.unhealthy_reason)?;
+        }
+        if let Some(v) = self.unhealthy_since.as_ref() {
+            struct_ser.serialize_field("unhealthy_since", v)?;
+        }
+        if !self.unhealthy_detail.is_empty() {
+            struct_ser.serialize_field("unhealthy_detail", &self.unhealthy_detail)?;
+        }
+        if !self.auth_refs.is_empty() {
+            struct_ser.serialize_field("auth_refs", &self.auth_refs)?;
+        }
+        if !self.secret_refs.is_empty() {
+            struct_ser.serialize_field("secret_refs", &self.secret_refs)?;
+        }
+        if !self.background_tasks.is_empty() {
+            struct_ser.serialize_field("background_tasks", &self.background_tasks)?;
+        }
+        if let Some(v) = self.background_task_count.as_ref() {
+            struct_ser.serialize_field("background_task_count", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DrainStatus {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "state",
+            "since",
+            "profile_revision",
+            "profileRevision",
+            "ready",
+            "error",
+            "healthy",
+            "unhealthy_reason",
+            "unhealthyReason",
+            "unhealthy_since",
+            "unhealthySince",
+            "unhealthy_detail",
+            "unhealthyDetail",
+            "auth_refs",
+            "authRefs",
+            "secret_refs",
+            "secretRefs",
+            "background_tasks",
+            "backgroundTasks",
+            "background_task_count",
+            "backgroundTaskCount",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            State,
+            Since,
+            ProfileRevision,
+            Ready,
+            Error,
+            Healthy,
+            UnhealthyReason,
+            UnhealthySince,
+            UnhealthyDetail,
+            AuthRefs,
+            SecretRefs,
+            BackgroundTasks,
+            BackgroundTaskCount,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "state" => Ok(GeneratedField::State),
+                            "since" => Ok(GeneratedField::Since),
+                            "profileRevision" | "profile_revision" => Ok(GeneratedField::ProfileRevision),
+                            "ready" => Ok(GeneratedField::Ready),
+                            "error" => Ok(GeneratedField::Error),
+                            "healthy" => Ok(GeneratedField::Healthy),
+                            "unhealthyReason" | "unhealthy_reason" => Ok(GeneratedField::UnhealthyReason),
+                            "unhealthySince" | "unhealthy_since" => Ok(GeneratedField::UnhealthySince),
+                            "unhealthyDetail" | "unhealthy_detail" => Ok(GeneratedField::UnhealthyDetail),
+                            "authRefs" | "auth_refs" => Ok(GeneratedField::AuthRefs),
+                            "secretRefs" | "secret_refs" => Ok(GeneratedField::SecretRefs),
+                            "backgroundTasks" | "background_tasks" => Ok(GeneratedField::BackgroundTasks),
+                            "backgroundTaskCount" | "background_task_count" => Ok(GeneratedField::BackgroundTaskCount),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DrainStatus;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.adjutant.v1.DrainStatus")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DrainStatus, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut state__ = None;
+                let mut since__ = None;
+                let mut profile_revision__ = None;
+                let mut ready__ = None;
+                let mut error__ = None;
+                let mut healthy__ = None;
+                let mut unhealthy_reason__ = None;
+                let mut unhealthy_since__ = None;
+                let mut unhealthy_detail__ = None;
+                let mut auth_refs__ = None;
+                let mut secret_refs__ = None;
+                let mut background_tasks__ = None;
+                let mut background_task_count__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::State => {
+                            if state__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("state"));
+                            }
+                            state__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Since => {
+                            if since__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("since"));
+                            }
+                            since__ = map_.next_value()?;
+                        }
+                        GeneratedField::ProfileRevision => {
+                            if profile_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("profileRevision"));
+                            }
+                            profile_revision__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Ready => {
+                            if ready__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ready"));
+                            }
+                            ready__ = map_.next_value()?;
+                        }
+                        GeneratedField::Error => {
+                            if error__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("error"));
+                            }
+                            error__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Healthy => {
+                            if healthy__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("healthy"));
+                            }
+                            healthy__ = map_.next_value()?;
+                        }
+                        GeneratedField::UnhealthyReason => {
+                            if unhealthy_reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unhealthyReason"));
+                            }
+                            unhealthy_reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UnhealthySince => {
+                            if unhealthy_since__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unhealthySince"));
+                            }
+                            unhealthy_since__ = map_.next_value()?;
+                        }
+                        GeneratedField::UnhealthyDetail => {
+                            if unhealthy_detail__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unhealthyDetail"));
+                            }
+                            unhealthy_detail__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AuthRefs => {
+                            if auth_refs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("authRefs"));
+                            }
+                            auth_refs__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SecretRefs => {
+                            if secret_refs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("secretRefs"));
+                            }
+                            secret_refs__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BackgroundTasks => {
+                            if background_tasks__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("backgroundTasks"));
+                            }
+                            background_tasks__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BackgroundTaskCount => {
+                            if background_task_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("backgroundTaskCount"));
+                            }
+                            background_task_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DrainStatus {
+                    state: state__.unwrap_or_default(),
+                    since: since__,
+                    profile_revision: profile_revision__,
+                    ready: ready__,
+                    error: error__.unwrap_or_default(),
+                    healthy: healthy__,
+                    unhealthy_reason: unhealthy_reason__.unwrap_or_default(),
+                    unhealthy_since: unhealthy_since__,
+                    unhealthy_detail: unhealthy_detail__.unwrap_or_default(),
+                    auth_refs: auth_refs__.unwrap_or_default(),
+                    secret_refs: secret_refs__.unwrap_or_default(),
+                    background_tasks: background_tasks__.unwrap_or_default(),
+                    background_task_count: background_task_count__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.adjutant.v1.DrainStatus", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for RunnerControlStatus {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

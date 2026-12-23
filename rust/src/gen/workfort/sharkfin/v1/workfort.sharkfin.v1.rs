@@ -661,6 +661,51 @@ pub struct AttachmentUrl {
     #[prost(string, tag="2")]
     pub url_expires_at: ::prost::alloc::string::String,
 }
+// The session calls at /api/v1/auth/session take no body: the credentials are
+// the Authorization header, mTLS or the session cookie. DELETE answers 204.
+
+/// SessionIdentity is the identity a session belongs to.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SessionIdentity {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="4")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub role: ::prost::alloc::string::String,
+    /// Effective groups. Sharkfin sends \[\] for none; the wire helpers leave it out.
+    #[prost(string, repeated, tag="6")]
+    pub groups: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CreateSessionResponse is the answer (201) of POST /api/v1/auth/session.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateSessionResponse {
+    /// Session token: a secret, never log it.
+    #[prost(string, tag="1")]
+    pub token: ::prost::alloc::string::String,
+    /// RFC 3339, UTC.
+    #[prost(string, tag="2")]
+    pub expires_at: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub identity: ::core::option::Option<SessionIdentity>,
+}
+/// GetSessionResponse is the answer of GET /api/v1/auth/session.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSessionResponse {
+    /// How the caller signed in. Open: "oidc", "mtls" or "session".
+    #[prost(string, tag="1")]
+    pub auth_method: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub identity: ::core::option::Option<SessionIdentity>,
+    /// RFC 3339, UTC. Only for callers with a session token.
+    #[prost(string, tag="3")]
+    pub expires_at: ::prost::alloc::string::String,
+}
 /// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
 /// server-sent events of GET /api/v1/wake/events (source: Sharkfin
 /// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
