@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's tool accounts: credentials for tools (not models), the grants that
+// give them to single agents, and the bindings an agent gets from its grants.
+//
+//   GET    /v1/tool-accounts                         -> array of ToolAccount
+//   POST   /v1/tool-accounts            ToolAccount  -> ToolAccount
+//   GET    /v1/tool-accounts/{id}                    -> ToolAccount
+//   PATCH  /v1/tool-accounts/{id}       ToolAccount  -> ToolAccount
+//   DELETE /v1/tool-accounts/{id}                    -> no body
+//   GET    /v1/tool-accounts/{id}/grants             -> array of ToolGrant
+//   PUT    /v1/tool-accounts/{id}/grants/{agent_id}  -> ToolGrant
+//   DELETE /v1/tool-accounts/{id}/grants/{agent_id}  -> no body
+//   GET    /v1/agents/me/tool-bindings               -> ListToolBindingsResponse
+//   GET    /v1/agents/{id}/tool-bindings             -> ListToolBindingsResponse
+//
+// The two arrays are bare JSON arrays with no wrapper object: decode each
+// element as the named type. POST sets only tool, name, description and
+// credential_source; PATCH only name, description and credential_source, and
+// a field left out stays as it is. ProtoJSON leaves out an empty string, so a
+// PATCH written from ToolAccount can't clear description.
+//
+// Accounts and grants need org-wide agent:manage. Bindings are read by the
+// agent itself, or with agent:manage on its team.
+
+// ToolCredentialSource says where a runtime finds a tool credential. It never
+// holds the secret itself.
+message ToolCredentialSource {
+  // How the runtime resolves ref. Today only "file": a read-only file the
+  // runtime mounts (for example a JSON config); a missing file must fail the
+  // tool closed. Open string so later kinds need no wire change; a runtime
+  // must also fail the tool closed on a kind it doesn't know.
+  string kind = 1;
+  // Bare credential name the runtime resolves (no path, no URL, no secret).
+  string ref = 2;
+}
+
+// ToolAccount is one set of credentials for one tool, separate from model
+// accounts (never used for model selection or auto-switch).
+message ToolAccount {
+  // Stable ID, "tac_" + 16 hex, assigned by Hive. Never reused; usage records
+  // key on it.
+  string id = 1;
+  // Tool ID, a slug (for example "web-search.brave"). Never changes.
+  string tool = 2;
+  // Unique slug for people.
+  string name = 3;
+  string description = 4;
+  ToolCredentialSource credential_source = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// ToolGrant is an explicit grant of a tool account to one agent (a lead or a
+// worker identity).
+message ToolGrant {
+  string tool_account_id = 1;
+  string agent_id = 2;
+  // Who granted it.
+  string granted_by = 3;
+  google.protobuf.Timestamp granted_at = 4;
+}
+
+// ToolBinding is what an authorized agent is given: one per granted tool
+// account. The "tool_bindings" field of Hive's provisioning response is a bare
+// JSON array of these, absent when the agent has no grant.
+message ToolBinding {
+  string tool = 1;
+  string tool_account_id = 2;
+  ToolCredentialSource credential_source = 3;
+}
+
+// ListToolBindingsResponse is the body of GET /v1/agents/me/tool-bindings and
+// GET /v1/agents/{id}/tool-bindings.
+message ListToolBindingsResponse {
+  // Left out of ProtoJSON when empty: the agent has no grant.
+  repeated ToolBinding bindings = 1;
+}

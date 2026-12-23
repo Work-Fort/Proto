@@ -1,0 +1,1 @@
+{"bindings":[{"tool":"ticket-tracker.example","tool_account_id":"tac_8899aabbccddeeff","credential_source":{"kind":"file","ref":"team-tickets"}},{"tool":"web-search.example","tool_account_id":"tac_0011223344556677","credential_source":{"kind":"file","ref":"research-search"}}]}
