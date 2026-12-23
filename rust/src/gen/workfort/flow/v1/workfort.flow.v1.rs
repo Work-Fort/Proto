@@ -498,6 +498,96 @@ pub struct ApprovalSubjectDetail {
 // Flow's work item search: GET /v1/items (source: Flow
 // internal/daemon/rest_search.go and rest_search_pr.go). Read by Combine.
 
+/// SearchWorkItemsRequest holds the query parameters of GET /v1/items, named as
+/// the fields. A repeated field is a parameter given once per entry; a field
+/// described as comma-separated is one parameter that matches any of its
+/// values. Different filters combine with AND. Every filter only narrows the
+/// items the caller may read: it never reveals an item or a subject they can't
+/// see.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchWorkItemsRequest {
+    /// Matches a work item ID (exact or prefix, with or without "wi_"), or part
+    /// of a title or description, ignoring case.
+    #[prost(string, tag="1")]
+    pub q: ::prost::alloc::string::String,
+    /// Maximum number of rows, 1 to 200. Unset is 15.
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+    /// Number of matching items to skip.
+    #[prost(int32, tag="3")]
+    pub offset: i32,
+    /// Comma-separated project IDs or keys.
+    #[prost(string, tag="4")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Comma-separated instance IDs or keys.
+    #[prost(string, tag="5")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// Comma-separated template IDs or keys.
+    #[prost(string, tag="6")]
+    pub template_id: ::prost::alloc::string::String,
+    /// Comma-separated: "me" (the caller), "unassigned", or a principal or
+    /// username.
+    #[prost(string, tag="7")]
+    pub assignee: ::prost::alloc::string::String,
+    /// Only open items waiting for the caller: assigned to them, or at a gate
+    /// that targets them and that they may still approve.
+    #[prost(bool, tag="8")]
+    pub needs_my_action: bool,
+    /// Narrows needs_my_action, and implies it: "assigned" or "approval".
+    #[prost(string, tag="9")]
+    pub action_kind: ::prost::alloc::string::String,
+    /// Comma-separated: "critical", "high", "normal", "low".
+    #[prost(string, tag="10")]
+    pub priority: ::prost::alloc::string::String,
+    /// "open", "closed" or "all". Unset is "open" with needs_my_action, else
+    /// "all".
+    #[prost(string, tag="11")]
+    pub state: ::prost::alloc::string::String,
+    /// Step type: "task" or "gate".
+    #[prost(string, tag="12")]
+    pub step_type: ::prost::alloc::string::String,
+    /// Comma-separated step IDs or keys.
+    #[prost(string, tag="13")]
+    pub step_id: ::prost::alloc::string::String,
+    /// "updated_desc" (default), "priority_desc", "created_desc" or "due_asc".
+    #[prost(string, tag="14")]
+    pub sort: ::prost::alloc::string::String,
+    /// Comma-separated repositories of the linked pull request: forge
+    /// "owner/name" or Combine repository.
+    #[prost(string, tag="15")]
+    pub pr_repo: ::prost::alloc::string::String,
+    /// Comma-separated numbers of the linked pull request.
+    #[prost(string, tag="16")]
+    pub pr_number: ::prost::alloc::string::String,
+    /// Only items linked to a pull request or a Combine branch.
+    #[prost(bool, tag="17")]
+    pub has_pr: bool,
+    /// Only items whose current gate visit has a frozen subject of exactly this
+    /// kind (ApprovalSubject.kind). Items not at a gate, and gates without a
+    /// subject, never match; subjects of earlier visits don't count. Combines
+    /// with needs_my_action.
+    #[prost(string, tag="18")]
+    pub subject_kind: ::prost::alloc::string::String,
+    /// Only items whose current gate visit has a frozen subject with all of
+    /// these action inputs. Each entry is "<key>:<value>", split on the first
+    /// ":", so a value may contain colons. Key and value match exactly, and
+    /// every entry must match (AND). Items not at a gate never match. Can be
+    /// used with or without subject_kind, and combines with needs_my_action.
+    ///
+    /// The keys are the action inputs named by the resolver of the gate step,
+    /// the machine values it resolved when the subject was frozen. They are not
+    /// ApprovalSubjectDetail keys, which are display text, and ApprovalSubject
+    /// doesn't carry them: Flow shows them nowhere else, so take them from the
+    /// documentation of the resolver.
+    ///
+    /// At most 8 entries, a key of 1 to 63 bytes and a value of at most 256
+    /// bytes. Above that, or without a ":", the answer is 400.
+    #[prost(string, repeated, tag="19")]
+    pub subject_action: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional parts of each row to add. Known: "subject" (WorkItemRow.subject).
+    #[prost(string, repeated, tag="20")]
+    pub include: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 /// SearchWorkItemsResponse is the body of GET /v1/items.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchWorkItemsResponse {
@@ -511,7 +601,7 @@ pub struct SearchWorkItemsResponse {
     pub total: ::core::option::Option<i32>,
 }
 /// WorkItemRow is one row of GET /v1/items.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct WorkItemRow {
     /// Work item ID ("wi_...").
     #[prost(string, tag="1")]
@@ -574,6 +664,12 @@ pub struct WorkItemRow {
     /// request nor a Combine branch.
     #[prost(message, optional, tag="23")]
     pub pr: ::core::option::Option<WorkItemPullRequest>,
+    /// Frozen subject of the item's current gate visit, the same as
+    /// ItemGate.subject. Set only when the request asks for it with
+    /// include=subject, and missing when the item is not at a gate or the gate
+    /// has no subject.
+    #[prost(message, optional, tag="24")]
+    pub subject: ::core::option::Option<ApprovalSubject>,
 }
 /// WorkItemPullRequest is the pull request and Combine branch of a work item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

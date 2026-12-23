@@ -1,0 +1,1 @@
+{"limit":50,"needs_my_action":true,"subject_kind":"container-image-deploy","subject_action":["destination:cluster-a","image:ghcr.io/work-fort/sample:v1.2.3"],"include":["subject"]}
