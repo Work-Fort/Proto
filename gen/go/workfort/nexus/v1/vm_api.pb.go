@@ -75,8 +75,12 @@ type CreateVmRequest struct {
 	SecretFiles   []*VmSecretFile         `protobuf:"bytes,34,rep,name=secret_files,json=secretFiles,proto3" json:"secret_files,omitempty"`
 	// "drop" (default) or "keep".
 	SecretFilesOnRestart string `protobuf:"bytes,35,opt,name=secret_files_on_restart,json=secretFilesOnRestart,proto3" json:"secret_files_on_restart,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Hive project the VM belongs to, beside owner.
+	ProjectId string `protobuf:"bytes,36,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Endpoints the VM declares. Nexus ignores their address.
+	Endpoints     []*VmEndpoint `protobuf:"bytes,37,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateVmRequest) Reset() {
@@ -352,6 +356,20 @@ func (x *CreateVmRequest) GetSecretFilesOnRestart() string {
 		return x.SecretFilesOnRestart
 	}
 	return ""
+}
+
+func (x *CreateVmRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *CreateVmRequest) GetEndpoints() []*VmEndpoint {
+	if x != nil {
+		return x.Endpoints
+	}
+	return nil
 }
 
 // VmDns is a VM's DNS configuration.
@@ -880,6 +898,10 @@ type Vm struct {
 	StoppedAt       string            `protobuf:"bytes,58,opt,name=stopped_at,json=stoppedAt,proto3" json:"stopped_at,omitempty"`
 	// Leases of the VM's remote devices, when Nexus reports them.
 	RemoteDevices []*RemoteDevice `protobuf:"bytes,59,rep,name=remote_devices,json=remoteDevices,proto3" json:"remote_devices,omitempty"`
+	// Hive project the VM belongs to, beside owner.
+	ProjectId string `protobuf:"bytes,60,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Endpoints the VM declares.
+	Endpoints     []*VmEndpoint `protobuf:"bytes,61,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1323,6 +1345,20 @@ func (x *Vm) GetStoppedAt() string {
 func (x *Vm) GetRemoteDevices() []*RemoteDevice {
 	if x != nil {
 		return x.RemoteDevices
+	}
+	return nil
+}
+
+func (x *Vm) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *Vm) GetEndpoints() []*VmEndpoint {
+	if x != nil {
+		return x.Endpoints
 	}
 	return nil
 }
@@ -3095,7 +3131,7 @@ var File_workfort_nexus_v1_vm_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1aworkfort/nexus/v1/vm.proto\"\xaf\v\n" +
+	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1aworkfort/nexus/v1/vm.proto\"\x8b\f\n" +
 	"\x0fCreateVmRequest\x12\x14\n" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3136,7 +3172,10 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\tprincipal\x18  \x01(\tR\tprincipal\x12N\n" +
 	"\x0eremote_devices\x18! \x03(\v2'.workfort.nexus.v1.RemoteDeviceSelectorR\rremoteDevices\x12B\n" +
 	"\fsecret_files\x18\" \x03(\v2\x1f.workfort.nexus.v1.VmSecretFileR\vsecretFiles\x125\n" +
-	"\x17secret_files_on_restart\x18# \x01(\tR\x14secretFilesOnRestart\x1a9\n" +
+	"\x17secret_files_on_restart\x18# \x01(\tR\x14secretFilesOnRestart\x12\x1d\n" +
+	"\n" +
+	"project_id\x18$ \x01(\tR\tprojectId\x12;\n" +
+	"\tendpoints\x18% \x03(\v2\x1d.workfort.nexus.v1.VmEndpointR\tendpoints\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a6\n" +
@@ -3179,7 +3218,7 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\flast_failure\x18\x04 \x01(\tR\vlastFailure\x12&\n" +
 	"\x0flast_failure_at\x18\x05 \x01(\tR\rlastFailureAt\x12\x1d\n" +
 	"\n" +
-	"last_error\x18\x06 \x01(\tR\tlastError\"\x93\x11\n" +
+	"last_error\x18\x06 \x01(\tR\tlastError\"\xef\x11\n" +
 	"\x02Vm\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12\x14\n" +
@@ -3251,7 +3290,10 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"started_at\x189 \x01(\tR\tstartedAt\x12\x1d\n" +
 	"\n" +
 	"stopped_at\x18: \x01(\tR\tstoppedAt\x12F\n" +
-	"\x0eremote_devices\x18; \x03(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\rremoteDevices\x1a6\n" +
+	"\x0eremote_devices\x18; \x03(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\rremoteDevices\x12\x1d\n" +
+	"\n" +
+	"project_id\x18< \x01(\tR\tprojectId\x12;\n" +
+	"\tendpoints\x18= \x03(\v2\x1d.workfort.nexus.v1.VmEndpointR\tendpoints\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
@@ -3468,7 +3510,8 @@ var file_workfort_nexus_v1_vm_api_proto_goTypes = []any{
 	nil,                           // 35: workfort.nexus.v1.Vm.LabelsEntry
 	nil,                           // 36: workfort.nexus.v1.PatchVmEnvRequest.SetEntry
 	nil,                           // 37: workfort.nexus.v1.NodePeer.LabelsEntry
-	(*VmHold)(nil),                // 38: workfort.nexus.v1.VmHold
+	(*VmEndpoint)(nil),            // 38: workfort.nexus.v1.VmEndpoint
+	(*VmHold)(nil),                // 39: workfort.nexus.v1.VmHold
 }
 var file_workfort_nexus_v1_vm_api_proto_depIdxs = []int32{
 	32, // 0: workfort.nexus.v1.CreateVmRequest.labels:type_name -> workfort.nexus.v1.CreateVmRequest.LabelsEntry
@@ -3477,29 +3520,31 @@ var file_workfort_nexus_v1_vm_api_proto_depIdxs = []int32{
 	33, // 3: workfort.nexus.v1.CreateVmRequest.env:type_name -> workfort.nexus.v1.CreateVmRequest.EnvEntry
 	18, // 4: workfort.nexus.v1.CreateVmRequest.remote_devices:type_name -> workfort.nexus.v1.RemoteDeviceSelector
 	2,  // 5: workfort.nexus.v1.CreateVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
-	5,  // 6: workfort.nexus.v1.VmHealthCheck.http:type_name -> workfort.nexus.v1.VmHttpHealthCheck
-	1,  // 7: workfort.nexus.v1.Vm.dns:type_name -> workfort.nexus.v1.VmDns
-	38, // 8: workfort.nexus.v1.Vm.hold:type_name -> workfort.nexus.v1.VmHold
-	4,  // 9: workfort.nexus.v1.Vm.health_check:type_name -> workfort.nexus.v1.VmHealthCheck
-	6,  // 10: workfort.nexus.v1.Vm.health:type_name -> workfort.nexus.v1.VmHealth
-	34, // 11: workfort.nexus.v1.Vm.env:type_name -> workfort.nexus.v1.Vm.EnvEntry
-	3,  // 12: workfort.nexus.v1.Vm.secrets:type_name -> workfort.nexus.v1.VmSecretInfo
-	35, // 13: workfort.nexus.v1.Vm.labels:type_name -> workfort.nexus.v1.Vm.LabelsEntry
-	8,  // 14: workfort.nexus.v1.Vm.share_mounts:type_name -> workfort.nexus.v1.VmShareMount
-	19, // 15: workfort.nexus.v1.Vm.remote_devices:type_name -> workfort.nexus.v1.RemoteDevice
-	2,  // 16: workfort.nexus.v1.StartVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
-	36, // 17: workfort.nexus.v1.PatchVmEnvRequest.set:type_name -> workfort.nexus.v1.PatchVmEnvRequest.SetEntry
-	20, // 18: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	25, // 19: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
-	27, // 20: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
-	29, // 21: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
-	37, // 22: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
-	30, // 23: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	38, // 6: workfort.nexus.v1.CreateVmRequest.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
+	5,  // 7: workfort.nexus.v1.VmHealthCheck.http:type_name -> workfort.nexus.v1.VmHttpHealthCheck
+	1,  // 8: workfort.nexus.v1.Vm.dns:type_name -> workfort.nexus.v1.VmDns
+	39, // 9: workfort.nexus.v1.Vm.hold:type_name -> workfort.nexus.v1.VmHold
+	4,  // 10: workfort.nexus.v1.Vm.health_check:type_name -> workfort.nexus.v1.VmHealthCheck
+	6,  // 11: workfort.nexus.v1.Vm.health:type_name -> workfort.nexus.v1.VmHealth
+	34, // 12: workfort.nexus.v1.Vm.env:type_name -> workfort.nexus.v1.Vm.EnvEntry
+	3,  // 13: workfort.nexus.v1.Vm.secrets:type_name -> workfort.nexus.v1.VmSecretInfo
+	35, // 14: workfort.nexus.v1.Vm.labels:type_name -> workfort.nexus.v1.Vm.LabelsEntry
+	8,  // 15: workfort.nexus.v1.Vm.share_mounts:type_name -> workfort.nexus.v1.VmShareMount
+	19, // 16: workfort.nexus.v1.Vm.remote_devices:type_name -> workfort.nexus.v1.RemoteDevice
+	38, // 17: workfort.nexus.v1.Vm.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
+	2,  // 18: workfort.nexus.v1.StartVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
+	36, // 19: workfort.nexus.v1.PatchVmEnvRequest.set:type_name -> workfort.nexus.v1.PatchVmEnvRequest.SetEntry
+	20, // 20: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	25, // 21: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
+	27, // 22: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
+	29, // 23: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
+	37, // 24: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
+	30, // 25: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_vm_api_proto_init() }

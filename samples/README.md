@@ -193,6 +193,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/vm_event_held.json` | `workfort.nexus.v1.VmEvent` (`vm.held`; typed hold plus the legacy metadata copy) |
 | `nexus/v1/vm_event_released_stopped.json` | `workfort.nexus.v1.VmEvent` (`vm.released`, outcome `stopped`) |
 | `nexus/v1/vm_ref_held.json` | `workfort.nexus.v1.VmRef` (held and paused) |
+| `nexus/v1/vm_ref_endpoints.json` | `workfort.nexus.v1.VmRef` (project, a published endpoint and a metrics endpoint) |
+| `nexus/v1/vm_event_moved.json` | `workfort.nexus.v1.VmEvent` (`vm.moved`; `node_id` is the new node) |
+| `nexus/v1/vm_log_event.json` | `workfort.nexus.v1.VmLogEvent` (partial line on `stderr`) |
+| `nexus/v1/vm_log_event_untagged.json` | `workfort.nexus.v1.VmLogEvent` (older log: no `stream` or `time`) |
 | `nexus/v1/list_cloud_pools_response.json` | `workfort.nexus.v1.ListCloudPoolsResponse` (`GET /v1/cloud/pools`) |
 | `nexus/v1/cloud_pool_detail.json` | `workfort.nexus.v1.CloudPool` (admin detail, `GET /v1/cloud/pools/{name}`) |
 | `nexus/v1/cloud_pool_check.json` | `workfort.nexus.v1.CloudPoolCheck` (`POST /v1/cloud/pools/{name}/check`) |

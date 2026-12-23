@@ -1,0 +1,1 @@
+{"id":"vm_5e6f7a8b","name":"wiki","node_id":"node_a","owner":"wiki-lead","state":"running","project_id":"prj_wiki","endpoints":[{"name":"admin","port":8080,"protocol":"http","roles":["ui","admin"],"address":"192.0.2.10:30080"},{"name":"stats","port":9090,"protocol":"http","roles":["metrics"],"path":"/metrics"}]}

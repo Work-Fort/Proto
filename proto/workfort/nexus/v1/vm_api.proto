@@ -63,6 +63,10 @@ message CreateVmRequest {
   repeated VmSecretFile secret_files = 34;
   // "drop" (default) or "keep".
   string secret_files_on_restart = 35;
+  // Hive project the VM belongs to, beside owner.
+  string project_id = 36;
+  // Endpoints the VM declares. Nexus ignores their address.
+  repeated VmEndpoint endpoints = 37;
 }
 
 // VmDns is a VM's DNS configuration.
@@ -196,6 +200,10 @@ message Vm {
   string stopped_at = 58;
   // Leases of the VM's remote devices, when Nexus reports them.
   repeated RemoteDevice remote_devices = 59;
+  // Hive project the VM belongs to, beside owner.
+  string project_id = 60;
+  // Endpoints the VM declares.
+  repeated VmEndpoint endpoints = 61;
 }
 
 // VmShareMount says how a host share is mounted.

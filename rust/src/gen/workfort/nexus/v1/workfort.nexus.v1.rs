@@ -580,18 +580,74 @@ pub struct VmRef {
     /// The VM is frozen (state "paused"); its memory and processes are kept.
     #[prost(bool, tag="13")]
     pub paused: bool,
+    /// Opaque ID of the Hive project the VM belongs to. It stands beside owner
+    /// and does not replace it. Empty when the VM has no project.
+    #[prost(string, tag="14")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Endpoints the VM declares.
+    #[prost(message, repeated, tag="15")]
+    pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
+}
+/// VmEndpoint is a network endpoint that a VM declares: a port something inside
+/// the VM listens on.
+///
+/// Reachability depends on the roles. An endpoint with the role "metrics" is
+/// scraped through Nexus, on the node's own mTLS listener:
+///
+///    GET /v1/vms/{id}/endpoints/{name}/metrics
+///
+/// Nexus forwards the request to port and path inside the VM. A metrics-only
+/// right covers this route and nothing else. An endpoint with any other role,
+/// or none, is published on a host port of the node; see address.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmEndpoint {
+    /// Unique within the VM. It names the endpoint in paths.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Port inside the VM, 1 to 65535. Not the host port; see address.
+    #[prost(uint32, tag="2")]
+    pub port: u32,
+    /// Open lowercase protocol: "http", "https", "tcp", "tls" or "udp". "udp" is
+    /// reserved: Nexus does not serve it yet.
+    #[prost(string, tag="3")]
+    pub protocol: ::prost::alloc::string::String,
+    /// Free-form lowercase strings for what the endpoint is for (for example
+    /// "metrics", "ui"). Never a closed list: readers ignore roles they don't
+    /// know. They grant nothing.
+    #[prost(string, repeated, tag="4")]
+    pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// HTTP path to scrape, for the role "metrics". Empty means "/metrics".
+    #[prost(string, tag="5")]
+    pub path: ::prost::alloc::string::String,
+    /// Where the published endpoint is reached: "<address>:<host port>", with an
+    /// IPv6 address in brackets. The address is the node's advertised address,
+    /// which the operator configures; Nexus never guesses it. Output only: Nexus
+    /// sets this field and ignores it in requests. Empty while the endpoint is not
+    /// published, which includes endpoints that only have the role "metrics". It
+    /// can change when the VM moves.
+    #[prost(string, tag="6")]
+    pub address: ::prost::alloc::string::String,
 }
 /// VmEvent is a VM or worker lifecycle event, carried both by the
 /// `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
-/// payloads.
+/// payloads. Webhooks are signed; the signature is in the headers (see
+/// workfort.common.v1.WebhookEnvelope).
+///
+/// The lifecycle events are "created", "started", "stopped", "deleted" and
+/// "moved". They are only a nudge: an event can be lost, repeated or arrive out
+/// of order, and a move can show up as a stop and a start in either order. So
+/// consumers never build their state from events alone. They reconcile against
+/// `GET /v1/vms` when they start and periodically. That list covers one node,
+/// so ask every node until there is a cluster-wide VM directory.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VmEvent {
     #[prost(message, optional, tag="1")]
     pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
     /// Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
     /// "health_error", "health_restart", "gave_up", "created", "started",
-    /// "draining", "stopped", "deleted", "held", "released", "paused",
-    /// "resumed".
+    /// "draining", "stopped", "deleted", "moved", "held", "released", "paused",
+    /// "resumed". "moved" is sent by the node that runs the VM after the move,
+    /// and node_id is that node.
     #[prost(string, tag="2")]
     pub r#type: ::prost::alloc::string::String,
     /// Opaque VM ID.
@@ -639,6 +695,52 @@ pub struct VmEvent {
     /// on explicit request), "released" (it was not paused).
     #[prost(string, tag="17")]
     pub release_outcome: ::prost::alloc::string::String,
+    /// Opaque ID of the VM's Hive project, as in VmRef.
+    #[prost(string, tag="18")]
+    pub project_id: ::prost::alloc::string::String,
+    /// The VM's endpoints after the event, as in VmRef.
+    #[prost(message, repeated, tag="19")]
+    pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
+}
+/// VmLogEvent is one line of a VM's output, sent as ProtoJSON in the SSE stream
+/// of `GET /v1/vms/{id}/logs?follow=true`.
+///
+/// Reading logs needs the `vm:logs` right, which is separate from `vm:exec` and
+/// grants nothing else.
+///
+/// Keepalive: Nexus sends an SSE comment at least every 15 seconds while there
+/// is no output, so proxies don't cut a quiet stream. Readers ignore it.
+///
+/// Resuming: Nexus sets the SSE `id` of each event to its offset. After a
+/// reconnect, a reader resumes from the last offset it received, which leaves no
+/// gap: it sends the query parameter `offset=<offset>`, or the SSE
+/// `Last-Event-ID` header with the same value. The event at that offset is sent
+/// again; drop it. `tail=` is the fallback without an offset: it sends the last
+/// lines again, so ask for enough to cover the break and expect repeated lines.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmLogEvent {
+    /// Opaque VM ID.
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// The text without its line break. ANSI escape sequences are kept. Bytes that
+    /// are not valid UTF-8 are replaced, so never compute an offset from its
+    /// length.
+    #[prost(string, tag="2")]
+    pub line: ::prost::alloc::string::String,
+    /// The line continues in the next event of the same stream.
+    #[prost(bool, tag="3")]
+    pub partial: bool,
+    /// Open lowercase stream: "stdout" or "stderr". Empty when unknown, as in
+    /// older logs.
+    #[prost(string, tag="4")]
+    pub stream: ::prost::alloc::string::String,
+    /// When Nexus received the line. Absent when unknown, as in older logs.
+    #[prost(message, optional, tag="5")]
+    pub time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Byte offset in the VM's log at which this event starts. Opaque to readers
+    /// except for resuming. A JSON string in ProtoJSON.
+    #[prost(int64, tag="6")]
+    pub offset: i64,
 }
 /// VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
 /// (restart policy, health restart, reaper, wake, API start) except an
@@ -786,6 +888,12 @@ pub struct CreateVmRequest {
     /// "drop" (default) or "keep".
     #[prost(string, tag="35")]
     pub secret_files_on_restart: ::prost::alloc::string::String,
+    /// Hive project the VM belongs to, beside owner.
+    #[prost(string, tag="36")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Endpoints the VM declares. Nexus ignores their address.
+    #[prost(message, repeated, tag="37")]
+    pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
 }
 /// VmDns is a VM's DNS configuration.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1006,6 +1114,12 @@ pub struct Vm {
     /// Leases of the VM's remote devices, when Nexus reports them.
     #[prost(message, repeated, tag="59")]
     pub remote_devices: ::prost::alloc::vec::Vec<RemoteDevice>,
+    /// Hive project the VM belongs to, beside owner.
+    #[prost(string, tag="60")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Endpoints the VM declares.
+    #[prost(message, repeated, tag="61")]
+    pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
 }
 /// VmShareMount says how a host share is mounted.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
