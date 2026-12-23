@@ -91,6 +91,7 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
 | Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | `DrainStatus` (`adjutant/v1/drain.proto`) | Defined |
 | Nexus → Hive | permission check | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
+| Nexus → Pylon | VM lifecycle webhooks (`vm.created`, `vm.started`, `vm.stopped`, `vm.deleted`, `vm.moved`) | `VmEvent` with `VmEndpoint` (`nexus/v1/vm.proto`) | Defined; not sent yet |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
 | Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |

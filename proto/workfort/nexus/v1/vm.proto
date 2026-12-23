@@ -30,17 +30,64 @@ message VmRef {
   VmHold hold = 12;
   // The VM is frozen (state "paused"); its memory and processes are kept.
   bool paused = 13;
+  // Opaque ID of the Hive project the VM belongs to. It stands beside owner
+  // and does not replace it. Empty when the VM has no project.
+  string project_id = 14;
+  // Endpoints the VM declares.
+  repeated VmEndpoint endpoints = 15;
+}
+
+// VmEndpoint is a network endpoint that a VM declares: a port something inside
+// the VM listens on.
+//
+// Reachability depends on the roles. An endpoint with the role "metrics" is
+// scraped through Nexus, on the node's own mTLS listener:
+//
+//   GET /v1/vms/{id}/endpoints/{name}/metrics
+//
+// Nexus forwards the request to port and path inside the VM. A metrics-only
+// right covers this route and nothing else. An endpoint with any other role,
+// or none, is published on a host port of the node; see address.
+message VmEndpoint {
+  // Unique within the VM. It names the endpoint in paths.
+  string name = 1;
+  // Port inside the VM, 1 to 65535. Not the host port; see address.
+  uint32 port = 2;
+  // Open lowercase protocol: "http", "https", "tcp", "tls" or "udp". "udp" is
+  // reserved: Nexus does not serve it yet.
+  string protocol = 3;
+  // Free-form lowercase strings for what the endpoint is for (for example
+  // "metrics", "ui"). Never a closed list: readers ignore roles they don't
+  // know. They grant nothing.
+  repeated string roles = 4;
+  // HTTP path to scrape, for the role "metrics". Empty means "/metrics".
+  string path = 5;
+  // Where the published endpoint is reached: "<node VPN address>:<host port>",
+  // with an IPv6 address in brackets. Output only: Nexus sets it and ignores
+  // it in requests. Empty while the endpoint is not published, which includes
+  // endpoints that only have the role "metrics". It can change when the VM
+  // moves.
+  string address = 6;
 }
 
 // VmEvent is a VM or worker lifecycle event, carried both by the
 // `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
-// payloads.
+// payloads. Webhooks are signed; the signature is in the headers (see
+// workfort.common.v1.WebhookEnvelope).
+//
+// The lifecycle events are "created", "started", "stopped", "deleted" and
+// "moved". They are only a nudge: an event can be lost, repeated or arrive out
+// of order, and a move can show up as a stop and a start in either order. So
+// consumers never build their state from events alone. They reconcile against
+// `GET /v1/vms` when they start and periodically. That list covers one node,
+// so ask every node until there is a cluster-wide VM directory.
 message VmEvent {
   workfort.common.v1.EventMeta meta = 1;
   // Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
   // "health_error", "health_restart", "gave_up", "created", "started",
-  // "draining", "stopped", "deleted", "held", "released", "paused",
-  // "resumed".
+  // "draining", "stopped", "deleted", "moved", "held", "released", "paused",
+  // "resumed". "moved" is sent by the node that runs the VM after the move,
+  // and node_id is that node.
   string type = 2;
   // Opaque VM ID.
   string vm_id = 3;
@@ -72,6 +119,42 @@ message VmEvent {
   // stopped, so its next start is a fresh launch), "resumed" (it was thawed
   // on explicit request), "released" (it was not paused).
   string release_outcome = 17;
+  // Opaque ID of the VM's Hive project, as in VmRef.
+  string project_id = 18;
+  // The VM's endpoints after the event, as in VmRef.
+  repeated VmEndpoint endpoints = 19;
+}
+
+// VmLogEvent is one line of a VM's output, sent as ProtoJSON in the SSE stream
+// of `GET /v1/vms/{id}/logs?follow=true`.
+//
+// Reading logs needs the `vm:logs` right, which is separate from `vm:exec` and
+// grants nothing else.
+//
+// Keepalive: Nexus sends an SSE comment at least every 15 seconds while there
+// is no output, so proxies don't cut a quiet stream. Readers ignore it.
+//
+// Resuming: after a reconnect, a reader resumes from the last offset it
+// received, which leaves no gap. The event at that offset is sent again; drop
+// it. `tail=` is the fallback without an offset: it sends the last lines again,
+// so ask for enough to cover the break and expect repeated lines.
+message VmLogEvent {
+  // Opaque VM ID.
+  string vm_id = 1;
+  // The text without its line break. ANSI escape sequences are kept. Bytes that
+  // are not valid UTF-8 are replaced, so never compute an offset from its
+  // length.
+  string line = 2;
+  // The line continues in the next event of the same stream.
+  bool partial = 3;
+  // Open lowercase stream: "stdout" or "stderr". Empty when unknown, as in
+  // older logs.
+  string stream = 4;
+  // When Nexus received the line. Absent when unknown, as in older logs.
+  google.protobuf.Timestamp time = 5;
+  // Byte offset in the VM's log at which this event starts. Opaque to readers
+  // except for resuming. A JSON string in ProtoJSON.
+  int64 offset = 6;
 }
 
 // VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM

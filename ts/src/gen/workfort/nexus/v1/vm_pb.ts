@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/vm.proto.
  */
 export const file_workfort_nexus_v1_vm: GenFile = /*@__PURE__*/
-  fileDesc("Chp3b3JrZm9ydC9uZXh1cy92MS92bS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEivwIKBVZtUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHbm9kZV9pZBgDIAEoCRINCgVvd25lchgEIAEoCRIPCgdydW5zX2FzGAUgASgJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSEAoIZHJhaW5pbmcYCSABKAgSDAoEdGFncxgKIAMoCRI0CgZsYWJlbHMYCyADKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbVJlZi5MYWJlbHNFbnRyeRInCgRob2xkGAwgASgLMhkud29ya2ZvcnQubmV4dXMudjEuVm1Ib2xkEg4KBnBhdXNlZBgNIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIp8ECgdWbUV2ZW50EisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEgwKBHR5cGUYAiABKAkSDQoFdm1faWQYAyABKAkSDwoHdm1fbmFtZRgEIAEoCRIPCgdub2RlX2lkGAUgASgJEg0KBW93bmVyGAYgASgJEg8KB3J1bnNfYXMYByABKAkSDQoFc3RhdGUYCCABKAkSFgoJZXhpdF9jb2RlGAkgASgFSACIAQESDgoGcmVhc29uGAogASgJEi0KCXRpbWVzdGFtcBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoOZHJhaW5fZGVhZGxpbmUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHRhZ3MYDSADKAkSNgoGbGFiZWxzGA4gAygLMiYud29ya2ZvcnQubmV4dXMudjEuVm1FdmVudC5MYWJlbHNFbnRyeRIpCghtZXRhZGF0YRgPIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSJwoEaG9sZBgQIAEoCzIZLndvcmtmb3J0Lm5leHVzLnYxLlZtSG9sZBIXCg9yZWxlYXNlX291dGNvbWUYESABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlIl4KBlZtSG9sZBIMCgRoZWxkGAEgASgIEhIKCmdlbmVyYXRpb24YAiABKA0SDwoHaG9sZF9pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkSEQoJcHJpbmNpcGFsGAUgASgJIjAKDUhvbGRWbVJlcXVlc3QSDwoHaG9sZF9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiRQoQUmVsZWFzZVZtUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgNEg0KBWZvcmNlGAIgASgIEg4KBnJlc3VtZRgDIAEoCEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
+  fileDesc("Chp3b3JrZm9ydC9uZXh1cy92MS92bS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEihQMKBVZtUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHbm9kZV9pZBgDIAEoCRINCgVvd25lchgEIAEoCRIPCgdydW5zX2FzGAUgASgJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSEAoIZHJhaW5pbmcYCSABKAgSDAoEdGFncxgKIAMoCRI0CgZsYWJlbHMYCyADKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbVJlZi5MYWJlbHNFbnRyeRInCgRob2xkGAwgASgLMhkud29ya2ZvcnQubmV4dXMudjEuVm1Ib2xkEg4KBnBhdXNlZBgNIAEoCBISCgpwcm9qZWN0X2lkGA4gASgJEjAKCWVuZHBvaW50cxgPIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLlZtRW5kcG9pbnQaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJoCgpWbUVuZHBvaW50EgwKBG5hbWUYASABKAkSDAoEcG9ydBgCIAEoDRIQCghwcm90b2NvbBgDIAEoCRINCgVyb2xlcxgEIAMoCRIMCgRwYXRoGAUgASgJEg8KB2FkZHJlc3MYBiABKAki5QQKB1ZtRXZlbnQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDAoEdHlwZRgCIAEoCRINCgV2bV9pZBgDIAEoCRIPCgd2bV9uYW1lGAQgASgJEg8KB25vZGVfaWQYBSABKAkSDQoFb3duZXIYBiABKAkSDwoHcnVuc19hcxgHIAEoCRINCgVzdGF0ZRgIIAEoCRIWCglleGl0X2NvZGUYCSABKAVIAIgBARIOCgZyZWFzb24YCiABKAkSLQoJdGltZXN0YW1wGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5kcmFpbl9kZWFkbGluZRgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdGFncxgNIAMoCRI2CgZsYWJlbHMYDiADKAsyJi53b3JrZm9ydC5uZXh1cy52MS5WbUV2ZW50LkxhYmVsc0VudHJ5EikKCG1ldGFkYXRhGA8gASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBInCgRob2xkGBAgASgLMhkud29ya2ZvcnQubmV4dXMudjEuVm1Ib2xkEhcKD3JlbGVhc2Vfb3V0Y29tZRgRIAEoCRISCgpwcm9qZWN0X2lkGBIgASgJEjAKCWVuZHBvaW50cxgTIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLlZtRW5kcG9pbnQaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfZXhpdF9jb2RlIoQBCgpWbUxvZ0V2ZW50Eg0KBXZtX2lkGAEgASgJEgwKBGxpbmUYAiABKAkSDwoHcGFydGlhbBgDIAEoCBIOCgZzdHJlYW0YBCABKAkSKAoEdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGb2Zmc2V0GAYgASgDIl4KBlZtSG9sZBIMCgRoZWxkGAEgASgIEhIKCmdlbmVyYXRpb24YAiABKA0SDwoHaG9sZF9pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkSEQoJcHJpbmNpcGFsGAUgASgJIjAKDUhvbGRWbVJlcXVlc3QSDwoHaG9sZF9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiRQoQUmVsZWFzZVZtUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgNEg0KBWZvcmNlGAIgASgIEg4KBnJlc3VtZRgDIAEoCEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
 
 /**
  * VmRef identifies a Nexus VM or worker and its current state.
@@ -99,6 +99,21 @@ export type VmRef = Message<"workfort.nexus.v1.VmRef"> & {
    * @generated from field: bool paused = 13;
    */
   paused: boolean;
+
+  /**
+   * Opaque ID of the Hive project the VM belongs to. It stands beside owner
+   * and does not replace it. Empty when the VM has no project.
+   *
+   * @generated from field: string project_id = 14;
+   */
+  projectId: string;
+
+  /**
+   * Endpoints the VM declares.
+   *
+   * @generated from field: repeated workfort.nexus.v1.VmEndpoint endpoints = 15;
+   */
+  endpoints: VmEndpoint[];
 };
 
 /**
@@ -109,9 +124,90 @@ export const VmRefSchema: GenMessage<VmRef> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_vm, 0);
 
 /**
+ * VmEndpoint is a network endpoint that a VM declares: a port something inside
+ * the VM listens on.
+ *
+ * Reachability depends on the roles. An endpoint with the role "metrics" is
+ * scraped through Nexus, on the node's own mTLS listener:
+ *
+ *   GET /v1/vms/{id}/endpoints/{name}/metrics
+ *
+ * Nexus forwards the request to port and path inside the VM. A metrics-only
+ * right covers this route and nothing else. An endpoint with any other role,
+ * or none, is published on a host port of the node; see address.
+ *
+ * @generated from message workfort.nexus.v1.VmEndpoint
+ */
+export type VmEndpoint = Message<"workfort.nexus.v1.VmEndpoint"> & {
+  /**
+   * Unique within the VM. It names the endpoint in paths.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Port inside the VM, 1 to 65535. Not the host port; see address.
+   *
+   * @generated from field: uint32 port = 2;
+   */
+  port: number;
+
+  /**
+   * Open lowercase protocol: "http", "https", "tcp", "tls" or "udp". "udp" is
+   * reserved: Nexus does not serve it yet.
+   *
+   * @generated from field: string protocol = 3;
+   */
+  protocol: string;
+
+  /**
+   * Free-form lowercase strings for what the endpoint is for (for example
+   * "metrics", "ui"). Never a closed list: readers ignore roles they don't
+   * know. They grant nothing.
+   *
+   * @generated from field: repeated string roles = 4;
+   */
+  roles: string[];
+
+  /**
+   * HTTP path to scrape, for the role "metrics". Empty means "/metrics".
+   *
+   * @generated from field: string path = 5;
+   */
+  path: string;
+
+  /**
+   * Where the published endpoint is reached: "<node VPN address>:<host port>",
+   * with an IPv6 address in brackets. Output only: Nexus sets it and ignores
+   * it in requests. Empty while the endpoint is not published, which includes
+   * endpoints that only have the role "metrics". It can change when the VM
+   * moves.
+   *
+   * @generated from field: string address = 6;
+   */
+  address: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.VmEndpoint.
+ * Use `create(VmEndpointSchema)` to create a new message.
+ */
+export const VmEndpointSchema: GenMessage<VmEndpoint> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm, 1);
+
+/**
  * VmEvent is a VM or worker lifecycle event, carried both by the
  * `GET /v1/vms/events` SSE stream and by Standard Webhooks `vm.<type>`
- * payloads.
+ * payloads. Webhooks are signed; the signature is in the headers (see
+ * workfort.common.v1.WebhookEnvelope).
+ *
+ * The lifecycle events are "created", "started", "stopped", "deleted" and
+ * "moved". They are only a nudge: an event can be lost, repeated or arrive out
+ * of order, and a move can show up as a stop and a start in either order. So
+ * consumers never build their state from events alone. They reconcile against
+ * `GET /v1/vms` when they start and periodically. That list covers one node,
+ * so ask every node until there is a cluster-wide VM directory.
  *
  * @generated from message workfort.nexus.v1.VmEvent
  */
@@ -124,8 +220,9 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
   /**
    * Open lowercase event type: "exited", "reaped", "healthy", "unhealthy",
    * "health_error", "health_restart", "gave_up", "created", "started",
-   * "draining", "stopped", "deleted", "held", "released", "paused",
-   * "resumed".
+   * "draining", "stopped", "deleted", "moved", "held", "released", "paused",
+   * "resumed". "moved" is sent by the node that runs the VM after the move,
+   * and node_id is that node.
    *
    * @generated from field: string type = 2;
    */
@@ -229,6 +326,20 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
    * @generated from field: string release_outcome = 17;
    */
   releaseOutcome: string;
+
+  /**
+   * Opaque ID of the VM's Hive project, as in VmRef.
+   *
+   * @generated from field: string project_id = 18;
+   */
+  projectId: string;
+
+  /**
+   * The VM's endpoints after the event, as in VmRef.
+   *
+   * @generated from field: repeated workfort.nexus.v1.VmEndpoint endpoints = 19;
+   */
+  endpoints: VmEndpoint[];
 };
 
 /**
@@ -236,7 +347,79 @@ export type VmEvent = Message<"workfort.nexus.v1.VmEvent"> & {
  * Use `create(VmEventSchema)` to create a new message.
  */
 export const VmEventSchema: GenMessage<VmEvent> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm, 1);
+  messageDesc(file_workfort_nexus_v1_vm, 2);
+
+/**
+ * VmLogEvent is one line of a VM's output, sent as ProtoJSON in the SSE stream
+ * of `GET /v1/vms/{id}/logs?follow=true`.
+ *
+ * Reading logs needs the `vm:logs` right, which is separate from `vm:exec` and
+ * grants nothing else.
+ *
+ * Keepalive: Nexus sends an SSE comment at least every 15 seconds while there
+ * is no output, so proxies don't cut a quiet stream. Readers ignore it.
+ *
+ * Resuming: after a reconnect, a reader resumes from the last offset it
+ * received, which leaves no gap. The event at that offset is sent again; drop
+ * it. `tail=` is the fallback without an offset: it sends the last lines again,
+ * so ask for enough to cover the break and expect repeated lines.
+ *
+ * @generated from message workfort.nexus.v1.VmLogEvent
+ */
+export type VmLogEvent = Message<"workfort.nexus.v1.VmLogEvent"> & {
+  /**
+   * Opaque VM ID.
+   *
+   * @generated from field: string vm_id = 1;
+   */
+  vmId: string;
+
+  /**
+   * The text without its line break. ANSI escape sequences are kept. Bytes that
+   * are not valid UTF-8 are replaced, so never compute an offset from its
+   * length.
+   *
+   * @generated from field: string line = 2;
+   */
+  line: string;
+
+  /**
+   * The line continues in the next event of the same stream.
+   *
+   * @generated from field: bool partial = 3;
+   */
+  partial: boolean;
+
+  /**
+   * Open lowercase stream: "stdout" or "stderr". Empty when unknown, as in
+   * older logs.
+   *
+   * @generated from field: string stream = 4;
+   */
+  stream: string;
+
+  /**
+   * When Nexus received the line. Absent when unknown, as in older logs.
+   *
+   * @generated from field: google.protobuf.Timestamp time = 5;
+   */
+  time?: Timestamp | undefined;
+
+  /**
+   * Byte offset in the VM's log at which this event starts. Opaque to readers
+   * except for resuming. A JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 offset = 6;
+   */
+  offset: bigint;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.VmLogEvent.
+ * Use `create(VmLogEventSchema)` to create a new message.
+ */
+export const VmLogEventSchema: GenMessage<VmLogEvent> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm, 3);
 
 /**
  * VmHold is a Nexus VM hold. While held, nothing starts or resumes the VM
@@ -293,7 +476,7 @@ export type VmHold = Message<"workfort.nexus.v1.VmHold"> & {
  * Use `create(VmHoldSchema)` to create a new message.
  */
 export const VmHoldSchema: GenMessage<VmHold> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm, 2);
+  messageDesc(file_workfort_nexus_v1_vm, 4);
 
 /**
  * HoldVmRequest is the optional body of POST /v1/vms/{id}/hold and
@@ -320,7 +503,7 @@ export type HoldVmRequest = Message<"workfort.nexus.v1.HoldVmRequest"> & {
  * Use `create(HoldVmRequestSchema)` to create a new message.
  */
 export const HoldVmRequestSchema: GenMessage<HoldVmRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm, 3);
+  messageDesc(file_workfort_nexus_v1_vm, 5);
 
 /**
  * ReleaseVmRequest is the optional body of DELETE /v1/vms/{id}/hold (the
@@ -357,5 +540,5 @@ export type ReleaseVmRequest = Message<"workfort.nexus.v1.ReleaseVmRequest"> & {
  * Use `create(ReleaseVmRequestSchema)` to create a new message.
  */
 export const ReleaseVmRequestSchema: GenMessage<ReleaseVmRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm, 4);
+  messageDesc(file_workfort_nexus_v1_vm, 6);
 
