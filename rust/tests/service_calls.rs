@@ -22,3 +22,13 @@ fn reads_camel_case_pools() {
     assert_eq!(pools.at, 1797809994014);
     assert_eq!(pools.pools[0].headroom, Some(0.0));
 }
+
+#[test]
+fn select_writes_snake_case_avoid_cold_start() {
+    let body = serde_json::json!({"avoid_cold_start": true});
+    let request: allot::v1::SelectAccountRequest = from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(request.avoid_cold_start, Some(true));
+    assert_eq!(to_wire_value(&request).unwrap(), body);
+    // Without the wire helpers too: Allot's hub reads only this key.
+    assert_eq!(serde_json::to_value(&request).unwrap(), body);
+}

@@ -17,8 +17,9 @@ message SelectAccountRequest {
   string priority = 2;
   // "drain_soonest_reset" (default), "sequential" or "balance".
   string strategy = 3;
-  // Absent: Allot decides by strategy.
-  optional bool avoid_cold_start = 4;
+  // Absent: Allot decides by strategy. The hub reads only this snake_case key and
+  // ignores "avoidColdStart", so every ProtoJSON writer must emit it.
+  optional bool avoid_cold_start = 4 [json_name = "avoid_cold_start"];
   // At least one.
   repeated SelectCandidate candidates = 5;
 }

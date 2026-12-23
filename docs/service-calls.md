@@ -26,7 +26,9 @@ decode only with the `wire` helpers.
 Hive's agent, role and document bodies use Go field names (`TeamID`). The types
 carry these as `json_name`, so generated readers accept today's bodies. Allot
 writes `lowerCamelCase`, which readers accept as well. Allot is C++ and has no
-generated bindings here: check its bodies against the schema.
+generated bindings here: check its bodies against the schema. Its hub reads only
+the snake_case key of `SelectAccountRequest.avoid_cold_start`, so that field has
+`json_name = "avoid_cold_start"`: writers without the `wire` helpers send it too.
 
 ### Bare arrays
 

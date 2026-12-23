@@ -1596,7 +1596,6 @@ impl<'de> serde::Deserialize<'de> for SelectAccountRequest {
             "priority",
             "strategy",
             "avoid_cold_start",
-            "avoidColdStart",
             "candidates",
         ];
 
@@ -1632,7 +1631,7 @@ impl<'de> serde::Deserialize<'de> for SelectAccountRequest {
                             "project" => Ok(GeneratedField::Project),
                             "priority" => Ok(GeneratedField::Priority),
                             "strategy" => Ok(GeneratedField::Strategy),
-                            "avoidColdStart" | "avoid_cold_start" => Ok(GeneratedField::AvoidColdStart),
+                            "avoid_cold_start" => Ok(GeneratedField::AvoidColdStart),
                             "candidates" => Ok(GeneratedField::Candidates),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
@@ -1680,7 +1679,7 @@ impl<'de> serde::Deserialize<'de> for SelectAccountRequest {
                         }
                         GeneratedField::AvoidColdStart => {
                             if avoid_cold_start__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("avoidColdStart"));
+                                return Err(serde::de::Error::duplicate_field("avoid_cold_start"));
                             }
                             avoid_cold_start__ = map_.next_value()?;
                         }

@@ -1,6 +1,7 @@
 package wire_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -41,6 +42,9 @@ func TestServiceCallBodies(t *testing.T) {
 		{"combine issue create", `{"title":"T","body":"B"}`,
 			&combinev1.CreateIssueRequest{}, `{"title":"T","body":"B"}`},
 		{"flow runtime stop", `{}`, &flowv1.StopRuntimeAgentRequest{}, `{}`},
+		{"allot select", `{"project":"flow","priority":"high","avoid_cold_start":false,"candidates":[{"id":"c1","tier":"subscription","allot":{"provider":"p","account":"a","group":"g"}}]}`,
+			&allotv1.SelectAccountRequest{},
+			`{"project":"flow","priority":"high","avoid_cold_start":false,"candidates":[{"id":"c1","tier":"subscription","allot":{"provider":"p","account":"a","group":"g"}}]}`},
 		{"allot pools, camelCase", `{"at":1797809994014,"freshForSeconds":21600,"pools":[{"account":"a","fresh":false,"headroom":0,"provider":"p","updatedAt":1797809626000,"windows":[{"primary":true,"resetsAt":1797998400000,"remaining":0},{"primary":false,"resetsAt":null}]}]}`,
 			&allotv1.ListPoolsResponse{}, ``},
 	} {
@@ -77,5 +81,21 @@ func TestZeroStaysPresent(t *testing.T) {
 	}
 	if p := pools.Pools[1]; p.Headroom != nil {
 		t.Errorf("headroom null must be absent: %v", p)
+	}
+}
+
+// TestSelectAvoidColdStartKey checks that a plain ProtoJSON writer, without the
+// wire helpers, also sends the only key Allot's hub reads.
+func TestSelectAvoidColdStartKey(t *testing.T) {
+	raw, err := protojson.Marshal(&allotv1.SelectAccountRequest{AvoidColdStart: proto.Bool(true)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got["avoid_cold_start"] != true {
+		t.Errorf("got %s, want only avoid_cold_start: true", raw)
 	}
 }

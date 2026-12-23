@@ -17,7 +17,8 @@ pub struct SelectAccountRequest {
     /// "drain_soonest_reset" (default), "sequential" or "balance".
     #[prost(string, tag="3")]
     pub strategy: ::prost::alloc::string::String,
-    /// Absent: Allot decides by strategy.
+    /// Absent: Allot decides by strategy. The hub reads only this snake_case key and
+    /// ignores "avoidColdStart", so every ProtoJSON writer must emit it.
     #[prost(bool, optional, tag="4")]
     pub avoid_cold_start: ::core::option::Option<bool>,
     /// At least one.

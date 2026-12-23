@@ -30,8 +30,9 @@ type SelectAccountRequest struct {
 	Priority string `protobuf:"bytes,2,opt,name=priority,proto3" json:"priority,omitempty"`
 	// "drain_soonest_reset" (default), "sequential" or "balance".
 	Strategy string `protobuf:"bytes,3,opt,name=strategy,proto3" json:"strategy,omitempty"`
-	// Absent: Allot decides by strategy.
-	AvoidColdStart *bool `protobuf:"varint,4,opt,name=avoid_cold_start,json=avoidColdStart,proto3,oneof" json:"avoid_cold_start,omitempty"`
+	// Absent: Allot decides by strategy. The hub reads only this snake_case key and
+	// ignores "avoidColdStart", so every ProtoJSON writer must emit it.
+	AvoidColdStart *bool `protobuf:"varint,4,opt,name=avoid_cold_start,proto3,oneof" json:"avoid_cold_start,omitempty"`
 	// At least one.
 	Candidates    []*SelectCandidate `protobuf:"bytes,5,rep,name=candidates,proto3" json:"candidates,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1056,12 +1057,12 @@ var File_workfort_allot_v1_quota_proto protoreflect.FileDescriptor
 
 const file_workfort_allot_v1_quota_proto_rawDesc = "" +
 	"\n" +
-	"\x1dworkfort/allot/v1/quota.proto\x12\x11workfort.allot.v1\"\xf0\x01\n" +
+	"\x1dworkfort/allot/v1/quota.proto\x12\x11workfort.allot.v1\"\xf2\x01\n" +
 	"\x14SelectAccountRequest\x12\x18\n" +
 	"\aproject\x18\x01 \x01(\tR\aproject\x12\x1a\n" +
 	"\bpriority\x18\x02 \x01(\tR\bpriority\x12\x1a\n" +
-	"\bstrategy\x18\x03 \x01(\tR\bstrategy\x12-\n" +
-	"\x10avoid_cold_start\x18\x04 \x01(\bH\x00R\x0eavoidColdStart\x88\x01\x01\x12B\n" +
+	"\bstrategy\x18\x03 \x01(\tR\bstrategy\x12/\n" +
+	"\x10avoid_cold_start\x18\x04 \x01(\bH\x00R\x10avoid_cold_start\x88\x01\x01\x12B\n" +
 	"\n" +
 	"candidates\x18\x05 \x03(\v2\".workfort.allot.v1.SelectCandidateR\n" +
 	"candidatesB\x13\n" +
