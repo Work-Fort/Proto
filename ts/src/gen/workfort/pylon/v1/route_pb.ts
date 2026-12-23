@@ -258,7 +258,9 @@ export type StaticBundle = Message<"workfort.pylon.v1.StaticBundle"> & {
 
   /**
    * SHA-256 of the bundle: 64 lowercase hex characters, as Combine records
-   * it. Required; Pylon refuses content that doesn't match.
+   * it. Required; Pylon refuses content that doesn't match. On a ticket route
+   * this is the live build: every session gets it, except one a launch pinned
+   * to another build ("Test builds" in app_access.proto).
    *
    * @generated from field: string digest = 2;
    */
@@ -821,21 +823,24 @@ export enum RouteAccessMode {
    * route per (project_id, app_id) of a static bundle; creating a second gets
    * listener_conflict. There are no routes per build: a new build of the app
    * is served by updating this route's StaticBundle.digest (UpdateRoute), so
-   * the app keeps its host. Routes to the same app with another access mode
-   * don't count; callers name those with their route_id.
+   * the app keeps its host. A launch can also pin another build of the app to
+   * one session on this host, for users allowed to test it, without changing
+   * the route ("Test builds" in app_access.proto). Routes to the same app with
+   * another access mode don't count; callers name those with their route_id.
    *
    * Trade-off: all users and all builds of an app share one origin in the
    * browser, so they share its storage and cookies. Apps stay separated from
    * each other (each has its own host), but storage and cookies are not
    * separated per user or per build in v1: an app must not assume they are,
-   * and must expect data left by an older build. Saved data that must
-   * outlast the browser goes through the launch page and Combine, not browser
-   * storage. Pylon's session cookie is host-only (no Domain attribute), is
-   * replaced when a different user redeems a ticket on that origin, and is
-   * removed from requests before Pylon forwards them upstream, so a service
-   * endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
-   * wildcard DNS or wildcard certificates; per-user or per-build labels could
-   * come later as a new route field (additive).
+   * and must expect data left by an older build. A test build sees storage
+   * left by the live build, and the live build sees storage left by the test
+   * build. Saved data that must outlast the browser goes through the launch
+   * page and Combine, not browser storage. Pylon's session cookie is
+   * host-only (no Domain attribute), is replaced whenever a ticket is redeemed
+   * on that origin, and is removed from requests before Pylon forwards them
+   * upstream, so a service endpoint never sees it. Fixed hosts are forced by
+   * tls-alpn-01 without wildcard DNS or wildcard certificates; per-user or
+   * per-build labels could come later as a new route field (additive).
    *
    * @generated from enum value: ROUTE_ACCESS_MODE_TICKET = 2;
    */
