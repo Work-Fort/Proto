@@ -97,6 +97,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/item_gate_web_bundle.json` | `workfort.flow.v1.ItemGate` (`GET /v1/items/{id}/gate`: a web bundle release subject) |
 | `flow/v1/item_gate_container_image.json` | `workfort.flow.v1.ItemGate` (a container image deploy subject: the subject is generic) |
 | `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
+| `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
+| `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |
+| `flow/v1/update_my_preferences_request.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (`PATCH /v1/me/preferences`: set the window) |
+| `flow/v1/update_my_preferences_request_clear.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (turn the window off) |
+| `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
+| `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
+| `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |

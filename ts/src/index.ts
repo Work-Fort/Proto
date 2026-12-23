@@ -15,6 +15,8 @@ export * from "./gen/workfort/flow/v1/items_pb.js";
 export * from "./gen/workfort/flow/v1/gate_pb.js";
 export * from "./gen/workfort/flow/v1/item_gate_pb.js";
 export * from "./gen/workfort/flow/v1/hold_pb.js";
+export * from "./gen/workfort/flow/v1/preferences_pb.js";
+export * from "./gen/workfort/flow/v1/action_summary_pb.js";
 export * from "./gen/workfort/arcade/v1/save_pb.js";
 export * from "./gen/workfort/arcade/v1/player_pb.js";
 export * from "./gen/workfort/arcade/v1/runtime_pb.js";
