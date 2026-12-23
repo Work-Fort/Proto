@@ -144,6 +144,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
 | `pylon/v1/route_error_name_not_allowed.json` | `workfort.pylon.v1.RouteError` (`403`, a host name under a suffix not granted to the project) |
+| `pylon/v1/route_error_name_quota_exceeded.json` | `workfort.pylon.v1.RouteError` (`429`, no new public certificate names left for now) |
 | `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role, `internal` certificate) |
 | `pylon/v1/create_endpoint_request_nexus.json` | `workfort.pylon.v1.CreateEndpointRequest` (a VM's endpoint, source `nexus`) |
 | `pylon/v1/create_endpoint_response_nexus.json` | `workfort.pylon.v1.CreateEndpointResponse` (`201`) |

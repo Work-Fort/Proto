@@ -754,6 +754,10 @@ pub struct RouteError {
 //                                 the project, or the project may not use the
 //                                 certificate source for it; see "Host names"
 //                                 above. RouteError.field names which
+//    name_quota_exceeded    429   the project has used up its new public
+//                                 certificate names for now. RouteError.message
+//                                 says when it can try again. Only new names
+//                                 count: renewals and existing names never do
 //    bind_not_allowed       403   the bind address isn't a loopback or approved
 //                                 private address of the requested scope
 //    upstream_not_allowed   403   the endpoint or app isn't registered or isn't
