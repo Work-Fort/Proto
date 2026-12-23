@@ -240,6 +240,7 @@ describe("workfort.combine.v1", () => {
     actor: "kaz",
     commit_sha: "abc123",
     branch: "feat/combine-v1",
+    target_branch: "master",
     number: 42,
     run_id: "18446744073709551615",
     run_attempt: 2,
@@ -255,7 +256,7 @@ describe("workfort.combine.v1", () => {
     expect(msg.forgeExtra).toEqual({ draft: false, node_id: "PR_kw" });
     expect(toWireJson(UpstreamEventSchema, msg)).toEqual(upstreamWire);
     const raw = toWireJsonString(UpstreamEventSchema, msg);
-    for (const camel of ["upstreamRepo", "forgeExtra", "runAttempt", "commitSha"]) {
+    for (const camel of ["upstreamRepo", "forgeExtra", "runAttempt", "commitSha", "targetBranch"]) {
       expect(raw).not.toContain(camel);
     }
   });

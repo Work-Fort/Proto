@@ -505,6 +505,7 @@ mod tests {
             "actor": "kaz",
             "commit_sha": "abc123",
             "branch": "feat/combine-v1",
+            "target_branch": "master",
             "number": 42,
             "run_id": "18446744073709551615",
             "run_attempt": 2,
@@ -518,7 +519,7 @@ mod tests {
         assert_eq!(msg.meta.as_ref().map(|m| m.trace_id.as_str()), Some("tr_1"));
         assert_eq!(to_wire_value(&msg).unwrap(), wire);
         let raw = to_wire_json(&msg).unwrap();
-        for camel in ["upstreamRepo", "forgeExtra", "runAttempt", "commitSha"] {
+        for camel in ["upstreamRepo", "forgeExtra", "runAttempt", "commitSha", "targetBranch"] {
             assert!(!raw.contains(camel), "{raw}");
         }
 
