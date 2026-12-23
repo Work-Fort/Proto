@@ -152,7 +152,8 @@ pub struct QuotaPool {
     pub provider: ::prost::alloc::string::String,
     #[prost(string, tag="3")]
     pub account: ::prost::alloc::string::String,
-    /// Percent left in the tightest window.
+    /// Percent left in the tightest window. It may be estimated from a token cap,
+    /// when a window is `estimated`; an estimated pool is never `recommended`.
     #[prost(double, optional, tag="4")]
     pub headroom: ::core::option::Option<f64>,
     /// Name of the tightest window.
@@ -182,7 +183,8 @@ pub struct QuotaPool {
 pub struct QuotaWindow {
     #[prost(string, tag="1")]
     pub window: ::prost::alloc::string::String,
-    /// Percent used; absent for a window that only counts tokens.
+    /// Percent used; absent for a window that only counts tokens, unless it has a
+    /// cap (`estimated`).
     #[prost(double, optional, tag="2")]
     pub percent: ::core::option::Option<f64>,
     #[prost(int64, optional, tag="3")]
@@ -195,7 +197,8 @@ pub struct QuotaWindow {
     pub short_label: ::prost::alloc::string::String,
     #[prost(bool, tag="7")]
     pub primary: bool,
-    /// Percent left; absent for a window that only counts tokens.
+    /// Percent left; absent for a window that only counts tokens, unless it has a
+    /// cap (`estimated`).
     #[prost(double, optional, tag="8")]
     pub remaining: ::core::option::Option<f64>,
     #[prost(int64, optional, tag="9")]
@@ -215,6 +218,10 @@ pub struct QuotaWindow {
     /// Tokens used, for a window that only counts tokens.
     #[prost(int64, optional, tag="15")]
     pub tokens: ::core::option::Option<i64>,
+    /// Percent and remaining are a guess: the tokens against a cap set for the
+    /// account, not the provider's word.
+    #[prost(bool, tag="16")]
+    pub estimated: bool,
 }
 /// QuotaError is the body of a refused call.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

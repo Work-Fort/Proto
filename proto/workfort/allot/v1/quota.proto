@@ -107,7 +107,8 @@ message QuotaPool {
   string id = 1;
   string provider = 2;
   string account = 3;
-  // Percent left in the tightest window.
+  // Percent left in the tightest window. It may be estimated from a token cap,
+  // when a window is `estimated`; an estimated pool is never `recommended`.
   optional double headroom = 4;
   // Name of the tightest window.
   string tightest = 5;
@@ -126,14 +127,16 @@ message QuotaPool {
 // QuotaWindow is one quota window of a pool.
 message QuotaWindow {
   string window = 1;
-  // Percent used; absent for a window that only counts tokens.
+  // Percent used; absent for a window that only counts tokens, unless it has a
+  // cap (`estimated`).
   optional double percent = 2;
   optional int64 resets_at = 3;
   int64 at = 4;
   string label = 5;
   string short_label = 6;
   bool primary = 7;
-  // Percent left; absent for a window that only counts tokens.
+  // Percent left; absent for a window that only counts tokens, unless it has a
+  // cap (`estimated`).
   optional double remaining = 8;
   optional int64 length_seconds = 9;
   bool active = 10;
@@ -145,6 +148,9 @@ message QuotaWindow {
   string pace_status = 14;
   // Tokens used, for a window that only counts tokens.
   optional int64 tokens = 15;
+  // Percent and remaining are a guess: the tokens against a cap set for the
+  // account, not the provider's word.
+  bool estimated = 16;
 }
 
 // QuotaError is the body of a refused call.

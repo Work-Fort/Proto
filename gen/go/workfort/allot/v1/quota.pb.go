@@ -699,7 +699,8 @@ type QuotaPool struct {
 	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Provider string                 `protobuf:"bytes,2,opt,name=provider,proto3" json:"provider,omitempty"`
 	Account  string                 `protobuf:"bytes,3,opt,name=account,proto3" json:"account,omitempty"`
-	// Percent left in the tightest window.
+	// Percent left in the tightest window. It may be estimated from a token cap,
+	// when a window is `estimated`; an estimated pool is never `recommended`.
 	Headroom *float64 `protobuf:"fixed64,4,opt,name=headroom,proto3,oneof" json:"headroom,omitempty"`
 	// Name of the tightest window.
 	Tightest   string `protobuf:"bytes,5,opt,name=tightest,proto3" json:"tightest,omitempty"`
@@ -842,14 +843,16 @@ func (x *QuotaPool) GetWindows() []*QuotaWindow {
 type QuotaWindow struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Window string                 `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
-	// Percent used; absent for a window that only counts tokens.
+	// Percent used; absent for a window that only counts tokens, unless it has a
+	// cap (`estimated`).
 	Percent    *float64 `protobuf:"fixed64,2,opt,name=percent,proto3,oneof" json:"percent,omitempty"`
 	ResetsAt   *int64   `protobuf:"varint,3,opt,name=resets_at,json=resetsAt,proto3,oneof" json:"resets_at,omitempty"`
 	At         int64    `protobuf:"varint,4,opt,name=at,proto3" json:"at,omitempty"`
 	Label      string   `protobuf:"bytes,5,opt,name=label,proto3" json:"label,omitempty"`
 	ShortLabel string   `protobuf:"bytes,6,opt,name=short_label,json=shortLabel,proto3" json:"short_label,omitempty"`
 	Primary    bool     `protobuf:"varint,7,opt,name=primary,proto3" json:"primary,omitempty"`
-	// Percent left; absent for a window that only counts tokens.
+	// Percent left; absent for a window that only counts tokens, unless it has a
+	// cap (`estimated`).
 	Remaining     *float64 `protobuf:"fixed64,8,opt,name=remaining,proto3,oneof" json:"remaining,omitempty"`
 	LengthSeconds *int64   `protobuf:"varint,9,opt,name=length_seconds,json=lengthSeconds,proto3,oneof" json:"length_seconds,omitempty"`
 	Active        bool     `protobuf:"varint,10,opt,name=active,proto3" json:"active,omitempty"`
@@ -860,7 +863,10 @@ type QuotaWindow struct {
 	// "idle", "under", "on", "over" or "critical".
 	PaceStatus string `protobuf:"bytes,14,opt,name=pace_status,json=paceStatus,proto3" json:"pace_status,omitempty"`
 	// Tokens used, for a window that only counts tokens.
-	Tokens        *int64 `protobuf:"varint,15,opt,name=tokens,proto3,oneof" json:"tokens,omitempty"`
+	Tokens *int64 `protobuf:"varint,15,opt,name=tokens,proto3,oneof" json:"tokens,omitempty"`
+	// Percent and remaining are a guess: the tokens against a cap set for the
+	// account, not the provider's word.
+	Estimated     bool `protobuf:"varint,16,opt,name=estimated,proto3" json:"estimated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -998,6 +1004,13 @@ func (x *QuotaWindow) GetTokens() int64 {
 		return *x.Tokens
 	}
 	return 0
+}
+
+func (x *QuotaWindow) GetEstimated() bool {
+	if x != nil {
+		return x.Estimated
+	}
+	return false
 }
 
 // QuotaError is the body of a refused call.
@@ -1143,7 +1156,7 @@ const file_workfort_allot_v1_quota_proto_rawDesc = "" +
 	"\awindows\x18\r \x03(\v2\x1e.workfort.allot.v1.QuotaWindowR\awindowsB\v\n" +
 	"\t_headroomB\r\n" +
 	"\v_limited_atB\v\n" +
-	"\t_retry_at\"\xd1\x04\n" +
+	"\t_retry_at\"\xef\x04\n" +
 	"\vQuotaWindow\x12\x16\n" +
 	"\x06window\x18\x01 \x01(\tR\x06window\x12\x1d\n" +
 	"\apercent\x18\x02 \x01(\x01H\x00R\apercent\x88\x01\x01\x12 \n" +
@@ -1164,7 +1177,8 @@ const file_workfort_allot_v1_quota_proto_rawDesc = "" +
 	"pace_delta\x18\r \x01(\x01H\x06R\tpaceDelta\x88\x01\x01\x12\x1f\n" +
 	"\vpace_status\x18\x0e \x01(\tR\n" +
 	"paceStatus\x12\x1b\n" +
-	"\x06tokens\x18\x0f \x01(\x03H\aR\x06tokens\x88\x01\x01B\n" +
+	"\x06tokens\x18\x0f \x01(\x03H\aR\x06tokens\x88\x01\x01\x12\x1c\n" +
+	"\testimated\x18\x10 \x01(\bR\testimatedB\n" +
 	"\n" +
 	"\b_percentB\f\n" +
 	"\n" +
