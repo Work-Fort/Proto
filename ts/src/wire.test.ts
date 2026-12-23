@@ -1301,7 +1301,10 @@ describe("workfort.policy.v1", () => {
     expect(bundle!.bundle).toBe("writer");
 
     const caps = fromWireJsonString(ListCapabilitiesResponseSchema, sample("capabilities.json"));
-    expect(caps.capabilities.find((c) => c.privileged)?.scopeKeys).toEqual([]);
+    const cap = (name: string) => caps.capabilities.find((c) => c.name === name)!;
+    expect(cap("combine:policy:admin").scopeKeys).toEqual([]);
+    expect(cap("combine:repo:forge_admin").scopeKeys).toEqual(["repo"]);
+    expect(caps.capabilities.filter((c) => c.explicitOnly).map((c) => c.name)).toEqual(["combine:bundle:act-for-user"]);
   });
 
   it("reads settings, can_replace, dropped comments, assignments and unknown teams", () => {

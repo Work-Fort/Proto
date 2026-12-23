@@ -141,16 +141,29 @@ type Capability struct {
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// Older names accepted as aliases of name (for example "repo:write").
 	Aliases []string `protobuf:"bytes,4,rep,name=aliases,proto3" json:"aliases,omitempty"`
-	// Privileged permissions (such as policy administration or forge admin)
-	// are valid only unscoped, and only a holder of policy-admin may put them
-	// in a bundle or assign a bundle that contains them. When cached bundles
-	// are past their max age, privileged grants from bundles fail closed.
+	// Privileged permissions (such as policy administration or forge admin):
+	// only a holder of policy-admin may change who holds one, put one in a
+	// bundle or assign a bundle that contains one. A bundle grants them only
+	// unscoped; a rule that names one may narrow it by scope_keys. When cached
+	// bundles are past their max age, privileged grants from bundles fail closed.
 	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
 	// Scope keys (ScopeKey.key) that narrow this permission. Empty for
-	// privileged permissions and for permissions that cannot be narrowed.
+	// permissions that cannot be narrowed. On a privileged permission they apply
+	// only to rules that name it, never to bundles or wildcards; when empty, it
+	// is valid only unscoped.
 	ScopeKeys []string `protobuf:"bytes,6,rep,name=scope_keys,json=scopeKeys,proto3" json:"scope_keys,omitempty"`
 	// Optional grouping for the editor (for example "Repositories").
-	Category      string `protobuf:"bytes,7,opt,name=category,proto3" json:"category,omitempty"`
+	Category string `protobuf:"bytes,7,opt,name=category,proto3" json:"category,omitempty"`
+	// Granted only by a rule that names it: no wildcard form and no bundle
+	// grants it (see "Wildcards and privileged permissions" at the top of this
+	// file). For example, a right to act for another user. Implies privileged:
+	// validation refuses a capability that is explicit_only but not privileged
+	// (issue code "explicit_only_not_privileged").
+	//
+	// Editors must show this flag, and must not show a "*" holder as having the
+	// permission. A client that predates the field may do so; that is only a
+	// display error, because eval and permission checks run in the service.
+	ExplicitOnly  bool `protobuf:"varint,8,opt,name=explicit_only,json=explicitOnly,proto3" json:"explicit_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -232,6 +245,13 @@ func (x *Capability) GetCategory() string {
 		return x.Category
 	}
 	return ""
+}
+
+func (x *Capability) GetExplicitOnly() bool {
+	if x != nil {
+		return x.ExplicitOnly
+	}
+	return false
 }
 
 // ScopeKey is one dimension that can narrow a grant, declared by the service
@@ -473,14 +493,16 @@ type Grant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Permission name, three-part or (in local rules and tests only) an alias.
 	// "*" is allowed for the service and the resource parts; a wildcard resource
-	// never matches a privileged permission. The bare "*" (every permission of
-	// the service, privileged ones included) is allowed only in a service's own
-	// rules, unscoped. See the naming rules at the top of this file.
+	// never matches a privileged permission, and no wildcard matches an
+	// explicit-only one. The bare "*" (every permission of the service,
+	// privileged ones included, explicit-only ones excluded) is allowed only in a
+	// service's own rules, unscoped. See the naming rules at the top of this file.
 	Permission string `protobuf:"bytes,1,opt,name=permission,proto3" json:"permission,omitempty"`
 	// Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
 	// value pattern. Empty means everything: the editor must show that plainly
-	// (for example "all repositories, all branches"). Privileged permissions
-	// and the bare "*" must be unscoped.
+	// (for example "all repositories, all branches"). The bare "*" must be
+	// unscoped. So must a privileged permission, except in a rule that names it
+	// and uses only keys in its Capability.scope_keys.
 	Scope         map[string]string `protobuf:"bytes,2,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -546,8 +568,12 @@ func (x *Grant) GetScope() map[string]string {
 //     without repo support into a global one. For a wildcard grant this is
 //     decided for each concrete permission.
 //
-// Privileged permissions support no scope keys. Validation rejects a scoped
-// assignment of a privileged bundle (issue code "privileged_scoped").
+// Bundles never carry a scoped privileged grant. For a privileged permission,
+// a bundle grant with any scope, its own or its assignment's, does not apply,
+// even when Capability.scope_keys has the key. Validation rejects a scoped
+// assignment of a privileged bundle and a scoped privileged grant in a bundle
+// (issue code "privileged_scoped"). A bundle grant never gives an explicit-only
+// permission.
 type BundleAssignment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Stable ID, so eval can name the assignment. Optional in a service's own
@@ -1637,11 +1663,24 @@ type ValidationIssue struct {
 	// deprecated alias).
 	Severity string `protobuf:"bytes,1,opt,name=severity,proto3" json:"severity,omitempty"`
 	// Open machine code, for example "unknown_permission", "unknown_scope_key",
-	// "privileged_scoped", "privileged_bundle_not_admin", "unknown_bundle",
-	// "unknown_group", "empty_principals", "invalid_pattern", "alias".
+	// "privileged_scoped", "explicit_only_not_privileged",
+	// "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
+	// "empty_principals", "invalid_pattern", "alias".
+	//
+	//   - "unknown_scope_key": a scope key the service doesn't declare, or, in a
+	//     rule that names a privileged permission with scope keys, a key that is
+	//     not one of them.
+	//   - "privileged_scoped": a scope on a privileged permission that declares
+	//     no scope keys, on a wildcard that matches a privileged permission
+	//     ("*:policy:admin"), on a privileged grant in a bundle, or on the
+	//     assignment of a privileged bundle.
+	//   - "explicit_only_not_privileged": a capability of the service sets
+	//     explicit_only without privileged.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// Location in the structured document, for example
-	// "rules[2].grants[0].permission" or "bundle_assignments[1].bundle".
+	// "rules[2].grants[0].permission" or "bundle_assignments[1].bundle". For a
+	// problem in the service's own capabilities list, the location there, for
+	// example "capabilities[3].explicit_only".
 	Path string `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
 	// Plain-language message.
 	Message string `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
@@ -2088,7 +2127,9 @@ type EvalDecision struct {
 	Principal string `protobuf:"bytes,1,opt,name=principal,proto3" json:"principal,omitempty"`
 	Allowed   bool   `protobuf:"varint,2,opt,name=allowed,proto3" json:"allowed,omitempty"`
 	// Every grant that allows it. Grants only add, so any one is enough; all
-	// are listed so the editor can explain each.
+	// are listed so the editor can explain each. For an explicit-only permission
+	// every source is a rule that names it (kind "rule"), never a wildcard rule,
+	// a bundle or the super-admin group.
 	Sources []*GrantSource `protobuf:"bytes,3,rep,name=sources,proto3" json:"sources,omitempty"`
 	// When not allowed: open reason, for example "no_grant",
 	// "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the
@@ -2613,7 +2654,7 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12B\n" +
 	"\fcapabilities\x18\x02 \x03(\v2\x1e.workfort.policy.v1.CapabilityR\fcapabilities\x12;\n" +
 	"\n" +
-	"scope_keys\x18\x03 \x03(\v2\x1c.workfort.policy.v1.ScopeKeyR\tscopeKeys\"\xcd\x01\n" +
+	"scope_keys\x18\x03 \x03(\v2\x1c.workfort.policy.v1.ScopeKeyR\tscopeKeys\"\xf2\x01\n" +
 	"\n" +
 	"Capability\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
@@ -2625,7 +2666,8 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"privileged\x12\x1d\n" +
 	"\n" +
 	"scope_keys\x18\x06 \x03(\tR\tscopeKeys\x12\x1a\n" +
-	"\bcategory\x18\a \x01(\tR\bcategory\"\x93\x01\n" +
+	"\bcategory\x18\a \x01(\tR\bcategory\x12#\n" +
+	"\rexplicit_only\x18\b \x01(\bR\fexplicitOnly\"\x93\x01\n" +
 	"\bScopeKey\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +

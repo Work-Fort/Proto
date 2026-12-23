@@ -76,3 +76,19 @@ fn bare_wildcard() {
     let want: serde_json::Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(to_wire_value(&policy).unwrap(), want["snapshot"]["policy"]);
 }
+
+#[test]
+fn scoped_privileged_and_explicit_only() {
+    let caps: ListCapabilitiesResponse = sample("capabilities.json");
+    let cap = |name: &str| caps.capabilities.iter().find(|c| c.name == name).unwrap();
+    let forge = cap("combine:repo:forge_admin");
+    assert!(forge.privileged && !forge.explicit_only);
+    assert_eq!(forge.scope_keys, ["repo"]);
+    let act = cap("combine:bundle:act-for-user");
+    assert!(act.privileged && act.explicit_only);
+
+    let who: EvalPolicyResponse = sample("eval_response_who_may_explicit_only.json");
+    let source = &who.decisions[0].sources[0];
+    assert_eq!(source.kind, "rule");
+    assert_eq!(source.grant.as_ref().unwrap().permission, act.name);
+}

@@ -40,19 +40,33 @@ pub struct Capability {
     /// Older names accepted as aliases of name (for example "repo:write").
     #[prost(string, repeated, tag="4")]
     pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Privileged permissions (such as policy administration or forge admin)
-    /// are valid only unscoped, and only a holder of policy-admin may put them
-    /// in a bundle or assign a bundle that contains them. When cached bundles
-    /// are past their max age, privileged grants from bundles fail closed.
+    /// Privileged permissions (such as policy administration or forge admin):
+    /// only a holder of policy-admin may change who holds one, put one in a
+    /// bundle or assign a bundle that contains one. A bundle grants them only
+    /// unscoped; a rule that names one may narrow it by scope_keys. When cached
+    /// bundles are past their max age, privileged grants from bundles fail closed.
     #[prost(bool, tag="5")]
     pub privileged: bool,
     /// Scope keys (ScopeKey.key) that narrow this permission. Empty for
-    /// privileged permissions and for permissions that cannot be narrowed.
+    /// permissions that cannot be narrowed. On a privileged permission they apply
+    /// only to rules that name it, never to bundles or wildcards; when empty, it
+    /// is valid only unscoped.
     #[prost(string, repeated, tag="6")]
     pub scope_keys: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Optional grouping for the editor (for example "Repositories").
     #[prost(string, tag="7")]
     pub category: ::prost::alloc::string::String,
+    /// Granted only by a rule that names it: no wildcard form and no bundle
+    /// grants it (see "Wildcards and privileged permissions" at the top of this
+    /// file). For example, a right to act for another user. Implies privileged:
+    /// validation refuses a capability that is explicit_only but not privileged
+    /// (issue code "explicit_only_not_privileged").
+    ///
+    /// Editors must show this flag, and must not show a "*" holder as having the
+    /// permission. A client that predates the field may do so; that is only a
+    /// display error, because eval and permission checks run in the service.
+    #[prost(bool, tag="8")]
+    pub explicit_only: bool,
 }
 /// ScopeKey is one dimension that can narrow a grant, declared by the service
 /// (Combine: "repo", "branch"; Hive: "team").
@@ -134,15 +148,17 @@ pub struct Group {
 pub struct Grant {
     /// Permission name, three-part or (in local rules and tests only) an alias.
     /// "*" is allowed for the service and the resource parts; a wildcard resource
-    /// never matches a privileged permission. The bare "*" (every permission of
-    /// the service, privileged ones included) is allowed only in a service's own
-    /// rules, unscoped. See the naming rules at the top of this file.
+    /// never matches a privileged permission, and no wildcard matches an
+    /// explicit-only one. The bare "*" (every permission of the service,
+    /// privileged ones included, explicit-only ones excluded) is allowed only in a
+    /// service's own rules, unscoped. See the naming rules at the top of this file.
     #[prost(string, tag="1")]
     pub permission: ::prost::alloc::string::String,
     /// Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
     /// value pattern. Empty means everything: the editor must show that plainly
-    /// (for example "all repositories, all branches"). Privileged permissions
-    /// and the bare "*" must be unscoped.
+    /// (for example "all repositories, all branches"). The bare "*" must be
+    /// unscoped. So must a privileged permission, except in a rule that names it
+    /// and uses only keys in its Capability.scope_keys.
     #[prost(map="string, string", tag="2")]
     pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
@@ -161,8 +177,12 @@ pub struct Grant {
 ///      The key is never dropped, so a "repo" assignment never turns a grant
 ///      without repo support into a global one. For a wildcard grant this is
 ///      decided for each concrete permission.
-/// Privileged permissions support no scope keys. Validation rejects a scoped
-/// assignment of a privileged bundle (issue code "privileged_scoped").
+/// Bundles never carry a scoped privileged grant. For a privileged permission,
+/// a bundle grant with any scope, its own or its assignment's, does not apply,
+/// even when Capability.scope_keys has the key. Validation rejects a scoped
+/// assignment of a privileged bundle and a scoped privileged grant in a bundle
+/// (issue code "privileged_scoped"). A bundle grant never gives an explicit-only
+/// permission.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BundleAssignment {
     /// Stable ID, so eval can name the assignment. Optional in a service's own
@@ -421,12 +441,25 @@ pub struct ValidationIssue {
     #[prost(string, tag="1")]
     pub severity: ::prost::alloc::string::String,
     /// Open machine code, for example "unknown_permission", "unknown_scope_key",
-    /// "privileged_scoped", "privileged_bundle_not_admin", "unknown_bundle",
-    /// "unknown_group", "empty_principals", "invalid_pattern", "alias".
+    /// "privileged_scoped", "explicit_only_not_privileged",
+    /// "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
+    /// "empty_principals", "invalid_pattern", "alias".
+    ///
+    ///    - "unknown_scope_key": a scope key the service doesn't declare, or, in a
+    ///      rule that names a privileged permission with scope keys, a key that is
+    ///      not one of them.
+    ///    - "privileged_scoped": a scope on a privileged permission that declares
+    ///      no scope keys, on a wildcard that matches a privileged permission
+    ///      ("*:policy:admin"), on a privileged grant in a bundle, or on the
+    ///      assignment of a privileged bundle.
+    ///    - "explicit_only_not_privileged": a capability of the service sets
+    ///      explicit_only without privileged.
     #[prost(string, tag="2")]
     pub code: ::prost::alloc::string::String,
     /// Location in the structured document, for example
-    /// "rules\[2\].grants\[0\].permission" or "bundle_assignments\[1\].bundle".
+    /// "rules\[2\].grants\[0\].permission" or "bundle_assignments\[1\].bundle". For a
+    /// problem in the service's own capabilities list, the location there, for
+    /// example "capabilities\[3\].explicit_only".
     #[prost(string, tag="3")]
     pub path: ::prost::alloc::string::String,
     /// Plain-language message.
@@ -570,7 +603,9 @@ pub struct EvalDecision {
     #[prost(bool, tag="2")]
     pub allowed: bool,
     /// Every grant that allows it. Grants only add, so any one is enough; all
-    /// are listed so the editor can explain each.
+    /// are listed so the editor can explain each. For an explicit-only permission
+    /// every source is a rule that names it (kind "rule"), never a wildcard rule,
+    /// a bundle or the super-admin group.
     #[prost(message, repeated, tag="3")]
     pub sources: ::prost::alloc::vec::Vec<GrantSource>,
     /// When not allowed: open reason, for example "no_grant",

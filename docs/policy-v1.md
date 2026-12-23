@@ -40,9 +40,19 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   service matches one when the resource and action are exact: `*:policy:admin`
   works, makes its bundle privileged, and is meant to cover services added
   later too. The bare `*` is the only other exception.
+- **Explicit-only permissions** (`Capability.explicit_only`, for example
+  Combine's `bundle:act-for-user`) are granted only by a service's own rule that
+  names them, by canonical name or alias. **No wildcard form grants one:** not
+  the bare `*`, not a wildcard resource (`*:*:<action>`), not a wildcard service
+  (`*:bundle:act-for-user`). A bundle never grants one either, even if it names
+  it. `explicit_only` implies `privileged`; validation refuses a capability that
+  sets it without `privileged` (`explicit_only_not_privileged`). Editors must
+  show the flag. An older client that ignores it may wrongly show `*` holders as
+  having the permission. That's only a display error, because eval runs on the
+  server.
 - **Bare `*`** means every permission of the service whose policy it's in,
-  privileged ones included. It's valid only in a service's own `rules`, unscoped,
-  and never in a bundle. It's kept as written: a structured get returns `*`, and
+  privileged ones included and explicit-only ones excluded. It's valid only in a
+  service's own `rules`, unscoped, and never in a bundle. It's kept as written: a structured get returns `*`, and
   a structured save stores `*`. A scope whose every value is `*` counts as
   unscoped; any other value, including `self`, is scoped. For existing rules
   that give `*` with a scope, see [Gaps to close](#gaps-to-close-in-each-adoption-item).
@@ -55,10 +65,23 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   Validation reports an alias as a warning (`code: "alias"`).
 - **Privileged capabilities** (`Capability.privileged`, for example all of
   Combine's `policy` permissions, `repo:forge_admin` and `agent-key:manage`, and Hive `policy:admin`
-  and `policy:manage`) are valid only unscoped. Only `policy:admin` may put
-  them in a bundle (`Bundle.privileged`) or assign such a bundle. Validation
-  rejects a scoped assignment of a privileged bundle (`privileged_scoped`). API key
-  scopes still narrow a bundle (`denied_reason: "api_key_scope"`).
+  and `policy:manage`): only `policy:admin` may change who holds one, scoped or
+  not, put one in a bundle (`Bundle.privileged`), or change or assign such a
+  bundle. API key scopes still narrow a bundle (`denied_reason: "api_key_scope"`).
+- **Scoped privileged permissions.** A privileged permission may declare
+  `scope_keys` (Combine's `repo:forge_admin` has `repo`). They're for rules only:
+  - A rule may scope it only by naming it (canonical name or alias, no
+    wildcard), and only with keys in its `scope_keys`. A rule with any other key
+    is refused (`unknown_scope_key`), never widened.
+  - A scope narrows the grant but doesn't make it ordinary: changing who holds
+    it still needs `policy:admin`.
+  - Bundles never carry a *scoped* privileged grant. A scope on the grant or on
+    the assignment means it doesn't apply, even for a key in `scope_keys`.
+    Unscoped privileged grants in bundles work as described above.
+  - `privileged_scoped` rejects a scope on a privileged permission that declares
+    no scope keys, on a wildcard that matches a privileged permission
+    (`*:policy:admin`), on a privileged grant in a bundle, and on the assignment
+    of a privileged bundle.
 - **Bundle cache.** Services cache Hive's bundles with `version` and `max_age`
   (for example 15 minutes). Past `max_age`, until the next successful fetch,
   privileged grants from bundles fail closed (`denied_reason: "bundles_stale"`)
@@ -132,6 +155,16 @@ rollback need policy-admin.
 
 Error bodies other than `422` keep each service's existing error format.
 
+### Validation issue codes
+
+`ValidationIssue.code` is open; clients show `message` for a code they don't
+know. The codes of this contract are `unknown_permission`, `unknown_scope_key`,
+`privileged_scoped`, `explicit_only_not_privileged`,
+`privileged_bundle_not_admin`, `unknown_bundle`, `unknown_group`,
+`empty_principals`, `invalid_pattern` and `alias` (a warning).
+`explicit_only_not_privileged` is about the service's own capabilities list, so
+its `path` points there (`capabilities[3].explicit_only`).
+
 ### Structured replace
 
 A replace with `draft.policy` changes only `groups`, `bundle_assignments`,
@@ -188,6 +221,10 @@ in canonical form.
     example, `flow*` and `*-api` both match `flow-api`, but the grant doesn't
     count. It never says "allowed" wrongly. To be sure, ask about the specific
     `resource`.
+- **Explicit-only permissions.** "Who may do X" lists only principals of rules
+  that name the permission. Every `GrantSource` for it is such a rule
+  (`kind: "rule"`), never a wildcard rule, a bundle or the super-admin group. A
+  person who holds only `*` gets `allowed: false` for it.
 - **Show both scopes.** For a bundle grant, `GrantSource.grant.scope` is the
   grant's own scope and `GrantSource.assignment_scope` is the assignment's. Both
   apply, so the editor needs both to show the full restriction.
@@ -226,7 +263,7 @@ Surveyed from each service's `master` on 2026-12-21.
 ### Gaps to close in each adoption item
 
 - **All:** serve `GET <base>/capabilities` with labels, descriptions, aliases,
-  `privileged` and scope keys (Combine, Flow and Hive can build it from their
+  `privileged`, `explicit_only` and scope keys (Combine, Flow and Hive can build it from their
   `KnownCapabilities` maps). Add `capabilities` and
   `capability_base_paths` to `/ui/health`. Serve the routes under
   `<api root>/policy/shared`, next to the existing policy routes. Accept
@@ -239,10 +276,13 @@ Surveyed from each service's `master` on 2026-12-21.
   never to a privileged one. Such a rule therefore gives no privileged
   permission after adoption. A scope whose every value is `*` (`repo: "*"`,
   `project: "*"`, `team: "*"`) matches every resource and counts as unscoped,
-  so its `*` keeps the privileged permissions. Any other value, including
-  `self`, is scoped.
+  so its `*` keeps the privileged permissions (never the explicit-only ones).
+  Any other value, including `self`, is scoped.
 - **Combine:** build `eval` on the existing `check` and add sources. All
-  `policy` permissions and `agent-key:manage` are privileged. Map `branches[]` to one grant per branch
+  `policy` permissions and `agent-key:manage` are privileged. So are
+  `repo:forge_admin` (scope key `repo`), `bundle:read` and `bundle:promote`
+  (scope key `bundle`), and `bundle:act-for-user` and `bundle:upload-for-owner`,
+  which are also explicit-only. Map `branches[]` to one grant per branch
   pattern with scope `branch`.
 - **Flow:** list `runtime:agents:write` under a canonical name (for example
   `flow:runtime_agents:write`) with the old name as an alias. Add `team:`

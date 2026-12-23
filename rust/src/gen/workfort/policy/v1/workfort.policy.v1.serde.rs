@@ -759,6 +759,9 @@ impl serde::Serialize for Capability {
         if !self.category.is_empty() {
             len += 1;
         }
+        if self.explicit_only {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.Capability", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -781,6 +784,9 @@ impl serde::Serialize for Capability {
         if !self.category.is_empty() {
             struct_ser.serialize_field("category", &self.category)?;
         }
+        if self.explicit_only {
+            struct_ser.serialize_field("explicit_only", &self.explicit_only)?;
+        }
         struct_ser.end()
     }
 }
@@ -799,6 +805,8 @@ impl<'de> serde::Deserialize<'de> for Capability {
             "scope_keys",
             "scopeKeys",
             "category",
+            "explicit_only",
+            "explicitOnly",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -810,6 +818,7 @@ impl<'de> serde::Deserialize<'de> for Capability {
             Privileged,
             ScopeKeys,
             Category,
+            ExplicitOnly,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -839,6 +848,7 @@ impl<'de> serde::Deserialize<'de> for Capability {
                             "privileged" => Ok(GeneratedField::Privileged),
                             "scopeKeys" | "scope_keys" => Ok(GeneratedField::ScopeKeys),
                             "category" => Ok(GeneratedField::Category),
+                            "explicitOnly" | "explicit_only" => Ok(GeneratedField::ExplicitOnly),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -865,6 +875,7 @@ impl<'de> serde::Deserialize<'de> for Capability {
                 let mut privileged__ = None;
                 let mut scope_keys__ = None;
                 let mut category__ = None;
+                let mut explicit_only__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -909,6 +920,12 @@ impl<'de> serde::Deserialize<'de> for Capability {
                             }
                             category__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ExplicitOnly => {
+                            if explicit_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("explicitOnly"));
+                            }
+                            explicit_only__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -922,6 +939,7 @@ impl<'de> serde::Deserialize<'de> for Capability {
                     privileged: privileged__.unwrap_or_default(),
                     scope_keys: scope_keys__.unwrap_or_default(),
                     category: category__.unwrap_or_default(),
+                    explicit_only: explicit_only__.unwrap_or_default(),
                 })
             }
         }

@@ -1,0 +1,1 @@
+{"permission":"combine:bundle:act-for-user","revision":"44","decisions":[{"principal":"pylon","allowed":true,"sources":[{"kind":"rule","rule":"pylon-acts-for-users","matched_principal":"pylon","grant":{"permission":"combine:bundle:act-for-user"}}],"permission":"combine:bundle:act-for-user"}],"total":1}
