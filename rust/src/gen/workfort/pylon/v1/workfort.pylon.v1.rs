@@ -26,8 +26,8 @@
 //
 // Each app has one fixed address: at most one ticket route per (project_id,
 // app_id), with no routes per build (route.proto, ROUTE_ACCESS_MODE_TICKET).
-// A new build is served on the same host, and so is a build opened for test
-// play (see "Test builds" below).
+// A new build is served on the same host, and so is a build opened for testing
+// (see "Test builds" below).
 //
 // Trade-off of one origin per app: all users and all builds of an app share
 // one origin in the browser, so they share its storage and cookies. Apps stay
@@ -35,15 +35,15 @@
 // user or per build in v1. An app must not assume they are, and must expect
 // data left by an older build. With test builds this goes both ways: a test
 // build sees storage left by the live build, and the live build sees storage
-// left by the test build, which can be newer than it knows. Saved data that must outlast the browser goes
-// through the launch page and Combine, not browser storage. Pylon's session
-// cookie is host-only (no Domain attribute) and is replaced whenever a ticket
-// is redeemed on that origin, by the same user or a different one. Pylon
-// removes its own session cookie
-// from requests before forwarding them upstream, so a service endpoint never
-// sees it. This reverses the per-user labels planned earlier: tls-alpn-01
-// without wildcard DNS or wildcard certificates needs fixed hosts. Per-user
-// or per-build labels could be added later as a new route field (additive).
+// left by the test build, which can be newer than it knows. Saved data that
+// must outlast the browser goes through the launch page and Combine, not
+// browser storage. Pylon's session cookie is host-only (no Domain attribute)
+// and is replaced whenever a ticket is redeemed on that origin, by the same
+// user or a different one. Pylon removes its own session cookie from requests
+// before forwarding them upstream, so a service endpoint never sees it. This
+// reverses the per-user labels planned earlier: tls-alpn-01 without wildcard
+// DNS or wildcard certificates needs fixed hosts. Per-user or per-build labels
+// could be added later as a new route field (additive).
 //
 // Test builds
 // -----------
@@ -52,13 +52,13 @@
 // any other build of the same app in Combine's app bundle store, to try it on
 // the app's fixed address without changing the live build for anyone else.
 //
-//    - Permission: Combine decides, per user and build; Pylon keeps no list of
-//      testers. Pylon asks with its own service rights bundle:read and
+//    - Permission: members of the Hive team that owns the project may test
+//      every build of its apps. Other users may not test builds, not even one
+//      Combine's visibility setting lets them open. Combine checks each build
+//      for the user: Pylon asks with its own service rights bundle:read and
 //      bundle:act-for-user, naming the signed-in user ("Reading a build for a
-//      user" in Combine's web_bundle.proto). Members of the Hive team that owns
-//      the project may open every build of its apps; other users only builds
-//      Combine's visibility setting opens to them. The user needs no
-//      bundle:read grant, and policy rules don't count.
+//      user" in Combine's web_bundle.proto). The user needs no bundle:read
+//      grant, and policy rules don't count.
 //    - Pinning: Pylon pins the named build to the session the ticket opens. The
 //      session cookie carries the pin, so reloads and all later requests of
 //      that session are served from that build. Other sessions keep the
@@ -75,7 +75,10 @@
 // that doesn't exist. Pylon keeps it that way: a user who may not test the
 // app's builds gets no_access for every digest but the route's, whether the
 // build exists or not. build_not_available is only for a user Pylon knows may
-// test them; when Pylon can't tell, it answers no_access.
+// test them: a member of the Hive team that owns the project, which Pylon
+// knows from its Hive team sync (team:read). All other users, including those
+// who can only see builds promoted to signed-in users, get no_access for any
+// digest other than the route's. When Pylon can't tell, it answers no_access.
 //
 // Launch page and redeem endpoint
 // -------------------------------
@@ -178,8 +181,9 @@ pub struct CreateAppLaunchRequest {
     /// isn't live: the user must be allowed to test it, and Pylon pins it to the
     /// session this launch opens. A user who may not gets no_access; one who may
     /// gets build_not_available when the build was removed or is unknown. See
-    /// "Test builds" at the top of this file. Must be empty for a route to a service endpoint,
-    /// which has no build: a non-empty digest there gets invalid_request.
+    /// "Test builds" at the top of this file. Must be empty for a route to a
+    /// service endpoint, which has no build: a non-empty digest there gets
+    /// invalid_request.
     #[prost(string, tag="4")]
     pub digest: ::prost::alloc::string::String,
 }
@@ -231,9 +235,9 @@ pub struct RedeemAppTicketRequest {
 ///
 /// For a static bundle, the values are the app metadata Combine's app bundle
 /// store recorded for the build the session is served from (the bundle's launch
-/// metadata), covered by its digest. For a service endpoint, entry_point is empty, title is the route's
-/// display name and controls are empty. An app's team supplies these values:
-/// show them as plain text, never as HTML.
+/// metadata), covered by its digest. For a service endpoint, entry_point is
+/// empty, title is the route's display name and controls are empty. An app's
+/// team supplies these values: show them as plain text, never as HTML.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RedeemAppTicketResponse {
     /// Path in the bundle of the page to open (for example "index.html"),
@@ -919,8 +923,8 @@ pub enum RouteAccessMode {
     /// is served by updating this route's StaticBundle.digest (UpdateRoute), so
     /// the app keeps its host. A launch can also pin another build of the app to
     /// one session on this host, for users allowed to test it, without changing
-    /// the route ("Test builds" in app_access.proto). Routes to the same app with another access mode
-    /// don't count; callers name those with their route_id.
+    /// the route ("Test builds" in app_access.proto). Routes to the same app with
+    /// another access mode don't count; callers name those with their route_id.
     ///
     /// Trade-off: all users and all builds of an app share one origin in the
     /// browser, so they share its storage and cookies. Apps stay separated from
@@ -928,14 +932,13 @@ pub enum RouteAccessMode {
     /// separated per user or per build in v1: an app must not assume they are,
     /// and must expect data left by an older build. A test build sees storage
     /// left by the live build, and the live build sees storage left by the test
-    /// build. Saved data that must
-    /// outlast the browser goes through the launch page and Combine, not browser
-    /// storage. Pylon's session cookie is host-only (no Domain attribute), is
-    /// replaced whenever a ticket is redeemed on that origin, and is
-    /// removed from requests before Pylon forwards them upstream, so a service
-    /// endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
-    /// wildcard DNS or wildcard certificates; per-user or per-build labels could
-    /// come later as a new route field (additive).
+    /// build. Saved data that must outlast the browser goes through the launch
+    /// page and Combine, not browser storage. Pylon's session cookie is
+    /// host-only (no Domain attribute), is replaced whenever a ticket is redeemed
+    /// on that origin, and is removed from requests before Pylon forwards them
+    /// upstream, so a service endpoint never sees it. Fixed hosts are forced by
+    /// tls-alpn-01 without wildcard DNS or wildcard certificates; per-user or
+    /// per-build labels could come later as a new route field (additive).
     Ticket = 2,
     /// Anyone who can reach the listener. http and https only, and needs an
     /// explicit policy grant (Access.policy_ref) to set.

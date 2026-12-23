@@ -813,8 +813,8 @@ export enum RouteAccessMode {
    * is served by updating this route's StaticBundle.digest (UpdateRoute), so
    * the app keeps its host. A launch can also pin another build of the app to
    * one session on this host, for users allowed to test it, without changing
-   * the route ("Test builds" in app_access.proto). Routes to the same app with another access mode
-   * don't count; callers name those with their route_id.
+   * the route ("Test builds" in app_access.proto). Routes to the same app with
+   * another access mode don't count; callers name those with their route_id.
    *
    * Trade-off: all users and all builds of an app share one origin in the
    * browser, so they share its storage and cookies. Apps stay separated from
@@ -822,14 +822,13 @@ export enum RouteAccessMode {
    * separated per user or per build in v1: an app must not assume they are,
    * and must expect data left by an older build. A test build sees storage
    * left by the live build, and the live build sees storage left by the test
-   * build. Saved data that must
-   * outlast the browser goes through the launch page and Combine, not browser
-   * storage. Pylon's session cookie is host-only (no Domain attribute), is
-   * replaced whenever a ticket is redeemed on that origin, and is
-   * removed from requests before Pylon forwards them upstream, so a service
-   * endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
-   * wildcard DNS or wildcard certificates; per-user or per-build labels could
-   * come later as a new route field (additive).
+   * build. Saved data that must outlast the browser goes through the launch
+   * page and Combine, not browser storage. Pylon's session cookie is
+   * host-only (no Domain attribute), is replaced whenever a ticket is redeemed
+   * on that origin, and is removed from requests before Pylon forwards them
+   * upstream, so a service endpoint never sees it. Fixed hosts are forced by
+   * tls-alpn-01 without wildcard DNS or wildcard certificates; per-user or
+   * per-build labels could come later as a new route field (additive).
    *
    * @generated from enum value: ROUTE_ACCESS_MODE_TICKET = 2;
    */

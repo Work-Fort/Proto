@@ -52,8 +52,9 @@ type CreateAppLaunchRequest struct {
 	// isn't live: the user must be allowed to test it, and Pylon pins it to the
 	// session this launch opens. A user who may not gets no_access; one who may
 	// gets build_not_available when the build was removed or is unknown. See
-	// "Test builds" at the top of this file. Must be empty for a route to a service endpoint,
-	// which has no build: a non-empty digest there gets invalid_request.
+	// "Test builds" at the top of this file. Must be empty for a route to a
+	// service endpoint, which has no build: a non-empty digest there gets
+	// invalid_request.
 	Digest        string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -255,9 +256,9 @@ func (x *RedeemAppTicketRequest) GetTicket() string {
 //
 // For a static bundle, the values are the app metadata Combine's app bundle
 // store recorded for the build the session is served from (the bundle's launch
-// metadata), covered by its digest. For a service endpoint, entry_point is empty, title is the route's
-// display name and controls are empty. An app's team supplies these values:
-// show them as plain text, never as HTML.
+// metadata), covered by its digest. For a service endpoint, entry_point is
+// empty, title is the route's display name and controls are empty. An app's
+// team supplies these values: show them as plain text, never as HTML.
 type RedeemAppTicketResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path in the bundle of the page to open (for example "index.html"),
