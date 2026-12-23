@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/routing.proto.
  */
 export const file_workfort_hive_v1_routing: GenFile = /*@__PURE__*/
-  fileDesc("Ch53b3JrZm9ydC9oaXZlL3YxL3JvdXRpbmcucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiOAoYUmVzb2x2ZUNhbmRpZGF0ZXNSZXF1ZXN0Eg0KBWFnZW50GAEgASgJEg0KBW1vZGVsGAIgASgJIsQBChlSZXNvbHZlQ2FuZGlkYXRlc1Jlc3BvbnNlEhAKCGFnZW50X2lkGAEgASgJEhcKD2Nhbm9uaWNhbF9tb2RlbBgCIAEoCRIQCghzdHJhdGVneRgDIAEoCRIdChBhdm9pZF9jb2xkX3N0YXJ0GAQgASgISACIAQESNgoKY2FuZGlkYXRlcxgFIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuUm91dGluZ0NhbmRpZGF0ZUITChFfYXZvaWRfY29sZF9zdGFydCKnAQoQUm91dGluZ0NhbmRpZGF0ZRIKCgJpZBgBIAEoCRIMCgR0aWVyGAIgASgJEhkKEWNyZWRlbnRpYWxfc291cmNlGAMgASgJEi8KBWFsbG90GAQgASgLMiAud29ya2ZvcnQuaGl2ZS52MS5DYW5kaWRhdGVRdW90YRItCgdwcm9maWxlGAUgASgLMhwud29ya2ZvcnQuaGl2ZS52MS5Qcm9maWxlUmVmIkIKDkNhbmRpZGF0ZVF1b3RhEhAKCHByb3ZpZGVyGAEgASgJEg8KB2FjY291bnQYAiABKAkSDQoFZ3JvdXAYAyABKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_workfort_hive_v1_refs]);
+  fileDesc("Ch53b3JrZm9ydC9oaXZlL3YxL3JvdXRpbmcucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiOAoYUmVzb2x2ZUNhbmRpZGF0ZXNSZXF1ZXN0Eg0KBWFnZW50GAEgASgJEg0KBW1vZGVsGAIgASgJIsQBChlSZXNvbHZlQ2FuZGlkYXRlc1Jlc3BvbnNlEhAKCGFnZW50X2lkGAEgASgJEhcKD2Nhbm9uaWNhbF9tb2RlbBgCIAEoCRIQCghzdHJhdGVneRgDIAEoCRIdChBhdm9pZF9jb2xkX3N0YXJ0GAQgASgISACIAQESNgoKY2FuZGlkYXRlcxgFIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuUm91dGluZ0NhbmRpZGF0ZUITChFfYXZvaWRfY29sZF9zdGFydCLBAQoQUm91dGluZ0NhbmRpZGF0ZRIKCgJpZBgBIAEoCRIMCgR0aWVyGAIgASgJEhkKEWNyZWRlbnRpYWxfc291cmNlGAMgASgJEi8KBWFsbG90GAQgASgLMiAud29ya2ZvcnQuaGl2ZS52MS5DYW5kaWRhdGVRdW90YRItCgdwcm9maWxlGAUgASgLMhwud29ya2ZvcnQuaGl2ZS52MS5Qcm9maWxlUmVmEhgKEGNyZWRlbnRpYWxfc2hhcmUYBiABKAkiQgoOQ2FuZGlkYXRlUXVvdGESEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRINCgVncm91cBgDIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_workfort_hive_v1_refs]);
 
 /**
  * ResolveCandidatesRequest is the body of POST /v1/profiles/resolve-candidates:
@@ -127,6 +127,14 @@ export type RoutingCandidate = Message<"workfort.hive.v1.RoutingCandidate"> & {
    * @generated from field: workfort.hive.v1.ProfileRef profile = 5;
    */
   profile?: ProfileRef | undefined;
+
+  /**
+   * The exact share the runtime mounts for the candidate's account. Empty for
+   * "secret" kinds and kinds without a share.
+   *
+   * @generated from field: string credential_share = 6;
+   */
+  credentialShare: string;
 };
 
 /**

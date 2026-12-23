@@ -39,6 +39,9 @@ message RoutingCandidate {
   CandidateQuota allot = 4;
   // Without revisions.
   ProfileRef profile = 5;
+  // The exact share the runtime mounts for the candidate's account. Empty for
+  // "secret" kinds and kinds without a share.
+  string credential_share = 6;
 }
 
 // CandidateQuota names the candidate's account in Allot's terms.

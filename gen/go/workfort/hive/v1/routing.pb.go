@@ -169,9 +169,12 @@ type RoutingCandidate struct {
 	CredentialSource string          `protobuf:"bytes,3,opt,name=credential_source,json=credentialSource,proto3" json:"credential_source,omitempty"`
 	Allot            *CandidateQuota `protobuf:"bytes,4,opt,name=allot,proto3" json:"allot,omitempty"`
 	// Without revisions.
-	Profile       *ProfileRef `protobuf:"bytes,5,opt,name=profile,proto3" json:"profile,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Profile *ProfileRef `protobuf:"bytes,5,opt,name=profile,proto3" json:"profile,omitempty"`
+	// The exact share the runtime mounts for the candidate's account. Empty for
+	// "secret" kinds and kinds without a share.
+	CredentialShare string `protobuf:"bytes,6,opt,name=credential_share,json=credentialShare,proto3" json:"credential_share,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RoutingCandidate) Reset() {
@@ -237,6 +240,13 @@ func (x *RoutingCandidate) GetProfile() *ProfileRef {
 		return x.Profile
 	}
 	return nil
+}
+
+func (x *RoutingCandidate) GetCredentialShare() string {
+	if x != nil {
+		return x.CredentialShare
+	}
+	return ""
 }
 
 // CandidateQuota names the candidate's account in Allot's terms.
@@ -317,13 +327,14 @@ const file_workfort_hive_v1_routing_proto_rawDesc = "" +
 	"\n" +
 	"candidates\x18\x05 \x03(\v2\".workfort.hive.v1.RoutingCandidateR\n" +
 	"candidatesB\x13\n" +
-	"\x11_avoid_cold_start\"\xd3\x01\n" +
+	"\x11_avoid_cold_start\"\xfe\x01\n" +
 	"\x10RoutingCandidate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04tier\x18\x02 \x01(\tR\x04tier\x12+\n" +
 	"\x11credential_source\x18\x03 \x01(\tR\x10credentialSource\x126\n" +
 	"\x05allot\x18\x04 \x01(\v2 .workfort.hive.v1.CandidateQuotaR\x05allot\x126\n" +
-	"\aprofile\x18\x05 \x01(\v2\x1c.workfort.hive.v1.ProfileRefR\aprofile\"\\\n" +
+	"\aprofile\x18\x05 \x01(\v2\x1c.workfort.hive.v1.ProfileRefR\aprofile\x12)\n" +
+	"\x10credential_share\x18\x06 \x01(\tR\x0fcredentialShare\"\\\n" +
 	"\x0eCandidateQuota\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x14\n" +
