@@ -91,6 +91,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range endpointSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range networkPolicySamples() {
+		samples[name] = msg
+	}
 	for name, msg := range appAccessSamples() {
 		samples[name] = msg
 	}

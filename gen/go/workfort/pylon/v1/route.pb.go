@@ -905,7 +905,8 @@ type Access struct {
 	Mode RouteAccessMode `protobuf:"varint,1,opt,name=mode,proto3,enum=workfort.pylon.v1.RouteAccessMode" json:"mode,omitempty"`
 	// Reference to the policy that grants access (for example a Hive policy
 	// ID). Required for network_policy (the source networks or identities
-	// allowed to connect) and open (the explicit grant); must be empty
+	// allowed to connect; the name of a NetworkPolicy, see
+	// network_policy.proto) and open (the explicit grant); must be empty
 	// otherwise.
 	PolicyRef string `protobuf:"bytes,2,opt,name=policy_ref,json=policyRef,proto3" json:"policy_ref,omitempty"`
 	// Hive role ID the signed-in caller must also hold, on top of being allowed
