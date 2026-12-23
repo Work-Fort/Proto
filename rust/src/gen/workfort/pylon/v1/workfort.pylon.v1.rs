@@ -26,20 +26,59 @@
 //
 // Each app has one fixed address: at most one ticket route per (project_id,
 // app_id), with no routes per build (route.proto, ROUTE_ACCESS_MODE_TICKET).
-// A new build is served on the same host.
+// A new build is served on the same host, and so is a build opened for testing
+// (see "Test builds" below).
 //
 // Trade-off of one origin per app: all users and all builds of an app share
 // one origin in the browser, so they share its storage and cookies. Apps stay
 // separated from each other, but storage and cookies are not separated per
 // user or per build in v1. An app must not assume they are, and must expect
-// data left by an older build. Saved data that must outlast the browser goes
-// through the launch page and Combine, not browser storage. Pylon's session
-// cookie is host-only (no Domain attribute) and is replaced when a different
-// user redeems a ticket on that origin. Pylon removes its own session cookie
-// from requests before forwarding them upstream, so a service endpoint never
-// sees it. This reverses the per-user labels planned earlier: tls-alpn-01
-// without wildcard DNS or wildcard certificates needs fixed hosts. Per-user
-// or per-build labels could be added later as a new route field (additive).
+// data left by an older build. With test builds this goes both ways: a test
+// build sees storage left by the live build, and the live build sees storage
+// left by the test build, which can be newer than it knows. Saved data that
+// must outlast the browser goes through the launch page and Combine, not
+// browser storage. Pylon's session cookie is host-only (no Domain attribute)
+// and is replaced whenever a ticket is redeemed on that origin, by the same
+// user or a different one. Pylon removes its own session cookie from requests
+// before forwarding them upstream, so a service endpoint never sees it. This
+// reverses the per-user labels planned earlier: tls-alpn-01 without wildcard
+// DNS or wildcard certificates needs fixed hosts. Per-user or per-build labels
+// could be added later as a new route field (additive).
+//
+// Test builds
+// -----------
+// The live build of an app is the digest of its ticket route's static bundle
+// (StaticBundle.digest in route.proto). CreateAppLaunchRequest.digest can name
+// any other build of the same app in Combine's app bundle store, to try it on
+// the app's fixed address without changing the live build for anyone else.
+//
+//    - Permission: members of the Hive team that owns the project may test
+//      every build of its apps. Other users may not test builds, not even one
+//      Combine's visibility setting lets them open. Combine checks each build
+//      for the user: Pylon asks with its own service rights bundle:read and
+//      bundle:act-for-user, naming the signed-in user ("Reading a build for a
+//      user" in Combine's web_bundle.proto). The user needs no bundle:read
+//      grant, and policy rules don't count.
+//    - Pinning: Pylon pins the named build to the session the ticket opens. The
+//      session cookie carries the pin, so reloads and all later requests of
+//      that session are served from that build. Other sessions keep the
+//      route's digest, and the route itself doesn't change.
+//    - Ending: the pin lasts as long as the session. Redeeming another ticket
+//      on the origin replaces it, so a launch with an empty digest goes back to
+//      the route's digest. Tabs of one browser share the cookie, so the latest
+//      redeemed launch decides the build for all of them.
+//    - No fallback: when the pinned build is removed or the user may no longer
+//      open it, Pylon refuses the session's requests. It never switches the
+//      session to another build by itself.
+//
+// Combine gives the same answer for a build the user may not open and for one
+// that doesn't exist. Pylon keeps it that way: a user who may not test the
+// app's builds gets no_access for every digest but the route's, whether the
+// build exists or not. build_not_available is only for a user Pylon knows may
+// test them: a member of the Hive team that owns the project, which Pylon
+// knows from its Hive team sync (team:read). All other users, including those
+// who can only see builds promoted to signed-in users, get no_access for any
+// digest other than the route's. When Pylon can't tell, it answers no_access.
 //
 // Launch page and redeem endpoint
 // -------------------------------
@@ -80,14 +119,17 @@
 //    no_access             404   the user may not open this app. Also the
 //                                 answer when the route, project, app or build
 //                                 is unknown to the user, so it never shows
-//                                 that something exists
+//                                 that something exists. Includes a digest
+//                                 other than the route's from a user who may
+//                                 not test the app's builds
 //    people_only           403   only a signed-in person can launch an app.
 //                                 Service certificates and tokens issued to an
 //                                 OIDC client itself are refused
-//    build_not_available   409   the user may open the app, but the named or
-//                                 resolved build can't be served (for example,
-//                                 it was removed, or digest doesn't match the
-//                                 route's bundle)
+//    build_not_available   409   the user may open the app, but the build
+//                                 can't be served: the route's build was
+//                                 removed, or the user may test the app's
+//                                 builds and the named one was removed or is
+//                                 unknown. See "Test builds" above
 //    ticket_invalid        403   the ticket is unknown, expired, already used
 //                                 or sent to the wrong host. Always this one
 //                                 code: the answer never says which
@@ -134,9 +176,14 @@ pub struct CreateAppLaunchRequest {
     pub app_id: ::prost::alloc::string::String,
     /// Digest of the build to open: 64 lowercase hex characters. Optional; never
     /// "latest". Empty means the build Pylon resolves: the digest of the route's
-    /// static bundle. Set, it must equal that digest, or the request gets
-    /// build_not_available. Must be empty for a route to a service endpoint,
-    /// which has no build: a non-empty digest there gets invalid_request.
+    /// static bundle. Naming that same digest means the same as empty. Any other
+    /// digest names a build of the route's app in Combine's app bundle store that
+    /// isn't live: the user must be allowed to test it, and Pylon pins it to the
+    /// session this launch opens. A user who may not gets no_access; one who may
+    /// gets build_not_available when the build was removed or is unknown. See
+    /// "Test builds" at the top of this file. Must be empty for a route to a
+    /// service endpoint, which has no build: a non-empty digest there gets
+    /// invalid_request.
     #[prost(string, tag="4")]
     pub digest: ::prost::alloc::string::String,
 }
@@ -187,10 +234,10 @@ pub struct RedeemAppTicketRequest {
 /// session for this app is still live.
 ///
 /// For a static bundle, the values are the app metadata Combine's app bundle
-/// store recorded for the build (the bundle's launch metadata), covered by its
-/// digest. For a service endpoint, entry_point is empty, title is the route's
-/// display name and controls are empty. An app's team supplies these values:
-/// show them as plain text, never as HTML.
+/// store recorded for the build the session is served from (the bundle's launch
+/// metadata), covered by its digest. For a service endpoint, entry_point is
+/// empty, title is the route's display name and controls are empty. An app's
+/// team supplies these values: show them as plain text, never as HTML.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RedeemAppTicketResponse {
     /// Path in the bundle of the page to open (for example "index.html"),
@@ -355,7 +402,9 @@ pub struct StaticBundle {
     #[prost(string, tag="1")]
     pub app_id: ::prost::alloc::string::String,
     /// SHA-256 of the bundle: 64 lowercase hex characters, as Combine records
-    /// it. Required; Pylon refuses content that doesn't match.
+    /// it. Required; Pylon refuses content that doesn't match. On a ticket route
+    /// this is the live build: every session gets it, except one a launch pinned
+    /// to another build ("Test builds" in app_access.proto).
     #[prost(string, tag="2")]
     pub digest: ::prost::alloc::string::String,
     /// Path of the page served for "/" (for example "index.html"), relative and
@@ -843,21 +892,24 @@ pub enum RouteAccessMode {
     /// route per (project_id, app_id) of a static bundle; creating a second gets
     /// listener_conflict. There are no routes per build: a new build of the app
     /// is served by updating this route's StaticBundle.digest (UpdateRoute), so
-    /// the app keeps its host. Routes to the same app with another access mode
-    /// don't count; callers name those with their route_id.
+    /// the app keeps its host. A launch can also pin another build of the app to
+    /// one session on this host, for users allowed to test it, without changing
+    /// the route ("Test builds" in app_access.proto). Routes to the same app with
+    /// another access mode don't count; callers name those with their route_id.
     ///
     /// Trade-off: all users and all builds of an app share one origin in the
     /// browser, so they share its storage and cookies. Apps stay separated from
     /// each other (each has its own host), but storage and cookies are not
     /// separated per user or per build in v1: an app must not assume they are,
-    /// and must expect data left by an older build. Saved data that must
-    /// outlast the browser goes through the launch page and Combine, not browser
-    /// storage. Pylon's session cookie is host-only (no Domain attribute), is
-    /// replaced when a different user redeems a ticket on that origin, and is
-    /// removed from requests before Pylon forwards them upstream, so a service
-    /// endpoint never sees it. Fixed hosts are forced by tls-alpn-01 without
-    /// wildcard DNS or wildcard certificates; per-user or per-build labels could
-    /// come later as a new route field (additive).
+    /// and must expect data left by an older build. A test build sees storage
+    /// left by the live build, and the live build sees storage left by the test
+    /// build. Saved data that must outlast the browser goes through the launch
+    /// page and Combine, not browser storage. Pylon's session cookie is
+    /// host-only (no Domain attribute), is replaced whenever a ticket is redeemed
+    /// on that origin, and is removed from requests before Pylon forwards them
+    /// upstream, so a service endpoint never sees it. Fixed hosts are forced by
+    /// tls-alpn-01 without wildcard DNS or wildcard certificates; per-user or
+    /// per-build labels could come later as a new route field (additive).
     Ticket = 2,
     /// Anyone who can reach the listener. http and https only, and needs an
     /// explicit policy grant (Access.policy_ref) to set.
@@ -1252,10 +1304,17 @@ impl EndpointState {
 // can be added):
 //
 //    code                  HTTP  meaning
+//    invalid_request       400   the request body isn't valid: missing or too
+//                                long IDs, a digest that isn't 64 lowercase
+//                                hex characters, or not valid JSON. 413
+//                                instead when the body is too large
 //    no_access             404   the player may not open this game. Also the
 //                                answer when the project, game or build is
 //                                unknown to the player, so it never shows that
 //                                something exists
+//    people_only           403   only a signed-in person can start a game.
+//                                Service certificates and tokens issued to an
+//                                OIDC client itself are refused
 //    build_not_available   409   the player may open the game, but this build
 //                                can't be played (for example, it was removed)
 //    ticket_invalid        403   the ticket is unknown, expired, already used
@@ -1266,6 +1325,8 @@ impl EndpointState {
 //                                open the game again from Arcade
 //    rate_limited          429   too many launches by this player; try again
 //                                later
+//    internal              500   Pylon failed in a way the caller can't fix;
+//                                the launch can be tried again
 //    upstream_unreachable  502   Pylon couldn't reach a service it needs; the
 //                                same launch can be tried again later
 //

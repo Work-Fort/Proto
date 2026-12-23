@@ -32,10 +32,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // can be added):
 //
 //   code                  HTTP  meaning
+//   invalid_request       400   the request body isn't valid: missing or too
+//                               long IDs, a digest that isn't 64 lowercase
+//                               hex characters, or not valid JSON. 413
+//                               instead when the body is too large
 //   no_access             404   the player may not open this game. Also the
 //                               answer when the project, game or build is
 //                               unknown to the player, so it never shows that
 //                               something exists
+//   people_only           403   only a signed-in person can start a game.
+//                               Service certificates and tokens issued to an
+//                               OIDC client itself are refused
 //   build_not_available   409   the player may open the game, but this build
 //                               can't be played (for example, it was removed)
 //   ticket_invalid        403   the ticket is unknown, expired, already used
@@ -46,6 +53,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                               open the game again from Arcade
 //   rate_limited          429   too many launches by this player; try again
 //                               later
+//   internal              500   Pylon failed in a way the caller can't fix;
+//                               the launch can be tried again
 //   upstream_unreachable  502   Pylon couldn't reach a service it needs; the
 //                               same launch can be tried again later
 //
