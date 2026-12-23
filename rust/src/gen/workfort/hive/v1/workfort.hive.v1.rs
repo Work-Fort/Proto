@@ -682,6 +682,100 @@ pub struct DirectoryTeamMember {
     #[prost(bool, tag="4")]
     pub can_hold_handle: bool,
 }
+// Hive's tool accounts: credentials for tools (not models), the grants that
+// give them to single agents, and the bindings an agent gets from its grants.
+//
+//    GET    /v1/tool-accounts                         -> array of ToolAccount
+//    POST   /v1/tool-accounts            ToolAccount  -> ToolAccount
+//    GET    /v1/tool-accounts/{id}                    -> ToolAccount
+//    PATCH  /v1/tool-accounts/{id}       ToolAccount  -> ToolAccount
+//    DELETE /v1/tool-accounts/{id}                    -> no body
+//    GET    /v1/tool-accounts/{id}/grants             -> array of ToolGrant
+//    PUT    /v1/tool-accounts/{id}/grants/{agent_id}  -> ToolGrant
+//    DELETE /v1/tool-accounts/{id}/grants/{agent_id}  -> no body
+//    GET    /v1/agents/me/tool-bindings               -> ListToolBindingsResponse
+//    GET    /v1/agents/{id}/tool-bindings             -> ListToolBindingsResponse
+//
+// The two arrays are bare JSON arrays with no wrapper object: decode each
+// element as the named type. POST sets only tool, name, description and
+// credential_source; PATCH only name, description and credential_source, and
+// a field left out stays as it is. ProtoJSON leaves out an empty string, so a
+// PATCH written from ToolAccount can't clear description.
+//
+// Accounts and grants need org-wide agent:manage. Bindings are read by the
+// agent itself, or with agent:manage on its team.
+
+/// ToolCredentialSource says where a runtime finds a tool credential. It never
+/// holds the secret itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToolCredentialSource {
+    /// How the runtime resolves ref. Today only "file": a read-only file the
+    /// runtime mounts (for example a JSON config); a missing file must fail the
+    /// tool closed. Open string so later kinds need no wire change; a runtime
+    /// must also fail the tool closed on a kind it doesn't know.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Bare credential name the runtime resolves (no path, no URL, no secret).
+    #[prost(string, tag="2")]
+    pub r#ref: ::prost::alloc::string::String,
+}
+/// ToolAccount is one set of credentials for one tool, separate from model
+/// accounts (never used for model selection or auto-switch).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToolAccount {
+    /// Stable ID, "tac_" + 16 hex, assigned by Hive. Never reused; usage records
+    /// key on it.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Tool ID, a slug (for example "web-search.brave"). Never changes.
+    #[prost(string, tag="2")]
+    pub tool: ::prost::alloc::string::String,
+    /// Unique slug for people.
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub credential_source: ::core::option::Option<ToolCredentialSource>,
+    #[prost(message, optional, tag="6")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ToolGrant is an explicit grant of a tool account to one agent (a lead or a
+/// worker identity).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToolGrant {
+    #[prost(string, tag="1")]
+    pub tool_account_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Who granted it.
+    #[prost(string, tag="3")]
+    pub granted_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub granted_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ToolBinding is what an authorized agent is given: one per granted tool
+/// account. The "tool_bindings" field of Hive's provisioning response is a bare
+/// JSON array of these, absent when the agent has no grant.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToolBinding {
+    #[prost(string, tag="1")]
+    pub tool: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub tool_account_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub credential_source: ::core::option::Option<ToolCredentialSource>,
+}
+/// ListToolBindingsResponse is the body of GET /v1/agents/me/tool-bindings and
+/// GET /v1/agents/{id}/tool-bindings.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListToolBindingsResponse {
+    /// Left out of ProtoJSON when empty: the agent has no grant.
+    #[prost(message, repeated, tag="1")]
+    pub bindings: ::prost::alloc::vec::Vec<ToolBinding>,
+}
 // Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
 // #workfort#1396). The agent ID is in the path.
 

@@ -128,6 +128,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/resolve_runtime_image_request_current_image.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (same, by the image in use) |
 | `hive/v1/runtime_image.json` | `workfort.hive.v1.RuntimeImage` (the answer) |
 | `hive/v1/runtime_image_not_found.json` | `workfort.hive.v1.RuntimeImageNotFound` (`404`: no image for this runtime and tool set) |
+| `hive/v1/create_tool_account_request.json` | `workfort.hive.v1.ToolAccount` (`POST /v1/tool-accounts`: no ID or timestamps) |
+| `hive/v1/tool_account.json` | `workfort.hive.v1.ToolAccount` (`GET /v1/tool-accounts/{id}`) |
+| `hive/v1/tool_grant.json` | `workfort.hive.v1.ToolGrant` (`PUT /v1/tool-accounts/{id}/grants/{agent_id}`, the answer) |
+| `hive/v1/list_tool_bindings_response.json` | `workfort.hive.v1.ListToolBindingsResponse` (`GET /v1/agents/me/tool-bindings`: two tools) |
+| `hive/v1/list_tool_bindings_response_empty.json` | `workfort.hive.v1.ListToolBindingsResponse` (no grant) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
 | `flow/v1/hold_released.json` | `workfort.flow.v1.Hold` (agent; released) |
