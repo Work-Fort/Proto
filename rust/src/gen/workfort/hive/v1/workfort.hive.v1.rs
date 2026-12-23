@@ -1435,6 +1435,10 @@ pub struct RoutingCandidate {
     /// Without revisions.
     #[prost(message, optional, tag="5")]
     pub profile: ::core::option::Option<ProfileRef>,
+    /// The exact share the runtime mounts for the candidate's account. Empty for
+    /// "secret" kinds and kinds without a share.
+    #[prost(string, tag="6")]
+    pub credential_share: ::prost::alloc::string::String,
 }
 /// CandidateQuota names the candidate's account in Allot's terms.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

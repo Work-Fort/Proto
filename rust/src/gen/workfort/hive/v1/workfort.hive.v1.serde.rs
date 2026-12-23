@@ -12648,6 +12648,9 @@ impl serde::Serialize for RoutingCandidate {
         if self.profile.is_some() {
             len += 1;
         }
+        if !self.credential_share.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.RoutingCandidate", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -12663,6 +12666,9 @@ impl serde::Serialize for RoutingCandidate {
         }
         if let Some(v) = self.profile.as_ref() {
             struct_ser.serialize_field("profile", v)?;
+        }
+        if !self.credential_share.is_empty() {
+            struct_ser.serialize_field("credential_share", &self.credential_share)?;
         }
         struct_ser.end()
     }
@@ -12680,6 +12686,8 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
             "credentialSource",
             "allot",
             "profile",
+            "credential_share",
+            "credentialShare",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12689,6 +12697,7 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
             CredentialSource,
             Allot,
             Profile,
+            CredentialShare,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -12716,6 +12725,7 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
                             "credentialSource" | "credential_source" => Ok(GeneratedField::CredentialSource),
                             "allot" => Ok(GeneratedField::Allot),
                             "profile" => Ok(GeneratedField::Profile),
+                            "credentialShare" | "credential_share" => Ok(GeneratedField::CredentialShare),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -12740,6 +12750,7 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
                 let mut credential_source__ = None;
                 let mut allot__ = None;
                 let mut profile__ = None;
+                let mut credential_share__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -12772,6 +12783,12 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
                             }
                             profile__ = map_.next_value()?;
                         }
+                        GeneratedField::CredentialShare => {
+                            if credential_share__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("credentialShare"));
+                            }
+                            credential_share__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12783,6 +12800,7 @@ impl<'de> serde::Deserialize<'de> for RoutingCandidate {
                     credential_source: credential_source__.unwrap_or_default(),
                     allot: allot__,
                     profile: profile__,
+                    credential_share: credential_share__.unwrap_or_default(),
                 })
             }
         }
