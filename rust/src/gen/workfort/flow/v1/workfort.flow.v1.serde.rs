@@ -1,4 +1,162 @@
 // @generated
+impl serde::Serialize for ActionSummary {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.assigned_count.is_some() {
+            len += 1;
+        }
+        if self.approval_count.is_some() {
+            len += 1;
+        }
+        if self.total_count.is_some() {
+            len += 1;
+        }
+        if self.due_soon_count.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ActionSummary", len)?;
+        if let Some(v) = self.assigned_count.as_ref() {
+            struct_ser.serialize_field("assigned_count", v)?;
+        }
+        if let Some(v) = self.approval_count.as_ref() {
+            struct_ser.serialize_field("approval_count", v)?;
+        }
+        if let Some(v) = self.total_count.as_ref() {
+            struct_ser.serialize_field("total_count", v)?;
+        }
+        if let Some(v) = self.due_soon_count.as_ref() {
+            struct_ser.serialize_field("due_soon_count", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ActionSummary {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "assigned_count",
+            "assignedCount",
+            "approval_count",
+            "approvalCount",
+            "total_count",
+            "totalCount",
+            "due_soon_count",
+            "dueSoonCount",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AssignedCount,
+            ApprovalCount,
+            TotalCount,
+            DueSoonCount,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "assignedCount" | "assigned_count" => Ok(GeneratedField::AssignedCount),
+                            "approvalCount" | "approval_count" => Ok(GeneratedField::ApprovalCount),
+                            "totalCount" | "total_count" => Ok(GeneratedField::TotalCount),
+                            "dueSoonCount" | "due_soon_count" => Ok(GeneratedField::DueSoonCount),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ActionSummary;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ActionSummary")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ActionSummary, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut assigned_count__ = None;
+                let mut approval_count__ = None;
+                let mut total_count__ = None;
+                let mut due_soon_count__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AssignedCount => {
+                            if assigned_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assignedCount"));
+                            }
+                            assigned_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::ApprovalCount => {
+                            if approval_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvalCount"));
+                            }
+                            approval_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::TotalCount => {
+                            if total_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("totalCount"));
+                            }
+                            total_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::DueSoonCount => {
+                            if due_soon_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("dueSoonCount"));
+                            }
+                            due_soon_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ActionSummary {
+                    assigned_count: assigned_count__,
+                    approval_count: approval_count__,
+                    total_count: total_count__,
+                    due_soon_count: due_soon_count__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ActionSummary", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ActiveHoldResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -999,6 +1157,101 @@ impl<'de> serde::Deserialize<'de> for CreateHoldRequest {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.CreateHoldRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetMyPreferencesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.preferences.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.GetMyPreferencesResponse", len)?;
+        if let Some(v) = self.preferences.as_ref() {
+            struct_ser.serialize_field("preferences", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetMyPreferencesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "preferences",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Preferences,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "preferences" => Ok(GeneratedField::Preferences),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetMyPreferencesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.GetMyPreferencesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetMyPreferencesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut preferences__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Preferences => {
+                            if preferences__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preferences"));
+                            }
+                            preferences__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetMyPreferencesResponse {
+                    preferences: preferences__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.GetMyPreferencesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Hold {
@@ -3901,6 +4154,310 @@ impl<'de> serde::Deserialize<'de> for SearchWorkItemsResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.SearchWorkItemsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateMyPreferencesRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.preferences.is_some() {
+            len += 1;
+        }
+        if self.clear_badge_due_within {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UpdateMyPreferencesRequest", len)?;
+        if let Some(v) = self.preferences.as_ref() {
+            struct_ser.serialize_field("preferences", v)?;
+        }
+        if self.clear_badge_due_within {
+            struct_ser.serialize_field("clear_badge_due_within", &self.clear_badge_due_within)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "preferences",
+            "clear_badge_due_within",
+            "clearBadgeDueWithin",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Preferences,
+            ClearBadgeDueWithin,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "preferences" => Ok(GeneratedField::Preferences),
+                            "clearBadgeDueWithin" | "clear_badge_due_within" => Ok(GeneratedField::ClearBadgeDueWithin),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateMyPreferencesRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.UpdateMyPreferencesRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateMyPreferencesRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut preferences__ = None;
+                let mut clear_badge_due_within__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Preferences => {
+                            if preferences__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preferences"));
+                            }
+                            preferences__ = map_.next_value()?;
+                        }
+                        GeneratedField::ClearBadgeDueWithin => {
+                            if clear_badge_due_within__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("clearBadgeDueWithin"));
+                            }
+                            clear_badge_due_within__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateMyPreferencesRequest {
+                    preferences: preferences__,
+                    clear_badge_due_within: clear_badge_due_within__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.UpdateMyPreferencesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateMyPreferencesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.preferences.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UpdateMyPreferencesResponse", len)?;
+        if let Some(v) = self.preferences.as_ref() {
+            struct_ser.serialize_field("preferences", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "preferences",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Preferences,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "preferences" => Ok(GeneratedField::Preferences),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateMyPreferencesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.UpdateMyPreferencesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateMyPreferencesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut preferences__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Preferences => {
+                            if preferences__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preferences"));
+                            }
+                            preferences__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateMyPreferencesResponse {
+                    preferences: preferences__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.UpdateMyPreferencesResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UserPreferences {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.badge_due_within.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UserPreferences", len)?;
+        if let Some(v) = self.badge_due_within.as_ref() {
+            struct_ser.serialize_field("badge_due_within", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UserPreferences {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "badge_due_within",
+            "badgeDueWithin",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            BadgeDueWithin,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "badgeDueWithin" | "badge_due_within" => Ok(GeneratedField::BadgeDueWithin),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UserPreferences;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.UserPreferences")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UserPreferences, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut badge_due_within__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::BadgeDueWithin => {
+                            if badge_due_within__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("badgeDueWithin"));
+                            }
+                            badge_due_within__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UserPreferences {
+                    badge_due_within: badge_due_within__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.UserPreferences", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkItemGate {
