@@ -1,0 +1,1 @@
+{"endpoint":{"source":"nexus","source_ref":"vm_7f3a","name":"admin","project_id":"prj_wiki","protocol":"ROUTE_PROTOCOL_HTTP","address":{"host":"10.0.0.21","port":30080},"roles":["ui","admin"],"state":"ENDPOINT_STATE_AVAILABLE"}}

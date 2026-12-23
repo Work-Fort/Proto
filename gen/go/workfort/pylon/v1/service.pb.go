@@ -69,8 +69,11 @@ type ServiceEntry struct {
 	// workfort.common.v1.ServiceManifest.capability_base_paths. Omitted when
 	// empty.
 	CapabilityBasePaths map[string]string `protobuf:"bytes,18,rep,name=capability_base_paths,json=capabilityBasePaths,proto3" json:"capability_base_paths,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Hive project the service belongs to. Omitted for a fort-wide service,
+	// which every signed-in caller sees.
+	ProjectId     *string `protobuf:"bytes,19,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceEntry) Reset() {
@@ -229,7 +232,17 @@ func (x *ServiceEntry) GetCapabilityBasePaths() map[string]string {
 	return nil
 }
 
-// ServiceList is the body of `GET /api/services`.
+func (x *ServiceEntry) GetProjectId() string {
+	if x != nil && x.ProjectId != nil {
+		return *x.ProjectId
+	}
+	return ""
+}
+
+// ServiceList is the body of `GET /api/services`. Pylon returns only entries
+// whose project_id is a project the caller can access, plus fort-wide entries
+// (no project_id). Pylon enforces this itself; clients may group by
+// project_id but never have to filter for access.
 type ServiceList struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Services      []*ServiceEntry        `protobuf:"bytes,1,rep,name=services,proto3" json:"services,omitempty"`
@@ -600,7 +613,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xa3\a\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xd6\a\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -622,7 +635,9 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\rcommands_path\x18\x0f \x01(\tH\x03R\fcommandsPath\x88\x01\x01\x12h\n" +
 	"\x13notification_sounds\x18\x10 \x03(\v27.workfort.pylon.v1.ServiceEntry.NotificationSoundsEntryR\x12notificationSounds\x12\"\n" +
 	"\fcapabilities\x18\x11 \x03(\tR\fcapabilities\x12l\n" +
-	"\x15capability_base_paths\x18\x12 \x03(\v28.workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntryR\x13capabilityBasePaths\x1aE\n" +
+	"\x15capability_base_paths\x18\x12 \x03(\v28.workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntryR\x13capabilityBasePaths\x12\"\n" +
+	"\n" +
+	"project_id\x18\x13 \x01(\tH\x04R\tprojectId\x88\x01\x01\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
@@ -634,7 +649,8 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_versionB\n" +
 	"\n" +
 	"\b_ui_hashB\x10\n" +
-	"\x0e_commands_path\"J\n" +
+	"\x0e_commands_pathB\r\n" +
+	"\v_project_id\"J\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +

@@ -1,0 +1,1 @@
+{"endpoint_id":"ep_wiki_admin","endpoint":{"endpoint_id":"ep_wiki_admin","source":"nexus","source_ref":"vm_7f3a","name":"admin","project_id":"prj_wiki","protocol":"ROUTE_PROTOCOL_HTTP","roles":["ui","admin"],"state":"ENDPOINT_STATE_STOPPED","revision":"1","created_at":"2026-12-17T08:30:00Z","updated_at":"2026-12-17T08:30:00Z"},"base_revision":"1"}

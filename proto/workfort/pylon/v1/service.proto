@@ -52,9 +52,15 @@ message ServiceEntry {
   // workfort.common.v1.ServiceManifest.capability_base_paths. Omitted when
   // empty.
   map<string, string> capability_base_paths = 18;
+  // Hive project the service belongs to. Omitted for a fort-wide service,
+  // which every signed-in caller sees.
+  optional string project_id = 19;
 }
 
-// ServiceList is the body of `GET /api/services`.
+// ServiceList is the body of `GET /api/services`. Pylon returns only entries
+// whose project_id is a project the caller can access, plus fort-wide entries
+// (no project_id). Pylon enforces this itself; clients may group by
+// project_id but never have to filter for access.
 message ServiceList {
   repeated ServiceEntry services = 1;
 }
