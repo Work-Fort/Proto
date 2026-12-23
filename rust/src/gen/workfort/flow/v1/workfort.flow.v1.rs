@@ -544,6 +544,102 @@ pub struct UpdateMyPreferencesResponse {
     #[prost(message, optional, tag="1")]
     pub preferences: ::core::option::Option<UserPreferences>,
 }
+// Flow's local agent runtime, which Hive calls to start and stop persistent
+// agents: POST /v1/runtime/agents/{id}/start and .../stop.
+
+/// StartRuntimeAgentRequest is the body of .../start.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRuntimeAgentRequest {
+    /// Must match the path when set.
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Used to create the agent's container when it has none; absent (JSON null)
+    /// when Hive has none for the agent.
+    #[prost(message, optional, tag="2")]
+    pub wake_spec: ::core::option::Option<RuntimeAgentSpec>,
+}
+/// StopRuntimeAgentRequest is the body of .../stop.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopRuntimeAgentRequest {
+    /// Must match the path when set.
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+}
+/// RuntimeAgentSpec says how to create an agent's container. Its field names
+/// and meaning are those of Hive's WakeSpec, without the audit fields. It never
+/// holds secrets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RuntimeAgentSpec {
+    #[prost(string, tag="1")]
+    pub node_url: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub vm_name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub state_drive: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub secrets_drive: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub secrets_drive_read_only: bool,
+    #[prost(message, repeated, tag="7")]
+    pub drives: ::prost::alloc::vec::Vec<RuntimeAgentDrive>,
+    #[prost(string, repeated, tag="8")]
+    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="9")]
+    pub network_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="10")]
+    pub cores: i32,
+    #[prost(int32, tag="11")]
+    pub memory_gib: i32,
+    /// For example "10G".
+    #[prost(string, tag="12")]
+    pub root_size: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="13")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="14")]
+    pub runs_as: ::prost::alloc::string::String,
+    /// Non-secret environment.
+    #[prost(map="string, string", tag="15")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// "none", "on-boot" or "always".
+    #[prost(string, tag="16")]
+    pub restart_policy: ::prost::alloc::string::String,
+    #[prost(int32, tag="17")]
+    pub max_idle_minutes: i32,
+    #[prost(int32, tag="18")]
+    pub max_duration_minutes: i32,
+    #[prost(int32, tag="19")]
+    pub stopped_ttl_sec: i32,
+}
+/// RuntimeAgentDrive is a further persistent drive of the agent.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeAgentDrive {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub read_only: bool,
+}
+/// RuntimeAgentResponse answers both calls. HTTP status by status: 200 started,
+/// already_running or stopped; 409 held; 422 not_wakeable; 429
+/// capacity_exceeded. Other errors are a workfort.common.v1.Problem.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeAgentResponse {
+    /// Open status: "started", "already_running", "capacity_exceeded",
+    /// "not_wakeable", "held", "stopped".
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub container_id: ::prost::alloc::string::String,
+    /// With capacity_exceeded (also sent as the Retry-After header).
+    #[prost(int32, tag="4")]
+    pub retry_after_seconds: i32,
+    /// Readable error, safe to show.
+    #[prost(string, tag="5")]
+    pub error: ::prost::alloc::string::String,
+}
 /// Schedule is a centrally managed heartbeat. Exactly one of cron_expr,
 /// interval or run_at is normally set.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -635,6 +731,12 @@ pub struct AgentWake {
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     #[prost(message, optional, tag="10")]
     pub context: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// ListSchedulesResponse is the answer of GET /v1/schedules.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSchedulesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub schedules: ::prost::alloc::vec::Vec<Schedule>,
 }
 // Worker trace v1 transport, owned by Flow. The event types are in
 // workfort/adjutant/v1/worker_trace.proto.

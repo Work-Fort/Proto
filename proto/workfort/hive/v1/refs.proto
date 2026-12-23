@@ -48,6 +48,9 @@ message ProfileRef {
   // Discovered defaults and limits, separate from settings and the legacy
   // context_window field above.
   ModelContextMetadata model_context = 15;
+  // The account's effective Allot provider and account slugs.
+  string allot_provider = 16;
+  string allot_account = 17;
 }
 
 // ToolSetRef names a tool set image at a revision.

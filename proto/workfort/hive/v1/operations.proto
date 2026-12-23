@@ -62,6 +62,11 @@ message RolloutAgentEntry {
   // Opaque replacement ID, when a replacement was started.
   string replacement_id = 10;
   google.protobuf.Timestamp updated_at = 11;
+  // Set when the agent was skipped because of a hold: "held", "nexus_held" or
+  // "unavailable".
+  string hold_check = 12;
+  // The hold's ID, when known.
+  string hold_id = 13;
 }
 
 // RolloutStatus is the `rollout.progress`, `rollout.paused`,
@@ -97,4 +102,49 @@ message RolloutStatus {
   google.protobuf.Timestamp finished_at = 17;
   // Schemaless escape hatch for Hive-specific metadata.
   google.protobuf.Struct metadata = 18;
+}
+
+// AccountRollout is the answer of GET /v1/account-rollouts/{id}. RolloutStatus
+// is the event about the same rollout.
+message AccountRollout {
+  string id = 1;
+  // Open state: "running", "paused", "cancelling", "done", "cancelled",
+  // "failed".
+  string state = 2;
+  string account = 3;
+  string model = 4;
+  string preset = 5;
+  // "all", "team", "agents" or "auto".
+  string scope = 6;
+  string team_id = 7;
+  // Name of who started it.
+  string actor = 8;
+  // Why it paused, failed or ended.
+  string message = 9;
+  bool confirmed_all_agents = 10;
+  // Agents on the new account so far.
+  uint32 switched = 11;
+  // Agents the rollout switches, without the skipped ones.
+  uint32 total = 12;
+  repeated RolloutAgentEntry agents = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+  google.protobuf.Timestamp finished_at = 16;
+}
+
+// StartAutoSwitchRequest is the body of POST /v1/auto-switch: move agents that
+// have auto switch on to one of their listed accounts.
+message StartAutoSwitchRequest {
+  string account = 1;
+  // Empty: the model the agents list for the account.
+  string model = 2;
+  // Agent IDs or names, 1 to 1000.
+  repeated string agents = 3;
+}
+
+// StartAutoSwitchResponse is its answer (201). 409 means that another rollout
+// runs.
+message StartAutoSwitchResponse {
+  // Rollout ID, for GET /v1/account-rollouts/{id}.
+  string id = 1;
 }

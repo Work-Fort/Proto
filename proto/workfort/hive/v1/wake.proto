@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package workfort.hive.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
 // Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
@@ -24,14 +26,14 @@ message WakeAgentRequest {
 
 // WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
 // has a status. HTTP status by wake status: 202 waking; 200 waking or
-// already_running; 409 disabled or locked; 422 not_wakeable; 503
-// capacity_exceeded or drive_attached; 502 nexus_unavailable or
+// already_running; 409 disabled, locked or held; 404 or 422 not_wakeable; 503
+// capacity_exceeded, drive_attached or hold_unavailable; 502 nexus_unavailable or
 // runtime_unavailable; 403 forbidden; 500 internal_error.
 message WakeAgentResponse {
   // Open status: "waking", "already_running", "disabled", "locked",
   // "not_wakeable", "capacity_exceeded", "drive_attached",
-  // "nexus_unavailable", "runtime_unavailable", "forbidden",
-  // "internal_error".
+  // "nexus_unavailable", "runtime_unavailable", "held", "hold_unavailable",
+  // "forbidden", "internal_error".
   string status = 1;
   string agent_id = 2;
   string nexus_vm_id = 3;
@@ -42,4 +44,78 @@ message WakeAgentResponse {
   int32 retry_after_seconds = 5;
   // Human-readable error, safe to show.
   string error = 6;
+  // With held or hold_unavailable: "held" (a Flow hold), "nexus_held" (a
+  // direct Nexus hold of the VM) or "unavailable" (Flow could not say).
+  string hold_check = 7;
+  // With held: the hold's ID, when known.
+  string hold_id = 8;
+}
+
+// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
+// recreate the agent's VM. It never holds secrets.
+message WakeSpec {
+  string agent_id = 1;
+  // Nexus node that has the agent's drives.
+  string node_url = 2;
+  string node_id = 3;
+  string vm_name = 4;
+  string state_drive = 5;
+  string secrets_drive = 6;
+  bool secrets_drive_read_only = 7;
+  // Further persistent drives, in the order they are attached.
+  repeated WakeDrive drives = 8;
+  repeated string shares = 9;
+  string network_id = 10;
+  int32 cores = 11;
+  int32 memory_gib = 12;
+  // For example "10G".
+  string root_size = 13;
+  repeated string tags = 14;
+  string runs_as = 15;
+  // Non-secret environment.
+  map<string, string> env = 16;
+  // "none", "on-boot" or "always".
+  string restart_policy = 17;
+  int32 max_idle_minutes = 18;
+  int32 max_duration_minutes = 19;
+  int32 stopped_ttl_sec = 20;
+  string updated_by = 21;
+  google.protobuf.Timestamp created_at = 22;
+  google.protobuf.Timestamp updated_at = 23;
+}
+
+// WakeDrive is a persistent drive of a WakeSpec.
+message WakeDrive {
+  string id = 1;
+  bool read_only = 2;
+}
+
+// PutWakeSpecRequest is the body of PUT /v1/agents/{id}/wake-spec. It replaces
+// the whole spec; the fields mean what they mean in WakeSpec.
+message PutWakeSpecRequest {
+  string node_url = 1;
+  string node_id = 2;
+  // Default: the agent ID.
+  string vm_name = 3;
+  string state_drive = 4;
+  string secrets_drive = 5;
+  // Absent: true.
+  optional bool secrets_drive_read_only = 6;
+  repeated WakeDrive drives = 7;
+  repeated string shares = 8;
+  string network_id = 9;
+  // Required, greater than 0.
+  int32 cores = 10;
+  // Required, greater than 0.
+  int32 memory_gib = 11;
+  string root_size = 12;
+  // Default: ["agent"].
+  repeated string tags = 13;
+  string runs_as = 14;
+  map<string, string> env = 15;
+  string restart_policy = 16;
+  int32 max_idle_minutes = 17;
+  int32 max_duration_minutes = 18;
+  // Default: 600.
+  int32 stopped_ttl_sec = 19;
 }

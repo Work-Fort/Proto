@@ -644,6 +644,492 @@ pub struct DeclineAppStateInvitationResponse {
     #[prost(message, optional, tag="1")]
     pub invitation: ::core::option::Option<AppStateInvitation>,
 }
+// Combine's repository REST API as other services call it, under
+// /api/v1/repos/{repo}. Pull request, issue, check, run and job numbers are
+// int64: ProtoJSON writes a string and reads the JSON number Combine sends.
+
+/// ApiError is the body of a refused call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApiError {
+    #[prost(string, tag="1")]
+    pub error: ::prost::alloc::string::String,
+    /// Upstream pull request calls only: "forbidden", "head_sha_mismatch",
+    /// "already_merged", "not_mergeable", "merge_method_not_allowed",
+    /// "invalid_request", "not_found", "forge_access_denied", "rate_limited",
+    /// "unsupported", "timeout" or "forge_error".
+    #[prost(string, tag="2")]
+    pub code: ::prost::alloc::string::String,
+    /// With head_sha_mismatch: the pull request's head now.
+    #[prost(string, tag="3")]
+    pub head_sha: ::prost::alloc::string::String,
+    /// With already_merged: the merge commit.
+    #[prost(string, tag="4")]
+    pub merge_sha: ::prost::alloc::string::String,
+}
+/// UserRef is a person or agent in Combine.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UserRef {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+}
+/// CreateIssueRequest is the body of POST .../issues.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateIssueRequest {
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="3")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub assignee_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// UpdateIssueRequest is the body of PATCH .../issues/{number}. An absent field
+/// is unchanged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateIssueRequest {
+    #[prost(string, optional, tag="1")]
+    pub title: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub body: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="3")]
+    pub status: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub resolution: ::core::option::Option<::prost::alloc::string::String>,
+    /// Not empty: replaces the labels. Empty is the same as absent.
+    #[prost(string, repeated, tag="5")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="6")]
+    pub assignee_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Issue is the answer of the issue calls.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Issue {
+    #[prost(int64, tag="1")]
+    pub number: i64,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub resolution: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub author: ::core::option::Option<UserRef>,
+    #[prost(message, optional, tag="7")]
+    pub assignee: ::core::option::Option<UserRef>,
+    #[prost(string, repeated, tag="8")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="10")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub closed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CreateCommentRequest is the body of POST .../issues/{number}/comments.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCommentRequest {
+    #[prost(string, tag="1")]
+    pub body: ::prost::alloc::string::String,
+}
+/// IssueComment is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IssueComment {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(message, optional, tag="2")]
+    pub author: ::core::option::Option<UserRef>,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="5")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CreatePullRequestRequest is the body of POST .../pulls.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreatePullRequestRequest {
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub source_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub target_branch: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="5")]
+    pub assignee_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// UpdatePullRequestRequest is the body of PATCH .../pulls/{number}. An absent
+/// field is unchanged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdatePullRequestRequest {
+    #[prost(string, optional, tag="1")]
+    pub title: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub body: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="3")]
+    pub status: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub assignee_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PullRequest is the answer of the pull request calls.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PullRequest {
+    #[prost(int64, tag="1")]
+    pub number: i64,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub source_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub target_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="7")]
+    pub merge_method: ::core::option::Option<::prost::alloc::string::String>,
+    /// Absent when not known.
+    #[prost(bool, optional, tag="8")]
+    pub mergeable: ::core::option::Option<bool>,
+    #[prost(message, optional, tag="9")]
+    pub author: ::core::option::Option<UserRef>,
+    #[prost(message, optional, tag="10")]
+    pub merged_by: ::core::option::Option<UserRef>,
+    #[prost(message, optional, tag="11")]
+    pub assignee: ::core::option::Option<UserRef>,
+    #[prost(message, optional, tag="12")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="13")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="14")]
+    pub merged_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="15")]
+    pub closed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The commits the diff is between.
+    #[prost(string, tag="16")]
+    pub base_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="17")]
+    pub head_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="18")]
+    pub merge_base_sha: ::prost::alloc::string::String,
+}
+/// PublishBranchRequest is the body of POST .../upstream/publish.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublishBranchRequest {
+    #[prost(string, tag="1")]
+    pub branch: ::prost::alloc::string::String,
+    /// Default: branch.
+    #[prost(string, tag="2")]
+    pub upstream_branch: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub dry_run: bool,
+    /// Full SHA the upstream branch must still be at, to allow a push that is not
+    /// a fast-forward. Absent: fast-forward only.
+    #[prost(string, optional, tag="4")]
+    pub force_with_lease: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PublishBranchResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublishBranchResponse {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub branch: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub upstream_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub commit: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub upstream_url: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub dry_run: bool,
+    #[prost(bool, tag="7")]
+    pub pushed: bool,
+    #[prost(bool, tag="8")]
+    pub forced: bool,
+}
+/// ListCiChecksResponse is the answer of GET .../ci/checks.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCiChecksResponse {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub upstream: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub sha: ::prost::alloc::string::String,
+    /// Pull request number, when asked by one.
+    #[prost(int64, tag="4")]
+    pub pr: i64,
+    #[prost(message, optional, tag="5")]
+    pub summary: ::core::option::Option<CiCheckSummary>,
+    #[prost(message, repeated, tag="6")]
+    pub checks: ::prost::alloc::vec::Vec<CiCheck>,
+}
+/// CiCheckSummary counts checks by outcome.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiCheckSummary {
+    #[prost(int32, tag="1")]
+    pub total: i32,
+    #[prost(int32, tag="2")]
+    pub passed: i32,
+    #[prost(int32, tag="3")]
+    pub failed: i32,
+    #[prost(int32, tag="4")]
+    pub pending: i32,
+    /// Neutral, skipped and cancelled.
+    #[prost(int32, tag="5")]
+    pub other: i32,
+}
+/// CiCheck is one check of a commit.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiCheck {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// "pending" until it completes, then its conclusion.
+    #[prost(string, tag="2")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub conclusion: ::prost::alloc::string::String,
+    #[prost(int64, tag="5")]
+    pub check_id: i64,
+    /// Set for the forge's own CI.
+    #[prost(int64, tag="6")]
+    pub run_id: i64,
+    #[prost(int64, tag="7")]
+    pub job_id: i64,
+    #[prost(string, tag="8")]
+    pub html_url: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub app: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub completed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CiJobLog is the answer of GET .../ci/jobs/{job_id}/log as JSON.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CiJobLog {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub job: ::core::option::Option<CiJob>,
+    #[prost(message, repeated, tag="3")]
+    pub steps: ::prost::alloc::vec::Vec<CiJobStep>,
+    #[prost(bool, tag="4")]
+    pub full: bool,
+    /// Cut to its failures unless full.
+    #[prost(string, tag="5")]
+    pub log: ::prost::alloc::string::String,
+    /// At most 40 lines that best explain the failure.
+    #[prost(string, repeated, tag="6")]
+    pub excerpt: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="7")]
+    pub truncated: bool,
+}
+/// CiJob is one CI job.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CiJob {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(int64, tag="2")]
+    pub run_id: i64,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub conclusion: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub head_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub html_url: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub completed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, repeated, tag="10")]
+    pub steps: ::prost::alloc::vec::Vec<CiJobStep>,
+}
+/// CiJobStep is one step of a CI job.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiJobStep {
+    #[prost(int32, tag="1")]
+    pub number: i32,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub conclusion: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub completed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListUpstreamPullRequestsResponse is the answer of GET .../upstream/prs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUpstreamPullRequestsResponse {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub upstream: ::prost::alloc::string::String,
+    /// "open", "closed" or "all".
+    #[prost(string, tag="3")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub pull_requests: ::prost::alloc::vec::Vec<UpstreamPullRequest>,
+}
+/// UpstreamPullRequest is a pull request on the upstream forge: the answer of
+/// GET .../upstream/prs/{number} and POST .../upstream/prs/{number}/close.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpstreamPullRequest {
+    #[prost(int64, tag="1")]
+    pub number: i64,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    /// "open" or "closed".
+    #[prost(string, tag="4")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub merged: bool,
+    #[prost(bool, tag="6")]
+    pub draft: bool,
+    #[prost(string, tag="7")]
+    pub author: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub author_association: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub source_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub target_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="11")]
+    pub head_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="12")]
+    pub base_sha: ::prost::alloc::string::String,
+    /// Set once merged.
+    #[prost(string, tag="13")]
+    pub merge_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="14")]
+    pub url: ::prost::alloc::string::String,
+    /// owner/repo of the head branch; empty when the fork is gone.
+    #[prost(string, tag="15")]
+    pub head_repo: ::prost::alloc::string::String,
+    #[prost(bool, optional, tag="16")]
+    pub mergeable: ::core::option::Option<bool>,
+    #[prost(string, tag="17")]
+    pub mergeable_state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="18")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="19")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="20")]
+    pub merged_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ReviewUpstreamPullRequestRequest is the body of POST
+/// .../upstream/prs/{number}/review.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReviewUpstreamPullRequestRequest {
+    /// "APPROVE", "COMMENT" or "REQUEST_CHANGES".
+    #[prost(string, tag="1")]
+    pub event: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub body: ::prost::alloc::string::String,
+    /// Commit that was reviewed.
+    #[prost(string, tag="3")]
+    pub head_sha: ::prost::alloc::string::String,
+    /// Who asked for it, for the audit log.
+    #[prost(string, tag="4")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
+/// ReviewUpstreamPullRequestResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReviewUpstreamPullRequestResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub head_sha: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub submitted_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="6")]
+    pub url: ::prost::alloc::string::String,
+}
+/// MergeUpstreamPullRequestRequest is the body of POST
+/// .../upstream/prs/{number}/merge.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MergeUpstreamPullRequestRequest {
+    /// The head to merge; refused when it moved.
+    #[prost(string, tag="1")]
+    pub head_sha: ::prost::alloc::string::String,
+    /// "merge", "squash" or "rebase"; empty: the first the repository allows.
+    #[prost(string, tag="2")]
+    pub merge_method: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub commit_title: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub commit_message: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub delete_branch: bool,
+    #[prost(string, tag="6")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
+/// MergeUpstreamPullRequestResponse is its answer. Merging again at the same
+/// head succeeds with already_merged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MergeUpstreamPullRequestResponse {
+    #[prost(string, tag="1")]
+    pub sha: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub merged: bool,
+    #[prost(bool, tag="3")]
+    pub already_merged: bool,
+    #[prost(string, tag="4")]
+    pub message: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub upstream: ::prost::alloc::string::String,
+    #[prost(int64, tag="7")]
+    pub number: i64,
+    #[prost(string, tag="8")]
+    pub merge_method: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub target_branch: ::prost::alloc::string::String,
+    #[prost(bool, tag="10")]
+    pub base_synced: bool,
+    #[prost(bool, tag="11")]
+    pub branch_deleted: bool,
+    #[prost(string, tag="12")]
+    pub branch_delete_warning: ::prost::alloc::string::String,
+    /// Local pull requests that were marked merged with it.
+    #[prost(int64, repeated, tag="13")]
+    pub local_pull_requests_merged: ::prost::alloc::vec::Vec<i64>,
+    #[prost(bool, tag="14")]
+    pub local_branch_deleted: bool,
+}
+/// CloseUpstreamPullRequestRequest is the body of POST
+/// .../upstream/prs/{number}/close.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloseUpstreamPullRequestRequest {
+    /// Posted first, when set.
+    #[prost(string, tag="1")]
+    pub comment: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
 // This package is Git/forge scoped: it models Combine's upstream forge event
 // feed and its native repository Standard Webhooks payloads. Kinds, actions,
 // results and states are open lowercase strings so new forge vocabulary never

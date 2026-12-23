@@ -2264,6 +2264,101 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
         deserializer.deserialize_struct("workfort.flow.v1.ItemGate", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ListSchedulesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.schedules.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ListSchedulesResponse", len)?;
+        if !self.schedules.is_empty() {
+            struct_ser.serialize_field("schedules", &self.schedules)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListSchedulesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "schedules",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Schedules,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "schedules" => Ok(GeneratedField::Schedules),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListSchedulesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ListSchedulesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListSchedulesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut schedules__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Schedules => {
+                            if schedules__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("schedules"));
+                            }
+                            schedules__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListSchedulesResponse {
+                    schedules: schedules__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ListSchedulesResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ListWorkerTraceRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -3409,6 +3504,714 @@ impl<'de> serde::Deserialize<'de> for ReleaseHoldRequest {
         deserializer.deserialize_struct("workfort.flow.v1.ReleaseHoldRequest", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RuntimeAgentDrive {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.read_only {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RuntimeAgentDrive", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.read_only {
+            struct_ser.serialize_field("read_only", &self.read_only)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RuntimeAgentDrive {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "read_only",
+            "readOnly",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            ReadOnly,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "readOnly" | "read_only" => Ok(GeneratedField::ReadOnly),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RuntimeAgentDrive;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.RuntimeAgentDrive")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RuntimeAgentDrive, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut read_only__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ReadOnly => {
+                            if read_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("readOnly"));
+                            }
+                            read_only__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RuntimeAgentDrive {
+                    id: id__.unwrap_or_default(),
+                    read_only: read_only__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.RuntimeAgentDrive", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RuntimeAgentResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.status.is_empty() {
+            len += 1;
+        }
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.container_id.is_empty() {
+            len += 1;
+        }
+        if self.retry_after_seconds != 0 {
+            len += 1;
+        }
+        if !self.error.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RuntimeAgentResponse", len)?;
+        if !self.status.is_empty() {
+            struct_ser.serialize_field("status", &self.status)?;
+        }
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if !self.container_id.is_empty() {
+            struct_ser.serialize_field("container_id", &self.container_id)?;
+        }
+        if self.retry_after_seconds != 0 {
+            struct_ser.serialize_field("retry_after_seconds", &self.retry_after_seconds)?;
+        }
+        if !self.error.is_empty() {
+            struct_ser.serialize_field("error", &self.error)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RuntimeAgentResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "status",
+            "agent_id",
+            "agentId",
+            "container_id",
+            "containerId",
+            "retry_after_seconds",
+            "retryAfterSeconds",
+            "error",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Status,
+            AgentId,
+            ContainerId,
+            RetryAfterSeconds,
+            Error,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "status" => Ok(GeneratedField::Status),
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "containerId" | "container_id" => Ok(GeneratedField::ContainerId),
+                            "retryAfterSeconds" | "retry_after_seconds" => Ok(GeneratedField::RetryAfterSeconds),
+                            "error" => Ok(GeneratedField::Error),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RuntimeAgentResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.RuntimeAgentResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RuntimeAgentResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut status__ = None;
+                let mut agent_id__ = None;
+                let mut container_id__ = None;
+                let mut retry_after_seconds__ = None;
+                let mut error__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContainerId => {
+                            if container_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("containerId"));
+                            }
+                            container_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RetryAfterSeconds => {
+                            if retry_after_seconds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retryAfterSeconds"));
+                            }
+                            retry_after_seconds__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Error => {
+                            if error__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("error"));
+                            }
+                            error__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RuntimeAgentResponse {
+                    status: status__.unwrap_or_default(),
+                    agent_id: agent_id__.unwrap_or_default(),
+                    container_id: container_id__.unwrap_or_default(),
+                    retry_after_seconds: retry_after_seconds__.unwrap_or_default(),
+                    error: error__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.RuntimeAgentResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RuntimeAgentSpec {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.node_url.is_empty() {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.vm_name.is_empty() {
+            len += 1;
+        }
+        if !self.state_drive.is_empty() {
+            len += 1;
+        }
+        if !self.secrets_drive.is_empty() {
+            len += 1;
+        }
+        if self.secrets_drive_read_only {
+            len += 1;
+        }
+        if !self.drives.is_empty() {
+            len += 1;
+        }
+        if !self.shares.is_empty() {
+            len += 1;
+        }
+        if !self.network_id.is_empty() {
+            len += 1;
+        }
+        if self.cores != 0 {
+            len += 1;
+        }
+        if self.memory_gib != 0 {
+            len += 1;
+        }
+        if !self.root_size.is_empty() {
+            len += 1;
+        }
+        if !self.tags.is_empty() {
+            len += 1;
+        }
+        if !self.runs_as.is_empty() {
+            len += 1;
+        }
+        if !self.env.is_empty() {
+            len += 1;
+        }
+        if !self.restart_policy.is_empty() {
+            len += 1;
+        }
+        if self.max_idle_minutes != 0 {
+            len += 1;
+        }
+        if self.max_duration_minutes != 0 {
+            len += 1;
+        }
+        if self.stopped_ttl_sec != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RuntimeAgentSpec", len)?;
+        if !self.node_url.is_empty() {
+            struct_ser.serialize_field("node_url", &self.node_url)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.vm_name.is_empty() {
+            struct_ser.serialize_field("vm_name", &self.vm_name)?;
+        }
+        if !self.state_drive.is_empty() {
+            struct_ser.serialize_field("state_drive", &self.state_drive)?;
+        }
+        if !self.secrets_drive.is_empty() {
+            struct_ser.serialize_field("secrets_drive", &self.secrets_drive)?;
+        }
+        if self.secrets_drive_read_only {
+            struct_ser.serialize_field("secrets_drive_read_only", &self.secrets_drive_read_only)?;
+        }
+        if !self.drives.is_empty() {
+            struct_ser.serialize_field("drives", &self.drives)?;
+        }
+        if !self.shares.is_empty() {
+            struct_ser.serialize_field("shares", &self.shares)?;
+        }
+        if !self.network_id.is_empty() {
+            struct_ser.serialize_field("network_id", &self.network_id)?;
+        }
+        if self.cores != 0 {
+            struct_ser.serialize_field("cores", &self.cores)?;
+        }
+        if self.memory_gib != 0 {
+            struct_ser.serialize_field("memory_gib", &self.memory_gib)?;
+        }
+        if !self.root_size.is_empty() {
+            struct_ser.serialize_field("root_size", &self.root_size)?;
+        }
+        if !self.tags.is_empty() {
+            struct_ser.serialize_field("tags", &self.tags)?;
+        }
+        if !self.runs_as.is_empty() {
+            struct_ser.serialize_field("runs_as", &self.runs_as)?;
+        }
+        if !self.env.is_empty() {
+            struct_ser.serialize_field("env", &self.env)?;
+        }
+        if !self.restart_policy.is_empty() {
+            struct_ser.serialize_field("restart_policy", &self.restart_policy)?;
+        }
+        if self.max_idle_minutes != 0 {
+            struct_ser.serialize_field("max_idle_minutes", &self.max_idle_minutes)?;
+        }
+        if self.max_duration_minutes != 0 {
+            struct_ser.serialize_field("max_duration_minutes", &self.max_duration_minutes)?;
+        }
+        if self.stopped_ttl_sec != 0 {
+            struct_ser.serialize_field("stopped_ttl_sec", &self.stopped_ttl_sec)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RuntimeAgentSpec {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "node_url",
+            "nodeUrl",
+            "node_id",
+            "nodeId",
+            "vm_name",
+            "vmName",
+            "state_drive",
+            "stateDrive",
+            "secrets_drive",
+            "secretsDrive",
+            "secrets_drive_read_only",
+            "secretsDriveReadOnly",
+            "drives",
+            "shares",
+            "network_id",
+            "networkId",
+            "cores",
+            "memory_gib",
+            "memoryGib",
+            "root_size",
+            "rootSize",
+            "tags",
+            "runs_as",
+            "runsAs",
+            "env",
+            "restart_policy",
+            "restartPolicy",
+            "max_idle_minutes",
+            "maxIdleMinutes",
+            "max_duration_minutes",
+            "maxDurationMinutes",
+            "stopped_ttl_sec",
+            "stoppedTtlSec",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            NodeUrl,
+            NodeId,
+            VmName,
+            StateDrive,
+            SecretsDrive,
+            SecretsDriveReadOnly,
+            Drives,
+            Shares,
+            NetworkId,
+            Cores,
+            MemoryGib,
+            RootSize,
+            Tags,
+            RunsAs,
+            Env,
+            RestartPolicy,
+            MaxIdleMinutes,
+            MaxDurationMinutes,
+            StoppedTtlSec,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "nodeUrl" | "node_url" => Ok(GeneratedField::NodeUrl),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "vmName" | "vm_name" => Ok(GeneratedField::VmName),
+                            "stateDrive" | "state_drive" => Ok(GeneratedField::StateDrive),
+                            "secretsDrive" | "secrets_drive" => Ok(GeneratedField::SecretsDrive),
+                            "secretsDriveReadOnly" | "secrets_drive_read_only" => Ok(GeneratedField::SecretsDriveReadOnly),
+                            "drives" => Ok(GeneratedField::Drives),
+                            "shares" => Ok(GeneratedField::Shares),
+                            "networkId" | "network_id" => Ok(GeneratedField::NetworkId),
+                            "cores" => Ok(GeneratedField::Cores),
+                            "memoryGib" | "memory_gib" => Ok(GeneratedField::MemoryGib),
+                            "rootSize" | "root_size" => Ok(GeneratedField::RootSize),
+                            "tags" => Ok(GeneratedField::Tags),
+                            "runsAs" | "runs_as" => Ok(GeneratedField::RunsAs),
+                            "env" => Ok(GeneratedField::Env),
+                            "restartPolicy" | "restart_policy" => Ok(GeneratedField::RestartPolicy),
+                            "maxIdleMinutes" | "max_idle_minutes" => Ok(GeneratedField::MaxIdleMinutes),
+                            "maxDurationMinutes" | "max_duration_minutes" => Ok(GeneratedField::MaxDurationMinutes),
+                            "stoppedTtlSec" | "stopped_ttl_sec" => Ok(GeneratedField::StoppedTtlSec),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RuntimeAgentSpec;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.RuntimeAgentSpec")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RuntimeAgentSpec, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut node_url__ = None;
+                let mut node_id__ = None;
+                let mut vm_name__ = None;
+                let mut state_drive__ = None;
+                let mut secrets_drive__ = None;
+                let mut secrets_drive_read_only__ = None;
+                let mut drives__ = None;
+                let mut shares__ = None;
+                let mut network_id__ = None;
+                let mut cores__ = None;
+                let mut memory_gib__ = None;
+                let mut root_size__ = None;
+                let mut tags__ = None;
+                let mut runs_as__ = None;
+                let mut env__ = None;
+                let mut restart_policy__ = None;
+                let mut max_idle_minutes__ = None;
+                let mut max_duration_minutes__ = None;
+                let mut stopped_ttl_sec__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::NodeUrl => {
+                            if node_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeUrl"));
+                            }
+                            node_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VmName => {
+                            if vm_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmName"));
+                            }
+                            vm_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StateDrive => {
+                            if state_drive__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stateDrive"));
+                            }
+                            state_drive__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SecretsDrive => {
+                            if secrets_drive__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("secretsDrive"));
+                            }
+                            secrets_drive__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SecretsDriveReadOnly => {
+                            if secrets_drive_read_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("secretsDriveReadOnly"));
+                            }
+                            secrets_drive_read_only__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Drives => {
+                            if drives__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drives"));
+                            }
+                            drives__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Shares => {
+                            if shares__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("shares"));
+                            }
+                            shares__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NetworkId => {
+                            if network_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("networkId"));
+                            }
+                            network_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Cores => {
+                            if cores__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cores"));
+                            }
+                            cores__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MemoryGib => {
+                            if memory_gib__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("memoryGib"));
+                            }
+                            memory_gib__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::RootSize => {
+                            if root_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rootSize"));
+                            }
+                            root_size__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Tags => {
+                            if tags__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tags"));
+                            }
+                            tags__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RunsAs => {
+                            if runs_as__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runsAs"));
+                            }
+                            runs_as__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Env => {
+                            if env__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("env"));
+                            }
+                            env__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::RestartPolicy => {
+                            if restart_policy__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("restartPolicy"));
+                            }
+                            restart_policy__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MaxIdleMinutes => {
+                            if max_idle_minutes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxIdleMinutes"));
+                            }
+                            max_idle_minutes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MaxDurationMinutes => {
+                            if max_duration_minutes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxDurationMinutes"));
+                            }
+                            max_duration_minutes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::StoppedTtlSec => {
+                            if stopped_ttl_sec__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stoppedTtlSec"));
+                            }
+                            stopped_ttl_sec__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RuntimeAgentSpec {
+                    node_url: node_url__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    vm_name: vm_name__.unwrap_or_default(),
+                    state_drive: state_drive__.unwrap_or_default(),
+                    secrets_drive: secrets_drive__.unwrap_or_default(),
+                    secrets_drive_read_only: secrets_drive_read_only__.unwrap_or_default(),
+                    drives: drives__.unwrap_or_default(),
+                    shares: shares__.unwrap_or_default(),
+                    network_id: network_id__.unwrap_or_default(),
+                    cores: cores__.unwrap_or_default(),
+                    memory_gib: memory_gib__.unwrap_or_default(),
+                    root_size: root_size__.unwrap_or_default(),
+                    tags: tags__.unwrap_or_default(),
+                    runs_as: runs_as__.unwrap_or_default(),
+                    env: env__.unwrap_or_default(),
+                    restart_policy: restart_policy__.unwrap_or_default(),
+                    max_idle_minutes: max_idle_minutes__.unwrap_or_default(),
+                    max_duration_minutes: max_duration_minutes__.unwrap_or_default(),
+                    stopped_ttl_sec: stopped_ttl_sec__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.RuntimeAgentSpec", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Schedule {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -4154,6 +4957,216 @@ impl<'de> serde::Deserialize<'de> for SearchWorkItemsResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.SearchWorkItemsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for StartRuntimeAgentRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if self.wake_spec.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.StartRuntimeAgentRequest", len)?;
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if let Some(v) = self.wake_spec.as_ref() {
+            struct_ser.serialize_field("wake_spec", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for StartRuntimeAgentRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "agent_id",
+            "agentId",
+            "wake_spec",
+            "wakeSpec",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AgentId,
+            WakeSpec,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "wakeSpec" | "wake_spec" => Ok(GeneratedField::WakeSpec),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = StartRuntimeAgentRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.StartRuntimeAgentRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<StartRuntimeAgentRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut agent_id__ = None;
+                let mut wake_spec__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WakeSpec => {
+                            if wake_spec__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("wakeSpec"));
+                            }
+                            wake_spec__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(StartRuntimeAgentRequest {
+                    agent_id: agent_id__.unwrap_or_default(),
+                    wake_spec: wake_spec__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.StartRuntimeAgentRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for StopRuntimeAgentRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.StopRuntimeAgentRequest", len)?;
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for StopRuntimeAgentRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "agent_id",
+            "agentId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AgentId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = StopRuntimeAgentRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.StopRuntimeAgentRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<StopRuntimeAgentRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut agent_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(StopRuntimeAgentRequest {
+                    agent_id: agent_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.StopRuntimeAgentRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UpdateMyPreferencesRequest {

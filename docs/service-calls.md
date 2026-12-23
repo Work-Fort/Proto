@@ -1,0 +1,107 @@
+# Calls between WorkFort services
+
+Every call between WorkFort services has a Proto type: REST bodies, webhooks,
+stream messages and calls from CLIs. The only untyped parts allowed are open
+maps (`google.protobuf.Struct`) and arrays inside a typed root message.
+
+This inventory was read from the source on 2026-12-23: adjutant 7d08c64, allot
+v0.34.0, anvil cli-v0.1.13, combine v0.62.0, flow v0.126.0, hive 8e2993d, nexus
+v0.95.0, pylon v0.32.0, scope v0.78.2, sharkfin v0.134.2, voidable v0.56.2.
+
+## Adopting a type
+
+**The side that reads a body adopts its type first**: the server for a request,
+the client for a response. The wire helpers write differently from today's
+hand-written structs, and a hand-written reader may refuse the result:
+
+- `int64` is written as a JSON string. Readers accept a string or a number.
+- Fields with their default value (`0`, `false`, `""`, empty lists) are left out.
+- Keys are always `snake_case`. Readers also accept each field's `json_name`.
+
+So first release the reader with the generated type, then the writer. Encode and
+decode only with the `wire` helpers.
+
+### PascalCase and camelCase bodies
+
+Hive's agent, role and document bodies use Go field names (`TeamID`). The types
+carry these as `json_name`, so generated readers accept today's bodies. Allot
+writes `lowerCamelCase`, which readers accept as well. Allot is C++ and has no
+generated bindings here: check its bodies against the schema.
+
+### Bare arrays
+
+A message cannot describe a JSON array at the root. These answers have one:
+
+| Endpoint | Element | Wrapper to move to |
+| --- | --- | --- |
+| Hive `GET /v1/agents` | `AgentRecord` | `ListAgentsResponse` |
+| Hive `GET /v1/api-keys` | `ApiKey` | `ListApiKeysResponse` |
+| Hive `GET /v1/catalog/accounts` | `ProviderAccount` | `ListProviderAccountsResponse` |
+| Hive `GET /v1/catalog/sign-ins` | `KeptSignIn` | `ListSignInsResponse` |
+| Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
+
+Until the server sends the wrapper, decode each element with the element type.
+Moving to the wrapper breaks old readers, so readers must accept both first.
+
+## Inventory
+
+"Typed" means both sides already use the generated type. "Defined" means the type
+exists here and at least one side still uses a hand-written struct.
+
+| Caller → server | Calls | Types | State |
+| --- | --- | --- | --- |
+| Flow → Hive | wake | `WakeAgentRequest` / `WakeAgentResponse` | Request typed; `hold_check` and `hold_id` of the answer are new here |
+| Flow → Hive | agents: get, list, claim, release, renew; roles | `hive/v1/agent_api.proto` | Defined |
+| Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
+| Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
+| Flow → Hive | `/v1/auto-switch/agents` | None | Gap: `wi_fe20e18a` |
+| Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
+| Flow → Hive | runtime images | `runtime_image.proto` | Typed |
+| Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
+| Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
+| Flow → Nexus | jobs (`/v1/jobs`) | None | Gap: large job document |
+| Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
+| Flow → Sharkfin | wake events | `WakeEvent` | Typed |
+| Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
+| Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
+| Flow → Allot | select, pools | `allot/v1/quota.proto` | Defined |
+| Hive → Flow | holds | `ActiveHoldResponse` | Typed |
+| Hive → Flow | runtime agent start, stop | `flow/v1/runtime_agent.proto` | Defined |
+| Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
+| Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | None | Gap: CLI output |
+| Nexus → Hive | permission check | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
+| Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
+| Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
+| Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |
+| Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
+| Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
+| Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
+| Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
+| Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
+| Scope → Sharkfin | `/api/v1/auth/session` | None | Gap |
+| Allot clients → Allot hub | ingest, status, budget, health | None | Gap |
+| Anvil, Voidable | none found | | |
+
+Git over HTTP, log text and artifact files are not JSON and need no type.
+
+## Still to do
+
+- **Client and CLI endpoints.** The endpoints used only by web UIs and CLIs are
+  not listed one by one and mostly have no type. A rough count of registered
+  routes: Nexus 320, Hive 200, Combine 200, Sharkfin 180, Flow 130, Pylon 60
+  (including its admin API).
+- **The gaps above**, plus the Flow badge frame (`wi_2b3432e2`) and Pylon
+  settings (`wi_4856e5bd`).
+- **Adoption** in each service, in the order described above.
+- **A CI check in each service** that fails on a new endpoint without a type.
+
+## Mismatches found
+
+Read from the source of both sides, not tested against running services.
+
+- **Question cards.** Flow sends `allow_other`, and `attachment_id` on options.
+  Sharkfin reads `other`, and `image` or `media` on options, and ignores the
+  rest. Free-text answers and option pictures from Flow are lost.
+  `AskQuestionRequest` uses Sharkfin's names.
+- **Wake answer.** Hive already sends `hold_check`, `hold_id` and the statuses
+  `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.

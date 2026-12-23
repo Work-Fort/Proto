@@ -57,7 +57,10 @@ type ProfileRef struct {
 	Settings *structpb.Struct `protobuf:"bytes,14,opt,name=settings,proto3" json:"settings,omitempty"`
 	// Discovered defaults and limits, separate from settings and the legacy
 	// context_window field above.
-	ModelContext  *ModelContextMetadata `protobuf:"bytes,15,opt,name=model_context,json=modelContext,proto3" json:"model_context,omitempty"`
+	ModelContext *ModelContextMetadata `protobuf:"bytes,15,opt,name=model_context,json=modelContext,proto3" json:"model_context,omitempty"`
+	// The account's effective Allot provider and account slugs.
+	AllotProvider string `protobuf:"bytes,16,opt,name=allot_provider,json=allotProvider,proto3" json:"allot_provider,omitempty"`
+	AllotAccount  string `protobuf:"bytes,17,opt,name=allot_account,json=allotAccount,proto3" json:"allot_account,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -195,6 +198,20 @@ func (x *ProfileRef) GetModelContext() *ModelContextMetadata {
 		return x.ModelContext
 	}
 	return nil
+}
+
+func (x *ProfileRef) GetAllotProvider() string {
+	if x != nil {
+		return x.AllotProvider
+	}
+	return ""
+}
+
+func (x *ProfileRef) GetAllotAccount() string {
+	if x != nil {
+		return x.AllotAccount
+	}
+	return ""
 }
 
 // ToolSetRef names a tool set image at a revision.
@@ -360,7 +377,7 @@ var File_workfort_hive_v1_refs_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_refs_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/hive/v1/refs.proto\x12\x10workfort.hive.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eworkfort/hive/v1/catalog.proto\"\xfa\x04\n" +
+	"\x1bworkfort/hive/v1/refs.proto\x12\x10workfort.hive.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eworkfort/hive/v1/catalog.proto\"\xc6\x05\n" +
 	"\n" +
 	"ProfileRef\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12!\n" +
@@ -378,7 +395,9 @@ const file_workfort_hive_v1_refs_proto_rawDesc = "" +
 	"\x0econtext_window\x18\f \x01(\rH\x00R\rcontextWindow\x88\x01\x01\x12/\n" +
 	"\x11max_output_tokens\x18\r \x01(\rH\x01R\x0fmaxOutputTokens\x88\x01\x01\x123\n" +
 	"\bsettings\x18\x0e \x01(\v2\x17.google.protobuf.StructR\bsettings\x12K\n" +
-	"\rmodel_context\x18\x0f \x01(\v2&.workfort.hive.v1.ModelContextMetadataR\fmodelContextB\x11\n" +
+	"\rmodel_context\x18\x0f \x01(\v2&.workfort.hive.v1.ModelContextMetadataR\fmodelContext\x12%\n" +
+	"\x0eallot_provider\x18\x10 \x01(\tR\rallotProvider\x12#\n" +
+	"\rallot_account\x18\x11 \x01(\tR\fallotAccountB\x11\n" +
 	"\x0f_context_windowB\x14\n" +
 	"\x12_max_output_tokens\"\xad\x01\n" +
 	"\n" +

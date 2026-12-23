@@ -101,6 +101,44 @@ pub struct NotificationDismissed {
     #[prost(string, tag="4")]
     pub up_to_id: ::prost::alloc::string::String,
 }
+/// Problem is the error body of WorkFort REST APIs that answer
+/// application/problem+json (RFC 9457): Flow, Hive and Nexus.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Problem {
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// HTTP status (JSON number).
+    #[prost(int32, tag="3")]
+    pub status: i32,
+    /// Readable explanation, safe to show.
+    #[prost(string, tag="4")]
+    pub detail: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub instance: ::prost::alloc::string::String,
+    /// One entry per invalid field.
+    #[prost(message, repeated, tag="6")]
+    pub errors: ::prost::alloc::vec::Vec<ProblemError>,
+    /// Open machine-readable reason (for example Nexus's "capacity_exceeded").
+    #[prost(string, tag="7")]
+    pub code: ::prost::alloc::string::String,
+    /// Open name of the check that refused the call.
+    #[prost(string, tag="8")]
+    pub check: ::prost::alloc::string::String,
+}
+/// ProblemError is one invalid field of a Problem.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProblemError {
+    #[prost(string, tag="1")]
+    pub message: ::prost::alloc::string::String,
+    /// Where the value is, for example "body.message_id".
+    #[prost(string, tag="2")]
+    pub location: ::prost::alloc::string::String,
+    /// The refused value, as sent.
+    #[prost(message, optional, tag="3")]
+    pub value: ::core::option::Option<::pbjson_types::Value>,
+}
 /// ActorRef identifies who performed an action (a person, an agent or a
 /// service). All IDs are opaque strings.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

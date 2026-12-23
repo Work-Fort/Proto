@@ -1,0 +1,436 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/vm.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus's VM, drive and image REST API as other services call it. Errors are a
+// workfort.common.v1.Problem. Times are RFC 3339 text, as Nexus sends them.
+// {id} in a path is an ID or a name.
+
+// CreateVmRequest is the body of POST /v1/vms.
+message CreateVmRequest {
+  // Default: the caller.
+  string owner = 1;
+  string name = 2;
+  repeated string tags = 3;
+  map<string, string> labels = 4;
+  // Numeric UID:GID; empty uses the image's.
+  string user = 5;
+  repeated uint32 additional_gids = 6;
+  // Needs allow_root_reason.
+  bool allow_root = 7;
+  string allow_root_reason = 8;
+  string image = 9;
+  string runtime = 10;
+  // Network ID or name; empty for the default bridge.
+  string network_id = 11;
+  VmDns dns = 12;
+  // For example "10G".
+  string root_size = 13;
+  int32 cores = 14;
+  // Give memory_mib or memory_gib; with both they must agree.
+  int32 memory_mib = 15;
+  int32 memory_gib = 16;
+  // 0 uses the policy's.
+  int32 idle_timeout_sec = 17;
+  int32 max_duration_sec = 18;
+  int32 stopped_ttl_sec = 19;
+  // 0 means 10.
+  int32 stop_grace_sec = 20;
+  // Identity that runs inside the VM; it may not stop or change it.
+  string runs_as = 21;
+  // "none" (default), "on-boot" or "always".
+  string restart_policy = 22;
+  // "backoff" (default), "immediate" or "fixed".
+  string restart_strategy = 23;
+  // 0 for no limit.
+  int32 restart_max_tries = 24;
+  VmHealthCheck health_check = 25;
+  string shell = 26;
+  bool init = 27;
+  bool nested_containers = 28;
+  // Provisioning template ID or name.
+  string template = 29;
+  map<string, string> env = 30;
+  // Host shares, as <share> or <share>/<subpath>.
+  repeated string shares = 31;
+  // Agent the VM is for; the lessee of its remote devices.
+  string principal = 32;
+  repeated RemoteDeviceSelector remote_devices = 33;
+  repeated VmSecretFile secret_files = 34;
+  // "drop" (default) or "keep".
+  string secret_files_on_restart = 35;
+}
+
+// VmDns is a VM's DNS configuration.
+message VmDns {
+  repeated string servers = 1;
+  repeated string search = 2;
+}
+
+// VmSecretFile is a file for one run of a VM. Nexus never stores or returns
+// the content.
+message VmSecretFile {
+  // Name under /run/nexus/secrets.
+  string name = 1;
+  // SECRET: standard base64. Never log it.
+  string content_b64 = 2;
+  // Permission bits as a number, for example 256 for 0400 (the default).
+  uint32 mode = 3;
+  uint32 uid = 4;
+  uint32 gid = 5;
+}
+
+// VmSecretInfo describes a secret file of a VM, without its content.
+message VmSecretInfo {
+  string name = 1;
+  uint32 mode = 2;
+  uint32 uid = 3;
+  uint32 gid = 4;
+}
+
+// VmHealthCheck restarts a VM that keeps failing. Set http or command. Absent
+// numbers use Nexus's defaults.
+message VmHealthCheck {
+  VmHttpHealthCheck http = 1;
+  repeated string command = 2;
+  // Exit codes of command that count as failures; empty: all but 126 and 127.
+  repeated int32 failure_exit_codes = 3;
+  int32 interval_sec = 4;
+  int32 timeout_sec = 5;
+  int32 start_period_sec = 6;
+  int32 failure_threshold = 7;
+  int32 timeout_threshold_sec = 8;
+  int32 max_restarts = 9;
+}
+
+// VmHttpHealthCheck is an HTTP GET to the VM; a 2xx status is healthy.
+message VmHttpHealthCheck {
+  int32 port = 1;
+  // Default "/".
+  string path = 2;
+}
+
+// VmHealth is the result of a VM's health check.
+message VmHealth {
+  // "starting", "healthy", "unhealthy" or "error"; empty unless it runs.
+  string state = 1;
+  int32 restarts = 2;
+  // Still unhealthy after max_restarts.
+  bool gave_up = 3;
+  string last_failure = 4;
+  string last_failure_at = 5;
+  string last_error = 6;
+}
+
+// Vm is the answer of POST /v1/vms and GET /v1/vms/{id}.
+message Vm {
+  string id = 1;
+  string node_id = 2;
+  string owner = 3;
+  string name = 4;
+  repeated string tags = 5;
+  // Open state (for example "running", "stopped", "paused").
+  string state = 6;
+  string image = 7;
+  string runtime = 8;
+  string ip = 9;
+  string gateway = 10;
+  string network_id = 11;
+  VmDns dns = 12;
+  string root_size = 13;
+  int32 cores = 14;
+  int32 memory_mib = 15;
+  // memory_mib rounded up.
+  int32 memory_gib = 16;
+  int32 idle_timeout_sec = 17;
+  int32 max_duration_sec = 18;
+  int32 stopped_ttl_sec = 19;
+  int32 stop_grace_sec = 20;
+  string runs_as = 21;
+  // Told to stop and not exited yet.
+  bool draining = 22;
+  string drain_deadline = 23;
+  // Stopped explicitly: stays stopped until it is started explicitly.
+  bool stop_hold = 24;
+  // Older flat copy of hold; prefer hold.
+  bool held = 25;
+  uint32 hold_generation = 26;
+  string hold_id = 27;
+  string hold_reason = 28;
+  string held_by = 29;
+  // Present once the VM was ever held.
+  VmHold hold = 30;
+  bool paused = 31;
+  optional int32 last_exit_code = 32;
+  // "exited", "crashed", "oom_killed", "runtime_lost" or "stopped".
+  string exit_reason = 33;
+  string exit_detail = 34;
+  string restart_policy = 35;
+  string restart_strategy = 36;
+  int32 restart_max_tries = 37;
+  int32 restart_tries = 38;
+  bool restart_gave_up = 39;
+  VmHealthCheck health_check = 40;
+  VmHealth health = 41;
+  string shell = 42;
+  bool init = 43;
+  bool nested_containers = 44;
+  // Empty when the caller may not read it.
+  map<string, string> env = 45;
+  repeated VmSecretInfo secrets = 46;
+  map<string, string> labels = 47;
+  repeated string shares = 48;
+  repeated VmShareMount share_mounts = 49;
+  string user = 50;
+  repeated uint32 additional_gids = 51;
+  bool allow_root = 52;
+  string allow_root_reason = 53;
+  string template_id = 54;
+  string script_override = 55;
+  string created_at = 56;
+  string started_at = 57;
+  string stopped_at = 58;
+  // Leases of the VM's remote devices, when Nexus reports them.
+  repeated RemoteDevice remote_devices = 59;
+}
+
+// VmShareMount says how a host share is mounted.
+message VmShareMount {
+  // The entry from shares.
+  string entry = 1;
+  string container_path = 2;
+  bool writable = 3;
+}
+
+// StartVmRequest is the optional body of POST /v1/vms/{id}/start.
+message StartVmRequest {
+  // Replaces the VM's secret files for this run.
+  repeated VmSecretFile secret_files = 1;
+  // "drop" or "keep".
+  string secret_files_on_restart = 2;
+}
+
+// StopVmRequest is the optional body of POST /v1/vms/{id}/stop.
+message StopVmRequest {
+  // 1 to 3600; absent uses the VM's stop_grace_sec.
+  optional int32 grace_sec = 1;
+  // Answer 202 once the stop signal was sent.
+  bool async = 2;
+  // Kill at once; not with grace_sec.
+  bool force = 3;
+}
+
+// ExecVmRequest is the body of POST /v1/vms/{id}/exec.
+message ExecVmRequest {
+  repeated string cmd = 1;
+}
+
+// ExecVmResponse is its answer.
+message ExecVmResponse {
+  // Always sent, also when 0.
+  optional int32 exit_code = 1;
+  string stdout = 2;
+  string stderr = 3;
+}
+
+// SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
+message SetVmImageRequest {
+  string image = 1;
+}
+
+// PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are
+// kept.
+message PatchVmEnvRequest {
+  map<string, string> set = 1;
+  repeated string unset = 2;
+}
+
+// PatchVmSharesRequest is the body of PATCH /v1/vms/{id}/shares. Other shares
+// are kept.
+message PatchVmSharesRequest {
+  repeated string add = 1;
+  repeated string remove = 2;
+}
+
+// VmOperationStatus is the answer of VM calls that return no VM.
+message VmOperationStatus {
+  string status = 1;
+}
+
+// VmHeartbeat is the answer of POST /v1/vms/{id}/heartbeat.
+message VmHeartbeat {
+  string id = 1;
+  string last_activity = 2;
+}
+
+// RemoteDeviceSelector asks for a device bridged from a client machine.
+message RemoteDeviceSelector {
+  // For example "adb".
+  string kind = 1;
+  // Empty matches any owner.
+  string owner = 2;
+  // Empty takes any free device.
+  string serial = 3;
+}
+
+// RemoteDevice is a bridged device.
+message RemoteDevice {
+  string id = 1;
+  string kind = 2;
+  string serial = 3;
+  string label = 4;
+  // Subject that connected it.
+  string owner = 5;
+  string connected_at = 6;
+  // Absent when it is free.
+  RemoteDeviceLease lease = 7;
+}
+
+// RemoteDeviceLease is the use of a device by one VM or job.
+message RemoteDeviceLease {
+  string lease_id = 1;
+  string device_id = 2;
+  string lessee = 3;
+  string vm_id = 4;
+  string job_id = 5;
+  string leased_at = 6;
+  string expires_at = 7;
+  string endpoint = 8;
+}
+
+// CreateDriveRequest is the body of POST /v1/drives.
+message CreateDriveRequest {
+  string owner = 1;
+  string name = 2;
+  // For example "10G".
+  string size = 3;
+  // Mount path inside the VM.
+  string mount_path = 4;
+  repeated string tags = 5;
+}
+
+// CloneDriveRequest is the body of POST /v1/drives/clone.
+message CloneDriveRequest {
+  // Drive ID or name.
+  string source_volume_ref = 1;
+  string name = 2;
+  // Default: the source's.
+  string mount_path = 3;
+  // Keeps the snapshot in between under this name.
+  string snapshot_name = 4;
+  // Allow a source that a running VM writes to.
+  bool allow_live = 5;
+  repeated string tags = 6;
+}
+
+// AttachDriveRequest is the body of POST /v1/drives/{id}/attach. Detach takes
+// a vm_id query parameter instead.
+message AttachDriveRequest {
+  string vm_id = 1;
+  bool read_only = 2;
+}
+
+// Drive is the answer of the drive calls.
+message Drive {
+  string id = 1;
+  string node_id = 2;
+  string owner = 3;
+  repeated string tags = 4;
+  string name = 5;
+  // int64: ProtoJSON writes a string and reads the JSON number Nexus sends.
+  int64 size_bytes = 6;
+  string mount_path = 7;
+  // Set only with exactly one attachment, as is read_only.
+  string vm_id = 8;
+  bool read_only = 9;
+  repeated DriveAttachment attachments = 10;
+  string created_at = 11;
+  // "hot", "cold", "migrating_to_cold" or "migrating_to_hot".
+  string tier = 12;
+  bool pin_hot = 13;
+  string tier_updated_at = 14;
+  int32 snapshot_count = 15;
+  int64 snapshot_space_bytes = 16;
+  bool snapshot_space_full = 17;
+  // Only in the answer of POST /v1/drives/clone.
+  string source_volume_ref = 18;
+  string snapshot_name = 19;
+}
+
+// DriveAttachment is a VM a drive is attached to.
+message DriveAttachment {
+  string vm_id = 1;
+  bool read_only = 2;
+}
+
+// ListImagesResponse is the answer of GET /v1/images.
+message ListImagesResponse {
+  repeated NodeImage images = 1;
+}
+
+// NodeImage is an image a node has.
+message NodeImage {
+  string ref = 1;
+  string id = 2;
+  int64 size_bytes = 3;
+  string created_at = 4;
+}
+
+// ListPeersResponse is the answer of GET /v1/peers.
+message ListPeersResponse {
+  // Name of the node that answers.
+  string self = 1;
+  bool allow_write = 2;
+  repeated NodePeer peers = 3;
+}
+
+// NodePeer is another node and what its queue does.
+message NodePeer {
+  string name = 1;
+  bool default = 2;
+  // The cluster's head.
+  bool head = 3;
+  map<string, string> labels = 4;
+  // "up" or "down: <reason>".
+  string health = 5;
+  // Name the node gives itself.
+  string machine = 6;
+  // "idle", "running", "paused" or "halted".
+  string queue = 7;
+  string version = 8;
+  // Job that runs now, with its step.
+  string job = 9;
+  int32 pending = 10;
+  string reserved_for = 11;
+  int32 builds = 12;
+  NodeMemoryClaims memory = 13;
+}
+
+// NodeMemoryClaims is how a node's memory is claimed by jobs, in GiB.
+message NodeMemoryClaims {
+  double capacity_gib = 1;
+  double reserved_gib = 2;
+  double usable_gib = 3;
+  // Job that holds the main lane's claim, or "baseline".
+  string main = 4;
+  double main_gib = 5;
+  int32 builds = 6;
+  double builds_gib = 7;
+  // Held by kept workspaces.
+  double kept_gib = 8;
+  int32 workspaces = 9;
+  double free_gib = 10;
+}
+
+// ReplayWebhookResponse is the answer (202) of POST
+// /v1/admin/webhooks/{id}/replay.
+message ReplayWebhookResponse {
+  // Subscription ID.
+  string webhook = 1;
+  // Events that will be sent again.
+  int32 queued = 2;
+}
