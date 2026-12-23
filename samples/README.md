@@ -97,6 +97,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/item_gate_web_bundle.json` | `workfort.flow.v1.ItemGate` (`GET /v1/items/{id}/gate`: a web bundle release subject) |
 | `flow/v1/item_gate_container_image.json` | `workfort.flow.v1.ItemGate` (a container image deploy subject: the subject is generic) |
 | `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
+| `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
+| `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |
+| `flow/v1/update_my_preferences_request.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (`PATCH /v1/me/preferences`: set the window) |
+| `flow/v1/update_my_preferences_request_clear.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (turn the window off) |
+| `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
+| `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
+| `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |
@@ -123,6 +130,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
+| `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role) |
+| `pylon/v1/create_endpoint_request_nexus.json` | `workfort.pylon.v1.CreateEndpointRequest` (a VM's endpoint, source `nexus`) |
+| `pylon/v1/create_endpoint_response_nexus.json` | `workfort.pylon.v1.CreateEndpointResponse` (`201`) |
+| `pylon/v1/get_endpoint_response_operator.json` | `workfort.pylon.v1.GetEndpointResponse` (UDP service registered by an operator, source `operator`) |
+| `pylon/v1/list_endpoints_response.json` | `workfort.pylon.v1.ListEndpointsResponse` (entries of both sources, one more page) |
+| `pylon/v1/update_endpoint_request_stopped.json` | `workfort.pylon.v1.UpdateEndpointRequest` (the VM stopped; same `endpoint_id`, no address) |
+| `pylon/v1/set_endpoint_disabled_request.json` | `workfort.pylon.v1.SetEndpointDisabledRequest` (operator turns an endpoint off) |
+| `pylon/v1/set_endpoint_disabled_response.json` | `workfort.pylon.v1.SetEndpointDisabledResponse` (still available, but disabled) |
+| `pylon/v1/endpoint_error_forbidden.json` | `workfort.pylon.v1.EndpointError` (`403`, an operator editing another source's entry) |
+| `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
 | `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |
@@ -134,6 +151,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/tool_grant.json` | `workfort.hive.v1.ToolGrant` (`PUT /v1/tool-accounts/{id}/grants/{agent_id}`, the answer) |
 | `hive/v1/list_tool_bindings_response.json` | `workfort.hive.v1.ListToolBindingsResponse` (`GET /v1/agents/me/tool-bindings`: two tools) |
 | `hive/v1/list_tool_bindings_response_empty.json` | `workfort.hive.v1.ListToolBindingsResponse` (no grant) |
+| `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
+| `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
 | `flow/v1/hold_released.json` | `workfort.flow.v1.Hold` (agent; released) |

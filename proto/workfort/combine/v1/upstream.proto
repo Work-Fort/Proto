@@ -70,6 +70,9 @@ message UpstreamEvent {
   map<string, string> labels = 24;
   // Schemaless escape hatch for forge-specific fields.
   google.protobuf.Struct forge_extra = 25;
+  // Branch a pull request merges into (its base); `branch` is its head. Set
+  // for `type` "pull_request" events, empty for other types.
+  string target_branch = 26;
 }
 
 // UpstreamEventPage is one page of a repository's upstream event feed.

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// ActionSummary is the body of GET /v1/me/action-summary: how many open items
+// need the calling user's action.
+//
+// The action badge is due_soon_count when it is set, else total_count. The
+// {"type": "badge", "count": <n>} frame on the /v1/notifications/subscribe
+// WebSocket stream carries the same number. Flow sends the frame again when
+// the number changes, also when only time has passed: an item that enters the
+// window (now reaches due_at - badge_due_within) updates the badge without any
+// change to the item. A change of the preference updates it too.
+message ActionSummary {
+  // Open items assigned to the user. Optional so 0 is still sent.
+  optional int32 assigned_count = 1;
+  // Open items waiting for the user's approval. Optional so 0 is still sent.
+  optional int32 approval_count = 2;
+  // Open items needing the user's action, each counted once, whatever their
+  // due time. Optional so 0 is still sent.
+  optional int32 total_count = 3;
+  // The items of total_count that are due soon. Set, also when 0, only while
+  // the user has a window (UserPreferences.badge_due_within); unset otherwise.
+  //
+  // An item counts if it has no due_at, or if
+  // due_at <= now + badge_due_within. Overdue items are therefore included.
+  // due_at is free-form (WorkItemRow.due_at): one that can't be read as a time
+  // counts as no due_at, so an item is never hidden by a malformed value.
+  optional int32 due_soon_count = 4;
+}

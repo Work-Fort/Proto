@@ -1,0 +1,1 @@
+{"route":{"project_id":"prj_wiki","display_name":"Wiki admin","listener":{"bind":{"scope":"BIND_SCOPE_PRIVATE"},"protocol":"ROUTE_PROTOCOL_HTTPS","match":{"host":"wiki-admin.apps.example"}},"upstream":{"service_endpoint":{"endpoint_id":"ep_wiki_admin","protocol":"ROUTE_PROTOCOL_HTTP"}},"access":{"mode":"ROUTE_ACCESS_MODE_AUTHENTICATED","required_role_id":"role_wiki_admins"}}}

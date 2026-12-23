@@ -1,0 +1,284 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/channel.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Sharkfin's REST API as other services call it. Message IDs and seqs are
+// int64: ProtoJSON writes a string and reads both the JSON number Sharkfin
+// sends today and a string. Errors are plain text.
+
+// SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
+message SendMessageRequest {
+  // GFM Markdown. Required unless there are attachments.
+  string body = 1;
+  google.protobuf.Struct metadata = 2;
+  optional int64 thread_id = 3;
+  repeated string attachment_ids = 4;
+  // 1 to 255 bytes; a repeat returns the first message.
+  optional string idempotency_key = 5;
+  // Absent: read from the body. Present, also when empty: exactly these.
+  google.protobuf.ListValue mentions = 6;
+  // Who answers mention instead of the sender.
+  repeated string reply_to = 7;
+  // Agent card, an open A2UI document.
+  google.protobuf.Value a2ui = 8;
+  // Who may use the card.
+  repeated string for = 9;
+}
+
+// SendMessageResponse is its answer.
+message SendMessageResponse {
+  int64 id = 1;
+  int64 seq = 2;
+  // RFC 3339 text.
+  string sent_at = 3;
+  string channel = 4;
+  string body = 5;
+  google.protobuf.Struct metadata = 6;
+  repeated Attachment attachments = 7;
+  // Mentions that name nobody, and people who can't read the channel.
+  repeated string unresolved_mentions = 8;
+  repeated string unreadable_mentions = 9;
+}
+
+// CreateChannelRequest is the body of POST /api/v1/channels.
+message CreateChannelRequest {
+  string name = 1;
+  // Absent: Sharkfin's default for the caller.
+  optional bool public = 2;
+  string parent = 3;
+  repeated string members = 4;
+  // Hive team ID or slug.
+  string team = 5;
+}
+
+// CreateChannelResponse is its answer.
+message CreateChannelResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  string display_name = 4;
+  bool public = 5;
+  optional int64 parent_id = 6;
+  string parent_uuid = 7;
+  string parent_name = 8;
+  ChannelTeam team = 9;
+}
+
+// RegisteredIdentity is the answer of POST /api/v1/auth/register.
+message RegisteredIdentity {
+  string id = 1;
+  string username = 2;
+  // "user", "agent" or "service".
+  string type = 3;
+  string role = 4;
+}
+
+// RegisterWebhookRequest is the body of POST /api/v1/webhooks.
+message RegisterWebhookRequest {
+  string url = 1;
+  // Absent: Sharkfin's default payload format.
+  optional string format = 2;
+}
+
+// MessageWebhook is its answer.
+message MessageWebhook {
+  string id = 1;
+  string url = 2;
+  string format = 3;
+  bool active = 4;
+}
+
+// ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin
+// sends a bare array today; see docs/service-calls.md, "Bare arrays".
+message ListWebhooksResponse {
+  repeated MessageWebhook webhooks = 1;
+}
+
+// AddReactionRequest is the body of POST
+// /api/v1/channels/{channel}/messages/{seq}/reactions.
+message AddReactionRequest {
+  string emoji = 1;
+  // Remove it when it is there.
+  bool toggle = 2;
+}
+
+// AddReactionResponse is its answer.
+message AddReactionResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  string emoji = 5;
+  bool added = 6;
+  bool changed = 7;
+  repeated ReactionGroup reactions = 8;
+}
+
+// ReactionGroup is everyone who reacted with one emoji.
+message ReactionGroup {
+  string emoji = 1;
+  int32 count = 2;
+  repeated string users = 3;
+}
+
+// AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
+// posts a question card.
+message AskQuestionRequest {
+  string question = 1;
+  // 2 to 10, or 1 with other.
+  repeated QuestionOption options = 2;
+  // Several choices.
+  bool multi = 3;
+  // Items ticked one by one; not with multi.
+  bool checklist = 4;
+  // Allow a free-text answer. The key is "other", not "allow_other".
+  bool other = 5;
+  // Default "Other".
+  string other_label = 6;
+  // Usernames that may answer; empty: any person.
+  repeated string for = 7;
+  repeated string attachment_ids = 8;
+  // Attachment shown above the options.
+  string media = 9;
+  google.protobuf.Struct sender_metadata = 10;
+  // Who the answers mention instead of the asker.
+  repeated string reply_to = 11;
+}
+
+// QuestionOption is one choice.
+message QuestionOption {
+  string id = 1;
+  string label = 2;
+  // Attachment ID of a picture, or media for a picture or video; not both.
+  // The keys are "image" and "media", not "attachment_id".
+  string image = 3;
+  string media = 4;
+}
+
+// QuestionPrompt is a posted question.
+message QuestionPrompt {
+  string kind = 1;
+  string mode = 2;
+  string question = 3;
+  repeated QuestionOption options = 4;
+  repeated string for = 5;
+  bool other = 6;
+  string media = 7;
+  string other_label = 8;
+}
+
+// AskQuestionResponse is the posted question message.
+message AskQuestionResponse {
+  int64 id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  string body = 5;
+  QuestionPrompt prompt = 6;
+}
+
+// ResolveQuestionRequest is the body of POST
+// /api/v1/channels/{channel}/messages/{seq}/a2ui-resolve and
+// /api/v1/messages/{id}/a2ui-resolve. 409: it is already resolved.
+message ResolveQuestionRequest {
+  // Readable answer; optional with choices.
+  string summary = 1;
+  // Close it without an answer; summary is then the reason.
+  bool withdrawn = 2;
+  // Username shown as the responder.
+  string resolved_by = 3;
+  // Absent or true posts no reply.
+  optional bool silent = 4;
+  repeated string choices = 5;
+  // System that resolved it, for example "flow".
+  string source = 6;
+}
+
+// ResolveQuestionResponse is its answer.
+message ResolveQuestionResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  string summary = 5;
+  string resolved_by = 6;
+  bool silent = 7;
+  string source = 8;
+  QuestionAnswer response = 9;
+}
+
+// QuestionAnswer is a stored answer or withdrawal.
+message QuestionAnswer {
+  int64 message_id = 1;
+  string responder = 2;
+  repeated string choices = 3;
+  optional string other_text = 4;
+  optional int64 reply_message_id = 5;
+  optional int64 reply_seq = 6;
+  google.protobuf.Timestamp responded_at = 7;
+  bool withdrawn = 8;
+  optional string reason = 9;
+}
+
+// MediaConfig is the answer of GET /api/v1/media/config. Only enabled is sent
+// when uploads are off.
+message MediaConfig {
+  bool enabled = 1;
+  int64 max_upload_bytes = 2;
+  int32 max_attachments = 3;
+  repeated string inline_types = 4;
+  int64 pending_ttl_seconds = 5;
+  int64 image_url_ttl_seconds = 6;
+  int64 av_url_ttl_seconds = 7;
+  int32 upload_rate_per_minute = 8;
+  bool supports_range_requests = 9;
+}
+
+// UploadAttachmentResponse is the answer of POST
+// /api/v1/channels/{channel}/attachments, whose body is the file itself.
+message UploadAttachmentResponse {
+  Attachment attachment = 1;
+}
+
+// Attachment is a file on a message.
+message Attachment {
+  string id = 1;
+  string filename = 2;
+  string content_type = 3;
+  int64 size_bytes = 4;
+  optional int32 width = 5;
+  optional int32 height = 6;
+  optional int64 duration_ms = 7;
+  // Shown in the message.
+  bool inline = 8;
+  // Signed and short-lived.
+  string url = 9;
+  string url_expires_at = 10;
+}
+
+// CreateAttachmentUrlsRequest is the body of POST /api/v1/attachments/urls.
+message CreateAttachmentUrlsRequest {
+  repeated string ids = 1;
+  // "inline" or "attachment".
+  string disposition = 2;
+  // Serve through Sharkfin instead of the object store.
+  bool proxy = 3;
+}
+
+// CreateAttachmentUrlsResponse is its answer.
+message CreateAttachmentUrlsResponse {
+  // By attachment ID.
+  map<string, AttachmentUrl> urls = 1;
+}
+
+// AttachmentUrl is a signed URL.
+message AttachmentUrl {
+  string url = 1;
+  string url_expires_at = 2;
+}

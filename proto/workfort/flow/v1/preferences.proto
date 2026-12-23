@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/duration.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Per-user preferences: Flow stores them for the calling user, so every client
+// of that user gets the same behaviour.
+//
+// REST (Flow):
+//   GET   /v1/me/preferences  -> GetMyPreferencesResponse
+//   PATCH /v1/me/preferences  UpdateMyPreferencesRequest
+//                             -> UpdateMyPreferencesResponse
+
+// UserPreferences are one user's preferences. An unset field means the user
+// has not set that preference and its default applies.
+message UserPreferences {
+  // Limits the action badge to items due within this window from now. Unset
+  // (the default) is off: the badge counts every open item needing the user's
+  // action. Zero or more; "0s" counts only items already due and items without
+  // a due time. The counting rule is on ActionSummary.due_soon_count. Only the
+  // count changes: lists of items needing action still return all of them.
+  google.protobuf.Duration badge_due_within = 1;
+}
+
+// GetMyPreferencesResponse is the body of GET /v1/me/preferences.
+message GetMyPreferencesResponse {
+  // Always set; empty when the user has set no preference.
+  UserPreferences preferences = 1;
+}
+
+// UpdateMyPreferencesRequest is the body of PATCH /v1/me/preferences. It
+// follows Flow's PATCH convention: a field left out is not changed, and
+// clear_<field> removes a value.
+message UpdateMyPreferencesRequest {
+  // The preferences to set. Fields left unset keep their stored value.
+  UserPreferences preferences = 1;
+  // True removes the stored badge_due_within, which turns the window off.
+  // Refused together with preferences.badge_due_within.
+  bool clear_badge_due_within = 2;
+}
+
+// UpdateMyPreferencesResponse is the response of PATCH /v1/me/preferences.
+message UpdateMyPreferencesResponse {
+  // All stored preferences after the update. Always set.
+  UserPreferences preferences = 1;
+}

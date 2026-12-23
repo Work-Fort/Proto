@@ -63,3 +63,8 @@ message AgentWake {
   map<string, string> labels = 9;
   google.protobuf.Struct context = 10;
 }
+
+// ListSchedulesResponse is the answer of GET /v1/schedules.
+message ListSchedulesResponse {
+  repeated Schedule schedules = 1;
+}

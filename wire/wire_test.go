@@ -352,6 +352,7 @@ func TestCombineUpstreamEventRoundTrip(t *testing.T) {
 		Actor:        "kaz",
 		CommitSha:    "abc123",
 		Branch:       "feat/combine-v1",
+		TargetBranch: "master",
 		HeadRepo:     "Work-Fort/Proto",
 		Number:       42,
 		RunId:        "18446744073709551615",
@@ -372,6 +373,7 @@ func TestCombineUpstreamEventRoundTrip(t *testing.T) {
 		`"number":42`,
 		`"run_id":"18446744073709551615"`,
 		`"run_attempt":2`,
+		`"target_branch":"master"`,
 		`"labels":{"a":"first","z":"last"}`,
 		`"forge_extra":{"draft":false,"node_id":"PR_kw"}`,
 	} {
@@ -379,7 +381,7 @@ func TestCombineUpstreamEventRoundTrip(t *testing.T) {
 			t.Errorf("missing %s in %s", want, b)
 		}
 	}
-	for _, camel := range []string{"upstreamRepo", "forgeExtra", "runAttempt", "commitSha"} {
+	for _, camel := range []string{"upstreamRepo", "forgeExtra", "runAttempt", "commitSha", "targetBranch"} {
 		if strings.Contains(string(b), camel) {
 			t.Errorf("output contains camelCase key %q", camel)
 		}

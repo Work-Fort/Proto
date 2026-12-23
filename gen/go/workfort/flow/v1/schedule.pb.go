@@ -438,6 +438,51 @@ func (x *AgentWake) GetContext() *structpb.Struct {
 	return nil
 }
 
+// ListSchedulesResponse is the answer of GET /v1/schedules.
+type ListSchedulesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Schedules     []*Schedule            `protobuf:"bytes,1,rep,name=schedules,proto3" json:"schedules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSchedulesResponse) Reset() {
+	*x = ListSchedulesResponse{}
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSchedulesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSchedulesResponse) ProtoMessage() {}
+
+func (x *ListSchedulesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSchedulesResponse.ProtoReflect.Descriptor instead.
+func (*ListSchedulesResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListSchedulesResponse) GetSchedules() []*Schedule {
+	if x != nil {
+		return x.Schedules
+	}
+	return nil
+}
+
 var File_workfort_flow_v1_schedule_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_schedule_proto_rawDesc = "" +
@@ -500,7 +545,9 @@ const file_workfort_flow_v1_schedule_proto_rawDesc = "" +
 	" \x01(\v2\x17.google.protobuf.StructR\acontext\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Q\n" +
+	"\x15ListSchedulesResponse\x128\n" +
+	"\tschedules\x18\x01 \x03(\v2\x1a.workfort.flow.v1.ScheduleR\tschedulesB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_schedule_proto_rawDescOnce sync.Once
@@ -514,40 +561,42 @@ func file_workfort_flow_v1_schedule_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_schedule_proto_rawDescData
 }
 
-var file_workfort_flow_v1_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_workfort_flow_v1_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_flow_v1_schedule_proto_goTypes = []any{
 	(*Schedule)(nil),              // 0: workfort.flow.v1.Schedule
 	(*ScheduleFired)(nil),         // 1: workfort.flow.v1.ScheduleFired
 	(*AgentWake)(nil),             // 2: workfort.flow.v1.AgentWake
-	nil,                           // 3: workfort.flow.v1.Schedule.LabelsEntry
-	nil,                           // 4: workfort.flow.v1.ScheduleFired.LabelsEntry
-	nil,                           // 5: workfort.flow.v1.AgentWake.LabelsEntry
-	(*durationpb.Duration)(nil),   // 6: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 8: google.protobuf.Struct
-	(*v1.EventMeta)(nil),          // 9: workfort.common.v1.EventMeta
+	(*ListSchedulesResponse)(nil), // 3: workfort.flow.v1.ListSchedulesResponse
+	nil,                           // 4: workfort.flow.v1.Schedule.LabelsEntry
+	nil,                           // 5: workfort.flow.v1.ScheduleFired.LabelsEntry
+	nil,                           // 6: workfort.flow.v1.AgentWake.LabelsEntry
+	(*durationpb.Duration)(nil),   // 7: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
+	(*v1.EventMeta)(nil),          // 10: workfort.common.v1.EventMeta
 }
 var file_workfort_flow_v1_schedule_proto_depIdxs = []int32{
-	6,  // 0: workfort.flow.v1.Schedule.interval:type_name -> google.protobuf.Duration
-	7,  // 1: workfort.flow.v1.Schedule.run_at:type_name -> google.protobuf.Timestamp
-	7,  // 2: workfort.flow.v1.Schedule.next_run_at:type_name -> google.protobuf.Timestamp
-	7,  // 3: workfort.flow.v1.Schedule.last_fired_at:type_name -> google.protobuf.Timestamp
-	3,  // 4: workfort.flow.v1.Schedule.labels:type_name -> workfort.flow.v1.Schedule.LabelsEntry
-	8,  // 5: workfort.flow.v1.Schedule.payload:type_name -> google.protobuf.Struct
-	8,  // 6: workfort.flow.v1.Schedule.metadata:type_name -> google.protobuf.Struct
-	9,  // 7: workfort.flow.v1.ScheduleFired.meta:type_name -> workfort.common.v1.EventMeta
-	7,  // 8: workfort.flow.v1.ScheduleFired.fired_at:type_name -> google.protobuf.Timestamp
-	4,  // 9: workfort.flow.v1.ScheduleFired.labels:type_name -> workfort.flow.v1.ScheduleFired.LabelsEntry
-	8,  // 10: workfort.flow.v1.ScheduleFired.payload:type_name -> google.protobuf.Struct
-	9,  // 11: workfort.flow.v1.AgentWake.meta:type_name -> workfort.common.v1.EventMeta
-	7,  // 12: workfort.flow.v1.AgentWake.fired_at:type_name -> google.protobuf.Timestamp
-	5,  // 13: workfort.flow.v1.AgentWake.labels:type_name -> workfort.flow.v1.AgentWake.LabelsEntry
-	8,  // 14: workfort.flow.v1.AgentWake.context:type_name -> google.protobuf.Struct
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	7,  // 0: workfort.flow.v1.Schedule.interval:type_name -> google.protobuf.Duration
+	8,  // 1: workfort.flow.v1.Schedule.run_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: workfort.flow.v1.Schedule.next_run_at:type_name -> google.protobuf.Timestamp
+	8,  // 3: workfort.flow.v1.Schedule.last_fired_at:type_name -> google.protobuf.Timestamp
+	4,  // 4: workfort.flow.v1.Schedule.labels:type_name -> workfort.flow.v1.Schedule.LabelsEntry
+	9,  // 5: workfort.flow.v1.Schedule.payload:type_name -> google.protobuf.Struct
+	9,  // 6: workfort.flow.v1.Schedule.metadata:type_name -> google.protobuf.Struct
+	10, // 7: workfort.flow.v1.ScheduleFired.meta:type_name -> workfort.common.v1.EventMeta
+	8,  // 8: workfort.flow.v1.ScheduleFired.fired_at:type_name -> google.protobuf.Timestamp
+	5,  // 9: workfort.flow.v1.ScheduleFired.labels:type_name -> workfort.flow.v1.ScheduleFired.LabelsEntry
+	9,  // 10: workfort.flow.v1.ScheduleFired.payload:type_name -> google.protobuf.Struct
+	10, // 11: workfort.flow.v1.AgentWake.meta:type_name -> workfort.common.v1.EventMeta
+	8,  // 12: workfort.flow.v1.AgentWake.fired_at:type_name -> google.protobuf.Timestamp
+	6,  // 13: workfort.flow.v1.AgentWake.labels:type_name -> workfort.flow.v1.AgentWake.LabelsEntry
+	9,  // 14: workfort.flow.v1.AgentWake.context:type_name -> google.protobuf.Struct
+	0,  // 15: workfort.flow.v1.ListSchedulesResponse.schedules:type_name -> workfort.flow.v1.Schedule
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_schedule_proto_init() }
@@ -561,7 +610,7 @@ func file_workfort_flow_v1_schedule_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_schedule_proto_rawDesc), len(file_workfort_flow_v1_schedule_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

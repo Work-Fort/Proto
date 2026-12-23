@@ -69,6 +69,16 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //     only network_policy with a policy_ref. authenticated and ticket on a
 //     raw socket get invalid_route.
 //
+// An authenticated route can also require a Hive role (for example "admins
+// only"), see Access.required_role_id.
+//
+// Unavailable endpoints
+// ---------------------
+// A route whose service endpoint is missing or stopped (or disabled or
+// deleted in the registry, see endpoint.proto) is never deleted. An http or
+// https route answers 503, a tcp or tls route refuses the connection, and a
+// udp route drops the datagrams, until the endpoint is available again.
+//
 // Error codes
 // -----------
 // Errors carry RouteError with one of these codes (open strings, more can be
@@ -96,6 +106,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                                  authenticated or ticket on tcp, tls or
 //                                  udp, or network_policy without a
 //                                  policy_ref)
+//                                - required_role_id with an access mode
+//                                  other than authenticated, or set but empty
 //   listener_conflict      409   the listener overlaps another route's on the
 //                                same transport; see "Listeners and
 //                                conflicts" above. Also a second ticket
@@ -308,9 +320,9 @@ message StaticBundle {
 }
 
 // ServiceEndpoint refers to a running service Pylon forwards to. It never
-// carries an address: endpoints are registered with Pylon, and authorized
-// for projects, by an operator through Pylon's endpoint registry (a separate
-// contract). A route only names one by ID.
+// carries an address: endpoints are registered in Pylon's endpoint registry
+// (endpoint.proto, EndpointEntry), each for one project, by the source that
+// owns them or by an operator. A route only names one by ID.
 message ServiceEndpoint {
   // ID of a registered endpoint authorized for the route's project (for
   // example "ep_4c1d"). Required.
@@ -331,6 +343,13 @@ message Access {
   // allowed to connect) and open (the explicit grant); must be empty
   // otherwise.
   string policy_ref = 2;
+  // Hive role ID the signed-in caller must also hold, on top of being allowed
+  // by the route's project (for example the role of the project's admins).
+  // Only for authenticated; unset means no role condition. A caller without
+  // the role gets 403, and so does everyone while Pylon can't check the role:
+  // it never falls back to project access alone. A Pylon that doesn't know
+  // this field ignores it, so check that the stored route returns it.
+  optional string required_role_id = 3;
 }
 
 // RouteStatus is the serving state of a route. Output only.

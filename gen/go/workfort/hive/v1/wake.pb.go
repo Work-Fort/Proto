@@ -9,6 +9,7 @@ package hivev1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -99,15 +100,15 @@ func (x *WakeAgentRequest) GetRequestedBy() string {
 
 // WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
 // has a status. HTTP status by wake status: 202 waking; 200 waking or
-// already_running; 409 disabled or locked; 422 not_wakeable; 503
-// capacity_exceeded or drive_attached; 502 nexus_unavailable or
+// already_running; 409 disabled, locked or held; 404 or 422 not_wakeable; 503
+// capacity_exceeded, drive_attached or hold_unavailable; 502 nexus_unavailable or
 // runtime_unavailable; 403 forbidden; 500 internal_error.
 type WakeAgentResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open status: "waking", "already_running", "disabled", "locked",
 	// "not_wakeable", "capacity_exceeded", "drive_attached",
-	// "nexus_unavailable", "runtime_unavailable", "forbidden",
-	// "internal_error".
+	// "nexus_unavailable", "runtime_unavailable", "held", "hold_unavailable",
+	// "forbidden", "internal_error".
 	Status    string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 	AgentId   string `protobuf:"bytes,2,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	NexusVmId string `protobuf:"bytes,3,opt,name=nexus_vm_id,json=nexusVmId,proto3" json:"nexus_vm_id,omitempty"`
@@ -117,7 +118,12 @@ type WakeAgentResponse struct {
 	// Retry-After header).
 	RetryAfterSeconds int32 `protobuf:"varint,5,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3" json:"retry_after_seconds,omitempty"`
 	// Human-readable error, safe to show.
-	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	Error string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	// With held or hold_unavailable: "held" (a Flow hold), "nexus_held" (a
+	// direct Nexus hold of the VM) or "unavailable" (Flow could not say).
+	HoldCheck string `protobuf:"bytes,7,opt,name=hold_check,json=holdCheck,proto3" json:"hold_check,omitempty"`
+	// With held: the hold's ID, when known.
+	HoldId        string `protobuf:"bytes,8,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,26 +200,584 @@ func (x *WakeAgentResponse) GetError() string {
 	return ""
 }
 
+func (x *WakeAgentResponse) GetHoldCheck() string {
+	if x != nil {
+		return x.HoldCheck
+	}
+	return ""
+}
+
+func (x *WakeAgentResponse) GetHoldId() string {
+	if x != nil {
+		return x.HoldId
+	}
+	return ""
+}
+
+// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
+// recreate the agent's VM. It never holds secrets.
+type WakeSpec struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	AgentId string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// Nexus node that has the agent's drives.
+	NodeUrl              string `protobuf:"bytes,2,opt,name=node_url,json=nodeUrl,proto3" json:"node_url,omitempty"`
+	NodeId               string `protobuf:"bytes,3,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	VmName               string `protobuf:"bytes,4,opt,name=vm_name,json=vmName,proto3" json:"vm_name,omitempty"`
+	StateDrive           string `protobuf:"bytes,5,opt,name=state_drive,json=stateDrive,proto3" json:"state_drive,omitempty"`
+	SecretsDrive         string `protobuf:"bytes,6,opt,name=secrets_drive,json=secretsDrive,proto3" json:"secrets_drive,omitempty"`
+	SecretsDriveReadOnly bool   `protobuf:"varint,7,opt,name=secrets_drive_read_only,json=secretsDriveReadOnly,proto3" json:"secrets_drive_read_only,omitempty"`
+	// Further persistent drives, in the order they are attached.
+	Drives    []*WakeDrive `protobuf:"bytes,8,rep,name=drives,proto3" json:"drives,omitempty"`
+	Shares    []string     `protobuf:"bytes,9,rep,name=shares,proto3" json:"shares,omitempty"`
+	NetworkId string       `protobuf:"bytes,10,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
+	Cores     int32        `protobuf:"varint,11,opt,name=cores,proto3" json:"cores,omitempty"`
+	MemoryGib int32        `protobuf:"varint,12,opt,name=memory_gib,json=memoryGib,proto3" json:"memory_gib,omitempty"`
+	// For example "10G".
+	RootSize string   `protobuf:"bytes,13,opt,name=root_size,json=rootSize,proto3" json:"root_size,omitempty"`
+	Tags     []string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty"`
+	RunsAs   string   `protobuf:"bytes,15,opt,name=runs_as,json=runsAs,proto3" json:"runs_as,omitempty"`
+	// Non-secret environment.
+	Env map[string]string `protobuf:"bytes,16,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// "none", "on-boot" or "always".
+	RestartPolicy      string                 `protobuf:"bytes,17,opt,name=restart_policy,json=restartPolicy,proto3" json:"restart_policy,omitempty"`
+	MaxIdleMinutes     int32                  `protobuf:"varint,18,opt,name=max_idle_minutes,json=maxIdleMinutes,proto3" json:"max_idle_minutes,omitempty"`
+	MaxDurationMinutes int32                  `protobuf:"varint,19,opt,name=max_duration_minutes,json=maxDurationMinutes,proto3" json:"max_duration_minutes,omitempty"`
+	StoppedTtlSec      int32                  `protobuf:"varint,20,opt,name=stopped_ttl_sec,json=stoppedTtlSec,proto3" json:"stopped_ttl_sec,omitempty"`
+	UpdatedBy          string                 `protobuf:"bytes,21,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *WakeSpec) Reset() {
+	*x = WakeSpec{}
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WakeSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WakeSpec) ProtoMessage() {}
+
+func (x *WakeSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WakeSpec.ProtoReflect.Descriptor instead.
+func (*WakeSpec) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_wake_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *WakeSpec) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetNodeUrl() string {
+	if x != nil {
+		return x.NodeUrl
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetVmName() string {
+	if x != nil {
+		return x.VmName
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetStateDrive() string {
+	if x != nil {
+		return x.StateDrive
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetSecretsDrive() string {
+	if x != nil {
+		return x.SecretsDrive
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetSecretsDriveReadOnly() bool {
+	if x != nil {
+		return x.SecretsDriveReadOnly
+	}
+	return false
+}
+
+func (x *WakeSpec) GetDrives() []*WakeDrive {
+	if x != nil {
+		return x.Drives
+	}
+	return nil
+}
+
+func (x *WakeSpec) GetShares() []string {
+	if x != nil {
+		return x.Shares
+	}
+	return nil
+}
+
+func (x *WakeSpec) GetNetworkId() string {
+	if x != nil {
+		return x.NetworkId
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetCores() int32 {
+	if x != nil {
+		return x.Cores
+	}
+	return 0
+}
+
+func (x *WakeSpec) GetMemoryGib() int32 {
+	if x != nil {
+		return x.MemoryGib
+	}
+	return 0
+}
+
+func (x *WakeSpec) GetRootSize() string {
+	if x != nil {
+		return x.RootSize
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *WakeSpec) GetRunsAs() string {
+	if x != nil {
+		return x.RunsAs
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetEnv() map[string]string {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *WakeSpec) GetRestartPolicy() string {
+	if x != nil {
+		return x.RestartPolicy
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetMaxIdleMinutes() int32 {
+	if x != nil {
+		return x.MaxIdleMinutes
+	}
+	return 0
+}
+
+func (x *WakeSpec) GetMaxDurationMinutes() int32 {
+	if x != nil {
+		return x.MaxDurationMinutes
+	}
+	return 0
+}
+
+func (x *WakeSpec) GetStoppedTtlSec() int32 {
+	if x != nil {
+		return x.StoppedTtlSec
+	}
+	return 0
+}
+
+func (x *WakeSpec) GetUpdatedBy() string {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return ""
+}
+
+func (x *WakeSpec) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *WakeSpec) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+// WakeDrive is a persistent drive of a WakeSpec.
+type WakeDrive struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ReadOnly      bool                   `protobuf:"varint,2,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WakeDrive) Reset() {
+	*x = WakeDrive{}
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WakeDrive) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WakeDrive) ProtoMessage() {}
+
+func (x *WakeDrive) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WakeDrive.ProtoReflect.Descriptor instead.
+func (*WakeDrive) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_wake_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *WakeDrive) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *WakeDrive) GetReadOnly() bool {
+	if x != nil {
+		return x.ReadOnly
+	}
+	return false
+}
+
+// PutWakeSpecRequest is the body of PUT /v1/agents/{id}/wake-spec. It replaces
+// the whole spec; the fields mean what they mean in WakeSpec.
+type PutWakeSpecRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	NodeUrl string                 `protobuf:"bytes,1,opt,name=node_url,json=nodeUrl,proto3" json:"node_url,omitempty"`
+	NodeId  string                 `protobuf:"bytes,2,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	// Default: the agent ID.
+	VmName       string `protobuf:"bytes,3,opt,name=vm_name,json=vmName,proto3" json:"vm_name,omitempty"`
+	StateDrive   string `protobuf:"bytes,4,opt,name=state_drive,json=stateDrive,proto3" json:"state_drive,omitempty"`
+	SecretsDrive string `protobuf:"bytes,5,opt,name=secrets_drive,json=secretsDrive,proto3" json:"secrets_drive,omitempty"`
+	// Absent: true.
+	SecretsDriveReadOnly *bool        `protobuf:"varint,6,opt,name=secrets_drive_read_only,json=secretsDriveReadOnly,proto3,oneof" json:"secrets_drive_read_only,omitempty"`
+	Drives               []*WakeDrive `protobuf:"bytes,7,rep,name=drives,proto3" json:"drives,omitempty"`
+	Shares               []string     `protobuf:"bytes,8,rep,name=shares,proto3" json:"shares,omitempty"`
+	NetworkId            string       `protobuf:"bytes,9,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
+	// Required, greater than 0.
+	Cores int32 `protobuf:"varint,10,opt,name=cores,proto3" json:"cores,omitempty"`
+	// Required, greater than 0.
+	MemoryGib int32  `protobuf:"varint,11,opt,name=memory_gib,json=memoryGib,proto3" json:"memory_gib,omitempty"`
+	RootSize  string `protobuf:"bytes,12,opt,name=root_size,json=rootSize,proto3" json:"root_size,omitempty"`
+	// Default: ["agent"].
+	Tags               []string          `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
+	RunsAs             string            `protobuf:"bytes,14,opt,name=runs_as,json=runsAs,proto3" json:"runs_as,omitempty"`
+	Env                map[string]string `protobuf:"bytes,15,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	RestartPolicy      string            `protobuf:"bytes,16,opt,name=restart_policy,json=restartPolicy,proto3" json:"restart_policy,omitempty"`
+	MaxIdleMinutes     int32             `protobuf:"varint,17,opt,name=max_idle_minutes,json=maxIdleMinutes,proto3" json:"max_idle_minutes,omitempty"`
+	MaxDurationMinutes int32             `protobuf:"varint,18,opt,name=max_duration_minutes,json=maxDurationMinutes,proto3" json:"max_duration_minutes,omitempty"`
+	// Default: 600.
+	StoppedTtlSec int32 `protobuf:"varint,19,opt,name=stopped_ttl_sec,json=stoppedTtlSec,proto3" json:"stopped_ttl_sec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutWakeSpecRequest) Reset() {
+	*x = PutWakeSpecRequest{}
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutWakeSpecRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutWakeSpecRequest) ProtoMessage() {}
+
+func (x *PutWakeSpecRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_wake_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutWakeSpecRequest.ProtoReflect.Descriptor instead.
+func (*PutWakeSpecRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_wake_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PutWakeSpecRequest) GetNodeUrl() string {
+	if x != nil {
+		return x.NodeUrl
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetVmName() string {
+	if x != nil {
+		return x.VmName
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetStateDrive() string {
+	if x != nil {
+		return x.StateDrive
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetSecretsDrive() string {
+	if x != nil {
+		return x.SecretsDrive
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetSecretsDriveReadOnly() bool {
+	if x != nil && x.SecretsDriveReadOnly != nil {
+		return *x.SecretsDriveReadOnly
+	}
+	return false
+}
+
+func (x *PutWakeSpecRequest) GetDrives() []*WakeDrive {
+	if x != nil {
+		return x.Drives
+	}
+	return nil
+}
+
+func (x *PutWakeSpecRequest) GetShares() []string {
+	if x != nil {
+		return x.Shares
+	}
+	return nil
+}
+
+func (x *PutWakeSpecRequest) GetNetworkId() string {
+	if x != nil {
+		return x.NetworkId
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetCores() int32 {
+	if x != nil {
+		return x.Cores
+	}
+	return 0
+}
+
+func (x *PutWakeSpecRequest) GetMemoryGib() int32 {
+	if x != nil {
+		return x.MemoryGib
+	}
+	return 0
+}
+
+func (x *PutWakeSpecRequest) GetRootSize() string {
+	if x != nil {
+		return x.RootSize
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *PutWakeSpecRequest) GetRunsAs() string {
+	if x != nil {
+		return x.RunsAs
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetEnv() map[string]string {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *PutWakeSpecRequest) GetRestartPolicy() string {
+	if x != nil {
+		return x.RestartPolicy
+	}
+	return ""
+}
+
+func (x *PutWakeSpecRequest) GetMaxIdleMinutes() int32 {
+	if x != nil {
+		return x.MaxIdleMinutes
+	}
+	return 0
+}
+
+func (x *PutWakeSpecRequest) GetMaxDurationMinutes() int32 {
+	if x != nil {
+		return x.MaxDurationMinutes
+	}
+	return 0
+}
+
+func (x *PutWakeSpecRequest) GetStoppedTtlSec() int32 {
+	if x != nil {
+		return x.StoppedTtlSec
+	}
+	return 0
+}
+
 var File_workfort_hive_v1_wake_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/hive/v1/wake.proto\x12\x10workfort.hive.v1\"\x86\x01\n" +
+	"\x1bworkfort/hive/v1/wake.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x86\x01\n" +
 	"\x10WakeAgentRequest\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x03 \x01(\tR\tmessageId\x12!\n" +
-	"\frequested_by\x18\x04 \x01(\tR\vrequestedBy\"\xdd\x01\n" +
+	"\frequested_by\x18\x04 \x01(\tR\vrequestedBy\"\x95\x02\n" +
 	"\x11WakeAgentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\bagent_id\x18\x02 \x01(\tR\aagentId\x12\x1e\n" +
 	"\vnexus_vm_id\x18\x03 \x01(\tR\tnexusVmId\x12!\n" +
 	"\trecreated\x18\x04 \x01(\bH\x00R\trecreated\x88\x01\x01\x12.\n" +
 	"\x13retry_after_seconds\x18\x05 \x01(\x05R\x11retryAfterSeconds\x12\x14\n" +
-	"\x05error\x18\x06 \x01(\tR\x05errorB\f\n" +
+	"\x05error\x18\x06 \x01(\tR\x05error\x12\x1d\n" +
 	"\n" +
-	"_recreatedB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"hold_check\x18\a \x01(\tR\tholdCheck\x12\x17\n" +
+	"\ahold_id\x18\b \x01(\tR\x06holdIdB\f\n" +
+	"\n" +
+	"_recreated\"\x89\a\n" +
+	"\bWakeSpec\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x19\n" +
+	"\bnode_url\x18\x02 \x01(\tR\anodeUrl\x12\x17\n" +
+	"\anode_id\x18\x03 \x01(\tR\x06nodeId\x12\x17\n" +
+	"\avm_name\x18\x04 \x01(\tR\x06vmName\x12\x1f\n" +
+	"\vstate_drive\x18\x05 \x01(\tR\n" +
+	"stateDrive\x12#\n" +
+	"\rsecrets_drive\x18\x06 \x01(\tR\fsecretsDrive\x125\n" +
+	"\x17secrets_drive_read_only\x18\a \x01(\bR\x14secretsDriveReadOnly\x123\n" +
+	"\x06drives\x18\b \x03(\v2\x1b.workfort.hive.v1.WakeDriveR\x06drives\x12\x16\n" +
+	"\x06shares\x18\t \x03(\tR\x06shares\x12\x1d\n" +
+	"\n" +
+	"network_id\x18\n" +
+	" \x01(\tR\tnetworkId\x12\x14\n" +
+	"\x05cores\x18\v \x01(\x05R\x05cores\x12\x1d\n" +
+	"\n" +
+	"memory_gib\x18\f \x01(\x05R\tmemoryGib\x12\x1b\n" +
+	"\troot_size\x18\r \x01(\tR\brootSize\x12\x12\n" +
+	"\x04tags\x18\x0e \x03(\tR\x04tags\x12\x17\n" +
+	"\aruns_as\x18\x0f \x01(\tR\x06runsAs\x125\n" +
+	"\x03env\x18\x10 \x03(\v2#.workfort.hive.v1.WakeSpec.EnvEntryR\x03env\x12%\n" +
+	"\x0erestart_policy\x18\x11 \x01(\tR\rrestartPolicy\x12(\n" +
+	"\x10max_idle_minutes\x18\x12 \x01(\x05R\x0emaxIdleMinutes\x120\n" +
+	"\x14max_duration_minutes\x18\x13 \x01(\x05R\x12maxDurationMinutes\x12&\n" +
+	"\x0fstopped_ttl_sec\x18\x14 \x01(\x05R\rstoppedTtlSec\x12\x1d\n" +
+	"\n" +
+	"updated_by\x18\x15 \x01(\tR\tupdatedBy\x129\n" +
+	"\n" +
+	"created_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a6\n" +
+	"\bEnvEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +
+	"\tWakeDrive\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\x8e\x06\n" +
+	"\x12PutWakeSpecRequest\x12\x19\n" +
+	"\bnode_url\x18\x01 \x01(\tR\anodeUrl\x12\x17\n" +
+	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12\x17\n" +
+	"\avm_name\x18\x03 \x01(\tR\x06vmName\x12\x1f\n" +
+	"\vstate_drive\x18\x04 \x01(\tR\n" +
+	"stateDrive\x12#\n" +
+	"\rsecrets_drive\x18\x05 \x01(\tR\fsecretsDrive\x12:\n" +
+	"\x17secrets_drive_read_only\x18\x06 \x01(\bH\x00R\x14secretsDriveReadOnly\x88\x01\x01\x123\n" +
+	"\x06drives\x18\a \x03(\v2\x1b.workfort.hive.v1.WakeDriveR\x06drives\x12\x16\n" +
+	"\x06shares\x18\b \x03(\tR\x06shares\x12\x1d\n" +
+	"\n" +
+	"network_id\x18\t \x01(\tR\tnetworkId\x12\x14\n" +
+	"\x05cores\x18\n" +
+	" \x01(\x05R\x05cores\x12\x1d\n" +
+	"\n" +
+	"memory_gib\x18\v \x01(\x05R\tmemoryGib\x12\x1b\n" +
+	"\troot_size\x18\f \x01(\tR\brootSize\x12\x12\n" +
+	"\x04tags\x18\r \x03(\tR\x04tags\x12\x17\n" +
+	"\aruns_as\x18\x0e \x01(\tR\x06runsAs\x12?\n" +
+	"\x03env\x18\x0f \x03(\v2-.workfort.hive.v1.PutWakeSpecRequest.EnvEntryR\x03env\x12%\n" +
+	"\x0erestart_policy\x18\x10 \x01(\tR\rrestartPolicy\x12(\n" +
+	"\x10max_idle_minutes\x18\x11 \x01(\x05R\x0emaxIdleMinutes\x120\n" +
+	"\x14max_duration_minutes\x18\x12 \x01(\x05R\x12maxDurationMinutes\x12&\n" +
+	"\x0fstopped_ttl_sec\x18\x13 \x01(\x05R\rstoppedTtlSec\x1a6\n" +
+	"\bEnvEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x1a\n" +
+	"\x18_secrets_drive_read_onlyB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_wake_proto_rawDescOnce sync.Once
@@ -227,17 +791,29 @@ func file_workfort_hive_v1_wake_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_wake_proto_rawDescData
 }
 
-var file_workfort_hive_v1_wake_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_workfort_hive_v1_wake_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_hive_v1_wake_proto_goTypes = []any{
-	(*WakeAgentRequest)(nil),  // 0: workfort.hive.v1.WakeAgentRequest
-	(*WakeAgentResponse)(nil), // 1: workfort.hive.v1.WakeAgentResponse
+	(*WakeAgentRequest)(nil),      // 0: workfort.hive.v1.WakeAgentRequest
+	(*WakeAgentResponse)(nil),     // 1: workfort.hive.v1.WakeAgentResponse
+	(*WakeSpec)(nil),              // 2: workfort.hive.v1.WakeSpec
+	(*WakeDrive)(nil),             // 3: workfort.hive.v1.WakeDrive
+	(*PutWakeSpecRequest)(nil),    // 4: workfort.hive.v1.PutWakeSpecRequest
+	nil,                           // 5: workfort.hive.v1.WakeSpec.EnvEntry
+	nil,                           // 6: workfort.hive.v1.PutWakeSpecRequest.EnvEntry
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_wake_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	3, // 0: workfort.hive.v1.WakeSpec.drives:type_name -> workfort.hive.v1.WakeDrive
+	5, // 1: workfort.hive.v1.WakeSpec.env:type_name -> workfort.hive.v1.WakeSpec.EnvEntry
+	7, // 2: workfort.hive.v1.WakeSpec.created_at:type_name -> google.protobuf.Timestamp
+	7, // 3: workfort.hive.v1.WakeSpec.updated_at:type_name -> google.protobuf.Timestamp
+	3, // 4: workfort.hive.v1.PutWakeSpecRequest.drives:type_name -> workfort.hive.v1.WakeDrive
+	6, // 5: workfort.hive.v1.PutWakeSpecRequest.env:type_name -> workfort.hive.v1.PutWakeSpecRequest.EnvEntry
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_wake_proto_init() }
@@ -246,13 +822,14 @@ func file_workfort_hive_v1_wake_proto_init() {
 		return
 	}
 	file_workfort_hive_v1_wake_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_hive_v1_wake_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_wake_proto_rawDesc), len(file_workfort_hive_v1_wake_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

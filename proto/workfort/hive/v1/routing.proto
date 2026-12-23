@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "workfort/hive/v1/refs.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// ResolveCandidatesRequest is the body of POST /v1/profiles/resolve-candidates:
+// which accounts and models may this agent's work go to?
+message ResolveCandidatesRequest {
+  // Agent ID or name.
+  string agent = 1;
+  // Canonical model; empty uses the agent's profile.
+  string model = 2;
+}
+
+// ResolveCandidatesResponse is its answer. Hive knows no quota: the caller asks
+// Allot (workfort.allot.v1 SelectAccountRequest) to pick one.
+message ResolveCandidatesResponse {
+  string agent_id = 1;
+  string canonical_model = 2;
+  // Open strategy, passed on to Allot.
+  string strategy = 3;
+  // Present only when the profile sets it.
+  optional bool avoid_cold_start = 4;
+  // Subscription before overflow.
+  repeated RoutingCandidate candidates = 5;
+}
+
+// RoutingCandidate is one account and model.
+message RoutingCandidate {
+  // Stable and opaque.
+  string id = 1;
+  // "subscription" or "overflow".
+  string tier = 2;
+  // "auth_share", "secret" or empty when the kind does not tell.
+  string credential_source = 3;
+  CandidateQuota allot = 4;
+  // Without revisions.
+  ProfileRef profile = 5;
+  // The exact share the runtime mounts for the candidate's account. Empty for
+  // "secret" kinds and kinds without a share.
+  string credential_share = 6;
+}
+
+// CandidateQuota names the candidate's account in Allot's terms.
+message CandidateQuota {
+  string provider = 1;
+  string account = 2;
+  // Quota group; empty for none.
+  string group = 3;
+}

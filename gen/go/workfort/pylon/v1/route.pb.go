@@ -837,9 +837,9 @@ func (x *StaticBundle) GetIndexPath() string {
 }
 
 // ServiceEndpoint refers to a running service Pylon forwards to. It never
-// carries an address: endpoints are registered with Pylon, and authorized
-// for projects, by an operator through Pylon's endpoint registry (a separate
-// contract). A route only names one by ID.
+// carries an address: endpoints are registered in Pylon's endpoint registry
+// (endpoint.proto, EndpointEntry), each for one project, by the source that
+// owns them or by an operator. A route only names one by ID.
 type ServiceEndpoint struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ID of a registered endpoint authorized for the route's project (for
@@ -907,9 +907,16 @@ type Access struct {
 	// ID). Required for network_policy (the source networks or identities
 	// allowed to connect) and open (the explicit grant); must be empty
 	// otherwise.
-	PolicyRef     string `protobuf:"bytes,2,opt,name=policy_ref,json=policyRef,proto3" json:"policy_ref,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PolicyRef string `protobuf:"bytes,2,opt,name=policy_ref,json=policyRef,proto3" json:"policy_ref,omitempty"`
+	// Hive role ID the signed-in caller must also hold, on top of being allowed
+	// by the route's project (for example the role of the project's admins).
+	// Only for authenticated; unset means no role condition. A caller without
+	// the role gets 403, and so does everyone while Pylon can't check the role:
+	// it never falls back to project access alone. A Pylon that doesn't know
+	// this field ignores it, so check that the stored route returns it.
+	RequiredRoleId *string `protobuf:"bytes,3,opt,name=required_role_id,json=requiredRoleId,proto3,oneof" json:"required_role_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Access) Reset() {
@@ -952,6 +959,13 @@ func (x *Access) GetMode() RouteAccessMode {
 func (x *Access) GetPolicyRef() string {
 	if x != nil {
 		return x.PolicyRef
+	}
+	return ""
+}
+
+func (x *Access) GetRequiredRoleId() string {
+	if x != nil && x.RequiredRoleId != nil {
+		return *x.RequiredRoleId
 	}
 	return ""
 }
@@ -1622,11 +1636,13 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"\x0fServiceEndpoint\x12\x1f\n" +
 	"\vendpoint_id\x18\x01 \x01(\tR\n" +
 	"endpointId\x12<\n" +
-	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\"_\n" +
+	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\"\xa3\x01\n" +
 	"\x06Access\x126\n" +
 	"\x04mode\x18\x01 \x01(\x0e2\".workfort.pylon.v1.RouteAccessModeR\x04mode\x12\x1d\n" +
 	"\n" +
-	"policy_ref\x18\x02 \x01(\tR\tpolicyRef\"\\\n" +
+	"policy_ref\x18\x02 \x01(\tR\tpolicyRef\x12-\n" +
+	"\x10required_role_id\x18\x03 \x01(\tH\x00R\x0erequiredRoleId\x88\x01\x01B\x13\n" +
+	"\x11_required_role_id\"\\\n" +
 	"\vRouteStatus\x123\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1d.workfort.pylon.v1.RouteStateR\x05state\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"D\n" +
@@ -1773,6 +1789,7 @@ func file_workfort_pylon_v1_route_proto_init() {
 		(*Upstream_StaticBundle)(nil),
 		(*Upstream_ServiceEndpoint)(nil),
 	}
+	file_workfort_pylon_v1_route_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_pylon_v1_route_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
