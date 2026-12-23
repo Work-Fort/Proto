@@ -1,0 +1,207 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/job.proto";
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus's job REST API as other services call it: POST /v1/jobs,
+// GET /v1/jobs/{id} and POST /v1/jobs/{id}/cancel. Errors are a
+// workfort.common.v1.Problem. Times are RFC 3339 text, as Nexus sends them.
+//
+// Nexus refuses a job with a top-level key it does not know. It must adopt a new
+// field as a reader before any caller sends it.
+
+// SubmitJobRequest is the body of POST /v1/jobs. Job.spec returns it with the
+// defaults filled in.
+//
+// Fields marked `optional` have a default other than 0 or false, so an explicit
+// 0 or false must stay on the wire.
+message SubmitJobRequest {
+  // Letters, digits, ".", "_" and "-", at most 48. Empty: Nexus assigns one.
+  string id = 1;
+  // A short name, "user:<subject>" or "agent:<id>".
+  string owner = 2;
+  // -100 to 100; higher runs first.
+  int32 priority = 3;
+  // "main" (default), "background" or "build".
+  string lane = 4;
+  // What the job's time counts as in usage reports. Not for builds.
+  string kind = 5;
+  // At most 2000 characters.
+  string notes = 6;
+  map<string, string> labels = 7;
+  // "baseline", "stopped", "any", or an object that edits the server, names an
+  // engine or names an engine state. Not for builds.
+  google.protobuf.Value server = 8;
+  // 1 to 20. Not for builds.
+  repeated JobStep steps = 9;
+  JobGuards guards = 10;
+  JobNotify notify = 11;
+  // "auto", or {performance_level?, <clock>: MHz or [MHz]}.
+  google.protobuf.Value gpu_clocks = 12;
+  // 0 to 60. Absent: the daemon's setting.
+  optional int32 gpu_settle_s = 13;
+  // CEL expression; the job waits until it is true.
+  string start_when = 14;
+  // IDs of jobs that must be done first.
+  repeated string start_after = 15;
+  // No build runs beside the job. Absent: the daemon's setting for the lane. Not
+  // for builds.
+  optional bool quiet = 16;
+  // Implies lane "build".
+  JobBuild build = 17;
+  // Builds only.
+  JobOutputSink output_sink = 18;
+  // {selector, device_classes, capabilities, tolerations}, or
+  // {cluster: true, machines?}. In Job.spec: {selector?, lane, device_classes?,
+  // capabilities?, tolerations?, doc}, where doc is the job as submitted.
+  google.protobuf.Struct place = 19;
+  // "gpu", "npu" or "rdma".
+  repeated string device_classes = 20;
+  repeated string capabilities = 21;
+  // Each is "key[=value][:Effect]", "*" or a JobToleration object.
+  repeated google.protobuf.Value tolerations = 22;
+  // Agent the job runs for.
+  string principal = 23;
+  // Not for builds.
+  repeated RemoteDeviceSelector remote_devices = 24;
+  // `lease` is left out: only Nexus daemons use it between themselves.
+}
+
+// JobStep is one run of an allowed tool.
+message JobStep {
+  string tool = 1;
+  repeated string args = 2;
+  // 1 to 2880. Absent: guards.step_timeout_min.
+  double timeout_min = 3;
+  // Stops a step that made no progress for this long, 1 to 1440. Absent: never.
+  double stall_fail_min = 4;
+  // Replaces the job's gpu_clocks for this step.
+  google.protobuf.Value gpu_clocks = 5;
+  JobStepDisk disk = 6;
+  // CEL expression; true skips the step.
+  string skip_when = 7;
+  // CEL expression checked after exit code 0; false fails the step.
+  string pass_when = 8;
+}
+
+// JobStepDisk is how much a step will write to a volume.
+message JobStepDisk {
+  string volume = 1;
+  double expect_gib = 2;
+}
+
+// JobGuards stop a step. An absent guard uses the daemon's default.
+message JobGuards {
+  // 0 to 512; 0 turns the guard off.
+  optional double min_mem_available_gib = 1;
+  // 1 to 2880.
+  double step_timeout_min = 2;
+  // 1 to 2880.
+  double job_timeout_min = 3;
+}
+
+// JobNotify says where a job's results are posted.
+message JobNotify {
+  // Empty: the daemon's default topic.
+  string topic = 1;
+  // Post every span. Absent: true.
+  optional bool spans = 2;
+}
+
+// JobBuild is what a build job builds.
+message JobBuild {
+  string profile = 1;
+  // One of the profile's repositories. Give either repo or url; Job.spec always
+  // has url.
+  string repo = 2;
+  string url = 3;
+  // Full commit ID or an allowed ref name.
+  string ref = 4;
+  map<string, string> params = 5;
+  // At most the profile's, which is the default.
+  int32 timeout_min = 6;
+  // Only in Job.spec, filled in from the profile. Nexus refuses it in a request.
+  int32 memory_gib = 7;
+}
+
+// JobToleration is the object form of an entry in SubmitJobRequest.tolerations.
+message JobToleration {
+  string key = 1;
+  string operator = 2;
+  string value = 3;
+  string effect = 4;
+}
+
+// Job is the answer of submit (201), get and cancel.
+message Job {
+  string id = 1;
+  string owner = 2;
+  int32 priority = 3;
+  // Order within a priority; 0 until the job is moved.
+  int32 position = 4;
+  // 1, or more for a requeued job.
+  int32 attempt = 5;
+  // Job ID this job retries.
+  string retry_of = 6;
+  // Open: "pending", "installing", "running", "collecting", "restoring", "done",
+  // "failed", "cancelled" or "paused".
+  string state = 7;
+  string server_key = 8;
+  // Open error code; run.error_detail has the text.
+  string error = 9;
+  bool cancel_requested = 10;
+  string submitted_at = 11;
+  string started_at = 12;
+  string finished_at = 13;
+  // As stored. Nexus also writes keys here that a request may not have
+  // (engine_state, lease, placed_by, cluster_job, cluster_machines); readers
+  // ignore them.
+  SubmitJobRequest spec = 14;
+  // What Nexus recorded while running the job. Open: mostly node detail. Parts
+  // with a type: build.artifacts (ArtifactRef), build.remote (JobRemoteStatus)
+  // and sink_receipt (OutputSinkReceipt). Byte counts are JSON numbers here.
+  google.protobuf.Struct run = 15;
+  // Resource the job waits for, and since when.
+  string waiting_for = 16;
+  string waiting_since = 17;
+  // Why start_when has not started the job: {since, error?}.
+  google.protobuf.Struct start_wait = 18;
+  // Why a pending job is held back.
+  string hold = 19;
+  // The jobs of spec.start_after.
+  repeated JobDependency dependencies = 20;
+  // Sentence naming the jobs it still waits for.
+  string dependency_wait = 21;
+  // Only in the answer of submit.
+  repeated string warnings = 22;
+  repeated JobSpan spans = 23;
+  // How far an active job is.
+  google.protobuf.Struct progress = 24;
+  // A graceful pause that has not happened yet.
+  google.protobuf.Struct pause_pending = 25;
+  // The job another machine holds a lease for: {machine, job}.
+  google.protobuf.Struct lease_for = 26;
+  // Only in state "done", after an upload to output_sink.
+  OutputSinkReceipt sink_receipt = 27;
+}
+
+// JobDependency is one job of start_after.
+message JobDependency {
+  string id = 1;
+  string state = 2;
+  // Newest retry of that job, if any.
+  string latest = 3;
+}
+
+// JobSpan is one result a step reported.
+message JobSpan {
+  string step = 1;
+  string name = 2;
+  // Any JSON the tool wrote.
+  google.protobuf.Value data = 3;
+}

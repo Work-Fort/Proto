@@ -65,7 +65,9 @@ func endpointSamples() map[string]proto.Message {
 		Listener: &pylonv1.Listener{
 			Bind:     &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE},
 			Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
-			Match:    &pylonv1.ListenerMatch{Host: "wiki-admin.apps.example"},
+			Match:    &pylonv1.ListenerMatch{Host: "admin.wiki.hosted.example"},
+
+			Certificate: &pylonv1.ListenerCertificate{Source: "internal"},
 		},
 		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
 			EndpointId: "ep_wiki_admin", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTP,

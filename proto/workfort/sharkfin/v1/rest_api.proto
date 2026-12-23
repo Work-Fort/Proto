@@ -282,3 +282,36 @@ message AttachmentUrl {
   string url = 1;
   string url_expires_at = 2;
 }
+
+// The session calls at /api/v1/auth/session take no body: the credentials are
+// the Authorization header, mTLS or the session cookie. DELETE answers 204.
+
+// SessionIdentity is the identity a session belongs to.
+message SessionIdentity {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  // Open: "user", "agent" or "service".
+  string type = 4;
+  string role = 5;
+  // Effective groups. Sharkfin sends [] for none; the wire helpers leave it out.
+  repeated string groups = 6;
+}
+
+// CreateSessionResponse is the answer (201) of POST /api/v1/auth/session.
+message CreateSessionResponse {
+  // Session token: a secret, never log it.
+  string token = 1;
+  // RFC 3339, UTC.
+  string expires_at = 2;
+  SessionIdentity identity = 3;
+}
+
+// GetSessionResponse is the answer of GET /api/v1/auth/session.
+message GetSessionResponse {
+  // How the caller signed in. Open: "oidc", "mtls" or "session".
+  string auth_method = 1;
+  SessionIdentity identity = 2;
+  // RFC 3339, UTC. Only for callers with a session token.
+  string expires_at = 3;
+}

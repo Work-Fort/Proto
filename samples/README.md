@@ -131,14 +131,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/game_launch_error_ticket_invalid.json` | `workfort.pylon.v1.GameLaunchError` (`403`) |
 | `pylon/v1/create_route_request_http_service.json` | `workfort.pylon.v1.CreateRouteRequest` (plain HTTP service on a registered endpoint, no bundle) |
 | `pylon/v1/create_route_response_http_service.json` | `workfort.pylon.v1.CreateRouteResponse` (`201`) |
-| `pylon/v1/get_route_response_static_site.json` | `workfort.pylon.v1.GetRouteResponse` (static site from a bundle by `app_id` and `digest`, open access with a policy grant) |
+| `pylon/v1/get_route_response_static_site.json` | `workfort.pylon.v1.GetRouteResponse` (static site from a bundle by `app_id` and `digest`, open access with a policy grant, `public` certificate with its expiry) |
 | `pylon/v1/get_route_response_tcp_service.json` | `workfort.pylon.v1.GetRouteResponse` (TCP service on a private bind, network policy access, no bundle) |
 | `pylon/v1/get_route_response_udp_service.json` | `workfort.pylon.v1.GetRouteResponse` (UDP service, network policy access, pending) |
-| `pylon/v1/list_routes_response.json` | `workfort.pylon.v1.ListRoutesResponse` (all four routes, one more page) |
+| `pylon/v1/get_route_response_certificate_denied.json` | `workfort.pylon.v1.GetRouteResponse` (TLS service terminated by Pylon, `internal` certificate denied, failed) |
+| `pylon/v1/list_routes_response.json` | `workfort.pylon.v1.ListRoutesResponse` (four routes, one more page) |
 | `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
-| `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role) |
+| `pylon/v1/route_error_name_not_allowed.json` | `workfort.pylon.v1.RouteError` (`403`, a host name under a suffix not granted to the project) |
+| `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role, `internal` certificate) |
 | `pylon/v1/create_endpoint_request_nexus.json` | `workfort.pylon.v1.CreateEndpointRequest` (a VM's endpoint, source `nexus`) |
 | `pylon/v1/create_endpoint_response_nexus.json` | `workfort.pylon.v1.CreateEndpointResponse` (`201`) |
 | `pylon/v1/get_endpoint_response_operator.json` | `workfort.pylon.v1.GetEndpointResponse` (UDP service registered by an operator, source `operator`) |

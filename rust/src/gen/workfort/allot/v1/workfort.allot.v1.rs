@@ -231,5 +231,359 @@ pub struct QuotaError {
     #[prost(string, tag="2")]
     pub error: ::prost::alloc::string::String,
 }
+// Allot hub's ingest, status, budget and health calls. Errors are a QuotaError.
+// As in quota.proto, Allot writes lowerCamelCase keys, and int64 times are
+// milliseconds since the epoch. Times in AccountReport are RFC 3339 text
+// instead, empty when not known.
+
+/// IngestRequest is the body of POST /v1/ingest: what one machine used.
+///
+/// Today's hub cannot read this from the wire helpers: it takes only JSON numbers
+/// for int64 and only the lowerCamelCase keys. Anything else is refused or
+/// silently read as 0:
+///    - A string `ts` reads as -1, and the item counts as `refused` under HTTP 200.
+///    - A snake_case `resets_at` or `retry_at` is ignored and stored as 0.
+///    - A string token count (`input`, `output`, `cw5m`, `cw1h`, `cr`) is stored
+///      as 0 when `ts` is a number.
+/// The hub must accept both forms first (Allot wi_ea2a801e).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IngestRequest {
+    /// Required with a hub key; empty takes the name in the client certificate.
+    #[prost(string, tag="1")]
+    pub machine: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub messages: ::prost::alloc::vec::Vec<IngestMessage>,
+    #[prost(message, repeated, tag="3")]
+    pub readings: ::prost::alloc::vec::Vec<IngestReading>,
+    #[prost(message, repeated, tag="4")]
+    pub limits: ::prost::alloc::vec::Vec<IngestLimit>,
+}
+/// IngestMessage is the usage of one model response.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IngestMessage {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+    /// Stable response ID; the same one again is a duplicate.
+    #[prost(string, tag="3")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub ts: i64,
+    /// Project key.
+    #[prost(string, tag="5")]
+    pub project: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub session: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub model: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub family: ::prost::alloc::string::String,
+    /// Tokens.
+    #[prost(int64, tag="9")]
+    pub input: i64,
+    #[prost(int64, tag="10")]
+    pub output: i64,
+    /// Five-minute cache writes.
+    #[prost(int64, tag="11")]
+    pub cw5m: i64,
+    /// One-hour cache writes.
+    #[prost(int64, tag="12")]
+    pub cw1h: i64,
+    /// Cache reads.
+    #[prost(int64, tag="13")]
+    pub cr: i64,
+}
+/// IngestReading is a plan percentage the provider reported.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IngestReading {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub ts: i64,
+    #[prost(string, tag="4")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub window: ::prost::alloc::string::String,
+    /// Percent used. Required: 0 must be sent, since the hub refuses a reading
+    /// without it.
+    #[prost(double, optional, tag="6")]
+    pub percent: ::core::option::Option<f64>,
+    /// 0 when not known.
+    #[prost(int64, tag="7")]
+    pub resets_at: i64,
+    #[prost(string, tag="8")]
+    pub session: ::prost::alloc::string::String,
+}
+/// IngestLimit is a refusal for quota, on a plan that reports no percentages.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IngestLimit {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub ts: i64,
+    /// When the provider said to retry; 0 when it did not.
+    #[prost(int64, tag="4")]
+    pub retry_at: i64,
+    /// When the provider said the plan resets; 0 when it did not.
+    #[prost(int64, tag="5")]
+    pub resets_at: i64,
+    #[prost(string, tag="6")]
+    pub session: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub model: ::prost::alloc::string::String,
+    /// The provider's error code.
+    #[prost(string, tag="8")]
+    pub code: ::prost::alloc::string::String,
+}
+/// IngestResponse counts each item once: as new, duplicate or refused.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IngestResponse {
+    #[prost(bool, tag="1")]
+    pub ok: bool,
+    #[prost(int32, tag="2")]
+    pub messages: i32,
+    #[prost(int32, tag="3")]
+    pub readings: i32,
+    #[prost(int32, tag="4")]
+    pub limits: i32,
+    #[prost(int32, tag="5")]
+    pub duplicates: i32,
+    /// Items the hub could not store. Check it also under HTTP 200.
+    #[prost(int32, tag="6")]
+    pub refused: i32,
+}
+/// HubHealthResponse is the answer of GET /v1/health. A 503 is a QuotaError.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HubHealthResponse {
+    #[prost(bool, tag="1")]
+    pub ok: bool,
+}
+/// CheckBudgetResponse is the answer of
+/// GET /v1/budget?provider=&account=[&project=][&priority=][&group=]: may work
+/// start on this account? A hold is also HTTP 200, so read `allow`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CheckBudgetResponse {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+    /// Empty when only the reserve was checked.
+    #[prost(string, tag="3")]
+    pub project: ::prost::alloc::string::String,
+    /// "low", "normal", "high" or "critical".
+    #[prost(string, tag="4")]
+    pub priority: ::prost::alloc::string::String,
+    /// "ok", "near", "over" or "reserve".
+    #[prost(string, tag="5")]
+    pub verdict: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub allow: bool,
+    #[prost(bool, tag="7")]
+    pub fresh: bool,
+    #[prost(bool, tag="8")]
+    pub stale: bool,
+    /// When quota returns; absent for "ok" or when not known.
+    #[prost(int64, optional, tag="9")]
+    pub resets_at: ::core::option::Option<i64>,
+    #[prost(string, tag="10")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// AccountReport is the answer of GET /v1/status?provider=&account=.
+///
+/// Today each window's WindowReport sits beside the fields below, under a key
+/// named after the window ID ("weekly": {...}). No message can describe such keys,
+/// and by default protojson fails on them. Until Allot sends `window_reports`
+/// (Allot wi_ea2a801e), readers must decode this message with unknown fields
+/// discarded (Go `protojson.UnmarshalOptions{DiscardUnknown: true}`, TypeScript
+/// `ignoreUnknownFields`), and decode the value under each windows\[\].id as a
+/// WindowReport.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccountReport {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub windows: ::prost::alloc::vec::Vec<ReportWindow>,
+    #[prost(string, tag="3")]
+    pub generated_at: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub account: ::core::option::Option<ReportAccount>,
+    #[prost(message, repeated, tag="5")]
+    pub projects: ::prost::alloc::vec::Vec<ReportProject>,
+    #[prost(message, repeated, tag="6")]
+    pub machines: ::prost::alloc::vec::Vec<ReportMachine>,
+    /// Only on a plan that reports no percentages.
+    #[prost(message, optional, tag="7")]
+    pub pool: ::core::option::Option<QuotaPool>,
+    /// By window ID. Not sent yet; see above.
+    #[prost(map="string, message", tag="8")]
+    pub window_reports: ::std::collections::HashMap<::prost::alloc::string::String, WindowReport>,
+}
+/// ReportWindow describes one quota window of the plan.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReportWindow {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub short_label: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub budget_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub primary: bool,
+    #[prost(bool, tag="6")]
+    pub listed: bool,
+}
+/// ReportAccount is the account a report is about.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReportAccount {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub plan: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub primary: bool,
+}
+/// ReportMachine is a machine that pushed usage of the account.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReportMachine {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub last_push: ::prost::alloc::string::String,
+}
+/// WindowReport is the state of one window. Absent percentages are not known.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WindowReport {
+    #[prost(bool, tag="1")]
+    pub known: bool,
+    #[prost(bool, tag="2")]
+    pub shown: bool,
+    /// Percent used now.
+    #[prost(double, optional, tag="3")]
+    pub percent: ::core::option::Option<f64>,
+    /// Percent the provider last reported.
+    #[prost(double, optional, tag="4")]
+    pub last_reading: ::core::option::Option<f64>,
+    #[prost(string, tag="5")]
+    pub last_reading_at: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub start: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub resets_at: ::prost::alloc::string::String,
+    /// Percent used by known projects.
+    #[prost(double, optional, tag="8")]
+    pub local: ::core::option::Option<f64>,
+    /// Percent used elsewhere.
+    #[prost(double, optional, tag="9")]
+    pub elsewhere: ::core::option::Option<f64>,
+    /// Percent held back.
+    #[prost(double, optional, tag="10")]
+    pub reserve: ::core::option::Option<f64>,
+    /// Window ID the reserve is taken from, when this window has none of its own.
+    #[prost(string, optional, tag="11")]
+    pub reserve_follows: ::core::option::Option<::prost::alloc::string::String>,
+    /// "none", "ok", "near" or "reached".
+    #[prost(string, tag="12")]
+    pub reserve_state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="13")]
+    pub calibration: ::core::option::Option<WindowCalibration>,
+}
+/// WindowCalibration says how well tokens map to percent in a window.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct WindowCalibration {
+    #[prost(bool, tag="1")]
+    pub calibrated: bool,
+    #[prost(int32, tag="2")]
+    pub steps: i32,
+    #[prost(int32, tag="3")]
+    pub steps_from_elsewhere: i32,
+    #[prost(double, tag="4")]
+    pub error: f64,
+}
+/// ReportProject is one project's use of the account.
+///
+/// As in AccountReport, today each window's ProjectWindowUsage sits under a key
+/// named after the window ID. A "<primary window ID>ByModel" key repeats
+/// `by_model`. Until Allot sends `window_usage` (Allot wi_ea2a801e), readers must
+/// decode this message with unknown fields discarded, as described there.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReportProject {
+    #[prost(string, tag="1")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub renamed: bool,
+    #[prost(bool, tag="4")]
+    pub reserve_user: bool,
+    /// Paths counted as this project.
+    #[prost(string, repeated, tag="5")]
+    pub merged: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// "none", "ok", "near" or "over".
+    #[prost(string, tag="6")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub last_active: ::prost::alloc::string::String,
+    /// Tokens in the primary window, by model.
+    #[prost(map="string, message", tag="8")]
+    pub by_model: ::std::collections::HashMap<::prost::alloc::string::String, TokenTotals>,
+    #[prost(message, optional, tag="9")]
+    pub all_time: ::core::option::Option<TokenTotals>,
+    /// By window ID. Not sent yet; see above.
+    #[prost(map="string, message", tag="10")]
+    pub window_usage: ::std::collections::HashMap<::prost::alloc::string::String, ProjectWindowUsage>,
+}
+/// ProjectWindowUsage is a project's use of one window, against its budget.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectWindowUsage {
+    #[prost(double, optional, tag="1")]
+    pub percent: ::core::option::Option<f64>,
+    /// Absent: the project has no budget here, nor the next three fields.
+    #[prost(double, optional, tag="2")]
+    pub budget: ::core::option::Option<f64>,
+    /// "explicit" or "follows".
+    #[prost(string, optional, tag="3")]
+    pub budget_source: ::core::option::Option<::prost::alloc::string::String>,
+    /// Window ID the budget is taken from.
+    #[prost(string, optional, tag="4")]
+    pub budget_follows: ::core::option::Option<::prost::alloc::string::String>,
+    /// "default" or "own".
+    #[prost(string, optional, tag="5")]
+    pub budget_kind: ::core::option::Option<::prost::alloc::string::String>,
+    /// State of the plan's reserve: "none", "ok", "near" or "reached".
+    #[prost(string, optional, tag="6")]
+    pub reserve: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(double, optional, tag="7")]
+    pub reserve_room: ::core::option::Option<f64>,
+    /// "none", "ok", "near" or "over".
+    #[prost(string, tag="8")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub tokens: ::core::option::Option<TokenTotals>,
+}
+/// TokenTotals are token counts. Allot writes JSON numbers.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TokenTotals {
+    #[prost(int64, tag="1")]
+    pub input: i64,
+    #[prost(int64, tag="2")]
+    pub output: i64,
+    #[prost(int64, tag="3")]
+    pub cache_write5m: i64,
+    #[prost(int64, tag="4")]
+    pub cache_write1h: i64,
+    #[prost(int64, tag="5")]
+    pub cache_read: i64,
+    #[prost(int64, tag="6")]
+    pub total: i64,
+}
 include!("workfort.allot.v1.serde.rs");
 // @@protoc_insertion_point(module)

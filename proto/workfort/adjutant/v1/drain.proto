@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package workfort.adjutant.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1";
+
+// DrainStatus is the output of `adjutant drain [--status | --cancel] --json`.
+// Hive runs that command in the agent's VM through Nexus exec.
+//
+// The three optional fields are always written, also when 0 or false, because
+// a reader takes a missing one to mean a runner too old to report it.
+message DrainStatus {
+  // "running", "draining" or "drained".
+  string state = 1;
+  // When the runner entered `state`; absent before the first change.
+  google.protobuf.Timestamp since = 2;
+  // Applied Hive profile revision; 0 for none. uint32 as in ProfileRef, so it
+  // stays a JSON number.
+  optional uint32 profile_revision = 3;
+  // The agent started with that revision.
+  optional bool ready = 4;
+  // Why the agent could not start.
+  string error = 5;
+  // The agent gets work done.
+  optional bool healthy = 6;
+  // Why it is not healthy. Open: "starting", "start_failed", "sign_in",
+  // "provider_limit", "prompt_failed", "watch_stalled" or "cron_failed".
+  string unhealthy_reason = 7;
+  google.protobuf.Timestamp unhealthy_since = 8;
+  // The latest failure; never holds secrets.
+  string unhealthy_detail = 9;
+  // Names, never contents, of the credential refs mounted now. The wire helpers
+  // leave an empty list out, but Hive takes a missing list to mean "not
+  // reported" and then skips its check that the credential is mounted. Hive must
+  // read a missing list as "none mounted" before Adjutant writes this type.
+  repeated string auth_refs = 10;
+  repeated string secret_refs = 11;
+  // Running background tasks, at most 20. See background_task_count.
+  repeated DrainBackgroundTask background_tasks = 12;
+  // How many background tasks run, also beyond the 20 listed. Present only when
+  // the runner can tell: 0 means none, absent means unknown. Today's output
+  // also writes an empty list for none; the wire helpers leave it out, so read
+  // "known" from this field.
+  optional int32 background_task_count = 13;
+}
+
+// DrainBackgroundTask is one running background task.
+message DrainBackgroundTask {
+  // Open kind, for example "bash" or "agent".
+  string type = 1;
+  // One line, at most 200 characters.
+  string name = 2;
+}
