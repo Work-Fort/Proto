@@ -6,13 +6,195 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { ApprovalSubject } from "./item_gate_pb.js";
+import { file_workfort_flow_v1_item_gate } from "./item_gate_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/flow/v1/items.proto.
  */
 export const file_workfort_flow_v1_items: GenFile = /*@__PURE__*/
-  fileDesc("Chx3b3JrZm9ydC9mbG93L3YxL2l0ZW1zLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxImUKF1NlYXJjaFdvcmtJdGVtc1Jlc3BvbnNlEiwKBWl0ZW1zGAEgAygLMh0ud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbVJvdxISCgV0b3RhbBgCIAEoBUgAiAEBQggKBl90b3RhbCK9BAoLV29ya0l0ZW1Sb3cSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLaW5zdGFuY2VfaWQYAyABKAkSFQoNaW5zdGFuY2VfbmFtZRgEIAEoCRISCgpwcm9qZWN0X2lkGAUgASgJEhQKDHByb2plY3RfbmFtZRgGIAEoCRITCgt0ZW1wbGF0ZV9pZBgHIAEoCRIUCgx0ZW1wbGF0ZV9rZXkYCCABKAkSFwoPY3VycmVudF9zdGVwX2lkGAkgASgJEg4KBnN0YXR1cxgKIAEoCRIMCgR0b25lGAsgASgJEhEKCXN0ZXBfdHlwZRgMIAEoCRIYCgtpc190ZXJtaW5hbBgNIAEoCEgAiAEBEhkKEWFzc2lnbmVkX2FnZW50X2lkGA4gASgJEhMKC2FjdGlvbl9raW5kGA8gASgJEhAKCHByaW9yaXR5GBAgASgJEhEKCXJlcXVlc3RlchgRIAEoCRIOCgZkdWVfYXQYEiABKAkSGQoRYWN0aW9uX3VybHNfY291bnQYEyABKAUSCwoDdXJsGBQgASgJEi4KCmNyZWF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjEKAnByGBcgASgLMiUud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbVB1bGxSZXF1ZXN0Qg4KDF9pc190ZXJtaW5hbCKMAQoTV29ya0l0ZW1QdWxsUmVxdWVzdBINCgVmb3JnZRgBIAEoCRIMCgRyZXBvGAIgASgJEg4KBm51bWJlchgDIAEoBRILCgN1cmwYBCABKAkSDQoFc3RhdGUYBSABKAkSFAoMY29tYmluZV9yZXBvGAYgASgJEhYKDmNvbWJpbmVfYnJhbmNoGAcgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Chx3b3JrZm9ydC9mbG93L3YxL2l0ZW1zLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIoYDChZTZWFyY2hXb3JrSXRlbXNSZXF1ZXN0EgkKAXEYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEhIKCnByb2plY3RfaWQYBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSEwoLdGVtcGxhdGVfaWQYBiABKAkSEAoIYXNzaWduZWUYByABKAkSFwoPbmVlZHNfbXlfYWN0aW9uGAggASgIEhMKC2FjdGlvbl9raW5kGAkgASgJEhAKCHByaW9yaXR5GAogASgJEg0KBXN0YXRlGAsgASgJEhEKCXN0ZXBfdHlwZRgMIAEoCRIPCgdzdGVwX2lkGA0gASgJEgwKBHNvcnQYDiABKAkSDwoHcHJfcmVwbxgPIAEoCRIRCglwcl9udW1iZXIYECABKAkSDgoGaGFzX3ByGBEgASgIEhQKDHN1YmplY3Rfa2luZBgSIAEoCRIWCg5zdWJqZWN0X2FjdGlvbhgTIAMoCRIPCgdpbmNsdWRlGBQgAygJImUKF1NlYXJjaFdvcmtJdGVtc1Jlc3BvbnNlEiwKBWl0ZW1zGAEgAygLMh0ud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbVJvdxISCgV0b3RhbBgCIAEoBUgAiAEBQggKBl90b3RhbCLxBAoLV29ya0l0ZW1Sb3cSCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLaW5zdGFuY2VfaWQYAyABKAkSFQoNaW5zdGFuY2VfbmFtZRgEIAEoCRISCgpwcm9qZWN0X2lkGAUgASgJEhQKDHByb2plY3RfbmFtZRgGIAEoCRITCgt0ZW1wbGF0ZV9pZBgHIAEoCRIUCgx0ZW1wbGF0ZV9rZXkYCCABKAkSFwoPY3VycmVudF9zdGVwX2lkGAkgASgJEg4KBnN0YXR1cxgKIAEoCRIMCgR0b25lGAsgASgJEhEKCXN0ZXBfdHlwZRgMIAEoCRIYCgtpc190ZXJtaW5hbBgNIAEoCEgAiAEBEhkKEWFzc2lnbmVkX2FnZW50X2lkGA4gASgJEhMKC2FjdGlvbl9raW5kGA8gASgJEhAKCHByaW9yaXR5GBAgASgJEhEKCXJlcXVlc3RlchgRIAEoCRIOCgZkdWVfYXQYEiABKAkSGQoRYWN0aW9uX3VybHNfY291bnQYEyABKAUSCwoDdXJsGBQgASgJEi4KCmNyZWF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjEKAnByGBcgASgLMiUud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbVB1bGxSZXF1ZXN0EjIKB3N1YmplY3QYGCABKAsyIS53b3JrZm9ydC5mbG93LnYxLkFwcHJvdmFsU3ViamVjdEIOCgxfaXNfdGVybWluYWwijAEKE1dvcmtJdGVtUHVsbFJlcXVlc3QSDQoFZm9yZ2UYASABKAkSDAoEcmVwbxgCIAEoCRIOCgZudW1iZXIYAyABKAUSCwoDdXJsGAQgASgJEg0KBXN0YXRlGAUgASgJEhQKDGNvbWJpbmVfcmVwbxgGIAEoCRIWCg5jb21iaW5lX2JyYW5jaBgHIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_flow_v1_item_gate]);
+
+/**
+ * SearchWorkItemsRequest holds the query parameters of GET /v1/items, named as
+ * the fields. A repeated field is a parameter given once per entry; a field
+ * described as comma-separated is one parameter that matches any of its
+ * values. Different filters combine with AND. Every filter only narrows the
+ * items the caller may read: it never reveals an item or a subject they can't
+ * see.
+ *
+ * @generated from message workfort.flow.v1.SearchWorkItemsRequest
+ */
+export type SearchWorkItemsRequest = Message<"workfort.flow.v1.SearchWorkItemsRequest"> & {
+  /**
+   * Matches a work item ID (exact or prefix, with or without "wi_"), or part
+   * of a title or description, ignoring case.
+   *
+   * @generated from field: string q = 1;
+   */
+  q: string;
+
+  /**
+   * Maximum number of rows, 1 to 200. Unset is 15.
+   *
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * Number of matching items to skip.
+   *
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+
+  /**
+   * Comma-separated project IDs or keys.
+   *
+   * @generated from field: string project_id = 4;
+   */
+  projectId: string;
+
+  /**
+   * Comma-separated instance IDs or keys.
+   *
+   * @generated from field: string instance_id = 5;
+   */
+  instanceId: string;
+
+  /**
+   * Comma-separated template IDs or keys.
+   *
+   * @generated from field: string template_id = 6;
+   */
+  templateId: string;
+
+  /**
+   * Comma-separated: "me" (the caller), "unassigned", or a principal or
+   * username.
+   *
+   * @generated from field: string assignee = 7;
+   */
+  assignee: string;
+
+  /**
+   * Only open items waiting for the caller: assigned to them, or at a gate
+   * that targets them and that they may still approve.
+   *
+   * @generated from field: bool needs_my_action = 8;
+   */
+  needsMyAction: boolean;
+
+  /**
+   * Narrows needs_my_action, and implies it: "assigned" or "approval".
+   *
+   * @generated from field: string action_kind = 9;
+   */
+  actionKind: string;
+
+  /**
+   * Comma-separated: "critical", "high", "normal", "low".
+   *
+   * @generated from field: string priority = 10;
+   */
+  priority: string;
+
+  /**
+   * "open", "closed" or "all". Unset is "open" with needs_my_action, else
+   * "all".
+   *
+   * @generated from field: string state = 11;
+   */
+  state: string;
+
+  /**
+   * Step type: "task" or "gate".
+   *
+   * @generated from field: string step_type = 12;
+   */
+  stepType: string;
+
+  /**
+   * Comma-separated step IDs or keys.
+   *
+   * @generated from field: string step_id = 13;
+   */
+  stepId: string;
+
+  /**
+   * "updated_desc" (default), "priority_desc", "created_desc" or "due_asc".
+   *
+   * @generated from field: string sort = 14;
+   */
+  sort: string;
+
+  /**
+   * Comma-separated repositories of the linked pull request: forge
+   * "owner/name" or Combine repository.
+   *
+   * @generated from field: string pr_repo = 15;
+   */
+  prRepo: string;
+
+  /**
+   * Comma-separated numbers of the linked pull request.
+   *
+   * @generated from field: string pr_number = 16;
+   */
+  prNumber: string;
+
+  /**
+   * Only items linked to a pull request or a Combine branch.
+   *
+   * @generated from field: bool has_pr = 17;
+   */
+  hasPr: boolean;
+
+  /**
+   * Only items whose current gate visit has a frozen subject of exactly this
+   * kind (ApprovalSubject.kind). Items not at a gate, and gates without a
+   * subject, never match; subjects of earlier visits don't count. Combines
+   * with needs_my_action.
+   *
+   * @generated from field: string subject_kind = 18;
+   */
+  subjectKind: string;
+
+  /**
+   * Only items whose current gate visit has a frozen subject with all of
+   * these action inputs. Each entry is "<key>:<value>", split on the first
+   * ":", so a value may contain colons. Key and value match exactly, and
+   * every entry must match (AND). Items not at a gate never match. Can be
+   * used with or without subject_kind, and combines with needs_my_action.
+   *
+   * The keys are the action inputs named by the resolver of the gate step,
+   * the machine values it resolved when the subject was frozen. They are not
+   * ApprovalSubjectDetail keys, which are display text, and ApprovalSubject
+   * doesn't carry them: Flow shows them nowhere else, so take them from the
+   * documentation of the resolver.
+   *
+   * At most 8 entries, a key of 1 to 63 bytes and a value of at most 256
+   * bytes. Above that, or without a ":", the answer is 400.
+   *
+   * @generated from field: repeated string subject_action = 19;
+   */
+  subjectAction: string[];
+
+  /**
+   * Optional parts of each row to add. Known: "subject" (WorkItemRow.subject).
+   *
+   * @generated from field: repeated string include = 20;
+   */
+  include: string[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.SearchWorkItemsRequest.
+ * Use `create(SearchWorkItemsRequestSchema)` to create a new message.
+ */
+export const SearchWorkItemsRequestSchema: GenMessage<SearchWorkItemsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_items, 0);
 
 /**
  * SearchWorkItemsResponse is the body of GET /v1/items.
@@ -42,7 +224,7 @@ export type SearchWorkItemsResponse = Message<"workfort.flow.v1.SearchWorkItemsR
  * Use `create(SearchWorkItemsResponseSchema)` to create a new message.
  */
 export const SearchWorkItemsResponseSchema: GenMessage<SearchWorkItemsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_items, 0);
+  messageDesc(file_workfort_flow_v1_items, 1);
 
 /**
  * WorkItemRow is one row of GET /v1/items.
@@ -191,6 +373,16 @@ export type WorkItemRow = Message<"workfort.flow.v1.WorkItemRow"> & {
    * @generated from field: workfort.flow.v1.WorkItemPullRequest pr = 23;
    */
   pr?: WorkItemPullRequest | undefined;
+
+  /**
+   * Frozen subject of the item's current gate visit, the same as
+   * ItemGate.subject. Set only when the request asks for it with
+   * include=subject, and missing when the item is not at a gate or the gate
+   * has no subject.
+   *
+   * @generated from field: workfort.flow.v1.ApprovalSubject subject = 24;
+   */
+  subject?: ApprovalSubject | undefined;
 };
 
 /**
@@ -198,7 +390,7 @@ export type WorkItemRow = Message<"workfort.flow.v1.WorkItemRow"> & {
  * Use `create(WorkItemRowSchema)` to create a new message.
  */
 export const WorkItemRowSchema: GenMessage<WorkItemRow> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_items, 1);
+  messageDesc(file_workfort_flow_v1_items, 2);
 
 /**
  * WorkItemPullRequest is the pull request and Combine branch of a work item.
@@ -255,5 +447,5 @@ export type WorkItemPullRequest = Message<"workfort.flow.v1.WorkItemPullRequest"
  * Use `create(WorkItemPullRequestSchema)` to create a new message.
  */
 export const WorkItemPullRequestSchema: GenMessage<WorkItemPullRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_items, 2);
+  messageDesc(file_workfort_flow_v1_items, 3);
 
