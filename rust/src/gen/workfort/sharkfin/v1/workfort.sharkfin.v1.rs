@@ -54,6 +54,95 @@ pub struct A2uiResponded {
     #[prost(string, optional, tag="17")]
     pub source: ::core::option::Option<::prost::alloc::string::String>,
 }
+// Agent cards on Sharkfin's WebSocket and in message metadata (rules: Sharkfin
+// docs/a2ui-card-actions.md).
+//
+// The types write the JSON Sharkfin already sends, unchanged:
+//    - Message IDs, seqs and action IDs are JSON numbers there and clients
+//      compare them as numbers, so they are uint32. int64 would be written as a
+//      JSON string.
+//    - Fields are numbered in the alphabetical order of their JSON keys, which
+//      is the order Sharkfin writes. Add new fields at the end.
+//
+// Within the open `messages`, two spellings of the same value can differ from
+// Sharkfin's: the wire helpers write "<", ">" and "&" as they are where
+// Sharkfin writes \u003c, \u003e and \u0026, and Rust writes the number 2 as 2.0.
+
+/// CardUpdated is the `card.updated` WebSocket event (the `d` of the frame),
+/// sent to clients that may read the channel when an agent updates or closes
+/// its card. It is not a webhook, and it posts no message.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CardUpdated {
+    /// The whole latest card.
+    #[prost(message, optional, tag="1")]
+    pub card: ::core::option::Option<A2uiCard>,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    /// Open channel type (for example "channel", "dm").
+    #[prost(string, tag="3")]
+    pub channel_type: ::prost::alloc::string::String,
+    /// Left out when the channel has no UUID.
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// True when the agent closed the card; left out otherwise.
+    #[prost(bool, tag="5")]
+    pub closed: bool,
+    /// ID of the card's message. JSON number.
+    #[prost(uint32, tag="6")]
+    pub message_id: u32,
+    /// The card's new revision, from 1 (the sent card).
+    #[prost(uint32, tag="7")]
+    pub revision: u32,
+    /// Number of the card's message in the channel. JSON number.
+    #[prost(uint32, tag="8")]
+    pub seq: u32,
+    /// Time of the revision: RFC 3339 text, UTC, whole seconds.
+    #[prost(string, tag="9")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// A2UICard is a stored card, as in `card` of CardUpdated and in the message
+/// metadata `a2ui_card`.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct A2uiCard {
+    /// A2UI messages: one createSurface with the whole card. Open documents of
+    /// the A2UI specification.
+    #[prost(message, optional, tag="1")]
+    pub messages: ::core::option::Option<::pbjson_types::ListValue>,
+    #[prost(uint32, tag="2")]
+    pub revision: u32,
+    /// Named as in the A2UI specification. The wire helpers write the field name,
+    /// so a snake_case name would change the key.
+    /// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+    #[prost(string, tag="3")]
+    pub surface_id: ::prost::alloc::string::String,
+}
+/// A2UICardAction is the message metadata `a2ui_card_action` of the reply that
+/// a person's action on a card posts. It never holds what the person entered.
+/// It is not the body of the WebSocket request of the same name.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct A2uiCardAction {
+    /// ID to read the stored action with (GET /api/v1/card-actions/{id}). JSON
+    /// number.
+    #[prost(uint32, tag="1")]
+    pub action_id: u32,
+    /// ID of the card's message. JSON number.
+    #[prost(uint32, tag="2")]
+    pub message_id: u32,
+    /// Name of the card's action event (for example "approve").
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Revision of the card the person acted on.
+    #[prost(uint32, tag="4")]
+    pub revision: u32,
+    /// Number of the card's message in the channel. JSON number.
+    #[prost(uint32, tag="5")]
+    pub seq: u32,
+    /// Open: "fixed" (the card wrote the reply's text) or "bound" (it came from
+    /// the data model, where the person may have typed it). Missing on replies
+    /// from before Sharkfin recorded it.
+    #[prost(string, tag="6")]
+    pub text: ::prost::alloc::string::String,
+}
 /// ChannelTeam is the team a channel is grouped under. It is for grouping only
 /// and never gives or removes access to the channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

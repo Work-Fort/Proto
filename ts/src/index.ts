@@ -51,6 +51,7 @@ export * from "./gen/workfort/sharkfin/v1/message_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_pb.js";
 export * from "./gen/workfort/sharkfin/v1/handle_pb.js";
 export * from "./gen/workfort/sharkfin/v1/a2ui_pb.js";
+export * from "./gen/workfort/sharkfin/v1/card_pb.js";
 export * from "./gen/workfort/sharkfin/v1/wake_pb.js";
 export * from "./gen/workfort/sharkfin/v1/rest_api_pb.js";
 export * from "./gen/workfort/pylon/v1/service_pb.js";

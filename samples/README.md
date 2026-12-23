@@ -197,6 +197,9 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
 | `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
+| `sharkfin/v1/card_updated.json` | `workfort.sharkfin.v1.CardUpdated` (`d` of the `card.updated` WebSocket event) |
+| `sharkfin/v1/card_updated_closed.json` | `workfort.sharkfin.v1.CardUpdated` (the agent closed the card) |
+| `sharkfin/v1/a2ui_card_action.json` | `workfort.sharkfin.v1.A2UICardAction` (message metadata `a2ui_card_action`) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is
