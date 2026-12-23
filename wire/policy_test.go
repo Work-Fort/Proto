@@ -3,6 +3,7 @@ package wire_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -203,6 +204,67 @@ func TestPolicyBareWildcard(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestPolicyScopedPrivilegedAndExplicitOnly(t *testing.T) {
+	var caps policyv1.ListCapabilitiesResponse
+	readSample(t, "policy/v1/capabilities.json", &caps)
+	byName := map[string]*policyv1.Capability{}
+	explicit := ""
+	for _, c := range caps.GetCapabilities() {
+		byName[c.GetName()] = c
+		if c.GetExplicitOnly() {
+			explicit = c.GetName()
+			if !c.GetPrivileged() {
+				t.Errorf("%s is explicit_only but not privileged", c.GetName())
+			}
+		}
+	}
+	if explicit == "" {
+		t.Fatal("no explicit_only capability in the sample")
+	}
+
+	// A rule scopes a privileged permission only by keys that it declares.
+	var got policyv1.GetPolicyResponse
+	readSample(t, "policy/v1/get_policy_response_privileged_rules.json", &got)
+	scoped := false
+	for _, r := range got.GetSnapshot().GetPolicy().GetRules() {
+		for _, g := range r.GetGrants() {
+			c := byName[g.GetPermission()]
+			if !c.GetPrivileged() {
+				t.Errorf("rule %s: %s is not a privileged capability", r.GetId(), g.GetPermission())
+			}
+			for key := range g.GetScope() {
+				scoped = true
+				if !slices.Contains(c.GetScopeKeys(), key) {
+					t.Errorf("rule %s: %s doesn't declare scope key %s", r.GetId(), g.GetPermission(), key)
+				}
+			}
+		}
+	}
+	if !scoped {
+		t.Error("no scoped privileged grant in the sample")
+	}
+
+	// Who may do an explicit-only permission: only rules that name it.
+	var who policyv1.EvalPolicyResponse
+	readSample(t, "policy/v1/eval_response_who_may_explicit_only.json", &who)
+	if who.GetPermission() != explicit || len(who.GetDecisions()) == 0 {
+		t.Fatalf("who may: %v", &who)
+	}
+	for _, d := range who.GetDecisions() {
+		for _, s := range d.GetSources() {
+			if s.GetKind() != "rule" || s.GetGrant().GetPermission() != explicit {
+				t.Errorf("source: %v", s)
+			}
+		}
+	}
+
+	// false is omitted, so services that don't use the flag send nothing new.
+	var c policyv1.Capability
+	decodeReencode(t, `{"name":"a:b:c","explicitOnly":false}`, &c, `{"name":"a:b:c"}`)
+	decodeReencode(t, `{"name":"a:b:c","privileged":true,"explicitOnly":true}`, &c,
+		`{"name":"a:b:c","privileged":true,"explicit_only":true}`)
 }
 
 func readSample(t *testing.T, name string, msg proto.Message) {

@@ -48,9 +48,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policy
 //     exact. "*:policy:admin" grants policy administration in every service,
 //     ones added later included, and makes its bundle privileged.
 //   - The bare "*" below is the only other exception.
+//   - None of these exceptions reaches an explicit-only permission
+//     (Capability.explicit_only). No wildcard form grants one: not the bare
+//     "*", not a wildcard resource, not a wildcard service
+//     ("*:bundle:act-for-user"). Nor does a bundle, even one that names it.
+//     Only a rule (Policy.rules) that names it, by canonical name or alias,
+//     grants it.
+//
+// Scoped privileged permissions. A privileged permission may be granted with a
+// scope only when all of these hold:
+//   - the grant is in one of the service's own rules, never in a bundle or
+//     through a scoped bundle assignment;
+//   - it names the permission itself, by canonical name or alias, without a
+//     wildcard;
+//   - every key of its scope is in the permission's Capability.scope_keys.
+// Validation refuses any other scoped grant of one; it is never widened. The
+// scope narrows the grant but doesn't make it ordinary: changing who holds a
+// privileged permission, scoped or not, needs policy-admin.
 //
 // The bare "*" is a permission of its own form: every permission of the
-// service whose policy it is in, privileged ones included. It is valid only
+// service whose policy it is in, privileged ones included and explicit-only
+// ones excluded. It is valid only
 // unscoped and only in a service's own rules (Policy.rules), never in a
 // bundle. It is kept as written: a structured get returns it as "*", and a
 // structured save stores it as "*". A service that adopts this contract with
@@ -58,8 +76,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1;policy
 // team) maps it to one grant per ordinary permission of the service, each with
 // the same scope, and never to a privileged one. A scope whose every value is
 // "*" (repo "*", project "*", team "*") matches every resource and counts as
-// unscoped, so its "*" keeps the privileged permissions. Any other value,
-// including "self", is scoped.
+// unscoped, so its "*" keeps the privileged permissions (never the
+// explicit-only ones). Any other value, including "self", is scoped.
 //
 // A service's existing names stay accepted in its
 // own rules and tests as aliases for at least one release; each Capability
@@ -132,16 +150,29 @@ message Capability {
   string description = 3;
   // Older names accepted as aliases of name (for example "repo:write").
   repeated string aliases = 4;
-  // Privileged permissions (such as policy administration or forge admin)
-  // are valid only unscoped, and only a holder of policy-admin may put them
-  // in a bundle or assign a bundle that contains them. When cached bundles
-  // are past their max age, privileged grants from bundles fail closed.
+  // Privileged permissions (such as policy administration or forge admin):
+  // only a holder of policy-admin may change who holds one, put one in a
+  // bundle or assign a bundle that contains one. A bundle grants them only
+  // unscoped; a rule that names one may narrow it by scope_keys. When cached
+  // bundles are past their max age, privileged grants from bundles fail closed.
   bool privileged = 5;
   // Scope keys (ScopeKey.key) that narrow this permission. Empty for
-  // privileged permissions and for permissions that cannot be narrowed.
+  // permissions that cannot be narrowed. On a privileged permission they apply
+  // only to rules that name it, never to bundles or wildcards; when empty, it
+  // is valid only unscoped.
   repeated string scope_keys = 6;
   // Optional grouping for the editor (for example "Repositories").
   string category = 7;
+  // Granted only by a rule that names it: no wildcard form and no bundle
+  // grants it (see "Wildcards and privileged permissions" at the top of this
+  // file). For example, a right to act for another user. Implies privileged:
+  // validation refuses a capability that is explicit_only but not privileged
+  // (issue code "explicit_only_not_privileged").
+  //
+  // Editors must show this flag, and must not show a "*" holder as having the
+  // permission. A client that predates the field may do so; that is only a
+  // display error, because eval and permission checks run in the service.
+  bool explicit_only = 8;
 }
 
 // ScopeKey is one dimension that can narrow a grant, declared by the service
@@ -211,14 +242,16 @@ message Group {
 message Grant {
   // Permission name, three-part or (in local rules and tests only) an alias.
   // "*" is allowed for the service and the resource parts; a wildcard resource
-  // never matches a privileged permission. The bare "*" (every permission of
-  // the service, privileged ones included) is allowed only in a service's own
-  // rules, unscoped. See the naming rules at the top of this file.
+  // never matches a privileged permission, and no wildcard matches an
+  // explicit-only one. The bare "*" (every permission of the service,
+  // privileged ones included, explicit-only ones excluded) is allowed only in a
+  // service's own rules, unscoped. See the naming rules at the top of this file.
   string permission = 1;
   // Scope key (from the service's ListCapabilitiesResponse.scope_keys) to
   // value pattern. Empty means everything: the editor must show that plainly
-  // (for example "all repositories, all branches"). Privileged permissions
-  // and the bare "*" must be unscoped.
+  // (for example "all repositories, all branches"). The bare "*" must be
+  // unscoped. So must a privileged permission, except in a rule that names it
+  // and uses only keys in its Capability.scope_keys.
   map<string, string> scope = 2;
 }
 
@@ -237,8 +270,12 @@ message Grant {
 //     The key is never dropped, so a "repo" assignment never turns a grant
 //     without repo support into a global one. For a wildcard grant this is
 //     decided for each concrete permission.
-// Privileged permissions support no scope keys. Validation rejects a scoped
-// assignment of a privileged bundle (issue code "privileged_scoped").
+// Bundles never carry a scoped privileged grant. For a privileged permission,
+// a bundle grant with any scope, its own or its assignment's, does not apply,
+// even when Capability.scope_keys has the key. Validation rejects a scoped
+// assignment of a privileged bundle and a scoped privileged grant in a bundle
+// (issue code "privileged_scoped"). A bundle grant never gives an explicit-only
+// permission.
 message BundleAssignment {
   // Stable ID, so eval can name the assignment. Optional in a service's own
   // policy; always set, and unique, in Hive's central assignments.
@@ -439,11 +476,24 @@ message ValidationIssue {
   // deprecated alias).
   string severity = 1;
   // Open machine code, for example "unknown_permission", "unknown_scope_key",
-  // "privileged_scoped", "privileged_bundle_not_admin", "unknown_bundle",
-  // "unknown_group", "empty_principals", "invalid_pattern", "alias".
+  // "privileged_scoped", "explicit_only_not_privileged",
+  // "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
+  // "empty_principals", "invalid_pattern", "alias".
+  //
+  //   - "unknown_scope_key": a scope key the service doesn't declare, or, in a
+  //     rule that names a privileged permission with scope keys, a key that is
+  //     not one of them.
+  //   - "privileged_scoped": a scope on a privileged permission that declares
+  //     no scope keys, on a wildcard that matches a privileged permission
+  //     ("*:policy:admin"), on a privileged grant in a bundle, or on the
+  //     assignment of a privileged bundle.
+  //   - "explicit_only_not_privileged": a capability of the service sets
+  //     explicit_only without privileged.
   string code = 2;
   // Location in the structured document, for example
-  // "rules[2].grants[0].permission" or "bundle_assignments[1].bundle".
+  // "rules[2].grants[0].permission" or "bundle_assignments[1].bundle". For a
+  // problem in the service's own capabilities list, the location there, for
+  // example "capabilities[3].explicit_only".
   string path = 3;
   // Plain-language message.
   string message = 4;
@@ -558,7 +608,9 @@ message EvalDecision {
   string principal = 1;
   bool allowed = 2;
   // Every grant that allows it. Grants only add, so any one is enough; all
-  // are listed so the editor can explain each.
+  // are listed so the editor can explain each. For an explicit-only permission
+  // every source is a rule that names it (kind "rule"), never a wildcard rule,
+  // a bundle or the super-admin group.
   repeated GrantSource sources = 3;
   // When not allowed: open reason, for example "no_grant",
   // "bundles_stale" (a privileged grant failed closed), "api_key_scope" (the

@@ -156,6 +156,9 @@ func policySamples(t *testing.T) map[string]proto.Message {
 		Grant: &policyv1.Grant{Permission: "combine:repo:write", Scope: map[string]string{"branch": "release/*"}}}
 	flowBundle := &policyv1.GrantSource{Kind: "bundle", Bundle: "writer", BundleAssignment: "flow-team-writes", MatchedPrincipal: "team:flow",
 		Grant: &policyv1.Grant{Permission: "*:repo:write"}, AssignmentScope: map[string]string{"repo": "flow*"}}
+	actForUserRule := &policyv1.Rule{Id: "pylon-acts-for-users", Principals: []string{"pylon"},
+		Description: "Pylon opens bundles for the signed-in user",
+		Grants:      []*policyv1.Grant{{Permission: "combine:bundle:act-for-user"}}}
 	return map[string]proto.Message{
 		"policy/v1/capabilities.json": &policyv1.ListCapabilitiesResponse{
 			Service: "combine",
@@ -168,7 +171,10 @@ func policySamples(t *testing.T) map[string]proto.Message {
 					Aliases:     []string{"repo:write"}, ScopeKeys: []string{"repo", "branch"}, Category: "Repositories"},
 				{Name: "combine:repo:forge_admin", Label: "Manage forge settings",
 					Description: "Change a repository's settings on its upstream forge (GitHub).",
-					Aliases:     []string{"repo:forge_admin"}, Privileged: true, Category: "Repositories"},
+					Aliases:     []string{"repo:forge_admin"}, Privileged: true, ScopeKeys: []string{"repo"}, Category: "Repositories"},
+				{Name: "combine:bundle:act-for-user", Label: "Act for a user on bundles",
+					Description: "Read bundles as another user. Never included in \"*\": a rule must name it.",
+					Aliases:     []string{"bundle:act-for-user"}, Privileged: true, ExplicitOnly: true, Category: "Bundles"},
 				{Name: "combine:policy:admin", Label: "Administer permissions",
 					Description: "Replace the permission policy and roll it back.",
 					Aliases:     []string{"policy:admin"}, Privileged: true, Category: "Permissions"},
@@ -211,7 +217,7 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Report: &policyv1.ValidationReport{
 				Issues: []*policyv1.ValidationIssue{
 					{Severity: "error", Code: "privileged_scoped", Path: "rules[0].grants[1]",
-						Message: "combine:repo:forge_admin is privileged and must not be scoped"},
+						Message: "combine:policy:admin is privileged, has no scope keys and must not be scoped"},
 					{Severity: "warning", Code: "alias", Path: "rules[1].grants[0].permission",
 						Message: "repo:write is an alias of combine:repo:write"},
 				},
@@ -267,13 +273,43 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			Revision:   rev(42),
 			Decisions:  []*policyv1.EvalDecision{{Principal: "flow-dev", Permission: "combine:repo:write", DeniedReason: "team_membership_unknown"}},
 		},
-		// The bare "*": everything in Combine, privileged permissions included.
+		// Rules that name privileged permissions: one narrowed by its own scope
+		// key, one explicit-only.
+		"policy/v1/get_policy_response_privileged_rules.json": &policyv1.GetPolicyResponse{
+			Snapshot: &policyv1.PolicySnapshot{
+				Revision: &policyv1.PolicyRevision{Revision: 44, CreatedBy: "kaz", CreatedAt: timestamppb.New(firedAt)},
+				Policy: &policyv1.Policy{
+					Rules: []*policyv1.Rule{
+						{Id: "flow-forge", Principals: []string{"flow-lead"},
+							Description: "Manage the forge settings of Flow's repositories",
+							Grants: []*policyv1.Grant{{Permission: "combine:repo:forge_admin",
+								Scope: map[string]string{"repo": "flow*"}}}},
+						actForUserRule,
+					},
+				},
+			},
+			CanReplace: true,
+		},
+		// "Who may do X" for an explicit-only permission: only the rule that
+		// names it, never a holder of "*".
+		"policy/v1/eval_response_who_may_explicit_only.json": &policyv1.EvalPolicyResponse{
+			Permission: "combine:bundle:act-for-user",
+			Revision:   rev(44),
+			Decisions: []*policyv1.EvalDecision{
+				{Principal: "pylon", Permission: "combine:bundle:act-for-user", Allowed: true, Sources: []*policyv1.GrantSource{
+					{Kind: "rule", Rule: actForUserRule.GetId(), MatchedPrincipal: "pylon", Grant: actForUserRule.GetGrants()[0]},
+				}},
+			},
+			Total: proto.Uint32(1),
+		},
+		// The bare "*": everything in Combine, privileged permissions included
+		// and explicit-only ones excluded.
 		"policy/v1/get_policy_response_bare_wildcard.json": &policyv1.GetPolicyResponse{
 			Snapshot: &policyv1.PolicySnapshot{
 				Revision: &policyv1.PolicyRevision{Revision: 43, CreatedBy: "kaz", CreatedAt: timestamppb.New(firedAt)},
 				Policy: &policyv1.Policy{
 					Rules: []*policyv1.Rule{{Id: "kaz-everything", Principals: []string{"kaz"},
-						Description: "Everything in Combine, including privileged permissions",
+						Description: "Everything in Combine, including privileged permissions, except explicit-only ones",
 						Grants:      []*policyv1.Grant{{Permission: "*"}}}},
 				},
 			},
@@ -314,6 +350,7 @@ func policySamples(t *testing.T) map[string]proto.Message {
 				}},
 				{Principal: "flow-lead", Permission: "combine:repo:write", Allowed: true, Sources: []*policyv1.GrantSource{flowBundle}},
 				{Principal: "flow-lead", Permission: "combine:repo:forge_admin", DeniedReason: "no_grant"},
+				{Principal: "flow-lead", Permission: "combine:bundle:act-for-user", DeniedReason: "no_grant"},
 				{Principal: "flow-lead", Permission: "combine:policy:admin", DeniedReason: "no_grant"},
 			},
 		},
