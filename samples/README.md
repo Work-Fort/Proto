@@ -107,6 +107,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/item_gate_no_subject.json` | `workfort.flow.v1.ItemGate` (nothing allowed, no subject) |
 | `flow/v1/search_work_items_request_subject.json` | `workfort.flow.v1.SearchWorkItemsRequest` (query of `GET /v1/items`: two `subject_action`, the second value contains a colon) |
 | `flow/v1/search_work_items_response_subject.json` | `workfort.flow.v1.SearchWorkItemsResponse` (`GET /v1/items?include=subject`: a row with `subject`) |
+| `flow/v1/search_work_items_response_tags.json` | `workfort.flow.v1.SearchWorkItemsResponse` (`GET /v1/items`: a row with `tags` and one without) |
 | `flow/v1/approve_work_item_request_subject.json` | `workfort.flow.v1.ApproveWorkItemRequest` (`POST /v1/items/{id}/approve`: the subject of `item_gate_container_image.json`; a `null` in `fields_patch` deletes the key) |
 | `flow/v1/approve_work_item_request_commit.json` | `workfort.flow.v1.ApproveWorkItemRequest` (a new head of the open pull request) |
 | `flow/v1/reject_work_item_request.json` | `workfort.flow.v1.RejectWorkItemRequest` (`POST /v1/items/{id}/reject`) |

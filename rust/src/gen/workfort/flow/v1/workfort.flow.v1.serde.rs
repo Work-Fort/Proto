@@ -7214,6 +7214,9 @@ impl serde::Serialize for WorkItemRef {
         if self.rank != 0 {
             len += 1;
         }
+        if !self.tags.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemRef", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -7253,6 +7256,9 @@ impl serde::Serialize for WorkItemRef {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("rank", ToString::to_string(&self.rank).as_str())?;
         }
+        if !self.tags.is_empty() {
+            struct_ser.serialize_field("tags", &self.tags)?;
+        }
         struct_ser.end()
     }
 }
@@ -7280,6 +7286,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
             "milestoneId",
             "bucket",
             "rank",
+            "tags",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7296,6 +7303,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
             MilestoneId,
             Bucket,
             Rank,
+            Tags,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -7330,6 +7338,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                             "milestoneId" | "milestone_id" => Ok(GeneratedField::MilestoneId),
                             "bucket" => Ok(GeneratedField::Bucket),
                             "rank" => Ok(GeneratedField::Rank),
+                            "tags" => Ok(GeneratedField::Tags),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -7361,6 +7370,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                 let mut milestone_id__ = None;
                 let mut bucket__ = None;
                 let mut rank__ = None;
+                let mut tags__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -7439,6 +7449,12 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Tags => {
+                            if tags__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tags"));
+                            }
+                            tags__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -7457,6 +7473,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRef {
                     milestone_id: milestone_id__.unwrap_or_default(),
                     bucket: bucket__.unwrap_or_default(),
                     rank: rank__.unwrap_or_default(),
+                    tags: tags__.unwrap_or_default(),
                 })
             }
         }
@@ -7543,6 +7560,9 @@ impl serde::Serialize for WorkItemRow {
         if self.subject.is_some() {
             len += 1;
         }
+        if !self.tags.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemRow", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -7616,6 +7636,9 @@ impl serde::Serialize for WorkItemRow {
         if let Some(v) = self.subject.as_ref() {
             struct_ser.serialize_field("subject", v)?;
         }
+        if !self.tags.is_empty() {
+            struct_ser.serialize_field("tags", &self.tags)?;
+        }
         struct_ser.end()
     }
 }
@@ -7665,6 +7688,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
             "updatedAt",
             "pr",
             "subject",
+            "tags",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7693,6 +7717,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
             UpdatedAt,
             Pr,
             Subject,
+            Tags,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -7739,6 +7764,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
                             "pr" => Ok(GeneratedField::Pr),
                             "subject" => Ok(GeneratedField::Subject),
+                            "tags" => Ok(GeneratedField::Tags),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -7782,6 +7808,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                 let mut updated_at__ = None;
                 let mut pr__ = None;
                 let mut subject__ = None;
+                let mut tags__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -7930,6 +7957,12 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                             }
                             subject__ = map_.next_value()?;
                         }
+                        GeneratedField::Tags => {
+                            if tags__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tags"));
+                            }
+                            tags__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -7960,6 +7993,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemRow {
                     updated_at: updated_at__,
                     pr: pr__,
                     subject: subject__,
+                    tags: tags__.unwrap_or_default(),
                 })
             }
         }
