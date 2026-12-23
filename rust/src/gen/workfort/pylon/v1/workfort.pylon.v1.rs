@@ -330,6 +330,26 @@ pub struct Listener {
     /// https; unset for http, tcp and udp.
     #[prost(enumeration="TlsMode", tag="5")]
     pub tls_mode: i32,
+    /// Certificate Pylon serves for match.host. Required for https and for tls
+    /// with terminate, on create and on update; must be unset otherwise. Pylon
+    /// may return it unset for a route stored before this field existed; see
+    /// "Certificates" at the top of this file.
+    #[prost(message, optional, tag="6")]
+    pub certificate: ::core::option::Option<ListenerCertificate>,
+}
+/// ListenerCertificate says how Pylon gets a listener's certificate. The name
+/// on it is always ListenerMatch.host; see "Certificates" at the top of this
+/// file.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListenerCertificate {
+    /// Which kind of CA issues it, both over ACME. Required. An open lowercase
+    /// string, the same on every route of the project that shares the host:
+    ///
+    ///    public    a CA that browsers trust everywhere. Needs an explicit grant
+    ///              and is refused for internal names
+    ///    internal  the installation's own CA, for names under the hosted suffix
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
 }
 /// ListenerBind is the interface a listener binds to.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -440,6 +460,27 @@ pub struct RouteStatus {
     /// Plain-language detail, set when state is failed or pending.
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
+    /// Set only for routes with a Listener.certificate, so unset for a route
+    /// stored before that field existed.
+    #[prost(message, optional, tag="3")]
+    pub certificate: ::core::option::Option<CertificateStatus>,
+}
+/// CertificateStatus is the state of the certificate of a route's host. Output
+/// only. Never carries the certificate's key.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CertificateStatus {
+    /// When the certificate Pylon serves expires. Unset until the first one is
+    /// issued.
+    #[prost(message, optional, tag="1")]
+    pub not_after: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Source of the certificate Pylon serves, or of the one it is requesting
+    /// while there is none yet. Same values as ListenerCertificate.source.
+    #[prost(string, tag="2")]
+    pub source: ::prost::alloc::string::String,
+    /// Plain-language error of the last issuance or renewal attempt. Empty when
+    /// that attempt succeeded or none has finished. Never carries secrets.
+    #[prost(string, tag="3")]
+    pub last_error: ::prost::alloc::string::String,
 }
 /// CreateRouteRequest adds a route. Output-only fields of route are ignored.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -533,7 +574,8 @@ pub struct RouteError {
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
     /// Field the error is about, as a path (for example
-    /// "route.listener.path_prefix"). Set with invalid_route.
+    /// "route.listener.path_prefix"). Set with invalid_route and
+    /// name_not_allowed.
     #[prost(string, tag="3")]
     pub field: ::prost::alloc::string::String,
 }
@@ -590,6 +632,53 @@ pub struct RouteError {
 // interfaces; exposing a listener on a public interface needs separately
 // approved infrastructure work (#nexus#1220) and can't be asked for here.
 //
+// Host names
+// ----------
+// A project may only use host names (ListenerMatch.host, on http, https and
+// tls) under suffixes granted to it. Grants are runtime settings in Pylon,
+// never part of a route:
+//
+//    - Internal names sit under the hosted suffix of the installation (for
+//      example "hosted.example"), and each project's grants are suffixes
+//      inside it (for example "wiki.hosted.example").
+//    - Certificate source public needs an explicit grant for it, on top of the
+//      suffix. It is always refused for a name under an internal suffix,
+//      whatever the grants: public CAs publish every name they certify
+//      (Certificate Transparency).
+//
+// A name that breaks one of these rules gets name_not_allowed. A name that
+// another project's route already uses gets listener_conflict, on any address
+// and port.
+//
+// Certificates
+// ------------
+// Pylon requests, stores, renews and serves the certificate of every route
+// where it terminates TLS (https, and tls with terminate). Both sources use
+// ACME. The service behind the route never handles a certificate or key, and
+// no API returns a key.
+//
+// The certificate is for exactly ListenerMatch.host: one certificate per host
+// name, no wildcards. ListenerCertificate.source says which CA issues it.
+// Routes of one project that share a host (for example with different path
+// prefixes) share its certificate, so they must name the same source. A route
+// that names a different one gets invalid_route with RouteError.field
+// "route.listener.certificate.source".
+//
+// Listener.certificate is required on create and on update. A route stored
+// before the field existed may have it unset: Pylon keeps serving that route
+// from the certificate files the operator provides (<host>.crt and
+// <host>.key), and its RouteStatus.certificate is unset. Its next update must
+// set the field.
+//
+// A route is pending until its first certificate is issued, and failed when
+// issuance is denied, with the reason in RouteStatus.message. A failed
+// renewal doesn't stop a route whose current certificate is still valid;
+// CertificateStatus.last_error shows it.
+//
+// Passthrough leaves the certificate with the upstream, so Pylon refuses it
+// (invalid_route) for any route whose upstream is an endpoint with source
+// "nexus" (EndpointEntry.source, endpoint.proto). No grant unlocks it.
+//
 // Access
 // ------
 // Access is never implicit: a route without an access mode is refused, and
@@ -602,6 +691,13 @@ pub struct RouteError {
 //
 // An authenticated route can also require a Hive role (for example "admins
 // only"), see Access.required_role_id.
+//
+// Identity headers: on authenticated routes only, Pylon tells the service who
+// the signed-in caller is in request headers it sets itself (for example
+// X-WorkFort-User-Subject), and it strips any copy the client sent. A service
+// may trust them only because nothing but Pylon can reach its host port. Where
+// something else can reach that port, or on a route with another access mode,
+// they prove nothing.
 //
 // Unavailable endpoints
 // ---------------------
@@ -627,7 +723,14 @@ pub struct RouteError {
 //                                 - a host, path_prefix or SNI on a listener
 //                                   that can't match on it (for example a path
 //                                   prefix on tcp or udp)
-//                                 - a missing or wrong tls_mode
+//                                 - a missing or wrong tls_mode, including
+//                                   passthrough to an endpoint with source
+//                                   "nexus"
+//                                 - a certificate that is missing where
+//                                   required, set where it must be unset, or
+//                                   has an empty or unknown source, or a
+//                                   source that differs from the project's
+//                                   other routes on the same host
 //                                 - a static bundle behind a tcp, tls or udp
 //                                   listener
 //                                 - a ticket route whose host isn't exactly
@@ -644,7 +747,12 @@ pub struct RouteError {
 //                                 conflicts" above. Also a second ticket
 //                                 route to the same app: at most one per
 //                                 (project_id, app_id), see
-//                                 ROUTE_ACCESS_MODE_TICKET
+//                                 ROUTE_ACCESS_MODE_TICKET. Also a host
+//                                 name that another project's route uses
+//    name_not_allowed       403   the host name isn't under a suffix granted to
+//                                 the project, or the project may not use the
+//                                 certificate source for it; see "Host names"
+//                                 above. RouteError.field names which
 //    bind_not_allowed       403   the bind address isn't a loopback or approved
 //                                 private address of the requested scope
 //    upstream_not_allowed   403   the endpoint or app isn't registered or isn't
@@ -747,7 +855,8 @@ pub enum TlsMode {
     /// terminate. Never allowed for tls.
     Unspecified = 0,
     /// Pylon reads only the SNI name and forwards the TLS stream unchanged; the
-    /// upstream holds the certificate.
+    /// upstream holds the certificate. Refused for endpoints with source
+    /// "nexus"; see "Certificates" at the top of this file.
     Passthrough = 1,
     /// Pylon ends TLS with the route's certificate and forwards the plain
     /// stream.

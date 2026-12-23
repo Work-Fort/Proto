@@ -430,6 +430,137 @@ impl<'de> serde::Deserialize<'de> for BindScope {
         deserializer.deserialize_any(GeneratedVisitor)
     }
 }
+impl serde::Serialize for CertificateStatus {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.not_after.is_some() {
+            len += 1;
+        }
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.last_error.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.CertificateStatus", len)?;
+        if let Some(v) = self.not_after.as_ref() {
+            struct_ser.serialize_field("not_after", v)?;
+        }
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.last_error.is_empty() {
+            struct_ser.serialize_field("last_error", &self.last_error)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CertificateStatus {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "not_after",
+            "notAfter",
+            "source",
+            "last_error",
+            "lastError",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            NotAfter,
+            Source,
+            LastError,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "notAfter" | "not_after" => Ok(GeneratedField::NotAfter),
+                            "source" => Ok(GeneratedField::Source),
+                            "lastError" | "last_error" => Ok(GeneratedField::LastError),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CertificateStatus;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.CertificateStatus")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CertificateStatus, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut not_after__ = None;
+                let mut source__ = None;
+                let mut last_error__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::NotAfter => {
+                            if not_after__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notAfter"));
+                            }
+                            not_after__ = map_.next_value()?;
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LastError => {
+                            if last_error__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastError"));
+                            }
+                            last_error__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CertificateStatus {
+                    not_after: not_after__,
+                    source: source__.unwrap_or_default(),
+                    last_error: last_error__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.CertificateStatus", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CreateAppLaunchRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -3607,6 +3738,9 @@ impl serde::Serialize for Listener {
         if self.tls_mode != 0 {
             len += 1;
         }
+        if self.certificate.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Listener", len)?;
         if let Some(v) = self.bind.as_ref() {
             struct_ser.serialize_field("bind", v)?;
@@ -3627,6 +3761,9 @@ impl serde::Serialize for Listener {
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.tls_mode)))?;
             struct_ser.serialize_field("tls_mode", &v)?;
         }
+        if let Some(v) = self.certificate.as_ref() {
+            struct_ser.serialize_field("certificate", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -3643,6 +3780,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
             "match",
             "tls_mode",
             "tlsMode",
+            "certificate",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -3652,6 +3790,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
             Port,
             Match,
             TlsMode,
+            Certificate,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -3679,6 +3818,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
                             "port" => Ok(GeneratedField::Port),
                             "match" => Ok(GeneratedField::Match),
                             "tlsMode" | "tls_mode" => Ok(GeneratedField::TlsMode),
+                            "certificate" => Ok(GeneratedField::Certificate),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -3703,6 +3843,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
                 let mut port__ = None;
                 let mut r#match__ = None;
                 let mut tls_mode__ = None;
+                let mut certificate__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Bind => {
@@ -3737,6 +3878,12 @@ impl<'de> serde::Deserialize<'de> for Listener {
                             }
                             tls_mode__ = Some(map_.next_value::<TlsMode>()? as i32);
                         }
+                        GeneratedField::Certificate => {
+                            if certificate__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificate"));
+                            }
+                            certificate__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -3748,6 +3895,7 @@ impl<'de> serde::Deserialize<'de> for Listener {
                     port: port__.unwrap_or_default(),
                     r#match: r#match__,
                     tls_mode: tls_mode__.unwrap_or_default(),
+                    certificate: certificate__,
                 })
             }
         }
@@ -3866,6 +4014,101 @@ impl<'de> serde::Deserialize<'de> for ListenerBind {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.ListenerBind", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListenerCertificate {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListenerCertificate", len)?;
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListenerCertificate {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "source",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Source,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "source" => Ok(GeneratedField::Source),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListenerCertificate;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListenerCertificate")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListenerCertificate, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut source__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListenerCertificate {
+                    source: source__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListenerCertificate", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListenerMatch {
@@ -5204,6 +5447,9 @@ impl serde::Serialize for RouteStatus {
         if !self.message.is_empty() {
             len += 1;
         }
+        if self.certificate.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.RouteStatus", len)?;
         if self.state != 0 {
             let v = RouteState::try_from(self.state)
@@ -5212,6 +5458,9 @@ impl serde::Serialize for RouteStatus {
         }
         if !self.message.is_empty() {
             struct_ser.serialize_field("message", &self.message)?;
+        }
+        if let Some(v) = self.certificate.as_ref() {
+            struct_ser.serialize_field("certificate", v)?;
         }
         struct_ser.end()
     }
@@ -5225,12 +5474,14 @@ impl<'de> serde::Deserialize<'de> for RouteStatus {
         const FIELDS: &[&str] = &[
             "state",
             "message",
+            "certificate",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             State,
             Message,
+            Certificate,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -5255,6 +5506,7 @@ impl<'de> serde::Deserialize<'de> for RouteStatus {
                         match value {
                             "state" => Ok(GeneratedField::State),
                             "message" => Ok(GeneratedField::Message),
+                            "certificate" => Ok(GeneratedField::Certificate),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -5276,6 +5528,7 @@ impl<'de> serde::Deserialize<'de> for RouteStatus {
             {
                 let mut state__ = None;
                 let mut message__ = None;
+                let mut certificate__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::State => {
@@ -5290,6 +5543,12 @@ impl<'de> serde::Deserialize<'de> for RouteStatus {
                             }
                             message__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Certificate => {
+                            if certificate__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificate"));
+                            }
+                            certificate__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -5298,6 +5557,7 @@ impl<'de> serde::Deserialize<'de> for RouteStatus {
                 Ok(RouteStatus {
                     state: state__.unwrap_or_default(),
                     message: message__.unwrap_or_default(),
+                    certificate: certificate__,
                 })
             }
         }

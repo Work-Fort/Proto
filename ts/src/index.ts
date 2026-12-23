@@ -4,6 +4,7 @@ export * from "./gen/workfort/common/v1/webhook_pb.js";
 export * from "./gen/workfort/common/v1/refs_pb.js";
 export * from "./gen/workfort/common/v1/attempt_pb.js";
 export * from "./gen/workfort/common/v1/service_pb.js";
+export * from "./gen/workfort/common/v1/command_pb.js";
 export * from "./gen/workfort/common/v1/notification_pb.js";
 export * from "./gen/workfort/common/v1/theme_pb.js";
 export * from "./gen/workfort/common/v1/problem_pb.js";

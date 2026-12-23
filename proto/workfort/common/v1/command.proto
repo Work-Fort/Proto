@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// SlashCommandManifest is the body a service answers at the path it advertises
+// in ServiceManifest.commands_path: the slash commands the shell offers for it.
+//
+// Readers treat it as untrusted. They skip a command they can't use and keep
+// the others. A generated reader refuses the whole body when a value has the
+// wrong JSON type, so a reader that must skip such a command decodes the
+// elements of commands one by one.
+message SlashCommandManifest {
+  // Schema version, currently 1. Readers refuse any other value, 0 or absent
+  // included.
+  int32 version = 1;
+  // At most 32; readers ignore the rest. Absent means none.
+  repeated SlashCommand commands = 2;
+}
+
+// SlashCommand is one command of a SlashCommandManifest.
+message SlashCommand {
+  // Name without the leading "/", unique in the manifest. Matches
+  // ^[a-z][a-z0-9-]{0,31}$.
+  string name = 1;
+  // Other names, at most 4, with the same syntax as name.
+  repeated string aliases = 2;
+  // One line for the command list, 1 to 120 characters. Required.
+  string description = 3;
+  // How to type the command (for example "/status [host]"), at most 120
+  // characters. When empty, readers build it from name and arg_placeholder.
+  string usage = 4;
+  // What the argument is (for example "host"), at most 60 characters. Empty
+  // when there is nothing to show.
+  string arg_placeholder = 5;
+  // Whether the command needs an argument.
+  bool requires_arg = 6;
+  // Whether the user may share the output, for example to a channel. Absent
+  // means true for a "markdown" action, so write false explicitly. Output of
+  // a "navigate" action is never shareable.
+  optional bool shareable = 7;
+  // What the command does. Required.
+  SlashCommandAction action = 8;
+}
+
+// SlashCommandAction is what a SlashCommand does.
+//
+// endpoint, route and empty_route are "/"-prefixed paths that may have a query
+// or fragment, without scheme, host, "." or ".." segments, "//", "\\" or
+// percent-encoded traversal. In endpoint and route, "{arg}" stands for the
+// percent-encoded argument.
+message SlashCommandAction {
+  // "markdown" (show text: exactly one of body and endpoint) or "navigate"
+  // (open route). Open string; readers skip commands with an unknown kind.
+  string kind = 1;
+  // "markdown": path relative to the service's base URL. GET answers a
+  // SlashCommandAnswer.
+  string endpoint = 2;
+  // "markdown": fixed Markdown text, at most 16 KiB.
+  string body = 3;
+  // "markdown": title of the output, at most 120 characters. The title of a
+  // SlashCommandAnswer replaces it.
+  string title = 4;
+  // "navigate": path relative to the service's UI route
+  // (ServiceManifest.route).
+  string route = 5;
+  // "navigate": path opened instead of route when route has "{arg}" and the
+  // user gave no argument. Must not contain "{arg}".
+  string empty_route = 6;
+}
+
+// SlashCommandAnswer is the body a "markdown" action's endpoint answers. At
+// most 32 KiB of JSON.
+message SlashCommandAnswer {
+  // Title of the output, at most 120 characters. When empty, readers use the
+  // action's title.
+  string title = 1;
+  // Markdown text. Always set it, also when empty: readers refuse an answer
+  // without it.
+  optional string body = 2;
+  // Whether the user may share this output. Absent means true, so write false
+  // explicitly. Output is shareable only if SlashCommand.shareable allows it
+  // too.
+  optional bool shareable = 3;
+}
