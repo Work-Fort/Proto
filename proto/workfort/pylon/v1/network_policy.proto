@@ -60,7 +60,9 @@ message NetworkPolicy {
   // Pylon returns them in canonical CIDR form, so "10.0.0.5" comes back as
   // "10.0.0.5/32". Required; an empty list gets invalid_policy.
   repeated string source_cidrs = 2;
-  // Increases with every change. Output only.
+  // Starts at 1 and increases with every change, so it's never zero. A missing
+  // or zero UpdateNetworkPolicyRequest.base_revision therefore always gets
+  // stale_revision. Output only.
   int64 revision = 3;
   // Output only.
   google.protobuf.Timestamp created_at = 4;
@@ -116,7 +118,8 @@ message UpdateNetworkPolicyRequest {
   // replaces the old one. Required; an empty list gets invalid_policy.
   repeated string source_cidrs = 2;
   // Revision the change is based on. Required; a different current revision
-  // gets stale_revision.
+  // gets stale_revision. Revisions start at 1, so a missing or zero
+  // base_revision always gets stale_revision.
   int64 base_revision = 3;
 }
 

@@ -39,7 +39,9 @@ export type NetworkPolicy = Message<"workfort.pylon.v1.NetworkPolicy"> & {
   sourceCidrs: string[];
 
   /**
-   * Increases with every change. Output only.
+   * Starts at 1 and increases with every change, so it's never zero. A missing
+   * or zero UpdateNetworkPolicyRequest.base_revision therefore always gets
+   * stale_revision. Output only.
    *
    * @generated from field: int64 revision = 3;
    */
@@ -226,7 +228,8 @@ export type UpdateNetworkPolicyRequest = Message<"workfort.pylon.v1.UpdateNetwor
 
   /**
    * Revision the change is based on. Required; a different current revision
-   * gets stale_revision.
+   * gets stale_revision. Revisions start at 1, so a missing or zero
+   * base_revision always gets stale_revision.
    *
    * @generated from field: int64 base_revision = 3;
    */

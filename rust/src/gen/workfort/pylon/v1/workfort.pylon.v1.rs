@@ -1394,7 +1394,9 @@ pub struct NetworkPolicy {
     /// "10.0.0.5/32". Required; an empty list gets invalid_policy.
     #[prost(string, repeated, tag="2")]
     pub source_cidrs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Increases with every change. Output only.
+    /// Starts at 1 and increases with every change, so it's never zero. A missing
+    /// or zero UpdateNetworkPolicyRequest.base_revision therefore always gets
+    /// stale_revision. Output only.
     #[prost(int64, tag="3")]
     pub revision: i64,
     /// Output only.
@@ -1463,7 +1465,8 @@ pub struct UpdateNetworkPolicyRequest {
     #[prost(string, repeated, tag="2")]
     pub source_cidrs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Revision the change is based on. Required; a different current revision
-    /// gets stale_revision.
+    /// gets stale_revision. Revisions start at 1, so a missing or zero
+    /// base_revision always gets stale_revision.
     #[prost(int64, tag="3")]
     pub base_revision: i64,
 }

@@ -33,7 +33,9 @@ type NetworkPolicy struct {
 	// Pylon returns them in canonical CIDR form, so "10.0.0.5" comes back as
 	// "10.0.0.5/32". Required; an empty list gets invalid_policy.
 	SourceCidrs []string `protobuf:"bytes,2,rep,name=source_cidrs,json=sourceCidrs,proto3" json:"source_cidrs,omitempty"`
-	// Increases with every change. Output only.
+	// Starts at 1 and increases with every change, so it's never zero. A missing
+	// or zero UpdateNetworkPolicyRequest.base_revision therefore always gets
+	// stale_revision. Output only.
 	Revision int64 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
 	// Output only.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -411,7 +413,8 @@ type UpdateNetworkPolicyRequest struct {
 	// replaces the old one. Required; an empty list gets invalid_policy.
 	SourceCidrs []string `protobuf:"bytes,2,rep,name=source_cidrs,json=sourceCidrs,proto3" json:"source_cidrs,omitempty"`
 	// Revision the change is based on. Required; a different current revision
-	// gets stale_revision.
+	// gets stale_revision. Revisions start at 1, so a missing or zero
+	// base_revision always gets stale_revision.
 	BaseRevision  int64 `protobuf:"varint,3,opt,name=base_revision,json=baseRevision,proto3" json:"base_revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
