@@ -229,149 +229,6 @@ pub struct AppAccessError {
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
 }
-// Deprecated: use app_access.proto (CreateAppLaunchRequest,
-// RedeemAppTicketRequest, AppAccessError) on top of route.proto, the
-// protocol-neutral route contract (#nexus#1201, #nexus#1213). These types
-// stay only for Pylon v0.23.0 and its callers; don't build new features on
-// them.
-//
-// Starting a game from Arcade. Bodies are snake_case ProtoJSON.
-//
-//    1. Scope sends CreateGameLaunchRequest to Pylon with the player's sign-in.
-//    2. Pylon answers with a launch URL on the game's own address. The URL
-//       carries a single-use ticket in its fragment, which browsers never send
-//       to a server.
-//    3. Scope checks the URL's host and opens the URL.
-//    4. The launch page removes the ticket from the address bar and sends it
-//       in RedeemGameTicketRequest to its own address. Pylon answers with what
-//       the page needs to show and start the game.
-//
-// The ticket is a short-lived credential: nobody may log it, store it or put
-// it in the path or query of a URL.
-//
-// Error codes
-// -----------
-// Errors carry GameLaunchError with one of these codes (open strings, more
-// can be added):
-//
-//    code                  HTTP  meaning
-//    no_access             404   the player may not open this game. Also the
-//                                answer when the project, game or build is
-//                                unknown to the player, so it never shows that
-//                                something exists
-//    build_not_available   409   the player may open the game, but this build
-//                                can't be played (for example, it was removed)
-//    ticket_invalid        403   the ticket is unknown, expired, already used
-//                                or sent to the wrong host. Always this one
-//                                code: the answer never says which
-//    session_expired       401   the launch page was reloaded, but the player's
-//                                session for this game has ended. They need to
-//                                open the game again from Arcade
-//    rate_limited          429   too many launches by this player; try again
-//                                later
-//    upstream_unreachable  502   Pylon couldn't reach a service it needs; the
-//                                same launch can be tried again later
-//
-// A launch request without a valid sign-in gets Pylon's usual sign-in error,
-// not one of these codes.
-
-/// CreateGameLaunchRequest asks Pylon to start one build of a game for the
-/// signed-in player.
-///
-/// The player is always taken from the request's sign-in, never from the body.
-/// There is no player field on purpose: don't add one, and ignore anything in
-/// the body that claims to name a player.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateGameLaunchRequest {
-    /// Hive project ID. Required.
-    #[prost(string, tag="1")]
-    pub project_id: ::prost::alloc::string::String,
-    /// Stable game ID, unique in the project. It never changes when the game is
-    /// renamed. Required.
-    #[prost(string, tag="2")]
-    pub game_id: ::prost::alloc::string::String,
-    /// Digest of the build to play: 64 lowercase hex characters. Required; never
-    /// "latest".
-    #[prost(string, tag="3")]
-    pub bundle_digest: ::prost::alloc::string::String,
-    /// Opaque ID of the save slot to play in. Compare for equality only.
-    /// Required. Naming a slot gives no access to it: it must belong to the
-    /// signed-in player.
-    #[prost(string, tag="4")]
-    pub slot_id: ::prost::alloc::string::String,
-}
-/// CreateGameLaunchResponse says where to open the game.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateGameLaunchResponse {
-    /// Absolute URL of the launch page, with the ticket in the fragment (after
-    /// "#"), never in the path or query. It has no user name or password. Open it
-    /// unchanged, and never log or store it. The scheme is https, except in Local
-    /// WorkFort: there it is http with a port, and only when game_domain is
-    /// "localhost". Scope refuses http for any other domain.
-    #[prost(string, tag="1")]
-    pub launch_url: ::prost::alloc::string::String,
-    /// Domain all game addresses are under (for example "games.example"):
-    /// lowercase host name only, without scheme, port, wildcard or leading or
-    /// trailing dot. Before opening launch_url, Scope checks that its host is
-    /// exactly one label followed by "." and this domain. Comparing only the end
-    /// of the text isn't enough: "evilgames.example" must fail. In Local WorkFort
-    /// it is "localhost", still without a port, and Scope also checks that the
-    /// port of launch_url is the game port it chose.
-    #[prost(string, tag="2")]
-    pub game_domain: ::prost::alloc::string::String,
-    /// When the ticket stops working. An expired or used ticket needs a new
-    /// launch request.
-    #[prost(message, optional, tag="3")]
-    pub ticket_expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
-}
-/// RedeemGameTicketRequest is sent by the launch page to its own address, as a
-/// POST body. A ticket works once, and only on the host it was made for.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RedeemGameTicketRequest {
-    /// The ticket from the fragment of the launch URL. Opaque. Required.
-    #[prost(string, tag="1")]
-    pub ticket: ::prost::alloc::string::String,
-}
-/// RedeemGameTicketResponse is what the launch page needs to show and start
-/// the game. Pylon also answers with it when the page is reloaded while the
-/// player's session for this game is still live. A game's team supplies these
-/// values: show them as plain text, never as HTML.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RedeemGameTicketResponse {
-    /// Path in the bundle of the page to open (for example "index.html"),
-    /// relative and without a leading "/". It is literal text, not a URL:
-    /// percent-encode each segment to put it in one.
-    #[prost(string, tag="1")]
-    pub entry_point: ::prost::alloc::string::String,
-    /// Plain-text title of the game.
-    #[prost(string, tag="2")]
-    pub title: ::prost::alloc::string::String,
-    /// Controls to show the player, in display order. Left out of ProtoJSON when
-    /// empty.
-    #[prost(message, repeated, tag="3")]
-    pub controls: ::prost::alloc::vec::Vec<GameControl>,
-}
-/// GameControl describes one control in plain text.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GameControl {
-    /// What the player uses (for example "Arrow keys").
-    #[prost(string, tag="1")]
-    pub input: ::prost::alloc::string::String,
-    /// What it does (for example "Move").
-    #[prost(string, tag="2")]
-    pub action: ::prost::alloc::string::String,
-}
-/// GameLaunchError is the body of a refused launch or redeem request.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GameLaunchError {
-    /// Open lowercase code; see the error codes at the top of this file.
-    #[prost(string, tag="1")]
-    pub code: ::prost::alloc::string::String,
-    /// Plain-language explanation. Never carries the ticket or other secrets,
-    /// and with ticket_invalid never says why the ticket was refused.
-    #[prost(string, tag="2")]
-    pub message: ::prost::alloc::string::String,
-}
 /// Route takes traffic from one listener to one upstream.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Route {
@@ -489,9 +346,9 @@ pub struct StaticBundle {
     pub index_path: ::prost::alloc::string::String,
 }
 /// ServiceEndpoint refers to a running service Pylon forwards to. It never
-/// carries an address: endpoints are registered with Pylon, and authorized
-/// for projects, by an operator through Pylon's endpoint registry (a separate
-/// contract). A route only names one by ID.
+/// carries an address: endpoints are registered in Pylon's endpoint registry
+/// (endpoint.proto, EndpointEntry), each for one project, by the source that
+/// owns them or by an operator. A route only names one by ID.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServiceEndpoint {
     /// ID of a registered endpoint authorized for the route's project (for
@@ -517,6 +374,14 @@ pub struct Access {
     /// otherwise.
     #[prost(string, tag="2")]
     pub policy_ref: ::prost::alloc::string::String,
+    /// Hive role ID the signed-in caller must also hold, on top of being allowed
+    /// by the route's project (for example the role of the project's admins).
+    /// Only for authenticated; unset means no role condition. A caller without
+    /// the role gets 403, and so does everyone while Pylon can't check the role:
+    /// it never falls back to project access alone. A Pylon that doesn't know
+    /// this field ignores it, so check that the stored route returns it.
+    #[prost(string, optional, tag="3")]
+    pub required_role_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// RouteStatus is the serving state of a route. Output only.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -686,6 +551,16 @@ pub struct RouteError {
 //      only network_policy with a policy_ref. authenticated and ticket on a
 //      raw socket get invalid_route.
 //
+// An authenticated route can also require a Hive role (for example "admins
+// only"), see Access.required_role_id.
+//
+// Unavailable endpoints
+// ---------------------
+// A route whose service endpoint is missing or stopped (or disabled or
+// deleted in the registry, see endpoint.proto) is never deleted. An http or
+// https route answers 503, a tcp or tls route refuses the connection, and a
+// udp route drops the datagrams, until the endpoint is available again.
+//
 // Error codes
 // -----------
 // Errors carry RouteError with one of these codes (open strings, more can be
@@ -713,6 +588,8 @@ pub struct RouteError {
 //                                   authenticated or ticket on tcp, tls or
 //                                   udp, or network_policy without a
 //                                   policy_ref)
+//                                 - required_role_id with an access mode
+//                                   other than authenticated, or set but empty
 //    listener_conflict      409   the listener overlaps another route's on the
 //                                 same transport; see "Listeners and
 //                                 conflicts" above. Also a second ticket
@@ -962,6 +839,442 @@ impl RouteState {
         }
     }
 }
+/// EndpointEntry is one running service in Pylon's endpoint registry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EndpointEntry {
+    /// Pylon-assigned stable ID (for example "ep_4c1d"), the one
+    /// ServiceEndpoint.endpoint_id names. Output only; ignored on create.
+    #[prost(string, tag="1")]
+    pub endpoint_id: ::prost::alloc::string::String,
+    /// Who owns the entry: an open lowercase string (for example "nexus",
+    /// "operator"), never a closed list. Required; can't change.
+    #[prost(string, tag="2")]
+    pub source: ::prost::alloc::string::String,
+    /// The source's own opaque ID for what runs the service (for example a VM
+    /// ID). Pylon never interprets it. Required; can't change.
+    #[prost(string, tag="3")]
+    pub source_ref: ::prost::alloc::string::String,
+    /// Name of the endpoint, unique within source and source_ref (for example
+    /// "admin"). Required; can't change.
+    #[prost(string, tag="4")]
+    pub name: ::prost::alloc::string::String,
+    /// Hive project the endpoint belongs to. Only routes of this project may
+    /// name it. Required; can't change.
+    #[prost(string, tag="5")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Protocol the service speaks: http, https, tcp, tls or udp. Required.
+    #[prost(enumeration="RouteProtocol", tag="6")]
+    pub protocol: i32,
+    /// Where Pylon reaches the service. Required while state is available;
+    /// may be unset otherwise.
+    #[prost(message, optional, tag="7")]
+    pub address: ::core::option::Option<EndpointAddress>,
+    /// Free-form labels for what the endpoint is for (for example "ui",
+    /// "metrics"). Open strings, never an enum: readers ignore roles they don't
+    /// know. They are not Hive roles and grant nothing. Optional.
+    #[prost(string, repeated, tag="8")]
+    pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Required.
+    #[prost(enumeration="EndpointState", tag="9")]
+    pub state: i32,
+    /// True when an operator turned the endpoint off, whatever its state. Output
+    /// only here: ignored on create and update, so a source's update never turns
+    /// it back on. Set it with SetEndpointDisabledRequest.
+    #[prost(bool, tag="10")]
+    pub disabled: bool,
+    /// Increases with every change. Output only.
+    #[prost(int64, tag="11")]
+    pub revision: i64,
+    /// Output only.
+    #[prost(message, optional, tag="12")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Output only.
+    #[prost(message, optional, tag="13")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// EndpointAddress is the network address Pylon connects to.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EndpointAddress {
+    /// IP address or host name, without scheme or port; IPv6 without brackets.
+    /// Required.
+    #[prost(string, tag="1")]
+    pub host: ::prost::alloc::string::String,
+    /// 1 to 65535. Required.
+    #[prost(uint32, tag="2")]
+    pub port: u32,
+}
+/// CreateEndpointRequest adds an entry. Only the entry's source may send it.
+/// Output-only fields of endpoint are ignored.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateEndpointRequest {
+    #[prost(message, optional, tag="1")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+}
+/// CreateEndpointResponse is the stored entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateEndpointResponse {
+    #[prost(message, optional, tag="1")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+}
+/// GetEndpointRequest reads one entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetEndpointRequest {
+    /// Endpoint ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub endpoint_id: ::prost::alloc::string::String,
+}
+/// GetEndpointResponse is the entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetEndpointResponse {
+    #[prost(message, optional, tag="1")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+}
+/// ListEndpointsRequest lists the entries the caller may see, newest first.
+/// Filters combine.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListEndpointsRequest {
+    /// Only entries of this project. Optional.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Only entries of this source. Optional.
+    #[prost(string, tag="2")]
+    pub source: ::prost::alloc::string::String,
+    /// Only entries with this source_ref; needs source. Optional.
+    #[prost(string, tag="3")]
+    pub source_ref: ::prost::alloc::string::String,
+    /// At most this many entries; Pylon may cap it. Zero means Pylon's default.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+    /// From ListEndpointsResponse.next_page_token. Opaque.
+    #[prost(string, tag="5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListEndpointsResponse is one page of entries.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEndpointsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub endpoints: ::prost::alloc::vec::Vec<EndpointEntry>,
+    /// Set when there are more entries. Opaque.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// UpdateEndpointRequest replaces an entry's protocol, address, roles and
+/// state. Only the entry's source may send it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateEndpointRequest {
+    /// Endpoint ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub endpoint_id: ::prost::alloc::string::String,
+    /// The new entry. Output-only fields (disabled among them) and the fields
+    /// that can't change are ignored.
+    #[prost(message, optional, tag="2")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+    /// Revision the change is based on. Required; a different current revision
+    /// gets stale_revision.
+    #[prost(int64, tag="3")]
+    pub base_revision: i64,
+}
+/// UpdateEndpointResponse is the stored entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateEndpointResponse {
+    #[prost(message, optional, tag="1")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+}
+/// SetEndpointDisabledRequest turns an endpoint off or on again. Operators
+/// only, for entries of any source; it is the only change they may make to
+/// another source's entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetEndpointDisabledRequest {
+    /// Endpoint ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub endpoint_id: ::prost::alloc::string::String,
+    /// Required, so a missing value is refused instead of read as false.
+    #[prost(bool, optional, tag="2")]
+    pub disabled: ::core::option::Option<bool>,
+}
+/// SetEndpointDisabledResponse is the stored entry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetEndpointDisabledResponse {
+    #[prost(message, optional, tag="1")]
+    pub endpoint: ::core::option::Option<EndpointEntry>,
+}
+/// DeleteEndpointRequest removes an entry for good. Only the entry's source
+/// may send it. Routes that name it stay but can't recover, because a new
+/// entry gets a new endpoint_id; a source whose service may return sets state
+/// missing instead.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteEndpointRequest {
+    /// Endpoint ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub endpoint_id: ::prost::alloc::string::String,
+}
+/// DeleteEndpointResponse is empty on success.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteEndpointResponse {
+}
+/// EndpointError is the body of a refused endpoint request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EndpointError {
+    /// Open lowercase code; see the error codes at the top of this file.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Plain-language explanation. Never carries secrets.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Field the error is about, as a path (for example
+    /// "endpoint.address.port"). Set with invalid_endpoint.
+    #[prost(string, tag="3")]
+    pub field: ::prost::alloc::string::String,
+}
+// Endpoint registry: the running services Pylon may forward to. A route
+// (route.proto, ServiceEndpoint) names an entry by its endpoint_id and never
+// carries an address itself. Bodies are snake_case ProtoJSON.
+//
+// Endpoints (all under Pylon's API, with the caller's sign-in or mTLS
+// identity):
+//
+//    POST   /v1/endpoints                CreateEndpointRequest
+//                                          -> CreateEndpointResponse (201)
+//    GET    /v1/endpoints/{id}           GetEndpointRequest
+//                                          -> GetEndpointResponse
+//    GET    /v1/endpoints                ListEndpointsRequest
+//                                          -> ListEndpointsResponse
+//    PATCH  /v1/endpoints/{id}           UpdateEndpointRequest
+//                                          -> UpdateEndpointResponse
+//    PUT    /v1/endpoints/{id}/disabled  SetEndpointDisabledRequest
+//                                          -> SetEndpointDisabledResponse
+//    DELETE /v1/endpoints/{id}           DeleteEndpointRequest
+//                                          -> DeleteEndpointResponse
+//
+// The caller is always taken from the request's identity, never from a body.
+//
+// Who may write
+// -------------
+// Every entry belongs to one source, and only that source creates, updates
+// and deletes its entries, and only for projects it may act for. Pylon checks
+// the caller's authenticated identity against the entry's source; naming a
+// source in a body grants nothing. When Pylon itself records what a source
+// reported (its events or listings), it does so only from that source's
+// authenticated identity.
+//
+// Operators may only set disabled on another source's entry
+// (SetEndpointDisabledRequest); any other change by them gets forbidden.
+// Entries that operators register by hand have source "operator", and
+// operators are the owning source of those.
+//
+// Identity
+// --------
+// Entries are unique on (source, source_ref, name). endpoint_id is stable: a
+// service that restarts or moves keeps its entry, and its source updates the
+// address and state in place, so routes keep pointing at it.
+//
+// Routes to an endpoint that isn't available
+// ------------------------------------------
+// A route is never deleted because of its endpoint. While the endpoint is
+// stopped, missing, disabled or deleted, an http or https route answers 503,
+// a tcp or tls route refuses the connection, and a udp route drops the
+// datagrams. The route serves again by itself once the same endpoint_id is
+// available and not disabled.
+//
+// Error codes
+// -----------
+// Errors carry EndpointError with one of these codes (open strings, more can
+// be added):
+//
+//    code               HTTP  meaning
+//    not_found          404   no such entry, or the caller may not see it.
+//                             Pylon answers the same in both cases
+//    forbidden          403   the caller isn't the entry's source, or may not
+//                             act for the project
+//    invalid_endpoint   422   a field is missing or not valid.
+//                             EndpointError.field names it
+//    endpoint_exists    409   an entry with the same source, source_ref and
+//                             name exists
+//    stale_revision     409   UpdateEndpointRequest.base_revision isn't the
+//                             entry's current revision
+
+/// EndpointState is whether the service behind an endpoint can take traffic,
+/// as its source reports it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EndpointState {
+    /// Refused with invalid_endpoint.
+    Unspecified = 0,
+    /// Running and reachable at its address.
+    Available = 1,
+    /// Known to the source, but not running.
+    Stopped = 2,
+    /// The source no longer finds it. The entry is kept, so the endpoint_id and
+    /// its routes work again if it returns.
+    Missing = 3,
+}
+impl EndpointState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ENDPOINT_STATE_UNSPECIFIED",
+            Self::Available => "ENDPOINT_STATE_AVAILABLE",
+            Self::Stopped => "ENDPOINT_STATE_STOPPED",
+            Self::Missing => "ENDPOINT_STATE_MISSING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ENDPOINT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ENDPOINT_STATE_AVAILABLE" => Some(Self::Available),
+            "ENDPOINT_STATE_STOPPED" => Some(Self::Stopped),
+            "ENDPOINT_STATE_MISSING" => Some(Self::Missing),
+            _ => None,
+        }
+    }
+}
+// Deprecated: use app_access.proto (CreateAppLaunchRequest,
+// RedeemAppTicketRequest, AppAccessError) on top of route.proto, the
+// protocol-neutral route contract (#nexus#1201, #nexus#1213). These types
+// stay only for Pylon v0.23.0 and its callers; don't build new features on
+// them.
+//
+// Starting a game from Arcade. Bodies are snake_case ProtoJSON.
+//
+//    1. Scope sends CreateGameLaunchRequest to Pylon with the player's sign-in.
+//    2. Pylon answers with a launch URL on the game's own address. The URL
+//       carries a single-use ticket in its fragment, which browsers never send
+//       to a server.
+//    3. Scope checks the URL's host and opens the URL.
+//    4. The launch page removes the ticket from the address bar and sends it
+//       in RedeemGameTicketRequest to its own address. Pylon answers with what
+//       the page needs to show and start the game.
+//
+// The ticket is a short-lived credential: nobody may log it, store it or put
+// it in the path or query of a URL.
+//
+// Error codes
+// -----------
+// Errors carry GameLaunchError with one of these codes (open strings, more
+// can be added):
+//
+//    code                  HTTP  meaning
+//    no_access             404   the player may not open this game. Also the
+//                                answer when the project, game or build is
+//                                unknown to the player, so it never shows that
+//                                something exists
+//    build_not_available   409   the player may open the game, but this build
+//                                can't be played (for example, it was removed)
+//    ticket_invalid        403   the ticket is unknown, expired, already used
+//                                or sent to the wrong host. Always this one
+//                                code: the answer never says which
+//    session_expired       401   the launch page was reloaded, but the player's
+//                                session for this game has ended. They need to
+//                                open the game again from Arcade
+//    rate_limited          429   too many launches by this player; try again
+//                                later
+//    upstream_unreachable  502   Pylon couldn't reach a service it needs; the
+//                                same launch can be tried again later
+//
+// A launch request without a valid sign-in gets Pylon's usual sign-in error,
+// not one of these codes.
+
+/// CreateGameLaunchRequest asks Pylon to start one build of a game for the
+/// signed-in player.
+///
+/// The player is always taken from the request's sign-in, never from the body.
+/// There is no player field on purpose: don't add one, and ignore anything in
+/// the body that claims to name a player.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateGameLaunchRequest {
+    /// Hive project ID. Required.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Stable game ID, unique in the project. It never changes when the game is
+    /// renamed. Required.
+    #[prost(string, tag="2")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Digest of the build to play: 64 lowercase hex characters. Required; never
+    /// "latest".
+    #[prost(string, tag="3")]
+    pub bundle_digest: ::prost::alloc::string::String,
+    /// Opaque ID of the save slot to play in. Compare for equality only.
+    /// Required. Naming a slot gives no access to it: it must belong to the
+    /// signed-in player.
+    #[prost(string, tag="4")]
+    pub slot_id: ::prost::alloc::string::String,
+}
+/// CreateGameLaunchResponse says where to open the game.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateGameLaunchResponse {
+    /// Absolute URL of the launch page, with the ticket in the fragment (after
+    /// "#"), never in the path or query. It has no user name or password. Open it
+    /// unchanged, and never log or store it. The scheme is https, except in Local
+    /// WorkFort: there it is http with a port, and only when game_domain is
+    /// "localhost". Scope refuses http for any other domain.
+    #[prost(string, tag="1")]
+    pub launch_url: ::prost::alloc::string::String,
+    /// Domain all game addresses are under (for example "games.example"):
+    /// lowercase host name only, without scheme, port, wildcard or leading or
+    /// trailing dot. Before opening launch_url, Scope checks that its host is
+    /// exactly one label followed by "." and this domain. Comparing only the end
+    /// of the text isn't enough: "evilgames.example" must fail. In Local WorkFort
+    /// it is "localhost", still without a port, and Scope also checks that the
+    /// port of launch_url is the game port it chose.
+    #[prost(string, tag="2")]
+    pub game_domain: ::prost::alloc::string::String,
+    /// When the ticket stops working. An expired or used ticket needs a new
+    /// launch request.
+    #[prost(message, optional, tag="3")]
+    pub ticket_expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// RedeemGameTicketRequest is sent by the launch page to its own address, as a
+/// POST body. A ticket works once, and only on the host it was made for.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RedeemGameTicketRequest {
+    /// The ticket from the fragment of the launch URL. Opaque. Required.
+    #[prost(string, tag="1")]
+    pub ticket: ::prost::alloc::string::String,
+}
+/// RedeemGameTicketResponse is what the launch page needs to show and start
+/// the game. Pylon also answers with it when the page is reloaded while the
+/// player's session for this game is still live. A game's team supplies these
+/// values: show them as plain text, never as HTML.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RedeemGameTicketResponse {
+    /// Path in the bundle of the page to open (for example "index.html"),
+    /// relative and without a leading "/". It is literal text, not a URL:
+    /// percent-encode each segment to put it in one.
+    #[prost(string, tag="1")]
+    pub entry_point: ::prost::alloc::string::String,
+    /// Plain-text title of the game.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// Controls to show the player, in display order. Left out of ProtoJSON when
+    /// empty.
+    #[prost(message, repeated, tag="3")]
+    pub controls: ::prost::alloc::vec::Vec<GameControl>,
+}
+/// GameControl describes one control in plain text.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GameControl {
+    /// What the player uses (for example "Arrow keys").
+    #[prost(string, tag="1")]
+    pub input: ::prost::alloc::string::String,
+    /// What it does (for example "Move").
+    #[prost(string, tag="2")]
+    pub action: ::prost::alloc::string::String,
+}
+/// GameLaunchError is the body of a refused launch or redeem request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GameLaunchError {
+    /// Open lowercase code; see the error codes at the top of this file.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Plain-language explanation. Never carries the ticket or other secrets,
+    /// and with ticket_invalid never says why the ticket was refused.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+}
 /// ServiceEntry is one item of `GET /api/services`: a service discovered and
 /// probed by Pylon (Pylon `domain.ServiceEntry`, Scope `TrackedService`).
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1025,8 +1338,15 @@ pub struct ServiceEntry {
     /// empty.
     #[prost(map="string, string", tag="18")]
     pub capability_base_paths: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Hive project the service belongs to. Omitted for a fort-wide service,
+    /// which every signed-in caller sees.
+    #[prost(string, optional, tag="19")]
+    pub project_id: ::core::option::Option<::prost::alloc::string::String>,
 }
-/// ServiceList is the body of `GET /api/services`.
+/// ServiceList is the body of `GET /api/services`. Pylon returns only entries
+/// whose project_id is a project the caller can access, plus fort-wide entries
+/// (no project_id). Pylon enforces this itself; clients may group by
+/// project_id but never have to filter for access.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ServiceList {
     #[prost(message, repeated, tag="1")]

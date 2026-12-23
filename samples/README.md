@@ -122,6 +122,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
 | `pylon/v1/route_error_listener_conflict.json` | `workfort.pylon.v1.RouteError` (`409`, https on a raw tcp address and port) |
+| `pylon/v1/create_route_request_role.json` | `workfort.pylon.v1.CreateRouteRequest` (signed-in callers who hold a Hive role) |
+| `pylon/v1/create_endpoint_request_nexus.json` | `workfort.pylon.v1.CreateEndpointRequest` (a VM's endpoint, source `nexus`) |
+| `pylon/v1/create_endpoint_response_nexus.json` | `workfort.pylon.v1.CreateEndpointResponse` (`201`) |
+| `pylon/v1/get_endpoint_response_operator.json` | `workfort.pylon.v1.GetEndpointResponse` (UDP service registered by an operator, source `operator`) |
+| `pylon/v1/list_endpoints_response.json` | `workfort.pylon.v1.ListEndpointsResponse` (entries of both sources, one more page) |
+| `pylon/v1/update_endpoint_request_stopped.json` | `workfort.pylon.v1.UpdateEndpointRequest` (the VM stopped; same `endpoint_id`, no address) |
+| `pylon/v1/set_endpoint_disabled_request.json` | `workfort.pylon.v1.SetEndpointDisabledRequest` (operator turns an endpoint off) |
+| `pylon/v1/set_endpoint_disabled_response.json` | `workfort.pylon.v1.SetEndpointDisabledResponse` (still available, but disabled) |
+| `pylon/v1/endpoint_error_forbidden.json` | `workfort.pylon.v1.EndpointError` (`403`, an operator editing another source's entry) |
+| `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
 | `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |
