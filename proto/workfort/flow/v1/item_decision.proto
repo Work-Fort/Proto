@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Approving and rejecting a work item, and the work item both answer (source:
+// Flow internal/daemon/rest_types.go and rest_huma.go).
+//
+// REST (Flow):
+//   POST /v1/items/{id}/approve  ApproveWorkItemRequest -> WorkItem
+//   POST /v1/items/{id}/reject   RejectWorkItemRequest  -> WorkItem
+//   GET  /v1/items/{id}          -> WorkItem
+//
+// Both decisions answer 200 with the bare WorkItem as it is afterwards, not a
+// wrapper. What may be decided, and the subject to approve, is ItemGate
+// (GET /v1/items/{id}/gate).
+//
+// Error statuses of approve and reject:
+//   400  validation: for example commit is not a full SHA
+//   403  the caller may not decide on this item
+//   404  no such work item
+//   409  nothing was approved: subject_digest is missing, stale or sent to a
+//        gate without a subject; or commit is not the pull request's current
+//        head, or the item is not at a step with an open pull request
+//   422  the item is not at a gate step, the gate has no saved subject to
+//        approve, a guard refused, transition_id is not usable here, or commit
+//        came with fields_patch or transition_id
+//   502  a blocking hook of the transition failed
+
+// ApproveWorkItemRequest is the body of POST /v1/items/{id}/approve. Without
+// commit it approves the item's current gate step; with commit it approves a
+// new head of the item's open pull request, and the item keeps its step.
+message ApproveWorkItemRequest {
+  // Only without authentication: the approver. An authenticated caller is
+  // always the approver; another name given here is recorded as on_behalf_of.
+  string agent_id = 1;
+  // Approval comment.
+  string comment = 2;
+  // Full SHA of the linked GitHub pull request's current head. Approves that
+  // commit for merging while the pull request is open, instead of approving a
+  // gate step; the item keeps its step. Refused for the item's own worker.
+  // Excludes fields_patch and transition_id. Optional: when set, even to an
+  // empty string, the request approves a commit.
+  optional string commit = 3;
+  // Per-key merge onto the item's fields (a null value deletes the key),
+  // applied with the approval before the item advances, so the next step sees
+  // them. Not with commit.
+  google.protobuf.Struct fields_patch = 4;
+  // Outgoing transition of the gate step the approval takes once the threshold
+  // is met (not the rejection branch); its guard must pass for the approver.
+  // Not with commit.
+  string transition_id = 5;
+  // ItemGate.subject.digest (GET /v1/items/{id}/gate), as the approver saw it.
+  // Required at a gate with an approval subject; another one is refused with
+  // 409. Has no effect with commit.
+  string subject_digest = 6;
+}
+
+// RejectWorkItemRequest is the body of POST /v1/items/{id}/reject.
+message RejectWorkItemRequest {
+  // Only without authentication: the approver. An authenticated caller is
+  // always the approver; another name given here is recorded as on_behalf_of.
+  string agent_id = 1;
+  // Rejection comment.
+  string comment = 2;
+}
+
+// WorkItem is one work item as Flow's REST API sends it: the body of
+// GET /v1/items/{id} and the answer to approve and reject. Fields marked "GET
+// only" are missing from the answers to approve and reject: read the item
+// again for them.
+message WorkItem {
+  // Work item ID ("wi_...").
+  string id = 1;
+  string instance_id = 2;
+  string title = 3;
+  // Markdown.
+  string description = 4;
+  string current_step_id = 5;
+  // Empty when unassigned.
+  string assigned_agent_id = 6;
+  // Open priority (for example "low", "normal", "high", "critical").
+  string priority = 7;
+  // Template-defined work item fields.
+  google.protobuf.Struct fields = 8;
+  // The only pull request head Flow may merge (read-only; set by approval).
+  string approved_commit = 9;
+  repeated WorkItemExternalLink external_links = 10;
+  // Milestone the item is planned in; empty when unassigned.
+  string milestone_id = 11;
+  // Open lowercase planning bucket (for example "backlog" or "icebox").
+  string bucket = 12;
+  // Order within the item's milestone and bucket, ascending. A JSON string in
+  // ProtoJSON; Flow's hand-written body sends a number, which readers accept.
+  int64 rank = 13;
+  // Open stack band, set in instance listings (for example "active", "planned",
+  // "unassigned", "completed", "icebox").
+  string horizon = 14;
+  // Linked Sharkfin message. GET only; unset when there is none.
+  WorkItemSharkfinLink sharkfin = 15;
+  // Whether the caller may change the item; a gate may still refuse its
+  // approval. GET only. Optional so false is still sent and differs from
+  // unknown.
+  optional bool can_write = 16;
+  // Whether the caller may comment on the item and attach files. GET only.
+  // Optional so false is still sent and differs from unknown.
+  optional bool can_comment = 17;
+  // IDs of the open items blocking this one. GET only: elsewhere an empty list
+  // does not mean that nothing blocks the item.
+  repeated string blocked_by = 18;
+  // On create and update only: parts of the request that Flow stored but
+  // ignores.
+  repeated string warnings = 19;
+  google.protobuf.Timestamp created_at = 20;
+  google.protobuf.Timestamp updated_at = 21;
+}
+
+// WorkItemExternalLink links a work item to an object in another system, or to
+// another work item.
+message WorkItemExternalLink {
+  string id = 1;
+  string work_item_id = 2;
+  // Open type of the link (for example "issue", "pull_request", "branch",
+  // "blocks", "blocked_by", "related").
+  string service_type = 3;
+  // Open adapter name (for example "combine", "github", "flow").
+  string adapter = 4;
+  // Identifier in the other system (for example "owner/repo#42"); for adapter
+  // "flow", the other work item's ID.
+  string external_id = 5;
+  // Canonical web URL; empty when unknown.
+  string url = 6;
+}
+
+// WorkItemSharkfinLink is the Sharkfin message a work item is linked to.
+message WorkItemSharkfinLink {
+  // Channel name.
+  string channel = 1;
+  // Message number in the channel; 0, and left out, when the link is to the
+  // channel only. A JSON string in ProtoJSON; readers accept a number.
+  int64 seq = 2;
+  // Relative link ("/chat?channel=<channel>&seq=<seq>").
+  string url = 3;
+  // Open origin of the link (for example "fields", "gate_card").
+  string source = 4;
+  // Set when the link comes from a gate question card.
+  string gate_card_id = 5;
+}

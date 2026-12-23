@@ -100,6 +100,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range appStateSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range itemDecisionSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range itemGateSamples() {
 		samples[name] = msg
 	}

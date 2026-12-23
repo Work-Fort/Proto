@@ -81,6 +81,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
+| Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
 | Scope → Sharkfin | `/api/v1/auth/session` | None | Gap |
 | Allot clients → Allot hub | ingest, status, budget, health | None | Gap |
 | Anvil, Voidable | none found | | |
