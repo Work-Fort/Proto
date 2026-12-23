@@ -276,6 +276,162 @@ pub struct AppAccessError {
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
 }
+/// BrowserCheck is one check of one browser. Every field is set by Pylon.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BrowserCheck {
+    /// Opaque.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// The check page, to open in the browser under test. Always of the form
+    /// "<http://pylon-check-<random>.localhost:<port>/.well-known/workfort/browser-check/",>
+    /// where <random> is lowercase hex and <port> is the public app port. Host and
+    /// port have the same form as in the launch URLs of apps on a single computer
+    /// (CreateAppLaunchResponse.launch_url in app_access.proto): exactly one label
+    /// followed by ".localhost", and the app port. Callers can therefore check
+    /// this URL the same way before they open it.
+    ///
+    /// It carries no credential: a check page never learns a user, ticket or app.
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(enumeration="BrowserCheckState", tag="3")]
+    pub state: i32,
+    /// Why the check didn't pass, as open lowercase codes (more can be added). Set
+    /// only with state FAILED or EXPIRED:
+    ///
+    ///    secure_context       the page isn't a secure context
+    ///    cookie_dropped       a "__Host-" Secure cookie set by Pylon didn't come
+    ///                         back
+    ///    storage_unavailable  IndexedDB failed, or lost the value over a reload
+    ///    not_reached          the page never loaded at its address, for example
+    ///                         because the browser can't resolve .localhost names.
+    ///                         Only with EXPIRED, 15 seconds after creation
+    ///
+    /// Can be empty with EXPIRED, when the page loaded but never reported a
+    /// result.
+    #[prost(string, repeated, tag="4")]
+    pub failures: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// When a running check stops counting: 60 seconds after created_at. A check
+    /// whose page never loads ends earlier; see BrowserCheckState.
+    #[prost(message, optional, tag="5")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CreateBrowserCheckRequest starts a check. It has no fields: the check isn't
+/// tied to a user or an app, and Pylon learns nothing about the browser from
+/// the caller.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateBrowserCheckRequest {
+}
+/// CreateBrowserCheckResponse is the new check, in state PENDING.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateBrowserCheckResponse {
+    #[prost(message, optional, tag="1")]
+    pub check: ::core::option::Option<BrowserCheck>,
+}
+/// GetBrowserCheckRequest reads one check.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBrowserCheckRequest {
+    /// Check ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+}
+/// GetBrowserCheckResponse is the check as it is now.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBrowserCheckResponse {
+    #[prost(message, optional, tag="1")]
+    pub check: ::core::option::Option<BrowserCheck>,
+}
+// Browser checks: find out whether a browser on this computer can open apps
+// safely, before opening one in it. The caller creates a check, opens its URL
+// in the browser under test, and reads the check until it has a result. Bodies
+// are snake_case ProtoJSON.
+//
+// Endpoints (all under Pylon's API):
+//
+//    POST /v1/browser-checks       CreateBrowserCheckRequest
+//                                    -> CreateBrowserCheckResponse (201)
+//    GET  /v1/browser-checks/{id}  GetBrowserCheckRequest
+//                                    -> GetBrowserCheckResponse
+//
+// Only a Pylon that serves apps on a single computer (--local-app-port) has
+// these endpoints. Elsewhere both calls answer 404.
+//
+// The caller is the signed-in local user, with the same sign-in as for the
+// rest of Pylon's API. The browser under test needs no credential.
+//
+// A passed check doesn't open or authorize anything. A launch
+// (app_access.proto) still runs its own check, unless the browser has a live
+// session for the app.
+//
+// Time limits
+// -----------
+// The page must load within 15 seconds of the check's creation, and the check
+// must finish within 60 seconds of its creation. See BrowserCheckState. The
+// result stays readable for 10 minutes after the check ends; after that, the
+// check gets not_found.
+//
+// Error codes
+// -----------
+// Errors carry AppAccessError (app_access.proto) with one of these codes (open
+// strings, more can be added):
+//
+//    code          HTTP  meaning
+//    not_found     404   no check with this ID, or its result is no longer kept
+//    no_apps       409   no app has a route yet, so the app port is closed and
+//                        no browser could load the page
+//    rate_limited  429   too many checks are running; try again later
+
+/// BrowserCheckState is where a check is in its life. PASSED, FAILED and EXPIRED
+/// are final.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BrowserCheckState {
+    Unspecified = 0,
+    /// Created; the page hasn't loaded yet. A check whose page hasn't loaded
+    /// within 15 seconds of its creation goes to EXPIRED with not_reached.
+    Pending = 1,
+    /// The page loaded and tests the browser. The 15 second limit no longer
+    /// applies: the check has the full 60 seconds from its creation
+    /// (BrowserCheck.expires_at), then goes to EXPIRED.
+    Running = 2,
+    /// The browser can open apps on this computer.
+    Passed = 3,
+    /// The browser can't open apps safely; BrowserCheck.failures says why.
+    Failed = 4,
+    /// The time ran out before a result: 15 seconds after creation if the page
+    /// never loaded, otherwise 60 seconds after creation. See
+    /// BrowserCheck.failures.
+    Expired = 5,
+}
+impl BrowserCheckState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "BROWSER_CHECK_STATE_UNSPECIFIED",
+            Self::Pending => "BROWSER_CHECK_STATE_PENDING",
+            Self::Running => "BROWSER_CHECK_STATE_RUNNING",
+            Self::Passed => "BROWSER_CHECK_STATE_PASSED",
+            Self::Failed => "BROWSER_CHECK_STATE_FAILED",
+            Self::Expired => "BROWSER_CHECK_STATE_EXPIRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BROWSER_CHECK_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "BROWSER_CHECK_STATE_PENDING" => Some(Self::Pending),
+            "BROWSER_CHECK_STATE_RUNNING" => Some(Self::Running),
+            "BROWSER_CHECK_STATE_PASSED" => Some(Self::Passed),
+            "BROWSER_CHECK_STATE_FAILED" => Some(Self::Failed),
+            "BROWSER_CHECK_STATE_EXPIRED" => Some(Self::Expired),
+            _ => None,
+        }
+    }
+}
 /// Route takes traffic from one listener to one upstream.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Route {

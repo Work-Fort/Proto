@@ -162,6 +162,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/update_network_policy_request.json` | `workfort.pylon.v1.UpdateNetworkPolicyRequest` (replaces the source networks) |
 | `pylon/v1/update_network_policy_response.json` | `workfort.pylon.v1.UpdateNetworkPolicyResponse` (next revision) |
 | `pylon/v1/network_policy_error_invalid_policy.json` | `workfort.pylon.v1.NetworkPolicyError` (`422`, a CIDR that isn't valid) |
+| `pylon/v1/create_browser_check_response.json` | `workfort.pylon.v1.CreateBrowserCheckResponse` (`201`, the page hasn't loaded yet) |
+| `pylon/v1/get_browser_check_response_passed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (the browser passed) |
+| `pylon/v1/get_browser_check_response_failed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (failed, `cookie_dropped`) |
+| `pylon/v1/get_browser_check_response_expired.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (expired, `not_reached`: the page never loaded) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
