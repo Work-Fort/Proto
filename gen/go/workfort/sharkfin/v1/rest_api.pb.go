@@ -2031,6 +2031,219 @@ func (x *AttachmentUrl) GetUrlExpiresAt() string {
 	return ""
 }
 
+// SessionIdentity is the identity a session belongs to.
+type SessionIdentity struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Username    string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	DisplayName string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Open: "user", "agent" or "service".
+	Type string `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`
+	Role string `protobuf:"bytes,5,opt,name=role,proto3" json:"role,omitempty"`
+	// Effective groups. Sharkfin sends [] for none; the wire helpers leave it out.
+	Groups        []string `protobuf:"bytes,6,rep,name=groups,proto3" json:"groups,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionIdentity) Reset() {
+	*x = SessionIdentity{}
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionIdentity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionIdentity) ProtoMessage() {}
+
+func (x *SessionIdentity) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionIdentity.ProtoReflect.Descriptor instead.
+func (*SessionIdentity) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SessionIdentity) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SessionIdentity) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *SessionIdentity) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *SessionIdentity) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *SessionIdentity) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *SessionIdentity) GetGroups() []string {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
+// CreateSessionResponse is the answer (201) of POST /api/v1/auth/session.
+type CreateSessionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Session token: a secret, never log it.
+	Token string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	// RFC 3339, UTC.
+	ExpiresAt     string           `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Identity      *SessionIdentity `protobuf:"bytes,3,opt,name=identity,proto3" json:"identity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSessionResponse) Reset() {
+	*x = CreateSessionResponse{}
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSessionResponse) ProtoMessage() {}
+
+func (x *CreateSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSessionResponse.ProtoReflect.Descriptor instead.
+func (*CreateSessionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateSessionResponse) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *CreateSessionResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *CreateSessionResponse) GetIdentity() *SessionIdentity {
+	if x != nil {
+		return x.Identity
+	}
+	return nil
+}
+
+// GetSessionResponse is the answer of GET /api/v1/auth/session.
+type GetSessionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// How the caller signed in. Open: "oidc", "mtls" or "session".
+	AuthMethod string           `protobuf:"bytes,1,opt,name=auth_method,json=authMethod,proto3" json:"auth_method,omitempty"`
+	Identity   *SessionIdentity `protobuf:"bytes,2,opt,name=identity,proto3" json:"identity,omitempty"`
+	// RFC 3339, UTC. Only for callers with a session token.
+	ExpiresAt     string `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSessionResponse) Reset() {
+	*x = GetSessionResponse{}
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSessionResponse) ProtoMessage() {}
+
+func (x *GetSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSessionResponse.ProtoReflect.Descriptor instead.
+func (*GetSessionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GetSessionResponse) GetAuthMethod() string {
+	if x != nil {
+		return x.AuthMethod
+	}
+	return ""
+}
+
+func (x *GetSessionResponse) GetIdentity() *SessionIdentity {
+	if x != nil {
+		return x.Identity
+	}
+	return nil
+}
+
+func (x *GetSessionResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
 var File_workfort_sharkfin_v1_rest_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
@@ -2230,7 +2443,25 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2#.workfort.sharkfin.v1.AttachmentUrlR\x05value:\x028\x01\"G\n" +
 	"\rAttachmentUrl\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12$\n" +
-	"\x0eurl_expires_at\x18\x02 \x01(\tR\furlExpiresAtBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
+	"\x0eurl_expires_at\x18\x02 \x01(\tR\furlExpiresAt\"\xa0\x01\n" +
+	"\x0fSessionIdentity\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x12\n" +
+	"\x04type\x18\x04 \x01(\tR\x04type\x12\x12\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role\x12\x16\n" +
+	"\x06groups\x18\x06 \x03(\tR\x06groups\"\x8f\x01\n" +
+	"\x15CreateSessionResponse\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12A\n" +
+	"\bidentity\x18\x03 \x01(\v2%.workfort.sharkfin.v1.SessionIdentityR\bidentity\"\x97\x01\n" +
+	"\x12GetSessionResponse\x12\x1f\n" +
+	"\vauth_method\x18\x01 \x01(\tR\n" +
+	"authMethod\x12A\n" +
+	"\bidentity\x18\x02 \x01(\v2%.workfort.sharkfin.v1.SessionIdentityR\bidentity\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\tR\texpiresAtBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
 
 var (
 	file_workfort_sharkfin_v1_rest_api_proto_rawDescOnce sync.Once
@@ -2244,7 +2475,7 @@ func file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_rest_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_rest_api_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_workfort_sharkfin_v1_rest_api_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*SendMessageRequest)(nil),           // 0: workfort.sharkfin.v1.SendMessageRequest
 	(*SendMessageResponse)(nil),          // 1: workfort.sharkfin.v1.SendMessageResponse
@@ -2270,36 +2501,41 @@ var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*CreateAttachmentUrlsRequest)(nil),  // 21: workfort.sharkfin.v1.CreateAttachmentUrlsRequest
 	(*CreateAttachmentUrlsResponse)(nil), // 22: workfort.sharkfin.v1.CreateAttachmentUrlsResponse
 	(*AttachmentUrl)(nil),                // 23: workfort.sharkfin.v1.AttachmentUrl
-	nil,                                  // 24: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	(*structpb.Struct)(nil),              // 25: google.protobuf.Struct
-	(*structpb.ListValue)(nil),           // 26: google.protobuf.ListValue
-	(*structpb.Value)(nil),               // 27: google.protobuf.Value
-	(*ChannelTeam)(nil),                  // 28: workfort.sharkfin.v1.ChannelTeam
-	(*timestamppb.Timestamp)(nil),        // 29: google.protobuf.Timestamp
+	(*SessionIdentity)(nil),              // 24: workfort.sharkfin.v1.SessionIdentity
+	(*CreateSessionResponse)(nil),        // 25: workfort.sharkfin.v1.CreateSessionResponse
+	(*GetSessionResponse)(nil),           // 26: workfort.sharkfin.v1.GetSessionResponse
+	nil,                                  // 27: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	(*structpb.Struct)(nil),              // 28: google.protobuf.Struct
+	(*structpb.ListValue)(nil),           // 29: google.protobuf.ListValue
+	(*structpb.Value)(nil),               // 30: google.protobuf.Value
+	(*ChannelTeam)(nil),                  // 31: workfort.sharkfin.v1.ChannelTeam
+	(*timestamppb.Timestamp)(nil),        // 32: google.protobuf.Timestamp
 }
 var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
-	25, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
-	26, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
-	27, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
-	25, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
+	28, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
+	29, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
+	30, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
+	28, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
 	20, // 4: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	28, // 5: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
+	31, // 5: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
 	6,  // 6: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
 	10, // 7: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
 	12, // 8: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	25, // 9: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
+	28, // 9: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
 	12, // 10: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
 	13, // 11: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
 	17, // 12: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	29, // 13: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
+	32, // 13: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
 	20, // 14: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
-	24, // 15: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	23, // 16: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	27, // 15: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	24, // 16: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	24, // 17: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	23, // 18: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_rest_api_proto_init() }
@@ -2321,7 +2557,7 @@ func file_workfort_sharkfin_v1_rest_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_rest_api_proto_rawDesc), len(file_workfort_sharkfin_v1_rest_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

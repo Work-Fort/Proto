@@ -1349,6 +1349,288 @@ pub struct ReplayWebhookResponse {
     #[prost(int32, tag="2")]
     pub queued: i32,
 }
+// Nexus's job REST API as other services call it: POST /v1/jobs,
+// GET /v1/jobs/{id} and POST /v1/jobs/{id}/cancel. Errors are a
+// workfort.common.v1.Problem. Times are RFC 3339 text, as Nexus sends them.
+//
+// Nexus refuses a job with a top-level key it does not know. It must adopt a new
+// field as a reader before any caller sends it.
+
+/// SubmitJobRequest is the body of POST /v1/jobs. Job.spec returns it with the
+/// defaults filled in.
+///
+/// Fields marked `optional` have a default other than 0 or false, so an explicit
+/// 0 or false must stay on the wire.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubmitJobRequest {
+    /// Letters, digits, ".", "_" and "-", at most 48. Empty: Nexus assigns one.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// A short name, "user:<subject>" or "agent:<id>".
+    #[prost(string, tag="2")]
+    pub owner: ::prost::alloc::string::String,
+    /// -100 to 100; higher runs first.
+    #[prost(int32, tag="3")]
+    pub priority: i32,
+    /// "main" (default), "background" or "build".
+    #[prost(string, tag="4")]
+    pub lane: ::prost::alloc::string::String,
+    /// What the job's time counts as in usage reports. Not for builds.
+    #[prost(string, tag="5")]
+    pub kind: ::prost::alloc::string::String,
+    /// At most 2000 characters.
+    #[prost(string, tag="6")]
+    pub notes: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="7")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// "baseline", "stopped", "any", or an object that edits the server, names an
+    /// engine or names an engine state. Not for builds.
+    #[prost(message, optional, tag="8")]
+    pub server: ::core::option::Option<::pbjson_types::Value>,
+    /// 1 to 20. Not for builds.
+    #[prost(message, repeated, tag="9")]
+    pub steps: ::prost::alloc::vec::Vec<JobStep>,
+    #[prost(message, optional, tag="10")]
+    pub guards: ::core::option::Option<JobGuards>,
+    #[prost(message, optional, tag="11")]
+    pub notify: ::core::option::Option<JobNotify>,
+    /// "auto", or {performance_level?, <clock>: MHz or \[MHz\]}.
+    #[prost(message, optional, tag="12")]
+    pub gpu_clocks: ::core::option::Option<::pbjson_types::Value>,
+    /// 0 to 60. Absent: the daemon's setting.
+    #[prost(int32, optional, tag="13")]
+    pub gpu_settle_s: ::core::option::Option<i32>,
+    /// CEL expression; the job waits until it is true.
+    #[prost(string, tag="14")]
+    pub start_when: ::prost::alloc::string::String,
+    /// IDs of jobs that must be done first.
+    #[prost(string, repeated, tag="15")]
+    pub start_after: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// No build runs beside the job. Absent: the daemon's setting for the lane. Not
+    /// for builds.
+    #[prost(bool, optional, tag="16")]
+    pub quiet: ::core::option::Option<bool>,
+    /// Implies lane "build".
+    #[prost(message, optional, tag="17")]
+    pub build: ::core::option::Option<JobBuild>,
+    /// Builds only.
+    #[prost(message, optional, tag="18")]
+    pub output_sink: ::core::option::Option<JobOutputSink>,
+    /// {selector, device_classes, capabilities, tolerations}, or
+    /// {cluster: true, machines?}. In Job.spec: {selector?, lane, device_classes?,
+    /// capabilities?, tolerations?, doc}, where doc is the job as submitted.
+    #[prost(message, optional, tag="19")]
+    pub place: ::core::option::Option<::pbjson_types::Struct>,
+    /// "gpu", "npu" or "rdma".
+    #[prost(string, repeated, tag="20")]
+    pub device_classes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="21")]
+    pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Each is "key[=value][:Effect]", "*" or a JobToleration object.
+    #[prost(message, repeated, tag="22")]
+    pub tolerations: ::prost::alloc::vec::Vec<::pbjson_types::Value>,
+    /// Agent the job runs for.
+    #[prost(string, tag="23")]
+    pub principal: ::prost::alloc::string::String,
+    /// Not for builds.
+    ///
+    /// `lease` is left out: only Nexus daemons use it between themselves.
+    #[prost(message, repeated, tag="24")]
+    pub remote_devices: ::prost::alloc::vec::Vec<RemoteDeviceSelector>,
+}
+/// JobStep is one run of an allowed tool.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobStep {
+    #[prost(string, tag="1")]
+    pub tool: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub args: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// 1 to 2880. Absent: guards.step_timeout_min.
+    #[prost(double, tag="3")]
+    pub timeout_min: f64,
+    /// Stops a step that made no progress for this long, 1 to 1440. Absent: never.
+    #[prost(double, tag="4")]
+    pub stall_fail_min: f64,
+    /// Replaces the job's gpu_clocks for this step.
+    #[prost(message, optional, tag="5")]
+    pub gpu_clocks: ::core::option::Option<::pbjson_types::Value>,
+    #[prost(message, optional, tag="6")]
+    pub disk: ::core::option::Option<JobStepDisk>,
+    /// CEL expression; true skips the step.
+    #[prost(string, tag="7")]
+    pub skip_when: ::prost::alloc::string::String,
+    /// CEL expression checked after exit code 0; false fails the step.
+    #[prost(string, tag="8")]
+    pub pass_when: ::prost::alloc::string::String,
+}
+/// JobStepDisk is how much a step will write to a volume.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobStepDisk {
+    #[prost(string, tag="1")]
+    pub volume: ::prost::alloc::string::String,
+    #[prost(double, tag="2")]
+    pub expect_gib: f64,
+}
+/// JobGuards stop a step. An absent guard uses the daemon's default.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct JobGuards {
+    /// 0 to 512; 0 turns the guard off.
+    #[prost(double, optional, tag="1")]
+    pub min_mem_available_gib: ::core::option::Option<f64>,
+    /// 1 to 2880.
+    #[prost(double, tag="2")]
+    pub step_timeout_min: f64,
+    /// 1 to 2880.
+    #[prost(double, tag="3")]
+    pub job_timeout_min: f64,
+}
+/// JobNotify says where a job's results are posted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobNotify {
+    /// Empty: the daemon's default topic.
+    #[prost(string, tag="1")]
+    pub topic: ::prost::alloc::string::String,
+    /// Post every span. Absent: true.
+    #[prost(bool, optional, tag="2")]
+    pub spans: ::core::option::Option<bool>,
+}
+/// JobBuild is what a build job builds.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobBuild {
+    #[prost(string, tag="1")]
+    pub profile: ::prost::alloc::string::String,
+    /// One of the profile's repositories. Give either repo or url; Job.spec always
+    /// has url.
+    #[prost(string, tag="2")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    /// Full commit ID or an allowed ref name.
+    #[prost(string, tag="4")]
+    pub r#ref: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="5")]
+    pub params: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// At most the profile's, which is the default.
+    #[prost(int32, tag="6")]
+    pub timeout_min: i32,
+    /// Only in Job.spec, filled in from the profile. Nexus refuses it in a request.
+    #[prost(int32, tag="7")]
+    pub memory_gib: i32,
+}
+/// JobToleration is the object form of an entry in SubmitJobRequest.tolerations.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobToleration {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub operator: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub value: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub effect: ::prost::alloc::string::String,
+}
+/// Job is the answer of submit (201), get and cancel.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Job {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(int32, tag="3")]
+    pub priority: i32,
+    /// Order within a priority; 0 until the job is moved.
+    #[prost(int32, tag="4")]
+    pub position: i32,
+    /// 1, or more for a requeued job.
+    #[prost(int32, tag="5")]
+    pub attempt: i32,
+    /// Job ID this job retries.
+    #[prost(string, tag="6")]
+    pub retry_of: ::prost::alloc::string::String,
+    /// Open: "pending", "installing", "running", "collecting", "restoring", "done",
+    /// "failed", "cancelled" or "paused".
+    #[prost(string, tag="7")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub server_key: ::prost::alloc::string::String,
+    /// Open error code; run.error_detail has the text.
+    #[prost(string, tag="9")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(bool, tag="10")]
+    pub cancel_requested: bool,
+    #[prost(string, tag="11")]
+    pub submitted_at: ::prost::alloc::string::String,
+    #[prost(string, tag="12")]
+    pub started_at: ::prost::alloc::string::String,
+    #[prost(string, tag="13")]
+    pub finished_at: ::prost::alloc::string::String,
+    /// As stored. Nexus also writes keys here that a request may not have
+    /// (engine_state, lease, placed_by, cluster_job, cluster_machines); readers
+    /// ignore them.
+    #[prost(message, optional, tag="14")]
+    pub spec: ::core::option::Option<SubmitJobRequest>,
+    /// What Nexus recorded while running the job. Open: mostly node detail. Parts
+    /// with a type: build.artifacts (ArtifactRef), build.remote (JobRemoteStatus)
+    /// and sink_receipt (OutputSinkReceipt). Byte counts are JSON numbers here.
+    #[prost(message, optional, tag="15")]
+    pub run: ::core::option::Option<::pbjson_types::Struct>,
+    /// Resource the job waits for, and since when.
+    #[prost(string, tag="16")]
+    pub waiting_for: ::prost::alloc::string::String,
+    #[prost(string, tag="17")]
+    pub waiting_since: ::prost::alloc::string::String,
+    /// Why start_when has not started the job: {since, error?}.
+    #[prost(message, optional, tag="18")]
+    pub start_wait: ::core::option::Option<::pbjson_types::Struct>,
+    /// Why a pending job is held back.
+    #[prost(string, tag="19")]
+    pub hold: ::prost::alloc::string::String,
+    /// The jobs of spec.start_after.
+    #[prost(message, repeated, tag="20")]
+    pub dependencies: ::prost::alloc::vec::Vec<JobDependency>,
+    /// Sentence naming the jobs it still waits for.
+    #[prost(string, tag="21")]
+    pub dependency_wait: ::prost::alloc::string::String,
+    /// Only in the answer of submit.
+    #[prost(string, repeated, tag="22")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="23")]
+    pub spans: ::prost::alloc::vec::Vec<JobSpan>,
+    /// How far an active job is.
+    #[prost(message, optional, tag="24")]
+    pub progress: ::core::option::Option<::pbjson_types::Struct>,
+    /// A graceful pause that has not happened yet.
+    #[prost(message, optional, tag="25")]
+    pub pause_pending: ::core::option::Option<::pbjson_types::Struct>,
+    /// The job another machine holds a lease for: {machine, job}.
+    #[prost(message, optional, tag="26")]
+    pub lease_for: ::core::option::Option<::pbjson_types::Struct>,
+    /// Only in state "done", after an upload to output_sink.
+    #[prost(message, optional, tag="27")]
+    pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
+}
+/// JobDependency is one job of start_after.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobDependency {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub state: ::prost::alloc::string::String,
+    /// Newest retry of that job, if any.
+    #[prost(string, tag="3")]
+    pub latest: ::prost::alloc::string::String,
+}
+/// JobSpan is one result a step reported.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobSpan {
+    #[prost(string, tag="1")]
+    pub step: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Any JSON the tool wrote.
+    #[prost(message, optional, tag="3")]
+    pub data: ::core::option::Option<::pbjson_types::Value>,
+}
 /// LabelSelector matches one label. With `has_value` false it matches any job
 /// carrying `key`; with `has_value` true it matches `key` equal to `value`.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
