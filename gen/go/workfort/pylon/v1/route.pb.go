@@ -498,7 +498,9 @@ type Listener struct {
 	// https; unset for http, tcp and udp.
 	TlsMode TlsMode `protobuf:"varint,5,opt,name=tls_mode,json=tlsMode,proto3,enum=workfort.pylon.v1.TlsMode" json:"tls_mode,omitempty"`
 	// Certificate Pylon serves for match.host. Required for https and for tls
-	// with terminate; must be unset otherwise.
+	// with terminate, on create and on update; must be unset otherwise. Pylon
+	// may return it unset for a route stored before this field existed; see
+	// "Certificates" at the top of this file.
 	Certificate   *ListenerCertificate `protobuf:"bytes,6,opt,name=certificate,proto3" json:"certificate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -582,7 +584,7 @@ func (x *Listener) GetCertificate() *ListenerCertificate {
 type ListenerCertificate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Which kind of CA issues it, both over ACME. Required. An open lowercase
-	// string:
+	// string, the same on every route of the project that shares the host:
 	//
 	//	public    a CA that browsers trust everywhere. Needs an explicit grant
 	//	          and is refused for internal names
@@ -1040,7 +1042,8 @@ type RouteStatus struct {
 	State RouteState             `protobuf:"varint,1,opt,name=state,proto3,enum=workfort.pylon.v1.RouteState" json:"state,omitempty"`
 	// Plain-language detail, set when state is failed or pending.
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	// Set only for routes with a Listener.certificate.
+	// Set only for routes with a Listener.certificate, so unset for a route
+	// stored before that field existed.
 	Certificate   *CertificateStatus `protobuf:"bytes,3,opt,name=certificate,proto3" json:"certificate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1097,8 +1100,8 @@ func (x *RouteStatus) GetCertificate() *CertificateStatus {
 	return nil
 }
 
-// CertificateStatus is the state of a route's certificate. Output only. Never
-// carries the certificate's key.
+// CertificateStatus is the state of the certificate of a route's host. Output
+// only. Never carries the certificate's key.
 type CertificateStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// When the certificate Pylon serves expires. Unset until the first one is

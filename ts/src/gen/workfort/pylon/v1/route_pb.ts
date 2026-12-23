@@ -140,7 +140,9 @@ export type Listener = Message<"workfort.pylon.v1.Listener"> & {
 
   /**
    * Certificate Pylon serves for match.host. Required for https and for tls
-   * with terminate; must be unset otherwise.
+   * with terminate, on create and on update; must be unset otherwise. Pylon
+   * may return it unset for a route stored before this field existed; see
+   * "Certificates" at the top of this file.
    *
    * @generated from field: workfort.pylon.v1.ListenerCertificate certificate = 6;
    */
@@ -164,7 +166,7 @@ export const ListenerSchema: GenMessage<Listener> = /*@__PURE__*/
 export type ListenerCertificate = Message<"workfort.pylon.v1.ListenerCertificate"> & {
   /**
    * Which kind of CA issues it, both over ACME. Required. An open lowercase
-   * string:
+   * string, the same on every route of the project that shares the host:
    *
    *   public    a CA that browsers trust everywhere. Needs an explicit grant
    *             and is refused for internal names
@@ -415,7 +417,8 @@ export type RouteStatus = Message<"workfort.pylon.v1.RouteStatus"> & {
   message: string;
 
   /**
-   * Set only for routes with a Listener.certificate.
+   * Set only for routes with a Listener.certificate, so unset for a route
+   * stored before that field existed.
    *
    * @generated from field: workfort.pylon.v1.CertificateStatus certificate = 3;
    */
@@ -430,8 +433,8 @@ export const RouteStatusSchema: GenMessage<RouteStatus> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_route, 9);
 
 /**
- * CertificateStatus is the state of a route's certificate. Output only. Never
- * carries the certificate's key.
+ * CertificateStatus is the state of the certificate of a route's host. Output
+ * only. Never carries the certificate's key.
  *
  * @generated from message workfort.pylon.v1.CertificateStatus
  */

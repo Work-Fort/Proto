@@ -331,7 +331,9 @@ pub struct Listener {
     #[prost(enumeration="TlsMode", tag="5")]
     pub tls_mode: i32,
     /// Certificate Pylon serves for match.host. Required for https and for tls
-    /// with terminate; must be unset otherwise.
+    /// with terminate, on create and on update; must be unset otherwise. Pylon
+    /// may return it unset for a route stored before this field existed; see
+    /// "Certificates" at the top of this file.
     #[prost(message, optional, tag="6")]
     pub certificate: ::core::option::Option<ListenerCertificate>,
 }
@@ -341,7 +343,7 @@ pub struct Listener {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListenerCertificate {
     /// Which kind of CA issues it, both over ACME. Required. An open lowercase
-    /// string:
+    /// string, the same on every route of the project that shares the host:
     ///
     ///    public    a CA that browsers trust everywhere. Needs an explicit grant
     ///              and is refused for internal names
@@ -458,12 +460,13 @@ pub struct RouteStatus {
     /// Plain-language detail, set when state is failed or pending.
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
-    /// Set only for routes with a Listener.certificate.
+    /// Set only for routes with a Listener.certificate, so unset for a route
+    /// stored before that field existed.
     #[prost(message, optional, tag="3")]
     pub certificate: ::core::option::Option<CertificateStatus>,
 }
-/// CertificateStatus is the state of a route's certificate. Output only. Never
-/// carries the certificate's key.
+/// CertificateStatus is the state of the certificate of a route's host. Output
+/// only. Never carries the certificate's key.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CertificateStatus {
     /// When the certificate Pylon serves expires. Unset until the first one is
@@ -654,8 +657,18 @@ pub struct RouteError {
 // ACME. The service behind the route never handles a certificate or key, and
 // no API returns a key.
 //
-// The certificate is for exactly ListenerMatch.host: one certificate per
-// route, no wildcards. ListenerCertificate.source says which CA issues it.
+// The certificate is for exactly ListenerMatch.host: one certificate per host
+// name, no wildcards. ListenerCertificate.source says which CA issues it.
+// Routes of one project that share a host (for example with different path
+// prefixes) share its certificate, so they must name the same source. A route
+// that names a different one gets invalid_route with RouteError.field
+// "route.listener.certificate.source".
+//
+// Listener.certificate is required on create and on update. A route stored
+// before the field existed may have it unset: Pylon keeps serving that route
+// from the certificate files the operator provides (<host>.crt and
+// <host>.key), and its RouteStatus.certificate is unset. Its next update must
+// set the field.
 //
 // A route is pending until its first certificate is issued, and failed when
 // issuance is denied, with the reason in RouteStatus.message. A failed
@@ -715,7 +728,9 @@ pub struct RouteError {
 //                                   "nexus"
 //                                 - a certificate that is missing where
 //                                   required, set where it must be unset, or
-//                                   has an empty or unknown source
+//                                   has an empty or unknown source, or a
+//                                   source that differs from the project's
+//                                   other routes on the same host
 //                                 - a static bundle behind a tcp, tls or udp
 //                                   listener
 //                                 - a ticket route whose host isn't exactly
