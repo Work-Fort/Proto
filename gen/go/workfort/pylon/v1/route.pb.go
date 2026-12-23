@@ -150,7 +150,8 @@ const (
 	// terminate. Never allowed for tls.
 	TlsMode_TLS_MODE_UNSPECIFIED TlsMode = 0
 	// Pylon reads only the SNI name and forwards the TLS stream unchanged; the
-	// upstream holds the certificate.
+	// upstream holds the certificate. Refused for endpoints with source
+	// "nexus"; see "Certificates" at the top of this file.
 	TlsMode_TLS_MODE_PASSTHROUGH TlsMode = 1
 	// Pylon ends TLS with the route's certificate and forwards the plain
 	// stream.
@@ -492,7 +493,10 @@ type Listener struct {
 	Match *ListenerMatch `protobuf:"bytes,4,opt,name=match,proto3" json:"match,omitempty"`
 	// Required for tls (passthrough or terminate). Unset or terminate for
 	// https; unset for http, tcp and udp.
-	TlsMode       TlsMode `protobuf:"varint,5,opt,name=tls_mode,json=tlsMode,proto3,enum=workfort.pylon.v1.TlsMode" json:"tls_mode,omitempty"`
+	TlsMode TlsMode `protobuf:"varint,5,opt,name=tls_mode,json=tlsMode,proto3,enum=workfort.pylon.v1.TlsMode" json:"tls_mode,omitempty"`
+	// Certificate Pylon serves for match.host. Required for https and for tls
+	// with terminate; must be unset otherwise.
+	Certificate   *ListenerCertificate `protobuf:"bytes,6,opt,name=certificate,proto3" json:"certificate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -562,6 +566,66 @@ func (x *Listener) GetTlsMode() TlsMode {
 	return TlsMode_TLS_MODE_UNSPECIFIED
 }
 
+func (x *Listener) GetCertificate() *ListenerCertificate {
+	if x != nil {
+		return x.Certificate
+	}
+	return nil
+}
+
+// ListenerCertificate says how Pylon gets a listener's certificate. The name
+// on it is always ListenerMatch.host; see "Certificates" at the top of this
+// file.
+type ListenerCertificate struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Which kind of CA issues it, both over ACME. Required. An open lowercase
+	// string:
+	//
+	//	public    a CA that browsers trust everywhere. Needs an explicit grant
+	//	          and is refused for internal names
+	//	internal  the installation's own CA, for names under the hosted suffix
+	Source        string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListenerCertificate) Reset() {
+	*x = ListenerCertificate{}
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListenerCertificate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListenerCertificate) ProtoMessage() {}
+
+func (x *ListenerCertificate) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListenerCertificate.ProtoReflect.Descriptor instead.
+func (*ListenerCertificate) Descriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListenerCertificate) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
 // ListenerBind is the interface a listener binds to.
 type ListenerBind struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -576,7 +640,7 @@ type ListenerBind struct {
 
 func (x *ListenerBind) Reset() {
 	*x = ListenerBind{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -588,7 +652,7 @@ func (x *ListenerBind) String() string {
 func (*ListenerBind) ProtoMessage() {}
 
 func (x *ListenerBind) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -601,7 +665,7 @@ func (x *ListenerBind) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenerBind.ProtoReflect.Descriptor instead.
 func (*ListenerBind) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{2}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListenerBind) GetScope() BindScope {
@@ -635,7 +699,7 @@ type ListenerMatch struct {
 
 func (x *ListenerMatch) Reset() {
 	*x = ListenerMatch{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -647,7 +711,7 @@ func (x *ListenerMatch) String() string {
 func (*ListenerMatch) ProtoMessage() {}
 
 func (x *ListenerMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -660,7 +724,7 @@ func (x *ListenerMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenerMatch.ProtoReflect.Descriptor instead.
 func (*ListenerMatch) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{3}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListenerMatch) GetHost() string {
@@ -691,7 +755,7 @@ type Upstream struct {
 
 func (x *Upstream) Reset() {
 	*x = Upstream{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +767,7 @@ func (x *Upstream) String() string {
 func (*Upstream) ProtoMessage() {}
 
 func (x *Upstream) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +780,7 @@ func (x *Upstream) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Upstream.ProtoReflect.Descriptor instead.
 func (*Upstream) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{4}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Upstream) GetKind() isUpstream_Kind {
@@ -782,7 +846,7 @@ type StaticBundle struct {
 
 func (x *StaticBundle) Reset() {
 	*x = StaticBundle{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[5]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +858,7 @@ func (x *StaticBundle) String() string {
 func (*StaticBundle) ProtoMessage() {}
 
 func (x *StaticBundle) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[5]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +871,7 @@ func (x *StaticBundle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StaticBundle.ProtoReflect.Descriptor instead.
 func (*StaticBundle) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{5}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *StaticBundle) GetAppId() string {
@@ -850,7 +914,7 @@ type ServiceEndpoint struct {
 
 func (x *ServiceEndpoint) Reset() {
 	*x = ServiceEndpoint{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[6]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -862,7 +926,7 @@ func (x *ServiceEndpoint) String() string {
 func (*ServiceEndpoint) ProtoMessage() {}
 
 func (x *ServiceEndpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[6]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -875,7 +939,7 @@ func (x *ServiceEndpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceEndpoint.ProtoReflect.Descriptor instead.
 func (*ServiceEndpoint) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{6}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ServiceEndpoint) GetEndpointId() string {
@@ -916,7 +980,7 @@ type Access struct {
 
 func (x *Access) Reset() {
 	*x = Access{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[7]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -928,7 +992,7 @@ func (x *Access) String() string {
 func (*Access) ProtoMessage() {}
 
 func (x *Access) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[7]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -941,7 +1005,7 @@ func (x *Access) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Access.ProtoReflect.Descriptor instead.
 func (*Access) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{7}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Access) GetMode() RouteAccessMode {
@@ -970,14 +1034,16 @@ type RouteStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	State RouteState             `protobuf:"varint,1,opt,name=state,proto3,enum=workfort.pylon.v1.RouteState" json:"state,omitempty"`
 	// Plain-language detail, set when state is failed or pending.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	// Set only for routes with a Listener.certificate.
+	Certificate   *CertificateStatus `protobuf:"bytes,3,opt,name=certificate,proto3" json:"certificate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RouteStatus) Reset() {
 	*x = RouteStatus{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[8]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -989,7 +1055,7 @@ func (x *RouteStatus) String() string {
 func (*RouteStatus) ProtoMessage() {}
 
 func (x *RouteStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[8]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1002,7 +1068,7 @@ func (x *RouteStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteStatus.ProtoReflect.Descriptor instead.
 func (*RouteStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{8}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RouteStatus) GetState() RouteState {
@@ -1019,6 +1085,81 @@ func (x *RouteStatus) GetMessage() string {
 	return ""
 }
 
+func (x *RouteStatus) GetCertificate() *CertificateStatus {
+	if x != nil {
+		return x.Certificate
+	}
+	return nil
+}
+
+// CertificateStatus is the state of a route's certificate. Output only. Never
+// carries the certificate's key.
+type CertificateStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// When the certificate Pylon serves expires. Unset until the first one is
+	// issued.
+	NotAfter *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=not_after,json=notAfter,proto3" json:"not_after,omitempty"`
+	// Source of the certificate Pylon serves, or of the one it is requesting
+	// while there is none yet. Same values as ListenerCertificate.source.
+	Source string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	// Plain-language error of the last issuance or renewal attempt. Empty when
+	// that attempt succeeded or none has finished. Never carries secrets.
+	LastError     string `protobuf:"bytes,3,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CertificateStatus) Reset() {
+	*x = CertificateStatus{}
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CertificateStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CertificateStatus) ProtoMessage() {}
+
+func (x *CertificateStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CertificateStatus.ProtoReflect.Descriptor instead.
+func (*CertificateStatus) Descriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CertificateStatus) GetNotAfter() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NotAfter
+	}
+	return nil
+}
+
+func (x *CertificateStatus) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *CertificateStatus) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
 // CreateRouteRequest adds a route. Output-only fields of route are ignored.
 type CreateRouteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1029,7 +1170,7 @@ type CreateRouteRequest struct {
 
 func (x *CreateRouteRequest) Reset() {
 	*x = CreateRouteRequest{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[9]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1182,7 @@ func (x *CreateRouteRequest) String() string {
 func (*CreateRouteRequest) ProtoMessage() {}
 
 func (x *CreateRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[9]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1195,7 @@ func (x *CreateRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRouteRequest.ProtoReflect.Descriptor instead.
 func (*CreateRouteRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{9}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreateRouteRequest) GetRoute() *Route {
@@ -1074,7 +1215,7 @@ type CreateRouteResponse struct {
 
 func (x *CreateRouteResponse) Reset() {
 	*x = CreateRouteResponse{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[10]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1086,7 +1227,7 @@ func (x *CreateRouteResponse) String() string {
 func (*CreateRouteResponse) ProtoMessage() {}
 
 func (x *CreateRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[10]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1099,7 +1240,7 @@ func (x *CreateRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRouteResponse.ProtoReflect.Descriptor instead.
 func (*CreateRouteResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{10}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateRouteResponse) GetRoute() *Route {
@@ -1120,7 +1261,7 @@ type GetRouteRequest struct {
 
 func (x *GetRouteRequest) Reset() {
 	*x = GetRouteRequest{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[11]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1132,7 +1273,7 @@ func (x *GetRouteRequest) String() string {
 func (*GetRouteRequest) ProtoMessage() {}
 
 func (x *GetRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[11]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1145,7 +1286,7 @@ func (x *GetRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRouteRequest.ProtoReflect.Descriptor instead.
 func (*GetRouteRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{11}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetRouteRequest) GetId() string {
@@ -1165,7 +1306,7 @@ type GetRouteResponse struct {
 
 func (x *GetRouteResponse) Reset() {
 	*x = GetRouteResponse{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[12]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1177,7 +1318,7 @@ func (x *GetRouteResponse) String() string {
 func (*GetRouteResponse) ProtoMessage() {}
 
 func (x *GetRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[12]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1190,7 +1331,7 @@ func (x *GetRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRouteResponse.ProtoReflect.Descriptor instead.
 func (*GetRouteResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{12}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetRouteResponse) GetRoute() *Route {
@@ -1215,7 +1356,7 @@ type ListRoutesRequest struct {
 
 func (x *ListRoutesRequest) Reset() {
 	*x = ListRoutesRequest{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[13]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1227,7 +1368,7 @@ func (x *ListRoutesRequest) String() string {
 func (*ListRoutesRequest) ProtoMessage() {}
 
 func (x *ListRoutesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[13]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1240,7 +1381,7 @@ func (x *ListRoutesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoutesRequest.ProtoReflect.Descriptor instead.
 func (*ListRoutesRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{13}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListRoutesRequest) GetProjectId() string {
@@ -1276,7 +1417,7 @@ type ListRoutesResponse struct {
 
 func (x *ListRoutesResponse) Reset() {
 	*x = ListRoutesResponse{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[14]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1288,7 +1429,7 @@ func (x *ListRoutesResponse) String() string {
 func (*ListRoutesResponse) ProtoMessage() {}
 
 func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[14]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1301,7 +1442,7 @@ func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoutesResponse.ProtoReflect.Descriptor instead.
 func (*ListRoutesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{14}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListRoutesResponse) GetRoutes() []*Route {
@@ -1337,7 +1478,7 @@ type UpdateRouteRequest struct {
 
 func (x *UpdateRouteRequest) Reset() {
 	*x = UpdateRouteRequest{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[15]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1490,7 @@ func (x *UpdateRouteRequest) String() string {
 func (*UpdateRouteRequest) ProtoMessage() {}
 
 func (x *UpdateRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[15]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1503,7 @@ func (x *UpdateRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRouteRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRouteRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{15}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateRouteRequest) GetId() string {
@@ -1403,7 +1544,7 @@ type UpdateRouteResponse struct {
 
 func (x *UpdateRouteResponse) Reset() {
 	*x = UpdateRouteResponse{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[16]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1415,7 +1556,7 @@ func (x *UpdateRouteResponse) String() string {
 func (*UpdateRouteResponse) ProtoMessage() {}
 
 func (x *UpdateRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[16]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1428,7 +1569,7 @@ func (x *UpdateRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRouteResponse.ProtoReflect.Descriptor instead.
 func (*UpdateRouteResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{16}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UpdateRouteResponse) GetRoute() *Route {
@@ -1449,7 +1590,7 @@ type DeleteRouteRequest struct {
 
 func (x *DeleteRouteRequest) Reset() {
 	*x = DeleteRouteRequest{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[17]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1461,7 +1602,7 @@ func (x *DeleteRouteRequest) String() string {
 func (*DeleteRouteRequest) ProtoMessage() {}
 
 func (x *DeleteRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[17]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1474,7 +1615,7 @@ func (x *DeleteRouteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRouteRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRouteRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{17}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeleteRouteRequest) GetId() string {
@@ -1493,7 +1634,7 @@ type DeleteRouteResponse struct {
 
 func (x *DeleteRouteResponse) Reset() {
 	*x = DeleteRouteResponse{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[18]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1505,7 +1646,7 @@ func (x *DeleteRouteResponse) String() string {
 func (*DeleteRouteResponse) ProtoMessage() {}
 
 func (x *DeleteRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[18]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1518,7 +1659,7 @@ func (x *DeleteRouteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRouteResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRouteResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{18}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{20}
 }
 
 // RouteError is the body of a refused route request.
@@ -1529,7 +1670,8 @@ type RouteError struct {
 	// Plain-language explanation. Never carries secrets.
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	// Field the error is about, as a path (for example
-	// "route.listener.path_prefix"). Set with invalid_route.
+	// "route.listener.path_prefix"). Set with invalid_route and
+	// name_not_allowed.
 	Field         string `protobuf:"bytes,3,opt,name=field,proto3" json:"field,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1537,7 +1679,7 @@ type RouteError struct {
 
 func (x *RouteError) Reset() {
 	*x = RouteError{}
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[19]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1549,7 +1691,7 @@ func (x *RouteError) String() string {
 func (*RouteError) ProtoMessage() {}
 
 func (x *RouteError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_route_proto_msgTypes[19]
+	mi := &file_workfort_pylon_v1_route_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1562,7 +1704,7 @@ func (x *RouteError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteError.ProtoReflect.Descriptor instead.
 func (*RouteError) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{19}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RouteError) GetCode() string {
@@ -1605,13 +1747,16 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x80\x02\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xca\x02\n" +
 	"\bListener\x123\n" +
 	"\x04bind\x18\x01 \x01(\v2\x1f.workfort.pylon.v1.ListenerBindR\x04bind\x12<\n" +
 	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\x12\x12\n" +
 	"\x04port\x18\x03 \x01(\rR\x04port\x126\n" +
 	"\x05match\x18\x04 \x01(\v2 .workfort.pylon.v1.ListenerMatchR\x05match\x125\n" +
-	"\btls_mode\x18\x05 \x01(\x0e2\x1a.workfort.pylon.v1.TlsModeR\atlsMode\"\\\n" +
+	"\btls_mode\x18\x05 \x01(\x0e2\x1a.workfort.pylon.v1.TlsModeR\atlsMode\x12H\n" +
+	"\vcertificate\x18\x06 \x01(\v2&.workfort.pylon.v1.ListenerCertificateR\vcertificate\"-\n" +
+	"\x13ListenerCertificate\x12\x16\n" +
+	"\x06source\x18\x01 \x01(\tR\x06source\"\\\n" +
 	"\fListenerBind\x122\n" +
 	"\x05scope\x18\x01 \x01(\x0e2\x1c.workfort.pylon.v1.BindScopeR\x05scope\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\"D\n" +
@@ -1637,10 +1782,16 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"\n" +
 	"policy_ref\x18\x02 \x01(\tR\tpolicyRef\x12-\n" +
 	"\x10required_role_id\x18\x03 \x01(\tH\x00R\x0erequiredRoleId\x88\x01\x01B\x13\n" +
-	"\x11_required_role_id\"\\\n" +
+	"\x11_required_role_id\"\xa4\x01\n" +
 	"\vRouteStatus\x123\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1d.workfort.pylon.v1.RouteStateR\x05state\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"D\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12F\n" +
+	"\vcertificate\x18\x03 \x01(\v2$.workfort.pylon.v1.CertificateStatusR\vcertificate\"\x83\x01\n" +
+	"\x11CertificateStatus\x127\n" +
+	"\tnot_after\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\bnotAfter\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\x03 \x01(\tR\tlastError\"D\n" +
 	"\x12CreateRouteRequest\x12.\n" +
 	"\x05route\x18\x01 \x01(\v2\x18.workfort.pylon.v1.RouteR\x05route\"E\n" +
 	"\x13CreateRouteResponse\x12.\n" +
@@ -1716,7 +1867,7 @@ func file_workfort_pylon_v1_route_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_pylon_v1_route_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_workfort_pylon_v1_route_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_workfort_pylon_v1_route_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_workfort_pylon_v1_route_proto_goTypes = []any{
 	(RouteProtocol)(0),            // 0: workfort.pylon.v1.RouteProtocol
 	(BindScope)(0),                // 1: workfort.pylon.v1.BindScope
@@ -1725,54 +1876,59 @@ var file_workfort_pylon_v1_route_proto_goTypes = []any{
 	(RouteState)(0),               // 4: workfort.pylon.v1.RouteState
 	(*Route)(nil),                 // 5: workfort.pylon.v1.Route
 	(*Listener)(nil),              // 6: workfort.pylon.v1.Listener
-	(*ListenerBind)(nil),          // 7: workfort.pylon.v1.ListenerBind
-	(*ListenerMatch)(nil),         // 8: workfort.pylon.v1.ListenerMatch
-	(*Upstream)(nil),              // 9: workfort.pylon.v1.Upstream
-	(*StaticBundle)(nil),          // 10: workfort.pylon.v1.StaticBundle
-	(*ServiceEndpoint)(nil),       // 11: workfort.pylon.v1.ServiceEndpoint
-	(*Access)(nil),                // 12: workfort.pylon.v1.Access
-	(*RouteStatus)(nil),           // 13: workfort.pylon.v1.RouteStatus
-	(*CreateRouteRequest)(nil),    // 14: workfort.pylon.v1.CreateRouteRequest
-	(*CreateRouteResponse)(nil),   // 15: workfort.pylon.v1.CreateRouteResponse
-	(*GetRouteRequest)(nil),       // 16: workfort.pylon.v1.GetRouteRequest
-	(*GetRouteResponse)(nil),      // 17: workfort.pylon.v1.GetRouteResponse
-	(*ListRoutesRequest)(nil),     // 18: workfort.pylon.v1.ListRoutesRequest
-	(*ListRoutesResponse)(nil),    // 19: workfort.pylon.v1.ListRoutesResponse
-	(*UpdateRouteRequest)(nil),    // 20: workfort.pylon.v1.UpdateRouteRequest
-	(*UpdateRouteResponse)(nil),   // 21: workfort.pylon.v1.UpdateRouteResponse
-	(*DeleteRouteRequest)(nil),    // 22: workfort.pylon.v1.DeleteRouteRequest
-	(*DeleteRouteResponse)(nil),   // 23: workfort.pylon.v1.DeleteRouteResponse
-	(*RouteError)(nil),            // 24: workfort.pylon.v1.RouteError
-	(*timestamppb.Timestamp)(nil), // 25: google.protobuf.Timestamp
+	(*ListenerCertificate)(nil),   // 7: workfort.pylon.v1.ListenerCertificate
+	(*ListenerBind)(nil),          // 8: workfort.pylon.v1.ListenerBind
+	(*ListenerMatch)(nil),         // 9: workfort.pylon.v1.ListenerMatch
+	(*Upstream)(nil),              // 10: workfort.pylon.v1.Upstream
+	(*StaticBundle)(nil),          // 11: workfort.pylon.v1.StaticBundle
+	(*ServiceEndpoint)(nil),       // 12: workfort.pylon.v1.ServiceEndpoint
+	(*Access)(nil),                // 13: workfort.pylon.v1.Access
+	(*RouteStatus)(nil),           // 14: workfort.pylon.v1.RouteStatus
+	(*CertificateStatus)(nil),     // 15: workfort.pylon.v1.CertificateStatus
+	(*CreateRouteRequest)(nil),    // 16: workfort.pylon.v1.CreateRouteRequest
+	(*CreateRouteResponse)(nil),   // 17: workfort.pylon.v1.CreateRouteResponse
+	(*GetRouteRequest)(nil),       // 18: workfort.pylon.v1.GetRouteRequest
+	(*GetRouteResponse)(nil),      // 19: workfort.pylon.v1.GetRouteResponse
+	(*ListRoutesRequest)(nil),     // 20: workfort.pylon.v1.ListRoutesRequest
+	(*ListRoutesResponse)(nil),    // 21: workfort.pylon.v1.ListRoutesResponse
+	(*UpdateRouteRequest)(nil),    // 22: workfort.pylon.v1.UpdateRouteRequest
+	(*UpdateRouteResponse)(nil),   // 23: workfort.pylon.v1.UpdateRouteResponse
+	(*DeleteRouteRequest)(nil),    // 24: workfort.pylon.v1.DeleteRouteRequest
+	(*DeleteRouteResponse)(nil),   // 25: workfort.pylon.v1.DeleteRouteResponse
+	(*RouteError)(nil),            // 26: workfort.pylon.v1.RouteError
+	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
 }
 var file_workfort_pylon_v1_route_proto_depIdxs = []int32{
 	6,  // 0: workfort.pylon.v1.Route.listener:type_name -> workfort.pylon.v1.Listener
-	9,  // 1: workfort.pylon.v1.Route.upstream:type_name -> workfort.pylon.v1.Upstream
-	12, // 2: workfort.pylon.v1.Route.access:type_name -> workfort.pylon.v1.Access
-	13, // 3: workfort.pylon.v1.Route.status:type_name -> workfort.pylon.v1.RouteStatus
-	25, // 4: workfort.pylon.v1.Route.created_at:type_name -> google.protobuf.Timestamp
-	25, // 5: workfort.pylon.v1.Route.updated_at:type_name -> google.protobuf.Timestamp
-	7,  // 6: workfort.pylon.v1.Listener.bind:type_name -> workfort.pylon.v1.ListenerBind
+	10, // 1: workfort.pylon.v1.Route.upstream:type_name -> workfort.pylon.v1.Upstream
+	13, // 2: workfort.pylon.v1.Route.access:type_name -> workfort.pylon.v1.Access
+	14, // 3: workfort.pylon.v1.Route.status:type_name -> workfort.pylon.v1.RouteStatus
+	27, // 4: workfort.pylon.v1.Route.created_at:type_name -> google.protobuf.Timestamp
+	27, // 5: workfort.pylon.v1.Route.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 6: workfort.pylon.v1.Listener.bind:type_name -> workfort.pylon.v1.ListenerBind
 	0,  // 7: workfort.pylon.v1.Listener.protocol:type_name -> workfort.pylon.v1.RouteProtocol
-	8,  // 8: workfort.pylon.v1.Listener.match:type_name -> workfort.pylon.v1.ListenerMatch
+	9,  // 8: workfort.pylon.v1.Listener.match:type_name -> workfort.pylon.v1.ListenerMatch
 	2,  // 9: workfort.pylon.v1.Listener.tls_mode:type_name -> workfort.pylon.v1.TlsMode
-	1,  // 10: workfort.pylon.v1.ListenerBind.scope:type_name -> workfort.pylon.v1.BindScope
-	10, // 11: workfort.pylon.v1.Upstream.static_bundle:type_name -> workfort.pylon.v1.StaticBundle
-	11, // 12: workfort.pylon.v1.Upstream.service_endpoint:type_name -> workfort.pylon.v1.ServiceEndpoint
-	0,  // 13: workfort.pylon.v1.ServiceEndpoint.protocol:type_name -> workfort.pylon.v1.RouteProtocol
-	3,  // 14: workfort.pylon.v1.Access.mode:type_name -> workfort.pylon.v1.RouteAccessMode
-	4,  // 15: workfort.pylon.v1.RouteStatus.state:type_name -> workfort.pylon.v1.RouteState
-	5,  // 16: workfort.pylon.v1.CreateRouteRequest.route:type_name -> workfort.pylon.v1.Route
-	5,  // 17: workfort.pylon.v1.CreateRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	5,  // 18: workfort.pylon.v1.GetRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	5,  // 19: workfort.pylon.v1.ListRoutesResponse.routes:type_name -> workfort.pylon.v1.Route
-	5,  // 20: workfort.pylon.v1.UpdateRouteRequest.route:type_name -> workfort.pylon.v1.Route
-	5,  // 21: workfort.pylon.v1.UpdateRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	7,  // 10: workfort.pylon.v1.Listener.certificate:type_name -> workfort.pylon.v1.ListenerCertificate
+	1,  // 11: workfort.pylon.v1.ListenerBind.scope:type_name -> workfort.pylon.v1.BindScope
+	11, // 12: workfort.pylon.v1.Upstream.static_bundle:type_name -> workfort.pylon.v1.StaticBundle
+	12, // 13: workfort.pylon.v1.Upstream.service_endpoint:type_name -> workfort.pylon.v1.ServiceEndpoint
+	0,  // 14: workfort.pylon.v1.ServiceEndpoint.protocol:type_name -> workfort.pylon.v1.RouteProtocol
+	3,  // 15: workfort.pylon.v1.Access.mode:type_name -> workfort.pylon.v1.RouteAccessMode
+	4,  // 16: workfort.pylon.v1.RouteStatus.state:type_name -> workfort.pylon.v1.RouteState
+	15, // 17: workfort.pylon.v1.RouteStatus.certificate:type_name -> workfort.pylon.v1.CertificateStatus
+	27, // 18: workfort.pylon.v1.CertificateStatus.not_after:type_name -> google.protobuf.Timestamp
+	5,  // 19: workfort.pylon.v1.CreateRouteRequest.route:type_name -> workfort.pylon.v1.Route
+	5,  // 20: workfort.pylon.v1.CreateRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	5,  // 21: workfort.pylon.v1.GetRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	5,  // 22: workfort.pylon.v1.ListRoutesResponse.routes:type_name -> workfort.pylon.v1.Route
+	5,  // 23: workfort.pylon.v1.UpdateRouteRequest.route:type_name -> workfort.pylon.v1.Route
+	5,  // 24: workfort.pylon.v1.UpdateRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_route_proto_init() }
@@ -1780,19 +1936,19 @@ func file_workfort_pylon_v1_route_proto_init() {
 	if File_workfort_pylon_v1_route_proto != nil {
 		return
 	}
-	file_workfort_pylon_v1_route_proto_msgTypes[4].OneofWrappers = []any{
+	file_workfort_pylon_v1_route_proto_msgTypes[5].OneofWrappers = []any{
 		(*Upstream_StaticBundle)(nil),
 		(*Upstream_ServiceEndpoint)(nil),
 	}
-	file_workfort_pylon_v1_route_proto_msgTypes[7].OneofWrappers = []any{}
-	file_workfort_pylon_v1_route_proto_msgTypes[15].OneofWrappers = []any{}
+	file_workfort_pylon_v1_route_proto_msgTypes[8].OneofWrappers = []any{}
+	file_workfort_pylon_v1_route_proto_msgTypes[17].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_route_proto_rawDesc), len(file_workfort_pylon_v1_route_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -11,6 +11,7 @@ import {
   RouteErrorSchema,
   RouteProtocol,
   RouteSchema,
+  RouteState,
   TlsMode,
 } from "./index.js";
 
@@ -45,6 +46,28 @@ describe("pylon route contract (public entry)", () => {
       expect(route.upstream.kind.value.appId).toBe("app_handbook");
       expect(route.upstream.kind.value.digest).toMatch(/^[0-9a-f]{64}$/);
     }
+  });
+
+  it("reads public and internal certificates and their status", () => {
+    const site = read(GetRouteResponseSchema, "pylon/v1/get_route_response_static_site.json").route!;
+    expect(site.listener?.certificate?.source).toBe("public");
+    expect(site.status?.certificate?.source).toBe("public");
+    expect(site.status?.certificate?.notAfter).toBeDefined();
+    expect(site.status?.certificate?.lastError).toBe("");
+
+    const admin = read(CreateRouteRequestSchema, "pylon/v1/create_route_request_role.json").route!;
+    expect(admin.listener?.certificate?.source).toBe("internal");
+
+    const denied = read(GetRouteResponseSchema, "pylon/v1/get_route_response_certificate_denied.json").route!;
+    expect(denied.status?.state).toBe(RouteState.FAILED);
+    expect(denied.status?.certificate?.notAfter).toBeUndefined();
+    expect(denied.status?.certificate?.lastError).not.toBe("");
+  });
+
+  it("reads a refused host name", () => {
+    const err = read(RouteErrorSchema, "pylon/v1/route_error_name_not_allowed.json");
+    expect(err.code).toBe("name_not_allowed");
+    expect(err.field).toBe("route.listener.match.host");
   });
 
   it("gives raw socket routes network policy access and no match", () => {

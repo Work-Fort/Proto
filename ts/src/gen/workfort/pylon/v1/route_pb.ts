@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/route.proto.
  */
 export const file_workfort_pylon_v1_route: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9weWxvbi92MS9yb3V0ZS5wcm90bxIRd29ya2ZvcnQucHlsb24udjEi6AIKBVJvdXRlEgoKAmlkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEi0KCGxpc3RlbmVyGAQgASgLMhsud29ya2ZvcnQucHlsb24udjEuTGlzdGVuZXISLQoIdXBzdHJlYW0YBSABKAsyGy53b3JrZm9ydC5weWxvbi52MS5VcHN0cmVhbRIpCgZhY2Nlc3MYBiABKAsyGS53b3JrZm9ydC5weWxvbi52MS5BY2Nlc3MSLgoGc3RhdHVzGAcgASgLMh4ud29ya2ZvcnQucHlsb24udjEuUm91dGVTdGF0dXMSEAoIcmV2aXNpb24YCCABKAMSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi2gEKCExpc3RlbmVyEi0KBGJpbmQYASABKAsyHy53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lckJpbmQSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sEgwKBHBvcnQYAyABKA0SLwoFbWF0Y2gYBCABKAsyIC53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lck1hdGNoEiwKCHRsc19tb2RlGAUgASgOMhoud29ya2ZvcnQucHlsb24udjEuVGxzTW9kZSJMCgxMaXN0ZW5lckJpbmQSKwoFc2NvcGUYASABKA4yHC53b3JrZm9ydC5weWxvbi52MS5CaW5kU2NvcGUSDwoHYWRkcmVzcxgCIAEoCSIyCg1MaXN0ZW5lck1hdGNoEgwKBGhvc3QYASABKAkSEwoLcGF0aF9wcmVmaXgYAiABKAkijAEKCFVwc3RyZWFtEjgKDXN0YXRpY19idW5kbGUYASABKAsyHy53b3JrZm9ydC5weWxvbi52MS5TdGF0aWNCdW5kbGVIABI+ChBzZXJ2aWNlX2VuZHBvaW50GAIgASgLMiIud29ya2ZvcnQucHlsb24udjEuU2VydmljZUVuZHBvaW50SABCBgoEa2luZCJCCgxTdGF0aWNCdW5kbGUSDgoGYXBwX2lkGAEgASgJEg4KBmRpZ2VzdBgCIAEoCRISCgppbmRleF9wYXRoGAMgASgJIloKD1NlcnZpY2VFbmRwb2ludBITCgtlbmRwb2ludF9pZBgBIAEoCRIyCghwcm90b2NvbBgCIAEoDjIgLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlUHJvdG9jb2wiggEKBkFjY2VzcxIwCgRtb2RlGAEgASgOMiIud29ya2ZvcnQucHlsb24udjEuUm91dGVBY2Nlc3NNb2RlEhIKCnBvbGljeV9yZWYYAiABKAkSHQoQcmVxdWlyZWRfcm9sZV9pZBgDIAEoCUgAiAEBQhMKEV9yZXF1aXJlZF9yb2xlX2lkIkwKC1JvdXRlU3RhdHVzEiwKBXN0YXRlGAEgASgOMh0ud29ya2ZvcnQucHlsb24udjEuUm91dGVTdGF0ZRIPCgdtZXNzYWdlGAIgASgJIj0KEkNyZWF0ZVJvdXRlUmVxdWVzdBInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIj4KE0NyZWF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIdCg9HZXRSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiOwoQR2V0Um91dGVSZXNwb25zZRInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIkoKEUxpc3RSb3V0ZXNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKA0SEgoKcGFnZV90b2tlbhgDIAEoCSJXChJMaXN0Um91dGVzUmVzcG9uc2USKAoGcm91dGVzGAEgAygLMhgud29ya2ZvcnQucHlsb24udjEuUm91dGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIoQBChJVcGRhdGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkSJwoFcm91dGUYAiABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZRIVCg1iYXNlX3JldmlzaW9uGAMgASgDEhUKCGRpc2FibGVkGAQgASgISACIAQFCCwoJX2Rpc2FibGVkIj4KE1VwZGF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIgChJEZWxldGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiFQoTRGVsZXRlUm91dGVSZXNwb25zZSI6CgpSb3V0ZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRINCgVmaWVsZBgDIAEoCSqqAQoNUm91dGVQcm90b2NvbBIeChpST1VURV9QUk9UT0NPTF9VTlNQRUNJRklFRBAAEhcKE1JPVVRFX1BST1RPQ09MX0hUVFAQARIYChRST1VURV9QUk9UT0NPTF9IVFRQUxACEhYKElJPVVRFX1BST1RPQ09MX1RDUBADEhYKElJPVVRFX1BST1RPQ09MX1RMUxAEEhYKElJPVVRFX1BST1RPQ09MX1VEUBAFKlgKCUJpbmRTY29wZRIaChZCSU5EX1NDT1BFX1VOU1BFQ0lGSUVEEAASFwoTQklORF9TQ09QRV9MT09QQkFDSxABEhYKEkJJTkRfU0NPUEVfUFJJVkFURRACKlUKB1Rsc01vZGUSGAoUVExTX01PREVfVU5TUEVDSUZJRUQQABIYChRUTFNfTU9ERV9QQVNTVEhST1VHSBABEhYKElRMU19NT0RFX1RFUk1JTkFURRACKrkBCg9Sb3V0ZUFjY2Vzc01vZGUSIQodUk9VVEVfQUNDRVNTX01PREVfVU5TUEVDSUZJRUQQABIjCh9ST1VURV9BQ0NFU1NfTU9ERV9BVVRIRU5USUNBVEVEEAESHAoYUk9VVEVfQUNDRVNTX01PREVfVElDS0VUEAISGgoWUk9VVEVfQUNDRVNTX01PREVfT1BFThADEiQKIFJPVVRFX0FDQ0VTU19NT0RFX05FVFdPUktfUE9MSUNZEAQqjAEKClJvdXRlU3RhdGUSGwoXUk9VVEVfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNST1VURV9TVEFURV9QRU5ESU5HEAESFgoSUk9VVEVfU1RBVEVfQUNUSVZFEAISGAoUUk9VVEVfU1RBVEVfRElTQUJMRUQQAxIWChJST1VURV9TVEFURV9GQUlMRUQQBEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch13b3JrZm9ydC9weWxvbi92MS9yb3V0ZS5wcm90bxIRd29ya2ZvcnQucHlsb24udjEi6AIKBVJvdXRlEgoKAmlkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEi0KCGxpc3RlbmVyGAQgASgLMhsud29ya2ZvcnQucHlsb24udjEuTGlzdGVuZXISLQoIdXBzdHJlYW0YBSABKAsyGy53b3JrZm9ydC5weWxvbi52MS5VcHN0cmVhbRIpCgZhY2Nlc3MYBiABKAsyGS53b3JrZm9ydC5weWxvbi52MS5BY2Nlc3MSLgoGc3RhdHVzGAcgASgLMh4ud29ya2ZvcnQucHlsb24udjEuUm91dGVTdGF0dXMSEAoIcmV2aXNpb24YCCABKAMSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAilwIKCExpc3RlbmVyEi0KBGJpbmQYASABKAsyHy53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lckJpbmQSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sEgwKBHBvcnQYAyABKA0SLwoFbWF0Y2gYBCABKAsyIC53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lck1hdGNoEiwKCHRsc19tb2RlGAUgASgOMhoud29ya2ZvcnQucHlsb24udjEuVGxzTW9kZRI7CgtjZXJ0aWZpY2F0ZRgGIAEoCzImLndvcmtmb3J0LnB5bG9uLnYxLkxpc3RlbmVyQ2VydGlmaWNhdGUiJQoTTGlzdGVuZXJDZXJ0aWZpY2F0ZRIOCgZzb3VyY2UYASABKAkiTAoMTGlzdGVuZXJCaW5kEisKBXNjb3BlGAEgASgOMhwud29ya2ZvcnQucHlsb24udjEuQmluZFNjb3BlEg8KB2FkZHJlc3MYAiABKAkiMgoNTGlzdGVuZXJNYXRjaBIMCgRob3N0GAEgASgJEhMKC3BhdGhfcHJlZml4GAIgASgJIowBCghVcHN0cmVhbRI4Cg1zdGF0aWNfYnVuZGxlGAEgASgLMh8ud29ya2ZvcnQucHlsb24udjEuU3RhdGljQnVuZGxlSAASPgoQc2VydmljZV9lbmRwb2ludBgCIAEoCzIiLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbmRwb2ludEgAQgYKBGtpbmQiQgoMU3RhdGljQnVuZGxlEg4KBmFwcF9pZBgBIAEoCRIOCgZkaWdlc3QYAiABKAkSEgoKaW5kZXhfcGF0aBgDIAEoCSJaCg9TZXJ2aWNlRW5kcG9pbnQSEwoLZW5kcG9pbnRfaWQYASABKAkSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sIoIBCgZBY2Nlc3MSMAoEbW9kZRgBIAEoDjIiLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlQWNjZXNzTW9kZRISCgpwb2xpY3lfcmVmGAIgASgJEh0KEHJlcXVpcmVkX3JvbGVfaWQYAyABKAlIAIgBAUITChFfcmVxdWlyZWRfcm9sZV9pZCKHAQoLUm91dGVTdGF0dXMSLAoFc3RhdGUYASABKA4yHS53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVN0YXRlEg8KB21lc3NhZ2UYAiABKAkSOQoLY2VydGlmaWNhdGUYAyABKAsyJC53b3JrZm9ydC5weWxvbi52MS5DZXJ0aWZpY2F0ZVN0YXR1cyJmChFDZXJ0aWZpY2F0ZVN0YXR1cxItCglub3RfYWZ0ZXIYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnNvdXJjZRgCIAEoCRISCgpsYXN0X2Vycm9yGAMgASgJIj0KEkNyZWF0ZVJvdXRlUmVxdWVzdBInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIj4KE0NyZWF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIdCg9HZXRSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiOwoQR2V0Um91dGVSZXNwb25zZRInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIkoKEUxpc3RSb3V0ZXNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKA0SEgoKcGFnZV90b2tlbhgDIAEoCSJXChJMaXN0Um91dGVzUmVzcG9uc2USKAoGcm91dGVzGAEgAygLMhgud29ya2ZvcnQucHlsb24udjEuUm91dGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIoQBChJVcGRhdGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkSJwoFcm91dGUYAiABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZRIVCg1iYXNlX3JldmlzaW9uGAMgASgDEhUKCGRpc2FibGVkGAQgASgISACIAQFCCwoJX2Rpc2FibGVkIj4KE1VwZGF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIgChJEZWxldGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiFQoTRGVsZXRlUm91dGVSZXNwb25zZSI6CgpSb3V0ZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRINCgVmaWVsZBgDIAEoCSqqAQoNUm91dGVQcm90b2NvbBIeChpST1VURV9QUk9UT0NPTF9VTlNQRUNJRklFRBAAEhcKE1JPVVRFX1BST1RPQ09MX0hUVFAQARIYChRST1VURV9QUk9UT0NPTF9IVFRQUxACEhYKElJPVVRFX1BST1RPQ09MX1RDUBADEhYKElJPVVRFX1BST1RPQ09MX1RMUxAEEhYKElJPVVRFX1BST1RPQ09MX1VEUBAFKlgKCUJpbmRTY29wZRIaChZCSU5EX1NDT1BFX1VOU1BFQ0lGSUVEEAASFwoTQklORF9TQ09QRV9MT09QQkFDSxABEhYKEkJJTkRfU0NPUEVfUFJJVkFURRACKlUKB1Rsc01vZGUSGAoUVExTX01PREVfVU5TUEVDSUZJRUQQABIYChRUTFNfTU9ERV9QQVNTVEhST1VHSBABEhYKElRMU19NT0RFX1RFUk1JTkFURRACKrkBCg9Sb3V0ZUFjY2Vzc01vZGUSIQodUk9VVEVfQUNDRVNTX01PREVfVU5TUEVDSUZJRUQQABIjCh9ST1VURV9BQ0NFU1NfTU9ERV9BVVRIRU5USUNBVEVEEAESHAoYUk9VVEVfQUNDRVNTX01PREVfVElDS0VUEAISGgoWUk9VVEVfQUNDRVNTX01PREVfT1BFThADEiQKIFJPVVRFX0FDQ0VTU19NT0RFX05FVFdPUktfUE9MSUNZEAQqjAEKClJvdXRlU3RhdGUSGwoXUk9VVEVfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNST1VURV9TVEFURV9QRU5ESU5HEAESFgoSUk9VVEVfU1RBVEVfQUNUSVZFEAISGAoUUk9VVEVfU1RBVEVfRElTQUJMRUQQAxIWChJST1VURV9TVEFURV9GQUlMRUQQBEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * Route takes traffic from one listener to one upstream.
@@ -137,6 +137,14 @@ export type Listener = Message<"workfort.pylon.v1.Listener"> & {
    * @generated from field: workfort.pylon.v1.TlsMode tls_mode = 5;
    */
   tlsMode: TlsMode;
+
+  /**
+   * Certificate Pylon serves for match.host. Required for https and for tls
+   * with terminate; must be unset otherwise.
+   *
+   * @generated from field: workfort.pylon.v1.ListenerCertificate certificate = 6;
+   */
+  certificate?: ListenerCertificate | undefined;
 };
 
 /**
@@ -145,6 +153,34 @@ export type Listener = Message<"workfort.pylon.v1.Listener"> & {
  */
 export const ListenerSchema: GenMessage<Listener> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_route, 1);
+
+/**
+ * ListenerCertificate says how Pylon gets a listener's certificate. The name
+ * on it is always ListenerMatch.host; see "Certificates" at the top of this
+ * file.
+ *
+ * @generated from message workfort.pylon.v1.ListenerCertificate
+ */
+export type ListenerCertificate = Message<"workfort.pylon.v1.ListenerCertificate"> & {
+  /**
+   * Which kind of CA issues it, both over ACME. Required. An open lowercase
+   * string:
+   *
+   *   public    a CA that browsers trust everywhere. Needs an explicit grant
+   *             and is refused for internal names
+   *   internal  the installation's own CA, for names under the hosted suffix
+   *
+   * @generated from field: string source = 1;
+   */
+  source: string;
+};
+
+/**
+ * Describes the message workfort.pylon.v1.ListenerCertificate.
+ * Use `create(ListenerCertificateSchema)` to create a new message.
+ */
+export const ListenerCertificateSchema: GenMessage<ListenerCertificate> = /*@__PURE__*/
+  messageDesc(file_workfort_pylon_v1_route, 2);
 
 /**
  * ListenerBind is the interface a listener binds to.
@@ -173,7 +209,7 @@ export type ListenerBind = Message<"workfort.pylon.v1.ListenerBind"> & {
  * Use `create(ListenerBindSchema)` to create a new message.
  */
 export const ListenerBindSchema: GenMessage<ListenerBind> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 2);
+  messageDesc(file_workfort_pylon_v1_route, 3);
 
 /**
  * ListenerMatch selects a route among routes sharing an address and port.
@@ -205,7 +241,7 @@ export type ListenerMatch = Message<"workfort.pylon.v1.ListenerMatch"> & {
  * Use `create(ListenerMatchSchema)` to create a new message.
  */
 export const ListenerMatchSchema: GenMessage<ListenerMatch> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 3);
+  messageDesc(file_workfort_pylon_v1_route, 4);
 
 /**
  * Upstream is where a route sends its traffic. Exactly one kind is set.
@@ -236,7 +272,7 @@ export type Upstream = Message<"workfort.pylon.v1.Upstream"> & {
  * Use `create(UpstreamSchema)` to create a new message.
  */
 export const UpstreamSchema: GenMessage<Upstream> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 4);
+  messageDesc(file_workfort_pylon_v1_route, 5);
 
 /**
  * StaticBundle is immutable content served by Pylon's static server. Only
@@ -278,7 +314,7 @@ export type StaticBundle = Message<"workfort.pylon.v1.StaticBundle"> & {
  * Use `create(StaticBundleSchema)` to create a new message.
  */
 export const StaticBundleSchema: GenMessage<StaticBundle> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 5);
+  messageDesc(file_workfort_pylon_v1_route, 6);
 
 /**
  * ServiceEndpoint refers to a running service Pylon forwards to. It never
@@ -312,7 +348,7 @@ export type ServiceEndpoint = Message<"workfort.pylon.v1.ServiceEndpoint"> & {
  * Use `create(ServiceEndpointSchema)` to create a new message.
  */
 export const ServiceEndpointSchema: GenMessage<ServiceEndpoint> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 6);
+  messageDesc(file_workfort_pylon_v1_route, 7);
 
 /**
  * Access says who may use a route. Required; see "Access" at the top of this
@@ -356,7 +392,7 @@ export type Access = Message<"workfort.pylon.v1.Access"> & {
  * Use `create(AccessSchema)` to create a new message.
  */
 export const AccessSchema: GenMessage<Access> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 7);
+  messageDesc(file_workfort_pylon_v1_route, 8);
 
 /**
  * RouteStatus is the serving state of a route. Output only.
@@ -375,6 +411,13 @@ export type RouteStatus = Message<"workfort.pylon.v1.RouteStatus"> & {
    * @generated from field: string message = 2;
    */
   message: string;
+
+  /**
+   * Set only for routes with a Listener.certificate.
+   *
+   * @generated from field: workfort.pylon.v1.CertificateStatus certificate = 3;
+   */
+  certificate?: CertificateStatus | undefined;
 };
 
 /**
@@ -382,7 +425,46 @@ export type RouteStatus = Message<"workfort.pylon.v1.RouteStatus"> & {
  * Use `create(RouteStatusSchema)` to create a new message.
  */
 export const RouteStatusSchema: GenMessage<RouteStatus> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 8);
+  messageDesc(file_workfort_pylon_v1_route, 9);
+
+/**
+ * CertificateStatus is the state of a route's certificate. Output only. Never
+ * carries the certificate's key.
+ *
+ * @generated from message workfort.pylon.v1.CertificateStatus
+ */
+export type CertificateStatus = Message<"workfort.pylon.v1.CertificateStatus"> & {
+  /**
+   * When the certificate Pylon serves expires. Unset until the first one is
+   * issued.
+   *
+   * @generated from field: google.protobuf.Timestamp not_after = 1;
+   */
+  notAfter?: Timestamp | undefined;
+
+  /**
+   * Source of the certificate Pylon serves, or of the one it is requesting
+   * while there is none yet. Same values as ListenerCertificate.source.
+   *
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * Plain-language error of the last issuance or renewal attempt. Empty when
+   * that attempt succeeded or none has finished. Never carries secrets.
+   *
+   * @generated from field: string last_error = 3;
+   */
+  lastError: string;
+};
+
+/**
+ * Describes the message workfort.pylon.v1.CertificateStatus.
+ * Use `create(CertificateStatusSchema)` to create a new message.
+ */
+export const CertificateStatusSchema: GenMessage<CertificateStatus> = /*@__PURE__*/
+  messageDesc(file_workfort_pylon_v1_route, 10);
 
 /**
  * CreateRouteRequest adds a route. Output-only fields of route are ignored.
@@ -401,7 +483,7 @@ export type CreateRouteRequest = Message<"workfort.pylon.v1.CreateRouteRequest">
  * Use `create(CreateRouteRequestSchema)` to create a new message.
  */
 export const CreateRouteRequestSchema: GenMessage<CreateRouteRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 9);
+  messageDesc(file_workfort_pylon_v1_route, 11);
 
 /**
  * CreateRouteResponse is the stored route.
@@ -420,7 +502,7 @@ export type CreateRouteResponse = Message<"workfort.pylon.v1.CreateRouteResponse
  * Use `create(CreateRouteResponseSchema)` to create a new message.
  */
 export const CreateRouteResponseSchema: GenMessage<CreateRouteResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 10);
+  messageDesc(file_workfort_pylon_v1_route, 12);
 
 /**
  * GetRouteRequest reads one route.
@@ -441,7 +523,7 @@ export type GetRouteRequest = Message<"workfort.pylon.v1.GetRouteRequest"> & {
  * Use `create(GetRouteRequestSchema)` to create a new message.
  */
 export const GetRouteRequestSchema: GenMessage<GetRouteRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 11);
+  messageDesc(file_workfort_pylon_v1_route, 13);
 
 /**
  * GetRouteResponse is the route.
@@ -460,7 +542,7 @@ export type GetRouteResponse = Message<"workfort.pylon.v1.GetRouteResponse"> & {
  * Use `create(GetRouteResponseSchema)` to create a new message.
  */
 export const GetRouteResponseSchema: GenMessage<GetRouteResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 12);
+  messageDesc(file_workfort_pylon_v1_route, 14);
 
 /**
  * ListRoutesRequest lists the routes the caller may see, newest first.
@@ -495,7 +577,7 @@ export type ListRoutesRequest = Message<"workfort.pylon.v1.ListRoutesRequest"> &
  * Use `create(ListRoutesRequestSchema)` to create a new message.
  */
 export const ListRoutesRequestSchema: GenMessage<ListRoutesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 13);
+  messageDesc(file_workfort_pylon_v1_route, 15);
 
 /**
  * ListRoutesResponse is one page of routes.
@@ -521,7 +603,7 @@ export type ListRoutesResponse = Message<"workfort.pylon.v1.ListRoutesResponse">
  * Use `create(ListRoutesResponseSchema)` to create a new message.
  */
 export const ListRoutesResponseSchema: GenMessage<ListRoutesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 14);
+  messageDesc(file_workfort_pylon_v1_route, 16);
 
 /**
  * UpdateRouteRequest replaces a route's listener, upstream, access,
@@ -565,7 +647,7 @@ export type UpdateRouteRequest = Message<"workfort.pylon.v1.UpdateRouteRequest">
  * Use `create(UpdateRouteRequestSchema)` to create a new message.
  */
 export const UpdateRouteRequestSchema: GenMessage<UpdateRouteRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 15);
+  messageDesc(file_workfort_pylon_v1_route, 17);
 
 /**
  * UpdateRouteResponse is the stored route.
@@ -584,7 +666,7 @@ export type UpdateRouteResponse = Message<"workfort.pylon.v1.UpdateRouteResponse
  * Use `create(UpdateRouteResponseSchema)` to create a new message.
  */
 export const UpdateRouteResponseSchema: GenMessage<UpdateRouteResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 16);
+  messageDesc(file_workfort_pylon_v1_route, 18);
 
 /**
  * DeleteRouteRequest removes a route.
@@ -605,7 +687,7 @@ export type DeleteRouteRequest = Message<"workfort.pylon.v1.DeleteRouteRequest">
  * Use `create(DeleteRouteRequestSchema)` to create a new message.
  */
 export const DeleteRouteRequestSchema: GenMessage<DeleteRouteRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 17);
+  messageDesc(file_workfort_pylon_v1_route, 19);
 
 /**
  * DeleteRouteResponse is empty on success.
@@ -620,7 +702,7 @@ export type DeleteRouteResponse = Message<"workfort.pylon.v1.DeleteRouteResponse
  * Use `create(DeleteRouteResponseSchema)` to create a new message.
  */
 export const DeleteRouteResponseSchema: GenMessage<DeleteRouteResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 18);
+  messageDesc(file_workfort_pylon_v1_route, 20);
 
 /**
  * RouteError is the body of a refused route request.
@@ -644,7 +726,8 @@ export type RouteError = Message<"workfort.pylon.v1.RouteError"> & {
 
   /**
    * Field the error is about, as a path (for example
-   * "route.listener.path_prefix"). Set with invalid_route.
+   * "route.listener.path_prefix"). Set with invalid_route and
+   * name_not_allowed.
    *
    * @generated from field: string field = 3;
    */
@@ -656,7 +739,7 @@ export type RouteError = Message<"workfort.pylon.v1.RouteError"> & {
  * Use `create(RouteErrorSchema)` to create a new message.
  */
 export const RouteErrorSchema: GenMessage<RouteError> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_route, 19);
+  messageDesc(file_workfort_pylon_v1_route, 21);
 
 /**
  * RouteProtocol is the protocol a Listener accepts.
@@ -764,7 +847,8 @@ export enum TlsMode {
 
   /**
    * Pylon reads only the SNI name and forwards the TLS stream unchanged; the
-   * upstream holds the certificate.
+   * upstream holds the certificate. Refused for endpoints with source
+   * "nexus"; see "Certificates" at the top of this file.
    *
    * @generated from enum value: TLS_MODE_PASSTHROUGH = 1;
    */
