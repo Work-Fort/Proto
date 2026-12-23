@@ -922,6 +922,9 @@ impl serde::Serialize for QuotaWindow {
         if self.tokens.is_some() {
             len += 1;
         }
+        if self.estimated {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.allot.v1.QuotaWindow", len)?;
         if !self.window.is_empty() {
             struct_ser.serialize_field("window", &self.window)?;
@@ -978,6 +981,9 @@ impl serde::Serialize for QuotaWindow {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("tokens", ToString::to_string(&v).as_str())?;
         }
+        if self.estimated {
+            struct_ser.serialize_field("estimated", &self.estimated)?;
+        }
         struct_ser.end()
     }
 }
@@ -1010,6 +1016,7 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
             "pace_status",
             "paceStatus",
             "tokens",
+            "estimated",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1029,6 +1036,7 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
             PaceDelta,
             PaceStatus,
             Tokens,
+            Estimated,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1066,6 +1074,7 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
                             "paceDelta" | "pace_delta" => Ok(GeneratedField::PaceDelta),
                             "paceStatus" | "pace_status" => Ok(GeneratedField::PaceStatus),
                             "tokens" => Ok(GeneratedField::Tokens),
+                            "estimated" => Ok(GeneratedField::Estimated),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1100,6 +1109,7 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
                 let mut pace_delta__ = None;
                 let mut pace_status__ = None;
                 let mut tokens__ = None;
+                let mut estimated__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Window => {
@@ -1210,6 +1220,12 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::Estimated => {
+                            if estimated__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("estimated"));
+                            }
+                            estimated__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1231,6 +1247,7 @@ impl<'de> serde::Deserialize<'de> for QuotaWindow {
                     pace_delta: pace_delta__,
                     pace_status: pace_status__.unwrap_or_default(),
                     tokens: tokens__,
+                    estimated: estimated__.unwrap_or_default(),
                 })
             }
         }

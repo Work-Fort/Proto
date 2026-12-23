@@ -115,6 +115,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range routingSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range quotaSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range cloudSamples() {
 		samples[name] = msg
 	}
