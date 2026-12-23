@@ -10858,6 +10858,9 @@ impl serde::Serialize for UpstreamEvent {
         if self.forge_extra.is_some() {
             len += 1;
         }
+        if !self.target_branch.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.UpstreamEvent", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -10936,6 +10939,9 @@ impl serde::Serialize for UpstreamEvent {
         if let Some(v) = self.forge_extra.as_ref() {
             struct_ser.serialize_field("forge_extra", v)?;
         }
+        if !self.target_branch.is_empty() {
+            struct_ser.serialize_field("target_branch", &self.target_branch)?;
+        }
         struct_ser.end()
     }
 }
@@ -10980,6 +10986,8 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
             "labels",
             "forge_extra",
             "forgeExtra",
+            "target_branch",
+            "targetBranch",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11009,6 +11017,7 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
             Tag,
             Labels,
             ForgeExtra,
+            TargetBranch,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -11056,6 +11065,7 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
                             "tag" => Ok(GeneratedField::Tag),
                             "labels" => Ok(GeneratedField::Labels),
                             "forgeExtra" | "forge_extra" => Ok(GeneratedField::ForgeExtra),
+                            "targetBranch" | "target_branch" => Ok(GeneratedField::TargetBranch),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -11100,6 +11110,7 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
                 let mut tag__ = None;
                 let mut labels__ = None;
                 let mut forge_extra__ = None;
+                let mut target_branch__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -11260,6 +11271,12 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
                             }
                             forge_extra__ = map_.next_value()?;
                         }
+                        GeneratedField::TargetBranch => {
+                            if target_branch__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetBranch"));
+                            }
+                            target_branch__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -11291,6 +11308,7 @@ impl<'de> serde::Deserialize<'de> for UpstreamEvent {
                     tag: tag__.unwrap_or_default(),
                     labels: labels__.unwrap_or_default(),
                     forge_extra: forge_extra__,
+                    target_branch: target_branch__.unwrap_or_default(),
                 })
             }
         }

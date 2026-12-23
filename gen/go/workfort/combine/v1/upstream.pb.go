@@ -81,7 +81,10 @@ type UpstreamEvent struct {
 	Tag        string            `protobuf:"bytes,23,opt,name=tag,proto3" json:"tag,omitempty"`
 	Labels     map[string]string `protobuf:"bytes,24,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Schemaless escape hatch for forge-specific fields.
-	ForgeExtra    *structpb.Struct `protobuf:"bytes,25,opt,name=forge_extra,json=forgeExtra,proto3" json:"forge_extra,omitempty"`
+	ForgeExtra *structpb.Struct `protobuf:"bytes,25,opt,name=forge_extra,json=forgeExtra,proto3" json:"forge_extra,omitempty"`
+	// Branch a pull request merges into (its base); `branch` is its head. Set
+	// for `type` "pull_request" events, empty for other types.
+	TargetBranch  string `protobuf:"bytes,26,opt,name=target_branch,json=targetBranch,proto3" json:"target_branch,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -291,6 +294,13 @@ func (x *UpstreamEvent) GetForgeExtra() *structpb.Struct {
 	return nil
 }
 
+func (x *UpstreamEvent) GetTargetBranch() string {
+	if x != nil {
+		return x.TargetBranch
+	}
+	return ""
+}
+
 // UpstreamEventPage is one page of a repository's upstream event feed.
 type UpstreamEventPage struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -385,7 +395,7 @@ var File_workfort_combine_v1_upstream_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_upstream_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/combine/v1/upstream.proto\x12\x13workfort.combine.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xef\x06\n" +
+	"\"workfort/combine/v1/upstream.proto\x12\x13workfort.combine.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x94\a\n" +
 	"\rUpstreamEvent\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x10\n" +
@@ -417,7 +427,8 @@ const file_workfort_combine_v1_upstream_proto_rawDesc = "" +
 	"\x03tag\x18\x17 \x01(\tR\x03tag\x12F\n" +
 	"\x06labels\x18\x18 \x03(\v2..workfort.combine.v1.UpstreamEvent.LabelsEntryR\x06labels\x128\n" +
 	"\vforge_extra\x18\x19 \x01(\v2\x17.google.protobuf.StructR\n" +
-	"forgeExtra\x1a9\n" +
+	"forgeExtra\x12#\n" +
+	"\rtarget_branch\x18\x1a \x01(\tR\ftargetBranch\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe0\x01\n" +

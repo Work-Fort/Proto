@@ -732,6 +732,10 @@ pub struct UpstreamEvent {
     /// Schemaless escape hatch for forge-specific fields.
     #[prost(message, optional, tag="25")]
     pub forge_extra: ::core::option::Option<::pbjson_types::Struct>,
+    /// Branch a pull request merges into (its base); `branch` is its head. Set
+    /// for `type` "pull_request" events, empty for other types.
+    #[prost(string, tag="26")]
+    pub target_branch: ::prost::alloc::string::String,
 }
 /// UpstreamEventPage is one page of a repository's upstream event feed.
 #[derive(Clone, PartialEq, ::prost::Message)]
