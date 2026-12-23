@@ -1,0 +1,320 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Combine's repository REST API as other services call it, under
+// /api/v1/repos/{repo}. Pull request, issue, check, run and job numbers are
+// int64: ProtoJSON writes a string and reads the JSON number Combine sends.
+
+// ApiError is the body of a refused call.
+message ApiError {
+  string error = 1;
+  // Upstream pull request calls only: "forbidden", "head_sha_mismatch",
+  // "already_merged", "not_mergeable", "merge_method_not_allowed",
+  // "invalid_request", "not_found", "forge_access_denied", "rate_limited",
+  // "unsupported", "timeout" or "forge_error".
+  string code = 2;
+  // With head_sha_mismatch: the pull request's head now.
+  string head_sha = 3;
+  // With already_merged: the merge commit.
+  string merge_sha = 4;
+}
+
+// UserRef is a person or agent in Combine.
+message UserRef {
+  string id = 1;
+  string username = 2;
+}
+
+// CreateIssueRequest is the body of POST .../issues.
+message CreateIssueRequest {
+  string title = 1;
+  string body = 2;
+  repeated string labels = 3;
+  optional string assignee_id = 4;
+}
+
+// UpdateIssueRequest is the body of PATCH .../issues/{number}. An absent field
+// is unchanged.
+message UpdateIssueRequest {
+  optional string title = 1;
+  optional string body = 2;
+  optional string status = 3;
+  optional string resolution = 4;
+  // Not empty: replaces the labels. Empty is the same as absent.
+  repeated string labels = 5;
+  optional string assignee_id = 6;
+}
+
+// Issue is the answer of the issue calls.
+message Issue {
+  int64 number = 1;
+  string title = 2;
+  string body = 3;
+  string status = 4;
+  string resolution = 5;
+  UserRef author = 6;
+  UserRef assignee = 7;
+  repeated string labels = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp closed_at = 11;
+}
+
+// CreateCommentRequest is the body of POST .../issues/{number}/comments.
+message CreateCommentRequest {
+  string body = 1;
+}
+
+// IssueComment is its answer.
+message IssueComment {
+  int64 id = 1;
+  UserRef author = 2;
+  string body = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// CreatePullRequestRequest is the body of POST .../pulls.
+message CreatePullRequestRequest {
+  string title = 1;
+  string body = 2;
+  string source_branch = 3;
+  string target_branch = 4;
+  optional string assignee_id = 5;
+}
+
+// UpdatePullRequestRequest is the body of PATCH .../pulls/{number}. An absent
+// field is unchanged.
+message UpdatePullRequestRequest {
+  optional string title = 1;
+  optional string body = 2;
+  optional string status = 3;
+  optional string assignee_id = 4;
+}
+
+// PullRequest is the answer of the pull request calls.
+message PullRequest {
+  int64 number = 1;
+  string title = 2;
+  string body = 3;
+  string source_branch = 4;
+  string target_branch = 5;
+  string status = 6;
+  optional string merge_method = 7;
+  // Absent when not known.
+  optional bool mergeable = 8;
+  UserRef author = 9;
+  UserRef merged_by = 10;
+  UserRef assignee = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+  google.protobuf.Timestamp merged_at = 14;
+  google.protobuf.Timestamp closed_at = 15;
+  // The commits the diff is between.
+  string base_sha = 16;
+  string head_sha = 17;
+  string merge_base_sha = 18;
+}
+
+// PublishBranchRequest is the body of POST .../upstream/publish.
+message PublishBranchRequest {
+  string branch = 1;
+  // Default: branch.
+  string upstream_branch = 2;
+  bool dry_run = 3;
+  // Full SHA the upstream branch must still be at, to allow a push that is not
+  // a fast-forward. Absent: fast-forward only.
+  optional string force_with_lease = 4;
+}
+
+// PublishBranchResponse is its answer.
+message PublishBranchResponse {
+  string repo = 1;
+  string branch = 2;
+  string upstream_branch = 3;
+  string commit = 4;
+  string upstream_url = 5;
+  bool dry_run = 6;
+  bool pushed = 7;
+  bool forced = 8;
+}
+
+// ListCiChecksResponse is the answer of GET .../ci/checks.
+message ListCiChecksResponse {
+  string repo = 1;
+  string upstream = 2;
+  string sha = 3;
+  // Pull request number, when asked by one.
+  int64 pr = 4;
+  CiCheckSummary summary = 5;
+  repeated CiCheck checks = 6;
+}
+
+// CiCheckSummary counts checks by outcome.
+message CiCheckSummary {
+  int32 total = 1;
+  int32 passed = 2;
+  int32 failed = 3;
+  int32 pending = 4;
+  // Neutral, skipped and cancelled.
+  int32 other = 5;
+}
+
+// CiCheck is one check of a commit.
+message CiCheck {
+  string name = 1;
+  // "pending" until it completes, then its conclusion.
+  string state = 2;
+  string status = 3;
+  string conclusion = 4;
+  int64 check_id = 5;
+  // Set for the forge's own CI.
+  int64 run_id = 6;
+  int64 job_id = 7;
+  string html_url = 8;
+  string app = 9;
+  google.protobuf.Timestamp started_at = 10;
+  google.protobuf.Timestamp completed_at = 11;
+}
+
+// CiJobLog is the answer of GET .../ci/jobs/{job_id}/log as JSON.
+message CiJobLog {
+  string repo = 1;
+  CiJob job = 2;
+  repeated CiJobStep steps = 3;
+  bool full = 4;
+  // Cut to its failures unless full.
+  string log = 5;
+  // At most 40 lines that best explain the failure.
+  repeated string excerpt = 6;
+  bool truncated = 7;
+}
+
+// CiJob is one CI job.
+message CiJob {
+  int64 id = 1;
+  int64 run_id = 2;
+  string name = 3;
+  string status = 4;
+  string conclusion = 5;
+  string head_sha = 6;
+  string html_url = 7;
+  google.protobuf.Timestamp started_at = 8;
+  google.protobuf.Timestamp completed_at = 9;
+  repeated CiJobStep steps = 10;
+}
+
+// CiJobStep is one step of a CI job.
+message CiJobStep {
+  int32 number = 1;
+  string name = 2;
+  string status = 3;
+  string conclusion = 4;
+  google.protobuf.Timestamp started_at = 5;
+  google.protobuf.Timestamp completed_at = 6;
+}
+
+// ListUpstreamPullRequestsResponse is the answer of GET .../upstream/prs.
+message ListUpstreamPullRequestsResponse {
+  string repo = 1;
+  string upstream = 2;
+  // "open", "closed" or "all".
+  string state = 3;
+  repeated UpstreamPullRequest pull_requests = 4;
+}
+
+// UpstreamPullRequest is a pull request on the upstream forge: the answer of
+// GET .../upstream/prs/{number} and POST .../upstream/prs/{number}/close.
+message UpstreamPullRequest {
+  int64 number = 1;
+  string title = 2;
+  string body = 3;
+  // "open" or "closed".
+  string state = 4;
+  bool merged = 5;
+  bool draft = 6;
+  string author = 7;
+  string author_association = 8;
+  string source_branch = 9;
+  string target_branch = 10;
+  string head_sha = 11;
+  string base_sha = 12;
+  // Set once merged.
+  string merge_sha = 13;
+  string url = 14;
+  // owner/repo of the head branch; empty when the fork is gone.
+  string head_repo = 15;
+  optional bool mergeable = 16;
+  string mergeable_state = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+  google.protobuf.Timestamp merged_at = 20;
+}
+
+// ReviewUpstreamPullRequestRequest is the body of POST
+// .../upstream/prs/{number}/review.
+message ReviewUpstreamPullRequestRequest {
+  // "APPROVE", "COMMENT" or "REQUEST_CHANGES".
+  string event = 1;
+  string body = 2;
+  // Commit that was reviewed.
+  string head_sha = 3;
+  // Who asked for it, for the audit log.
+  string on_behalf_of = 4;
+}
+
+// ReviewUpstreamPullRequestResponse is its answer.
+message ReviewUpstreamPullRequestResponse {
+  int64 id = 1;
+  string state = 2;
+  string body = 3;
+  string head_sha = 4;
+  google.protobuf.Timestamp submitted_at = 5;
+  string url = 6;
+}
+
+// MergeUpstreamPullRequestRequest is the body of POST
+// .../upstream/prs/{number}/merge.
+message MergeUpstreamPullRequestRequest {
+  // The head to merge; refused when it moved.
+  string head_sha = 1;
+  // "merge", "squash" or "rebase"; empty: the first the repository allows.
+  string merge_method = 2;
+  string commit_title = 3;
+  string commit_message = 4;
+  bool delete_branch = 5;
+  string on_behalf_of = 6;
+}
+
+// MergeUpstreamPullRequestResponse is its answer. Merging again at the same
+// head succeeds with already_merged.
+message MergeUpstreamPullRequestResponse {
+  string sha = 1;
+  bool merged = 2;
+  bool already_merged = 3;
+  string message = 4;
+  string repo = 5;
+  string upstream = 6;
+  int64 number = 7;
+  string merge_method = 8;
+  string target_branch = 9;
+  bool base_synced = 10;
+  bool branch_deleted = 11;
+  string branch_delete_warning = 12;
+  // Local pull requests that were marked merged with it.
+  repeated int64 local_pull_requests_merged = 13;
+  bool local_branch_deleted = 14;
+}
+
+// CloseUpstreamPullRequestRequest is the body of POST
+// .../upstream/prs/{number}/close.
+message CloseUpstreamPullRequestRequest {
+  // Posted first, when set.
+  string comment = 1;
+  string on_behalf_of = 2;
+}

@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/operations.proto.
  */
 export const file_workfort_hive_v1_operations: GenFile = /*@__PURE__*/
-  fileDesc("CiF3b3JrZm9ydC9oaXZlL3YxL29wZXJhdGlvbnMucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiywQKEVJlcGxhY2VtZW50U3RhdHVzEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEhYKDnJlcGxhY2VtZW50X2lkGAIgASgJEhAKCGFnZW50X2lkGAMgASgJEhIKCmFnZW50X25hbWUYBCABKAkSDwoHdGVhbV9pZBgFIAEoCRITCgtuZXh1c192bV9pZBgGIAEoCRIXCg90YXJnZXRfcmV2aXNpb24YByABKA0SFgoOdGFyZ2V0X3J1bnRpbWUYCCABKAkSDQoFc3RhdGUYCSABKAkSEgoKcHJldl9pbWFnZRgKIAEoCRIUCgx0YXJnZXRfaW1hZ2UYCyABKAkSDgoGc291cmNlGAwgASgJEg0KBWVycm9yGA0gASgJEisKBWFjdG9yGA4gASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEjQKEGRyYWluX3N0YXJ0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmRyYWluZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKCG1ldGFkYXRhGBMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCL+AQoRUm9sbG91dEFnZW50RW50cnkSEAoIYWdlbnRfaWQYASABKAkSEgoKYWdlbnRfbmFtZRgCIAEoCRIPCgd0ZWFtX2lkGAMgASgJEg4KBmFjdGlvbhgEIAEoCRIOCgZzdGF0dXMYBSABKAkSDgoGcmVhc29uGAYgASgJEhQKDGZyb21fYWNjb3VudBgHIAEoCRISCgpmcm9tX21vZGVsGAggASgJEhAKCHRvX21vZGVsGAkgASgJEhYKDnJlcGxhY2VtZW50X2lkGAogASgJEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIp0ECg1Sb2xsb3V0U3RhdHVzEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEhIKCnJvbGxvdXRfaWQYAiABKAkSDQoFc3RhdGUYAyABKAkSDwoHYWNjb3VudBgEIAEoCRINCgVtb2RlbBgFIAEoCRIOCgZwcmVzZXQYBiABKAkSDQoFc2NvcGUYByABKAkSDwoHdGVhbV9pZBgIIAEoCRIrCgVhY3RvchgJIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIPCgdtZXNzYWdlGAogASgJEhwKFGNvbmZpcm1lZF9hbGxfYWdlbnRzGAsgASgIEhAKCHN3aXRjaGVkGAwgASgNEg0KBXRvdGFsGA0gASgNEjMKBmFnZW50cxgOIAMoCzIjLndvcmtmb3J0LmhpdmUudjEuUm9sbG91dEFnZW50RW50cnkSLgoKY3JlYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKCG1ldGFkYXRhGBIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
+  fileDesc("CiF3b3JrZm9ydC9oaXZlL3YxL29wZXJhdGlvbnMucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiywQKEVJlcGxhY2VtZW50U3RhdHVzEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEhYKDnJlcGxhY2VtZW50X2lkGAIgASgJEhAKCGFnZW50X2lkGAMgASgJEhIKCmFnZW50X25hbWUYBCABKAkSDwoHdGVhbV9pZBgFIAEoCRITCgtuZXh1c192bV9pZBgGIAEoCRIXCg90YXJnZXRfcmV2aXNpb24YByABKA0SFgoOdGFyZ2V0X3J1bnRpbWUYCCABKAkSDQoFc3RhdGUYCSABKAkSEgoKcHJldl9pbWFnZRgKIAEoCRIUCgx0YXJnZXRfaW1hZ2UYCyABKAkSDgoGc291cmNlGAwgASgJEg0KBWVycm9yGA0gASgJEisKBWFjdG9yGA4gASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEjQKEGRyYWluX3N0YXJ0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmRyYWluZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKCG1ldGFkYXRhGBMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCKjAgoRUm9sbG91dEFnZW50RW50cnkSEAoIYWdlbnRfaWQYASABKAkSEgoKYWdlbnRfbmFtZRgCIAEoCRIPCgd0ZWFtX2lkGAMgASgJEg4KBmFjdGlvbhgEIAEoCRIOCgZzdGF0dXMYBSABKAkSDgoGcmVhc29uGAYgASgJEhQKDGZyb21fYWNjb3VudBgHIAEoCRISCgpmcm9tX21vZGVsGAggASgJEhAKCHRvX21vZGVsGAkgASgJEhYKDnJlcGxhY2VtZW50X2lkGAogASgJEi4KCnVwZGF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmhvbGRfY2hlY2sYDCABKAkSDwoHaG9sZF9pZBgNIAEoCSKdBAoNUm9sbG91dFN0YXR1cxIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRISCgpyb2xsb3V0X2lkGAIgASgJEg0KBXN0YXRlGAMgASgJEg8KB2FjY291bnQYBCABKAkSDQoFbW9kZWwYBSABKAkSDgoGcHJlc2V0GAYgASgJEg0KBXNjb3BlGAcgASgJEg8KB3RlYW1faWQYCCABKAkSKwoFYWN0b3IYCSABKAsyHC53b3JrZm9ydC5jb21tb24udjEuQWN0b3JSZWYSDwoHbWVzc2FnZRgKIAEoCRIcChRjb25maXJtZWRfYWxsX2FnZW50cxgLIAEoCBIQCghzd2l0Y2hlZBgMIAEoDRINCgV0b3RhbBgNIAEoDRIzCgZhZ2VudHMYDiADKAsyIy53b3JrZm9ydC5oaXZlLnYxLlJvbGxvdXRBZ2VudEVudHJ5Ei4KCmNyZWF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GBEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCghtZXRhZGF0YRgSIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QioAMKDkFjY291bnRSb2xsb3V0EgoKAmlkGAEgASgJEg0KBXN0YXRlGAIgASgJEg8KB2FjY291bnQYAyABKAkSDQoFbW9kZWwYBCABKAkSDgoGcHJlc2V0GAUgASgJEg0KBXNjb3BlGAYgASgJEg8KB3RlYW1faWQYByABKAkSDQoFYWN0b3IYCCABKAkSDwoHbWVzc2FnZRgJIAEoCRIcChRjb25maXJtZWRfYWxsX2FnZW50cxgKIAEoCBIQCghzd2l0Y2hlZBgLIAEoDRINCgV0b3RhbBgMIAEoDRIzCgZhZ2VudHMYDSADKAsyIy53b3JrZm9ydC5oaXZlLnYxLlJvbGxvdXRBZ2VudEVudHJ5Ei4KCmNyZWF0ZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJIChZTdGFydEF1dG9Td2l0Y2hSZXF1ZXN0Eg8KB2FjY291bnQYASABKAkSDQoFbW9kZWwYAiABKAkSDgoGYWdlbnRzGAMgAygJIiUKF1N0YXJ0QXV0b1N3aXRjaFJlc3BvbnNlEgoKAmlkGAEgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
 
 /**
  * ReplacementStatus is the `replacement.started`, `replacement.updated`,
@@ -210,6 +210,21 @@ export type RolloutAgentEntry = Message<"workfort.hive.v1.RolloutAgentEntry"> & 
    * @generated from field: google.protobuf.Timestamp updated_at = 11;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Set when the agent was skipped because of a hold: "held", "nexus_held" or
+   * "unavailable".
+   *
+   * @generated from field: string hold_check = 12;
+   */
+  holdCheck: string;
+
+  /**
+   * The hold's ID, when known.
+   *
+   * @generated from field: string hold_id = 13;
+   */
+  holdId: string;
 };
 
 /**
@@ -345,4 +360,168 @@ export type RolloutStatus = Message<"workfort.hive.v1.RolloutStatus"> & {
  */
 export const RolloutStatusSchema: GenMessage<RolloutStatus> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_operations, 2);
+
+/**
+ * AccountRollout is the answer of GET /v1/account-rollouts/{id}. RolloutStatus
+ * is the event about the same rollout.
+ *
+ * @generated from message workfort.hive.v1.AccountRollout
+ */
+export type AccountRollout = Message<"workfort.hive.v1.AccountRollout"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Open state: "running", "paused", "cancelling", "done", "cancelled",
+   * "failed".
+   *
+   * @generated from field: string state = 2;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string account = 3;
+   */
+  account: string;
+
+  /**
+   * @generated from field: string model = 4;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string preset = 5;
+   */
+  preset: string;
+
+  /**
+   * "all", "team", "agents" or "auto".
+   *
+   * @generated from field: string scope = 6;
+   */
+  scope: string;
+
+  /**
+   * @generated from field: string team_id = 7;
+   */
+  teamId: string;
+
+  /**
+   * Name of who started it.
+   *
+   * @generated from field: string actor = 8;
+   */
+  actor: string;
+
+  /**
+   * Why it paused, failed or ended.
+   *
+   * @generated from field: string message = 9;
+   */
+  message: string;
+
+  /**
+   * @generated from field: bool confirmed_all_agents = 10;
+   */
+  confirmedAllAgents: boolean;
+
+  /**
+   * Agents on the new account so far.
+   *
+   * @generated from field: uint32 switched = 11;
+   */
+  switched: number;
+
+  /**
+   * Agents the rollout switches, without the skipped ones.
+   *
+   * @generated from field: uint32 total = 12;
+   */
+  total: number;
+
+  /**
+   * @generated from field: repeated workfort.hive.v1.RolloutAgentEntry agents = 13;
+   */
+  agents: RolloutAgentEntry[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 14;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 15;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp finished_at = 16;
+   */
+  finishedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.hive.v1.AccountRollout.
+ * Use `create(AccountRolloutSchema)` to create a new message.
+ */
+export const AccountRolloutSchema: GenMessage<AccountRollout> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_operations, 3);
+
+/**
+ * StartAutoSwitchRequest is the body of POST /v1/auto-switch: move agents that
+ * have auto switch on to one of their listed accounts.
+ *
+ * @generated from message workfort.hive.v1.StartAutoSwitchRequest
+ */
+export type StartAutoSwitchRequest = Message<"workfort.hive.v1.StartAutoSwitchRequest"> & {
+  /**
+   * @generated from field: string account = 1;
+   */
+  account: string;
+
+  /**
+   * Empty: the model the agents list for the account.
+   *
+   * @generated from field: string model = 2;
+   */
+  model: string;
+
+  /**
+   * Agent IDs or names, 1 to 1000.
+   *
+   * @generated from field: repeated string agents = 3;
+   */
+  agents: string[];
+};
+
+/**
+ * Describes the message workfort.hive.v1.StartAutoSwitchRequest.
+ * Use `create(StartAutoSwitchRequestSchema)` to create a new message.
+ */
+export const StartAutoSwitchRequestSchema: GenMessage<StartAutoSwitchRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_operations, 4);
+
+/**
+ * StartAutoSwitchResponse is its answer (201). 409 means that another rollout
+ * runs.
+ *
+ * @generated from message workfort.hive.v1.StartAutoSwitchResponse
+ */
+export type StartAutoSwitchResponse = Message<"workfort.hive.v1.StartAutoSwitchResponse"> & {
+  /**
+   * Rollout ID, for GET /v1/account-rollouts/{id}.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.StartAutoSwitchResponse.
+ * Use `create(StartAutoSwitchResponseSchema)` to create a new message.
+ */
+export const StartAutoSwitchResponseSchema: GenMessage<StartAutoSwitchResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_operations, 5);
 

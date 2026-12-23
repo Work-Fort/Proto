@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Flow's local agent runtime, which Hive calls to start and stop persistent
+// agents: POST /v1/runtime/agents/{id}/start and .../stop.
+
+// StartRuntimeAgentRequest is the body of .../start.
+message StartRuntimeAgentRequest {
+  // Must match the path when set.
+  string agent_id = 1;
+  // Used to create the agent's container when it has none; absent (JSON null)
+  // when Hive has none for the agent.
+  RuntimeAgentSpec wake_spec = 2;
+}
+
+// StopRuntimeAgentRequest is the body of .../stop.
+message StopRuntimeAgentRequest {
+  // Must match the path when set.
+  string agent_id = 1;
+}
+
+// RuntimeAgentSpec says how to create an agent's container. Its field names
+// and meaning are those of Hive's WakeSpec, without the audit fields. It never
+// holds secrets.
+message RuntimeAgentSpec {
+  string node_url = 1;
+  string node_id = 2;
+  string vm_name = 3;
+  string state_drive = 4;
+  string secrets_drive = 5;
+  bool secrets_drive_read_only = 6;
+  repeated RuntimeAgentDrive drives = 7;
+  repeated string shares = 8;
+  string network_id = 9;
+  int32 cores = 10;
+  int32 memory_gib = 11;
+  // For example "10G".
+  string root_size = 12;
+  repeated string tags = 13;
+  string runs_as = 14;
+  // Non-secret environment.
+  map<string, string> env = 15;
+  // "none", "on-boot" or "always".
+  string restart_policy = 16;
+  int32 max_idle_minutes = 17;
+  int32 max_duration_minutes = 18;
+  int32 stopped_ttl_sec = 19;
+}
+
+// RuntimeAgentDrive is a further persistent drive of the agent.
+message RuntimeAgentDrive {
+  string id = 1;
+  bool read_only = 2;
+}
+
+// RuntimeAgentResponse answers both calls. HTTP status by status: 200 started,
+// already_running or stopped; 409 held; 422 not_wakeable; 429
+// capacity_exceeded. Other errors are a workfort.common.v1.Problem.
+message RuntimeAgentResponse {
+  // Open status: "started", "already_running", "capacity_exceeded",
+  // "not_wakeable", "held", "stopped".
+  string status = 1;
+  string agent_id = 2;
+  string container_id = 3;
+  // With capacity_exceeded (also sent as the Retry-After header).
+  int32 retry_after_seconds = 4;
+  // Readable error, safe to show.
+  string error = 5;
+}

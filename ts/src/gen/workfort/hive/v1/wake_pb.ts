@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/hive/v1/wake.proto.
  */
 export const file_workfort_hive_v1_wake: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3dha2UucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiXQoQV2FrZUFnZW50UmVxdWVzdBIOCgZyZWFzb24YASABKAkSDwoHY2hhbm5lbBgCIAEoCRISCgptZXNzYWdlX2lkGAMgASgJEhQKDHJlcXVlc3RlZF9ieRgEIAEoCSKcAQoRV2FrZUFnZW50UmVzcG9uc2USDgoGc3RhdHVzGAEgASgJEhAKCGFnZW50X2lkGAIgASgJEhMKC25leHVzX3ZtX2lkGAMgASgJEhYKCXJlY3JlYXRlZBgEIAEoCEgAiAEBEhsKE3JldHJ5X2FmdGVyX3NlY29uZHMYBSABKAUSDQoFZXJyb3IYBiABKAlCDAoKX3JlY3JlYXRlZEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw");
+  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3dha2UucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiXQoQV2FrZUFnZW50UmVxdWVzdBIOCgZyZWFzb24YASABKAkSDwoHY2hhbm5lbBgCIAEoCRISCgptZXNzYWdlX2lkGAMgASgJEhQKDHJlcXVlc3RlZF9ieRgEIAEoCSLBAQoRV2FrZUFnZW50UmVzcG9uc2USDgoGc3RhdHVzGAEgASgJEhAKCGFnZW50X2lkGAIgASgJEhMKC25leHVzX3ZtX2lkGAMgASgJEhYKCXJlY3JlYXRlZBgEIAEoCEgAiAEBEhsKE3JldHJ5X2FmdGVyX3NlY29uZHMYBSABKAUSDQoFZXJyb3IYBiABKAkSEgoKaG9sZF9jaGVjaxgHIAEoCRIPCgdob2xkX2lkGAggASgJQgwKCl9yZWNyZWF0ZWQi/gQKCFdha2VTcGVjEhAKCGFnZW50X2lkGAEgASgJEhAKCG5vZGVfdXJsGAIgASgJEg8KB25vZGVfaWQYAyABKAkSDwoHdm1fbmFtZRgEIAEoCRITCgtzdGF0ZV9kcml2ZRgFIAEoCRIVCg1zZWNyZXRzX2RyaXZlGAYgASgJEh8KF3NlY3JldHNfZHJpdmVfcmVhZF9vbmx5GAcgASgIEisKBmRyaXZlcxgIIAMoCzIbLndvcmtmb3J0LmhpdmUudjEuV2FrZURyaXZlEg4KBnNoYXJlcxgJIAMoCRISCgpuZXR3b3JrX2lkGAogASgJEg0KBWNvcmVzGAsgASgFEhIKCm1lbW9yeV9naWIYDCABKAUSEQoJcm9vdF9zaXplGA0gASgJEgwKBHRhZ3MYDiADKAkSDwoHcnVuc19hcxgPIAEoCRIwCgNlbnYYECADKAsyIy53b3JrZm9ydC5oaXZlLnYxLldha2VTcGVjLkVudkVudHJ5EhYKDnJlc3RhcnRfcG9saWN5GBEgASgJEhgKEG1heF9pZGxlX21pbnV0ZXMYEiABKAUSHAoUbWF4X2R1cmF0aW9uX21pbnV0ZXMYEyABKAUSFwoPc3RvcHBlZF90dGxfc2VjGBQgASgFEhIKCnVwZGF0ZWRfYnkYFSABKAkSLgoKY3JlYXRlZF9hdBgWIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgXIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIqCglXYWtlRHJpdmUSCgoCaWQYASABKAkSEQoJcmVhZF9vbmx5GAIgASgIIq0EChJQdXRXYWtlU3BlY1JlcXVlc3QSEAoIbm9kZV91cmwYASABKAkSDwoHbm9kZV9pZBgCIAEoCRIPCgd2bV9uYW1lGAMgASgJEhMKC3N0YXRlX2RyaXZlGAQgASgJEhUKDXNlY3JldHNfZHJpdmUYBSABKAkSJAoXc2VjcmV0c19kcml2ZV9yZWFkX29ubHkYBiABKAhIAIgBARIrCgZkcml2ZXMYByADKAsyGy53b3JrZm9ydC5oaXZlLnYxLldha2VEcml2ZRIOCgZzaGFyZXMYCCADKAkSEgoKbmV0d29ya19pZBgJIAEoCRINCgVjb3JlcxgKIAEoBRISCgptZW1vcnlfZ2liGAsgASgFEhEKCXJvb3Rfc2l6ZRgMIAEoCRIMCgR0YWdzGA0gAygJEg8KB3J1bnNfYXMYDiABKAkSOgoDZW52GA8gAygLMi0ud29ya2ZvcnQuaGl2ZS52MS5QdXRXYWtlU3BlY1JlcXVlc3QuRW52RW50cnkSFgoOcmVzdGFydF9wb2xpY3kYECABKAkSGAoQbWF4X2lkbGVfbWludXRlcxgRIAEoBRIcChRtYXhfZHVyYXRpb25fbWludXRlcxgSIAEoBRIXCg9zdG9wcGVkX3R0bF9zZWMYEyABKAUaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIaChhfc2VjcmV0c19kcml2ZV9yZWFkX29ubHlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
@@ -60,8 +62,8 @@ export const WakeAgentRequestSchema: GenMessage<WakeAgentRequest> = /*@__PURE__*
 /**
  * WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
  * has a status. HTTP status by wake status: 202 waking; 200 waking or
- * already_running; 409 disabled or locked; 422 not_wakeable; 503
- * capacity_exceeded or drive_attached; 502 nexus_unavailable or
+ * already_running; 409 disabled, locked or held; 404 or 422 not_wakeable; 503
+ * capacity_exceeded, drive_attached or hold_unavailable; 502 nexus_unavailable or
  * runtime_unavailable; 403 forbidden; 500 internal_error.
  *
  * @generated from message workfort.hive.v1.WakeAgentResponse
@@ -70,8 +72,8 @@ export type WakeAgentResponse = Message<"workfort.hive.v1.WakeAgentResponse"> & 
   /**
    * Open status: "waking", "already_running", "disabled", "locked",
    * "not_wakeable", "capacity_exceeded", "drive_attached",
-   * "nexus_unavailable", "runtime_unavailable", "forbidden",
-   * "internal_error".
+   * "nexus_unavailable", "runtime_unavailable", "held", "hold_unavailable",
+   * "forbidden", "internal_error".
    *
    * @generated from field: string status = 1;
    */
@@ -108,6 +110,21 @@ export type WakeAgentResponse = Message<"workfort.hive.v1.WakeAgentResponse"> & 
    * @generated from field: string error = 6;
    */
   error: string;
+
+  /**
+   * With held or hold_unavailable: "held" (a Flow hold), "nexus_held" (a
+   * direct Nexus hold of the VM) or "unavailable" (Flow could not say).
+   *
+   * @generated from field: string hold_check = 7;
+   */
+  holdCheck: string;
+
+  /**
+   * With held: the hold's ID, when known.
+   *
+   * @generated from field: string hold_id = 8;
+   */
+  holdId: string;
 };
 
 /**
@@ -116,4 +133,290 @@ export type WakeAgentResponse = Message<"workfort.hive.v1.WakeAgentResponse"> & 
  */
 export const WakeAgentResponseSchema: GenMessage<WakeAgentResponse> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_wake, 1);
+
+/**
+ * WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
+ * recreate the agent's VM. It never holds secrets.
+ *
+ * @generated from message workfort.hive.v1.WakeSpec
+ */
+export type WakeSpec = Message<"workfort.hive.v1.WakeSpec"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * Nexus node that has the agent's drives.
+   *
+   * @generated from field: string node_url = 2;
+   */
+  nodeUrl: string;
+
+  /**
+   * @generated from field: string node_id = 3;
+   */
+  nodeId: string;
+
+  /**
+   * @generated from field: string vm_name = 4;
+   */
+  vmName: string;
+
+  /**
+   * @generated from field: string state_drive = 5;
+   */
+  stateDrive: string;
+
+  /**
+   * @generated from field: string secrets_drive = 6;
+   */
+  secretsDrive: string;
+
+  /**
+   * @generated from field: bool secrets_drive_read_only = 7;
+   */
+  secretsDriveReadOnly: boolean;
+
+  /**
+   * Further persistent drives, in the order they are attached.
+   *
+   * @generated from field: repeated workfort.hive.v1.WakeDrive drives = 8;
+   */
+  drives: WakeDrive[];
+
+  /**
+   * @generated from field: repeated string shares = 9;
+   */
+  shares: string[];
+
+  /**
+   * @generated from field: string network_id = 10;
+   */
+  networkId: string;
+
+  /**
+   * @generated from field: int32 cores = 11;
+   */
+  cores: number;
+
+  /**
+   * @generated from field: int32 memory_gib = 12;
+   */
+  memoryGib: number;
+
+  /**
+   * For example "10G".
+   *
+   * @generated from field: string root_size = 13;
+   */
+  rootSize: string;
+
+  /**
+   * @generated from field: repeated string tags = 14;
+   */
+  tags: string[];
+
+  /**
+   * @generated from field: string runs_as = 15;
+   */
+  runsAs: string;
+
+  /**
+   * Non-secret environment.
+   *
+   * @generated from field: map<string, string> env = 16;
+   */
+  env: { [key: string]: string };
+
+  /**
+   * "none", "on-boot" or "always".
+   *
+   * @generated from field: string restart_policy = 17;
+   */
+  restartPolicy: string;
+
+  /**
+   * @generated from field: int32 max_idle_minutes = 18;
+   */
+  maxIdleMinutes: number;
+
+  /**
+   * @generated from field: int32 max_duration_minutes = 19;
+   */
+  maxDurationMinutes: number;
+
+  /**
+   * @generated from field: int32 stopped_ttl_sec = 20;
+   */
+  stoppedTtlSec: number;
+
+  /**
+   * @generated from field: string updated_by = 21;
+   */
+  updatedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 22;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 23;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.hive.v1.WakeSpec.
+ * Use `create(WakeSpecSchema)` to create a new message.
+ */
+export const WakeSpecSchema: GenMessage<WakeSpec> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_wake, 2);
+
+/**
+ * WakeDrive is a persistent drive of a WakeSpec.
+ *
+ * @generated from message workfort.hive.v1.WakeDrive
+ */
+export type WakeDrive = Message<"workfort.hive.v1.WakeDrive"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: bool read_only = 2;
+   */
+  readOnly: boolean;
+};
+
+/**
+ * Describes the message workfort.hive.v1.WakeDrive.
+ * Use `create(WakeDriveSchema)` to create a new message.
+ */
+export const WakeDriveSchema: GenMessage<WakeDrive> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_wake, 3);
+
+/**
+ * PutWakeSpecRequest is the body of PUT /v1/agents/{id}/wake-spec. It replaces
+ * the whole spec; the fields mean what they mean in WakeSpec.
+ *
+ * @generated from message workfort.hive.v1.PutWakeSpecRequest
+ */
+export type PutWakeSpecRequest = Message<"workfort.hive.v1.PutWakeSpecRequest"> & {
+  /**
+   * @generated from field: string node_url = 1;
+   */
+  nodeUrl: string;
+
+  /**
+   * @generated from field: string node_id = 2;
+   */
+  nodeId: string;
+
+  /**
+   * Default: the agent ID.
+   *
+   * @generated from field: string vm_name = 3;
+   */
+  vmName: string;
+
+  /**
+   * @generated from field: string state_drive = 4;
+   */
+  stateDrive: string;
+
+  /**
+   * @generated from field: string secrets_drive = 5;
+   */
+  secretsDrive: string;
+
+  /**
+   * Absent: true.
+   *
+   * @generated from field: optional bool secrets_drive_read_only = 6;
+   */
+  secretsDriveReadOnly?: boolean | undefined;
+
+  /**
+   * @generated from field: repeated workfort.hive.v1.WakeDrive drives = 7;
+   */
+  drives: WakeDrive[];
+
+  /**
+   * @generated from field: repeated string shares = 8;
+   */
+  shares: string[];
+
+  /**
+   * @generated from field: string network_id = 9;
+   */
+  networkId: string;
+
+  /**
+   * Required, greater than 0.
+   *
+   * @generated from field: int32 cores = 10;
+   */
+  cores: number;
+
+  /**
+   * Required, greater than 0.
+   *
+   * @generated from field: int32 memory_gib = 11;
+   */
+  memoryGib: number;
+
+  /**
+   * @generated from field: string root_size = 12;
+   */
+  rootSize: string;
+
+  /**
+   * Default: ["agent"].
+   *
+   * @generated from field: repeated string tags = 13;
+   */
+  tags: string[];
+
+  /**
+   * @generated from field: string runs_as = 14;
+   */
+  runsAs: string;
+
+  /**
+   * @generated from field: map<string, string> env = 15;
+   */
+  env: { [key: string]: string };
+
+  /**
+   * @generated from field: string restart_policy = 16;
+   */
+  restartPolicy: string;
+
+  /**
+   * @generated from field: int32 max_idle_minutes = 17;
+   */
+  maxIdleMinutes: number;
+
+  /**
+   * @generated from field: int32 max_duration_minutes = 18;
+   */
+  maxDurationMinutes: number;
+
+  /**
+   * Default: 600.
+   *
+   * @generated from field: int32 stopped_ttl_sec = 19;
+   */
+  stoppedTtlSec: number;
+};
+
+/**
+ * Describes the message workfort.hive.v1.PutWakeSpecRequest.
+ * Use `create(PutWakeSpecRequestSchema)` to create a new message.
+ */
+export const PutWakeSpecRequestSchema: GenMessage<PutWakeSpecRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_wake, 4);
 

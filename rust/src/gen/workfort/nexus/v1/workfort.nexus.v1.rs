@@ -693,6 +693,662 @@ pub struct ReleaseVmRequest {
     #[prost(bool, tag="3")]
     pub resume: bool,
 }
+// Nexus's VM, drive and image REST API as other services call it. Errors are a
+// workfort.common.v1.Problem. Times are RFC 3339 text, as Nexus sends them.
+// {id} in a path is an ID or a name.
+
+/// CreateVmRequest is the body of POST /v1/vms.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateVmRequest {
+    /// Default: the caller.
+    #[prost(string, tag="1")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="3")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Numeric UID:GID; empty uses the image's.
+    #[prost(string, tag="5")]
+    pub user: ::prost::alloc::string::String,
+    #[prost(uint32, repeated, tag="6")]
+    pub additional_gids: ::prost::alloc::vec::Vec<u32>,
+    /// Needs allow_root_reason.
+    #[prost(bool, tag="7")]
+    pub allow_root: bool,
+    #[prost(string, tag="8")]
+    pub allow_root_reason: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub image: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Network ID or name; empty for the default bridge.
+    #[prost(string, tag="11")]
+    pub network_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="12")]
+    pub dns: ::core::option::Option<VmDns>,
+    /// For example "10G".
+    #[prost(string, tag="13")]
+    pub root_size: ::prost::alloc::string::String,
+    #[prost(int32, tag="14")]
+    pub cores: i32,
+    /// Give memory_mib or memory_gib; with both they must agree.
+    #[prost(int32, tag="15")]
+    pub memory_mib: i32,
+    #[prost(int32, tag="16")]
+    pub memory_gib: i32,
+    /// 0 uses the policy's.
+    #[prost(int32, tag="17")]
+    pub idle_timeout_sec: i32,
+    #[prost(int32, tag="18")]
+    pub max_duration_sec: i32,
+    #[prost(int32, tag="19")]
+    pub stopped_ttl_sec: i32,
+    /// 0 means 10.
+    #[prost(int32, tag="20")]
+    pub stop_grace_sec: i32,
+    /// Identity that runs inside the VM; it may not stop or change it.
+    #[prost(string, tag="21")]
+    pub runs_as: ::prost::alloc::string::String,
+    /// "none" (default), "on-boot" or "always".
+    #[prost(string, tag="22")]
+    pub restart_policy: ::prost::alloc::string::String,
+    /// "backoff" (default), "immediate" or "fixed".
+    #[prost(string, tag="23")]
+    pub restart_strategy: ::prost::alloc::string::String,
+    /// 0 for no limit.
+    #[prost(int32, tag="24")]
+    pub restart_max_tries: i32,
+    #[prost(message, optional, tag="25")]
+    pub health_check: ::core::option::Option<VmHealthCheck>,
+    #[prost(string, tag="26")]
+    pub shell: ::prost::alloc::string::String,
+    #[prost(bool, tag="27")]
+    pub init: bool,
+    #[prost(bool, tag="28")]
+    pub nested_containers: bool,
+    /// Provisioning template ID or name.
+    #[prost(string, tag="29")]
+    pub template: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="30")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Host shares, as <share> or <share>/<subpath>.
+    #[prost(string, repeated, tag="31")]
+    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Agent the VM is for; the lessee of its remote devices.
+    #[prost(string, tag="32")]
+    pub principal: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="33")]
+    pub remote_devices: ::prost::alloc::vec::Vec<RemoteDeviceSelector>,
+    #[prost(message, repeated, tag="34")]
+    pub secret_files: ::prost::alloc::vec::Vec<VmSecretFile>,
+    /// "drop" (default) or "keep".
+    #[prost(string, tag="35")]
+    pub secret_files_on_restart: ::prost::alloc::string::String,
+}
+/// VmDns is a VM's DNS configuration.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmDns {
+    #[prost(string, repeated, tag="1")]
+    pub servers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub search: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// VmSecretFile is a file for one run of a VM. Nexus never stores or returns
+/// the content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmSecretFile {
+    /// Name under /run/nexus/secrets.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// SECRET: standard base64. Never log it.
+    #[prost(string, tag="2")]
+    pub content_b64: ::prost::alloc::string::String,
+    /// Permission bits as a number, for example 256 for 0400 (the default).
+    #[prost(uint32, tag="3")]
+    pub mode: u32,
+    #[prost(uint32, tag="4")]
+    pub uid: u32,
+    #[prost(uint32, tag="5")]
+    pub gid: u32,
+}
+/// VmSecretInfo describes a secret file of a VM, without its content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmSecretInfo {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(uint32, tag="2")]
+    pub mode: u32,
+    #[prost(uint32, tag="3")]
+    pub uid: u32,
+    #[prost(uint32, tag="4")]
+    pub gid: u32,
+}
+/// VmHealthCheck restarts a VM that keeps failing. Set http or command. Absent
+/// numbers use Nexus's defaults.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmHealthCheck {
+    #[prost(message, optional, tag="1")]
+    pub http: ::core::option::Option<VmHttpHealthCheck>,
+    #[prost(string, repeated, tag="2")]
+    pub command: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Exit codes of command that count as failures; empty: all but 126 and 127.
+    #[prost(int32, repeated, tag="3")]
+    pub failure_exit_codes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag="4")]
+    pub interval_sec: i32,
+    #[prost(int32, tag="5")]
+    pub timeout_sec: i32,
+    #[prost(int32, tag="6")]
+    pub start_period_sec: i32,
+    #[prost(int32, tag="7")]
+    pub failure_threshold: i32,
+    #[prost(int32, tag="8")]
+    pub timeout_threshold_sec: i32,
+    #[prost(int32, tag="9")]
+    pub max_restarts: i32,
+}
+/// VmHttpHealthCheck is an HTTP GET to the VM; a 2xx status is healthy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmHttpHealthCheck {
+    #[prost(int32, tag="1")]
+    pub port: i32,
+    /// Default "/".
+    #[prost(string, tag="2")]
+    pub path: ::prost::alloc::string::String,
+}
+/// VmHealth is the result of a VM's health check.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmHealth {
+    /// "starting", "healthy", "unhealthy" or "error"; empty unless it runs.
+    #[prost(string, tag="1")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub restarts: i32,
+    /// Still unhealthy after max_restarts.
+    #[prost(bool, tag="3")]
+    pub gave_up: bool,
+    #[prost(string, tag="4")]
+    pub last_failure: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub last_failure_at: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub last_error: ::prost::alloc::string::String,
+}
+/// Vm is the answer of POST /v1/vms and GET /v1/vms/{id}.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Vm {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="5")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Open state (for example "running", "stopped", "paused").
+    #[prost(string, tag="6")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub image: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub ip: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub gateway: ::prost::alloc::string::String,
+    #[prost(string, tag="11")]
+    pub network_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="12")]
+    pub dns: ::core::option::Option<VmDns>,
+    #[prost(string, tag="13")]
+    pub root_size: ::prost::alloc::string::String,
+    #[prost(int32, tag="14")]
+    pub cores: i32,
+    #[prost(int32, tag="15")]
+    pub memory_mib: i32,
+    /// memory_mib rounded up.
+    #[prost(int32, tag="16")]
+    pub memory_gib: i32,
+    #[prost(int32, tag="17")]
+    pub idle_timeout_sec: i32,
+    #[prost(int32, tag="18")]
+    pub max_duration_sec: i32,
+    #[prost(int32, tag="19")]
+    pub stopped_ttl_sec: i32,
+    #[prost(int32, tag="20")]
+    pub stop_grace_sec: i32,
+    #[prost(string, tag="21")]
+    pub runs_as: ::prost::alloc::string::String,
+    /// Told to stop and not exited yet.
+    #[prost(bool, tag="22")]
+    pub draining: bool,
+    #[prost(string, tag="23")]
+    pub drain_deadline: ::prost::alloc::string::String,
+    /// Stopped explicitly: stays stopped until it is started explicitly.
+    #[prost(bool, tag="24")]
+    pub stop_hold: bool,
+    /// Older flat copy of hold; prefer hold.
+    #[prost(bool, tag="25")]
+    pub held: bool,
+    #[prost(uint32, tag="26")]
+    pub hold_generation: u32,
+    #[prost(string, tag="27")]
+    pub hold_id: ::prost::alloc::string::String,
+    #[prost(string, tag="28")]
+    pub hold_reason: ::prost::alloc::string::String,
+    #[prost(string, tag="29")]
+    pub held_by: ::prost::alloc::string::String,
+    /// Present once the VM was ever held.
+    #[prost(message, optional, tag="30")]
+    pub hold: ::core::option::Option<VmHold>,
+    #[prost(bool, tag="31")]
+    pub paused: bool,
+    #[prost(int32, optional, tag="32")]
+    pub last_exit_code: ::core::option::Option<i32>,
+    /// "exited", "crashed", "oom_killed", "runtime_lost" or "stopped".
+    #[prost(string, tag="33")]
+    pub exit_reason: ::prost::alloc::string::String,
+    #[prost(string, tag="34")]
+    pub exit_detail: ::prost::alloc::string::String,
+    #[prost(string, tag="35")]
+    pub restart_policy: ::prost::alloc::string::String,
+    #[prost(string, tag="36")]
+    pub restart_strategy: ::prost::alloc::string::String,
+    #[prost(int32, tag="37")]
+    pub restart_max_tries: i32,
+    #[prost(int32, tag="38")]
+    pub restart_tries: i32,
+    #[prost(bool, tag="39")]
+    pub restart_gave_up: bool,
+    #[prost(message, optional, tag="40")]
+    pub health_check: ::core::option::Option<VmHealthCheck>,
+    #[prost(message, optional, tag="41")]
+    pub health: ::core::option::Option<VmHealth>,
+    #[prost(string, tag="42")]
+    pub shell: ::prost::alloc::string::String,
+    #[prost(bool, tag="43")]
+    pub init: bool,
+    #[prost(bool, tag="44")]
+    pub nested_containers: bool,
+    /// Empty when the caller may not read it.
+    #[prost(map="string, string", tag="45")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="46")]
+    pub secrets: ::prost::alloc::vec::Vec<VmSecretInfo>,
+    #[prost(map="string, string", tag="47")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="48")]
+    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="49")]
+    pub share_mounts: ::prost::alloc::vec::Vec<VmShareMount>,
+    #[prost(string, tag="50")]
+    pub user: ::prost::alloc::string::String,
+    #[prost(uint32, repeated, tag="51")]
+    pub additional_gids: ::prost::alloc::vec::Vec<u32>,
+    #[prost(bool, tag="52")]
+    pub allow_root: bool,
+    #[prost(string, tag="53")]
+    pub allow_root_reason: ::prost::alloc::string::String,
+    #[prost(string, tag="54")]
+    pub template_id: ::prost::alloc::string::String,
+    #[prost(string, tag="55")]
+    pub script_override: ::prost::alloc::string::String,
+    #[prost(string, tag="56")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="57")]
+    pub started_at: ::prost::alloc::string::String,
+    #[prost(string, tag="58")]
+    pub stopped_at: ::prost::alloc::string::String,
+    /// Leases of the VM's remote devices, when Nexus reports them.
+    #[prost(message, repeated, tag="59")]
+    pub remote_devices: ::prost::alloc::vec::Vec<RemoteDevice>,
+}
+/// VmShareMount says how a host share is mounted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmShareMount {
+    /// The entry from shares.
+    #[prost(string, tag="1")]
+    pub entry: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub container_path: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub writable: bool,
+}
+/// StartVmRequest is the optional body of POST /v1/vms/{id}/start.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartVmRequest {
+    /// Replaces the VM's secret files for this run.
+    #[prost(message, repeated, tag="1")]
+    pub secret_files: ::prost::alloc::vec::Vec<VmSecretFile>,
+    /// "drop" or "keep".
+    #[prost(string, tag="2")]
+    pub secret_files_on_restart: ::prost::alloc::string::String,
+}
+/// StopVmRequest is the optional body of POST /v1/vms/{id}/stop.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StopVmRequest {
+    /// 1 to 3600; absent uses the VM's stop_grace_sec.
+    #[prost(int32, optional, tag="1")]
+    pub grace_sec: ::core::option::Option<i32>,
+    /// Answer 202 once the stop signal was sent.
+    #[prost(bool, tag="2")]
+    pub r#async: bool,
+    /// Kill at once; not with grace_sec.
+    #[prost(bool, tag="3")]
+    pub force: bool,
+}
+/// ExecVmRequest is the body of POST /v1/vms/{id}/exec.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExecVmRequest {
+    #[prost(string, repeated, tag="1")]
+    pub cmd: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ExecVmResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExecVmResponse {
+    /// Always sent, also when 0.
+    #[prost(int32, optional, tag="1")]
+    pub exit_code: ::core::option::Option<i32>,
+    #[prost(string, tag="2")]
+    pub stdout: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub stderr: ::prost::alloc::string::String,
+}
+/// SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetVmImageRequest {
+    #[prost(string, tag="1")]
+    pub image: ::prost::alloc::string::String,
+}
+/// PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are
+/// kept.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PatchVmEnvRequest {
+    #[prost(map="string, string", tag="1")]
+    pub set: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub unset: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// PatchVmSharesRequest is the body of PATCH /v1/vms/{id}/shares. Other shares
+/// are kept.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchVmSharesRequest {
+    #[prost(string, repeated, tag="1")]
+    pub add: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub remove: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// VmOperationStatus is the answer of VM calls that return no VM.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmOperationStatus {
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+}
+/// VmHeartbeat is the answer of POST /v1/vms/{id}/heartbeat.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmHeartbeat {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub last_activity: ::prost::alloc::string::String,
+}
+/// RemoteDeviceSelector asks for a device bridged from a client machine.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceSelector {
+    /// For example "adb".
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Empty matches any owner.
+    #[prost(string, tag="2")]
+    pub owner: ::prost::alloc::string::String,
+    /// Empty takes any free device.
+    #[prost(string, tag="3")]
+    pub serial: ::prost::alloc::string::String,
+}
+/// RemoteDevice is a bridged device.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDevice {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub serial: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub label: ::prost::alloc::string::String,
+    /// Subject that connected it.
+    #[prost(string, tag="5")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub connected_at: ::prost::alloc::string::String,
+    /// Absent when it is free.
+    #[prost(message, optional, tag="7")]
+    pub lease: ::core::option::Option<RemoteDeviceLease>,
+}
+/// RemoteDeviceLease is the use of a device by one VM or job.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceLease {
+    #[prost(string, tag="1")]
+    pub lease_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub lessee: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub vm_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub leased_at: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub expires_at: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub endpoint: ::prost::alloc::string::String,
+}
+/// CreateDriveRequest is the body of POST /v1/drives.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateDriveRequest {
+    #[prost(string, tag="1")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// For example "10G".
+    #[prost(string, tag="3")]
+    pub size: ::prost::alloc::string::String,
+    /// Mount path inside the VM.
+    #[prost(string, tag="4")]
+    pub mount_path: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="5")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CloneDriveRequest is the body of POST /v1/drives/clone.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloneDriveRequest {
+    /// Drive ID or name.
+    #[prost(string, tag="1")]
+    pub source_volume_ref: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Default: the source's.
+    #[prost(string, tag="3")]
+    pub mount_path: ::prost::alloc::string::String,
+    /// Keeps the snapshot in between under this name.
+    #[prost(string, tag="4")]
+    pub snapshot_name: ::prost::alloc::string::String,
+    /// Allow a source that a running VM writes to.
+    #[prost(bool, tag="5")]
+    pub allow_live: bool,
+    #[prost(string, repeated, tag="6")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// AttachDriveRequest is the body of POST /v1/drives/{id}/attach. Detach takes
+/// a vm_id query parameter instead.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachDriveRequest {
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub read_only: bool,
+}
+/// Drive is the answer of the drive calls.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Drive {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub name: ::prost::alloc::string::String,
+    /// int64: ProtoJSON writes a string and reads the JSON number Nexus sends.
+    #[prost(int64, tag="6")]
+    pub size_bytes: i64,
+    #[prost(string, tag="7")]
+    pub mount_path: ::prost::alloc::string::String,
+    /// Set only with exactly one attachment, as is read_only.
+    #[prost(string, tag="8")]
+    pub vm_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="9")]
+    pub read_only: bool,
+    #[prost(message, repeated, tag="10")]
+    pub attachments: ::prost::alloc::vec::Vec<DriveAttachment>,
+    #[prost(string, tag="11")]
+    pub created_at: ::prost::alloc::string::String,
+    /// "hot", "cold", "migrating_to_cold" or "migrating_to_hot".
+    #[prost(string, tag="12")]
+    pub tier: ::prost::alloc::string::String,
+    #[prost(bool, tag="13")]
+    pub pin_hot: bool,
+    #[prost(string, tag="14")]
+    pub tier_updated_at: ::prost::alloc::string::String,
+    #[prost(int32, tag="15")]
+    pub snapshot_count: i32,
+    #[prost(int64, tag="16")]
+    pub snapshot_space_bytes: i64,
+    #[prost(bool, tag="17")]
+    pub snapshot_space_full: bool,
+    /// Only in the answer of POST /v1/drives/clone.
+    #[prost(string, tag="18")]
+    pub source_volume_ref: ::prost::alloc::string::String,
+    #[prost(string, tag="19")]
+    pub snapshot_name: ::prost::alloc::string::String,
+}
+/// DriveAttachment is a VM a drive is attached to.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DriveAttachment {
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub read_only: bool,
+}
+/// ListImagesResponse is the answer of GET /v1/images.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListImagesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub images: ::prost::alloc::vec::Vec<NodeImage>,
+}
+/// NodeImage is an image a node has.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NodeImage {
+    #[prost(string, tag="1")]
+    pub r#ref: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub size_bytes: i64,
+    #[prost(string, tag="4")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListPeersResponse is the answer of GET /v1/peers.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPeersResponse {
+    /// Name of the node that answers.
+    #[prost(string, tag="1")]
+    pub self_: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub allow_write: bool,
+    #[prost(message, repeated, tag="3")]
+    pub peers: ::prost::alloc::vec::Vec<NodePeer>,
+}
+/// NodePeer is another node and what its queue does.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodePeer {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub default: bool,
+    /// The cluster's head.
+    #[prost(bool, tag="3")]
+    pub head: bool,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// "up" or "down: <reason>".
+    #[prost(string, tag="5")]
+    pub health: ::prost::alloc::string::String,
+    /// Name the node gives itself.
+    #[prost(string, tag="6")]
+    pub machine: ::prost::alloc::string::String,
+    /// "idle", "running", "paused" or "halted".
+    #[prost(string, tag="7")]
+    pub queue: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub version: ::prost::alloc::string::String,
+    /// Job that runs now, with its step.
+    #[prost(string, tag="9")]
+    pub job: ::prost::alloc::string::String,
+    #[prost(int32, tag="10")]
+    pub pending: i32,
+    #[prost(string, tag="11")]
+    pub reserved_for: ::prost::alloc::string::String,
+    #[prost(int32, tag="12")]
+    pub builds: i32,
+    #[prost(message, optional, tag="13")]
+    pub memory: ::core::option::Option<NodeMemoryClaims>,
+}
+/// NodeMemoryClaims is how a node's memory is claimed by jobs, in GiB.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeMemoryClaims {
+    #[prost(double, tag="1")]
+    pub capacity_gib: f64,
+    #[prost(double, tag="2")]
+    pub reserved_gib: f64,
+    #[prost(double, tag="3")]
+    pub usable_gib: f64,
+    /// Job that holds the main lane's claim, or "baseline".
+    #[prost(string, tag="4")]
+    pub main: ::prost::alloc::string::String,
+    #[prost(double, tag="5")]
+    pub main_gib: f64,
+    #[prost(int32, tag="6")]
+    pub builds: i32,
+    #[prost(double, tag="7")]
+    pub builds_gib: f64,
+    /// Held by kept workspaces.
+    #[prost(double, tag="8")]
+    pub kept_gib: f64,
+    #[prost(int32, tag="9")]
+    pub workspaces: i32,
+    #[prost(double, tag="10")]
+    pub free_gib: f64,
+}
+/// ReplayWebhookResponse is the answer (202) of POST
+/// /v1/admin/webhooks/{id}/replay.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReplayWebhookResponse {
+    /// Subscription ID.
+    #[prost(string, tag="1")]
+    pub webhook: ::prost::alloc::string::String,
+    /// Events that will be sent again.
+    #[prost(int32, tag="2")]
+    pub queued: i32,
+}
 /// LabelSelector matches one label. With `has_value` false it matches any job
 /// carrying `key`; with `has_value` true it matches `key` equal to `value`.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

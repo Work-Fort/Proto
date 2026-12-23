@@ -1,0 +1,134 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/agent_api.proto";
+import "workfort/hive/v1/refs.proto";
+import "workfort/hive/v1/tool_account.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// ProvisioningResponse is the answer of GET /v1/agents/me/provisioning, which
+// an agent's runner reads at boot. Its profile may carry base_url and
+// credential_ref: never put them in a prompt or a chat message.
+message ProvisioningResponse {
+  ProvisionedAgent agent = 1;
+  // Absent for a free agent.
+  AgentAssignment current_assignment = 2;
+  // System prompts first, then the teams'.
+  repeated ProvisionedBasePrompt base_prompts = 3;
+  repeated ProvisionedRoleGroup roles = 4;
+  // Memory levels, most recently updated first; runners show them in this
+  // order.
+  repeated ProvisionedDocument org_memory = 5;
+  repeated ProvisionedDocument team_memory = 6;
+  repeated ProvisionedDocument project_memory = 7;
+  // The agent's own.
+  repeated ProvisionedDocument memory = 8;
+  // Documents left out of the levels above, to be fetched on demand.
+  ProvisionedReferenceCounts reference_counts = 9;
+  // Model the memory was selected for, and its tier.
+  string model = 10;
+  string tier = 11;
+  // Tokens. int64: ProtoJSON writes a string and reads a number too.
+  int64 context_window = 12;
+  int64 memory_budget_tokens = 13;
+  int64 memory_tokens = 14;
+  // Scaffold documents left out to stay in the budget.
+  repeated string scaffold_dropped = 15;
+  // Absent when no profile applies; the runner then uses its environment.
+  ProfileRef profile = 16;
+  AgentHandoff handoff = 17;
+  string shutdown_handoff_prompt = 18;
+  repeated ToolBinding tool_bindings = 19;
+  // Hive could wake the agent after its VM stops. Absent from a Hive that
+  // doesn't say, which means no.
+  optional bool wakeable = 20;
+  // Why not: "switched_off", "no_wake_spec", "no_node_url",
+  // "backend_unconfigured" or "spec_not_wakeable".
+  string wake_blocker = 21;
+}
+
+// ProvisionedAgent is the agent the response is for.
+message ProvisionedAgent {
+  string id = 1;
+  string name = 2;
+  string team_id = 3;
+  string model = 4;
+  string runtime = 5;
+  string provider = 6;
+  string lead_id = 7;
+  string project = 8;
+}
+
+// AgentAssignment is an agent's current lease.
+message AgentAssignment {
+  string role = 1;
+  string project = 2;
+  string workflow_id = 3;
+  google.protobuf.Timestamp lease_expires_at = 4;
+}
+
+// ProvisionedBasePrompt is a matching base prompt.
+message ProvisionedBasePrompt {
+  string id = 1;
+  string name = 2;
+  int32 priority = 3;
+  string content = 4;
+}
+
+// ProvisionedRoleGroup is one role with the roles it inherits from.
+message ProvisionedRoleGroup {
+  int32 priority = 1;
+  // From the role itself to its root.
+  repeated ProvisionedRole chain = 2;
+}
+
+// ProvisionedRole is one role's documents.
+message ProvisionedRole {
+  string role = 1;
+  repeated ProvisionedDocument documents = 2;
+}
+
+// ProvisionedDocument is a role or memory document. Hive sends PascalCase keys
+// for it (see agent_api.proto).
+message ProvisionedDocument {
+  string id = 1 [json_name = "ID"];
+  // "role", "memory", "team_memory", "org_memory" or "project_memory".
+  string kind = 2 [json_name = "Kind"];
+  string title = 3 [json_name = "Title"];
+  // Markdown.
+  string content = 4 [json_name = "Content"];
+  // The owner, by kind.
+  string role_id = 5 [json_name = "RoleID"];
+  string agent_id = 6 [json_name = "AgentID"];
+  string team_id = 7 [json_name = "TeamID"];
+  string project_id = 8 [json_name = "ProjectID"];
+  string author_id = 9 [json_name = "AuthorID"];
+  string updated_by = 10 [json_name = "UpdatedBy"];
+  // "always", "reference" or "scaffold".
+  string load = 11 [json_name = "Load"];
+  // Person who gave the rule the document holds.
+  string given_by = 12 [json_name = "GivenBy"];
+  repeated DocumentSource promoted_from = 13 [json_name = "PromotedFrom"];
+  google.protobuf.Timestamp created_at = 14 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 15 [json_name = "UpdatedAt"];
+}
+
+// DocumentSource is a lower-level document a promoted rule was made from.
+message DocumentSource {
+  string document_id = 1;
+  // "agent", "team" or "project".
+  string level = 2;
+  string owner_id = 3;
+}
+
+// ProvisionedReferenceCounts counts documents per memory level.
+message ProvisionedReferenceCounts {
+  int32 org = 1;
+  int32 team = 2;
+  int32 project = 3;
+  // The agent's own.
+  int32 memory = 4;
+}

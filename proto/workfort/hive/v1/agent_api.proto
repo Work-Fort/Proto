@@ -1,0 +1,246 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's agent REST API as other services call it: agent records, pool leases,
+// the runner's reports, principals, API keys and permission checks.
+//
+// Hive's agent, role and document bodies use PascalCase keys ("TeamID"). Their
+// fields carry that key as json_name, so readers accept both it and
+// the snake_case name. The wire helpers always write snake_case.
+
+// AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
+// POST /v1/agents/claim, and an entry of GET /v1/agents.
+message AgentRecord {
+  string id = 1 [json_name = "ID"];
+  string name = 2 [json_name = "Name"];
+  string team_id = 3 [json_name = "TeamID"];
+  string model = 4 [json_name = "Model"];
+  string runtime = 5 [json_name = "Runtime"];
+  // Agent this agent reports to.
+  string lead_id = 6 [json_name = "LeadID"];
+  string nexus_vm_id = 7 [json_name = "NexusVMID"];
+  string tool_set = 8 [json_name = "ToolSet"];
+  // Project the agent belongs to.
+  string project = 9 [json_name = "Project"];
+  // The current lease; empty for a free agent.
+  string assigned_role = 10 [json_name = "AssignedRole"];
+  string current_project = 11 [json_name = "CurrentProject"];
+  string current_workflow_id = 12 [json_name = "CurrentWorkflowID"];
+  // Hive sends year 1 for a free agent today; treat that as absent.
+  google.protobuf.Timestamp lease_expires_at = 13 [json_name = "LeaseExpiresAt"];
+  google.protobuf.Timestamp created_at = 14 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 15 [json_name = "UpdatedAt"];
+  // Absent when Hive is too old to switch agents.
+  AgentSwitchState switch = 16 [json_name = "Switch"];
+  // Only sent by GET /v1/agents/{id}.
+  repeated AgentRoleAssignment roles = 17;
+}
+
+// AgentSwitchState says whether an agent is switched on.
+message AgentSwitchState {
+  // Wanted state; leave the agent alone while it is false.
+  bool enabled = 1;
+  // Open step: "on", "off" and "failed" are final; "queued", "draining",
+  // "stopping", "resuming", "updating", "starting", "verifying".
+  string step = 2;
+  // It is being stopped without waiting for its turn.
+  bool now = 3;
+  string error = 4;
+  string changed_by = 5;
+  google.protobuf.Timestamp changed_at = 6;
+}
+
+// AgentRoleAssignment links an agent to a role.
+message AgentRoleAssignment {
+  string agent_id = 1 [json_name = "AgentID"];
+  string role_id = 2 [json_name = "RoleID"];
+  int32 priority = 3 [json_name = "Priority"];
+}
+
+// ListAgentsResponse is the typed answer of GET /v1/agents. Hive sends a bare
+// array today; see docs/service-calls.md, "Bare arrays".
+message ListAgentsResponse {
+  repeated AgentRecord agents = 1;
+}
+
+// RoleRecord is the answer of GET /v1/roles/{id}.
+message RoleRecord {
+  string id = 1 [json_name = "ID"];
+  string name = 2 [json_name = "Name"];
+  // Empty for a root role.
+  string parent_id = 3 [json_name = "ParentID"];
+  // Ships inside Hive and can't be changed.
+  bool builtin = 4;
+  int32 builtin_version = 5;
+  string owner_team_id = 6;
+  // "inherit", "locked" or "unlocked".
+  string lock = 7;
+  // Writes need role:lock now; locked_reason says why.
+  bool locked = 8;
+  string locked_reason = 9;
+  google.protobuf.Timestamp created_at = 10 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 11 [json_name = "UpdatedAt"];
+}
+
+// ClaimAgentRequest is the body of POST /v1/agents/claim. 409: no free agent.
+message ClaimAgentRequest {
+  string role = 1;
+  string project = 2;
+  string workflow_id = 3;
+  int32 lease_ttl_seconds = 4;
+}
+
+// ReleaseAgentRequest is the body of POST /v1/agents/{id}/release (204). 409:
+// another workflow holds the lease.
+message ReleaseAgentRequest {
+  string workflow_id = 1;
+}
+
+// RenewAgentLeaseRequest is the body of POST /v1/agents/{id}/renew (204). 409:
+// another workflow holds the lease.
+message RenewAgentLeaseRequest {
+  string workflow_id = 1;
+  // From now.
+  int32 lease_ttl_seconds = 2;
+}
+
+// ReportAppliedProfileRequest is the body of PUT
+// /v1/agents/me/applied-profile: the profile the runner really runs.
+message ReportAppliedProfileRequest {
+  // 0 for no profile. Always sent: absent is refused.
+  optional uint32 applied_profile_revision = 1;
+  string runtime = 2;
+  string harness = 3;
+  string model = 4;
+}
+
+// AppliedProfileStatus is its answer.
+message AppliedProfileStatus {
+  string agent_id = 1;
+  uint32 applied_profile_revision = 2;
+  string applied_runtime = 3;
+  string applied_harness = 4;
+  string applied_model = 5;
+  google.protobuf.Timestamp applied_at = 6;
+  // The agent's current revision in Hive.
+  uint32 profile_revision = 7;
+  bool in_sync = 8;
+}
+
+// PutHandoffRequest is the body of PUT /v1/agents/me/handoff.
+message PutHandoffRequest {
+  // Markdown, at most 32768 bytes, not empty.
+  string content = 1;
+}
+
+// AgentHandoff is the note an agent keeps across a restart.
+message AgentHandoff {
+  string agent_id = 1;
+  string content = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+// PrincipalDirectory is the answer of GET /v1/directory/principals.
+message PrincipalDirectory {
+  // Opaque version of this list; also the ETag header.
+  string etag = 1;
+  // Users first, then agents, each ordered by username.
+  repeated DirectoryPrincipal principals = 2;
+}
+
+// DirectoryPrincipal is a person or an agent.
+message DirectoryPrincipal {
+  // "user" or "agent".
+  string kind = 1;
+  // OIDC subject of a user, agent ID of an agent.
+  string principal = 2;
+  // Exact Sharkfin username; empty when unknown.
+  string username = 3;
+  string display_name = 4;
+  // Sorted slugs of its teams.
+  repeated string teams = 5;
+  // Primary team; agents only.
+  string team_id = 6;
+  bool is_lead = 7;
+}
+
+// CreateApiKeyRequest is the body of POST /v1/api-keys.
+message CreateApiKeyRequest {
+  string name = 1;
+  // Username or agent name the key acts as.
+  string principal = 2;
+  // Empty: unscoped.
+  repeated string scopes = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  // Only for local workers in local mode.
+  string runtime = 5;
+}
+
+// ApiKey describes a key. It never holds the key itself.
+message ApiKey {
+  string id = 1;
+  string name = 2;
+  string principal = 3;
+  // Non-secret start of the key, for display.
+  string key_prefix = 4;
+  repeated string scopes = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// CreateApiKeyResponse is an ApiKey (same field numbers) with the key itself.
+message CreateApiKeyResponse {
+  string id = 1;
+  string name = 2;
+  string principal = 3;
+  string key_prefix = 4;
+  repeated string scopes = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // SECRET: the key, sent only this once. Never log it.
+  string key = 10;
+}
+
+// ListApiKeysResponse is the typed answer of GET /v1/api-keys. Hive sends a
+// bare array today; see docs/service-calls.md, "Bare arrays".
+message ListApiKeysResponse {
+  repeated ApiKey keys = 1;
+}
+
+// CheckAuthzRequest is the body of POST /v1/authz/check.
+message CheckAuthzRequest {
+  // For example "device:use".
+  string capability = 1;
+  // Agent ID or OIDC subject; empty checks the caller.
+  string principal = 2;
+  // Absent for a global check.
+  AuthzResource resource = 3;
+}
+
+// AuthzResource is what a capability is used on.
+message AuthzResource {
+  // "device" or "team".
+  string type = 1;
+  // Device kind, serial and owner (an OIDC subject).
+  string kind = 2;
+  string serial = 3;
+  string owner = 4;
+  // Team ID or name.
+  string team = 5;
+}
+
+// CheckAuthzResponse is its answer; a denial is 200 with allowed false.
+message CheckAuthzResponse {
+  bool allowed = 1;
+  // Open reason (for example "owner", "granted_agent", "not_granted").
+  string reason = 2;
+}

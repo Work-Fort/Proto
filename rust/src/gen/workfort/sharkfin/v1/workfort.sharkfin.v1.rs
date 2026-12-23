@@ -251,6 +251,416 @@ pub struct MessagePosted {
     #[prost(map="string, string", tag="18")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
+// Sharkfin's REST API as other services call it. Message IDs and seqs are
+// int64: ProtoJSON writes a string and reads both the JSON number Sharkfin
+// sends today and a string. Errors are plain text.
+
+/// SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SendMessageRequest {
+    /// GFM Markdown. Required unless there are attachments.
+    #[prost(string, tag="1")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(int64, optional, tag="3")]
+    pub thread_id: ::core::option::Option<i64>,
+    #[prost(string, repeated, tag="4")]
+    pub attachment_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// 1 to 255 bytes; a repeat returns the first message.
+    #[prost(string, optional, tag="5")]
+    pub idempotency_key: ::core::option::Option<::prost::alloc::string::String>,
+    /// Absent: read from the body. Present, also when empty: exactly these.
+    #[prost(message, optional, tag="6")]
+    pub mentions: ::core::option::Option<::pbjson_types::ListValue>,
+    /// Who answers mention instead of the sender.
+    #[prost(string, repeated, tag="7")]
+    pub reply_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Agent card, an open A2UI document.
+    #[prost(message, optional, tag="8")]
+    pub a2ui: ::core::option::Option<::pbjson_types::Value>,
+    /// Who may use the card.
+    #[prost(string, repeated, tag="9")]
+    pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SendMessageResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SendMessageResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    /// RFC 3339 text.
+    #[prost(string, tag="3")]
+    pub sent_at: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(message, repeated, tag="7")]
+    pub attachments: ::prost::alloc::vec::Vec<Attachment>,
+    /// Mentions that name nobody, and people who can't read the channel.
+    #[prost(string, repeated, tag="8")]
+    pub unresolved_mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="9")]
+    pub unreadable_mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CreateChannelRequest is the body of POST /api/v1/channels.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateChannelRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Absent: Sharkfin's default for the caller.
+    #[prost(bool, optional, tag="2")]
+    pub public: ::core::option::Option<bool>,
+    #[prost(string, tag="3")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Hive team ID or slug.
+    #[prost(string, tag="5")]
+    pub team: ::prost::alloc::string::String,
+}
+/// CreateChannelResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateChannelResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub public: bool,
+    #[prost(int64, optional, tag="6")]
+    pub parent_id: ::core::option::Option<i64>,
+    #[prost(string, tag="7")]
+    pub parent_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub parent_name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub team: ::core::option::Option<ChannelTeam>,
+}
+/// RegisteredIdentity is the answer of POST /api/v1/auth/register.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RegisteredIdentity {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+    /// "user", "agent" or "service".
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub role: ::prost::alloc::string::String,
+}
+/// RegisterWebhookRequest is the body of POST /api/v1/webhooks.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RegisterWebhookRequest {
+    #[prost(string, tag="1")]
+    pub url: ::prost::alloc::string::String,
+    /// Absent: Sharkfin's default payload format.
+    #[prost(string, optional, tag="2")]
+    pub format: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// MessageWebhook is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageWebhook {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub format: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub active: bool,
+}
+/// ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin
+/// sends a bare array today; see docs/service-calls.md, "Bare arrays".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListWebhooksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub webhooks: ::prost::alloc::vec::Vec<MessageWebhook>,
+}
+/// AddReactionRequest is the body of POST
+/// /api/v1/channels/{channel}/messages/{seq}/reactions.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddReactionRequest {
+    #[prost(string, tag="1")]
+    pub emoji: ::prost::alloc::string::String,
+    /// Remove it when it is there.
+    #[prost(bool, tag="2")]
+    pub toggle: bool,
+}
+/// AddReactionResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AddReactionResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub emoji: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub added: bool,
+    #[prost(bool, tag="7")]
+    pub changed: bool,
+    #[prost(message, repeated, tag="8")]
+    pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+}
+/// ReactionGroup is everyone who reacted with one emoji.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReactionGroup {
+    #[prost(string, tag="1")]
+    pub emoji: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub count: i32,
+    #[prost(string, repeated, tag="3")]
+    pub users: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
+/// posts a question card.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AskQuestionRequest {
+    #[prost(string, tag="1")]
+    pub question: ::prost::alloc::string::String,
+    /// 2 to 10, or 1 with other.
+    #[prost(message, repeated, tag="2")]
+    pub options: ::prost::alloc::vec::Vec<QuestionOption>,
+    /// Several choices.
+    #[prost(bool, tag="3")]
+    pub multi: bool,
+    /// Items ticked one by one; not with multi.
+    #[prost(bool, tag="4")]
+    pub checklist: bool,
+    /// Allow a free-text answer. The key is "other", not "allow_other".
+    #[prost(bool, tag="5")]
+    pub other: bool,
+    /// Default "Other".
+    #[prost(string, tag="6")]
+    pub other_label: ::prost::alloc::string::String,
+    /// Usernames that may answer; empty: any person.
+    #[prost(string, repeated, tag="7")]
+    pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="8")]
+    pub attachment_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Attachment shown above the options.
+    #[prost(string, tag="9")]
+    pub media: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub sender_metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Who the answers mention instead of the asker.
+    #[prost(string, repeated, tag="11")]
+    pub reply_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// QuestionOption is one choice.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QuestionOption {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    /// Attachment ID of a picture, or media for a picture or video; not both.
+    /// The keys are "image" and "media", not "attachment_id".
+    #[prost(string, tag="3")]
+    pub image: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub media: ::prost::alloc::string::String,
+}
+/// QuestionPrompt is a posted question.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QuestionPrompt {
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub mode: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub question: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub options: ::prost::alloc::vec::Vec<QuestionOption>,
+    #[prost(string, repeated, tag="5")]
+    pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="6")]
+    pub other: bool,
+    #[prost(string, tag="7")]
+    pub media: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub other_label: ::prost::alloc::string::String,
+}
+/// AskQuestionResponse is the posted question message.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AskQuestionResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub prompt: ::core::option::Option<QuestionPrompt>,
+}
+/// ResolveQuestionRequest is the body of POST
+/// /api/v1/channels/{channel}/messages/{seq}/a2ui-resolve and
+/// /api/v1/messages/{id}/a2ui-resolve. 409: it is already resolved.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolveQuestionRequest {
+    /// Readable answer; optional with choices.
+    #[prost(string, tag="1")]
+    pub summary: ::prost::alloc::string::String,
+    /// Close it without an answer; summary is then the reason.
+    #[prost(bool, tag="2")]
+    pub withdrawn: bool,
+    /// Username shown as the responder.
+    #[prost(string, tag="3")]
+    pub resolved_by: ::prost::alloc::string::String,
+    /// Absent or true posts no reply.
+    #[prost(bool, optional, tag="4")]
+    pub silent: ::core::option::Option<bool>,
+    #[prost(string, repeated, tag="5")]
+    pub choices: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// System that resolved it, for example "flow".
+    #[prost(string, tag="6")]
+    pub source: ::prost::alloc::string::String,
+}
+/// ResolveQuestionResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolveQuestionResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub summary: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub resolved_by: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub silent: bool,
+    #[prost(string, tag="8")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub response: ::core::option::Option<QuestionAnswer>,
+}
+/// QuestionAnswer is a stored answer or withdrawal.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QuestionAnswer {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub responder: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="3")]
+    pub choices: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub other_text: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, optional, tag="5")]
+    pub reply_message_id: ::core::option::Option<i64>,
+    #[prost(int64, optional, tag="6")]
+    pub reply_seq: ::core::option::Option<i64>,
+    #[prost(message, optional, tag="7")]
+    pub responded_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(bool, tag="8")]
+    pub withdrawn: bool,
+    #[prost(string, optional, tag="9")]
+    pub reason: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// MediaConfig is the answer of GET /api/v1/media/config. Only enabled is sent
+/// when uploads are off.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MediaConfig {
+    #[prost(bool, tag="1")]
+    pub enabled: bool,
+    #[prost(int64, tag="2")]
+    pub max_upload_bytes: i64,
+    #[prost(int32, tag="3")]
+    pub max_attachments: i32,
+    #[prost(string, repeated, tag="4")]
+    pub inline_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int64, tag="5")]
+    pub pending_ttl_seconds: i64,
+    #[prost(int64, tag="6")]
+    pub image_url_ttl_seconds: i64,
+    #[prost(int64, tag="7")]
+    pub av_url_ttl_seconds: i64,
+    #[prost(int32, tag="8")]
+    pub upload_rate_per_minute: i32,
+    #[prost(bool, tag="9")]
+    pub supports_range_requests: bool,
+}
+/// UploadAttachmentResponse is the answer of POST
+/// /api/v1/channels/{channel}/attachments, whose body is the file itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadAttachmentResponse {
+    #[prost(message, optional, tag="1")]
+    pub attachment: ::core::option::Option<Attachment>,
+}
+/// Attachment is a file on a message.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Attachment {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub filename: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub content_type: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub size_bytes: i64,
+    #[prost(int32, optional, tag="5")]
+    pub width: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag="6")]
+    pub height: ::core::option::Option<i32>,
+    #[prost(int64, optional, tag="7")]
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Shown in the message.
+    #[prost(bool, tag="8")]
+    pub inline: bool,
+    /// Signed and short-lived.
+    #[prost(string, tag="9")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub url_expires_at: ::prost::alloc::string::String,
+}
+/// CreateAttachmentUrlsRequest is the body of POST /api/v1/attachments/urls.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateAttachmentUrlsRequest {
+    #[prost(string, repeated, tag="1")]
+    pub ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// "inline" or "attachment".
+    #[prost(string, tag="2")]
+    pub disposition: ::prost::alloc::string::String,
+    /// Serve through Sharkfin instead of the object store.
+    #[prost(bool, tag="3")]
+    pub proxy: bool,
+}
+/// CreateAttachmentUrlsResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAttachmentUrlsResponse {
+    /// By attachment ID.
+    #[prost(map="string, message", tag="1")]
+    pub urls: ::std::collections::HashMap<::prost::alloc::string::String, AttachmentUrl>,
+}
+/// AttachmentUrl is a signed URL.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachmentUrl {
+    #[prost(string, tag="1")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub url_expires_at: ::prost::alloc::string::String,
+}
 /// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
 /// server-sent events of GET /api/v1/wake/events (source: Sharkfin
 /// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.

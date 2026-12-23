@@ -241,6 +241,11 @@ type RolloutAgentEntry struct {
 	// Opaque replacement ID, when a replacement was started.
 	ReplacementId string                 `protobuf:"bytes,10,opt,name=replacement_id,json=replacementId,proto3" json:"replacement_id,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Set when the agent was skipped because of a hold: "held", "nexus_held" or
+	// "unavailable".
+	HoldCheck string `protobuf:"bytes,12,opt,name=hold_check,json=holdCheck,proto3" json:"hold_check,omitempty"`
+	// The hold's ID, when known.
+	HoldId        string `protobuf:"bytes,13,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -350,6 +355,20 @@ func (x *RolloutAgentEntry) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *RolloutAgentEntry) GetHoldCheck() string {
+	if x != nil {
+		return x.HoldCheck
+	}
+	return ""
+}
+
+func (x *RolloutAgentEntry) GetHoldId() string {
+	if x != nil {
+		return x.HoldId
+	}
+	return ""
 }
 
 // RolloutStatus is the `rollout.progress`, `rollout.paused`,
@@ -546,6 +565,290 @@ func (x *RolloutStatus) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+// AccountRollout is the answer of GET /v1/account-rollouts/{id}. RolloutStatus
+// is the event about the same rollout.
+type AccountRollout struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Open state: "running", "paused", "cancelling", "done", "cancelled",
+	// "failed".
+	State   string `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	Account string `protobuf:"bytes,3,opt,name=account,proto3" json:"account,omitempty"`
+	Model   string `protobuf:"bytes,4,opt,name=model,proto3" json:"model,omitempty"`
+	Preset  string `protobuf:"bytes,5,opt,name=preset,proto3" json:"preset,omitempty"`
+	// "all", "team", "agents" or "auto".
+	Scope  string `protobuf:"bytes,6,opt,name=scope,proto3" json:"scope,omitempty"`
+	TeamId string `protobuf:"bytes,7,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	// Name of who started it.
+	Actor string `protobuf:"bytes,8,opt,name=actor,proto3" json:"actor,omitempty"`
+	// Why it paused, failed or ended.
+	Message            string `protobuf:"bytes,9,opt,name=message,proto3" json:"message,omitempty"`
+	ConfirmedAllAgents bool   `protobuf:"varint,10,opt,name=confirmed_all_agents,json=confirmedAllAgents,proto3" json:"confirmed_all_agents,omitempty"`
+	// Agents on the new account so far.
+	Switched uint32 `protobuf:"varint,11,opt,name=switched,proto3" json:"switched,omitempty"`
+	// Agents the rollout switches, without the skipped ones.
+	Total         uint32                 `protobuf:"varint,12,opt,name=total,proto3" json:"total,omitempty"`
+	Agents        []*RolloutAgentEntry   `protobuf:"bytes,13,rep,name=agents,proto3" json:"agents,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	FinishedAt    *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccountRollout) Reset() {
+	*x = AccountRollout{}
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountRollout) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountRollout) ProtoMessage() {}
+
+func (x *AccountRollout) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountRollout.ProtoReflect.Descriptor instead.
+func (*AccountRollout) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_operations_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AccountRollout) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetPreset() string {
+	if x != nil {
+		return x.Preset
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetTeamId() string {
+	if x != nil {
+		return x.TeamId
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetActor() string {
+	if x != nil {
+		return x.Actor
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *AccountRollout) GetConfirmedAllAgents() bool {
+	if x != nil {
+		return x.ConfirmedAllAgents
+	}
+	return false
+}
+
+func (x *AccountRollout) GetSwitched() uint32 {
+	if x != nil {
+		return x.Switched
+	}
+	return 0
+}
+
+func (x *AccountRollout) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *AccountRollout) GetAgents() []*RolloutAgentEntry {
+	if x != nil {
+		return x.Agents
+	}
+	return nil
+}
+
+func (x *AccountRollout) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *AccountRollout) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *AccountRollout) GetFinishedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FinishedAt
+	}
+	return nil
+}
+
+// StartAutoSwitchRequest is the body of POST /v1/auto-switch: move agents that
+// have auto switch on to one of their listed accounts.
+type StartAutoSwitchRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Account string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	// Empty: the model the agents list for the account.
+	Model string `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`
+	// Agent IDs or names, 1 to 1000.
+	Agents        []string `protobuf:"bytes,3,rep,name=agents,proto3" json:"agents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartAutoSwitchRequest) Reset() {
+	*x = StartAutoSwitchRequest{}
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartAutoSwitchRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartAutoSwitchRequest) ProtoMessage() {}
+
+func (x *StartAutoSwitchRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartAutoSwitchRequest.ProtoReflect.Descriptor instead.
+func (*StartAutoSwitchRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_operations_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *StartAutoSwitchRequest) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *StartAutoSwitchRequest) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *StartAutoSwitchRequest) GetAgents() []string {
+	if x != nil {
+		return x.Agents
+	}
+	return nil
+}
+
+// StartAutoSwitchResponse is its answer (201). 409 means that another rollout
+// runs.
+type StartAutoSwitchResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Rollout ID, for GET /v1/account-rollouts/{id}.
+	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartAutoSwitchResponse) Reset() {
+	*x = StartAutoSwitchResponse{}
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartAutoSwitchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartAutoSwitchResponse) ProtoMessage() {}
+
+func (x *StartAutoSwitchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_operations_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartAutoSwitchResponse.ProtoReflect.Descriptor instead.
+func (*StartAutoSwitchResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_operations_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *StartAutoSwitchResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 var File_workfort_hive_v1_operations_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_operations_proto_rawDesc = "" +
@@ -576,7 +879,7 @@ const file_workfort_hive_v1_operations_proto_rawDesc = "" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x123\n" +
-	"\bmetadata\x18\x13 \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\xed\x02\n" +
+	"\bmetadata\x18\x13 \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\xa5\x03\n" +
 	"\x11RolloutAgentEntry\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x1d\n" +
 	"\n" +
@@ -592,7 +895,10 @@ const file_workfort_hive_v1_operations_proto_rawDesc = "" +
 	"\x0ereplacement_id\x18\n" +
 	" \x01(\tR\rreplacementId\x129\n" +
 	"\n" +
-	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xc5\x05\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"hold_check\x18\f \x01(\tR\tholdCheck\x12\x17\n" +
+	"\ahold_id\x18\r \x01(\tR\x06holdId\"\xc5\x05\n" +
 	"\rRolloutStatus\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x1d\n" +
 	"\n" +
@@ -616,7 +922,34 @@ const file_workfort_hive_v1_operations_proto_rawDesc = "" +
 	"updated_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12;\n" +
 	"\vfinished_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"finishedAt\x123\n" +
-	"\bmetadata\x18\x12 \x01(\v2\x17.google.protobuf.StructR\bmetadataB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\bmetadata\x18\x12 \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\xb1\x04\n" +
+	"\x0eAccountRollout\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\x12\x18\n" +
+	"\aaccount\x18\x03 \x01(\tR\aaccount\x12\x14\n" +
+	"\x05model\x18\x04 \x01(\tR\x05model\x12\x16\n" +
+	"\x06preset\x18\x05 \x01(\tR\x06preset\x12\x14\n" +
+	"\x05scope\x18\x06 \x01(\tR\x05scope\x12\x17\n" +
+	"\ateam_id\x18\a \x01(\tR\x06teamId\x12\x14\n" +
+	"\x05actor\x18\b \x01(\tR\x05actor\x12\x18\n" +
+	"\amessage\x18\t \x01(\tR\amessage\x120\n" +
+	"\x14confirmed_all_agents\x18\n" +
+	" \x01(\bR\x12confirmedAllAgents\x12\x1a\n" +
+	"\bswitched\x18\v \x01(\rR\bswitched\x12\x14\n" +
+	"\x05total\x18\f \x01(\rR\x05total\x12;\n" +
+	"\x06agents\x18\r \x03(\v2#.workfort.hive.v1.RolloutAgentEntryR\x06agents\x129\n" +
+	"\n" +
+	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12;\n" +
+	"\vfinished_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"finishedAt\"`\n" +
+	"\x16StartAutoSwitchRequest\x12\x18\n" +
+	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x14\n" +
+	"\x05model\x18\x02 \x01(\tR\x05model\x12\x16\n" +
+	"\x06agents\x18\x03 \x03(\tR\x06agents\")\n" +
+	"\x17StartAutoSwitchResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02idB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_operations_proto_rawDescOnce sync.Once
@@ -630,37 +963,44 @@ func file_workfort_hive_v1_operations_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_operations_proto_rawDescData
 }
 
-var file_workfort_hive_v1_operations_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_workfort_hive_v1_operations_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_workfort_hive_v1_operations_proto_goTypes = []any{
-	(*ReplacementStatus)(nil),     // 0: workfort.hive.v1.ReplacementStatus
-	(*RolloutAgentEntry)(nil),     // 1: workfort.hive.v1.RolloutAgentEntry
-	(*RolloutStatus)(nil),         // 2: workfort.hive.v1.RolloutStatus
-	(*v1.EventMeta)(nil),          // 3: workfort.common.v1.EventMeta
-	(*v1.ActorRef)(nil),           // 4: workfort.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 6: google.protobuf.Struct
+	(*ReplacementStatus)(nil),       // 0: workfort.hive.v1.ReplacementStatus
+	(*RolloutAgentEntry)(nil),       // 1: workfort.hive.v1.RolloutAgentEntry
+	(*RolloutStatus)(nil),           // 2: workfort.hive.v1.RolloutStatus
+	(*AccountRollout)(nil),          // 3: workfort.hive.v1.AccountRollout
+	(*StartAutoSwitchRequest)(nil),  // 4: workfort.hive.v1.StartAutoSwitchRequest
+	(*StartAutoSwitchResponse)(nil), // 5: workfort.hive.v1.StartAutoSwitchResponse
+	(*v1.EventMeta)(nil),            // 6: workfort.common.v1.EventMeta
+	(*v1.ActorRef)(nil),             // 7: workfort.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),   // 8: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),         // 9: google.protobuf.Struct
 }
 var file_workfort_hive_v1_operations_proto_depIdxs = []int32{
-	3,  // 0: workfort.hive.v1.ReplacementStatus.meta:type_name -> workfort.common.v1.EventMeta
-	4,  // 1: workfort.hive.v1.ReplacementStatus.actor:type_name -> workfort.common.v1.ActorRef
-	5,  // 2: workfort.hive.v1.ReplacementStatus.drain_started_at:type_name -> google.protobuf.Timestamp
-	5,  // 3: workfort.hive.v1.ReplacementStatus.drained_at:type_name -> google.protobuf.Timestamp
-	5,  // 4: workfort.hive.v1.ReplacementStatus.created_at:type_name -> google.protobuf.Timestamp
-	5,  // 5: workfort.hive.v1.ReplacementStatus.updated_at:type_name -> google.protobuf.Timestamp
-	6,  // 6: workfort.hive.v1.ReplacementStatus.metadata:type_name -> google.protobuf.Struct
-	5,  // 7: workfort.hive.v1.RolloutAgentEntry.updated_at:type_name -> google.protobuf.Timestamp
-	3,  // 8: workfort.hive.v1.RolloutStatus.meta:type_name -> workfort.common.v1.EventMeta
-	4,  // 9: workfort.hive.v1.RolloutStatus.actor:type_name -> workfort.common.v1.ActorRef
+	6,  // 0: workfort.hive.v1.ReplacementStatus.meta:type_name -> workfort.common.v1.EventMeta
+	7,  // 1: workfort.hive.v1.ReplacementStatus.actor:type_name -> workfort.common.v1.ActorRef
+	8,  // 2: workfort.hive.v1.ReplacementStatus.drain_started_at:type_name -> google.protobuf.Timestamp
+	8,  // 3: workfort.hive.v1.ReplacementStatus.drained_at:type_name -> google.protobuf.Timestamp
+	8,  // 4: workfort.hive.v1.ReplacementStatus.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 5: workfort.hive.v1.ReplacementStatus.updated_at:type_name -> google.protobuf.Timestamp
+	9,  // 6: workfort.hive.v1.ReplacementStatus.metadata:type_name -> google.protobuf.Struct
+	8,  // 7: workfort.hive.v1.RolloutAgentEntry.updated_at:type_name -> google.protobuf.Timestamp
+	6,  // 8: workfort.hive.v1.RolloutStatus.meta:type_name -> workfort.common.v1.EventMeta
+	7,  // 9: workfort.hive.v1.RolloutStatus.actor:type_name -> workfort.common.v1.ActorRef
 	1,  // 10: workfort.hive.v1.RolloutStatus.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
-	5,  // 11: workfort.hive.v1.RolloutStatus.created_at:type_name -> google.protobuf.Timestamp
-	5,  // 12: workfort.hive.v1.RolloutStatus.updated_at:type_name -> google.protobuf.Timestamp
-	5,  // 13: workfort.hive.v1.RolloutStatus.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 14: workfort.hive.v1.RolloutStatus.metadata:type_name -> google.protobuf.Struct
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	8,  // 11: workfort.hive.v1.RolloutStatus.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 12: workfort.hive.v1.RolloutStatus.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 13: workfort.hive.v1.RolloutStatus.finished_at:type_name -> google.protobuf.Timestamp
+	9,  // 14: workfort.hive.v1.RolloutStatus.metadata:type_name -> google.protobuf.Struct
+	1,  // 15: workfort.hive.v1.AccountRollout.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
+	8,  // 16: workfort.hive.v1.AccountRollout.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 17: workfort.hive.v1.AccountRollout.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 18: workfort.hive.v1.AccountRollout.finished_at:type_name -> google.protobuf.Timestamp
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_operations_proto_init() }
@@ -674,7 +1014,7 @@ func file_workfort_hive_v1_operations_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_operations_proto_rawDesc), len(file_workfort_hive_v1_operations_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

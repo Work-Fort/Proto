@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Provider accounts and the sign-in calls between Hive and the runner that
+// keeps an account's sign-in (the keeper).
+
+// ProviderAccount is an entry of GET /v1/catalog/accounts and the answer of
+// GET /v1/catalog/accounts/{account}.
+message ProviderAccount {
+  string name = 1;
+  // Open kind (for example "claude-acp", "openai-compatible").
+  string kind = 2;
+  // base_url, credential_ref and keeper are sent to admins only.
+  string base_url = 3;
+  // Bare credential name, never the secret.
+  string credential_ref = 4;
+  string runtime = 5;
+  string harness = 6;
+  string provider = 7;
+  string description = 8;
+  // "subscription" or "overflow".
+  string tier = 9;
+  // A candidate in dynamic routing.
+  bool routable = 10;
+  string allot_provider = 11;
+  string allot_account = 12;
+  string keeper = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+// ListProviderAccountsResponse is the typed answer of GET
+// /v1/catalog/accounts. Hive sends a bare array today; see
+// docs/service-calls.md, "Bare arrays".
+message ListProviderAccountsResponse {
+  repeated ProviderAccount accounts = 1;
+}
+
+// KeptSignIn is an account the caller keeps.
+message KeptSignIn {
+  string account = 1;
+  string kind = 2;
+  // Name the keeper stores the sign-in under.
+  string credential_ref = 3;
+  string base_url = 4;
+  // "sign_in_required", "connected", "failed" or "waiting_for_receiver".
+  string state = 5;
+  bool connected = 6;
+  // The pending start the keeper answers, if any.
+  string start_id = 7;
+  google.protobuf.Timestamp start_requested_at = 8;
+}
+
+// ListSignInsResponse is the typed answer of GET /v1/catalog/sign-ins. Hive
+// sends a bare array today; see docs/service-calls.md, "Bare arrays".
+message ListSignInsResponse {
+  repeated KeptSignIn sign_ins = 1;
+}
+
+// SignInRequest is the body of PUT /v1/catalog/accounts/{account}/sign-in/request:
+// the keeper is ready for the user's sign-in.
+message SignInRequest {
+  int32 version = 1;
+  string request_id = 2;
+  // Must be the account name.
+  string account_id = 3;
+  // age recipient the result is encrypted to.
+  string public_key = 4;
+  string host_id = 5;
+  // At most 48 hours from now.
+  google.protobuf.Timestamp expires_at = 6;
+  string client_id = 7;
+  string subject = 8;
+  // The pending start this answers.
+  string start_id = 9;
+  // Sign-in link (https) and the code to enter there. Never log either.
+  string url = 10;
+  string user_code = 11;
+  // Absent leaves it to Hive.
+  optional bool needs_input = 12;
+  // Only in answers.
+  google.protobuf.Timestamp created_at = 13;
+}
+
+// SignInStatus is the answer of the sign-in calls.
+message SignInStatus {
+  // As in KeptSignIn.
+  string state = 1;
+  bool connected = 2;
+  string reason = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  google.protobuf.Timestamp start_requested_at = 5;
+  // The open request, if any.
+  SignInRequest request = 6;
+}
+
+// SealedSignIn is the body of POST and the answer of GET .../sign-in/sealed.
+message SealedSignIn {
+  string request_id = 1;
+  // Standard base64 of an age file, encrypted to the request's public_key.
+  string sealed = 2;
+}
+
+// ReportSignInStateRequest is the body of PUT .../sign-in/state.
+message ReportSignInStateRequest {
+  // "sign_in_required", "connected" or "failed".
+  string state = 1;
+  // Always sent: absent is refused.
+  optional bool connected = 2;
+  string reason = 3;
+  // Closes this request.
+  string request_id = 4;
+  // Ends this start.
+  string start_id = 5;
+}
