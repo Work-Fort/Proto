@@ -816,6 +816,8 @@ export type Vm = Message<"workfort.nexus.v1.Vm"> & {
   projectId: string;
 
   /**
+   * Endpoints the VM declares.
+   *
    * @generated from field: repeated workfort.nexus.v1.VmEndpoint endpoints = 61;
    */
   endpoints: VmEndpoint[];

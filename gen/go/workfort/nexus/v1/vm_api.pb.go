@@ -899,7 +899,8 @@ type Vm struct {
 	// Leases of the VM's remote devices, when Nexus reports them.
 	RemoteDevices []*RemoteDevice `protobuf:"bytes,59,rep,name=remote_devices,json=remoteDevices,proto3" json:"remote_devices,omitempty"`
 	// Hive project the VM belongs to, beside owner.
-	ProjectId     string        `protobuf:"bytes,60,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	ProjectId string `protobuf:"bytes,60,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Endpoints the VM declares.
 	Endpoints     []*VmEndpoint `protobuf:"bytes,61,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

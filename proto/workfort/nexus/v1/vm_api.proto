@@ -202,6 +202,7 @@ message Vm {
   repeated RemoteDevice remote_devices = 59;
   // Hive project the VM belongs to, beside owner.
   string project_id = 60;
+  // Endpoints the VM declares.
   repeated VmEndpoint endpoints = 61;
 }
 

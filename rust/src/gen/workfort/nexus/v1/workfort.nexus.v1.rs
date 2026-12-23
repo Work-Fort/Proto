@@ -619,11 +619,12 @@ pub struct VmEndpoint {
     /// HTTP path to scrape, for the role "metrics". Empty means "/metrics".
     #[prost(string, tag="5")]
     pub path: ::prost::alloc::string::String,
-    /// Where the published endpoint is reached: "<node VPN address>:<host port>",
-    /// with an IPv6 address in brackets. Output only: Nexus sets it and ignores
-    /// it in requests. Empty while the endpoint is not published, which includes
-    /// endpoints that only have the role "metrics". It can change when the VM
-    /// moves.
+    /// Where the published endpoint is reached: "<address>:<host port>", with an
+    /// IPv6 address in brackets. The address is the node's advertised address,
+    /// which the operator configures; Nexus never guesses it. Output only: Nexus
+    /// sets this field and ignores it in requests. Empty while the endpoint is not
+    /// published, which includes endpoints that only have the role "metrics". It
+    /// can change when the VM moves.
     #[prost(string, tag="6")]
     pub address: ::prost::alloc::string::String,
 }
@@ -710,10 +711,12 @@ pub struct VmEvent {
 /// Keepalive: Nexus sends an SSE comment at least every 15 seconds while there
 /// is no output, so proxies don't cut a quiet stream. Readers ignore it.
 ///
-/// Resuming: after a reconnect, a reader resumes from the last offset it
-/// received, which leaves no gap. The event at that offset is sent again; drop
-/// it. `tail=` is the fallback without an offset: it sends the last lines again,
-/// so ask for enough to cover the break and expect repeated lines.
+/// Resuming: Nexus sets the SSE `id` of each event to its offset. After a
+/// reconnect, a reader resumes from the last offset it received, which leaves no
+/// gap: it sends the query parameter `offset=<offset>`, or the SSE
+/// `Last-Event-ID` header with the same value. The event at that offset is sent
+/// again; drop it. `tail=` is the fallback without an offset: it sends the last
+/// lines again, so ask for enough to cover the break and expect repeated lines.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VmLogEvent {
     /// Opaque VM ID.
@@ -1114,6 +1117,7 @@ pub struct Vm {
     /// Hive project the VM belongs to, beside owner.
     #[prost(string, tag="60")]
     pub project_id: ::prost::alloc::string::String,
+    /// Endpoints the VM declares.
     #[prost(message, repeated, tag="61")]
     pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
 }

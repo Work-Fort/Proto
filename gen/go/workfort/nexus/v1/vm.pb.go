@@ -217,11 +217,12 @@ type VmEndpoint struct {
 	Roles []string `protobuf:"bytes,4,rep,name=roles,proto3" json:"roles,omitempty"`
 	// HTTP path to scrape, for the role "metrics". Empty means "/metrics".
 	Path string `protobuf:"bytes,5,opt,name=path,proto3" json:"path,omitempty"`
-	// Where the published endpoint is reached: "<node VPN address>:<host port>",
-	// with an IPv6 address in brackets. Output only: Nexus sets it and ignores
-	// it in requests. Empty while the endpoint is not published, which includes
-	// endpoints that only have the role "metrics". It can change when the VM
-	// moves.
+	// Where the published endpoint is reached: "<address>:<host port>", with an
+	// IPv6 address in brackets. The address is the node's advertised address,
+	// which the operator configures; Nexus never guesses it. Output only: Nexus
+	// sets this field and ignores it in requests. Empty while the endpoint is not
+	// published, which includes endpoints that only have the role "metrics". It
+	// can change when the VM moves.
 	Address       string `protobuf:"bytes,6,opt,name=address,proto3" json:"address,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -529,10 +530,12 @@ func (x *VmEvent) GetEndpoints() []*VmEndpoint {
 // Keepalive: Nexus sends an SSE comment at least every 15 seconds while there
 // is no output, so proxies don't cut a quiet stream. Readers ignore it.
 //
-// Resuming: after a reconnect, a reader resumes from the last offset it
-// received, which leaves no gap. The event at that offset is sent again; drop
-// it. `tail=` is the fallback without an offset: it sends the last lines again,
-// so ask for enough to cover the break and expect repeated lines.
+// Resuming: Nexus sets the SSE `id` of each event to its offset. After a
+// reconnect, a reader resumes from the last offset it received, which leaves no
+// gap: it sends the query parameter `offset=<offset>`, or the SSE
+// `Last-Event-ID` header with the same value. The event at that offset is sent
+// again; drop it. `tail=` is the fallback without an offset: it sends the last
+// lines again, so ask for enough to cover the break and expect repeated lines.
 type VmLogEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque VM ID.
