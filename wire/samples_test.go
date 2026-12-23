@@ -414,6 +414,30 @@ func policySamples(t *testing.T) map[string]proto.Message {
 				{Id: "role-policy-admins", Bundle: "policy-admins", Principals: []string{"kaz", "workfort-lead"},
 					Description: "Role policy-admin"},
 			},
+			Revision: 12,
+		},
+		"policy/v1/get_bundle_response.json": &policyv1.GetBundleResponse{
+			Name: "writer", Label: "Write repositories and work items",
+			Grants:     []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}},
+			CanReplace: true, Revision: 12,
+		},
+		"policy/v1/update_bundle_request.json": &policyv1.UpdateBundleRequest{
+			Name: "writer", Label: "Write repositories and work items",
+			Grants:       []*policyv1.Grant{{Permission: "*:repo:write"}},
+			BaseRevision: rev(12),
+		},
+		"policy/v1/list_bundle_assignments_response.json": &policyv1.ListBundleAssignmentsResponse{
+			Assignments: []*policyv1.BundleAssignment{
+				{Id: "flow-team-writes", Bundle: "writer", Principals: []string{"team:flow"},
+					Scope: map[string]string{"repo": "flow*"}},
+				// As saved: the role is not expanded.
+				{Id: "role-policy-admins", Bundle: "policy-admins", Principals: []string{"role:policy-admin"}},
+			},
+			Revision: 12,
+		},
+		"policy/v1/create_bundle_assignment_request.json": &policyv1.CreateBundleAssignmentRequest{
+			Id: "hive-team-writes", Bundle: "writer", Principals: []string{"team:hive"},
+			Scope: map[string]string{"repo": "hive*"}, BaseRevision: rev(12),
 		},
 	}
 }

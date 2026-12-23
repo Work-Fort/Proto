@@ -267,6 +267,42 @@ func TestPolicyScopedPrivilegedAndExplicitOnly(t *testing.T) {
 		`{"name":"a:b:c","privileged":true,"explicit_only":true}`)
 }
 
+// The write bodies are flat, so a Bundle or BundleAssignment body from before
+// base_revision still decodes, with no revision check.
+func TestPolicyBundleBaseRevision(t *testing.T) {
+	const bundle = `{"name":"writer","grants":[{"permission":"*:repo:write"}]}`
+	var u policyv1.UpdateBundleRequest
+	decodeReencode(t, bundle, &u, bundle)
+	if u.BaseRevision != nil {
+		t.Errorf("base_revision = %d, want unset", u.GetBaseRevision())
+	}
+	var c policyv1.CreateBundleAssignmentRequest
+	const assignment = `{"id":"a1","bundle":"writer","principals":["team:flow"]}`
+	decodeReencode(t, assignment, &c, assignment)
+	if c.BaseRevision != nil {
+		t.Errorf("base_revision = %d, want unset", c.GetBaseRevision())
+	}
+
+	// A bundle that was read can be saved back: the read-only fields are
+	// ignored, and its revision is not the check.
+	raw, err := os.ReadFile(filepath.Join("..", "samples", "policy", "v1", "get_bundle_response.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back policyv1.UpdateBundleRequest
+	if err := wire.Unmarshal(raw, &back); err != nil {
+		t.Fatal(err)
+	}
+	if back.Name != "writer" || len(back.Grants) != 2 || back.BaseRevision != nil {
+		t.Errorf("saved back: %v", &back)
+	}
+
+	// 0 is kept apart from absent, and a JSON number is accepted.
+	var d policyv1.CreateBundleRequest
+	decodeReencode(t, `{"name":"x","base_revision":0}`, &d, `{"name":"x","base_revision":"0"}`)
+	decodeReencode(t, `{"name":"x","base_revision":12}`, &d, `{"name":"x","base_revision":"12"}`)
+}
+
 func readSample(t *testing.T, name string, msg proto.Message) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "samples", filepath.FromSlash(name)))

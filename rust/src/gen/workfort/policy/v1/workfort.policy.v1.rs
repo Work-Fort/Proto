@@ -301,6 +301,276 @@ pub struct ListBundlesResponse {
     /// as "team:<slug>".
     #[prost(message, repeated, tag="4")]
     pub assignments: ::prost::alloc::vec::Vec<BundleAssignment>,
+    /// The current bundles revision (see BundleService), to send back as
+    /// base_revision. Not for caching: it doesn't change with a role's holders,
+    /// so use version for that. Unset from a service that doesn't check
+    /// revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub revision: i64,
+}
+/// GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBundleRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// GetBundleResponse is the body of GET <manage>/bundles/{name}: the fields of
+/// Bundle, not nested, and the bundles revision.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBundleResponse {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub grants: ::prost::alloc::vec::Vec<Grant>,
+    /// As in Bundle.
+    #[prost(bool, tag="5")]
+    pub privileged: bool,
+    /// Whether the caller may save or delete this bundle, worked out as in
+    /// GetPolicyResponse.can_replace.
+    #[prost(bool, tag="6")]
+    pub can_replace: bool,
+    /// The current bundles revision (see BundleService), to send back as
+    /// base_revision. int64, a JSON string in ProtoJSON.
+    #[prost(int64, tag="7")]
+    pub revision: i64,
+}
+/// CreateBundleRequest is the body of POST <manage>/bundles: the fields of
+/// Bundle a caller sets, not nested, and the revision check. The read-only
+/// fields of GetBundleResponse are ignored when sent, so a bundle that was read
+/// can be saved back; its `revision` is never used as the check.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBundleRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub grants: ::prost::alloc::vec::Vec<Grant>,
+    /// Optimistic concurrency: the bundles revision the change was based on. When
+    /// set and not the current revision, the service answers 409 Conflict and
+    /// saves nothing; absent means no check. int64, a JSON string in ProtoJSON.
+    #[prost(int64, optional, tag="5")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// CreateBundleResponse is the created bundle, as in GetBundleResponse.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBundleResponse {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub grants: ::prost::alloc::vec::Vec<Grant>,
+    /// As in Bundle.
+    #[prost(bool, tag="5")]
+    pub privileged: bool,
+    /// Whether the caller may save or delete this bundle, worked out as in
+    /// GetPolicyResponse.can_replace.
+    #[prost(bool, tag="6")]
+    pub can_replace: bool,
+    /// The new bundles revision, which this write saved.
+    #[prost(int64, tag="7")]
+    pub revision: i64,
+}
+/// UpdateBundleRequest is the body of PUT <manage>/bundles/{name}, as in
+/// CreateBundleRequest.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBundleRequest {
+    /// From the path. Optional in the body, where it must match: bundles can't be
+    /// renamed.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub grants: ::prost::alloc::vec::Vec<Grant>,
+    /// As in CreateBundleRequest.
+    #[prost(int64, optional, tag="5")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// UpdateBundleResponse is the saved bundle, as in GetBundleResponse.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBundleResponse {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub grants: ::prost::alloc::vec::Vec<Grant>,
+    /// As in Bundle.
+    #[prost(bool, tag="5")]
+    pub privileged: bool,
+    /// Whether the caller may save or delete this bundle, worked out as in
+    /// GetPolicyResponse.can_replace.
+    #[prost(bool, tag="6")]
+    pub can_replace: bool,
+    /// The new bundles revision, which this write saved.
+    #[prost(int64, tag="7")]
+    pub revision: i64,
+}
+/// DeleteBundleRequest names the bundle of DELETE <manage>/bundles/{name}. A
+/// bundle that is still assigned can't be deleted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBundleRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+    #[prost(int64, optional, tag="2")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// DeleteBundleResponse is empty (204); the new revision is in the headers.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBundleResponse {
+}
+/// ListBundleAssignmentsRequest is empty (GET <manage>/assignments).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListBundleAssignmentsRequest {
+}
+/// ListBundleAssignmentsResponse is the body of GET <manage>/assignments:
+/// Hive's central assignments as they were saved. Unlike in
+/// ListBundlesResponse, roles are not expanded: a role's assignment has the
+/// principal "role:<name>".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBundleAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<BundleAssignment>,
+    /// The current bundles revision (see BundleService), to send back as
+    /// base_revision. int64, a JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// GetBundleAssignmentRequest names the assignment of
+/// GET <manage>/assignments/{id}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBundleAssignmentRequest {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+}
+/// GetBundleAssignmentResponse is the body of GET <manage>/assignments/{id}: the
+/// fields of BundleAssignment, not nested, and the bundles revision.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBundleAssignmentResponse {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub bundle: ::prost::alloc::string::String,
+    /// One target: "team:<slug>", "role:<name>" or an agent name.
+    #[prost(string, repeated, tag="3")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// The current bundles revision (see BundleService), to send back as
+    /// base_revision. int64, a JSON string in ProtoJSON.
+    #[prost(int64, tag="6")]
+    pub revision: i64,
+}
+/// CreateBundleAssignmentRequest is the body of POST <manage>/assignments: the
+/// fields of BundleAssignment, not nested, and the revision check. A `revision`
+/// is ignored when sent, as in CreateBundleRequest.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBundleAssignmentRequest {
+    /// Optional; the service makes one when empty.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub bundle: ::prost::alloc::string::String,
+    /// One target: "team:<slug>", "role:<name>" or an agent name.
+    #[prost(string, repeated, tag="3")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// As in CreateBundleRequest.
+    #[prost(int64, optional, tag="6")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// CreateBundleAssignmentResponse is the created assignment, as in
+/// GetBundleAssignmentResponse.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBundleAssignmentResponse {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub bundle: ::prost::alloc::string::String,
+    /// One target: "team:<slug>", "role:<name>" or an agent name.
+    #[prost(string, repeated, tag="3")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// The new bundles revision, which this write saved.
+    #[prost(int64, tag="6")]
+    pub revision: i64,
+}
+/// UpdateBundleAssignmentRequest is the body of PUT <manage>/assignments/{id},
+/// as in CreateBundleAssignmentRequest.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBundleAssignmentRequest {
+    /// From the path. Optional in the body, where it must match.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub bundle: ::prost::alloc::string::String,
+    /// One target: "team:<slug>", "role:<name>" or an agent name.
+    #[prost(string, repeated, tag="3")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// As in CreateBundleRequest.
+    #[prost(int64, optional, tag="6")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// UpdateBundleAssignmentResponse is the saved assignment, as in
+/// GetBundleAssignmentResponse.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBundleAssignmentResponse {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub bundle: ::prost::alloc::string::String,
+    /// One target: "team:<slug>", "role:<name>" or an agent name.
+    #[prost(string, repeated, tag="3")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(map="string, string", tag="4")]
+    pub scope: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// The new bundles revision, which this write saved.
+    #[prost(int64, tag="6")]
+    pub revision: i64,
+}
+/// DeleteBundleAssignmentRequest names the assignment of
+/// DELETE <manage>/assignments/{id}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBundleAssignmentRequest {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+    #[prost(int64, optional, tag="2")]
+    pub base_revision: ::core::option::Option<i64>,
+}
+/// DeleteBundleAssignmentResponse is empty (204); the new revision is in the
+/// headers.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBundleAssignmentResponse {
 }
 // ---------------------------------------------------------------------------
 // Get, replace and validate.
@@ -383,7 +653,7 @@ pub struct ReplacePolicyRequest {
     pub draft: ::core::option::Option<PolicyDraft>,
     /// Optimistic concurrency: the revision the draft was based on. When set and
     /// not the current revision, the service answers 409 Conflict and saves
-    /// nothing. int64, a JSON string in ProtoJSON.
+    /// nothing; absent means no check. int64, a JSON string in ProtoJSON.
     #[prost(int64, optional, tag="2")]
     pub base_revision: ::core::option::Option<i64>,
     /// Why the change was made; stored on the revision.

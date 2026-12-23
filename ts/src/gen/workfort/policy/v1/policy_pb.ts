@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/policy/v1/policy.proto.
  */
 export const file_workfort_policy_v1_policy: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkioAEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCRIVCg1leHBsaWNpdF9vbmx5GAggASgIImMKCFNjb3BlS2V5EgsKA2tleRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIUCgx2YWx1ZV9zeW50YXgYBCABKAkSEAoIZXhhbXBsZXMYBSADKAkigwIKBlBvbGljeRIpCgZncm91cHMYASADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JvdXASQAoSYnVuZGxlX2Fzc2lnbm1lbnRzGAIgAygLMiQud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZUFzc2lnbm1lbnQSJwoFcnVsZXMYAyADKAsyGC53b3JrZm9ydC5wb2xpY3kudjEuUnVsZRIwCgV0ZXN0cxgEIAMoCzIhLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25UZXN0EjEKEHNlcnZpY2Vfc2V0dGluZ3MYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IiYKBUdyb3VwEgwKBG5hbWUYASABKAkSDwoHbWVtYmVycxgCIAMoCSJ+CgVHcmFudBISCgpwZXJtaXNzaW9uGAEgASgJEjMKBXNjb3BlGAIgAygLMiQud29ya2ZvcnQucG9saWN5LnYxLkdyYW50LlNjb3BlRW50cnkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIsUBChBCdW5kbGVBc3NpZ25tZW50EgoKAmlkGAEgASgJEg4KBmJ1bmRsZRgCIAEoCRISCgpwcmluY2lwYWxzGAMgAygJEj4KBXNjb3BlGAQgAygLMi8ud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZUFzc2lnbm1lbnQuU2NvcGVFbnRyeRITCgtkZXNjcmlwdGlvbhgFIAEoCRosCgpTY29wZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiZgoEUnVsZRIKCgJpZBgBIAEoCRISCgpwcmluY2lwYWxzGAIgAygJEikKBmdyYW50cxgDIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBITCgtkZXNjcmlwdGlvbhgEIAEoCSLBAQoNQXNzZXJ0aW9uVGVzdBIMCgRuYW1lGAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRJBCghyZXNvdXJjZRgDIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25UZXN0LlJlc291cmNlRW50cnkSDQoFYWxsb3cYBCADKAkSDAoEZGVueRgFIAMoCRovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEieQoGQnVuZGxlEgwKBG5hbWUYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoGZ3JhbnRzGAQgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyYW50EhIKCnByaXZpbGVnZWQYBSABKAgiFAoSTGlzdEJ1bmRsZXNSZXF1ZXN0IroBChNMaXN0QnVuZGxlc1Jlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSKgoHbWF4X2FnZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIrCgdidW5kbGVzGAMgAygLMhoud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZRI5Cgthc3NpZ25tZW50cxgEIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50IrgBCg5Qb2xpY3lSZXZpc2lvbhIQCghyZXZpc2lvbhgBIAEoAxIOCgZzaGEyNTYYAiABKAkSEgoKY3JlYXRlZF9ieRgDIAEoCRIMCgRub3RlGAQgASgJEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KEHJvbGxlZF9iYWNrX2Zyb20YBiABKANIAIgBAUITChFfcm9sbGVkX2JhY2tfZnJvbSKCAQoOUG9saWN5U25hcHNob3QSNAoIcmV2aXNpb24YASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SKgoGcG9saWN5GAIgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeRIOCgZodWpzb24YAyABKAkiEgoQR2V0UG9saWN5UmVxdWVzdCJeChFHZXRQb2xpY3lSZXNwb25zZRI0CghzbmFwc2hvdBgBIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lTbmFwc2hvdBITCgtjYW5fcmVwbGFjZRgCIAEoCCJXCgtQb2xpY3lEcmFmdBIsCgZwb2xpY3kYASABKAsyGi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5SAASEAoGaHVqc29uGAIgASgJSABCCAoGc291cmNlIoIBChRSZXBsYWNlUG9saWN5UmVxdWVzdBIuCgVkcmFmdBgBIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdBIaCg1iYXNlX3JldmlzaW9uGAIgASgDSACIAQESDAoEbm90ZRgDIAEoCUIQCg5fYmFzZV9yZXZpc2lvbiKSAQoVUmVwbGFjZVBvbGljeVJlc3BvbnNlEg0KBXNhdmVkGAEgASgIEjQKCHJldmlzaW9uGAIgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEjQKBnJlcG9ydBgDIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0IkcKFVZhbGlkYXRlUG9saWN5UmVxdWVzdBIuCgVkcmFmdBgBIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdCJOChZWYWxpZGF0ZVBvbGljeVJlc3BvbnNlEjQKBnJlcG9ydBgBIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0IqQBChBWYWxpZGF0aW9uUmVwb3J0Eg0KBXZhbGlkGAEgASgIEjMKBmlzc3VlcxgCIAMoCzIjLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uSXNzdWUSMgoFdGVzdHMYAyADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uUmVzdWx0EhgKEGNvbW1lbnRzX2Ryb3BwZWQYBCABKA0ijAEKD1ZhbGlkYXRpb25Jc3N1ZRIQCghzZXZlcml0eRgBIAEoCRIMCgRjb2RlGAIgASgJEgwKBHBhdGgYAyABKAkSDwoHbWVzc2FnZRgEIAEoCRIRCgRsaW5lGAUgASgNSACIAQESEwoGY29sdW1uGAYgASgNSAGIAQFCBwoFX2xpbmVCCQoHX2NvbHVtbiK+AgoPQXNzZXJ0aW9uUmVzdWx0EhIKCnRlc3RfaW5kZXgYASABKA0SEQoJdGVzdF9uYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRJDCghyZXNvdXJjZRgEIAMoCzIxLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25SZXN1bHQuUmVzb3VyY2VFbnRyeRISCgpwZXJtaXNzaW9uGAUgASgJEhQKDHdhbnRfYWxsb3dlZBgGIAEoCBIPCgdhbGxvd2VkGAcgASgIEg4KBnBhc3NlZBgIIAEoCBIwCgdzb3VyY2VzGAkgAygLMh8ud29ya2ZvcnQucG9saWN5LnYxLkdyYW50U291cmNlGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASL/AgoRRXZhbFBvbGljeVJlcXVlc3QSFgoJcHJpbmNpcGFsGAEgASgJSACIAQESEgoKcGVybWlzc2lvbhgCIAEoCRJFCghyZXNvdXJjZRgDIAMoCzIzLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVxdWVzdC5SZXNvdXJjZUVudHJ5Ei4KBWRyYWZ0GAQgASgLMh8ud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeURyYWZ0EhIKBWxpbWl0GAUgASgNSAGIAQESFwoKcGFnZV90b2tlbhgGIAEoCUgCiAEBEhwKD3ByaW5jaXBhbF9xdWVyeRgHIAEoCUgDiAEBEhAKCGFueXdoZXJlGAggASgIGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfcHJpbmNpcGFsQggKBl9saW1pdEINCgtfcGFnZV90b2tlbkISChBfcHJpbmNpcGFsX3F1ZXJ5IsoCChJFdmFsUG9saWN5UmVzcG9uc2USEgoKcGVybWlzc2lvbhgBIAEoCRJGCghyZXNvdXJjZRgCIAMoCzI0Lndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVzcG9uc2UuUmVzb3VyY2VFbnRyeRIVCghyZXZpc2lvbhgDIAEoA0gAiAEBEjMKCWRlY2lzaW9ucxgEIAMoCzIgLndvcmtmb3J0LnBvbGljeS52MS5FdmFsRGVjaXNpb24SHAoPbmV4dF9wYWdlX3Rva2VuGAUgASgJSAGIAQESEgoFdG90YWwYBiABKA1IAogBARovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCCwoJX3JldmlzaW9uQhIKEF9uZXh0X3BhZ2VfdG9rZW5CCAoGX3RvdGFsIo8BCgxFdmFsRGVjaXNpb24SEQoJcHJpbmNpcGFsGAEgASgJEg8KB2FsbG93ZWQYAiABKAgSMAoHc291cmNlcxgDIAMoCzIfLndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZRIVCg1kZW5pZWRfcmVhc29uGAQgASgJEhIKCnBlcm1pc3Npb24YBSABKAkioQIKC0dyYW50U291cmNlEgwKBGtpbmQYASABKAkSDAoEcnVsZRgCIAEoCRIOCgZidW5kbGUYAyABKAkSGQoRYnVuZGxlX2Fzc2lnbm1lbnQYBCABKAkSGQoRbWF0Y2hlZF9wcmluY2lwYWwYBSABKAkSKAoFZ3JhbnQYBiABKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSTgoQYXNzaWdubWVudF9zY29wZRgHIAMoCzI0Lndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZS5Bc3NpZ25tZW50U2NvcGVFbnRyeRo2ChRBc3NpZ25tZW50U2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIloKGkxpc3RQb2xpY3lSZXZpc2lvbnNSZXF1ZXN0EhMKBmJlZm9yZRgBIAEoA0gAiAEBEhIKBWxpbWl0GAIgASgNSAGIAQFCCQoHX2JlZm9yZUIICgZfbGltaXQifgobTGlzdFBvbGljeVJldmlzaW9uc1Jlc3BvbnNlEjUKCXJldmlzaW9ucxgBIAMoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhIYCgtuZXh0X2JlZm9yZRgCIAEoA0gAiAEBQg4KDF9uZXh0X2JlZm9yZSIsChhHZXRQb2xpY3lSZXZpc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKAMiUQoZR2V0UG9saWN5UmV2aXNpb25SZXNwb25zZRI0CghzbmFwc2hvdBgBIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lTbmFwc2hvdCJlChVSb2xsYmFja1BvbGljeVJlcXVlc3QSEAoIcmV2aXNpb24YASABKAMSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikwEKFlJvbGxiYWNrUG9saWN5UmVzcG9uc2USDQoFc2F2ZWQYASABKAgSNAoIcmV2aXNpb24YAiABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SNAoGcmVwb3J0GAMgASgLMiQud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRpb25SZXBvcnQy1wYKDVBvbGljeVNlcnZpY2USbQoQTGlzdENhcGFiaWxpdGllcxIrLndvcmtmb3J0LnBvbGljeS52MS5MaXN0Q2FwYWJpbGl0aWVzUmVxdWVzdBosLndvcmtmb3J0LnBvbGljeS52MS5MaXN0Q2FwYWJpbGl0aWVzUmVzcG9uc2USWAoJR2V0UG9saWN5EiQud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJlcXVlc3QaJS53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmVzcG9uc2USZAoNUmVwbGFjZVBvbGljeRIoLndvcmtmb3J0LnBvbGljeS52MS5SZXBsYWNlUG9saWN5UmVxdWVzdBopLndvcmtmb3J0LnBvbGljeS52MS5SZXBsYWNlUG9saWN5UmVzcG9uc2USZwoOVmFsaWRhdGVQb2xpY3kSKS53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGVQb2xpY3lSZXF1ZXN0Gioud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRlUG9saWN5UmVzcG9uc2USWwoKRXZhbFBvbGljeRIlLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVxdWVzdBomLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVzcG9uc2USdgoTTGlzdFBvbGljeVJldmlzaW9ucxIuLndvcmtmb3J0LnBvbGljeS52MS5MaXN0UG9saWN5UmV2aXNpb25zUmVxdWVzdBovLndvcmtmb3J0LnBvbGljeS52MS5MaXN0UG9saWN5UmV2aXNpb25zUmVzcG9uc2UScAoRR2V0UG9saWN5UmV2aXNpb24SLC53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmV2aXNpb25SZXF1ZXN0Gi0ud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJldmlzaW9uUmVzcG9uc2USZwoOUm9sbGJhY2tQb2xpY3kSKS53b3JrZm9ydC5wb2xpY3kudjEuUm9sbGJhY2tQb2xpY3lSZXF1ZXN0Gioud29ya2ZvcnQucG9saWN5LnYxLlJvbGxiYWNrUG9saWN5UmVzcG9uc2UybwoNQnVuZGxlU2VydmljZRJeCgtMaXN0QnVuZGxlcxImLndvcmtmb3J0LnBvbGljeS52MS5MaXN0QnVuZGxlc1JlcXVlc3QaJy53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZXNSZXNwb25zZUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcG9saWN5L3YxO3BvbGljeXYxYgZwcm90bzM", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("Ch93b3JrZm9ydC9wb2xpY3kvdjEvcG9saWN5LnByb3RvEhJ3b3JrZm9ydC5wb2xpY3kudjEiGQoXTGlzdENhcGFiaWxpdGllc1JlcXVlc3QikwEKGExpc3RDYXBhYmlsaXRpZXNSZXNwb25zZRIPCgdzZXJ2aWNlGAEgASgJEjQKDGNhcGFiaWxpdGllcxgCIAMoCzIeLndvcmtmb3J0LnBvbGljeS52MS5DYXBhYmlsaXR5EjAKCnNjb3BlX2tleXMYAyADKAsyHC53b3JrZm9ydC5wb2xpY3kudjEuU2NvcGVLZXkioAEKCkNhcGFiaWxpdHkSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIPCgdhbGlhc2VzGAQgAygJEhIKCnByaXZpbGVnZWQYBSABKAgSEgoKc2NvcGVfa2V5cxgGIAMoCRIQCghjYXRlZ29yeRgHIAEoCRIVCg1leHBsaWNpdF9vbmx5GAggASgIImMKCFNjb3BlS2V5EgsKA2tleRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIUCgx2YWx1ZV9zeW50YXgYBCABKAkSEAoIZXhhbXBsZXMYBSADKAkigwIKBlBvbGljeRIpCgZncm91cHMYASADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JvdXASQAoSYnVuZGxlX2Fzc2lnbm1lbnRzGAIgAygLMiQud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZUFzc2lnbm1lbnQSJwoFcnVsZXMYAyADKAsyGC53b3JrZm9ydC5wb2xpY3kudjEuUnVsZRIwCgV0ZXN0cxgEIAMoCzIhLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25UZXN0EjEKEHNlcnZpY2Vfc2V0dGluZ3MYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IiYKBUdyb3VwEgwKBG5hbWUYASABKAkSDwoHbWVtYmVycxgCIAMoCSJ+CgVHcmFudBISCgpwZXJtaXNzaW9uGAEgASgJEjMKBXNjb3BlGAIgAygLMiQud29ya2ZvcnQucG9saWN5LnYxLkdyYW50LlNjb3BlRW50cnkaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIsUBChBCdW5kbGVBc3NpZ25tZW50EgoKAmlkGAEgASgJEg4KBmJ1bmRsZRgCIAEoCRISCgpwcmluY2lwYWxzGAMgAygJEj4KBXNjb3BlGAQgAygLMi8ud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZUFzc2lnbm1lbnQuU2NvcGVFbnRyeRITCgtkZXNjcmlwdGlvbhgFIAEoCRosCgpTY29wZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiZgoEUnVsZRIKCgJpZBgBIAEoCRISCgpwcmluY2lwYWxzGAIgAygJEikKBmdyYW50cxgDIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBITCgtkZXNjcmlwdGlvbhgEIAEoCSLBAQoNQXNzZXJ0aW9uVGVzdBIMCgRuYW1lGAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRJBCghyZXNvdXJjZRgDIAMoCzIvLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25UZXN0LlJlc291cmNlRW50cnkSDQoFYWxsb3cYBCADKAkSDAoEZGVueRgFIAMoCRovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEieQoGQnVuZGxlEgwKBG5hbWUYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoGZ3JhbnRzGAQgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyYW50EhIKCnByaXZpbGVnZWQYBSABKAgiFAoSTGlzdEJ1bmRsZXNSZXF1ZXN0IswBChNMaXN0QnVuZGxlc1Jlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSKgoHbWF4X2FnZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIrCgdidW5kbGVzGAMgAygLMhoud29ya2ZvcnQucG9saWN5LnYxLkJ1bmRsZRI5Cgthc3NpZ25tZW50cxgEIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EhAKCHJldmlzaW9uGAUgASgDIiAKEEdldEJ1bmRsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCSKrAQoRR2V0QnVuZGxlUmVzcG9uc2USDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIpCgZncmFudHMYBCADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSEgoKcHJpdmlsZWdlZBgFIAEoCBITCgtjYW5fcmVwbGFjZRgGIAEoCBIQCghyZXZpc2lvbhgHIAEoAyKgAQoTQ3JlYXRlQnVuZGxlUmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBIaCg1iYXNlX3JldmlzaW9uGAUgASgDSACIAQFCEAoOX2Jhc2VfcmV2aXNpb24irgEKFENyZWF0ZUJ1bmRsZVJlc3BvbnNlEgwKBG5hbWUYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoGZ3JhbnRzGAQgAygLMhkud29ya2ZvcnQucG9saWN5LnYxLkdyYW50EhIKCnByaXZpbGVnZWQYBSABKAgSEwoLY2FuX3JlcGxhY2UYBiABKAgSEAoIcmV2aXNpb24YByABKAMioAEKE1VwZGF0ZUJ1bmRsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIpCgZncmFudHMYBCADKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSGgoNYmFzZV9yZXZpc2lvbhgFIAEoA0gAiAEBQhAKDl9iYXNlX3JldmlzaW9uIq4BChRVcGRhdGVCdW5kbGVSZXNwb25zZRIMCgRuYW1lGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKBmdyYW50cxgEIAMoCzIZLndvcmtmb3J0LnBvbGljeS52MS5HcmFudBISCgpwcml2aWxlZ2VkGAUgASgIEhMKC2Nhbl9yZXBsYWNlGAYgASgIEhAKCHJldmlzaW9uGAcgASgDIlEKE0RlbGV0ZUJ1bmRsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIaCg1iYXNlX3JldmlzaW9uGAIgASgDSACIAQFCEAoOX2Jhc2VfcmV2aXNpb24iFgoURGVsZXRlQnVuZGxlUmVzcG9uc2UiHgocTGlzdEJ1bmRsZUFzc2lnbm1lbnRzUmVxdWVzdCJsCh1MaXN0QnVuZGxlQXNzaWdubWVudHNSZXNwb25zZRI5Cgthc3NpZ25tZW50cxgBIAMoCzIkLndvcmtmb3J0LnBvbGljeS52MS5CdW5kbGVBc3NpZ25tZW50EhAKCHJldmlzaW9uGAIgASgDIigKGkdldEJ1bmRsZUFzc2lnbm1lbnRSZXF1ZXN0EgoKAmlkGAEgASgJIu0BChtHZXRCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2USCgoCaWQYASABKAkSDgoGYnVuZGxlGAIgASgJEhIKCnByaW5jaXBhbHMYAyADKAkSSQoFc2NvcGUYBCADKAsyOi53b3JrZm9ydC5wb2xpY3kudjEuR2V0QnVuZGxlQXNzaWdubWVudFJlc3BvbnNlLlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkSEAoIcmV2aXNpb24YBiABKAMaLAoKU2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIo0CCh1DcmVhdGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRJLCgVzY29wZRgEIAMoCzI8Lndvcmtmb3J0LnBvbGljeS52MS5DcmVhdGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdC5TY29wZUVudHJ5EhMKC2Rlc2NyaXB0aW9uGAUgASgJEhoKDWJhc2VfcmV2aXNpb24YBiABKANIAIgBARosCgpTY29wZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCEAoOX2Jhc2VfcmV2aXNpb24i8wEKHkNyZWF0ZUJ1bmRsZUFzc2lnbm1lbnRSZXNwb25zZRIKCgJpZBgBIAEoCRIOCgZidW5kbGUYAiABKAkSEgoKcHJpbmNpcGFscxgDIAMoCRJMCgVzY29wZRgEIAMoCzI9Lndvcmtmb3J0LnBvbGljeS52MS5DcmVhdGVCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2UuU2NvcGVFbnRyeRITCgtkZXNjcmlwdGlvbhgFIAEoCRIQCghyZXZpc2lvbhgGIAEoAxosCgpTY29wZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEijQIKHVVwZGF0ZUJ1bmRsZUFzc2lnbm1lbnRSZXF1ZXN0EgoKAmlkGAEgASgJEg4KBmJ1bmRsZRgCIAEoCRISCgpwcmluY2lwYWxzGAMgAygJEksKBXNjb3BlGAQgAygLMjwud29ya2ZvcnQucG9saWN5LnYxLlVwZGF0ZUJ1bmRsZUFzc2lnbm1lbnRSZXF1ZXN0LlNjb3BlRW50cnkSEwoLZGVzY3JpcHRpb24YBSABKAkSGgoNYmFzZV9yZXZpc2lvbhgGIAEoA0gAiAEBGiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIQCg5fYmFzZV9yZXZpc2lvbiLzAQoeVXBkYXRlQnVuZGxlQXNzaWdubWVudFJlc3BvbnNlEgoKAmlkGAEgASgJEg4KBmJ1bmRsZRgCIAEoCRISCgpwcmluY2lwYWxzGAMgAygJEkwKBXNjb3BlGAQgAygLMj0ud29ya2ZvcnQucG9saWN5LnYxLlVwZGF0ZUJ1bmRsZUFzc2lnbm1lbnRSZXNwb25zZS5TY29wZUVudHJ5EhMKC2Rlc2NyaXB0aW9uGAUgASgJEhAKCHJldmlzaW9uGAYgASgDGiwKClNjb3BlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJZCh1EZWxldGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBIKCgJpZBgBIAEoCRIaCg1iYXNlX3JldmlzaW9uGAIgASgDSACIAQFCEAoOX2Jhc2VfcmV2aXNpb24iIAoeRGVsZXRlQnVuZGxlQXNzaWdubWVudFJlc3BvbnNlIrgBCg5Qb2xpY3lSZXZpc2lvbhIQCghyZXZpc2lvbhgBIAEoAxIOCgZzaGEyNTYYAiABKAkSEgoKY3JlYXRlZF9ieRgDIAEoCRIMCgRub3RlGAQgASgJEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KEHJvbGxlZF9iYWNrX2Zyb20YBiABKANIAIgBAUITChFfcm9sbGVkX2JhY2tfZnJvbSKCAQoOUG9saWN5U25hcHNob3QSNAoIcmV2aXNpb24YASABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SKgoGcG9saWN5GAIgASgLMhoud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeRIOCgZodWpzb24YAyABKAkiEgoQR2V0UG9saWN5UmVxdWVzdCJeChFHZXRQb2xpY3lSZXNwb25zZRI0CghzbmFwc2hvdBgBIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lTbmFwc2hvdBITCgtjYW5fcmVwbGFjZRgCIAEoCCJXCgtQb2xpY3lEcmFmdBIsCgZwb2xpY3kYASABKAsyGi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5SAASEAoGaHVqc29uGAIgASgJSABCCAoGc291cmNlIoIBChRSZXBsYWNlUG9saWN5UmVxdWVzdBIuCgVkcmFmdBgBIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdBIaCg1iYXNlX3JldmlzaW9uGAIgASgDSACIAQESDAoEbm90ZRgDIAEoCUIQCg5fYmFzZV9yZXZpc2lvbiKSAQoVUmVwbGFjZVBvbGljeVJlc3BvbnNlEg0KBXNhdmVkGAEgASgIEjQKCHJldmlzaW9uGAIgASgLMiIud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeVJldmlzaW9uEjQKBnJlcG9ydBgDIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0IkcKFVZhbGlkYXRlUG9saWN5UmVxdWVzdBIuCgVkcmFmdBgBIAEoCzIfLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lEcmFmdCJOChZWYWxpZGF0ZVBvbGljeVJlc3BvbnNlEjQKBnJlcG9ydBgBIAEoCzIkLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uUmVwb3J0IqQBChBWYWxpZGF0aW9uUmVwb3J0Eg0KBXZhbGlkGAEgASgIEjMKBmlzc3VlcxgCIAMoCzIjLndvcmtmb3J0LnBvbGljeS52MS5WYWxpZGF0aW9uSXNzdWUSMgoFdGVzdHMYAyADKAsyIy53b3JrZm9ydC5wb2xpY3kudjEuQXNzZXJ0aW9uUmVzdWx0EhgKEGNvbW1lbnRzX2Ryb3BwZWQYBCABKA0ijAEKD1ZhbGlkYXRpb25Jc3N1ZRIQCghzZXZlcml0eRgBIAEoCRIMCgRjb2RlGAIgASgJEgwKBHBhdGgYAyABKAkSDwoHbWVzc2FnZRgEIAEoCRIRCgRsaW5lGAUgASgNSACIAQESEwoGY29sdW1uGAYgASgNSAGIAQFCBwoFX2xpbmVCCQoHX2NvbHVtbiK+AgoPQXNzZXJ0aW9uUmVzdWx0EhIKCnRlc3RfaW5kZXgYASABKA0SEQoJdGVzdF9uYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRJDCghyZXNvdXJjZRgEIAMoCzIxLndvcmtmb3J0LnBvbGljeS52MS5Bc3NlcnRpb25SZXN1bHQuUmVzb3VyY2VFbnRyeRISCgpwZXJtaXNzaW9uGAUgASgJEhQKDHdhbnRfYWxsb3dlZBgGIAEoCBIPCgdhbGxvd2VkGAcgASgIEg4KBnBhc3NlZBgIIAEoCBIwCgdzb3VyY2VzGAkgAygLMh8ud29ya2ZvcnQucG9saWN5LnYxLkdyYW50U291cmNlGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASL/AgoRRXZhbFBvbGljeVJlcXVlc3QSFgoJcHJpbmNpcGFsGAEgASgJSACIAQESEgoKcGVybWlzc2lvbhgCIAEoCRJFCghyZXNvdXJjZRgDIAMoCzIzLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVxdWVzdC5SZXNvdXJjZUVudHJ5Ei4KBWRyYWZ0GAQgASgLMh8ud29ya2ZvcnQucG9saWN5LnYxLlBvbGljeURyYWZ0EhIKBWxpbWl0GAUgASgNSAGIAQESFwoKcGFnZV90b2tlbhgGIAEoCUgCiAEBEhwKD3ByaW5jaXBhbF9xdWVyeRgHIAEoCUgDiAEBEhAKCGFueXdoZXJlGAggASgIGi8KDVJlc291cmNlRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfcHJpbmNpcGFsQggKBl9saW1pdEINCgtfcGFnZV90b2tlbkISChBfcHJpbmNpcGFsX3F1ZXJ5IsoCChJFdmFsUG9saWN5UmVzcG9uc2USEgoKcGVybWlzc2lvbhgBIAEoCRJGCghyZXNvdXJjZRgCIAMoCzI0Lndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVzcG9uc2UuUmVzb3VyY2VFbnRyeRIVCghyZXZpc2lvbhgDIAEoA0gAiAEBEjMKCWRlY2lzaW9ucxgEIAMoCzIgLndvcmtmb3J0LnBvbGljeS52MS5FdmFsRGVjaXNpb24SHAoPbmV4dF9wYWdlX3Rva2VuGAUgASgJSAGIAQESEgoFdG90YWwYBiABKA1IAogBARovCg1SZXNvdXJjZUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCCwoJX3JldmlzaW9uQhIKEF9uZXh0X3BhZ2VfdG9rZW5CCAoGX3RvdGFsIo8BCgxFdmFsRGVjaXNpb24SEQoJcHJpbmNpcGFsGAEgASgJEg8KB2FsbG93ZWQYAiABKAgSMAoHc291cmNlcxgDIAMoCzIfLndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZRIVCg1kZW5pZWRfcmVhc29uGAQgASgJEhIKCnBlcm1pc3Npb24YBSABKAkioQIKC0dyYW50U291cmNlEgwKBGtpbmQYASABKAkSDAoEcnVsZRgCIAEoCRIOCgZidW5kbGUYAyABKAkSGQoRYnVuZGxlX2Fzc2lnbm1lbnQYBCABKAkSGQoRbWF0Y2hlZF9wcmluY2lwYWwYBSABKAkSKAoFZ3JhbnQYBiABKAsyGS53b3JrZm9ydC5wb2xpY3kudjEuR3JhbnQSTgoQYXNzaWdubWVudF9zY29wZRgHIAMoCzI0Lndvcmtmb3J0LnBvbGljeS52MS5HcmFudFNvdXJjZS5Bc3NpZ25tZW50U2NvcGVFbnRyeRo2ChRBc3NpZ25tZW50U2NvcGVFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIloKGkxpc3RQb2xpY3lSZXZpc2lvbnNSZXF1ZXN0EhMKBmJlZm9yZRgBIAEoA0gAiAEBEhIKBWxpbWl0GAIgASgNSAGIAQFCCQoHX2JlZm9yZUIICgZfbGltaXQifgobTGlzdFBvbGljeVJldmlzaW9uc1Jlc3BvbnNlEjUKCXJldmlzaW9ucxgBIAMoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lSZXZpc2lvbhIYCgtuZXh0X2JlZm9yZRgCIAEoA0gAiAEBQg4KDF9uZXh0X2JlZm9yZSIsChhHZXRQb2xpY3lSZXZpc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKAMiUQoZR2V0UG9saWN5UmV2aXNpb25SZXNwb25zZRI0CghzbmFwc2hvdBgBIAEoCzIiLndvcmtmb3J0LnBvbGljeS52MS5Qb2xpY3lTbmFwc2hvdCJlChVSb2xsYmFja1BvbGljeVJlcXVlc3QSEAoIcmV2aXNpb24YASABKAMSGgoNYmFzZV9yZXZpc2lvbhgCIAEoA0gAiAEBEgwKBG5vdGUYAyABKAlCEAoOX2Jhc2VfcmV2aXNpb24ikwEKFlJvbGxiYWNrUG9saWN5UmVzcG9uc2USDQoFc2F2ZWQYASABKAgSNAoIcmV2aXNpb24YAiABKAsyIi53b3JrZm9ydC5wb2xpY3kudjEuUG9saWN5UmV2aXNpb24SNAoGcmVwb3J0GAMgASgLMiQud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRpb25SZXBvcnQy1wYKDVBvbGljeVNlcnZpY2USbQoQTGlzdENhcGFiaWxpdGllcxIrLndvcmtmb3J0LnBvbGljeS52MS5MaXN0Q2FwYWJpbGl0aWVzUmVxdWVzdBosLndvcmtmb3J0LnBvbGljeS52MS5MaXN0Q2FwYWJpbGl0aWVzUmVzcG9uc2USWAoJR2V0UG9saWN5EiQud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJlcXVlc3QaJS53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmVzcG9uc2USZAoNUmVwbGFjZVBvbGljeRIoLndvcmtmb3J0LnBvbGljeS52MS5SZXBsYWNlUG9saWN5UmVxdWVzdBopLndvcmtmb3J0LnBvbGljeS52MS5SZXBsYWNlUG9saWN5UmVzcG9uc2USZwoOVmFsaWRhdGVQb2xpY3kSKS53b3JrZm9ydC5wb2xpY3kudjEuVmFsaWRhdGVQb2xpY3lSZXF1ZXN0Gioud29ya2ZvcnQucG9saWN5LnYxLlZhbGlkYXRlUG9saWN5UmVzcG9uc2USWwoKRXZhbFBvbGljeRIlLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVxdWVzdBomLndvcmtmb3J0LnBvbGljeS52MS5FdmFsUG9saWN5UmVzcG9uc2USdgoTTGlzdFBvbGljeVJldmlzaW9ucxIuLndvcmtmb3J0LnBvbGljeS52MS5MaXN0UG9saWN5UmV2aXNpb25zUmVxdWVzdBovLndvcmtmb3J0LnBvbGljeS52MS5MaXN0UG9saWN5UmV2aXNpb25zUmVzcG9uc2UScAoRR2V0UG9saWN5UmV2aXNpb24SLC53b3JrZm9ydC5wb2xpY3kudjEuR2V0UG9saWN5UmV2aXNpb25SZXF1ZXN0Gi0ud29ya2ZvcnQucG9saWN5LnYxLkdldFBvbGljeVJldmlzaW9uUmVzcG9uc2USZwoOUm9sbGJhY2tQb2xpY3kSKS53b3JrZm9ydC5wb2xpY3kudjEuUm9sbGJhY2tQb2xpY3lSZXF1ZXN0Gioud29ya2ZvcnQucG9saWN5LnYxLlJvbGxiYWNrUG9saWN5UmVzcG9uc2Uy6wgKDUJ1bmRsZVNlcnZpY2USXgoLTGlzdEJ1bmRsZXMSJi53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZXNSZXF1ZXN0Gicud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVzUmVzcG9uc2USWAoJR2V0QnVuZGxlEiQud29ya2ZvcnQucG9saWN5LnYxLkdldEJ1bmRsZVJlcXVlc3QaJS53b3JrZm9ydC5wb2xpY3kudjEuR2V0QnVuZGxlUmVzcG9uc2USYQoMQ3JlYXRlQnVuZGxlEicud29ya2ZvcnQucG9saWN5LnYxLkNyZWF0ZUJ1bmRsZVJlcXVlc3QaKC53b3JrZm9ydC5wb2xpY3kudjEuQ3JlYXRlQnVuZGxlUmVzcG9uc2USYQoMVXBkYXRlQnVuZGxlEicud29ya2ZvcnQucG9saWN5LnYxLlVwZGF0ZUJ1bmRsZVJlcXVlc3QaKC53b3JrZm9ydC5wb2xpY3kudjEuVXBkYXRlQnVuZGxlUmVzcG9uc2USYQoMRGVsZXRlQnVuZGxlEicud29ya2ZvcnQucG9saWN5LnYxLkRlbGV0ZUJ1bmRsZVJlcXVlc3QaKC53b3JrZm9ydC5wb2xpY3kudjEuRGVsZXRlQnVuZGxlUmVzcG9uc2USfAoVTGlzdEJ1bmRsZUFzc2lnbm1lbnRzEjAud29ya2ZvcnQucG9saWN5LnYxLkxpc3RCdW5kbGVBc3NpZ25tZW50c1JlcXVlc3QaMS53b3JrZm9ydC5wb2xpY3kudjEuTGlzdEJ1bmRsZUFzc2lnbm1lbnRzUmVzcG9uc2USdgoTR2V0QnVuZGxlQXNzaWdubWVudBIuLndvcmtmb3J0LnBvbGljeS52MS5HZXRCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBovLndvcmtmb3J0LnBvbGljeS52MS5HZXRCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2USfwoWQ3JlYXRlQnVuZGxlQXNzaWdubWVudBIxLndvcmtmb3J0LnBvbGljeS52MS5DcmVhdGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBoyLndvcmtmb3J0LnBvbGljeS52MS5DcmVhdGVCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2USfwoWVXBkYXRlQnVuZGxlQXNzaWdubWVudBIxLndvcmtmb3J0LnBvbGljeS52MS5VcGRhdGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBoyLndvcmtmb3J0LnBvbGljeS52MS5VcGRhdGVCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2USfwoWRGVsZXRlQnVuZGxlQXNzaWdubWVudBIxLndvcmtmb3J0LnBvbGljeS52MS5EZWxldGVCdW5kbGVBc3NpZ25tZW50UmVxdWVzdBoyLndvcmtmb3J0LnBvbGljeS52MS5EZWxldGVCdW5kbGVBc3NpZ25tZW50UmVzcG9uc2VCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3BvbGljeS92MTtwb2xpY3l2MWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * ListCapabilitiesRequest is empty (GET <base>/capabilities).
@@ -604,6 +604,16 @@ export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesRespons
    * @generated from field: repeated workfort.policy.v1.BundleAssignment assignments = 4;
    */
   assignments: BundleAssignment[];
+
+  /**
+   * The current bundles revision (see BundleService), to send back as
+   * base_revision. Not for caching: it doesn't change with a role's holders,
+   * so use version for that. Unset from a service that doesn't check
+   * revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 revision = 5;
+   */
+  revision: bigint;
 };
 
 /**
@@ -612,6 +622,687 @@ export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesRespons
  */
 export const ListBundlesResponseSchema: GenMessage<ListBundlesResponse> = /*@__PURE__*/
   messageDesc(file_workfort_policy_v1_policy, 12);
+
+/**
+ * GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
+ *
+ * @generated from message workfort.policy.v1.GetBundleRequest
+ */
+export type GetBundleRequest = Message<"workfort.policy.v1.GetBundleRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message workfort.policy.v1.GetBundleRequest.
+ * Use `create(GetBundleRequestSchema)` to create a new message.
+ */
+export const GetBundleRequestSchema: GenMessage<GetBundleRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 13);
+
+/**
+ * GetBundleResponse is the body of GET <manage>/bundles/{name}: the fields of
+ * Bundle, not nested, and the bundles revision.
+ *
+ * @generated from message workfort.policy.v1.GetBundleResponse
+ */
+export type GetBundleResponse = Message<"workfort.policy.v1.GetBundleResponse"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
+   */
+  grants: Grant[];
+
+  /**
+   * As in Bundle.
+   *
+   * @generated from field: bool privileged = 5;
+   */
+  privileged: boolean;
+
+  /**
+   * Whether the caller may save or delete this bundle, worked out as in
+   * GetPolicyResponse.can_replace.
+   *
+   * @generated from field: bool can_replace = 6;
+   */
+  canReplace: boolean;
+
+  /**
+   * The current bundles revision (see BundleService), to send back as
+   * base_revision. int64, a JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 revision = 7;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.GetBundleResponse.
+ * Use `create(GetBundleResponseSchema)` to create a new message.
+ */
+export const GetBundleResponseSchema: GenMessage<GetBundleResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 14);
+
+/**
+ * CreateBundleRequest is the body of POST <manage>/bundles: the fields of
+ * Bundle a caller sets, not nested, and the revision check. The read-only
+ * fields of GetBundleResponse are ignored when sent, so a bundle that was read
+ * can be saved back; its `revision` is never used as the check.
+ *
+ * @generated from message workfort.policy.v1.CreateBundleRequest
+ */
+export type CreateBundleRequest = Message<"workfort.policy.v1.CreateBundleRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
+   */
+  grants: Grant[];
+
+  /**
+   * Optimistic concurrency: the bundles revision the change was based on. When
+   * set and not the current revision, the service answers 409 Conflict and
+   * saves nothing; absent means no check. int64, a JSON string in ProtoJSON.
+   *
+   * @generated from field: optional int64 base_revision = 5;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.CreateBundleRequest.
+ * Use `create(CreateBundleRequestSchema)` to create a new message.
+ */
+export const CreateBundleRequestSchema: GenMessage<CreateBundleRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 15);
+
+/**
+ * CreateBundleResponse is the created bundle, as in GetBundleResponse.
+ *
+ * @generated from message workfort.policy.v1.CreateBundleResponse
+ */
+export type CreateBundleResponse = Message<"workfort.policy.v1.CreateBundleResponse"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
+   */
+  grants: Grant[];
+
+  /**
+   * As in Bundle.
+   *
+   * @generated from field: bool privileged = 5;
+   */
+  privileged: boolean;
+
+  /**
+   * Whether the caller may save or delete this bundle, worked out as in
+   * GetPolicyResponse.can_replace.
+   *
+   * @generated from field: bool can_replace = 6;
+   */
+  canReplace: boolean;
+
+  /**
+   * The new bundles revision, which this write saved.
+   *
+   * @generated from field: int64 revision = 7;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.CreateBundleResponse.
+ * Use `create(CreateBundleResponseSchema)` to create a new message.
+ */
+export const CreateBundleResponseSchema: GenMessage<CreateBundleResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 16);
+
+/**
+ * UpdateBundleRequest is the body of PUT <manage>/bundles/{name}, as in
+ * CreateBundleRequest.
+ *
+ * @generated from message workfort.policy.v1.UpdateBundleRequest
+ */
+export type UpdateBundleRequest = Message<"workfort.policy.v1.UpdateBundleRequest"> & {
+  /**
+   * From the path. Optional in the body, where it must match: bundles can't be
+   * renamed.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
+   */
+  grants: Grant[];
+
+  /**
+   * As in CreateBundleRequest.
+   *
+   * @generated from field: optional int64 base_revision = 5;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.UpdateBundleRequest.
+ * Use `create(UpdateBundleRequestSchema)` to create a new message.
+ */
+export const UpdateBundleRequestSchema: GenMessage<UpdateBundleRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 17);
+
+/**
+ * UpdateBundleResponse is the saved bundle, as in GetBundleResponse.
+ *
+ * @generated from message workfort.policy.v1.UpdateBundleResponse
+ */
+export type UpdateBundleResponse = Message<"workfort.policy.v1.UpdateBundleResponse"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated workfort.policy.v1.Grant grants = 4;
+   */
+  grants: Grant[];
+
+  /**
+   * As in Bundle.
+   *
+   * @generated from field: bool privileged = 5;
+   */
+  privileged: boolean;
+
+  /**
+   * Whether the caller may save or delete this bundle, worked out as in
+   * GetPolicyResponse.can_replace.
+   *
+   * @generated from field: bool can_replace = 6;
+   */
+  canReplace: boolean;
+
+  /**
+   * The new bundles revision, which this write saved.
+   *
+   * @generated from field: int64 revision = 7;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.UpdateBundleResponse.
+ * Use `create(UpdateBundleResponseSchema)` to create a new message.
+ */
+export const UpdateBundleResponseSchema: GenMessage<UpdateBundleResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 18);
+
+/**
+ * DeleteBundleRequest names the bundle of DELETE <manage>/bundles/{name}. A
+ * bundle that is still assigned can't be deleted.
+ *
+ * @generated from message workfort.policy.v1.DeleteBundleRequest
+ */
+export type DeleteBundleRequest = Message<"workfort.policy.v1.DeleteBundleRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+   *
+   * @generated from field: optional int64 base_revision = 2;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.DeleteBundleRequest.
+ * Use `create(DeleteBundleRequestSchema)` to create a new message.
+ */
+export const DeleteBundleRequestSchema: GenMessage<DeleteBundleRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 19);
+
+/**
+ * DeleteBundleResponse is empty (204); the new revision is in the headers.
+ *
+ * @generated from message workfort.policy.v1.DeleteBundleResponse
+ */
+export type DeleteBundleResponse = Message<"workfort.policy.v1.DeleteBundleResponse"> & {
+};
+
+/**
+ * Describes the message workfort.policy.v1.DeleteBundleResponse.
+ * Use `create(DeleteBundleResponseSchema)` to create a new message.
+ */
+export const DeleteBundleResponseSchema: GenMessage<DeleteBundleResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 20);
+
+/**
+ * ListBundleAssignmentsRequest is empty (GET <manage>/assignments).
+ *
+ * @generated from message workfort.policy.v1.ListBundleAssignmentsRequest
+ */
+export type ListBundleAssignmentsRequest = Message<"workfort.policy.v1.ListBundleAssignmentsRequest"> & {
+};
+
+/**
+ * Describes the message workfort.policy.v1.ListBundleAssignmentsRequest.
+ * Use `create(ListBundleAssignmentsRequestSchema)` to create a new message.
+ */
+export const ListBundleAssignmentsRequestSchema: GenMessage<ListBundleAssignmentsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 21);
+
+/**
+ * ListBundleAssignmentsResponse is the body of GET <manage>/assignments:
+ * Hive's central assignments as they were saved. Unlike in
+ * ListBundlesResponse, roles are not expanded: a role's assignment has the
+ * principal "role:<name>".
+ *
+ * @generated from message workfort.policy.v1.ListBundleAssignmentsResponse
+ */
+export type ListBundleAssignmentsResponse = Message<"workfort.policy.v1.ListBundleAssignmentsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.policy.v1.BundleAssignment assignments = 1;
+   */
+  assignments: BundleAssignment[];
+
+  /**
+   * The current bundles revision (see BundleService), to send back as
+   * base_revision. int64, a JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 revision = 2;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.ListBundleAssignmentsResponse.
+ * Use `create(ListBundleAssignmentsResponseSchema)` to create a new message.
+ */
+export const ListBundleAssignmentsResponseSchema: GenMessage<ListBundleAssignmentsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 22);
+
+/**
+ * GetBundleAssignmentRequest names the assignment of
+ * GET <manage>/assignments/{id}.
+ *
+ * @generated from message workfort.policy.v1.GetBundleAssignmentRequest
+ */
+export type GetBundleAssignmentRequest = Message<"workfort.policy.v1.GetBundleAssignmentRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message workfort.policy.v1.GetBundleAssignmentRequest.
+ * Use `create(GetBundleAssignmentRequestSchema)` to create a new message.
+ */
+export const GetBundleAssignmentRequestSchema: GenMessage<GetBundleAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 23);
+
+/**
+ * GetBundleAssignmentResponse is the body of GET <manage>/assignments/{id}: the
+ * fields of BundleAssignment, not nested, and the bundles revision.
+ *
+ * @generated from message workfort.policy.v1.GetBundleAssignmentResponse
+ */
+export type GetBundleAssignmentResponse = Message<"workfort.policy.v1.GetBundleAssignmentResponse"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * One target: "team:<slug>", "role:<name>" or an agent name.
+   *
+   * @generated from field: repeated string principals = 3;
+   */
+  principals: string[];
+
+  /**
+   * @generated from field: map<string, string> scope = 4;
+   */
+  scope: { [key: string]: string };
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * The current bundles revision (see BundleService), to send back as
+   * base_revision. int64, a JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 revision = 6;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.GetBundleAssignmentResponse.
+ * Use `create(GetBundleAssignmentResponseSchema)` to create a new message.
+ */
+export const GetBundleAssignmentResponseSchema: GenMessage<GetBundleAssignmentResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 24);
+
+/**
+ * CreateBundleAssignmentRequest is the body of POST <manage>/assignments: the
+ * fields of BundleAssignment, not nested, and the revision check. A `revision`
+ * is ignored when sent, as in CreateBundleRequest.
+ *
+ * @generated from message workfort.policy.v1.CreateBundleAssignmentRequest
+ */
+export type CreateBundleAssignmentRequest = Message<"workfort.policy.v1.CreateBundleAssignmentRequest"> & {
+  /**
+   * Optional; the service makes one when empty.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * One target: "team:<slug>", "role:<name>" or an agent name.
+   *
+   * @generated from field: repeated string principals = 3;
+   */
+  principals: string[];
+
+  /**
+   * @generated from field: map<string, string> scope = 4;
+   */
+  scope: { [key: string]: string };
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * As in CreateBundleRequest.
+   *
+   * @generated from field: optional int64 base_revision = 6;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.CreateBundleAssignmentRequest.
+ * Use `create(CreateBundleAssignmentRequestSchema)` to create a new message.
+ */
+export const CreateBundleAssignmentRequestSchema: GenMessage<CreateBundleAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 25);
+
+/**
+ * CreateBundleAssignmentResponse is the created assignment, as in
+ * GetBundleAssignmentResponse.
+ *
+ * @generated from message workfort.policy.v1.CreateBundleAssignmentResponse
+ */
+export type CreateBundleAssignmentResponse = Message<"workfort.policy.v1.CreateBundleAssignmentResponse"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * One target: "team:<slug>", "role:<name>" or an agent name.
+   *
+   * @generated from field: repeated string principals = 3;
+   */
+  principals: string[];
+
+  /**
+   * @generated from field: map<string, string> scope = 4;
+   */
+  scope: { [key: string]: string };
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * The new bundles revision, which this write saved.
+   *
+   * @generated from field: int64 revision = 6;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.CreateBundleAssignmentResponse.
+ * Use `create(CreateBundleAssignmentResponseSchema)` to create a new message.
+ */
+export const CreateBundleAssignmentResponseSchema: GenMessage<CreateBundleAssignmentResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 26);
+
+/**
+ * UpdateBundleAssignmentRequest is the body of PUT <manage>/assignments/{id},
+ * as in CreateBundleAssignmentRequest.
+ *
+ * @generated from message workfort.policy.v1.UpdateBundleAssignmentRequest
+ */
+export type UpdateBundleAssignmentRequest = Message<"workfort.policy.v1.UpdateBundleAssignmentRequest"> & {
+  /**
+   * From the path. Optional in the body, where it must match.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * One target: "team:<slug>", "role:<name>" or an agent name.
+   *
+   * @generated from field: repeated string principals = 3;
+   */
+  principals: string[];
+
+  /**
+   * @generated from field: map<string, string> scope = 4;
+   */
+  scope: { [key: string]: string };
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * As in CreateBundleRequest.
+   *
+   * @generated from field: optional int64 base_revision = 6;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.UpdateBundleAssignmentRequest.
+ * Use `create(UpdateBundleAssignmentRequestSchema)` to create a new message.
+ */
+export const UpdateBundleAssignmentRequestSchema: GenMessage<UpdateBundleAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 27);
+
+/**
+ * UpdateBundleAssignmentResponse is the saved assignment, as in
+ * GetBundleAssignmentResponse.
+ *
+ * @generated from message workfort.policy.v1.UpdateBundleAssignmentResponse
+ */
+export type UpdateBundleAssignmentResponse = Message<"workfort.policy.v1.UpdateBundleAssignmentResponse"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * One target: "team:<slug>", "role:<name>" or an agent name.
+   *
+   * @generated from field: repeated string principals = 3;
+   */
+  principals: string[];
+
+  /**
+   * @generated from field: map<string, string> scope = 4;
+   */
+  scope: { [key: string]: string };
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * The new bundles revision, which this write saved.
+   *
+   * @generated from field: int64 revision = 6;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.policy.v1.UpdateBundleAssignmentResponse.
+ * Use `create(UpdateBundleAssignmentResponseSchema)` to create a new message.
+ */
+export const UpdateBundleAssignmentResponseSchema: GenMessage<UpdateBundleAssignmentResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 28);
+
+/**
+ * DeleteBundleAssignmentRequest names the assignment of
+ * DELETE <manage>/assignments/{id}.
+ *
+ * @generated from message workfort.policy.v1.DeleteBundleAssignmentRequest
+ */
+export type DeleteBundleAssignmentRequest = Message<"workfort.policy.v1.DeleteBundleAssignmentRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+   *
+   * @generated from field: optional int64 base_revision = 2;
+   */
+  baseRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message workfort.policy.v1.DeleteBundleAssignmentRequest.
+ * Use `create(DeleteBundleAssignmentRequestSchema)` to create a new message.
+ */
+export const DeleteBundleAssignmentRequestSchema: GenMessage<DeleteBundleAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 29);
+
+/**
+ * DeleteBundleAssignmentResponse is empty (204); the new revision is in the
+ * headers.
+ *
+ * @generated from message workfort.policy.v1.DeleteBundleAssignmentResponse
+ */
+export type DeleteBundleAssignmentResponse = Message<"workfort.policy.v1.DeleteBundleAssignmentResponse"> & {
+};
+
+/**
+ * Describes the message workfort.policy.v1.DeleteBundleAssignmentResponse.
+ * Use `create(DeleteBundleAssignmentResponseSchema)` to create a new message.
+ */
+export const DeleteBundleAssignmentResponseSchema: GenMessage<DeleteBundleAssignmentResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_policy_v1_policy, 30);
 
 /**
  * PolicyRevision is the metadata of one immutable saved version.
@@ -663,7 +1354,7 @@ export type PolicyRevision = Message<"workfort.policy.v1.PolicyRevision"> & {
  * Use `create(PolicyRevisionSchema)` to create a new message.
  */
 export const PolicyRevisionSchema: GenMessage<PolicyRevision> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 13);
+  messageDesc(file_workfort_policy_v1_policy, 31);
 
 /**
  * PolicySnapshot is a policy document at one revision, in both forms.
@@ -697,7 +1388,7 @@ export type PolicySnapshot = Message<"workfort.policy.v1.PolicySnapshot"> & {
  * Use `create(PolicySnapshotSchema)` to create a new message.
  */
 export const PolicySnapshotSchema: GenMessage<PolicySnapshot> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 14);
+  messageDesc(file_workfort_policy_v1_policy, 32);
 
 /**
  * GetPolicyRequest is empty (GET <base>).
@@ -712,7 +1403,7 @@ export type GetPolicyRequest = Message<"workfort.policy.v1.GetPolicyRequest"> & 
  * Use `create(GetPolicyRequestSchema)` to create a new message.
  */
 export const GetPolicyRequestSchema: GenMessage<GetPolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 15);
+  messageDesc(file_workfort_policy_v1_policy, 33);
 
 /**
  * GetPolicyResponse is the body of GET <base>: the current revision.
@@ -740,7 +1431,7 @@ export type GetPolicyResponse = Message<"workfort.policy.v1.GetPolicyResponse"> 
  * Use `create(GetPolicyResponseSchema)` to create a new message.
  */
 export const GetPolicyResponseSchema: GenMessage<GetPolicyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 16);
+  messageDesc(file_workfort_policy_v1_policy, 34);
 
 /**
  * PolicyDraft is a proposed document, in either form.
@@ -780,7 +1471,7 @@ export type PolicyDraft = Message<"workfort.policy.v1.PolicyDraft"> & {
  * Use `create(PolicyDraftSchema)` to create a new message.
  */
 export const PolicyDraftSchema: GenMessage<PolicyDraft> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 17);
+  messageDesc(file_workfort_policy_v1_policy, 35);
 
 /**
  * ReplacePolicyRequest is the body of PUT <base>.
@@ -796,7 +1487,7 @@ export type ReplacePolicyRequest = Message<"workfort.policy.v1.ReplacePolicyRequ
   /**
    * Optimistic concurrency: the revision the draft was based on. When set and
    * not the current revision, the service answers 409 Conflict and saves
-   * nothing. int64, a JSON string in ProtoJSON.
+   * nothing; absent means no check. int64, a JSON string in ProtoJSON.
    *
    * @generated from field: optional int64 base_revision = 2;
    */
@@ -815,7 +1506,7 @@ export type ReplacePolicyRequest = Message<"workfort.policy.v1.ReplacePolicyRequ
  * Use `create(ReplacePolicyRequestSchema)` to create a new message.
  */
 export const ReplacePolicyRequestSchema: GenMessage<ReplacePolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 18);
+  messageDesc(file_workfort_policy_v1_policy, 36);
 
 /**
  * ReplacePolicyResponse is the body of PUT <base>, and of 422 when the
@@ -847,7 +1538,7 @@ export type ReplacePolicyResponse = Message<"workfort.policy.v1.ReplacePolicyRes
  * Use `create(ReplacePolicyResponseSchema)` to create a new message.
  */
 export const ReplacePolicyResponseSchema: GenMessage<ReplacePolicyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 19);
+  messageDesc(file_workfort_policy_v1_policy, 37);
 
 /**
  * ValidatePolicyRequest is the body of POST <base>/validate.
@@ -866,7 +1557,7 @@ export type ValidatePolicyRequest = Message<"workfort.policy.v1.ValidatePolicyRe
  * Use `create(ValidatePolicyRequestSchema)` to create a new message.
  */
 export const ValidatePolicyRequestSchema: GenMessage<ValidatePolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 20);
+  messageDesc(file_workfort_policy_v1_policy, 38);
 
 /**
  * ValidatePolicyResponse is the body of POST <base>/validate (always 200
@@ -886,7 +1577,7 @@ export type ValidatePolicyResponse = Message<"workfort.policy.v1.ValidatePolicyR
  * Use `create(ValidatePolicyResponseSchema)` to create a new message.
  */
 export const ValidatePolicyResponseSchema: GenMessage<ValidatePolicyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 21);
+  messageDesc(file_workfort_policy_v1_policy, 39);
 
 /**
  * ValidationReport is the result of validating a draft and running its
@@ -928,7 +1619,7 @@ export type ValidationReport = Message<"workfort.policy.v1.ValidationReport"> & 
  * Use `create(ValidationReportSchema)` to create a new message.
  */
 export const ValidationReportSchema: GenMessage<ValidationReport> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 22);
+  messageDesc(file_workfort_policy_v1_policy, 40);
 
 /**
  * ValidationIssue is one problem (or warning) in a draft.
@@ -999,7 +1690,7 @@ export type ValidationIssue = Message<"workfort.policy.v1.ValidationIssue"> & {
  * Use `create(ValidationIssueSchema)` to create a new message.
  */
 export const ValidationIssueSchema: GenMessage<ValidationIssue> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 23);
+  messageDesc(file_workfort_policy_v1_policy, 41);
 
 /**
  * AssertionResult is the outcome of one AssertionTest permission check.
@@ -1066,7 +1757,7 @@ export type AssertionResult = Message<"workfort.policy.v1.AssertionResult"> & {
  * Use `create(AssertionResultSchema)` to create a new message.
  */
 export const AssertionResultSchema: GenMessage<AssertionResult> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 24);
+  messageDesc(file_workfort_policy_v1_policy, 42);
 
 /**
  * EvalPolicyRequest is the body of POST <base>/eval. Which fields are set
@@ -1159,7 +1850,7 @@ export type EvalPolicyRequest = Message<"workfort.policy.v1.EvalPolicyRequest"> 
  * Use `create(EvalPolicyRequestSchema)` to create a new message.
  */
 export const EvalPolicyRequestSchema: GenMessage<EvalPolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 25);
+  messageDesc(file_workfort_policy_v1_policy, 43);
 
 /**
  * EvalPolicyResponse is the body of POST <base>/eval.
@@ -1225,7 +1916,7 @@ export type EvalPolicyResponse = Message<"workfort.policy.v1.EvalPolicyResponse"
  * Use `create(EvalPolicyResponseSchema)` to create a new message.
  */
 export const EvalPolicyResponseSchema: GenMessage<EvalPolicyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 26);
+  messageDesc(file_workfort_policy_v1_policy, 44);
 
 /**
  * EvalDecision is the answer for one principal.
@@ -1287,7 +1978,7 @@ export type EvalDecision = Message<"workfort.policy.v1.EvalDecision"> & {
  * Use `create(EvalDecisionSchema)` to create a new message.
  */
 export const EvalDecisionSchema: GenMessage<EvalDecision> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 27);
+  messageDesc(file_workfort_policy_v1_policy, 45);
 
 /**
  * GrantSource names where an allowing grant came from.
@@ -1357,7 +2048,7 @@ export type GrantSource = Message<"workfort.policy.v1.GrantSource"> & {
  * Use `create(GrantSourceSchema)` to create a new message.
  */
 export const GrantSourceSchema: GenMessage<GrantSource> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 28);
+  messageDesc(file_workfort_policy_v1_policy, 46);
 
 /**
  * ListPolicyRevisionsRequest carries the query of GET <base>/revisions.
@@ -1386,7 +2077,7 @@ export type ListPolicyRevisionsRequest = Message<"workfort.policy.v1.ListPolicyR
  * Use `create(ListPolicyRevisionsRequestSchema)` to create a new message.
  */
 export const ListPolicyRevisionsRequestSchema: GenMessage<ListPolicyRevisionsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 29);
+  messageDesc(file_workfort_policy_v1_policy, 47);
 
 /**
  * ListPolicyRevisionsResponse is the body of GET <base>/revisions, newest
@@ -1413,7 +2104,7 @@ export type ListPolicyRevisionsResponse = Message<"workfort.policy.v1.ListPolicy
  * Use `create(ListPolicyRevisionsResponseSchema)` to create a new message.
  */
 export const ListPolicyRevisionsResponseSchema: GenMessage<ListPolicyRevisionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 30);
+  messageDesc(file_workfort_policy_v1_policy, 48);
 
 /**
  * GetPolicyRevisionRequest carries the path of
@@ -1433,7 +2124,7 @@ export type GetPolicyRevisionRequest = Message<"workfort.policy.v1.GetPolicyRevi
  * Use `create(GetPolicyRevisionRequestSchema)` to create a new message.
  */
 export const GetPolicyRevisionRequestSchema: GenMessage<GetPolicyRevisionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 31);
+  messageDesc(file_workfort_policy_v1_policy, 49);
 
 /**
  * GetPolicyRevisionResponse is the body of GET <base>/revisions/{revision}.
@@ -1452,7 +2143,7 @@ export type GetPolicyRevisionResponse = Message<"workfort.policy.v1.GetPolicyRev
  * Use `create(GetPolicyRevisionResponseSchema)` to create a new message.
  */
 export const GetPolicyRevisionResponseSchema: GenMessage<GetPolicyRevisionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 32);
+  messageDesc(file_workfort_policy_v1_policy, 50);
 
 /**
  * RollbackPolicyRequest is the body of POST <base>/rollback.
@@ -1487,7 +2178,7 @@ export type RollbackPolicyRequest = Message<"workfort.policy.v1.RollbackPolicyRe
  * Use `create(RollbackPolicyRequestSchema)` to create a new message.
  */
 export const RollbackPolicyRequestSchema: GenMessage<RollbackPolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 33);
+  messageDesc(file_workfort_policy_v1_policy, 51);
 
 /**
  * RollbackPolicyResponse is the body of POST <base>/rollback (and of 422
@@ -1518,7 +2209,7 @@ export type RollbackPolicyResponse = Message<"workfort.policy.v1.RollbackPolicyR
  * Use `create(RollbackPolicyResponseSchema)` to create a new message.
  */
 export const RollbackPolicyResponseSchema: GenMessage<RollbackPolicyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_policy_v1_policy, 34);
+  messageDesc(file_workfort_policy_v1_policy, 52);
 
 /**
  * PolicyService is the REST contract, written as RPCs so it can move to
@@ -1618,11 +2309,40 @@ export const PolicyService: GenService<{
  * BundleService is served by Hive only (wi_1504c7e0): the shared bundles that
  * every service's policy references by name, Hive's own included.
  *
+ * ListBundles is the read every service uses. The other RPCs manage bundles
+ * and central assignments, outside <base>, under <manage>:
+ * `<api root>/policy` ("/v1/policy" for Hive).
+ *
+ * Revision and conflict rules, the same as ReplacePolicyRequest.base_revision:
+ *   - One int64 bundles revision covers every bundle and central assignment.
+ *     It starts at 1 and increases on every saved change to any of them, a
+ *     rollback included. It doesn't change when a role's holders change;
+ *     ListBundlesResponse.version does.
+ *   - The list and get responses return it as `revision` and as the ETag
+ *     header (`ETag: "42"`). The single-item gets and every write send it in
+ *     ETag and X-Bundles-Revision; after a write it is the new revision.
+ *   - A write names the revision it was based on in `base_revision`, or in
+ *     the If-Match header (`If-Match: "42"`), which means the same. When it is
+ *     not the current revision, the service answers 409 Conflict and saves
+ *     nothing. The 409 carries the current revision in ETag,
+ *     X-Bundles-Revision and the error detail, so the caller can read again,
+ *     merge and retry. The check and the save are one transaction: of several
+ *     writes based on the same revision, only one is saved.
+ *   - Without base_revision and If-Match (or with `If-Match: *`) there is no
+ *     check, and the write overwrites whatever is there.
+ *   - When both are sent they must name the same revision; otherwise the
+ *     request is refused with a client error other than 409. A malformed
+ *     If-Match is 400.
+ *
+ * Bundle rollback (POST <manage>/bundles/rollback) takes the fields of
+ * RollbackPolicyRequest, with the bundles revision, and follows these rules.
+ *
  * @generated from service workfort.policy.v1.BundleService
  */
 export const BundleService: GenService<{
   /**
-   * GET <base>/bundles
+   * GET <base>/bundles. GET <manage>/bundles, for editors, returns the same
+   * body with only `bundles` and `revision` set.
    *
    * @generated from rpc workfort.policy.v1.BundleService.ListBundles
    */
@@ -1630,6 +2350,96 @@ export const BundleService: GenService<{
     methodKind: "unary";
     input: typeof ListBundlesRequestSchema;
     output: typeof ListBundlesResponseSchema;
+  },
+  /**
+   * GET <manage>/bundles/{name}
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.GetBundle
+   */
+  getBundle: {
+    methodKind: "unary";
+    input: typeof GetBundleRequestSchema;
+    output: typeof GetBundleResponseSchema;
+  },
+  /**
+   * POST <manage>/bundles (201)
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.CreateBundle
+   */
+  createBundle: {
+    methodKind: "unary";
+    input: typeof CreateBundleRequestSchema;
+    output: typeof CreateBundleResponseSchema;
+  },
+  /**
+   * PUT <manage>/bundles/{name}. Replaces the whole bundle.
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.UpdateBundle
+   */
+  updateBundle: {
+    methodKind: "unary";
+    input: typeof UpdateBundleRequestSchema;
+    output: typeof UpdateBundleResponseSchema;
+  },
+  /**
+   * DELETE <manage>/bundles/{name} (204)
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.DeleteBundle
+   */
+  deleteBundle: {
+    methodKind: "unary";
+    input: typeof DeleteBundleRequestSchema;
+    output: typeof DeleteBundleResponseSchema;
+  },
+  /**
+   * GET <manage>/assignments
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.ListBundleAssignments
+   */
+  listBundleAssignments: {
+    methodKind: "unary";
+    input: typeof ListBundleAssignmentsRequestSchema;
+    output: typeof ListBundleAssignmentsResponseSchema;
+  },
+  /**
+   * GET <manage>/assignments/{id}
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.GetBundleAssignment
+   */
+  getBundleAssignment: {
+    methodKind: "unary";
+    input: typeof GetBundleAssignmentRequestSchema;
+    output: typeof GetBundleAssignmentResponseSchema;
+  },
+  /**
+   * POST <manage>/assignments (201)
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.CreateBundleAssignment
+   */
+  createBundleAssignment: {
+    methodKind: "unary";
+    input: typeof CreateBundleAssignmentRequestSchema;
+    output: typeof CreateBundleAssignmentResponseSchema;
+  },
+  /**
+   * PUT <manage>/assignments/{id}. Replaces the whole assignment.
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.UpdateBundleAssignment
+   */
+  updateBundleAssignment: {
+    methodKind: "unary";
+    input: typeof UpdateBundleAssignmentRequestSchema;
+    output: typeof UpdateBundleAssignmentResponseSchema;
+  },
+  /**
+   * DELETE <manage>/assignments/{id} (204)
+   *
+   * @generated from rpc workfort.policy.v1.BundleService.DeleteBundleAssignment
+   */
+  deleteBundleAssignment: {
+    methodKind: "unary";
+    input: typeof DeleteBundleAssignmentRequestSchema;
+    output: typeof DeleteBundleAssignmentResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_workfort_policy_v1_policy, 1);

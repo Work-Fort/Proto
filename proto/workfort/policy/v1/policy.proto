@@ -114,9 +114,56 @@ service PolicyService {
 
 // BundleService is served by Hive only (wi_1504c7e0): the shared bundles that
 // every service's policy references by name, Hive's own included.
+//
+// ListBundles is the read every service uses. The other RPCs manage bundles
+// and central assignments, outside <base>, under <manage>:
+// `<api root>/policy` ("/v1/policy" for Hive).
+//
+// Revision and conflict rules, the same as ReplacePolicyRequest.base_revision:
+//   - One int64 bundles revision covers every bundle and central assignment.
+//     It starts at 1 and increases on every saved change to any of them, a
+//     rollback included. It doesn't change when a role's holders change;
+//     ListBundlesResponse.version does.
+//   - The list and get responses return it as `revision` and as the ETag
+//     header (`ETag: "42"`). The single-item gets and every write send it in
+//     ETag and X-Bundles-Revision; after a write it is the new revision.
+//   - A write names the revision it was based on in `base_revision`, or in
+//     the If-Match header (`If-Match: "42"`), which means the same. When it is
+//     not the current revision, the service answers 409 Conflict and saves
+//     nothing. The 409 carries the current revision in ETag,
+//     X-Bundles-Revision and the error detail, so the caller can read again,
+//     merge and retry. The check and the save are one transaction: of several
+//     writes based on the same revision, only one is saved.
+//   - Without base_revision and If-Match (or with `If-Match: *`) there is no
+//     check, and the write overwrites whatever is there.
+//   - When both are sent they must name the same revision; otherwise the
+//     request is refused with a client error other than 409. A malformed
+//     If-Match is 400.
+//
+// Bundle rollback (POST <manage>/bundles/rollback) takes the fields of
+// RollbackPolicyRequest, with the bundles revision, and follows these rules.
 service BundleService {
-  // GET <base>/bundles
+  // GET <base>/bundles. GET <manage>/bundles, for editors, returns the same
+  // body with only `bundles` and `revision` set.
   rpc ListBundles(ListBundlesRequest) returns (ListBundlesResponse);
+  // GET <manage>/bundles/{name}
+  rpc GetBundle(GetBundleRequest) returns (GetBundleResponse);
+  // POST <manage>/bundles (201)
+  rpc CreateBundle(CreateBundleRequest) returns (CreateBundleResponse);
+  // PUT <manage>/bundles/{name}. Replaces the whole bundle.
+  rpc UpdateBundle(UpdateBundleRequest) returns (UpdateBundleResponse);
+  // DELETE <manage>/bundles/{name} (204)
+  rpc DeleteBundle(DeleteBundleRequest) returns (DeleteBundleResponse);
+  // GET <manage>/assignments
+  rpc ListBundleAssignments(ListBundleAssignmentsRequest) returns (ListBundleAssignmentsResponse);
+  // GET <manage>/assignments/{id}
+  rpc GetBundleAssignment(GetBundleAssignmentRequest) returns (GetBundleAssignmentResponse);
+  // POST <manage>/assignments (201)
+  rpc CreateBundleAssignment(CreateBundleAssignmentRequest) returns (CreateBundleAssignmentResponse);
+  // PUT <manage>/assignments/{id}. Replaces the whole assignment.
+  rpc UpdateBundleAssignment(UpdateBundleAssignmentRequest) returns (UpdateBundleAssignmentResponse);
+  // DELETE <manage>/assignments/{id} (204)
+  rpc DeleteBundleAssignment(DeleteBundleAssignmentRequest) returns (DeleteBundleAssignmentResponse);
 }
 
 // ---------------------------------------------------------------------------
@@ -369,7 +416,204 @@ message ListBundlesResponse {
   // principal, and a consumer that meets one matches it to nobody. Teams stay
   // as "team:<slug>".
   repeated BundleAssignment assignments = 4;
+  // The current bundles revision (see BundleService), to send back as
+  // base_revision. Not for caching: it doesn't change with a role's holders,
+  // so use version for that. Unset from a service that doesn't check
+  // revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
+  int64 revision = 5;
 }
+
+// GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
+message GetBundleRequest {
+  string name = 1;
+}
+
+// GetBundleResponse is the body of GET <manage>/bundles/{name}: the fields of
+// Bundle, not nested, and the bundles revision.
+message GetBundleResponse {
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  repeated Grant grants = 4;
+  // As in Bundle.
+  bool privileged = 5;
+  // Whether the caller may save or delete this bundle, worked out as in
+  // GetPolicyResponse.can_replace.
+  bool can_replace = 6;
+  // The current bundles revision (see BundleService), to send back as
+  // base_revision. int64, a JSON string in ProtoJSON.
+  int64 revision = 7;
+}
+
+// CreateBundleRequest is the body of POST <manage>/bundles: the fields of
+// Bundle a caller sets, not nested, and the revision check. The read-only
+// fields of GetBundleResponse are ignored when sent, so a bundle that was read
+// can be saved back; its `revision` is never used as the check.
+message CreateBundleRequest {
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  repeated Grant grants = 4;
+  // Optimistic concurrency: the bundles revision the change was based on. When
+  // set and not the current revision, the service answers 409 Conflict and
+  // saves nothing; absent means no check. int64, a JSON string in ProtoJSON.
+  optional int64 base_revision = 5;
+}
+
+// CreateBundleResponse is the created bundle, as in GetBundleResponse.
+message CreateBundleResponse {
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  repeated Grant grants = 4;
+  // As in Bundle.
+  bool privileged = 5;
+  // Whether the caller may save or delete this bundle, worked out as in
+  // GetPolicyResponse.can_replace.
+  bool can_replace = 6;
+  // The new bundles revision, which this write saved.
+  int64 revision = 7;
+}
+
+// UpdateBundleRequest is the body of PUT <manage>/bundles/{name}, as in
+// CreateBundleRequest.
+message UpdateBundleRequest {
+  // From the path. Optional in the body, where it must match: bundles can't be
+  // renamed.
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  repeated Grant grants = 4;
+  // As in CreateBundleRequest.
+  optional int64 base_revision = 5;
+}
+
+// UpdateBundleResponse is the saved bundle, as in GetBundleResponse.
+message UpdateBundleResponse {
+  string name = 1;
+  string label = 2;
+  string description = 3;
+  repeated Grant grants = 4;
+  // As in Bundle.
+  bool privileged = 5;
+  // Whether the caller may save or delete this bundle, worked out as in
+  // GetPolicyResponse.can_replace.
+  bool can_replace = 6;
+  // The new bundles revision, which this write saved.
+  int64 revision = 7;
+}
+
+// DeleteBundleRequest names the bundle of DELETE <manage>/bundles/{name}. A
+// bundle that is still assigned can't be deleted.
+message DeleteBundleRequest {
+  string name = 1;
+  // As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+  optional int64 base_revision = 2;
+}
+
+// DeleteBundleResponse is empty (204); the new revision is in the headers.
+message DeleteBundleResponse {}
+
+// ListBundleAssignmentsRequest is empty (GET <manage>/assignments).
+message ListBundleAssignmentsRequest {}
+
+// ListBundleAssignmentsResponse is the body of GET <manage>/assignments:
+// Hive's central assignments as they were saved. Unlike in
+// ListBundlesResponse, roles are not expanded: a role's assignment has the
+// principal "role:<name>".
+message ListBundleAssignmentsResponse {
+  repeated BundleAssignment assignments = 1;
+  // The current bundles revision (see BundleService), to send back as
+  // base_revision. int64, a JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// GetBundleAssignmentRequest names the assignment of
+// GET <manage>/assignments/{id}.
+message GetBundleAssignmentRequest {
+  string id = 1;
+}
+
+// GetBundleAssignmentResponse is the body of GET <manage>/assignments/{id}: the
+// fields of BundleAssignment, not nested, and the bundles revision.
+message GetBundleAssignmentResponse {
+  string id = 1;
+  string bundle = 2;
+  // One target: "team:<slug>", "role:<name>" or an agent name.
+  repeated string principals = 3;
+  map<string, string> scope = 4;
+  string description = 5;
+  // The current bundles revision (see BundleService), to send back as
+  // base_revision. int64, a JSON string in ProtoJSON.
+  int64 revision = 6;
+}
+
+// CreateBundleAssignmentRequest is the body of POST <manage>/assignments: the
+// fields of BundleAssignment, not nested, and the revision check. A `revision`
+// is ignored when sent, as in CreateBundleRequest.
+message CreateBundleAssignmentRequest {
+  // Optional; the service makes one when empty.
+  string id = 1;
+  string bundle = 2;
+  // One target: "team:<slug>", "role:<name>" or an agent name.
+  repeated string principals = 3;
+  map<string, string> scope = 4;
+  string description = 5;
+  // As in CreateBundleRequest.
+  optional int64 base_revision = 6;
+}
+
+// CreateBundleAssignmentResponse is the created assignment, as in
+// GetBundleAssignmentResponse.
+message CreateBundleAssignmentResponse {
+  string id = 1;
+  string bundle = 2;
+  // One target: "team:<slug>", "role:<name>" or an agent name.
+  repeated string principals = 3;
+  map<string, string> scope = 4;
+  string description = 5;
+  // The new bundles revision, which this write saved.
+  int64 revision = 6;
+}
+
+// UpdateBundleAssignmentRequest is the body of PUT <manage>/assignments/{id},
+// as in CreateBundleAssignmentRequest.
+message UpdateBundleAssignmentRequest {
+  // From the path. Optional in the body, where it must match.
+  string id = 1;
+  string bundle = 2;
+  // One target: "team:<slug>", "role:<name>" or an agent name.
+  repeated string principals = 3;
+  map<string, string> scope = 4;
+  string description = 5;
+  // As in CreateBundleRequest.
+  optional int64 base_revision = 6;
+}
+
+// UpdateBundleAssignmentResponse is the saved assignment, as in
+// GetBundleAssignmentResponse.
+message UpdateBundleAssignmentResponse {
+  string id = 1;
+  string bundle = 2;
+  // One target: "team:<slug>", "role:<name>" or an agent name.
+  repeated string principals = 3;
+  map<string, string> scope = 4;
+  string description = 5;
+  // The new bundles revision, which this write saved.
+  int64 revision = 6;
+}
+
+// DeleteBundleAssignmentRequest names the assignment of
+// DELETE <manage>/assignments/{id}.
+message DeleteBundleAssignmentRequest {
+  string id = 1;
+  // As in CreateBundleRequest. The DELETE has no body: send it as If-Match.
+  optional int64 base_revision = 2;
+}
+
+// DeleteBundleAssignmentResponse is empty (204); the new revision is in the
+// headers.
+message DeleteBundleAssignmentResponse {}
 
 // ---------------------------------------------------------------------------
 // Get, replace and validate.
@@ -430,7 +674,7 @@ message ReplacePolicyRequest {
   PolicyDraft draft = 1;
   // Optimistic concurrency: the revision the draft was based on. When set and
   // not the current revision, the service answers 409 Conflict and saves
-  // nothing. int64, a JSON string in ProtoJSON.
+  // nothing; absent means no check. int64, a JSON string in ProtoJSON.
   optional int64 base_revision = 2;
   // Why the change was made; stored on the revision.
   string note = 3;

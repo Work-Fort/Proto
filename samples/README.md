@@ -28,6 +28,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `policy/v1/list_policy_revisions_response.json` | `workfort.policy.v1.ListPolicyRevisionsResponse` (`GET <base>/revisions`) |
 | `policy/v1/rollback_policy_request.json` | `workfort.policy.v1.RollbackPolicyRequest` (`POST <base>/rollback`) |
 | `policy/v1/list_bundles_response.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <base>/bundles`: bundles and central assignments) |
+| `policy/v1/get_bundle_response.json` | `workfort.policy.v1.GetBundleResponse` (Hive `GET <manage>/bundles/{name}`, with the bundles `revision`) |
+| `policy/v1/update_bundle_request.json` | `workfort.policy.v1.UpdateBundleRequest` (`PUT <manage>/bundles/{name}` with `base_revision`) |
+| `policy/v1/list_bundle_assignments_response.json` | `workfort.policy.v1.ListBundleAssignmentsResponse` (`GET <manage>/assignments`: a role not expanded) |
+| `policy/v1/create_bundle_assignment_request.json` | `workfort.policy.v1.CreateBundleAssignmentRequest` (`POST <manage>/assignments` with `base_revision`) |
 | `policy/v1/get_policy_response_service_settings.json` | `workfort.policy.v1.GetPolicyResponse` with read-only `service_settings` and no `can_replace` |
 | `policy/v1/validate_policy_response_comments_dropped.json` | `workfort.policy.v1.ValidatePolicyResponse` (`POST <base>/validate`: valid, but saving drops comments) |
 | `policy/v1/eval_response_who_may.json` | `workfort.policy.v1.EvalPolicyResponse` without a principal: an unexpanded team |
@@ -178,7 +182,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
-`capability_base_paths` (for example `/v1/policy/shared`).
+`capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is
+Hive's `/v1/policy`.
 
 `wire/samples_test.go` fails when a sample is out of date. Regenerate with:
 

@@ -151,9 +151,61 @@ rollback need policy-admin.
 | `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
 | `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
 | `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
-| `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version` and `max_age`. |
+| `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version`, `max_age` and the bundles `revision`. |
 
 Error bodies other than `422` keep each service's existing error format.
+
+### Managing bundles
+
+Hive only. These routes are outside `<base>`, under `<manage>`:
+`<api root>/policy` (`/v1/policy`).
+
+| Route | Request | Response |
+| --- | --- | --- |
+| `GET <manage>/bundles` | — | `ListBundlesResponse` (only `bundles` and `revision`) |
+| `GET <manage>/bundles/{name}` | — | `GetBundleResponse` |
+| `POST <manage>/bundles` | `CreateBundleRequest` | `CreateBundleResponse` (`201`) |
+| `PUT <manage>/bundles/{name}` | `UpdateBundleRequest` | `UpdateBundleResponse` |
+| `DELETE <manage>/bundles/{name}` | — (`If-Match`) | `204` |
+| `GET <manage>/assignments` | — | `ListBundleAssignmentsResponse` (roles not expanded) |
+| `GET <manage>/assignments/{id}` | — | `GetBundleAssignmentResponse` |
+| `POST <manage>/assignments` | `CreateBundleAssignmentRequest` | `CreateBundleAssignmentResponse` (`201`) |
+| `PUT <manage>/assignments/{id}` | `UpdateBundleAssignmentRequest` | `UpdateBundleAssignmentResponse` |
+| `DELETE <manage>/assignments/{id}` | — (`If-Match`) | `204` |
+
+Bodies are flat: the fields of `Bundle` or `BundleAssignment` next to
+`revision` or `base_revision`, never nested. Read-only fields sent back in a
+write are ignored, `revision` included.
+
+### Revisions and conflicts
+
+`base_revision` means the same in every write of this contract: policy replace
+and rollback, bundle and assignment writes, and bundle rollback.
+
+- **Set and current:** the write is saved as a new revision.
+- **Set and stale:** `409 Conflict`, and nothing is saved. Read again, merge the
+  change and retry with the new revision.
+- **Absent:** no check. The write overwrites whatever is there, so an editor
+  should always send it.
+
+The policy and the bundles each have their own revision. For bundles:
+
+- One revision covers all bundles and central assignments, so a change to any of
+  them makes every older `base_revision` stale.
+- List and get return it as `revision` and as `ETag: "42"`. Single-item gets and
+  every write send it in `ETag` and `X-Bundles-Revision`; after a write it is the
+  new revision.
+- `If-Match: "42"` means the same as `base_revision: "42"`, and is the only way
+  to send it on a `DELETE`. `If-Match: *` means no check. A malformed `If-Match`
+  is `400`. If both are sent and differ, the request is refused with a client
+  error other than `409`.
+- The `409` carries the current revision in `ETag`, `X-Bundles-Revision` and the
+  error detail.
+- `revision` is for saving and `version` is for caching: only `version` changes
+  when a role's holders change.
+
+For `PUT <base>` and `POST <base>/rollback`, the headers are optional. When a
+`409` has no `ETag`, get the current revision from `GET <base>`.
 
 ### Validation issue codes
 
