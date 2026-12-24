@@ -1,0 +1,277 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/policy/v1/policy.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Combine's own policy API (source: Combine internal/infra/httpapi/api_policy.go
+// and internal/infra/policy). The shared contract that every service serves, in
+// Combine under /api/v1/policy/shared, is workfort.policy.v1; new clients use
+// that one.
+//
+// REST (Combine), under /api/v1/policy:
+//   GET    ...                   -> CombinePolicy
+//   PUT    ...                   CombinePolicyDocument, also as HuJSON
+//                                -> CombinePolicyRevision
+//   GET    .../revisions         -> bare array of CombinePolicyRevision
+//   GET    .../revisions/{rev}   -> CombinePolicyRevision
+//   POST   .../rollback          RollbackCombinePolicyRequest
+//                                -> CombinePolicyRevision
+//   GET    .../audit             -> bare array of CombinePolicyAuditRecord
+//   POST   .../check             CheckCombinePolicyRequest
+//                                -> CheckCombinePolicyResponse
+//   GET    .../teams             -> CombinePolicyTeamSync
+//   GET    .../groups            -> ListCombinePolicyGroupsResponse
+//   POST   .../groups            CreateCombinePolicyGroupRequest
+//                                -> CombinePolicyRevision (201)
+//   DELETE .../groups/{group}    -> CombinePolicyRevision
+//   PUT    .../groups/{group}/members/{principal}
+//                                no request body -> CombinePolicyRevision
+//   DELETE .../groups/{group}/members/{principal}
+//                                -> CombinePolicyRevision
+//   GET    .../rules             -> ListCombinePolicyRulesResponse
+//   POST   .../rules             CombinePolicyRule
+//                                -> CombinePolicyRevision (201)
+//   PUT    .../rules/{index}     CombinePolicyRule -> CombinePolicyRevision
+//   DELETE .../rules/{index}     -> CombinePolicyRevision
+//
+// The bare arrays become ListCombinePolicyRevisionsResponse and
+// ListCombinePolicyAuditRecordsResponse (docs/service-calls.md, "Bare arrays").
+//
+// Every write takes the query parameters note (up to 1024 bytes, kept with the
+// revision) and expected_revision: if that isn't the active revision, the answer
+// is 409 and nothing changes. It is required to update or delete a rule, because
+// an index is only valid for one revision.
+//
+// Combine refuses unknown fields in rules, groups, bundle assignments and tests.
+// The wire helpers ignore them, so it must keep that check when it adopts these
+// types: a misspelled "branches" would widen a rule.
+//
+// groups maps a group name to a JSON array of principals, so its values are
+// google.protobuf.ListValue with string elements. Write an empty group as [],
+// never as null.
+
+// CombinePolicyDocument is the part of a permissions document that Combine
+// owns. A PUT ignores other top-level keys, so one document can serve several
+// services, and doesn't store them.
+message CombinePolicyDocument {
+  // Rules name a group as "group:<name>". The members of "super_admin" are the
+  // super admins.
+  map<string, google.protobuf.ListValue> groups = 1;
+  repeated CombinePolicyRule combine = 2;
+  // Shared bundles from Hive, given to principals.
+  repeated workfort.policy.v1.BundleAssignment bundle_assignments = 3;
+  // Run before every save.
+  repeated workfort.policy.v1.AssertionTest tests = 4;
+}
+
+// CombinePolicyRule gives permissions to principals, in one of two forms: repo,
+// capabilities and branches, or grants. A rule with both is refused.
+message CombinePolicyRule {
+  // Optional, unique, and doesn't start with "rules[".
+  string id = 1;
+  string description = 2;
+  // "*" or a glob of repository names. Required without grants.
+  string repo = 3;
+  // At least one: names or IDs, name patterns ("worker-*"), "group:<name>",
+  // "team:<slug>" or "*".
+  repeated string principals = 4;
+  // Such as "repo:write", or the bare "*" (see workfort/policy/v1/policy.proto).
+  // Required without grants.
+  repeated string capabilities = 5;
+  // Globs. Empty: every branch.
+  repeated string branches = 6;
+  // Each with its own scope.
+  repeated workfort.policy.v1.Grant grants = 7;
+}
+
+// CombinePolicyRuleEntry is a CombinePolicyRule with its place in the policy.
+message CombinePolicyRuleEntry {
+  // From 0, for the routes of one rule. Valid only for the revision it was read
+  // from. Optional so 0 is still sent.
+  optional int32 index = 1;
+  // As in CombinePolicyRule.
+  string id = 2;
+  string description = 3;
+  string repo = 4;
+  repeated string principals = 5;
+  repeated string capabilities = 6;
+  repeated string branches = 7;
+  repeated workfort.policy.v1.Grant grants = 8;
+}
+
+// CombinePolicy is the active policy.
+message CombinePolicy {
+  // "database", "file" or "bootstrap" (only the principals from Combine's start
+  // options). Open string.
+  string source = 1;
+  // 0 unless source is "database".
+  int64 revision = 2;
+  // Without the principals from Combine's start options.
+  CombinePolicyDocument policy = 3;
+  // For people: entries that grant nothing.
+  repeated string warnings = 4;
+}
+
+// CombinePolicyRevision is one saved revision.
+message CombinePolicyRevision {
+  int64 revision = 1;
+  // Of the stored document, with its comments.
+  string sha256 = 2;
+  // Username, or the subject of a caller without one.
+  string created_by = 3;
+  string note = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // Unset in the list of revisions. If the stored document is no longer valid,
+  // Combine sends all of it, which may not fit this type.
+  CombinePolicyDocument policy = 6;
+  // For people: entries that grant nothing. Only in answers to writes.
+  repeated string warnings = 7;
+}
+
+// ListCombinePolicyRevisionsResponse is the wrapper that GET .../revisions moves
+// to.
+message ListCombinePolicyRevisionsResponse {
+  // Newest first.
+  repeated CombinePolicyRevision revisions = 1;
+}
+
+// RollbackCombinePolicyRequest is the body of POST .../rollback.
+message RollbackCombinePolicyRequest {
+  // Revision to save again as a new one. Required.
+  int64 revision = 1;
+}
+
+// CombinePolicyAuditRecord is one change of the super admins, or one refused
+// change of the policy.
+message CombinePolicyAuditRecord {
+  string id = 1;
+  // Subject and name of the caller.
+  string actor_id = 2;
+  string actor_name = 3;
+  // See CurrentUser.auth_method; "offline" for a change made on the server.
+  string auth_method = 4;
+  // The request, such as "PUT /api/v1/policy".
+  string action = 5;
+  // "applied" or "refused".
+  string result = 6;
+  // For people: what changed, or why it was refused.
+  string detail = 7;
+  // The revision an applied change made, or the active one at a refusal.
+  int64 policy_revision = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// ListCombinePolicyAuditRecordsResponse is the wrapper that GET .../audit moves
+// to.
+message ListCombinePolicyAuditRecordsResponse {
+  // The latest 500, newest first.
+  repeated CombinePolicyAuditRecord records = 1;
+}
+
+// CheckCombinePolicyRequest is the body of POST .../check: may this caller do
+// this?
+message CheckCombinePolicyRequest {
+  string subject = 1;
+  string username = 2;
+  // Groups and scopes of the caller's credential.
+  repeated string groups = 3;
+  repeated string scopes = 4;
+  // Check as a person signed in through OIDC, which being a super admin needs.
+  bool human = 5;
+  // What subject is, to find the caller's teams: "agent" (a certificate name) or
+  // "user" (an OIDC subject). Empty: "user" with human, else no teams count.
+  string kind = 6;
+  // One that Combine knows. Required.
+  string capability = 7;
+  string repo = 8;
+  // Empty: any branch.
+  string branch = 9;
+}
+
+// CheckCombinePolicyResponse is the answer of POST .../check.
+message CheckCombinePolicyResponse {
+  // Optional so false is still sent.
+  optional bool allowed = 1;
+  bool super_admin = 2;
+  // Slugs of the Hive teams that count for the caller.
+  repeated string teams = 3;
+  // The caller as Combine resolved it.
+  string subject = 4;
+  string username = 5;
+  // As in CombinePolicy.
+  string source = 6;
+  int64 revision = 7;
+  // For people: what else to know about the answer.
+  string note = 8;
+  // Only for callers with policy:admin, unset for others: whether the checked
+  // caller is an admin from Combine's start options, and the answer of the rules
+  // alone.
+  optional bool bootstrap_admin = 9;
+  optional bool allowed_by_rules = 10;
+}
+
+// CombinePolicyTeamSync is the answer of GET .../teams: Combine's copy of Hive's
+// teams.
+message CombinePolicyTeamSync {
+  // "not_configured", "never_synced", "active" or "stale".
+  string state = 1;
+  // Whether rules for teams grant anything now.
+  bool grants_active = 2;
+  // Version of the copy; only compare it for equality.
+  string etag = 3;
+  // When Hive last confirmed the copy. Unset if it never did.
+  google.protobuf.Timestamp last_success = 4;
+  // Seconds since last_success, unset without it.
+  optional int32 age_seconds = 5;
+  google.protobuf.Timestamp last_attempt = 6;
+  // Empty if the last attempt succeeded.
+  string last_error = 7;
+  // Go durations, such as "5m0s": time between syncs, and the age at which the
+  // grants stop.
+  string interval = 8;
+  string stale_after = 9;
+  repeated CombinePolicyTeam teams = 10;
+  // For people: entries of the policy for teams that grant nothing.
+  repeated string warnings = 11;
+}
+
+// CombinePolicyTeam is one of Hive's teams.
+message CombinePolicyTeam {
+  // Rules name it as "team:<slug>".
+  string slug = 1;
+  string display_name = 2;
+  // Number of members.
+  int32 members = 3;
+}
+
+// ListCombinePolicyGroupsResponse is the answer of GET .../groups.
+message ListCombinePolicyGroupsResponse {
+  // As in CombinePolicy.
+  string source = 1;
+  int64 revision = 2;
+  // As in CombinePolicyDocument.
+  map<string, google.protobuf.ListValue> groups = 3;
+}
+
+// CreateCombinePolicyGroupRequest is the body of POST .../groups.
+message CreateCombinePolicyGroupRequest {
+  // Required.
+  string name = 1;
+  repeated string members = 2;
+}
+
+// ListCombinePolicyRulesResponse is the answer of GET .../rules.
+message ListCombinePolicyRulesResponse {
+  // As in CombinePolicy.
+  string source = 1;
+  int64 revision = 2;
+  // In the order of the policy.
+  repeated CombinePolicyRuleEntry rules = 3;
+  // For people: entries of the policy that grant nothing.
+  repeated string warnings = 4;
+}

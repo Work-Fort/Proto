@@ -77,6 +77,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/forge_diff.json` | `workfort.combine.v1.ForgeDiff` (`GET /api/v1/repos/{repo}/forge/diff`: a match and a difference) |
 | `combine/v1/repo_webhook.json` | `workfort.combine.v1.RepoWebhook` (`GET /api/v1/repos/{repo}/webhooks/{id}`) |
 | `combine/v1/clean_up_web_bundles_response.json` | `workfort.combine.v1.CleanUpWebBundlesResponse` (`GET /api/v1/bundles/cleanup`: a dry run) |
+| `combine/v1/combine_policy.json` | `workfort.combine.v1.CombinePolicy` (`GET /api/v1/policy`: both forms of a rule, an empty group, a bundle assignment and a test) |
+| `combine/v1/list_combine_policy_rules_response.json` | `workfort.combine.v1.ListCombinePolicyRulesResponse` (`GET /api/v1/policy/rules`: index `0` stays) |
+| `combine/v1/check_combine_policy_response_denied.json` | `workfort.combine.v1.CheckCombinePolicyResponse` (`POST /api/v1/policy/check`: denied, asked by an admin) |
+| `combine/v1/combine_policy_team_sync.json` | `workfort.combine.v1.CombinePolicyTeamSync` (`GET /api/v1/policy/teams`: just synced) |
+| `combine/v1/create_combine_api_key_response.json` | `workfort.combine.v1.CreateCombineApiKeyResponse` (`POST /api/v1/api-keys`: the key is a placeholder) |
+| `combine/v1/create_user_token_request.json` | `workfort.combine.v1.CreateUserTokenRequest` (`POST /api/v1/user/tokens`) |
+| `combine/v1/list_user_tokens_response.json` | `workfort.combine.v1.ListUserTokensResponse` (the wrapper for `GET /api/v1/user/tokens`: a limited token and a revoked one) |
+| `combine/v1/current_user.json` | `workfort.combine.v1.CurrentUser` (`GET /api/v1/user`: a person who may manage the policy) |
+| `combine/v1/upstream_network_settings.json` | `workfort.combine.v1.UpstreamNetworkSettings` (`GET /api/v1/network`: a proxy whose credentials are left out) |
+| `combine/v1/combine_health.json` | `workfort.combine.v1.CombineHealth` (`GET /v1/health`: degraded) |
 | `arcade/v1/list_save_slots_request.json` | `workfort.arcade.v1.ListSaveSlotsRequest` |
 | `arcade/v1/list_save_slots_response.json` | `workfort.arcade.v1.ListSaveSlotsResponse` (own, forked, shared and empty slots) |
 | `arcade/v1/list_save_snapshots_response.json` | `workfort.arcade.v1.ListSaveSnapshotsResponse` (a conflict and normal history) |

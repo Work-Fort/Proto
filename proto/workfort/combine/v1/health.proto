@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// CombineHealth is the body of `GET /v1/health`, Combine's own health (source:
+// Combine internal/infra/health/health.go). It needs no sign-in. The HTTP status
+// is 200 when healthy, 218 when degraded and 503 when unhealthy, with this body
+// each time.
+message CombineHealth {
+  // "healthy", "degraded" (a check has a warning) or "unhealthy" (a check has
+  // an error).
+  string status = 1;
+  // By name.
+  repeated CombineHealthCheck checks = 2;
+}
+
+// CombineHealthCheck is the outcome of one check.
+message CombineHealthCheck {
+  // Open name (for example "db", "upstream-poller", "hive-sync").
+  string name = 1;
+  // "ok", "warning" or "error".
+  string severity = 2;
+  // For people. Carries no addresses or secrets.
+  string message = 3;
+}

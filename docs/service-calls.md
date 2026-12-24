@@ -36,6 +36,9 @@ A message cannot describe a JSON array at the root. These answers have one:
 
 | Endpoint | Element | Wrapper to move to |
 | --- | --- | --- |
+| Combine `GET /api/v1/api-keys` | `CombineApiKey` | `ListCombineApiKeysResponse` |
+| Combine `GET /api/v1/policy/audit` | `CombinePolicyAuditRecord` | `ListCombinePolicyAuditRecordsResponse` |
+| Combine `GET /api/v1/policy/revisions` | `CombinePolicyRevision` | `ListCombinePolicyRevisionsResponse` |
 | Combine `GET /api/v1/pulls`, `/api/v1/repos/{repo}/pulls` | `PullRequest` | `ListPullRequestsResponse` |
 | Combine `GET /api/v1/repos` | `Repo` | `ListReposResponse` |
 | Combine `GET /api/v1/repos/{repo}/branches` | `RepoBranch` | `ListRepoBranchesResponse` |
@@ -48,6 +51,8 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Combine `GET /api/v1/repos/{repo}/webhooks` | `RepoWebhook` | `ListRepoWebhooksResponse` |
 | Combine `GET /api/v1/settings` | `Setting` | `ListSettingsResponse` |
 | Combine `GET /api/v1/settings/changes` | `SettingChange` | `ListSettingChangesResponse` |
+| Combine `GET /api/v1/user/keys` | `UserSshKey` | `ListUserSshKeysResponse` |
+| Combine `GET /api/v1/user/tokens` | `UserToken` | `ListUserTokensResponse` |
 | Flow `GET /v1/agent-providers` | `AgentProvider` | `ListAgentProvidersResponse` |
 | Flow `GET /v1/boards` | `Board` | `ListBoardsResponse` |
 | Flow `GET /v1/instances`, `/v1/projects/{id}/instances` | `WorkflowInstance` | `ListWorkflowInstancesResponse` |
@@ -136,6 +141,10 @@ Some hand-written readers would misread the generated form without an error:
   `lowerCamelCase` keys. It would refuse every item, under HTTP 200.
 - **Nexus jobs.** Nexus refuses a job with a top-level key it does not know, so it
   must adopt a new field before a caller sends it.
+- **Combine's policy, keys and network settings.** Combine refuses unknown fields in
+  rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
+  them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,
+  make a key that never expires or clear a setting. Combine must keep the check.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
@@ -162,6 +171,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | wake events | `WakeEvent` | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
+| Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
 | Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
 | Flow → Allot | select, pools | `allot/v1/quota.proto` | Defined |
 | Hive → Flow | holds | `ActiveHoldResponse` | Typed |
@@ -208,10 +218,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 197 | 56 | 0 |
-| Combine | 138 | 98 | 16 | 24 |
+| Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 113 | 56 | 22 | 35 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 702 | 165 | 59 |
+| **All** | 926 | 729 | 162 | 35 |
 
 ### Flow
 
@@ -853,8 +863,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 | Method | Path | Type, or why none |
 | --- | --- | --- |
-| GET | `/api/v1/api-keys` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/api-keys` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/api-keys` | bare array of `CombineApiKey` |
+| POST | `/api/v1/api-keys` | `CreateCombineApiKeyRequest` → `CreateCombineApiKeyResponse` |
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | GET | `/api/v1/bundles/builds/{project}/{app}` | `ListWebBundleBuildsResponse` |
 | GET | `/api/v1/bundles/cleanup` | `CleanUpWebBundlesResponse` |
@@ -873,24 +883,24 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | PUT | `/api/v1/bundles/uploads/{upload}/files/{sha256}` | `UploadWebBundleFileResponse` |
 | POST | `/api/v1/bundles/visibility` | `SetWebBundleVisibilityRequest` → `SetWebBundleVisibilityResponse` |
 | GET | `/api/v1/bundles/visibility/{project}/{app}/{channel}` | `GetWebBundleVisibilityResponse` |
-| GET | `/api/v1/network` | **Missing**: wi_bb1a4dbe |
-| PUT | `/api/v1/network` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/policy` | **Missing**: wi_bb1a4dbe |
-| PUT | `/api/v1/policy` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/policy/audit` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/policy/check` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/policy/groups` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/policy/groups` | **Missing**: wi_bb1a4dbe |
-| DELETE | `/api/v1/policy/groups/{group}` | None: no JSON body |
-| PUT | `/api/v1/policy/groups/{group}/members/{principal}` | **Missing**: wi_bb1a4dbe |
-| DELETE | `/api/v1/policy/groups/{group}/members/{principal}` | None: no JSON body |
-| GET | `/api/v1/policy/revisions` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/policy/revisions/{rev}` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/policy/rollback` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/policy/rules` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/policy/rules` | **Missing**: wi_bb1a4dbe |
-| PUT | `/api/v1/policy/rules/{index}` | **Missing**: wi_bb1a4dbe |
-| DELETE | `/api/v1/policy/rules/{index}` | None: no JSON body |
+| GET | `/api/v1/network` | `UpstreamNetworkSettings` |
+| PUT | `/api/v1/network` | `UpstreamNetworkSettings` → `UpstreamNetworkSettings` |
+| GET | `/api/v1/policy` | `CombinePolicy` |
+| PUT | `/api/v1/policy` | `CombinePolicyDocument`, also as HuJSON text → `CombinePolicyRevision` |
+| GET | `/api/v1/policy/audit` | bare array of `CombinePolicyAuditRecord` |
+| POST | `/api/v1/policy/check` | `CheckCombinePolicyRequest` → `CheckCombinePolicyResponse` |
+| GET | `/api/v1/policy/groups` | `ListCombinePolicyGroupsResponse` |
+| POST | `/api/v1/policy/groups` | `CreateCombinePolicyGroupRequest` → `CombinePolicyRevision` |
+| DELETE | `/api/v1/policy/groups/{group}` | `CombinePolicyRevision` |
+| PUT | `/api/v1/policy/groups/{group}/members/{principal}` | `CombinePolicyRevision` |
+| DELETE | `/api/v1/policy/groups/{group}/members/{principal}` | `CombinePolicyRevision` |
+| GET | `/api/v1/policy/revisions` | bare array of `CombinePolicyRevision` |
+| GET | `/api/v1/policy/revisions/{rev}` | `CombinePolicyRevision` |
+| POST | `/api/v1/policy/rollback` | `RollbackCombinePolicyRequest` → `CombinePolicyRevision` |
+| GET | `/api/v1/policy/rules` | `ListCombinePolicyRulesResponse` |
+| POST | `/api/v1/policy/rules` | `CombinePolicyRule` → `CombinePolicyRevision` |
+| PUT | `/api/v1/policy/rules/{index}` | `CombinePolicyRule` → `CombinePolicyRevision` |
+| DELETE | `/api/v1/policy/rules/{index}` | `CombinePolicyRevision` |
 | GET | `/api/v1/policy/shared` | `GetPolicyResponse` |
 | PUT | `/api/v1/policy/shared` | `ReplacePolicyRequest` → `ReplacePolicyResponse` |
 | GET | `/api/v1/policy/shared/capabilities` | `ListCapabilitiesResponse` |
@@ -899,7 +909,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/api/v1/policy/shared/revisions/{rev}` | `GetPolicyRevisionResponse` |
 | POST | `/api/v1/policy/shared/rollback` | `RollbackPolicyRequest` → `RollbackPolicyResponse` |
 | POST | `/api/v1/policy/shared/validate` | `ValidatePolicyRequest` → `ValidatePolicyResponse` |
-| GET | `/api/v1/policy/teams` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy/teams` | `CombinePolicyTeamSync` |
 | GET | `/api/v1/pulls` | bare array of `PullRequest` |
 | GET | `/api/v1/repos` | bare array of `Repo` |
 | POST | `/api/v1/repos` | `CreateRepoRequest` → `Repo`, or `ImportRepoResponse` with `upstream` set |
@@ -962,12 +972,12 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/api/v1/settings/changes` | bare array of `SettingChange` |
 | GET | `/api/v1/settings/{key}` | `Setting` |
 | PUT | `/api/v1/settings/{key}` | `UpdateSettingRequest` → `Setting` |
-| GET | `/api/v1/user` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/user` | `CurrentUser` |
+| GET | `/api/v1/user/keys` | bare array of `UserSshKey` |
+| POST | `/api/v1/user/keys` | `AddUserSshKeyRequest` → `UserSshKey` |
 | DELETE | `/api/v1/user/keys/{id}` | None: no JSON body |
-| GET | `/api/v1/user/tokens` | **Missing**: wi_bb1a4dbe |
-| POST | `/api/v1/user/tokens` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/user/tokens` | bare array of `UserToken` |
+| POST | `/api/v1/user/tokens` | `CreateUserTokenRequest` → `CreateUserTokenResponse` |
 | DELETE | `/api/v1/user/tokens/{id}` | None: no JSON body |
 | POST | `/combine/v1/app-state/runtime/load` | `LoadAppStateRequest` → `LoadAppStateResponse` |
 | GET | `/combine/v1/app-state/runtime/snapshots/{snapshot_id}/files/{sha256}` | None: file bytes |
@@ -989,7 +999,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/combine/v1/app-state/user/snapshots/{snapshot_id}/share` | `ShareAppStateSnapshotRequest` → `ShareAppStateSnapshotResponse` |
 | GET | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
-| GET | `/v1/health` | **Missing**: wi_bb1a4dbe |
+| GET | `/v1/health` | `CombineHealth` |
 | any | `/{repo}/...` | None: git and Git LFS protocols |
 
 ### Sharkfin
@@ -1172,9 +1182,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 ## Still to do
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
-  lists them all. Flow's, Hive's and Pylon's have types. The work for the others:
+  lists them all. Flow's, Hive's, Combine's and Pylon's have types. The work for the others:
   - Nexus: `wi_6bc36160` (device leases).
-  - Combine: `wi_bb1a4dbe` (policy, keys, user).
   - Sharkfin: `wi_04b21dac` (admin, handles, preferences), `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
