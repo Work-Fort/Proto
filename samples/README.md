@@ -167,6 +167,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/get_browser_check_response_passed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (the browser passed) |
 | `pylon/v1/get_browser_check_response_failed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (failed, `cookie_dropped`) |
 | `pylon/v1/get_browser_check_response_expired.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (expired, `not_reached`: the page never loaded) |
+| `pylon/v1/settings.json` | `workfort.pylon.v1.Settings` (answer of `GET` and `PATCH /api/admin/settings`, every setting set) |
+| `pylon/v1/settings_minimal.json` | `workfort.pylon.v1.Settings` (no fort name, loopback only, app launch off) |
+| `pylon/v1/patch_settings_request.json` | `workfort.pylon.v1.PatchSettingsRequest` (`PATCH /api/admin/settings`, changes two settings) |
+| `pylon/v1/patch_settings_request_clear.json` | `workfort.pylon.v1.PatchSettingsRequest` (empties the fort name, the address list and the app domain) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
