@@ -1,0 +1,1 @@
+{"work_item_id":"wi_1","instance_id":"ins_1","title":"Add a type","step_id":"stp_dev","in_worker_steps":true,"state":"stopped","last_exit_code":0,"wip_branch":{"repo":"app","name":"wip/wi_1","commit":"0123abcd"},"operator_stopped":true}

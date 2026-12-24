@@ -1,0 +1,1 @@
+{"revision":"7","source":"database","groups":{"admins":["alice","bob"],"empty":[]},"flow":[{"id":"rul_1","project":"*","principals":["group:admins"],"capabilities":["*"]}],"protected_groups":["admins"]}

@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/schedule.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Creating and changing schedules, and waking an agent by hand (source: Flow
+// internal/daemon/rest_schedules.go). Schedule and its list are in
+// schedule.proto.
+//
+// REST (Flow):
+//   GET    /v1/schedules                       -> ListSchedulesResponse
+//   POST   /v1/schedules                       ScheduleRequest -> Schedule
+//   GET    /v1/schedules/{id}                  -> Schedule
+//   PATCH  /v1/schedules/{id}                  ScheduleRequest -> Schedule
+//   DELETE /v1/schedules/{id}                  no bodies
+//   POST   /v1/wakes                           CreateWakeRequest -> Wake
+//   POST   /v1/wakes/{wake_id}/ack             no bodies
+//   GET    /v1/wakes/stream                    server-sent events
+//   GET    /v1/agents/me/wakes/stream          server-sent events
+//   GET    /v1/agents/{agent_id}/wakes/stream  server-sent events
+//
+// The data of each event of a stream is an AgentWake in a Standard Webhooks
+// envelope.
+
+// ScheduleRequest is the body of POST /v1/schedules and
+// PATCH /v1/schedules/{id}. On update, missing fields stay as they are, and
+// setting any of cron_expr, interval and run_at replaces the timing with the
+// ones given.
+message ScheduleRequest {
+  optional string name = 1;
+  // Hive agent ID to wake. Unset on create is the caller.
+  optional string agent_id = 2;
+  optional string project_id = 3;
+  optional string instance_id = 4;
+  // 5-field cron expression in UTC.
+  optional string cron_expr = 5;
+  // Go duration of at least a second (for example "90s", "15m", "1h"). Not the
+  // google.protobuf.Duration of Schedule.interval, which has seconds only.
+  optional string interval = 6;
+  // Fire once at this time.
+  google.protobuf.Timestamp run_at = 7;
+  optional string prompt = 8;
+  // Delivery target. An http(s) URL also gets a signed schedule.fired webhook.
+  optional string target = 9;
+  // Unset on create means true.
+  optional bool enabled = 10;
+  // Labels: a JSON object with string values. {} removes them on update, which
+  // a map field couldn't tell from a missing one. The same goes for payload
+  // and metadata.
+  google.protobuf.Struct labels = 11;
+  // Delivered with every firing.
+  google.protobuf.Struct payload = 12;
+  google.protobuf.Struct metadata = 13;
+  // Create this work item on every run, before the agent is woken.
+  ScheduleWorkItem work_item = 14;
+  // Stop creating work items. Only on update.
+  bool clear_work_item = 15;
+  // Bind the schedule to this work item: it is cancelled when the item is
+  // done. "" unbinds it.
+  optional string work_item_id = 16;
+  // With work_item_id: cancel the schedule when the item leaves this step.
+  optional string only_in_step_id = 17;
+}
+
+// Wake is one wake of an agent, as Flow keeps it until it is acknowledged or
+// expires.
+message Wake {
+  string wake_id = 1;
+  string agent_id = 2;
+  // Empty when no schedule caused it.
+  string schedule_id = 3;
+  string name = 4;
+  // Open reason (for example "schedule", "mention", "manual").
+  string reason = 5;
+  string prompt = 6;
+  google.protobuf.Timestamp fired_at = 7;
+  map<string, string> labels = 8;
+  google.protobuf.Struct context = 9;
+  // Unset until the agent acknowledged it.
+  google.protobuf.Timestamp acked_at = 10;
+  google.protobuf.Timestamp expires_at = 11;
+}
+
+// CreateWakeRequest is the body of POST /v1/wakes.
+message CreateWakeRequest {
+  // Hive agent ID. Empty is the caller.
+  string agent_id = 1;
+  string name = 2;
+  // See Wake.reason.
+  string reason = 3;
+  string prompt = 4;
+  map<string, string> labels = 5;
+  google.protobuf.Struct context = 6;
+}

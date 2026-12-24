@@ -31,6 +31,33 @@ message Schedule {
   // Data delivered with every firing.
   google.protobuf.Struct payload = 15;
   google.protobuf.Struct metadata = 16;
+  // Work item every run creates, before the agent is woken. Unset: none.
+  ScheduleWorkItem work_item = 17;
+  // Work item the schedule is bound to: it is cancelled when the item is done.
+  string work_item_id = 18;
+  // With work_item_id: the schedule is cancelled when the item leaves this
+  // step.
+  string only_in_step_id = 19;
+  string created_by = 20;
+  google.protobuf.Timestamp created_at = 21;
+  google.protobuf.Timestamp updated_at = 22;
+}
+
+// ScheduleWorkItem is the work item a schedule creates on every run. title and
+// description may use {{schedule.name}}, {{date}} (YYYY-MM-DD), {{time}}
+// (HH:MM) and {{fired_at}} (RFC 3339), all in UTC.
+message ScheduleWorkItem {
+  // Empty is the schedule's instance.
+  string instance_id = 1;
+  string title = 2;
+  string description = 3;
+  // Empty is "normal".
+  string priority = 4;
+  // Empty is the schedule's agent.
+  string assigned_to = 5;
+  google.protobuf.Struct fields = 6;
+  // Skip a run (no item, no wake) while an item of this schedule is open.
+  bool skip_if_open = 7;
 }
 
 // ScheduleFired is the `schedule.fired` event.

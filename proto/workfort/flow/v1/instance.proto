@@ -1,0 +1,387 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Workflow instances, their rules and the boards made from them (source: Flow
+// internal/daemon/rest_types.go, rest_boards.go, config_deploy.go and
+// internal/domain/rule.go).
+//
+// REST (Flow):
+//   GET    /v1/instances                 -> bare array of WorkflowInstance
+//   GET    /v1/projects/{id}/instances   -> bare array of WorkflowInstance
+//   POST   /v1/instances                 CreateWorkflowInstanceRequest -> WorkflowInstance
+//   GET    /v1/instances/{id}            -> WorkflowInstance
+//   PATCH  /v1/instances/{id}            UpdateWorkflowInstanceRequest -> WorkflowInstance
+//   DELETE /v1/instances/{id}            no bodies
+//   GET    /v1/instances/{id}/rule-runs  -> bare array of RuleRun
+//   GET    /v1/boards                    -> bare array of Board
+//   POST   /v1/config/deployed           MarkConfigDeployedRequest
+//                                        -> MarkConfigDeployedResponse
+//
+// The bare arrays become ListWorkflowInstancesResponse, ListRuleRunsResponse and
+// ListBoardsResponse (docs/service-calls.md, "Bare arrays").
+
+// WorkflowInstance is one workflow instance.
+message WorkflowInstance {
+  string id = 1;
+  // Stable key, unique among instances: lowercase letters, digits, "-" and
+  // "_".
+  string key = 2;
+  string template_id = 3;
+  int32 template_version = 4;
+  string team_id = 5;
+  // Hive agent ID of the agent that answers for the instance's gates and
+  // reviews; Flow wakes it when an item enters one. Empty: none.
+  string lead = 6;
+  string project_id = 7;
+  string name = 8;
+  // "active", "paused", "completed" or "archived".
+  string status = 9;
+  repeated IntegrationConfig integration_configs = 10;
+  // Owned by the client; Flow doesn't read it. Unset when there is none (Flow
+  // sends null).
+  google.protobuf.Struct ui_config = 11;
+  // Without the built-in rule presets.
+  repeated InstanceRule rules = 12;
+  // Keys of the instances whose rules may create items in this one.
+  repeated string accepts_items_from = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+  // Tags in use on the instance's items, closed ones included, the most used
+  // first. Only from GET /v1/instances/{id}, and only for callers with
+  // work_item:read: empty doesn't always mean that no tag is in use.
+  repeated TagCount tag_counts = 16;
+  // Problems with the setup, such as gate steps without a lead. Not in lists.
+  repeated string warnings = 17;
+}
+
+// ListWorkflowInstancesResponse is the wrapper that the instance lists move to.
+message ListWorkflowInstancesResponse {
+  repeated WorkflowInstance instances = 1;
+}
+
+// TagCount is how many work items have a tag.
+message TagCount {
+  string tag = 1;
+  int32 count = 2;
+}
+
+// IntegrationConfig sets up an adapter for an instance, in requests and
+// answers.
+message IntegrationConfig {
+  string id = 1;
+  // Only in answers.
+  string instance_id = 2;
+  // Open adapter name (for example "sharkfin", "nexus").
+  string adapter_type = 3;
+  // Defined by the adapter.
+  google.protobuf.Struct config = 4;
+}
+
+// CreateWorkflowInstanceRequest is the body of POST /v1/instances.
+message CreateWorkflowInstanceRequest {
+  // Template ID or key. Required.
+  string template_id = 1;
+  // Required.
+  string team_id = 2;
+  // See WorkflowInstance.lead.
+  string lead = 3;
+  // Project ID or key. Optional.
+  string project_id = 4;
+  // Required.
+  string name = 5;
+  // See WorkflowInstance.key. Empty derives it from the name.
+  string key = 6;
+  repeated IntegrationConfig integration_configs = 7;
+  google.protobuf.Struct ui_config = 8;
+  repeated InstanceRule rules = 9;
+  // See WorkflowInstance.accepts_items_from.
+  repeated string accepts_items_from = 10;
+}
+
+// UpdateWorkflowInstanceRequest is the body of PATCH /v1/instances/{id}. Missing
+// fields stay as they are, and so do an empty name, key and status. See
+// template.proto for the ListValue fields.
+message UpdateWorkflowInstanceRequest {
+  string name = 1;
+  string key = 2;
+  // See WorkflowInstance.status.
+  string status = 3;
+  // Replaces all. Elements are IntegrationConfig.
+  google.protobuf.ListValue integration_configs = 4;
+  // An object replaces it and null removes it (see
+  // UpdateWorkflowTemplateRequest.ui_config).
+  google.protobuf.Value ui_config = 5;
+  // See WorkflowInstance.lead. "" removes it.
+  optional string lead = 6;
+  // Replaces all. Elements are InstanceRule.
+  google.protobuf.ListValue rules = 7;
+  // Replaces all. Elements are strings.
+  google.protobuf.ListValue accepts_items_from = 8;
+}
+
+// InstanceRule runs actions when a trigger happens and its filter passes, once
+// per trigger event, as the instance's service identity.
+message InstanceRule {
+  // Unique within the instance.
+  string key = 1;
+  // Trigger (for example "item.entered_step", "upstream.release.ready",
+  // "upstream.pull_request.*", "schedule").
+  string on = 2;
+  // 5-field cron expression in UTC, for on "schedule".
+  string schedule = 3;
+  // CEL filter over the event. Empty passes always.
+  string when = 4;
+  // Constants the filter and the templates can use by name.
+  map<string, string> vars = 5;
+  // Run in order. A failed action that isn't optional ends the run.
+  repeated RuleAction do = 6;
+  // Template of the notice posted when a run fails; {{error}} is the reason.
+  // Empty is a generic notice.
+  string failure_notice = 7;
+  // Least time between two runs for the same subject, as a Go duration (for
+  // example "6h"). Empty: none.
+  string cooldown = 8;
+  // How long an item must go without activity before "item.stale" fires, as a
+  // Go duration. Only for that trigger.
+  string after = 9;
+  // Work in progress below which "instance.idle" fires; 0 is Flow's default.
+  // Only for that trigger.
+  int32 floor = 10;
+  // Turns the rule off. With the key of a built-in preset it turns the preset
+  // off, and then needs nothing but its key.
+  bool disabled = 11;
+}
+
+// RuleAction is one action of a rule: exactly one of its kinds is set. It is
+// not a oneof, so that a reader can report a rule with two.
+message RuleAction {
+  RuleCreateItem create_item = 1;
+  RuleTransition transition = 2;
+  RuleUpdateFields update_fields = 3;
+  RulePost post = 4;
+  RuleLink link = 5;
+  RuleGateCard gate_card = 6;
+  // Starts the source item's worker again.
+  RuleRestartWorker restart_worker = 7;
+  // Starts a memory review in the rule's instance.
+  RuleMemoryReview memory_review = 8;
+  // The run goes on when this action fails.
+  bool optional = 9;
+}
+
+// RuleCreateItem creates a work item at the first step of an instance's
+// template. Strings are templates.
+message RuleCreateItem {
+  // Key of the target instance, which must list this one in
+  // accepts_items_from. Empty is the rule's own instance.
+  string instance = 1;
+  string title = 2;
+  string description = 3;
+  string priority = 4;
+  map<string, string> fields = 5;
+}
+
+// RuleTransition moves an item through a transition.
+message RuleTransition {
+  // "source" (default), "created" or "linked": the items linked to the source
+  // item that are at the transition's from-step.
+  string item = 1;
+  // Key or ID.
+  string transition = 2;
+  // Only links of this type, for "linked". Empty is any.
+  string link_type = 3;
+}
+
+// RuleUpdateFields merges fields into an item's fields. Values are templates.
+message RuleUpdateFields {
+  // See RuleTransition.item.
+  string item = 1;
+  // See RuleTransition.link_type.
+  string link_type = 2;
+  map<string, string> fields = 3;
+}
+
+// RulePost posts a chat message.
+message RulePost {
+  // Empty is the channel of instance.
+  string channel = 1;
+  // Handles to ping: strings. Missing (or null) pings the instance's
+  // notify_mentions, and an empty list pings nobody. A ListValue, because a
+  // repeated field can't tell the two apart.
+  google.protobuf.ListValue mentions = 2;
+  // Template.
+  string text = 3;
+  // Key of the instance that gives the default channel and mentions. Empty is
+  // the rule's own.
+  string instance = 4;
+}
+
+// RuleLink links two items both ways.
+message RuleLink {
+  // "source" (default), "created" or a templated work item ID.
+  string from = 1;
+  // Like from; the default is "created".
+  string to = 2;
+  // Empty is "related".
+  string type = 3;
+}
+
+// RuleGateCard posts a question card for the source item, which must be at a
+// gate step. Strings are templates. See CreateGateCardRequest
+// (gate_card.proto) for the defaults.
+message RuleGateCard {
+  string channel = 1;
+  string question = 2;
+  repeated RuleGateCardOption options = 3;
+  optional bool allow_other = 4;
+  string other_action = 5;
+  // Handles whose answers count. Empty is anyone.
+  repeated string for = 6;
+  // Chat attachments to show. A value may render to several IDs, separated by
+  // commas or spaces.
+  repeated string attachment_ids = 7;
+  // Attachments of the source item to show, rendered like attachment_ids;
+  // "latest_video" is its newest video.
+  repeated string item_attachment_ids = 8;
+}
+
+// RuleGateCardOption is one option of a RuleGateCard.
+message RuleGateCardOption {
+  // Empty is the option's letter ("A", "B", ...).
+  string id = 1;
+  string label = 2;
+  // "approve" or "reject".
+  string action = 3;
+  // Key or ID of the approval transition out of the gate.
+  string transition = 4;
+  string attachment_id = 5;
+}
+
+// RuleRestartWorker has no settings.
+message RuleRestartWorker {}
+
+// RuleMemoryReview has no settings.
+message RuleMemoryReview {}
+
+// RuleRun is one run of an instance rule.
+message RuleRun {
+  string rule_key = 1;
+  string event_id = 2;
+  string trigger = 3;
+  // "pending", "succeeded" or "failed".
+  string status = 4;
+  int32 attempts = 5;
+  // Why it failed.
+  string error = 6;
+  // How many rule runs led to this one.
+  int32 depth = 7;
+  // Items the run touched.
+  repeated string item_ids = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// ListRuleRunsResponse is the wrapper that GET /v1/instances/{id}/rule-runs
+// moves to.
+message ListRuleRunsResponse {
+  repeated RuleRun runs = 1;
+}
+
+// Board is the progress of one instance.
+message Board {
+  string instance_id = 1;
+  string instance_key = 2;
+  string name = 3;
+  // See WorkflowInstance.status.
+  string status = 4;
+  string project_id = 5;
+  string project_name = 6;
+  // Items at an end step, without the excluded ones.
+  int32 done = 7;
+  // All items without the excluded ones.
+  int32 total = 8;
+  // Items at the template's in_progress step or, if it has none, at any step
+  // between the first and the end steps.
+  int32 in_progress = 9;
+  // Items that ended without being done, for example declined.
+  int32 excluded = 10;
+  // All steps of the workflow, in order.
+  repeated BoardStep steps = 11;
+  // When an item, or an instance without items, was last updated.
+  google.protobuf.Timestamp updated_at = 12;
+  // Set only when the request names an instance_id.
+  BoardOverview overview = 13;
+}
+
+// ListBoardsResponse is the wrapper that GET /v1/boards moves to.
+message ListBoardsResponse {
+  repeated Board boards = 1;
+}
+
+// BoardStep is one step of a board with its number of items.
+message BoardStep {
+  string id = 1;
+  string key = 2;
+  string name = 3;
+  // "task" or "gate".
+  string type = 4;
+  // How items at the step count: "open", "in_progress", "done" or "excluded".
+  string phase = 5;
+  int32 count = 6;
+}
+
+// BoardOverview is what is blocked and who works on what.
+message BoardOverview {
+  // Unfinished items with an open blocker, in step order.
+  repeated BoardBlockedItem blocked = 1;
+  // The items Board.in_progress counts, in step order.
+  repeated BoardActiveItem active = 2;
+}
+
+// BoardBlockedItem is a work item with an open blocker.
+message BoardBlockedItem {
+  string id = 1;
+  string title = 2;
+  string step_id = 3;
+  // The open items blocking it that the caller may read.
+  repeated BoardBlocker blockers = 4;
+  // An open item the caller may not read blocks it too.
+  bool hidden_blocker = 5;
+}
+
+// BoardBlocker is a work item that blocks another.
+message BoardBlocker {
+  string id = 1;
+  string title = 2;
+  string instance_id = 3;
+}
+
+// BoardActiveItem is a work item somebody can be working on.
+message BoardActiveItem {
+  string id = 1;
+  string title = 2;
+  string step_id = 3;
+  // Empty when nobody holds the item.
+  string assigned_agent_id = 4;
+}
+
+// MarkConfigDeployedRequest is the body of POST /v1/config/deployed: from now
+// on the object is managed by deployed configuration.
+message MarkConfigDeployedRequest {
+  // "project", "vocabulary", "template" or "instance".
+  string kind = 1;
+  // ID or key.
+  string id = 2;
+}
+
+// MarkConfigDeployedResponse names the marked object.
+message MarkConfigDeployedResponse {
+  string kind = 1;
+  string id = 2;
+}

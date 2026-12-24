@@ -1,0 +1,368 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/item_decision.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Creating, changing and moving work items, and what hangs off an item:
+// history, approvals, links, pull request and jobs (source: Flow
+// internal/daemon/rest_types.go and rest_huma.go). WorkItem, approve and
+// reject are in item_decision.proto, the search in items.proto.
+//
+// REST (Flow):
+//   GET    /v1/instances/{id}/items      -> bare array of WorkItem
+//   GET    /v1/projects/{id}/work-items  -> bare array of WorkItem
+//   GET    /v1/milestones/{id}/items     -> bare array of WorkItem
+//   POST   /v1/instances/{id}/items      CreateWorkItemRequest -> WorkItem
+//   PATCH  /v1/items/{id}                UpdateWorkItemRequest -> WorkItem
+//   POST   /v1/items/{id}/transition     TransitionWorkItemRequest -> WorkItem
+//   GET    /v1/items/{id}/history        -> bare array of WorkItemHistoryEntry
+//   GET    /v1/items/{id}/approvals      -> bare array of WorkItemApproval
+//   GET    /v1/items/{id}/links          -> bare array of WorkItemExternalLink
+//   POST   /v1/items/{id}/links          UpsertWorkItemLinkRequest
+//                                        -> WorkItemExternalLink
+//   DELETE /v1/items/{id}/links          no bodies
+//   POST   /v1/items/{id}/sync           -> SyncWorkItemResponse
+//   POST   /v1/instances/{id}/adopt-pr   AdoptPullRequestRequest
+//                                        -> AdoptPullRequestResponse
+//   POST   /v1/items/{id}/update-pr      UpdateWorkItemPullRequestRequest
+//                                        -> UpdateWorkItemPullRequestResponse
+//   POST   /v1/items/{id}/close-pr       CloseWorkItemPullRequestRequest
+//                                        -> CloseWorkItemPullRequestResponse
+//
+// The bare arrays become ListWorkItemsResponse, ListWorkItemHistoryResponse,
+// ListWorkItemApprovalsResponse and ListWorkItemLinksResponse
+// (docs/service-calls.md, "Bare arrays").
+
+// ListWorkItemsResponse is the wrapper that the work item lists of an instance,
+// a project and a milestone move to.
+message ListWorkItemsResponse {
+  repeated WorkItem items = 1;
+}
+
+// CreateWorkItemRequest is the body of POST /v1/instances/{id}/items.
+message CreateWorkItemRequest {
+  // Required.
+  string title = 1;
+  // Markdown.
+  string description = 2;
+  string assigned_agent_id = 3;
+  // "critical", "high", "normal" or "low". Empty is "normal".
+  string priority = 4;
+  // Template-defined fields.
+  google.protobuf.Struct fields = 5;
+  // Milestone to plan the item in; it must accept items of this instance.
+  string milestone_id = 6;
+  // "backlog" (default) or "icebox". Icebox items have no milestone.
+  string bucket = 7;
+  // Unset puts the item last in its milestone and bucket. A JSON string in
+  // ProtoJSON.
+  optional int64 rank = 8;
+  // Place right before this item of the same milestone and bucket.
+  string before_item_id = 9;
+  // Place right after this item of the same milestone and bucket.
+  string after_item_id = 10;
+  // At most 10, each 1 to 32 letters, digits or hyphens; stored in lowercase.
+  repeated string tags = 11;
+  // IDs of the work items this one waits for. Each becomes a "blocked_by"
+  // link.
+  repeated string depends_on = 12;
+}
+
+// UpdateWorkItemRequest is the body of PATCH /v1/items/{id}. Missing fields
+// stay as they are.
+message UpdateWorkItemRequest {
+  // Can't be empty.
+  optional string title = 1;
+  // "" empties it.
+  optional string description = 2;
+  // "" unassigns the item.
+  optional string assigned_agent_id = 3;
+  optional string priority = 4;
+  // Replaces all fields. Not with fields_patch.
+  google.protobuf.Struct fields = 5;
+  // Per-key merge onto the fields; a null value deletes the key. Not with
+  // fields.
+  google.protobuf.Struct fields_patch = 6;
+  // The item's updated_at as the caller read it. If the item changed since,
+  // the answer is 409 and nothing changes.
+  google.protobuf.Timestamp expected_updated_at = 7;
+  // Moves the item to the backlog of the milestone. "" removes it from its
+  // milestone.
+  optional string milestone_id = 8;
+  // "backlog" or "icebox". The icebox removes the item from its milestone.
+  optional string bucket = 9;
+  // A JSON string in ProtoJSON.
+  optional int64 rank = 10;
+  // See CreateWorkItemRequest.before_item_id.
+  string before_item_id = 11;
+  // See CreateWorkItemRequest.after_item_id.
+  string after_item_id = 12;
+  // IDs of work items to add as dependencies.
+  repeated string depends_on = 13;
+  // IDs of work items to remove as dependencies; 422 if the item doesn't
+  // depend on one.
+  repeated string remove_depends_on = 14;
+  // Replaces all tags. Elements are strings. Not with add_tags or
+  // remove_tags. See template.proto for why it is a ListValue.
+  google.protobuf.ListValue tags = 15;
+  repeated string add_tags = 16;
+  // One the item doesn't have is ignored.
+  repeated string remove_tags = 17;
+}
+
+// TransitionWorkItemRequest is the body of POST /v1/items/{id}/transition.
+message TransitionWorkItemRequest {
+  // ID of the transition, or its key within the item's template. Required.
+  string transition_id = 1;
+  // Only without authentication: the actor. An authenticated caller is always
+  // the actor; another name given here is recorded as on_behalf_of.
+  string actor_agent_id = 2;
+  // Role that guards see. Ignored unless the authenticated caller holds it.
+  string actor_role_id = 3;
+  // Required to close an item without publishing it.
+  string reason = 4;
+  // Markdown, at most 16 KiB (longer is refused with 422). Kept with the
+  // history entry, redacted of known secret shapes.
+  string report = 5;
+  // Skip the check that the item's branch has new commits. Needs a reason;
+  // refused for the item's own worker.
+  bool override_work_check = 6;
+  // Merge although checks on the approved commit haven't passed, don't exist
+  // yet or can't be read. The value is the reason, kept in the audit log.
+  // Optional: when set, even to an empty string, it asks for the override.
+  optional string override_checks = 7;
+}
+
+// WorkItemHistoryEntry is one transition an item took.
+message WorkItemHistoryEntry {
+  string id = 1;
+  string work_item_id = 2;
+  string from_step_id = 3;
+  string to_step_id = 4;
+  string transition_id = 5;
+  // Who made the transition: the authenticated caller, or an internal actor.
+  string triggered_by = 6;
+  // Another actor the client named; not verified.
+  string on_behalf_of = 7;
+  string reason = 8;
+  // See TransitionWorkItemRequest.report.
+  string report = 9;
+  google.protobuf.Timestamp timestamp = 10;
+  // "user", "agent", "service" or "external"; empty when unknown.
+  string principal_kind = 11;
+  // The authenticated principal who caused the transition. Empty for rules,
+  // schedules and other internal actors.
+  string principal = 12;
+}
+
+// ListWorkItemHistoryResponse is the wrapper that GET /v1/items/{id}/history
+// moves to.
+message ListWorkItemHistoryResponse {
+  repeated WorkItemHistoryEntry entries = 1;
+}
+
+// WorkItemApproval is one decision at a gate.
+message WorkItemApproval {
+  string id = 1;
+  string work_item_id = 2;
+  string step_id = 3;
+  // Who decided: the authenticated caller.
+  string agent_id = 4;
+  // Another approver the client named; not verified.
+  string on_behalf_of = 5;
+  // "approved" or "rejected".
+  string decision = 6;
+  string comment = 7;
+  google.protobuf.Timestamp timestamp = 8;
+  // "user", "agent", "service" or "external"; empty when unknown.
+  string approver_kind = 9;
+  // OIDC subject of a person, or principal ID of an agent.
+  string approver_principal = 10;
+  // Digest of the approval subject decided on (ApprovalSubject.digest).
+  string subject_digest = 11;
+}
+
+// ListWorkItemApprovalsResponse is the wrapper that
+// GET /v1/items/{id}/approvals moves to.
+message ListWorkItemApprovalsResponse {
+  repeated WorkItemApproval approvals = 1;
+}
+
+// UpsertWorkItemLinkRequest is the body of POST /v1/items/{id}/links. See
+// WorkItemExternalLink for the fields; all but url are required.
+message UpsertWorkItemLinkRequest {
+  string service_type = 1;
+  string adapter = 2;
+  string external_id = 3;
+  string url = 4;
+}
+
+// ListWorkItemLinksResponse is the wrapper that GET /v1/items/{id}/links moves
+// to.
+message ListWorkItemLinksResponse {
+  repeated WorkItemExternalLink links = 1;
+}
+
+// SyncWorkItemResponse is the answer of POST /v1/items/{id}/sync, which reads
+// the item's jobs or, without any, its pull request again.
+message SyncWorkItemResponse {
+  WorkItem work_item = 1;
+  // The sync moved the item.
+  bool transitioned = 2;
+  // The item's Nexus jobs.
+  repeated WorkItemJob nexus_jobs = 3;
+  // What could not be synced.
+  string nexus_errors = 4;
+}
+
+// WorkItemJob is a Nexus job Flow submitted for a work item, and how far Flow
+// got with its outcome.
+message WorkItemJob {
+  string job_id = 1;
+  string work_item_id = 2;
+  string instance_id = 3;
+  // Numbers the item's jobs from 1.
+  int32 seq = 4;
+  // Step the item waits in while the job runs. on_success and on_failure are
+  // only taken from there.
+  string wait_step_id = 5;
+  // Transition key; empty takes none.
+  string on_success = 6;
+  // Transition key; empty takes none.
+  string on_failure = 7;
+  // The job builds something, so a finished one has artifacts.
+  bool build = 8;
+  // Unset uses the defaults.
+  JobArtifactPolicy artifact_policy = 9;
+  // Principal who caused a job with an output sink. Empty for other jobs.
+  string owner = 10;
+  // "user" or "agent"; empty like owner.
+  string owner_kind = 11;
+  // Open job state, as Nexus reports it.
+  string state = 12;
+  string error = 13;
+  // The job's page in Nexus, when it has a public URL.
+  string web_url = 14;
+  // Complete only when artifacts_known.
+  repeated JobArtifact artifacts = 15;
+  bool artifacts_known = 16;
+  // Commit a build job built, once Nexus reported it.
+  string commit = 17;
+  JobSinkReceipt sink_receipt = 18;
+  // Flow posted the artifacts to chat.
+  bool artifacts_posted = 19;
+  // Flow posted the result to chat.
+  bool result_posted = 20;
+  // Flow took on_success or on_failure.
+  bool transitioned = 21;
+  // Nothing is left to do for the job.
+  bool settled = 22;
+  google.protobuf.Timestamp created_at = 23;
+  google.protobuf.Timestamp updated_at = 24;
+}
+
+// JobArtifactPolicy says which artifacts of a job Flow attaches to chat. The
+// others are posted as a reference.
+message JobArtifactPolicy {
+  // Globs that take artifacts of any type. One with a "/" matches the full
+  // name, others the base name.
+  repeated string attach = 1;
+  // Media types to attach: exact ("application/pdf") or a prefix
+  // ("application/*").
+  repeated string allow_types = 2;
+  // Above 0, lowers the chat service's upload limit. A JSON string in
+  // ProtoJSON.
+  int64 max_bytes = 3;
+  // Also attach the default types (text, images, JSON, PDF). Unset is true
+  // when attach and allow_types are both empty, else false.
+  optional bool include_defaults = 4;
+  // Also store the artifacts as attachments of the work item.
+  bool attach_to_work_item = 5;
+}
+
+// JobArtifact is one file a job kept.
+message JobArtifact {
+  string name = 1;
+  // Size. A JSON string in ProtoJSON.
+  int64 bytes = 2;
+  string sha256 = 3;
+}
+
+// JobSinkReceipt is what a job's output sink returned for the uploaded
+// outputs, copied from Nexus.
+message JobSinkReceipt {
+  string type = 1;
+  string ref = 2;
+  string digest = 3;
+}
+
+// AdoptPullRequestRequest is the body of POST /v1/instances/{id}/adopt-pr: make
+// a work item for an open upstream pull request.
+message AdoptPullRequestRequest {
+  // Required.
+  int32 pr_number = 1;
+  // Empty is the pull request's title.
+  string title = 2;
+  // Empty is a summary of the pull request.
+  string description = 3;
+  // See CreateWorkItemRequest.priority.
+  string priority = 4;
+}
+
+// AdoptPullRequestResponse has status 201 for a new work item, and 200 when the
+// pull request already had one.
+message AdoptPullRequestResponse {
+  WorkItem work_item = 1;
+  bool already_adopted = 2;
+}
+
+// UpdateWorkItemPullRequestRequest is the body of
+// POST /v1/items/{id}/update-pr: write the item's text to its pull request.
+message UpdateWorkItemPullRequestRequest {
+  // Only answer with the old and new text.
+  bool dry_run = 1;
+}
+
+// UpdateWorkItemPullRequestResponse is the outcome of an update-pr.
+message UpdateWorkItemPullRequestResponse {
+  string work_item_id = 1;
+  // Forge repository ("owner/name").
+  string repo = 2;
+  int32 number = 3;
+  string url = 4;
+  bool dry_run = 5;
+  // The old and new text differ.
+  bool changed = 6;
+  PullRequestText old = 7;
+  PullRequestText new = 8;
+}
+
+// PullRequestText is the title and body of a pull request.
+message PullRequestText {
+  string title = 1;
+  // Markdown.
+  string body = 2;
+}
+
+// CloseWorkItemPullRequestRequest is the body of POST /v1/items/{id}/close-pr.
+message CloseWorkItemPullRequestRequest {
+  // Posted publicly on the pull request before closing it. Required.
+  string comment = 1;
+}
+
+// CloseWorkItemPullRequestResponse is the outcome of a close-pr.
+message CloseWorkItemPullRequestResponse {
+  string work_item_id = 1;
+  // Forge repository ("owner/name").
+  string repo = 2;
+  int32 number = 3;
+  string url = 4;
+  // Open pull request state (for example "closed").
+  string state = 5;
+  string comment = 6;
+}

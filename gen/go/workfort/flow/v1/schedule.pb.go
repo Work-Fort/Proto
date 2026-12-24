@@ -46,8 +46,18 @@ type Schedule struct {
 	LastFiredAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=last_fired_at,json=lastFiredAt,proto3" json:"last_fired_at,omitempty"`
 	Labels      map[string]string      `protobuf:"bytes,14,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Data delivered with every firing.
-	Payload       *structpb.Struct `protobuf:"bytes,15,opt,name=payload,proto3" json:"payload,omitempty"`
-	Metadata      *structpb.Struct `protobuf:"bytes,16,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Payload  *structpb.Struct `protobuf:"bytes,15,opt,name=payload,proto3" json:"payload,omitempty"`
+	Metadata *structpb.Struct `protobuf:"bytes,16,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Work item every run creates, before the agent is woken. Unset: none.
+	WorkItem *ScheduleWorkItem `protobuf:"bytes,17,opt,name=work_item,json=workItem,proto3" json:"work_item,omitempty"`
+	// Work item the schedule is bound to: it is cancelled when the item is done.
+	WorkItemId string `protobuf:"bytes,18,opt,name=work_item_id,json=workItemId,proto3" json:"work_item_id,omitempty"`
+	// With work_item_id: the schedule is cancelled when the item leaves this
+	// step.
+	OnlyInStepId  string                 `protobuf:"bytes,19,opt,name=only_in_step_id,json=onlyInStepId,proto3" json:"only_in_step_id,omitempty"`
+	CreatedBy     string                 `protobuf:"bytes,20,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,6 +204,147 @@ func (x *Schedule) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *Schedule) GetWorkItem() *ScheduleWorkItem {
+	if x != nil {
+		return x.WorkItem
+	}
+	return nil
+}
+
+func (x *Schedule) GetWorkItemId() string {
+	if x != nil {
+		return x.WorkItemId
+	}
+	return ""
+}
+
+func (x *Schedule) GetOnlyInStepId() string {
+	if x != nil {
+		return x.OnlyInStepId
+	}
+	return ""
+}
+
+func (x *Schedule) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+func (x *Schedule) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Schedule) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+// ScheduleWorkItem is the work item a schedule creates on every run. title and
+// description may use {{schedule.name}}, {{date}} (YYYY-MM-DD), {{time}}
+// (HH:MM) and {{fired_at}} (RFC 3339), all in UTC.
+type ScheduleWorkItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty is the schedule's instance.
+	InstanceId  string `protobuf:"bytes,1,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	Title       string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// Empty is "normal".
+	Priority string `protobuf:"bytes,4,opt,name=priority,proto3" json:"priority,omitempty"`
+	// Empty is the schedule's agent.
+	AssignedTo string           `protobuf:"bytes,5,opt,name=assigned_to,json=assignedTo,proto3" json:"assigned_to,omitempty"`
+	Fields     *structpb.Struct `protobuf:"bytes,6,opt,name=fields,proto3" json:"fields,omitempty"`
+	// Skip a run (no item, no wake) while an item of this schedule is open.
+	SkipIfOpen    bool `protobuf:"varint,7,opt,name=skip_if_open,json=skipIfOpen,proto3" json:"skip_if_open,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ScheduleWorkItem) Reset() {
+	*x = ScheduleWorkItem{}
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScheduleWorkItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScheduleWorkItem) ProtoMessage() {}
+
+func (x *ScheduleWorkItem) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScheduleWorkItem.ProtoReflect.Descriptor instead.
+func (*ScheduleWorkItem) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ScheduleWorkItem) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *ScheduleWorkItem) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ScheduleWorkItem) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ScheduleWorkItem) GetPriority() string {
+	if x != nil {
+		return x.Priority
+	}
+	return ""
+}
+
+func (x *ScheduleWorkItem) GetAssignedTo() string {
+	if x != nil {
+		return x.AssignedTo
+	}
+	return ""
+}
+
+func (x *ScheduleWorkItem) GetFields() *structpb.Struct {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+func (x *ScheduleWorkItem) GetSkipIfOpen() bool {
+	if x != nil {
+		return x.SkipIfOpen
+	}
+	return false
+}
+
 // ScheduleFired is the `schedule.fired` event.
 type ScheduleFired struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
@@ -215,7 +366,7 @@ type ScheduleFired struct {
 
 func (x *ScheduleFired) Reset() {
 	*x = ScheduleFired{}
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -227,7 +378,7 @@ func (x *ScheduleFired) String() string {
 func (*ScheduleFired) ProtoMessage() {}
 
 func (x *ScheduleFired) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -240,7 +391,7 @@ func (x *ScheduleFired) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleFired.ProtoReflect.Descriptor instead.
 func (*ScheduleFired) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{1}
+	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ScheduleFired) GetMeta() *v1.EventMeta {
@@ -340,7 +491,7 @@ type AgentWake struct {
 
 func (x *AgentWake) Reset() {
 	*x = AgentWake{}
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -352,7 +503,7 @@ func (x *AgentWake) String() string {
 func (*AgentWake) ProtoMessage() {}
 
 func (x *AgentWake) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -365,7 +516,7 @@ func (x *AgentWake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWake.ProtoReflect.Descriptor instead.
 func (*AgentWake) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AgentWake) GetMeta() *v1.EventMeta {
@@ -448,7 +599,7 @@ type ListSchedulesResponse struct {
 
 func (x *ListSchedulesResponse) Reset() {
 	*x = ListSchedulesResponse{}
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -460,7 +611,7 @@ func (x *ListSchedulesResponse) String() string {
 func (*ListSchedulesResponse) ProtoMessage() {}
 
 func (x *ListSchedulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_schedule_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -473,7 +624,7 @@ func (x *ListSchedulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSchedulesResponse.ProtoReflect.Descriptor instead.
 func (*ListSchedulesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{3}
+	return file_workfort_flow_v1_schedule_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListSchedulesResponse) GetSchedules() []*Schedule {
@@ -487,7 +638,7 @@ var File_workfort_flow_v1_schedule_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_schedule_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/flow/v1/schedule.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xb9\x05\n" +
+	"\x1fworkfort/flow/v1/schedule.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xd8\a\n" +
 	"\bSchedule\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
@@ -507,10 +658,31 @@ const file_workfort_flow_v1_schedule_proto_rawDesc = "" +
 	"\rlast_fired_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\vlastFiredAt\x12>\n" +
 	"\x06labels\x18\x0e \x03(\v2&.workfort.flow.v1.Schedule.LabelsEntryR\x06labels\x121\n" +
 	"\apayload\x18\x0f \x01(\v2\x17.google.protobuf.StructR\apayload\x123\n" +
-	"\bmetadata\x18\x10 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x1a9\n" +
+	"\bmetadata\x18\x10 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12?\n" +
+	"\twork_item\x18\x11 \x01(\v2\".workfort.flow.v1.ScheduleWorkItemR\bworkItem\x12 \n" +
+	"\fwork_item_id\x18\x12 \x01(\tR\n" +
+	"workItemId\x12%\n" +
+	"\x0fonly_in_step_id\x18\x13 \x01(\tR\fonlyInStepId\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\x14 \x01(\tR\tcreatedBy\x129\n" +
+	"\n" +
+	"created_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xee\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfb\x01\n" +
+	"\x10ScheduleWorkItem\x12\x1f\n" +
+	"\vinstance_id\x18\x01 \x01(\tR\n" +
+	"instanceId\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1a\n" +
+	"\bpriority\x18\x04 \x01(\tR\bpriority\x12\x1f\n" +
+	"\vassigned_to\x18\x05 \x01(\tR\n" +
+	"assignedTo\x12/\n" +
+	"\x06fields\x18\x06 \x01(\v2\x17.google.protobuf.StructR\x06fields\x12 \n" +
+	"\fskip_if_open\x18\a \x01(\bR\n" +
+	"skipIfOpen\"\xee\x03\n" +
 	"\rScheduleFired\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x1f\n" +
 	"\vschedule_id\x18\x02 \x01(\tR\n" +
@@ -561,42 +733,47 @@ func file_workfort_flow_v1_schedule_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_schedule_proto_rawDescData
 }
 
-var file_workfort_flow_v1_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_workfort_flow_v1_schedule_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_workfort_flow_v1_schedule_proto_goTypes = []any{
 	(*Schedule)(nil),              // 0: workfort.flow.v1.Schedule
-	(*ScheduleFired)(nil),         // 1: workfort.flow.v1.ScheduleFired
-	(*AgentWake)(nil),             // 2: workfort.flow.v1.AgentWake
-	(*ListSchedulesResponse)(nil), // 3: workfort.flow.v1.ListSchedulesResponse
-	nil,                           // 4: workfort.flow.v1.Schedule.LabelsEntry
-	nil,                           // 5: workfort.flow.v1.ScheduleFired.LabelsEntry
-	nil,                           // 6: workfort.flow.v1.AgentWake.LabelsEntry
-	(*durationpb.Duration)(nil),   // 7: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
-	(*v1.EventMeta)(nil),          // 10: workfort.common.v1.EventMeta
+	(*ScheduleWorkItem)(nil),      // 1: workfort.flow.v1.ScheduleWorkItem
+	(*ScheduleFired)(nil),         // 2: workfort.flow.v1.ScheduleFired
+	(*AgentWake)(nil),             // 3: workfort.flow.v1.AgentWake
+	(*ListSchedulesResponse)(nil), // 4: workfort.flow.v1.ListSchedulesResponse
+	nil,                           // 5: workfort.flow.v1.Schedule.LabelsEntry
+	nil,                           // 6: workfort.flow.v1.ScheduleFired.LabelsEntry
+	nil,                           // 7: workfort.flow.v1.AgentWake.LabelsEntry
+	(*durationpb.Duration)(nil),   // 8: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 10: google.protobuf.Struct
+	(*v1.EventMeta)(nil),          // 11: workfort.common.v1.EventMeta
 }
 var file_workfort_flow_v1_schedule_proto_depIdxs = []int32{
-	7,  // 0: workfort.flow.v1.Schedule.interval:type_name -> google.protobuf.Duration
-	8,  // 1: workfort.flow.v1.Schedule.run_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: workfort.flow.v1.Schedule.next_run_at:type_name -> google.protobuf.Timestamp
-	8,  // 3: workfort.flow.v1.Schedule.last_fired_at:type_name -> google.protobuf.Timestamp
-	4,  // 4: workfort.flow.v1.Schedule.labels:type_name -> workfort.flow.v1.Schedule.LabelsEntry
-	9,  // 5: workfort.flow.v1.Schedule.payload:type_name -> google.protobuf.Struct
-	9,  // 6: workfort.flow.v1.Schedule.metadata:type_name -> google.protobuf.Struct
-	10, // 7: workfort.flow.v1.ScheduleFired.meta:type_name -> workfort.common.v1.EventMeta
-	8,  // 8: workfort.flow.v1.ScheduleFired.fired_at:type_name -> google.protobuf.Timestamp
-	5,  // 9: workfort.flow.v1.ScheduleFired.labels:type_name -> workfort.flow.v1.ScheduleFired.LabelsEntry
-	9,  // 10: workfort.flow.v1.ScheduleFired.payload:type_name -> google.protobuf.Struct
-	10, // 11: workfort.flow.v1.AgentWake.meta:type_name -> workfort.common.v1.EventMeta
-	8,  // 12: workfort.flow.v1.AgentWake.fired_at:type_name -> google.protobuf.Timestamp
-	6,  // 13: workfort.flow.v1.AgentWake.labels:type_name -> workfort.flow.v1.AgentWake.LabelsEntry
-	9,  // 14: workfort.flow.v1.AgentWake.context:type_name -> google.protobuf.Struct
-	0,  // 15: workfort.flow.v1.ListSchedulesResponse.schedules:type_name -> workfort.flow.v1.Schedule
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	8,  // 0: workfort.flow.v1.Schedule.interval:type_name -> google.protobuf.Duration
+	9,  // 1: workfort.flow.v1.Schedule.run_at:type_name -> google.protobuf.Timestamp
+	9,  // 2: workfort.flow.v1.Schedule.next_run_at:type_name -> google.protobuf.Timestamp
+	9,  // 3: workfort.flow.v1.Schedule.last_fired_at:type_name -> google.protobuf.Timestamp
+	5,  // 4: workfort.flow.v1.Schedule.labels:type_name -> workfort.flow.v1.Schedule.LabelsEntry
+	10, // 5: workfort.flow.v1.Schedule.payload:type_name -> google.protobuf.Struct
+	10, // 6: workfort.flow.v1.Schedule.metadata:type_name -> google.protobuf.Struct
+	1,  // 7: workfort.flow.v1.Schedule.work_item:type_name -> workfort.flow.v1.ScheduleWorkItem
+	9,  // 8: workfort.flow.v1.Schedule.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 9: workfort.flow.v1.Schedule.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 10: workfort.flow.v1.ScheduleWorkItem.fields:type_name -> google.protobuf.Struct
+	11, // 11: workfort.flow.v1.ScheduleFired.meta:type_name -> workfort.common.v1.EventMeta
+	9,  // 12: workfort.flow.v1.ScheduleFired.fired_at:type_name -> google.protobuf.Timestamp
+	6,  // 13: workfort.flow.v1.ScheduleFired.labels:type_name -> workfort.flow.v1.ScheduleFired.LabelsEntry
+	10, // 14: workfort.flow.v1.ScheduleFired.payload:type_name -> google.protobuf.Struct
+	11, // 15: workfort.flow.v1.AgentWake.meta:type_name -> workfort.common.v1.EventMeta
+	9,  // 16: workfort.flow.v1.AgentWake.fired_at:type_name -> google.protobuf.Timestamp
+	7,  // 17: workfort.flow.v1.AgentWake.labels:type_name -> workfort.flow.v1.AgentWake.LabelsEntry
+	10, // 18: workfort.flow.v1.AgentWake.context:type_name -> google.protobuf.Struct
+	0,  // 19: workfort.flow.v1.ListSchedulesResponse.schedules:type_name -> workfort.flow.v1.Schedule
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_schedule_proto_init() }
@@ -610,7 +787,7 @@ func file_workfort_flow_v1_schedule_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_schedule_proto_rawDesc), len(file_workfort_flow_v1_schedule_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
