@@ -4578,6 +4578,9 @@ impl serde::Serialize for ListCapabilitiesResponse {
         if !self.scope_keys.is_empty() {
             len += 1;
         }
+        if self.bundles_supported.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.ListCapabilitiesResponse", len)?;
         if !self.service.is_empty() {
             struct_ser.serialize_field("service", &self.service)?;
@@ -4587,6 +4590,9 @@ impl serde::Serialize for ListCapabilitiesResponse {
         }
         if !self.scope_keys.is_empty() {
             struct_ser.serialize_field("scope_keys", &self.scope_keys)?;
+        }
+        if let Some(v) = self.bundles_supported.as_ref() {
+            struct_ser.serialize_field("bundles_supported", v)?;
         }
         struct_ser.end()
     }
@@ -4602,6 +4608,8 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
             "capabilities",
             "scope_keys",
             "scopeKeys",
+            "bundles_supported",
+            "bundlesSupported",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4609,6 +4617,7 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
             Service,
             Capabilities,
             ScopeKeys,
+            BundlesSupported,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -4634,6 +4643,7 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
                             "service" => Ok(GeneratedField::Service),
                             "capabilities" => Ok(GeneratedField::Capabilities),
                             "scopeKeys" | "scope_keys" => Ok(GeneratedField::ScopeKeys),
+                            "bundlesSupported" | "bundles_supported" => Ok(GeneratedField::BundlesSupported),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -4656,6 +4666,7 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
                 let mut service__ = None;
                 let mut capabilities__ = None;
                 let mut scope_keys__ = None;
+                let mut bundles_supported__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Service => {
@@ -4676,6 +4687,12 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
                             }
                             scope_keys__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::BundlesSupported => {
+                            if bundles_supported__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bundlesSupported"));
+                            }
+                            bundles_supported__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -4685,6 +4702,7 @@ impl<'de> serde::Deserialize<'de> for ListCapabilitiesResponse {
                     service: service__.unwrap_or_default(),
                     capabilities: capabilities__.unwrap_or_default(),
                     scope_keys: scope_keys__.unwrap_or_default(),
+                    bundles_supported: bundles_supported__,
                 })
             }
         }

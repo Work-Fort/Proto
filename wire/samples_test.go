@@ -262,6 +262,16 @@ func policySamples(t *testing.T) map[string]proto.Message {
 					ValueSyntax: "glob", Examples: []string{"master", "release/*"}},
 			},
 		},
+		// No shared bundles: the explicit false is sent.
+		"policy/v1/capabilities_bundles_unsupported.json": &policyv1.ListCapabilitiesResponse{
+			Service: "allot",
+			Capabilities: []*policyv1.Capability{
+				{Name: "allot:usage:read", Label: "Read usage",
+					Description: "See token usage and remaining quota.",
+					Aliases:     []string{"usage:read"}, Category: "Usage"},
+			},
+			BundlesSupported: proto.Bool(false),
+		},
 		"policy/v1/get_policy_response.json": &policyv1.GetPolicyResponse{
 			Snapshot: &policyv1.PolicySnapshot{
 				Revision: revision,

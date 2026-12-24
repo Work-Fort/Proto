@@ -18,6 +18,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `common/v1/slash_command_answer_empty.json` | `workfort.common.v1.SlashCommandAnswer` (empty body, not shareable: both keys stay) |
 | `common/v1/theme_payload.json` | `workfort.common.v1.ThemePayload` (`GET /api/theme`, `GET` and `PUT /api/admin/theme`) |
 | `policy/v1/capabilities.json` | `workfort.policy.v1.ListCapabilitiesResponse` (`GET <base>/capabilities`) |
+| `policy/v1/capabilities_bundles_unsupported.json` | `workfort.policy.v1.ListCapabilitiesResponse` with `bundles_supported: false`: the service refuses shared bundles |
 | `policy/v1/get_policy_response.json` | `workfort.policy.v1.GetPolicyResponse` (`GET <base>`) |
 | `policy/v1/replace_policy_request.json` | `workfort.policy.v1.ReplacePolicyRequest` (`PUT <base>`, structured draft) |
 | `policy/v1/replace_policy_response_rejected.json` | `workfort.policy.v1.ReplacePolicyResponse` (`422`: an issue and a failed test) |
