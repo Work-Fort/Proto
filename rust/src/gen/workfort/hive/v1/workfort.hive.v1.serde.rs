@@ -1658,6 +1658,176 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
         deserializer.deserialize_struct("workfort.hive.v1.AgentHandoff", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for AgentLoadedDocuments {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if self.at.is_some() {
+            len += 1;
+        }
+        if self.recorded_at.is_some() {
+            len += 1;
+        }
+        if !self.documents.is_empty() {
+            len += 1;
+        }
+        if self.hidden != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.AgentLoadedDocuments", len)?;
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if let Some(v) = self.at.as_ref() {
+            struct_ser.serialize_field("at", v)?;
+        }
+        if let Some(v) = self.recorded_at.as_ref() {
+            struct_ser.serialize_field("recorded_at", v)?;
+        }
+        if !self.documents.is_empty() {
+            struct_ser.serialize_field("documents", &self.documents)?;
+        }
+        if self.hidden != 0 {
+            struct_ser.serialize_field("hidden", &self.hidden)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AgentLoadedDocuments {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "agent_id",
+            "AgentID",
+            "at",
+            "At",
+            "recorded_at",
+            "RecordedAt",
+            "documents",
+            "Documents",
+            "hidden",
+            "Hidden",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AgentId,
+            At,
+            RecordedAt,
+            Documents,
+            Hidden,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "AgentID" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "At" | "at" => Ok(GeneratedField::At),
+                            "RecordedAt" | "recorded_at" => Ok(GeneratedField::RecordedAt),
+                            "Documents" | "documents" => Ok(GeneratedField::Documents),
+                            "Hidden" | "hidden" => Ok(GeneratedField::Hidden),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AgentLoadedDocuments;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.AgentLoadedDocuments")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AgentLoadedDocuments, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut agent_id__ = None;
+                let mut at__ = None;
+                let mut recorded_at__ = None;
+                let mut documents__ = None;
+                let mut hidden__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("AgentID"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::At => {
+                            if at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("At"));
+                            }
+                            at__ = map_.next_value()?;
+                        }
+                        GeneratedField::RecordedAt => {
+                            if recorded_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("RecordedAt"));
+                            }
+                            recorded_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Documents => {
+                            if documents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Documents"));
+                            }
+                            documents__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Hidden => {
+                            if hidden__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Hidden"));
+                            }
+                            hidden__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AgentLoadedDocuments {
+                    agent_id: agent_id__.unwrap_or_default(),
+                    at: at__,
+                    recorded_at: recorded_at__,
+                    documents: documents__.unwrap_or_default(),
+                    hidden: hidden__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.AgentLoadedDocuments", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for AgentPermission {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5109,6 +5279,279 @@ impl<'de> serde::Deserialize<'de> for AutoSwitchTarget {
         deserializer.deserialize_struct("workfort.hive.v1.AutoSwitchTarget", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BasePrompt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.provider_pattern.is_empty() {
+            len += 1;
+        }
+        if !self.runtime_pattern.is_empty() {
+            len += 1;
+        }
+        if !self.model_pattern.is_empty() {
+            len += 1;
+        }
+        if self.priority != 0 {
+            len += 1;
+        }
+        if self.enabled {
+            len += 1;
+        }
+        if !self.content.is_empty() {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.BasePrompt", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.provider_pattern.is_empty() {
+            struct_ser.serialize_field("provider_pattern", &self.provider_pattern)?;
+        }
+        if !self.runtime_pattern.is_empty() {
+            struct_ser.serialize_field("runtime_pattern", &self.runtime_pattern)?;
+        }
+        if !self.model_pattern.is_empty() {
+            struct_ser.serialize_field("model_pattern", &self.model_pattern)?;
+        }
+        if self.priority != 0 {
+            struct_ser.serialize_field("priority", &self.priority)?;
+        }
+        if self.enabled {
+            struct_ser.serialize_field("enabled", &self.enabled)?;
+        }
+        if !self.content.is_empty() {
+            struct_ser.serialize_field("content", &self.content)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BasePrompt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "name",
+            "provider_pattern",
+            "providerPattern",
+            "runtime_pattern",
+            "runtimePattern",
+            "model_pattern",
+            "modelPattern",
+            "priority",
+            "enabled",
+            "content",
+            "team_id",
+            "teamId",
+            "created_at",
+            "createdAt",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Name,
+            ProviderPattern,
+            RuntimePattern,
+            ModelPattern,
+            Priority,
+            Enabled,
+            Content,
+            TeamId,
+            CreatedAt,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "name" => Ok(GeneratedField::Name),
+                            "providerPattern" | "provider_pattern" => Ok(GeneratedField::ProviderPattern),
+                            "runtimePattern" | "runtime_pattern" => Ok(GeneratedField::RuntimePattern),
+                            "modelPattern" | "model_pattern" => Ok(GeneratedField::ModelPattern),
+                            "priority" => Ok(GeneratedField::Priority),
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "content" => Ok(GeneratedField::Content),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BasePrompt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.BasePrompt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BasePrompt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut name__ = None;
+                let mut provider_pattern__ = None;
+                let mut runtime_pattern__ = None;
+                let mut model_pattern__ = None;
+                let mut priority__ = None;
+                let mut enabled__ = None;
+                let mut content__ = None;
+                let mut team_id__ = None;
+                let mut created_at__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ProviderPattern => {
+                            if provider_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("providerPattern"));
+                            }
+                            provider_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RuntimePattern => {
+                            if runtime_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runtimePattern"));
+                            }
+                            runtime_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ModelPattern => {
+                            if model_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("modelPattern"));
+                            }
+                            model_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Priority => {
+                            if priority__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("priority"));
+                            }
+                            priority__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("content"));
+                            }
+                            content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(BasePrompt {
+                    id: id__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    provider_pattern: provider_pattern__.unwrap_or_default(),
+                    runtime_pattern: runtime_pattern__.unwrap_or_default(),
+                    model_pattern: model_pattern__.unwrap_or_default(),
+                    priority: priority__.unwrap_or_default(),
+                    enabled: enabled__.unwrap_or_default(),
+                    content: content__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                    created_at: created_at__,
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.BasePrompt", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CandidateQuota {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -6821,6 +7264,226 @@ impl<'de> serde::Deserialize<'de> for CreateApiKeyResponse {
         deserializer.deserialize_struct("workfort.hive.v1.CreateApiKeyResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CreateBasePromptRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.provider_pattern.is_empty() {
+            len += 1;
+        }
+        if !self.runtime_pattern.is_empty() {
+            len += 1;
+        }
+        if !self.model_pattern.is_empty() {
+            len += 1;
+        }
+        if self.priority.is_some() {
+            len += 1;
+        }
+        if self.enabled.is_some() {
+            len += 1;
+        }
+        if !self.content.is_empty() {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.CreateBasePromptRequest", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.provider_pattern.is_empty() {
+            struct_ser.serialize_field("provider_pattern", &self.provider_pattern)?;
+        }
+        if !self.runtime_pattern.is_empty() {
+            struct_ser.serialize_field("runtime_pattern", &self.runtime_pattern)?;
+        }
+        if !self.model_pattern.is_empty() {
+            struct_ser.serialize_field("model_pattern", &self.model_pattern)?;
+        }
+        if let Some(v) = self.priority.as_ref() {
+            struct_ser.serialize_field("priority", v)?;
+        }
+        if let Some(v) = self.enabled.as_ref() {
+            struct_ser.serialize_field("enabled", v)?;
+        }
+        if !self.content.is_empty() {
+            struct_ser.serialize_field("content", &self.content)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateBasePromptRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "provider_pattern",
+            "providerPattern",
+            "runtime_pattern",
+            "runtimePattern",
+            "model_pattern",
+            "modelPattern",
+            "priority",
+            "enabled",
+            "content",
+            "team_id",
+            "teamId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            ProviderPattern,
+            RuntimePattern,
+            ModelPattern,
+            Priority,
+            Enabled,
+            Content,
+            TeamId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "providerPattern" | "provider_pattern" => Ok(GeneratedField::ProviderPattern),
+                            "runtimePattern" | "runtime_pattern" => Ok(GeneratedField::RuntimePattern),
+                            "modelPattern" | "model_pattern" => Ok(GeneratedField::ModelPattern),
+                            "priority" => Ok(GeneratedField::Priority),
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "content" => Ok(GeneratedField::Content),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateBasePromptRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.CreateBasePromptRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateBasePromptRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut provider_pattern__ = None;
+                let mut runtime_pattern__ = None;
+                let mut model_pattern__ = None;
+                let mut priority__ = None;
+                let mut enabled__ = None;
+                let mut content__ = None;
+                let mut team_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ProviderPattern => {
+                            if provider_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("providerPattern"));
+                            }
+                            provider_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RuntimePattern => {
+                            if runtime_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runtimePattern"));
+                            }
+                            runtime_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ModelPattern => {
+                            if model_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("modelPattern"));
+                            }
+                            model_pattern__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Priority => {
+                            if priority__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("priority"));
+                            }
+                            priority__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = map_.next_value()?;
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("content"));
+                            }
+                            content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateBasePromptRequest {
+                    name: name__.unwrap_or_default(),
+                    provider_pattern: provider_pattern__.unwrap_or_default(),
+                    runtime_pattern: runtime_pattern__.unwrap_or_default(),
+                    model_pattern: model_pattern__.unwrap_or_default(),
+                    priority: priority__,
+                    enabled: enabled__,
+                    content: content__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.CreateBasePromptRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CreateProjectRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -6932,6 +7595,154 @@ impl<'de> serde::Deserialize<'de> for CreateProjectRequest {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.CreateProjectRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CreateRoleRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.parent_id.is_empty() {
+            len += 1;
+        }
+        if !self.owner_team_id.is_empty() {
+            len += 1;
+        }
+        if !self.lock.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.CreateRoleRequest", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.parent_id.is_empty() {
+            struct_ser.serialize_field("parent_id", &self.parent_id)?;
+        }
+        if !self.owner_team_id.is_empty() {
+            struct_ser.serialize_field("owner_team_id", &self.owner_team_id)?;
+        }
+        if !self.lock.is_empty() {
+            struct_ser.serialize_field("lock", &self.lock)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateRoleRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "parent_id",
+            "parentId",
+            "owner_team_id",
+            "ownerTeamId",
+            "lock",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            ParentId,
+            OwnerTeamId,
+            Lock,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "parentId" | "parent_id" => Ok(GeneratedField::ParentId),
+                            "ownerTeamId" | "owner_team_id" => Ok(GeneratedField::OwnerTeamId),
+                            "lock" => Ok(GeneratedField::Lock),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateRoleRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.CreateRoleRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateRoleRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut parent_id__ = None;
+                let mut owner_team_id__ = None;
+                let mut lock__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ParentId => {
+                            if parent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("parentId"));
+                            }
+                            parent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerTeamId => {
+                            if owner_team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerTeamId"));
+                            }
+                            owner_team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Lock => {
+                            if lock__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lock"));
+                            }
+                            lock__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateRoleRequest {
+                    name: name__.unwrap_or_default(),
+                    parent_id: parent_id__.unwrap_or_default(),
+                    owner_team_id: owner_team_id__.unwrap_or_default(),
+                    lock: lock__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.CreateRoleRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CreateTaskRequest {
@@ -7263,6 +8074,266 @@ impl<'de> serde::Deserialize<'de> for CreateTeamRequest {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.CreateTeamRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DeletedDocument {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document_id.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if self.owner_exists {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if self.number != 0 {
+            len += 1;
+        }
+        if self.deleted_at.is_some() {
+            len += 1;
+        }
+        if !self.deleted_by.is_empty() {
+            len += 1;
+        }
+        if self.purged {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DeletedDocument", len)?;
+        if !self.document_id.is_empty() {
+            struct_ser.serialize_field("document_id", &self.document_id)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if self.owner_exists {
+            struct_ser.serialize_field("owner_exists", &self.owner_exists)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if self.number != 0 {
+            struct_ser.serialize_field("number", &self.number)?;
+        }
+        if let Some(v) = self.deleted_at.as_ref() {
+            struct_ser.serialize_field("deleted_at", v)?;
+        }
+        if !self.deleted_by.is_empty() {
+            struct_ser.serialize_field("deleted_by", &self.deleted_by)?;
+        }
+        if self.purged {
+            struct_ser.serialize_field("purged", &self.purged)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DeletedDocument {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document_id",
+            "DocumentID",
+            "kind",
+            "Kind",
+            "owner_id",
+            "OwnerID",
+            "owner_exists",
+            "OwnerExists",
+            "title",
+            "Title",
+            "load",
+            "Load",
+            "number",
+            "Number",
+            "deleted_at",
+            "DeletedAt",
+            "deleted_by",
+            "DeletedBy",
+            "purged",
+            "Purged",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DocumentId,
+            Kind,
+            OwnerId,
+            OwnerExists,
+            Title,
+            Load,
+            Number,
+            DeletedAt,
+            DeletedBy,
+            Purged,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "DocumentID" | "document_id" => Ok(GeneratedField::DocumentId),
+                            "Kind" | "kind" => Ok(GeneratedField::Kind),
+                            "OwnerID" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "OwnerExists" | "owner_exists" => Ok(GeneratedField::OwnerExists),
+                            "Title" | "title" => Ok(GeneratedField::Title),
+                            "Load" | "load" => Ok(GeneratedField::Load),
+                            "Number" | "number" => Ok(GeneratedField::Number),
+                            "DeletedAt" | "deleted_at" => Ok(GeneratedField::DeletedAt),
+                            "DeletedBy" | "deleted_by" => Ok(GeneratedField::DeletedBy),
+                            "Purged" | "purged" => Ok(GeneratedField::Purged),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DeletedDocument;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DeletedDocument")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DeletedDocument, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document_id__ = None;
+                let mut kind__ = None;
+                let mut owner_id__ = None;
+                let mut owner_exists__ = None;
+                let mut title__ = None;
+                let mut load__ = None;
+                let mut number__ = None;
+                let mut deleted_at__ = None;
+                let mut deleted_by__ = None;
+                let mut purged__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DocumentId => {
+                            if document_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DocumentID"));
+                            }
+                            document_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("OwnerID"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerExists => {
+                            if owner_exists__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("OwnerExists"));
+                            }
+                            owner_exists__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Number => {
+                            if number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Number"));
+                            }
+                            number__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::DeletedAt => {
+                            if deleted_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DeletedAt"));
+                            }
+                            deleted_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::DeletedBy => {
+                            if deleted_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DeletedBy"));
+                            }
+                            deleted_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Purged => {
+                            if purged__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Purged"));
+                            }
+                            purged__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DeletedDocument {
+                    document_id: document_id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    owner_exists: owner_exists__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    number: number__.unwrap_or_default(),
+                    deleted_at: deleted_at__,
+                    deleted_by: deleted_by__.unwrap_or_default(),
+                    purged: purged__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DeletedDocument", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for DirectoryPrincipal {
@@ -8174,6 +9245,1359 @@ impl<'de> serde::Deserialize<'de> for DiscoveredModel {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.DiscoveredModel", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DocumentPurgeTarget {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document.is_empty() {
+            len += 1;
+        }
+        if !self.agent.is_empty() {
+            len += 1;
+        }
+        if !self.team.is_empty() {
+            len += 1;
+        }
+        if !self.project.is_empty() {
+            len += 1;
+        }
+        if !self.role.is_empty() {
+            len += 1;
+        }
+        if self.org {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DocumentPurgeTarget", len)?;
+        if !self.document.is_empty() {
+            struct_ser.serialize_field("document", &self.document)?;
+        }
+        if !self.agent.is_empty() {
+            struct_ser.serialize_field("agent", &self.agent)?;
+        }
+        if !self.team.is_empty() {
+            struct_ser.serialize_field("team", &self.team)?;
+        }
+        if !self.project.is_empty() {
+            struct_ser.serialize_field("project", &self.project)?;
+        }
+        if !self.role.is_empty() {
+            struct_ser.serialize_field("role", &self.role)?;
+        }
+        if self.org {
+            struct_ser.serialize_field("org", &self.org)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DocumentPurgeTarget {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document",
+            "agent",
+            "team",
+            "project",
+            "role",
+            "org",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Document,
+            Agent,
+            Team,
+            Project,
+            Role,
+            Org,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "document" => Ok(GeneratedField::Document),
+                            "agent" => Ok(GeneratedField::Agent),
+                            "team" => Ok(GeneratedField::Team),
+                            "project" => Ok(GeneratedField::Project),
+                            "role" => Ok(GeneratedField::Role),
+                            "org" => Ok(GeneratedField::Org),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DocumentPurgeTarget;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DocumentPurgeTarget")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DocumentPurgeTarget, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document__ = None;
+                let mut agent__ = None;
+                let mut team__ = None;
+                let mut project__ = None;
+                let mut role__ = None;
+                let mut org__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Document => {
+                            if document__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("document"));
+                            }
+                            document__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Agent => {
+                            if agent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agent"));
+                            }
+                            agent__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Team => {
+                            if team__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("team"));
+                            }
+                            team__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Project => {
+                            if project__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("project"));
+                            }
+                            project__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Role => {
+                            if role__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("role"));
+                            }
+                            role__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Org => {
+                            if org__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("org"));
+                            }
+                            org__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DocumentPurgeTarget {
+                    document: document__.unwrap_or_default(),
+                    agent: agent__.unwrap_or_default(),
+                    team: team__.unwrap_or_default(),
+                    project: project__.unwrap_or_default(),
+                    role: role__.unwrap_or_default(),
+                    org: org__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DocumentPurgeTarget", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DocumentRecord {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.content.is_empty() {
+            len += 1;
+        }
+        if !self.role_id.is_empty() {
+            len += 1;
+        }
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.author_id.is_empty() {
+            len += 1;
+        }
+        if !self.updated_by.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if !self.given_by.is_empty() {
+            len += 1;
+        }
+        if !self.promoted_from.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DocumentRecord", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.content.is_empty() {
+            struct_ser.serialize_field("content", &self.content)?;
+        }
+        if !self.role_id.is_empty() {
+            struct_ser.serialize_field("role_id", &self.role_id)?;
+        }
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.author_id.is_empty() {
+            struct_ser.serialize_field("author_id", &self.author_id)?;
+        }
+        if !self.updated_by.is_empty() {
+            struct_ser.serialize_field("updated_by", &self.updated_by)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if !self.given_by.is_empty() {
+            struct_ser.serialize_field("given_by", &self.given_by)?;
+        }
+        if !self.promoted_from.is_empty() {
+            struct_ser.serialize_field("promoted_from", &self.promoted_from)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DocumentRecord {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "ID",
+            "kind",
+            "Kind",
+            "title",
+            "Title",
+            "content",
+            "Content",
+            "role_id",
+            "RoleID",
+            "agent_id",
+            "AgentID",
+            "team_id",
+            "TeamID",
+            "project_id",
+            "ProjectID",
+            "author_id",
+            "AuthorID",
+            "updated_by",
+            "UpdatedBy",
+            "load",
+            "Load",
+            "given_by",
+            "GivenBy",
+            "promoted_from",
+            "PromotedFrom",
+            "created_at",
+            "CreatedAt",
+            "updated_at",
+            "UpdatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Kind,
+            Title,
+            Content,
+            RoleId,
+            AgentId,
+            TeamId,
+            ProjectId,
+            AuthorId,
+            UpdatedBy,
+            Load,
+            GivenBy,
+            PromotedFrom,
+            CreatedAt,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ID" | "id" => Ok(GeneratedField::Id),
+                            "Kind" | "kind" => Ok(GeneratedField::Kind),
+                            "Title" | "title" => Ok(GeneratedField::Title),
+                            "Content" | "content" => Ok(GeneratedField::Content),
+                            "RoleID" | "role_id" => Ok(GeneratedField::RoleId),
+                            "AgentID" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "TeamID" | "team_id" => Ok(GeneratedField::TeamId),
+                            "ProjectID" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "AuthorID" | "author_id" => Ok(GeneratedField::AuthorId),
+                            "UpdatedBy" | "updated_by" => Ok(GeneratedField::UpdatedBy),
+                            "Load" | "load" => Ok(GeneratedField::Load),
+                            "GivenBy" | "given_by" => Ok(GeneratedField::GivenBy),
+                            "PromotedFrom" | "promoted_from" => Ok(GeneratedField::PromotedFrom),
+                            "CreatedAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "UpdatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DocumentRecord;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DocumentRecord")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DocumentRecord, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut kind__ = None;
+                let mut title__ = None;
+                let mut content__ = None;
+                let mut role_id__ = None;
+                let mut agent_id__ = None;
+                let mut team_id__ = None;
+                let mut project_id__ = None;
+                let mut author_id__ = None;
+                let mut updated_by__ = None;
+                let mut load__ = None;
+                let mut given_by__ = None;
+                let mut promoted_from__ = None;
+                let mut created_at__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ID"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Content"));
+                            }
+                            content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RoleId => {
+                            if role_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("RoleID"));
+                            }
+                            role_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("AgentID"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("TeamID"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ProjectID"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AuthorId => {
+                            if author_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("AuthorID"));
+                            }
+                            author_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedBy => {
+                            if updated_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("UpdatedBy"));
+                            }
+                            updated_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GivenBy => {
+                            if given_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("GivenBy"));
+                            }
+                            given_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PromotedFrom => {
+                            if promoted_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("PromotedFrom"));
+                            }
+                            promoted_from__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("CreatedAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("UpdatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DocumentRecord {
+                    id: id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    content: content__.unwrap_or_default(),
+                    role_id: role_id__.unwrap_or_default(),
+                    agent_id: agent_id__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                    project_id: project_id__.unwrap_or_default(),
+                    author_id: author_id__.unwrap_or_default(),
+                    updated_by: updated_by__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    given_by: given_by__.unwrap_or_default(),
+                    promoted_from: promoted_from__.unwrap_or_default(),
+                    created_at: created_at__,
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DocumentRecord", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DocumentRevision {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document_id.is_empty() {
+            len += 1;
+        }
+        if self.number != 0 {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        if !self.actor.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.purged {
+            len += 1;
+        }
+        if self.purged_at.is_some() {
+            len += 1;
+        }
+        if !self.purged_by.is_empty() {
+            len += 1;
+        }
+        if !self.content.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DocumentRevision", len)?;
+        if !self.document_id.is_empty() {
+            struct_ser.serialize_field("document_id", &self.document_id)?;
+        }
+        if self.number != 0 {
+            struct_ser.serialize_field("number", &self.number)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        if !self.actor.is_empty() {
+            struct_ser.serialize_field("actor", &self.actor)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if self.purged {
+            struct_ser.serialize_field("purged", &self.purged)?;
+        }
+        if let Some(v) = self.purged_at.as_ref() {
+            struct_ser.serialize_field("purged_at", v)?;
+        }
+        if !self.purged_by.is_empty() {
+            struct_ser.serialize_field("purged_by", &self.purged_by)?;
+        }
+        if !self.content.is_empty() {
+            struct_ser.serialize_field("content", &self.content)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DocumentRevision {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document_id",
+            "DocumentID",
+            "number",
+            "Number",
+            "kind",
+            "Kind",
+            "owner_id",
+            "OwnerID",
+            "title",
+            "Title",
+            "load",
+            "Load",
+            "action",
+            "Action",
+            "actor",
+            "Actor",
+            "created_at",
+            "CreatedAt",
+            "purged",
+            "Purged",
+            "purged_at",
+            "PurgedAt",
+            "purged_by",
+            "PurgedBy",
+            "content",
+            "Content",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DocumentId,
+            Number,
+            Kind,
+            OwnerId,
+            Title,
+            Load,
+            Action,
+            Actor,
+            CreatedAt,
+            Purged,
+            PurgedAt,
+            PurgedBy,
+            Content,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "DocumentID" | "document_id" => Ok(GeneratedField::DocumentId),
+                            "Number" | "number" => Ok(GeneratedField::Number),
+                            "Kind" | "kind" => Ok(GeneratedField::Kind),
+                            "OwnerID" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "Title" | "title" => Ok(GeneratedField::Title),
+                            "Load" | "load" => Ok(GeneratedField::Load),
+                            "Action" | "action" => Ok(GeneratedField::Action),
+                            "Actor" | "actor" => Ok(GeneratedField::Actor),
+                            "CreatedAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "Purged" | "purged" => Ok(GeneratedField::Purged),
+                            "PurgedAt" | "purged_at" => Ok(GeneratedField::PurgedAt),
+                            "PurgedBy" | "purged_by" => Ok(GeneratedField::PurgedBy),
+                            "Content" | "content" => Ok(GeneratedField::Content),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DocumentRevision;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DocumentRevision")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DocumentRevision, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document_id__ = None;
+                let mut number__ = None;
+                let mut kind__ = None;
+                let mut owner_id__ = None;
+                let mut title__ = None;
+                let mut load__ = None;
+                let mut action__ = None;
+                let mut actor__ = None;
+                let mut created_at__ = None;
+                let mut purged__ = None;
+                let mut purged_at__ = None;
+                let mut purged_by__ = None;
+                let mut content__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DocumentId => {
+                            if document_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DocumentID"));
+                            }
+                            document_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Number => {
+                            if number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Number"));
+                            }
+                            number__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("OwnerID"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Actor"));
+                            }
+                            actor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("CreatedAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Purged => {
+                            if purged__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Purged"));
+                            }
+                            purged__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PurgedAt => {
+                            if purged_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("PurgedAt"));
+                            }
+                            purged_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::PurgedBy => {
+                            if purged_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("PurgedBy"));
+                            }
+                            purged_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Content"));
+                            }
+                            content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DocumentRevision {
+                    document_id: document_id__.unwrap_or_default(),
+                    number: number__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    action: action__.unwrap_or_default(),
+                    actor: actor__.unwrap_or_default(),
+                    created_at: created_at__,
+                    purged: purged__.unwrap_or_default(),
+                    purged_at: purged_at__,
+                    purged_by: purged_by__.unwrap_or_default(),
+                    content: content__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DocumentRevision", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DocumentRevisionSummary {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document_id.is_empty() {
+            len += 1;
+        }
+        if self.number != 0 {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        if !self.actor.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.purged {
+            len += 1;
+        }
+        if self.purged_at.is_some() {
+            len += 1;
+        }
+        if !self.purged_by.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DocumentRevisionSummary", len)?;
+        if !self.document_id.is_empty() {
+            struct_ser.serialize_field("document_id", &self.document_id)?;
+        }
+        if self.number != 0 {
+            struct_ser.serialize_field("number", &self.number)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        if !self.actor.is_empty() {
+            struct_ser.serialize_field("actor", &self.actor)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if self.purged {
+            struct_ser.serialize_field("purged", &self.purged)?;
+        }
+        if let Some(v) = self.purged_at.as_ref() {
+            struct_ser.serialize_field("purged_at", v)?;
+        }
+        if !self.purged_by.is_empty() {
+            struct_ser.serialize_field("purged_by", &self.purged_by)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DocumentRevisionSummary {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document_id",
+            "DocumentID",
+            "number",
+            "Number",
+            "kind",
+            "Kind",
+            "owner_id",
+            "OwnerID",
+            "title",
+            "Title",
+            "load",
+            "Load",
+            "action",
+            "Action",
+            "actor",
+            "Actor",
+            "created_at",
+            "CreatedAt",
+            "purged",
+            "Purged",
+            "purged_at",
+            "PurgedAt",
+            "purged_by",
+            "PurgedBy",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DocumentId,
+            Number,
+            Kind,
+            OwnerId,
+            Title,
+            Load,
+            Action,
+            Actor,
+            CreatedAt,
+            Purged,
+            PurgedAt,
+            PurgedBy,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "DocumentID" | "document_id" => Ok(GeneratedField::DocumentId),
+                            "Number" | "number" => Ok(GeneratedField::Number),
+                            "Kind" | "kind" => Ok(GeneratedField::Kind),
+                            "OwnerID" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "Title" | "title" => Ok(GeneratedField::Title),
+                            "Load" | "load" => Ok(GeneratedField::Load),
+                            "Action" | "action" => Ok(GeneratedField::Action),
+                            "Actor" | "actor" => Ok(GeneratedField::Actor),
+                            "CreatedAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "Purged" | "purged" => Ok(GeneratedField::Purged),
+                            "PurgedAt" | "purged_at" => Ok(GeneratedField::PurgedAt),
+                            "PurgedBy" | "purged_by" => Ok(GeneratedField::PurgedBy),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DocumentRevisionSummary;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DocumentRevisionSummary")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DocumentRevisionSummary, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document_id__ = None;
+                let mut number__ = None;
+                let mut kind__ = None;
+                let mut owner_id__ = None;
+                let mut title__ = None;
+                let mut load__ = None;
+                let mut action__ = None;
+                let mut actor__ = None;
+                let mut created_at__ = None;
+                let mut purged__ = None;
+                let mut purged_at__ = None;
+                let mut purged_by__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DocumentId => {
+                            if document_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DocumentID"));
+                            }
+                            document_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Number => {
+                            if number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Number"));
+                            }
+                            number__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("OwnerID"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Actor"));
+                            }
+                            actor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("CreatedAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Purged => {
+                            if purged__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Purged"));
+                            }
+                            purged__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PurgedAt => {
+                            if purged_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("PurgedAt"));
+                            }
+                            purged_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::PurgedBy => {
+                            if purged_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("PurgedBy"));
+                            }
+                            purged_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DocumentRevisionSummary {
+                    document_id: document_id__.unwrap_or_default(),
+                    number: number__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    action: action__.unwrap_or_default(),
+                    actor: actor__.unwrap_or_default(),
+                    created_at: created_at__,
+                    purged: purged__.unwrap_or_default(),
+                    purged_at: purged_at__,
+                    purged_by: purged_by__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DocumentRevisionSummary", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DocumentSearchResult {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.url.is_empty() {
+            len += 1;
+        }
+        if !self.status.is_empty() {
+            len += 1;
+        }
+        if !self.subtitle.is_empty() {
+            len += 1;
+        }
+        if !self.tone.is_empty() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DocumentSearchResult", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.url.is_empty() {
+            struct_ser.serialize_field("url", &self.url)?;
+        }
+        if !self.status.is_empty() {
+            struct_ser.serialize_field("status", &self.status)?;
+        }
+        if !self.subtitle.is_empty() {
+            struct_ser.serialize_field("subtitle", &self.subtitle)?;
+        }
+        if !self.tone.is_empty() {
+            struct_ser.serialize_field("tone", &self.tone)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DocumentSearchResult {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "kind",
+            "title",
+            "url",
+            "status",
+            "subtitle",
+            "tone",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Kind,
+            Title,
+            Url,
+            Status,
+            Subtitle,
+            Tone,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "title" => Ok(GeneratedField::Title),
+                            "url" => Ok(GeneratedField::Url),
+                            "status" => Ok(GeneratedField::Status),
+                            "subtitle" => Ok(GeneratedField::Subtitle),
+                            "tone" => Ok(GeneratedField::Tone),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DocumentSearchResult;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.DocumentSearchResult")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DocumentSearchResult, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut kind__ = None;
+                let mut title__ = None;
+                let mut url__ = None;
+                let mut status__ = None;
+                let mut subtitle__ = None;
+                let mut tone__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Url => {
+                            if url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("url"));
+                            }
+                            url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Subtitle => {
+                            if subtitle__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subtitle"));
+                            }
+                            subtitle__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Tone => {
+                            if tone__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tone"));
+                            }
+                            tone__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DocumentSearchResult {
+                    id: id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    url: url__.unwrap_or_default(),
+                    status: status__.unwrap_or_default(),
+                    subtitle: subtitle__.unwrap_or_default(),
+                    tone: tone__.unwrap_or_default(),
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.DocumentSearchResult", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for DocumentSource {
@@ -9864,6 +12288,429 @@ impl<'de> serde::Deserialize<'de> for ListAutoSwitchAgentsResponse {
         deserializer.deserialize_struct("workfort.hive.v1.ListAutoSwitchAgentsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ListBasePromptsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.base_prompts.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ListBasePromptsResponse", len)?;
+        if !self.base_prompts.is_empty() {
+            struct_ser.serialize_field("base_prompts", &self.base_prompts)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListBasePromptsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "base_prompts",
+            "basePrompts",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            BasePrompts,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "basePrompts" | "base_prompts" => Ok(GeneratedField::BasePrompts),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListBasePromptsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ListBasePromptsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListBasePromptsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut base_prompts__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::BasePrompts => {
+                            if base_prompts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("basePrompts"));
+                            }
+                            base_prompts__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListBasePromptsResponse {
+                    base_prompts: base_prompts__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ListBasePromptsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDeletedDocumentsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.documents.is_empty() {
+            len += 1;
+        }
+        if self.next_cursor != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ListDeletedDocumentsResponse", len)?;
+        if !self.documents.is_empty() {
+            struct_ser.serialize_field("documents", &self.documents)?;
+        }
+        if self.next_cursor != 0 {
+            struct_ser.serialize_field("next_cursor", &self.next_cursor)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDeletedDocumentsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "documents",
+            "Documents",
+            "next_cursor",
+            "NextCursor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Documents,
+            NextCursor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "Documents" | "documents" => Ok(GeneratedField::Documents),
+                            "NextCursor" | "next_cursor" => Ok(GeneratedField::NextCursor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDeletedDocumentsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ListDeletedDocumentsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDeletedDocumentsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut documents__ = None;
+                let mut next_cursor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Documents => {
+                            if documents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Documents"));
+                            }
+                            documents__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextCursor => {
+                            if next_cursor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("NextCursor"));
+                            }
+                            next_cursor__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListDeletedDocumentsResponse {
+                    documents: documents__.unwrap_or_default(),
+                    next_cursor: next_cursor__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ListDeletedDocumentsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDocumentRevisionsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.revisions.is_empty() {
+            len += 1;
+        }
+        if self.next_before != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ListDocumentRevisionsResponse", len)?;
+        if !self.revisions.is_empty() {
+            struct_ser.serialize_field("revisions", &self.revisions)?;
+        }
+        if self.next_before != 0 {
+            struct_ser.serialize_field("next_before", &self.next_before)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDocumentRevisionsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "revisions",
+            "Revisions",
+            "next_before",
+            "NextBefore",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Revisions,
+            NextBefore,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "Revisions" | "revisions" => Ok(GeneratedField::Revisions),
+                            "NextBefore" | "next_before" => Ok(GeneratedField::NextBefore),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDocumentRevisionsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ListDocumentRevisionsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDocumentRevisionsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut revisions__ = None;
+                let mut next_before__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Revisions => {
+                            if revisions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Revisions"));
+                            }
+                            revisions__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextBefore => {
+                            if next_before__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("NextBefore"));
+                            }
+                            next_before__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListDocumentRevisionsResponse {
+                    revisions: revisions__.unwrap_or_default(),
+                    next_before: next_before__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ListDocumentRevisionsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDocumentsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.documents.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ListDocumentsResponse", len)?;
+        if !self.documents.is_empty() {
+            struct_ser.serialize_field("documents", &self.documents)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDocumentsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "documents",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Documents,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "documents" => Ok(GeneratedField::Documents),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDocumentsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ListDocumentsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDocumentsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut documents__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Documents => {
+                            if documents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("documents"));
+                            }
+                            documents__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListDocumentsResponse {
+                    documents: documents__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ListDocumentsResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ListModelIssuesResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -10147,6 +12994,101 @@ impl<'de> serde::Deserialize<'de> for ListProviderAccountsResponse {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.ListProviderAccountsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListRolesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.roles.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ListRolesResponse", len)?;
+        if !self.roles.is_empty() {
+            struct_ser.serialize_field("roles", &self.roles)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListRolesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "roles",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Roles,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "roles" => Ok(GeneratedField::Roles),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListRolesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ListRolesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListRolesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut roles__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Roles => {
+                            if roles__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roles"));
+                            }
+                            roles__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListRolesResponse {
+                    roles: roles__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ListRolesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListRuntimeImagesResponse {
@@ -10720,6 +13662,571 @@ impl<'de> serde::Deserialize<'de> for ListToolBindingsResponse {
         deserializer.deserialize_struct("workfort.hive.v1.ListToolBindingsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for LoadedDocument {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document_id.is_empty() {
+            len += 1;
+        }
+        if self.number != 0 {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if self.has_content {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.LoadedDocument", len)?;
+        if !self.document_id.is_empty() {
+            struct_ser.serialize_field("document_id", &self.document_id)?;
+        }
+        if self.number != 0 {
+            struct_ser.serialize_field("number", &self.number)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if self.has_content {
+            struct_ser.serialize_field("has_content", &self.has_content)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for LoadedDocument {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document_id",
+            "DocumentID",
+            "number",
+            "Number",
+            "kind",
+            "Kind",
+            "title",
+            "Title",
+            "has_content",
+            "HasContent",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DocumentId,
+            Number,
+            Kind,
+            Title,
+            HasContent,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "DocumentID" | "document_id" => Ok(GeneratedField::DocumentId),
+                            "Number" | "number" => Ok(GeneratedField::Number),
+                            "Kind" | "kind" => Ok(GeneratedField::Kind),
+                            "Title" | "title" => Ok(GeneratedField::Title),
+                            "HasContent" | "has_content" => Ok(GeneratedField::HasContent),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = LoadedDocument;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.LoadedDocument")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<LoadedDocument, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document_id__ = None;
+                let mut number__ = None;
+                let mut kind__ = None;
+                let mut title__ = None;
+                let mut has_content__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DocumentId => {
+                            if document_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DocumentID"));
+                            }
+                            document_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Number => {
+                            if number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Number"));
+                            }
+                            number__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::HasContent => {
+                            if has_content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("HasContent"));
+                            }
+                            has_content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(LoadedDocument {
+                    document_id: document_id__.unwrap_or_default(),
+                    number: number__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    has_content: has_content__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.LoadedDocument", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemoryCounts {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.levels.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemoryCounts", len)?;
+        if !self.levels.is_empty() {
+            struct_ser.serialize_field("levels", &self.levels)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemoryCounts {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "levels",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Levels,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "levels" => Ok(GeneratedField::Levels),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemoryCounts;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemoryCounts")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemoryCounts, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut levels__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Levels => {
+                            if levels__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("levels"));
+                            }
+                            levels__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemoryCounts {
+                    levels: levels__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemoryCounts", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemoryLevelCount {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.level.is_empty() {
+            len += 1;
+        }
+        if !self.access.is_empty() {
+            len += 1;
+        }
+        if self.always != 0 {
+            len += 1;
+        }
+        if self.reference != 0 {
+            len += 1;
+        }
+        if !self.owners.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemoryLevelCount", len)?;
+        if !self.level.is_empty() {
+            struct_ser.serialize_field("level", &self.level)?;
+        }
+        if !self.access.is_empty() {
+            struct_ser.serialize_field("access", &self.access)?;
+        }
+        if self.always != 0 {
+            struct_ser.serialize_field("always", &self.always)?;
+        }
+        if self.reference != 0 {
+            struct_ser.serialize_field("reference", &self.reference)?;
+        }
+        if !self.owners.is_empty() {
+            struct_ser.serialize_field("owners", &self.owners)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemoryLevelCount {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "level",
+            "access",
+            "always",
+            "reference",
+            "owners",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Level,
+            Access,
+            Always,
+            Reference,
+            Owners,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "level" => Ok(GeneratedField::Level),
+                            "access" => Ok(GeneratedField::Access),
+                            "always" => Ok(GeneratedField::Always),
+                            "reference" => Ok(GeneratedField::Reference),
+                            "owners" => Ok(GeneratedField::Owners),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemoryLevelCount;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemoryLevelCount")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemoryLevelCount, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut level__ = None;
+                let mut access__ = None;
+                let mut always__ = None;
+                let mut reference__ = None;
+                let mut owners__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Level => {
+                            if level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("level"));
+                            }
+                            level__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Access => {
+                            if access__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("access"));
+                            }
+                            access__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Always => {
+                            if always__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("always"));
+                            }
+                            always__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Reference => {
+                            if reference__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reference"));
+                            }
+                            reference__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Owners => {
+                            if owners__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("owners"));
+                            }
+                            owners__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemoryLevelCount {
+                    level: level__.unwrap_or_default(),
+                    access: access__.unwrap_or_default(),
+                    always: always__.unwrap_or_default(),
+                    reference: reference__.unwrap_or_default(),
+                    owners: owners__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemoryLevelCount", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemoryOwnerCount {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.always != 0 {
+            len += 1;
+        }
+        if self.reference != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemoryOwnerCount", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.always != 0 {
+            struct_ser.serialize_field("always", &self.always)?;
+        }
+        if self.reference != 0 {
+            struct_ser.serialize_field("reference", &self.reference)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemoryOwnerCount {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "always",
+            "reference",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Always,
+            Reference,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "always" => Ok(GeneratedField::Always),
+                            "reference" => Ok(GeneratedField::Reference),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemoryOwnerCount;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemoryOwnerCount")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemoryOwnerCount, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut always__ = None;
+                let mut reference__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Always => {
+                            if always__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("always"));
+                            }
+                            always__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Reference => {
+                            if reference__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reference"));
+                            }
+                            reference__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemoryOwnerCount {
+                    id: id__.unwrap_or_default(),
+                    always: always__.unwrap_or_default(),
+                    reference: reference__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemoryOwnerCount", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for MemoryRef {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -10919,6 +14426,792 @@ impl<'de> serde::Deserialize<'de> for MemoryRef {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.MemoryRef", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemoryReview {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.level.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if !self.owner_name.is_empty() {
+            len += 1;
+        }
+        if !self.documents.is_empty() {
+            len += 1;
+        }
+        if self.unreadable != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemoryReview", len)?;
+        if !self.level.is_empty() {
+            struct_ser.serialize_field("level", &self.level)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if !self.owner_name.is_empty() {
+            struct_ser.serialize_field("owner_name", &self.owner_name)?;
+        }
+        if !self.documents.is_empty() {
+            struct_ser.serialize_field("documents", &self.documents)?;
+        }
+        if self.unreadable != 0 {
+            struct_ser.serialize_field("unreadable", &self.unreadable)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemoryReview {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "level",
+            "owner_id",
+            "ownerId",
+            "owner_name",
+            "ownerName",
+            "documents",
+            "unreadable",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Level,
+            OwnerId,
+            OwnerName,
+            Documents,
+            Unreadable,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "level" => Ok(GeneratedField::Level),
+                            "ownerId" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "ownerName" | "owner_name" => Ok(GeneratedField::OwnerName),
+                            "documents" => Ok(GeneratedField::Documents),
+                            "unreadable" => Ok(GeneratedField::Unreadable),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemoryReview;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemoryReview")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemoryReview, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut level__ = None;
+                let mut owner_id__ = None;
+                let mut owner_name__ = None;
+                let mut documents__ = None;
+                let mut unreadable__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Level => {
+                            if level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("level"));
+                            }
+                            level__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerId"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerName => {
+                            if owner_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerName"));
+                            }
+                            owner_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Documents => {
+                            if documents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("documents"));
+                            }
+                            documents__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Unreadable => {
+                            if unreadable__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unreadable"));
+                            }
+                            unreadable__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemoryReview {
+                    level: level__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    owner_name: owner_name__.unwrap_or_default(),
+                    documents: documents__.unwrap_or_default(),
+                    unreadable: unreadable__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemoryReview", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemoryReviewDocument {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.level.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if !self.owner_name.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if !self.given_by.is_empty() {
+            len += 1;
+        }
+        if !self.promoted_from.is_empty() {
+            len += 1;
+        }
+        if !self.author_id.is_empty() {
+            len += 1;
+        }
+        if !self.updated_by.is_empty() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        if !self.content.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemoryReviewDocument", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.level.is_empty() {
+            struct_ser.serialize_field("level", &self.level)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if !self.owner_name.is_empty() {
+            struct_ser.serialize_field("owner_name", &self.owner_name)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if !self.given_by.is_empty() {
+            struct_ser.serialize_field("given_by", &self.given_by)?;
+        }
+        if !self.promoted_from.is_empty() {
+            struct_ser.serialize_field("promoted_from", &self.promoted_from)?;
+        }
+        if !self.author_id.is_empty() {
+            struct_ser.serialize_field("author_id", &self.author_id)?;
+        }
+        if !self.updated_by.is_empty() {
+            struct_ser.serialize_field("updated_by", &self.updated_by)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        if !self.content.is_empty() {
+            struct_ser.serialize_field("content", &self.content)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemoryReviewDocument {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "title",
+            "level",
+            "owner_id",
+            "ownerId",
+            "owner_name",
+            "ownerName",
+            "load",
+            "given_by",
+            "givenBy",
+            "promoted_from",
+            "promotedFrom",
+            "author_id",
+            "authorId",
+            "updated_by",
+            "updatedBy",
+            "updated_at",
+            "updatedAt",
+            "content",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Title,
+            Level,
+            OwnerId,
+            OwnerName,
+            Load,
+            GivenBy,
+            PromotedFrom,
+            AuthorId,
+            UpdatedBy,
+            UpdatedAt,
+            Content,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "title" => Ok(GeneratedField::Title),
+                            "level" => Ok(GeneratedField::Level),
+                            "ownerId" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "ownerName" | "owner_name" => Ok(GeneratedField::OwnerName),
+                            "load" => Ok(GeneratedField::Load),
+                            "givenBy" | "given_by" => Ok(GeneratedField::GivenBy),
+                            "promotedFrom" | "promoted_from" => Ok(GeneratedField::PromotedFrom),
+                            "authorId" | "author_id" => Ok(GeneratedField::AuthorId),
+                            "updatedBy" | "updated_by" => Ok(GeneratedField::UpdatedBy),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "content" => Ok(GeneratedField::Content),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemoryReviewDocument;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemoryReviewDocument")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemoryReviewDocument, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut title__ = None;
+                let mut level__ = None;
+                let mut owner_id__ = None;
+                let mut owner_name__ = None;
+                let mut load__ = None;
+                let mut given_by__ = None;
+                let mut promoted_from__ = None;
+                let mut author_id__ = None;
+                let mut updated_by__ = None;
+                let mut updated_at__ = None;
+                let mut content__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Level => {
+                            if level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("level"));
+                            }
+                            level__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerId"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerName => {
+                            if owner_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerName"));
+                            }
+                            owner_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::GivenBy => {
+                            if given_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("givenBy"));
+                            }
+                            given_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PromotedFrom => {
+                            if promoted_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("promotedFrom"));
+                            }
+                            promoted_from__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AuthorId => {
+                            if author_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("authorId"));
+                            }
+                            author_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedBy => {
+                            if updated_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedBy"));
+                            }
+                            updated_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("content"));
+                            }
+                            content__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemoryReviewDocument {
+                    id: id__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    level: level__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    owner_name: owner_name__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    given_by: given_by__.unwrap_or_default(),
+                    promoted_from: promoted_from__.unwrap_or_default(),
+                    author_id: author_id__.unwrap_or_default(),
+                    updated_by: updated_by__.unwrap_or_default(),
+                    updated_at: updated_at__,
+                    content: content__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemoryReviewDocument", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemorySearchResult {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.level.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        if !self.snippet.is_empty() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemorySearchResult", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.level.is_empty() {
+            struct_ser.serialize_field("level", &self.level)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        if !self.snippet.is_empty() {
+            struct_ser.serialize_field("snippet", &self.snippet)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemorySearchResult {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "title",
+            "level",
+            "owner_id",
+            "ownerId",
+            "load",
+            "snippet",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Title,
+            Level,
+            OwnerId,
+            Load,
+            Snippet,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "title" => Ok(GeneratedField::Title),
+                            "level" => Ok(GeneratedField::Level),
+                            "ownerId" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            "load" => Ok(GeneratedField::Load),
+                            "snippet" => Ok(GeneratedField::Snippet),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemorySearchResult;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemorySearchResult")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemorySearchResult, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut title__ = None;
+                let mut level__ = None;
+                let mut owner_id__ = None;
+                let mut load__ = None;
+                let mut snippet__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Level => {
+                            if level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("level"));
+                            }
+                            level__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerId"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Snippet => {
+                            if snippet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("snippet"));
+                            }
+                            snippet__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemorySearchResult {
+                    id: id__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    level: level__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                    load: load__.unwrap_or_default(),
+                    snippet: snippet__.unwrap_or_default(),
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemorySearchResult", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MemorySource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.document_id.is_empty() {
+            len += 1;
+        }
+        if !self.level.is_empty() {
+            len += 1;
+        }
+        if !self.owner_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.MemorySource", len)?;
+        if !self.document_id.is_empty() {
+            struct_ser.serialize_field("document_id", &self.document_id)?;
+        }
+        if !self.level.is_empty() {
+            struct_ser.serialize_field("level", &self.level)?;
+        }
+        if !self.owner_id.is_empty() {
+            struct_ser.serialize_field("owner_id", &self.owner_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MemorySource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "document_id",
+            "documentId",
+            "level",
+            "owner_id",
+            "ownerId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DocumentId,
+            Level,
+            OwnerId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "documentId" | "document_id" => Ok(GeneratedField::DocumentId),
+                            "level" => Ok(GeneratedField::Level),
+                            "ownerId" | "owner_id" => Ok(GeneratedField::OwnerId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MemorySource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.MemorySource")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MemorySource, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut document_id__ = None;
+                let mut level__ = None;
+                let mut owner_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DocumentId => {
+                            if document_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("documentId"));
+                            }
+                            document_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Level => {
+                            if level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("level"));
+                            }
+                            level__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OwnerId => {
+                            if owner_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerId"));
+                            }
+                            owner_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(MemorySource {
+                    document_id: document_id__.unwrap_or_default(),
+                    level: level__.unwrap_or_default(),
+                    owner_id: owner_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.MemorySource", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for MemoryUpdated {
@@ -14822,6 +19115,329 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.ProvisioningResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PurgeDocumentRevisionsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.target.is_some() {
+            len += 1;
+        }
+        if self.before.is_some() {
+            len += 1;
+        }
+        if self.keep_last.is_some() {
+            len += 1;
+        }
+        if !self.revisions.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        if self.dry_run {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PurgeDocumentRevisionsRequest", len)?;
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
+        if let Some(v) = self.before.as_ref() {
+            struct_ser.serialize_field("before", v)?;
+        }
+        if let Some(v) = self.keep_last.as_ref() {
+            struct_ser.serialize_field("keep_last", v)?;
+        }
+        if !self.revisions.is_empty() {
+            struct_ser.serialize_field("revisions", &self.revisions)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        if self.dry_run {
+            struct_ser.serialize_field("dry_run", &self.dry_run)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PurgeDocumentRevisionsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "target",
+            "before",
+            "keep_last",
+            "keepLast",
+            "revisions",
+            "reason",
+            "dry_run",
+            "dryRun",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Target,
+            Before,
+            KeepLast,
+            Revisions,
+            Reason,
+            DryRun,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "target" => Ok(GeneratedField::Target),
+                            "before" => Ok(GeneratedField::Before),
+                            "keepLast" | "keep_last" => Ok(GeneratedField::KeepLast),
+                            "revisions" => Ok(GeneratedField::Revisions),
+                            "reason" => Ok(GeneratedField::Reason),
+                            "dryRun" | "dry_run" => Ok(GeneratedField::DryRun),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PurgeDocumentRevisionsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.PurgeDocumentRevisionsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PurgeDocumentRevisionsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut target__ = None;
+                let mut before__ = None;
+                let mut keep_last__ = None;
+                let mut revisions__ = None;
+                let mut reason__ = None;
+                let mut dry_run__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
+                        GeneratedField::Before => {
+                            if before__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("before"));
+                            }
+                            before__ = map_.next_value()?;
+                        }
+                        GeneratedField::KeepLast => {
+                            if keep_last__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("keepLast"));
+                            }
+                            keep_last__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Revisions => {
+                            if revisions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revisions"));
+                            }
+                            revisions__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DryRun => {
+                            if dry_run__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("dryRun"));
+                            }
+                            dry_run__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PurgeDocumentRevisionsRequest {
+                    target: target__,
+                    before: before__,
+                    keep_last: keep_last__,
+                    revisions: revisions__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                    dry_run: dry_run__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.PurgeDocumentRevisionsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PurgeDocumentRevisionsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.documents != 0 {
+            len += 1;
+        }
+        if self.revisions != 0 {
+            len += 1;
+        }
+        if self.dry_run {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PurgeDocumentRevisionsResponse", len)?;
+        if self.documents != 0 {
+            struct_ser.serialize_field("documents", &self.documents)?;
+        }
+        if self.revisions != 0 {
+            struct_ser.serialize_field("revisions", &self.revisions)?;
+        }
+        if self.dry_run {
+            struct_ser.serialize_field("dry_run", &self.dry_run)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PurgeDocumentRevisionsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "documents",
+            "Documents",
+            "revisions",
+            "Revisions",
+            "dry_run",
+            "DryRun",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Documents,
+            Revisions,
+            DryRun,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "Documents" | "documents" => Ok(GeneratedField::Documents),
+                            "Revisions" | "revisions" => Ok(GeneratedField::Revisions),
+                            "DryRun" | "dry_run" => Ok(GeneratedField::DryRun),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PurgeDocumentRevisionsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.PurgeDocumentRevisionsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PurgeDocumentRevisionsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut documents__ = None;
+                let mut revisions__ = None;
+                let mut dry_run__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Documents => {
+                            if documents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Documents"));
+                            }
+                            documents__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Revisions => {
+                            if revisions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("Revisions"));
+                            }
+                            revisions__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::DryRun => {
+                            if dry_run__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("DryRun"));
+                            }
+                            dry_run__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PurgeDocumentRevisionsResponse {
+                    documents: documents__.unwrap_or_default(),
+                    revisions: revisions__.unwrap_or_default(),
+                    dry_run: dry_run__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.PurgeDocumentRevisionsResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PutCatalogModelsRequest {
@@ -19547,6 +24163,196 @@ impl<'de> serde::Deserialize<'de> for SealedSignIn {
         deserializer.deserialize_struct("workfort.hive.v1.SealedSignIn", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SearchDocumentsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.items.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SearchDocumentsResponse", len)?;
+        if !self.items.is_empty() {
+            struct_ser.serialize_field("items", &self.items)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SearchDocumentsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "items",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Items,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "items" => Ok(GeneratedField::Items),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SearchDocumentsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SearchDocumentsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SearchDocumentsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut items__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Items => {
+                            if items__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("items"));
+                            }
+                            items__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SearchDocumentsResponse {
+                    items: items__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SearchDocumentsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SearchMemoryResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.results.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SearchMemoryResponse", len)?;
+        if !self.results.is_empty() {
+            struct_ser.serialize_field("results", &self.results)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SearchMemoryResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "results",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Results,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "results" => Ok(GeneratedField::Results),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SearchMemoryResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SearchMemoryResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SearchMemoryResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut results__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Results => {
+                            if results__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("results"));
+                            }
+                            results__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SearchMemoryResponse {
+                    results: results__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SearchMemoryResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for SetAgentPermissionsRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -19735,6 +24541,311 @@ impl<'de> serde::Deserialize<'de> for SetAgentRolesRequest {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.SetAgentRolesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetMemoryMarksRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.given_by.is_some() {
+            len += 1;
+        }
+        if self.promoted_from.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SetMemoryMarksRequest", len)?;
+        if let Some(v) = self.given_by.as_ref() {
+            struct_ser.serialize_field("given_by", v)?;
+        }
+        if let Some(v) = self.promoted_from.as_ref() {
+            struct_ser.serialize_field("promoted_from", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetMemoryMarksRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "given_by",
+            "givenBy",
+            "promoted_from",
+            "promotedFrom",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            GivenBy,
+            PromotedFrom,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "givenBy" | "given_by" => Ok(GeneratedField::GivenBy),
+                            "promotedFrom" | "promoted_from" => Ok(GeneratedField::PromotedFrom),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetMemoryMarksRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SetMemoryMarksRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetMemoryMarksRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut given_by__ = None;
+                let mut promoted_from__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::GivenBy => {
+                            if given_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("givenBy"));
+                            }
+                            given_by__ = map_.next_value()?;
+                        }
+                        GeneratedField::PromotedFrom => {
+                            if promoted_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("promotedFrom"));
+                            }
+                            promoted_from__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetMemoryMarksRequest {
+                    given_by: given_by__,
+                    promoted_from: promoted_from__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SetMemoryMarksRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetRoleLockRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.lock.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SetRoleLockRequest", len)?;
+        if !self.lock.is_empty() {
+            struct_ser.serialize_field("lock", &self.lock)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetRoleLockRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "lock",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Lock,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "lock" => Ok(GeneratedField::Lock),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetRoleLockRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SetRoleLockRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetRoleLockRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut lock__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Lock => {
+                            if lock__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lock"));
+                            }
+                            lock__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetRoleLockRequest {
+                    lock: lock__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SetRoleLockRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetRoleOwnerRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.owner_team_id.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SetRoleOwnerRequest", len)?;
+        if let Some(v) = self.owner_team_id.as_ref() {
+            struct_ser.serialize_field("owner_team_id", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetRoleOwnerRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "owner_team_id",
+            "ownerTeamId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            OwnerTeamId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ownerTeamId" | "owner_team_id" => Ok(GeneratedField::OwnerTeamId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetRoleOwnerRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SetRoleOwnerRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetRoleOwnerRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut owner_team_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::OwnerTeamId => {
+                            if owner_team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ownerTeamId"));
+                            }
+                            owner_team_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetRoleOwnerRequest {
+                    owner_team_id: owner_team_id__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SetRoleOwnerRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SignInRequest {
@@ -22451,6 +27562,226 @@ impl<'de> serde::Deserialize<'de> for UpdateAgentRequest {
         deserializer.deserialize_struct("workfort.hive.v1.UpdateAgentRequest", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for UpdateBasePromptRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.name.is_some() {
+            len += 1;
+        }
+        if self.provider_pattern.is_some() {
+            len += 1;
+        }
+        if self.runtime_pattern.is_some() {
+            len += 1;
+        }
+        if self.model_pattern.is_some() {
+            len += 1;
+        }
+        if self.priority.is_some() {
+            len += 1;
+        }
+        if self.enabled.is_some() {
+            len += 1;
+        }
+        if self.content.is_some() {
+            len += 1;
+        }
+        if self.team_id.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.UpdateBasePromptRequest", len)?;
+        if let Some(v) = self.name.as_ref() {
+            struct_ser.serialize_field("name", v)?;
+        }
+        if let Some(v) = self.provider_pattern.as_ref() {
+            struct_ser.serialize_field("provider_pattern", v)?;
+        }
+        if let Some(v) = self.runtime_pattern.as_ref() {
+            struct_ser.serialize_field("runtime_pattern", v)?;
+        }
+        if let Some(v) = self.model_pattern.as_ref() {
+            struct_ser.serialize_field("model_pattern", v)?;
+        }
+        if let Some(v) = self.priority.as_ref() {
+            struct_ser.serialize_field("priority", v)?;
+        }
+        if let Some(v) = self.enabled.as_ref() {
+            struct_ser.serialize_field("enabled", v)?;
+        }
+        if let Some(v) = self.content.as_ref() {
+            struct_ser.serialize_field("content", v)?;
+        }
+        if let Some(v) = self.team_id.as_ref() {
+            struct_ser.serialize_field("team_id", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateBasePromptRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "provider_pattern",
+            "providerPattern",
+            "runtime_pattern",
+            "runtimePattern",
+            "model_pattern",
+            "modelPattern",
+            "priority",
+            "enabled",
+            "content",
+            "team_id",
+            "teamId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            ProviderPattern,
+            RuntimePattern,
+            ModelPattern,
+            Priority,
+            Enabled,
+            Content,
+            TeamId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "providerPattern" | "provider_pattern" => Ok(GeneratedField::ProviderPattern),
+                            "runtimePattern" | "runtime_pattern" => Ok(GeneratedField::RuntimePattern),
+                            "modelPattern" | "model_pattern" => Ok(GeneratedField::ModelPattern),
+                            "priority" => Ok(GeneratedField::Priority),
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "content" => Ok(GeneratedField::Content),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateBasePromptRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.UpdateBasePromptRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateBasePromptRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut provider_pattern__ = None;
+                let mut runtime_pattern__ = None;
+                let mut model_pattern__ = None;
+                let mut priority__ = None;
+                let mut enabled__ = None;
+                let mut content__ = None;
+                let mut team_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = map_.next_value()?;
+                        }
+                        GeneratedField::ProviderPattern => {
+                            if provider_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("providerPattern"));
+                            }
+                            provider_pattern__ = map_.next_value()?;
+                        }
+                        GeneratedField::RuntimePattern => {
+                            if runtime_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runtimePattern"));
+                            }
+                            runtime_pattern__ = map_.next_value()?;
+                        }
+                        GeneratedField::ModelPattern => {
+                            if model_pattern__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("modelPattern"));
+                            }
+                            model_pattern__ = map_.next_value()?;
+                        }
+                        GeneratedField::Priority => {
+                            if priority__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("priority"));
+                            }
+                            priority__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = map_.next_value()?;
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("content"));
+                            }
+                            content__ = map_.next_value()?;
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateBasePromptRequest {
+                    name: name__,
+                    provider_pattern: provider_pattern__,
+                    runtime_pattern: runtime_pattern__,
+                    model_pattern: model_pattern__,
+                    priority: priority__,
+                    enabled: enabled__,
+                    content: content__,
+                    team_id: team_id__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.UpdateBasePromptRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for UpdateProjectRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -22579,6 +27910,119 @@ impl<'de> serde::Deserialize<'de> for UpdateProjectRequest {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.UpdateProjectRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateRoleRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if self.parent_id.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.UpdateRoleRequest", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if let Some(v) = self.parent_id.as_ref() {
+            struct_ser.serialize_field("parent_id", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateRoleRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "parent_id",
+            "parentId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            ParentId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "parentId" | "parent_id" => Ok(GeneratedField::ParentId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateRoleRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.UpdateRoleRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateRoleRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut parent_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ParentId => {
+                            if parent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("parentId"));
+                            }
+                            parent_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateRoleRequest {
+                    name: name__.unwrap_or_default(),
+                    parent_id: parent_id__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.UpdateRoleRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UpdateTaskRequest {
@@ -24232,5 +29676,134 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.WakeSpec", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WriteDocumentRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if self.content.is_some() {
+            len += 1;
+        }
+        if !self.load.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.WriteDocumentRequest", len)?;
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if let Some(v) = self.content.as_ref() {
+            struct_ser.serialize_field("content", v)?;
+        }
+        if !self.load.is_empty() {
+            struct_ser.serialize_field("load", &self.load)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WriteDocumentRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "title",
+            "content",
+            "load",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Title,
+            Content,
+            Load,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "title" => Ok(GeneratedField::Title),
+                            "content" => Ok(GeneratedField::Content),
+                            "load" => Ok(GeneratedField::Load),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WriteDocumentRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.WriteDocumentRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WriteDocumentRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut title__ = None;
+                let mut content__ = None;
+                let mut load__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Content => {
+                            if content__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("content"));
+                            }
+                            content__ = map_.next_value()?;
+                        }
+                        GeneratedField::Load => {
+                            if load__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("load"));
+                            }
+                            load__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WriteDocumentRequest {
+                    title: title__.unwrap_or_default(),
+                    content: content__,
+                    load: load__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.WriteDocumentRequest", FIELDS, GeneratedVisitor)
     }
 }

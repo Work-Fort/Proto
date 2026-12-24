@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/document_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Memory search, counts and reviews (source: Hive
+// internal/daemon/rest_memory_search.go, rest_memory_counts.go and
+// rest_memory_review.go). The memory documents themselves are in
+// document_api.proto.
+//
+// REST (Hive):
+//   GET   /v1/memory/search      -> bare array of MemorySearchResult
+//   GET   /v1/memory/counts      -> MemoryCounts
+//   GET   /v1/memory/review      -> MemoryReview
+//   PATCH /v1/memory/{id}/marks  SetMemoryMarksRequest -> DocumentRecord
+//
+// The bare array becomes SearchMemoryResponse (docs/service-calls.md, "Bare
+// arrays"). A level is "org", "team", "project" or "agent".
+
+// MemorySearchResult is a memory document that matches a search.
+message MemorySearchResult {
+  string id = 1;
+  string title = 2;
+  string level = 3;
+  // Team, project or agent. Empty for level "org".
+  string owner_id = 4;
+  // See WriteDocumentRequest.load.
+  string load = 5;
+  // Part of the content around the matches, with matched words in **bold**.
+  string snippet = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// SearchMemoryResponse is the wrapper that GET /v1/memory/search moves to.
+message SearchMemoryResponse {
+  // Best match first.
+  repeated MemorySearchResult results = 1;
+}
+
+// MemoryCounts is the answer of GET /v1/memory/counts. It counts only what the
+// caller may read.
+message MemoryCounts {
+  // "org", "team", "project" and "agent", in this order.
+  repeated MemoryLevelCount levels = 1;
+}
+
+// MemoryLevelCount counts the documents of one level.
+message MemoryLevelCount {
+  string level = 1;
+  // What the caller may read: "all", "some" (only the owners listed) or
+  // "none".
+  string access = 2;
+  // Documents by load.
+  int32 always = 3;
+  int32 reference = 4;
+  // Every owner whose memory the caller may read, also without documents.
+  // Empty for level "org".
+  repeated MemoryOwnerCount owners = 5;
+}
+
+// MemoryOwnerCount counts the documents of one team, project or agent.
+message MemoryOwnerCount {
+  string id = 1;
+  int32 always = 2;
+  int32 reference = 3;
+}
+
+// MemoryReview is the answer of GET /v1/memory/review: the memory that a
+// reviewer at a level sees.
+message MemoryReview {
+  // Level of the reviewer.
+  string level = 1;
+  // Team, project or agent under review. Both are empty for level "org".
+  string owner_id = 2;
+  string owner_name = 3;
+  // The level's own memory first, then the levels below it by owner name.
+  repeated MemoryReviewDocument documents = 4;
+  // Number of documents left out because the caller may not read them.
+  int32 unreadable = 5;
+}
+
+// MemoryReviewDocument is a memory document in a review.
+message MemoryReviewDocument {
+  string id = 1;
+  string title = 2;
+  string level = 3;
+  // Both are empty for level "org".
+  string owner_id = 4;
+  string owner_name = 5;
+  // See WriteDocumentRequest.load.
+  string load = 6;
+  // See DocumentRecord.
+  string given_by = 7;
+  repeated MemorySource promoted_from = 8;
+  // Only for team, project and organization memory.
+  string author_id = 9;
+  string updated_by = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  // Markdown. Only with content=true in the query.
+  string content = 12;
+}
+
+// SetMemoryMarksRequest is the body of PATCH /v1/memory/{id}/marks. Missing
+// fields stay as they are.
+message SetMemoryMarksRequest {
+  // See DocumentRecord.given_by. At most 200 characters; empty clears it.
+  optional string given_by = 1;
+  // Replaces all, at most 100; empty clears it. Elements are MemorySource. It
+  // is a ListValue to tell a missing list from an empty one.
+  google.protobuf.ListValue promoted_from = 2;
+}

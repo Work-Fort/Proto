@@ -226,6 +226,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, which is usable and has a reason, one moved outside its list) |
 | `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
+| `hive/v1/document_record.json` | `workfort.hive.v1.DocumentRecord` (`GET /v1/documents/{id}`: a team memory document with review marks) |
+| `hive/v1/write_document_request.json` | `workfort.hive.v1.WriteDocumentRequest` (`POST /v1/teams/{id}/memory`: empty content is still sent) |
+| `hive/v1/list_document_revisions_response.json` | `workfort.hive.v1.ListDocumentRevisionsResponse` (`GET /v1/documents/{id}/revisions`: one version is purged, and there is a next page) |
+| `hive/v1/memory_counts.json` | `workfort.hive.v1.MemoryCounts` (`GET /v1/memory/counts`) |
+| `hive/v1/set_memory_marks_request.json` | `workfort.hive.v1.SetMemoryMarksRequest` (`PATCH /v1/memory/{id}/marks`: clears `given_by`, replaces `promoted_from`) |
+| `hive/v1/update_base_prompt_request.json` | `workfort.hive.v1.UpdateBasePromptRequest` (`PATCH /v1/base-prompts/{id}`: priority 0, off, no team) |
 | `hive/v1/update_agent_request.json` | `workfort.hive.v1.UpdateAgentRequest` (`PUT /v1/agents/{id}`: clears the lead, keeps the VM) |
 | `hive/v1/list_agent_replacements_response.json` | `workfort.hive.v1.ListAgentReplacementsResponse` (`GET /v1/agents/{id}/replacements`: one with a refused resize, a lock and the verified state) |
 | `hive/v1/agent_profile.json` | `workfort.hive.v1.AgentProfile` (`GET /v1/agents/{id}/profile`: own profile, team default and effective profile) |
