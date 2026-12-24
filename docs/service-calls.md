@@ -162,8 +162,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Nexus | 253 | 31 | 54 | 168 |
 | Combine | 138 | 52 | 17 | 69 |
 | Sharkfin | 113 | 19 | 21 | 73 |
-| Pylon | 54 | 26 | 13 | 15 |
-| **All** | 926 | 330 | 163 | 433 |
+| Pylon | 54 | 41 | 13 | 0 |
+| **All** | 926 | 345 | 163 | 418 |
 
 ### Flow
 
@@ -1070,32 +1070,32 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | any | `/.well-known/openid-configuration` | None: defined by OAuth 2.0 and OpenID Connect |
 | GET | `/.well-known/workfort/browser-check/` | None: web page or no body |
 | POST | `/.well-known/workfort/browser-check/start` | None: web page or no body |
-| GET | `/api/admin/endpoints` | **Missing**: wi_6b89a908 |
-| POST | `/api/admin/endpoints` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/endpoints` | `ListAdminEndpointsResponse` |
+| POST | `/api/admin/endpoints` | `AdminEndpoint` → `AdminEndpoint` |
 | DELETE | `/api/admin/endpoints/{id}` | None: no JSON body |
 | any | `/api/admin/policy/` | None: answers 404 for unknown policy paths |
-| GET | `/api/admin/policy/grants` | **Missing**: wi_6b89a908 |
-| POST | `/api/admin/policy/grants` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/policy/grants` | `ListPolicyGrantsResponse` |
+| POST | `/api/admin/policy/grants` | `CreatePolicyGrantRequest` → `PolicyGrant` |
 | DELETE | `/api/admin/policy/grants/{id}` | None: no JSON body |
-| GET | `/api/admin/policy/groups` | **Missing**: wi_6b89a908 |
-| POST | `/api/admin/policy/groups/{group}/members` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/policy/groups` | `ListPolicyGroupMembersResponse` |
+| POST | `/api/admin/policy/groups/{group}/members` | `AddPolicyGroupMemberRequest` → `PolicyGroupMember` |
 | DELETE | `/api/admin/policy/groups/{group}/members/{principal}` | None: no JSON body |
-| GET | `/api/admin/services` | **Missing**: wi_6b89a908 |
-| POST | `/api/admin/services` | **Missing**: wi_6b89a908 |
-| POST | `/api/admin/services/probe` | **Missing**: wi_6b89a908 |
-| GET | `/api/admin/services/{id}` | **Missing**: wi_6b89a908 |
-| PUT | `/api/admin/services/{id}` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/services` | `ListServiceRecordsResponse` |
+| POST | `/api/admin/services` | `ServiceSpec` → `ServiceRecord` |
+| POST | `/api/admin/services/probe` | `ProbeServiceRequest` → `ProbeServiceResponse` |
+| GET | `/api/admin/services/{id}` | `ServiceRecord` |
+| PUT | `/api/admin/services/{id}` | `ServiceSpec` → `ServiceRecord` |
 | DELETE | `/api/admin/services/{id}` | None: no JSON body |
 | GET | `/api/admin/settings` | `Settings` |
 | PATCH | `/api/admin/settings` | `PatchSettingsRequest` → `Settings` |
-| GET | `/api/admin/theme` | **Missing**: wi_6b89a908 |
-| PUT | `/api/admin/theme` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/theme` | `ThemePayload`, for readers only: Pylon stores any JSON object |
+| PUT | `/api/admin/theme` | `ThemePayload` → `ThemePayload`, for clients only: Pylon stores any JSON object |
 | DELETE | `/api/admin/theme` | None: no JSON body |
 | POST | `/api/apps/launch` | `CreateAppLaunchRequest` → `CreateAppLaunchResponse` |
 | POST | `/api/arcade/launch` | `CreateGameLaunchRequest` → `CreateGameLaunchResponse` |
 | GET | `/api/discovery` | `DiscoveryResponse` |
 | GET | `/api/services` | `ServiceList` |
-| GET | `/api/theme` | **Missing**: wi_6b89a908 |
+| GET | `/api/theme` | `ThemePayload`, for readers only: Pylon stores any JSON object |
 | GET | `/metrics` | None: Prometheus text |
 | any | `/oauth2/authorize` | None: defined by OAuth 2.0 and OpenID Connect |
 | any | `/oauth2/token` | None: defined by OAuth 2.0 and OpenID Connect |
@@ -1108,7 +1108,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | PATCH | `/v1/endpoints/{id}` | `UpdateEndpointRequest` → `UpdateEndpointResponse` |
 | DELETE | `/v1/endpoints/{id}` | `DeleteEndpointResponse` |
 | PUT | `/v1/endpoints/{id}/disabled` | `SetEndpointDisabledRequest` → `SetEndpointDisabledResponse` |
-| GET | `/v1/health` | **Missing**: wi_6b89a908 |
+| GET | `/v1/health` | `PylonHealth` |
 | GET | `/v1/network-policies` | `ListNetworkPoliciesResponse` |
 | POST | `/v1/network-policies` | `CreateNetworkPolicyRequest` → `CreateNetworkPolicyResponse` |
 | GET | `/v1/network-policies/{name}` | `GetNetworkPolicyResponse` |
@@ -1124,7 +1124,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 ## Still to do
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
-  lists them all. Flow's have types. The work for the others:
+  lists them all. Flow's and Pylon's have types. The work for the others:
   - Hive: `wi_76096399` (agents, teams, projects, tasks), `wi_3c31ac13` (documents,
     memory, roles, base prompts), `wi_93363c63` (catalog, policy, settings).
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
@@ -1133,7 +1133,6 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
     (policy, keys, user), `wi_72ce53ba` (settings).
   - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
     handles, preferences), `wi_a3404714` (webhook `PATCH`).
-  - Pylon: `wi_6b89a908` (admin, policy, health, theme).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

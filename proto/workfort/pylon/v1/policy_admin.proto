@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Access policy of Pylon's own admin API: who is an operator or a super admin.
+// It isn't the shared policy of workfort.policy.v1. Bodies are snake_case
+// ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; super admins only):
+//
+//   GET    /api/admin/policy/grants       -> ListPolicyGrantsResponse
+//   POST   /api/admin/policy/grants       CreatePolicyGrantRequest
+//                                           -> PolicyGrant (201)
+//   DELETE /api/admin/policy/grants/{id}  no body (204)
+//   GET    /api/admin/policy/groups       -> ListPolicyGroupMembersResponse
+//   POST   /api/admin/policy/groups/{group}/members
+//                                         AddPolicyGroupMemberRequest
+//                                           -> PolicyGroupMember (201)
+//   DELETE /api/admin/policy/groups/{group}/members/{principal}
+//                                         no body (204); ?principal_type=
+//                                         limits it to one type
+//
+// Pylon refuses a request with a key it doesn't know (400), and a DELETE that
+// would leave no super admin (409).
+//
+// Principals
+// ----------
+// principal_type says what principal names:
+//
+//   user   a signed-in user: a user name, or "sub:" and the token's subject
+//   mtls   the name in a client certificate
+//   group  a group from the sign-in token or from the members stored here
+//
+// A user never matches an mtls principal of the same name, or the reverse.
+
+// PolicyGrant gives a principal a role.
+message PolicyGrant {
+  // Pylon-assigned stable ID (for example "grt_4c1d").
+  string id = 1;
+  // "user", "mtls" or "group".
+  string principal_type = 2;
+  string principal = 3;
+  // "operator" or "super_admin".
+  string role = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// PolicyPrincipal names a principal.
+message PolicyPrincipal {
+  // "user", "mtls" or "group".
+  string principal_type = 1;
+  string principal = 2;
+}
+
+// ListPolicyGrantsResponse is every grant, oldest first.
+message ListPolicyGrantsResponse {
+  repeated PolicyGrant grants = 1;
+  // Super admins without a grant, which the API can't remove: the user of an
+  // install with local sign-in. Empty elsewhere.
+  repeated PolicyPrincipal bootstrap_admins = 2;
+}
+
+// CreatePolicyGrantRequest gives a principal a role. All fields are required.
+message CreatePolicyGrantRequest {
+  // "user", "mtls" or "group".
+  string principal_type = 1;
+  // Pylon drops a leading "group:" or "mtls:" that repeats the type.
+  string principal = 2;
+  // "operator" or "super_admin".
+  string role = 3;
+}
+
+// PolicyGroupMember is a group membership stored in Pylon. Memberships from
+// sign-in tokens aren't listed.
+message PolicyGroupMember {
+  string group = 1;
+  // "user" or "mtls".
+  string principal_type = 2;
+  string principal = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// ListPolicyGroupMembersResponse is the stored members of all groups, in one
+// list.
+message ListPolicyGroupMembersResponse {
+  repeated PolicyGroupMember members = 1;
+}
+
+// AddPolicyGroupMemberRequest adds a member to the group in the path. Both
+// fields are required.
+message AddPolicyGroupMemberRequest {
+  // "user" or "mtls"; a group can't be a member.
+  string principal_type = 1;
+  // Pylon drops a leading "mtls:" that repeats the type.
+  string principal = 2;
+}

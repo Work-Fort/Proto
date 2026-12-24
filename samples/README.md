@@ -15,6 +15,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `common/v1/slash_command_manifest_all_fields.json` | `workfort.common.v1.SlashCommandManifest` (every field and both kinds of action) |
 | `common/v1/slash_command_answer.json` | `workfort.common.v1.SlashCommandAnswer` (Nexus `GET /v1/commands/cluster`) |
 | `common/v1/slash_command_answer_empty.json` | `workfort.common.v1.SlashCommandAnswer` (empty body, not shareable: both keys stay) |
+| `common/v1/theme_payload.json` | `workfort.common.v1.ThemePayload` (`GET /api/theme`, `GET` and `PUT /api/admin/theme`) |
 | `policy/v1/capabilities.json` | `workfort.policy.v1.ListCapabilitiesResponse` (`GET <base>/capabilities`) |
 | `policy/v1/get_policy_response.json` | `workfort.policy.v1.GetPolicyResponse` (`GET <base>`) |
 | `policy/v1/replace_policy_request.json` | `workfort.policy.v1.ReplacePolicyRequest` (`PUT <base>`, structured draft) |
@@ -183,6 +184,24 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/settings_minimal.json` | `workfort.pylon.v1.Settings` (no fort name, loopback only, app launch off) |
 | `pylon/v1/patch_settings_request.json` | `workfort.pylon.v1.PatchSettingsRequest` (`PATCH /api/admin/settings`, changes two settings) |
 | `pylon/v1/patch_settings_request_clear.json` | `workfort.pylon.v1.PatchSettingsRequest` (empties the fort name, the address list and the app domain) |
+| `pylon/v1/service_spec.json` | `workfort.pylon.v1.ServiceSpec` (`POST` and `PUT /api/admin/services`, every field) |
+| `pylon/v1/service_spec_minimal.json` | `workfort.pylon.v1.ServiceSpec` (only the required `url`) |
+| `pylon/v1/service_record.json` | `workfort.pylon.v1.ServiceRecord` (answer of `POST`, `GET` and `PUT /api/admin/services/{id}`) |
+| `pylon/v1/list_service_records_response.json` | `workfort.pylon.v1.ListServiceRecordsResponse` (`GET /api/admin/services`) |
+| `pylon/v1/probe_service_request.json` | `workfort.pylon.v1.ProbeServiceRequest` (`POST /api/admin/services/probe`) |
+| `pylon/v1/probe_service_response.json` | `workfort.pylon.v1.ProbeServiceResponse` (connected, with the manifest) |
+| `pylon/v1/probe_service_response_failed.json` | `workfort.pylon.v1.ProbeServiceResponse` (no answer from the service: no `status_code` or `manifest`) |
+| `pylon/v1/list_policy_grants_response.json` | `workfort.pylon.v1.ListPolicyGrantsResponse` (`GET /api/admin/policy/grants`, with a super admin who has no grant) |
+| `pylon/v1/create_policy_grant_request.json` | `workfort.pylon.v1.CreatePolicyGrantRequest` (`POST /api/admin/policy/grants`) |
+| `pylon/v1/policy_grant.json` | `workfort.pylon.v1.PolicyGrant` (`201`) |
+| `pylon/v1/list_policy_group_members_response.json` | `workfort.pylon.v1.ListPolicyGroupMembersResponse` (`GET /api/admin/policy/groups`) |
+| `pylon/v1/add_policy_group_member_request.json` | `workfort.pylon.v1.AddPolicyGroupMemberRequest` (`POST /api/admin/policy/groups/{group}/members`) |
+| `pylon/v1/policy_group_member.json` | `workfort.pylon.v1.PolicyGroupMember` (`201`) |
+| `pylon/v1/create_admin_endpoint_request.json` | `workfort.pylon.v1.AdminEndpoint` (`POST /api/admin/endpoints`) |
+| `pylon/v1/admin_endpoint.json` | `workfort.pylon.v1.AdminEndpoint` (`201`) |
+| `pylon/v1/list_admin_endpoints_response.json` | `workfort.pylon.v1.ListAdminEndpointsResponse` (`GET /api/admin/endpoints`) |
+| `pylon/v1/pylon_health.json` | `workfort.pylon.v1.PylonHealth` (`GET /v1/health`, degraded, `218`) |
+| `pylon/v1/pylon_health_minimal.json` | `workfort.pylon.v1.PylonHealth` (healthy, without version or services) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |

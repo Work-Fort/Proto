@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// The older admin API for endpoints that operators register by hand. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; only operators may
+// create and delete):
+//
+//   GET    /api/admin/endpoints       -> ListAdminEndpointsResponse
+//   POST   /api/admin/endpoints       AdminEndpoint -> AdminEndpoint (201)
+//   DELETE /api/admin/endpoints/{id}  no body (204); 409 while a route uses it
+
+// AdminEndpoint is the operator view of an endpoint. EndpointEntry
+// (endpoint.proto) is the registry contract, for every source: new callers use
+// that one. Both show the same stored endpoint: id is
+// EndpointEntry.endpoint_id, and url holds its protocol and address.
+message AdminEndpoint {
+  // Chosen by the operator: 1 to 64 lowercase letters, digits, "_" or "-".
+  // Required.
+  string id = 1;
+  // Hive project the endpoint belongs to. Required.
+  string project_id = 2;
+  // Origin where Pylon reaches the service, with the scheme http, https, tcp,
+  // tls or udp (for example "tcp://10.0.0.5:5432"). Required.
+  string url = 3;
+  // Output only; ignored on create.
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// ListAdminEndpointsResponse is the endpoints of source "operator" that have an
+// address and that the caller may see, sorted by id.
+message ListAdminEndpointsResponse {
+  repeated AdminEndpoint endpoints = 1;
+}

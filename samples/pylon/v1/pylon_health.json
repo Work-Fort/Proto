@@ -1,0 +1,1 @@
+{"status":"degraded","version":"v1.2.3","checks":[{"name":"database","severity":"ok"},{"name":"prober","severity":"warning","message":"no poll completed for 2m0s (interval 10s)"}],"services":{"total":5,"connected":4}}

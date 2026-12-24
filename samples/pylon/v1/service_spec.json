@@ -1,0 +1,1 @@
+{"name":"wiki","url":"https://wiki.example.com","probe_url":"http://10.0.0.5:8080","health_path":"/healthz","label":"Wiki","route":"/wiki","display":"nav","commands_path":"/v1/commands"}

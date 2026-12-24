@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// PylonHealth is the body of `GET /v1/health`, Pylon's own health. It needs no
+// sign-in. The HTTP status is 200 when healthy, 218 when degraded and 503 when
+// unhealthy, with this body each time.
+message PylonHealth {
+  // "healthy", "degraded" (a check has a warning) or "unhealthy" (a check has
+  // an error).
+  string status = 1;
+  // Pylon's release. Missing when it isn't known.
+  optional string version = 2;
+  repeated PylonHealthCheck checks = 3;
+  // Missing when Pylon probes no services.
+  PylonServiceCounts services = 4;
+}
+
+// PylonHealthCheck is the outcome of one check.
+message PylonHealthCheck {
+  // Open name (for example "database", "prober").
+  string name = 1;
+  // "ok", "warning" or "error".
+  string severity = 2;
+  // Plain-language detail. Carries no addresses or secrets.
+  optional string message = 3;
+}
+
+// PylonServiceCounts counts the services Pylon probes. They never affect its
+// own health.
+message PylonServiceCounts {
+  uint32 total = 1;
+  uint32 connected = 2;
+}
