@@ -1,0 +1,270 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/nexus/v1/build_group_api.proto";
+import "workfort/nexus/v1/cluster_api.proto";
+import "workfort/nexus/v1/job_api.proto";
+import "workfort/nexus/v1/queue_api.proto";
+import "workfort/nexus/v1/vm_settings_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// The state of a Nexus node, and the calls that change what it takes (source:
+// Nexus scheduler/internal/infra/httpapi/cluster_control.go,
+// internal/infra/httpapi/publish.go and handler.go). Errors are a
+// workfort.common.v1.Problem.
+//
+// REST:
+//   GET  /v1/node/status      -> NodeStatus
+//   GET  /v1/node/telemetry   -> NodeTelemetry
+//   POST /v1/node/lend        -> NodeLendStatus
+//   POST /v1/node/reclaim     -> NodeLendStatus
+//   POST /v1/node/taints      SetNodeTaintsRequest -> MachineSchedule
+//   POST /v1/node/cordon      SetNodeCordonRequest -> MachineSchedule
+//   POST /v1/node/drain       DrainNodeRequest -> DrainNodeResponse
+//   POST /v1/node/evacuate    EvacuateNodeRequest -> EvacuateNodeResponse
+//   POST /v1/node/link-mode   SetNodeLinkModeRequest -> NodeLinkStatus
+//   GET  /v1/node/publish     -> NodePublishStatus
+//   PUT  /v1/node/publish     NodePublishSettings -> NodePublishStatus
+//   POST /v1/node/reconcile?dry_run=true -> ReconcileNodeResponse
+//   GET  /v1/rdma/ports       -> ListRdmaPortsResponse
+
+// NodeStatus is the state of this node and what it knows of the cluster.
+message NodeStatus {
+  string name = 1;
+  MachineSchedule schedule = 2;
+  // Unset: the node has no desktop to share memory with.
+  NodeLendStatus lend = 3;
+  ConsensusStatus consensus = 4;
+  // Unset: no fallback link is configured.
+  NodeLinkStatus link = 5;
+  repeated MigratedWorkload recent_evictions = 6;
+  repeated RdmaPort rdma_ports = 7;
+  // IDs of the RDMA job groups that run.
+  repeated string active_gangs = 8;
+  repeated MachineLinkPair cluster_links = 9;
+  // By node name.
+  map<string, NodeRdmaObservation> rdma_observations = 10;
+  repeated BuildGroupSummary build_groups = 11;
+  GossipState gossip = 12;
+}
+
+// NodeLendStatus says whether a workstation lends its desktop's memory to jobs.
+message NodeLendStatus {
+  // "reserved" (for the desktop) or "lending".
+  string mode = 1;
+  int32 nexus_memory_gib = 2;
+  int32 nexus_cores = 3;
+  // Lent memory in use by preemptible jobs.
+  int32 borrowed_preemptible_gib = 4;
+  // Jobs stopped to get the memory back.
+  repeated string evicted_job_ids = 5;
+}
+
+// NodeLinkStatus is the link that the node uses to reach its peers.
+message NodeLinkStatus {
+  bool enabled = 1;
+  // "primary" or "fallback".
+  string mode = 2;
+  // Set by hand: "primary" or "fallback". Empty: automatic.
+  string override_mode = 3;
+  string primary_interface = 4;
+  bool primary_up = 5;
+  bool forced_fallback = 6;
+  google.protobuf.Timestamp last_transition_at = 7;
+  string last_error = 8;
+}
+
+// SetNodeLinkModeRequest is the body of POST /v1/node/link-mode.
+message SetNodeLinkModeRequest {
+  // "auto", "primary" or "fallback".
+  string mode = 1;
+}
+
+// RdmaPort is an RDMA port of this node.
+message RdmaPort {
+  string ibdev = 1;
+  int32 port = 2;
+  // For example "PORT_ACTIVE".
+  string state = 3;
+  string phys_state = 4;
+  string link_layer = 5;
+  string active_width = 6;
+  string active_speed = 7;
+  string node_guid = 8;
+  string pci_addr = 9;
+  string uverbs_path = 10;
+  string subnet = 11;
+  string mac = 12;
+}
+
+// ListRdmaPortsResponse is the answer of GET /v1/rdma/ports.
+message ListRdmaPortsResponse {
+  repeated RdmaPort ports = 1;
+}
+
+// GossipState is what the nodes tell each other outside the replicated state.
+message GossipState {
+  // By key.
+  map<string, GossipEntry> entries = 1;
+  // By name of the counter: an object of node name to that node's count.
+  map<string, google.protobuf.Struct> counters = 2;
+}
+
+// GossipEntry is the newest value of a key.
+message GossipEntry {
+  string key = 1;
+  // Any JSON.
+  google.protobuf.Value value = 2;
+  // Unix time in milliseconds.
+  int64 timestamp = 3;
+  string node_id = 4;
+}
+
+// SetNodeTaintsRequest replaces the node's taints.
+message SetNodeTaintsRequest {
+  // Empty: none.
+  repeated MachineTaint taints = 1;
+}
+
+// SetNodeCordonRequest is the body of POST /v1/node/cordon.
+message SetNodeCordonRequest {
+  // True: the node takes no new jobs. False or missing: it takes them again.
+  bool cordoned = 1;
+}
+
+// DrainNodeRequest is the optional body of POST /v1/node/drain.
+message DrainNodeRequest {
+  // Empty: this node.
+  string target_node = 1;
+  // Node that should take the VMs. Only with execute.
+  string preferred_target = 2;
+  // Move the VMs and stop the jobs. False: cordon the node and only plan.
+  bool execute = 3;
+  // Jobs to plan for. Empty: the jobs that run. Not used with execute.
+  repeated DrainCandidate candidates = 4;
+}
+
+// DrainCandidate is a job to plan a drain for.
+message DrainCandidate {
+  string job_id = 1;
+  bool preemptible = 2;
+  repeated JobToleration tolerations = 3;
+}
+
+// DrainNodeResponse is the plan of a drain, or what it did.
+message DrainNodeResponse {
+  string node = 1;
+  bool cordoned = 2;
+  // Jobs to stop now, and jobs to wait for.
+  repeated string evict_immediate = 3;
+  repeated string wait_graceful = 4;
+  // Only with execute.
+  repeated MigratedWorkload migrated_vms = 5;
+}
+
+// EvacuateNodeRequest is the optional body of POST /v1/node/evacuate.
+message EvacuateNodeRequest {
+  // Empty: this node.
+  string target_node = 1;
+  // Node that should take the VMs.
+  string preferred_target = 2;
+  // Prefer nodes that are always there.
+  bool prefer_permanent = 3;
+  // Unset: true.
+  optional bool include_jobs = 4;
+  string reason = 5;
+}
+
+// EvacuateNodeResponse is what an evacuation did.
+message EvacuateNodeResponse {
+  string node = 1;
+  bool cordoned = 2;
+  repeated MigratedWorkload migrated_vms = 3;
+  repeated string evicted_jobs = 4;
+  repeated string wait_graceful = 5;
+}
+
+// NodeTelemetry is the load of the host.
+message NodeTelemetry {
+  string node = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  double uptime_seconds = 3;
+  // Over 1, 5 and 15 minutes.
+  repeated double load_avg = 4;
+  NodeMemoryUsage memory = 5;
+  repeated NodeFilesystem filesystems = 6;
+}
+
+// NodeMemoryUsage is the host's memory and swap.
+message NodeMemoryUsage {
+  double total_gib = 1;
+  double available_gib = 2;
+  double used_gib = 3;
+  double swap_total_gib = 4;
+  double swap_free_gib = 5;
+}
+
+// NodeFilesystem is the space of a host file system.
+message NodeFilesystem {
+  string name = 1;
+  string path = 2;
+  string fstype = 3;
+  double total_gib = 4;
+  double free_gib = 5;
+  // Free for users other than root.
+  double avail_gib = 6;
+  double used_pct = 7;
+}
+
+// NodePublishSettings say how a node publishes VM endpoints on host ports. PUT
+// replaces all of them; empty settings stop publishing.
+message NodePublishSettings {
+  // Node addresses to bind to. One must be the node's advertised address.
+  repeated string addresses = 1;
+  // Host ports that Nexus may use, both inclusive.
+  int32 port_min = 2;
+  int32 port_max = 3;
+  // Addresses or CIDRs that may connect. All others are refused.
+  repeated string allowed_sources = 4;
+}
+
+// NodePublishStatus is what a node publishes now.
+message NodePublishStatus {
+  NodePublishSettings settings = 1;
+  repeated PublishedVmEndpoint ports = 2;
+  // Why nothing is published.
+  string error = 3;
+  // VM ID to why its endpoints are not published.
+  map<string, string> vm_errors = 4;
+}
+
+// PublishedVmEndpoint is a VmEndpoint on a host port.
+message PublishedVmEndpoint {
+  string vm_id = 1;
+  // Name of the endpoint.
+  string endpoint = 2;
+  int32 host_port = 3;
+  string address = 4;
+}
+
+// ReconcileNodeResponse compares the node's VMs with the cluster's records.
+message ReconcileNodeResponse {
+  bool dry_run = 1;
+  // What was changed, or with dry_run would be.
+  repeated ReconcileFinding done = 2;
+  // What has no explanation. Nexus never deletes these.
+  repeated ReconcileFinding unexplained = 3;
+}
+
+// ReconcileFinding is one difference.
+message ReconcileFinding {
+  string vm_id = 1;
+  string name = 2;
+  // What was done or would be, for example "released".
+  string action = 3;
+  string reason = 4;
+}

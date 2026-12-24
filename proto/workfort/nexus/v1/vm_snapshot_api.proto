@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Snapshots of a VM's root filesystem (source: Nexus
+// internal/infra/httpapi/handler.go). Snapshots of drives are in
+// drive_snapshot_api.proto. {id} and {snap} are IDs or names.
+//
+// REST (Nexus):
+//   GET    /v1/vms/{id}/snapshots                 -> bare array of VmSnapshot
+//   POST   /v1/vms/{id}/snapshots                 CreateVmSnapshotRequest
+//                                                 -> VmSnapshot (201)
+//   DELETE /v1/vms/{id}/snapshots/{snap}          no bodies
+//   POST   /v1/vms/{id}/snapshots/{snap}/restore  no bodies
+//   POST   /v1/vms/{id}/snapshots/{snap}/clone    CloneVmSnapshotRequest
+//                                                 -> Vm (201)
+//
+// The bare array becomes ListVmSnapshotsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// VmSnapshot is a snapshot of a VM.
+message VmSnapshot {
+  string id = 1;
+  string vm_id = 2;
+  string name = 3;
+  // RFC 3339.
+  string created_at = 4;
+}
+
+// ListVmSnapshotsResponse is the wrapper that GET /v1/vms/{id}/snapshots moves
+// to.
+message ListVmSnapshotsResponse {
+  repeated VmSnapshot snapshots = 1;
+}
+
+// CreateVmSnapshotRequest is the body of POST /v1/vms/{id}/snapshots. The VM
+// must be stopped.
+message CreateVmSnapshotRequest {
+  // Not empty.
+  string name = 1;
+}
+
+// CloneVmSnapshotRequest is the body of POST
+// /v1/vms/{id}/snapshots/{snap}/clone.
+message CloneVmSnapshotRequest {
+  // Name of the new VM. Not empty.
+  string name = 1;
+}

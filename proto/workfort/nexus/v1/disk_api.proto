@@ -1,0 +1,240 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Watched volumes, model directories and NFS mounts of a Nexus node (source:
+// Nexus scheduler/internal/domain/disk.go, tier.go and tier_peer.go, and
+// scheduler/internal/infra/httpapi/cluster_control.go).
+//
+// REST:
+//   GET  /v1/disk                 -> DiskStatus
+//   POST /v1/disk/scan            -> DiskStatus (202; 409 while a scan runs)
+//   GET  /v1/storage/nfs          -> ListNfsMountsResponse
+//   POST /v1/storage/nfs/mount    MountNfsRequest -> ListNfsMountsResponse
+//   POST /v1/storage/nfs/unmount  UnmountNfsRequest -> UnmountNfsResponse
+
+// DiskStatus is the space on the watched volumes and in the model directories.
+message DiskStatus {
+  // False: no volume or model directory is configured.
+  bool enabled = 1;
+  repeated DiskVolume volumes = 2;
+  repeated ModelRoot model_roots = 3;
+  // When the free space was read.
+  google.protobuf.Timestamp read_at = 4;
+  DiskScan scan = 5;
+  // Minutes between two scans.
+  int32 scan_minutes = 6;
+  // Set when the daemon can move models between a fast and a cold directory.
+  ModelTiering tiering = 7;
+}
+
+// DiskVolume is a watched volume.
+message DiskVolume {
+  string name = 1;
+  string path = 2;
+  int64 size_bytes = 3;
+  int64 used_bytes = 4;
+  int64 free_bytes = 5;
+  // Free space that must stay, in bytes and as configured.
+  int64 min_free_bytes = 6;
+  double min_free_gib = 7;
+  // "ok", "low" or "unknown".
+  string status = 8;
+  string error = 9;
+}
+
+// ModelRoot is a directory of models, as of the last scan.
+message ModelRoot {
+  string name = 1;
+  // Volume it is on, when configured.
+  string volume = 2;
+  // The volume is not mounted, so there are no numbers.
+  bool not_mounted = 3;
+  string path = 4;
+  int64 total_bytes = 5;
+  repeated ModelDirectory models = 6;
+  PartialDownloads partials = 7;
+  // Why it could not be scanned.
+  string error = 8;
+}
+
+// ModelDirectory is a model.
+message ModelDirectory {
+  string name = 1;
+  int64 bytes = 2;
+  // Time of the newest file.
+  google.protobuf.Timestamp newest = 3;
+  repeated ModelVariantDirectory variants = 4;
+}
+
+// ModelVariantDirectory is a variant of a model.
+message ModelVariantDirectory {
+  string name = 1;
+  int64 bytes = 2;
+  google.protobuf.Timestamp newest = 3;
+}
+
+// PartialDownloads are the unfinished downloads in a model directory.
+message PartialDownloads {
+  int32 count = 1;
+  int64 bytes = 2;
+  // Size of the download caches.
+  int64 cache_bytes = 3;
+  // Only the largest ones, largest first.
+  repeated PartialDownload largest = 4;
+}
+
+// PartialDownload is an unfinished file.
+message PartialDownload {
+  // Relative to the model directory.
+  string path = 1;
+  int64 bytes = 2;
+  google.protobuf.Timestamp mtime = 3;
+}
+
+// DiskScan is the last scan of the model directories.
+message DiskScan {
+  // Unset: none yet.
+  google.protobuf.Timestamp at = 1;
+  // How long it took.
+  double seconds = 2;
+  // One runs now.
+  bool scanning = 3;
+  string error = 4;
+}
+
+// ModelTiering is how models move between fast and cold storage. A unit is a
+// model or a variant that moves as a whole.
+message ModelTiering {
+  string fast_root = 1;
+  // Empty when cold_peer is set.
+  string cold_root = 2;
+  // Peer whose cold storage this node uses.
+  string cold_peer = 3;
+  // Units that peers send to this node's cold storage now or did just before.
+  repeated ModelIntake intakes = 4;
+  // Minutes a unit must be unchanged before it may move to cold storage.
+  int32 settle_min = 5;
+  // A command to mount cold storage is configured.
+  bool mount_command = 6;
+  // Directories that peers may read here.
+  repeated string serves = 7;
+  // Peers' directories that models may come from.
+  repeated string sources = 8;
+  repeated ModelTierHold holds = 9;
+  repeated string warnings = 10;
+  // Tiering is off: units say what it would do.
+  bool preview = 11;
+  repeated ModelTierUnit units = 12;
+  // Why units is missing.
+  string preview_error = 13;
+  // Oldest first.
+  repeated ModelMove recent_moves = 14;
+}
+
+// ModelIntake is a unit that a peer sends to this node's cold storage.
+message ModelIntake {
+  string id = 1;
+  string peer = 2;
+  string unit = 3;
+  // For example "checking", "copying", "done", "refused", "failed" or
+  // "cancelled".
+  string state = 4;
+  // Cold storage had every file already.
+  bool already = 5;
+  // Set when it is done; 0 with already.
+  optional int64 copied_bytes = 6;
+  int64 done_bytes = 7;
+  int64 total_bytes = 8;
+  // Why it was refused or failed: a code, and in words.
+  string code = 9;
+  string detail = 10;
+  google.protobuf.Timestamp since = 11;
+}
+
+// ModelTierHold keeps a unit in place while a peer copies it.
+message ModelTierHold {
+  string id = 1;
+  string unit = 2;
+  // "cold" or "fast".
+  string root = 3;
+  // Address the request came from.
+  string peer = 4;
+  google.protobuf.Timestamp since = 5;
+  // Seconds without a heartbeat after which it ends.
+  int32 ttl_s = 6;
+}
+
+// ModelTierUnit is a unit on the fast storage.
+message ModelTierUnit {
+  // Path relative to the fast directory.
+  string rel = 1;
+  int64 bytes = 2;
+  google.protobuf.Timestamp last_use = 3;
+  // Where last_use comes from: "job" or "files".
+  string last_use_from = 4;
+  // Why it must stay, in words. Empty: it may move.
+  string pin = 5;
+  // 1 moves first. 0: it does not move.
+  int32 retire_order = 6;
+  // Cold storage has all of it. Unset (null today): not known.
+  optional bool on_cold = 7;
+}
+
+// ModelMove is one move of a unit.
+message ModelMove {
+  string unit = 1;
+  // "retire" (to cold storage) or "stage" (to fast storage).
+  string direction = 2;
+  int64 bytes = 3;
+  double seconds = 4;
+  google.protobuf.Timestamp at = 5;
+  string why = 6;
+  // Why it did not happen.
+  string skipped = 7;
+  string peer = 8;
+  // 0: the target had every file. Unset: not known, or skipped.
+  optional int64 copied_bytes = 9;
+}
+
+// NfsMount is a configured NFS mount and its state.
+message NfsMount {
+  string name = 1;
+  string mount_point = 2;
+  bool mounted = 3;
+  // For example "rdma" or "tcp".
+  string active_transport = 4;
+  string source = 5;
+  string options = 6;
+  string error = 7;
+}
+
+// ListNfsMountsResponse is the answer of GET /v1/storage/nfs and POST
+// /v1/storage/nfs/mount.
+message ListNfsMountsResponse {
+  repeated NfsMount mounts = 1;
+}
+
+// MountNfsRequest is the optional body of POST /v1/storage/nfs/mount.
+message MountNfsRequest {
+  // Empty: all.
+  string name = 1;
+}
+
+// UnmountNfsRequest is the optional body of POST /v1/storage/nfs/unmount.
+message UnmountNfsRequest {
+  // Empty: all.
+  string name = 1;
+  // Detach now and clean up when the mount is no longer in use.
+  bool lazy = 2;
+}
+
+// UnmountNfsResponse is the answer of POST /v1/storage/nfs/unmount.
+message UnmountNfsResponse {
+  // "unmounted".
+  string status = 1;
+}

@@ -1,0 +1,1 @@
+{"id":"img_sync_1","op":"sync","ref":"registry.example/app:1","peer":"node-b","link":"direct","status":"done","result":{"ref":"registry.example/app:1","id":"sha256:1234","source":"peer:node-b","pulled_at":"2026-12-17T08:30:05Z"},"started_at":"2026-12-17T08:30:00Z","finished_at":"2026-12-17T08:30:05Z"}

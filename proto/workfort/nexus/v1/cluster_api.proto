@@ -1,0 +1,256 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/nexus/v1/job_api.proto";
+import "workfort/nexus/v1/queue_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus's cluster endpoints for web UIs and CLIs (source: Nexus
+// scheduler/internal/infra/httpapi/cluster_control.go and
+// internal/infra/consensus). The other /v1/cluster routes are calls between the
+// nodes of one cluster. Errors are a workfort.common.v1.Problem.
+//
+// REST:
+//   GET  /v1/cluster/consensus         -> ConsensusStatus
+//   GET  /v1/cluster/links             -> ListClusterLinksResponse
+//   GET  /v1/cluster/state             -> ClusterStateSnapshot
+//   POST /v1/cluster/schedule-preview
+//        PreviewScheduleRequest -> PreviewScheduleResponse
+//
+// Times named updated_at and started_at in ClusterStateSnapshot are Unix times in
+// milliseconds.
+
+// ConsensusStatus is this node's view of the cluster's leader election.
+message ConsensusStatus {
+  // False: the node runs on its own.
+  bool enabled = 1;
+  uint64 term = 2;
+  // This node leads.
+  bool leader = 3;
+  string leader_id = 4;
+  uint64 commit_index = 5;
+  // This node has the cluster's shared address.
+  bool holding_vip = 6;
+  string vip_cidr = 7;
+}
+
+// ListClusterLinksResponse is the answer of GET /v1/cluster/links.
+message ListClusterLinksResponse {
+  // The configured links with their health now.
+  repeated MachineLinkPair links = 1;
+  // By node name.
+  map<string, NodeRdmaObservation> observations = 2;
+}
+
+// NodeRdmaObservation is what a node last saw of its own RDMA ports.
+message NodeRdmaObservation {
+  string node = 1;
+  google.protobuf.Timestamp observed_at = 2;
+  repeated RdmaPortHealth ports = 3;
+  // The check failed, so every RDMA link of the node counts as down.
+  string error = 4;
+}
+
+// RdmaPortHealth is an RDMA port as its node tells the others.
+message RdmaPortHealth {
+  string ibdev = 1;
+  string pci_addr = 2;
+  string node_guid = 3;
+  // "PORT_ACTIVE" when it is up.
+  string state = 4;
+  // Unset: not measured.
+  optional double measured_gbps = 5;
+}
+
+// PreviewScheduleRequest asks where a job would run. Nothing is scheduled.
+message PreviewScheduleRequest {
+  PlacementRequest request = 1;
+  repeated NodeCapacity nodes = 2;
+}
+
+// PlacementRequest is what a job needs.
+message PlacementRequest {
+  string job_id = 1;
+  int32 memory_gib = 2;
+  int32 node_count = 3;
+  // Needs its nodes for itself.
+  bool exclusive = 4;
+  bool preemptible = 5;
+  repeated JobToleration tolerations = 6;
+  // Needs the host's network.
+  bool host_network = 7;
+  // Runs in a cloud pool.
+  bool cloud = 8;
+  google.protobuf.Timestamp submitted_at = 9;
+  int32 priority = 10;
+}
+
+// NodeCapacity is the memory of a node and what uses it.
+message NodeCapacity {
+  string name = 1;
+  int32 capacity_gib = 2;
+  int32 reserved_system_gib = 3;
+  int32 used_ordinary_gib = 4;
+  int32 used_preemptible_gib = 5;
+  // Lent by the node's desktop.
+  int32 lent_gib = 6;
+  // ID of the job that the node is kept free for.
+  string reserved_for_job = 7;
+  // ID of the job that has the node for itself.
+  string exclusive_job = 8;
+  repeated NodeAssignment running_jobs = 9;
+  MachineSchedule schedule = 10;
+}
+
+// NodeAssignment is a job that runs on a node.
+message NodeAssignment {
+  string job_id = 1;
+  int32 memory_gib = 2;
+  bool preemptible = 3;
+  // Uses lent memory.
+  bool uses_borrowed = 4;
+}
+
+// PreviewScheduleResponse is where the job would run.
+message PreviewScheduleResponse {
+  // "schedule", "reserve" (keep nodes free for it) or "wait".
+  string action = 1;
+  repeated string nodes = 2;
+  // Preemptible jobs that would be stopped.
+  repeated string evict_preemptible_ids = 3;
+  string reason = 4;
+}
+
+// ClusterStateSnapshot is everything the cluster replicates.
+message ClusterStateSnapshot {
+  repeated ClusterNode nodes = 1;
+  repeated ClusterJob jobs = 2;
+  repeated ClusterVm vms = 3;
+  repeated ClusterVmName vm_names = 4;
+  repeated ClusterMove moves = 5;
+  repeated ClusterDrive drives = 6;
+  repeated ClusterNetwork networks = 7;
+  repeated ClusterConfigSection config = 8;
+  repeated ClusterKeyValue kv = 9;
+}
+
+// ClusterNode is a member of the cluster.
+message ClusterNode {
+  string id = 1;
+  uint64 raft_id = 2;
+  string addr = 3;
+  repeated string fallback_addrs = 4;
+  // Site the node is in.
+  string zone = 5;
+  // "voter", "witness" or "non_voter".
+  string role = 6;
+  bool ephemeral = 7;
+  map<string, string> labels = 8;
+  // Taints as text, unlike MachineTaint.
+  repeated string taints = 9;
+  bool cordoned = 10;
+  bool draining = 11;
+  int64 updated_at = 12;
+  // It left the cluster. The record stays so that raft_id is never used again.
+  bool removed = 13;
+}
+
+// ClusterJob is a job that the cluster placed.
+message ClusterJob {
+  string job_id = 1;
+  string status = 2;
+  string assigned_node = 3;
+  // Any JSON.
+  google.protobuf.Value payload = 4;
+  int64 updated_at = 5;
+}
+
+// ClusterVm is a VM as the cluster knows it.
+message ClusterVm {
+  string id = 1;
+  string node_id = 2;
+  string name = 3;
+  string state = 4;
+  string image = 5;
+  string runtime = 6;
+  string ip = 7;
+  string network_id = 8;
+  // Any JSON.
+  google.protobuf.Value meta = 9;
+  int64 updated_at = 10;
+  // The only node that may start the VM.
+  string owner_node = 11;
+  // Goes up when owner_node changes.
+  uint64 epoch = 12;
+  // Open move of the VM.
+  string move_id = 13;
+}
+
+// ClusterVmName reserves a VM name in the whole cluster.
+message ClusterVmName {
+  string name = 1;
+  string vm_id = 2;
+}
+
+// ClusterMove is a move of a VM to another node.
+message ClusterMove {
+  string id = 1;
+  string vm_id = 2;
+  string from = 3;
+  string to = 4;
+  uint64 epoch = 5;
+  // For example "begun".
+  string phase = 6;
+  int64 started_at = 7;
+  // "none", "committed" or "aborted".
+  string decided = 8;
+  int64 updated_at = 9;
+}
+
+// ClusterDrive is a drive as the cluster knows it.
+message ClusterDrive {
+  string id = 1;
+  string node_id = 2;
+  string name = 3;
+  uint64 size_bytes = 4;
+  string mount_path = 5;
+  // VM that writes to it, or else one that reads it.
+  string vm_id = 6;
+  int64 updated_at = 7;
+}
+
+// ClusterNetwork is a virtual network as the cluster knows it.
+message ClusterNetwork {
+  string id = 1;
+  string node_id = 2;
+  string name = 3;
+  string cidr = 4;
+  string gateway = 5;
+  string bridge_name = 6;
+  string isolation = 7;
+  bool vpn_expose = 8;
+  // JSON of the rules.
+  google.protobuf.Value firewall_rules = 9;
+  int64 updated_at = 10;
+}
+
+// ClusterConfigSection is a config section that all nodes share.
+message ClusterConfigSection {
+  // For example "cloud_pools".
+  string section = 1;
+  // JSON of the section; see config_api.proto.
+  google.protobuf.Value body = 2;
+  int64 updated_at = 3;
+}
+
+// ClusterKeyValue is any other replicated value.
+message ClusterKeyValue {
+  string key = 1;
+  // Any JSON.
+  google.protobuf.Value value = 2;
+  int64 updated_at = 3;
+}

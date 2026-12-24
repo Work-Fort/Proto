@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Provisioning templates: scripts that set up a VM that runs an init system
+// (source: Nexus internal/infra/httpapi/handler.go). {ref} is an ID or a name.
+//
+// REST (Nexus):
+//   GET    /v1/templates        -> bare array of ProvisioningTemplate
+//   POST   /v1/templates        CreateProvisioningTemplateRequest
+//                               -> ProvisioningTemplate (201)
+//   GET    /v1/templates/{ref}  -> ProvisioningTemplate
+//   PUT    /v1/templates/{ref}  UpdateProvisioningTemplateRequest
+//                               -> ProvisioningTemplate
+//   DELETE /v1/templates/{ref}  no bodies
+//
+// The bare array becomes ListProvisioningTemplatesResponse
+// (docs/service-calls.md, "Bare arrays").
+
+// ProvisioningTemplate is a script for one Linux distribution.
+message ProvisioningTemplate {
+  string id = 1;
+  string name = 2;
+  // The ID in /etc/os-release, for example "debian".
+  string distro = 3;
+  string script = 4;
+  // RFC 3339.
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+// ListProvisioningTemplatesResponse is the wrapper that GET /v1/templates moves
+// to.
+message ListProvisioningTemplatesResponse {
+  repeated ProvisioningTemplate templates = 1;
+}
+
+// CreateProvisioningTemplateRequest is the body of POST /v1/templates. No field
+// may be empty.
+message CreateProvisioningTemplateRequest {
+  string name = 1;
+  string distro = 2;
+  string script = 3;
+}
+
+// UpdateProvisioningTemplateRequest is the body of PUT /v1/templates/{ref}.
+// Empty and missing fields stay as they are.
+message UpdateProvisioningTemplateRequest {
+  string name = 1;
+  string distro = 2;
+  string script = 3;
+}

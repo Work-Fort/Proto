@@ -275,6 +275,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/team_record.json` | `workfort.hive.v1.TeamRecord` (`GET /v1/teams/{id}`) |
 | `hive/v1/project_record.json` | `workfort.hive.v1.ProjectRecord` (`GET /v1/projects/{id}`) |
 | `hive/v1/task_record.json` | `workfort.hive.v1.TaskRecord` (`GET /v1/tasks/{id}`) |
+| `nexus/v1/replace_vm_env_request.json` | `workfort.nexus.v1.ReplaceVmEnvRequest` (`PUT /v1/vms/{id}/env`: removes every variable) |
+| `nexus/v1/set_vm_resources_request.json` | `workfort.nexus.v1.SetVmResourcesRequest` (`PUT /v1/vms/{id}/resources`: no CPU limit, memory unchanged) |
+| `nexus/v1/drive_snapshot.json` | `workfort.nexus.v1.DriveSnapshot` (`GET /v1/drive-snapshots/{id}`: a deleted snapshot of a deleted drive) |
+| `nexus/v1/update_drive_snapshot_schedule_request.json` | `workfort.nexus.v1.UpdateDriveSnapshotScheduleRequest` (`PATCH /v1/drive-snapshot-schedules/{id}`: paused, new selector, no age limit) |
+| `nexus/v1/virtual_network.json` | `workfort.nexus.v1.VirtualNetwork` (`GET /v1/networks/{id}`: with a port range rule) |
+| `nexus/v1/image_task.json` | `workfort.nexus.v1.ImageTask` (`GET /v1/images/tasks/{id}`: a finished sync from another node) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
@@ -308,6 +314,22 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
 | `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
+| `nexus/v1/list_jobs_response.json` | `workfort.nexus.v1.ListJobsResponse` (`GET /v1/jobs`: a running job on an engine and a pending one that waits for it) |
+| `nexus/v1/queue_state.json` | `workfort.nexus.v1.QueueState` (`GET /v1/queue`: a running job, a build and a reservation) |
+| `nexus/v1/set_job_priority_request.json` | `workfort.nexus.v1.SetJobPriorityRequest` (`PUT /v1/jobs/{id}/priority`: priority 0 is still sent) |
+| `nexus/v1/reserve_queue_request.json` | `workfort.nexus.v1.ReserveQueueRequest` (`POST /v1/queue/reservation`: no grace period) |
+| `nexus/v1/import_server_states_request.json` | `workfort.nexus.v1.ImportServerStatesRequest` (`POST /v1/state/import`: the baseline becomes the default) |
+| `nexus/v1/machine_usage_report.json` | `workfort.nexus.v1.MachineUsageReport` (`GET /v1/usage`: one lane, energy not known) |
+| `nexus/v1/list_nexus_api_keys_response.json` | `workfort.nexus.v1.ListNexusApiKeysResponse` (`GET /v1/admin/keys`; one revoked key) |
+| `nexus/v1/set_nexus_policy_request.json` | `workfort.nexus.v1.SetNexusPolicyRequest` (`PUT /v1/admin/policy`; dry run, only on top of revision 0) |
+| `nexus/v1/create_webhook_subscription_request.json` | `workfort.nexus.v1.CreateWebhookSubscriptionRequest` (`POST /v1/admin/webhooks`; Nexus makes the secret) |
+| `nexus/v1/nexus_health.json` | `workfort.nexus.v1.NexusHealth` (`GET /health`; degraded) |
+| `nexus/v1/disk_status.json` | `workfort.nexus.v1.DiskStatus` (`GET /v1/disk`; tiering preview) |
+| `nexus/v1/evacuate_node_request.json` | `workfort.nexus.v1.EvacuateNodeRequest` (`POST /v1/node/evacuate`; jobs stay) |
+| `nexus/v1/node_status.json` | `workfort.nexus.v1.NodeStatus` (`GET /v1/node/status`; a cordoned leader on its fallback link) |
+| `nexus/v1/node_publish_settings.json` | `workfort.nexus.v1.NodePublishSettings` (`PUT /v1/node/publish`) |
+| `nexus/v1/preview_schedule_request.json` | `workfort.nexus.v1.PreviewScheduleRequest` (`POST /v1/cluster/schedule-preview`) |
+| `nexus/v1/import_nexus_config_request.json` | `workfort.nexus.v1.ImportNexusConfigRequest` (`POST /v1/config/import`; replaces everything) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |
