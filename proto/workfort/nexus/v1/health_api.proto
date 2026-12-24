@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus's health endpoints (source: Nexus internal/infra/httpapi/handler.go and
+// scheduler/internal/infra/httpapi/api.go).
+//
+// REST:
+//   GET /health           -> NexusHealth (200; 218 degraded; 503 unhealthy)
+//   GET /v1/health        -> NexusHealth, only status (200; 503 unhealthy)
+//   GET /v1/health/leader -> NexusLeaderHealth (200 on the leader, else 503)
+
+// NexusHealth is the state of the daemon.
+message NexusHealth {
+  string version = 1;
+  // "healthy", "degraded" or "unhealthy".
+  string status = 2;
+  // By name of the check.
+  map<string, NexusHealthCheck> checks = 3;
+}
+
+// NexusHealthCheck is the last result of one check.
+message NexusHealthCheck {
+  // As in NexusHealth, or "pending" before the first run.
+  string status = 1;
+  string message = 2;
+}
+
+// NexusLeaderHealth says whether this node leads the cluster.
+message NexusLeaderHealth {
+  // "leader", "standby", "standalone" (no cluster) or "unhealthy".
+  string status = 1;
+  // Also true for "standalone".
+  bool leader = 2;
+  // Only in a cluster.
+  string leader_id = 3;
+  uint64 term = 4;
+}

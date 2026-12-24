@@ -1,0 +1,1 @@
+{"request":{"job_id":"job-1","memory_gib":16,"tolerations":[{"key":"gpu","operator":"Exists"}],"submitted_at":"2026-12-17T08:30:00Z"},"nodes":[{"name":"node-a","capacity_gib":64,"used_ordinary_gib":8,"schedule":{"name":"node-a"}}]}

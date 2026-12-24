@@ -89,6 +89,8 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Hive `GET /v1/teams/{id}/members` | `TeamMember` | `ListTeamMembersResponse` |
 | Hive `GET /v1/teams/{id}/tasks` | `TaskRecord` | `ListTasksResponse` |
 | Hive `GET /v1/tool-sets` | `ToolSet` | `ListToolSetsResponse` |
+| Nexus `GET` and `PUT /v1/config/cluster-links` | `ClusterLinkPairConfig` | `ClusterLinksConfig` |
+| Nexus `GET` and `PUT /v1/config/listen` | string | `ListenConfig` |
 | Nexus `GET /v1/devices` | `HostDevice` | `ListHostDevicesResponse` |
 | Nexus `GET /v1/drive-snapshot-schedules` | `DriveSnapshotSchedule` | `ListDriveSnapshotSchedulesResponse` |
 | Nexus `GET /v1/drive-snapshots` | `DriveSnapshot` | `ListDriveSnapshotsResponse` |
@@ -119,6 +121,9 @@ after the window (`"weekly": {...}`), in the report and in each project. A messa
 cannot describe such keys, and readers ignore them. Decode the value under each
 `windows[].id` with `WindowReport`, or `ProjectWindowUsage` in a project, until
 Allot sends the maps `window_reports` and `window_usage`.
+
+Nexus's `GET` and `PUT /v1/config/cloud_pools` are an object with the pool names as
+keys. Decode each value with `CloudPoolConfig` until Nexus moves to `CloudPoolsConfig`.
 
 ### Before a writer switches
 
@@ -199,11 +204,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
-| Nexus | 253 | 127 | 56 | 70 |
+| Nexus | 253 | 197 | 56 | 0 |
 | Combine | 138 | 98 | 16 | 24 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 595 | 164 | 167 |
+| **All** | 926 | 665 | 164 | 97 |
 
 ### Flow
 
@@ -587,28 +592,28 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 | Method | Path | Type, or why none |
 | --- | --- | --- |
-| GET | `/health` | **Missing**: wi_c9cbdc3e |
+| GET | `/health` | `NexusHealth` |
 | GET | `/ui/` | None: not JSON: logs, files, archives, streams, web assets |
 | GET | `/ui/health` | `ServiceManifest` |
-| GET | `/v1/admin/keys` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/admin/keys` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/admin/keys/register` | **Missing**: wi_c9cbdc3e |
-| DELETE | `/v1/admin/keys/{id}` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/policy` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/admin/policy` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/policy/revisions` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/policy/revisions/{revision}` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/admin/policy/rollback` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/admin/reload` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/webhooks` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/admin/webhooks` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/webhooks/{id}` | **Missing**: wi_c9cbdc3e |
-| DELETE | `/v1/admin/webhooks/{id}` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/admin/webhooks/{id}/deliveries` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/keys` | `ListNexusApiKeysResponse` |
+| POST | `/v1/admin/keys` | `CreateNexusApiKeyRequest` → `CreateNexusApiKeyResponse` |
+| POST | `/v1/admin/keys/register` | `RegisterNexusApiKeyRequest` → `NexusApiKey` |
+| DELETE | `/v1/admin/keys/{id}` | `RevokeNexusApiKeyResponse` |
+| GET | `/v1/admin/policy` | `NexusPolicyRevision` |
+| PUT | `/v1/admin/policy` | `SetNexusPolicyRequest`, or the policy itself as text → `SetNexusPolicyResponse` |
+| GET | `/v1/admin/policy/revisions` | `ListNexusPolicyRevisionsResponse` |
+| GET | `/v1/admin/policy/revisions/{revision}` | `NexusPolicyRevision` |
+| POST | `/v1/admin/policy/rollback` | `RollbackNexusPolicyRequest` → `SetNexusPolicyResponse` |
+| POST | `/v1/admin/reload` | `ReloadNexusConfigResponse` |
+| GET | `/v1/admin/webhooks` | `ListWebhookSubscriptionsResponse` |
+| POST | `/v1/admin/webhooks` | `CreateWebhookSubscriptionRequest` → `CreateWebhookSubscriptionResponse` |
+| GET | `/v1/admin/webhooks/{id}` | `WebhookSubscription` |
+| DELETE | `/v1/admin/webhooks/{id}` | `DeleteWebhookSubscriptionResponse` |
+| GET | `/v1/admin/webhooks/{id}/deliveries` | `ListWebhookDeliveriesResponse` |
 | POST | `/v1/admin/webhooks/{id}/replay` | `ReplayWebhookResponse` |
 | POST | `/v1/artifacts/oci/pull` | `PullOciArtifactRequest` → `PullOciArtifactResponse` |
 | POST | `/v1/artifacts/oci/push` | `PushOciArtifactRequest` → `PushOciArtifactResponse` |
-| GET | `/v1/auth/me` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/auth/me` | `NexusCaller` |
 | POST | `/v1/build-groups/plan` | `PlanBuildGroupRequest` → `PlanBuildGroupResponse` |
 | GET | `/v1/build-groups/{id}` | `BuildGroupSummary` |
 | GET | `/v1/bundles` | `ListStagedBundlesResponse` |
@@ -620,54 +625,54 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/changes` | `WaitQueueChangeResponse` |
 | GET | `/v1/claims` | `MachineClaims` |
 | POST | `/v1/claims` | `SubmitJobRequest` → `MachineClaims` |
-| GET | `/v1/cluster/consensus` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/cluster/links` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/cluster/consensus` | `ConsensusStatus` |
+| GET | `/v1/cluster/links` | `ListClusterLinksResponse` |
 | POST | `/v1/cluster/members` | None: between nodes of one Nexus cluster, so the same service |
 | DELETE | `/v1/cluster/members/{id}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/cluster/placed` | None: between nodes of one Nexus cluster, so the same service |
 | POST | `/v1/cluster/placed/{id}/cancel` | None: between nodes of one Nexus cluster, so the same service |
 | POST | `/v1/cluster/placements` | None: between nodes of one Nexus cluster, so the same service |
-| POST | `/v1/cluster/schedule-preview` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/cluster/state` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/cluster/schedule-preview` | `PreviewScheduleRequest` → `PreviewScheduleResponse` |
+| GET | `/v1/cluster/state` | `ClusterStateSnapshot` |
 | POST | `/v1/cluster/sync` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/commands` | `SlashCommandManifest` |
 | GET | `/v1/commands/cluster` | `SlashCommandAnswer` |
-| GET | `/v1/config` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/baseline` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/baseline` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/builds` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/builds` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/cloud_pools` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/cloud_pools` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/cluster` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/cluster` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/cluster-links` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/cluster-links` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/engines` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/engines/{name}` | **Missing**: wi_c9cbdc3e |
-| DELETE | `/v1/config/engines/{name}` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/gpu-clocks` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/gpu-clocks` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/config/import` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/listen` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/listen` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/memory` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/memory` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/peers` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/peers` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/config/tools` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/config/tools/{name}` | **Missing**: wi_c9cbdc3e |
-| DELETE | `/v1/config/tools/{name}` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/daemon/restart` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/daemon/stop` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config` | `NexusConfig` |
+| GET | `/v1/config/baseline` | `BaselineConfig` |
+| PUT | `/v1/config/baseline` | `BaselineConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/builds` | `BuildsConfig` |
+| PUT | `/v1/config/builds` | `BuildsConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/cloud_pools` | object of pool name to `CloudPoolConfig` |
+| PUT | `/v1/config/cloud_pools` | object of pool name to `CloudPoolConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/cluster` | `ClusterConfig` |
+| PUT | `/v1/config/cluster` | `ClusterConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/cluster-links` | bare array of `ClusterLinkPairConfig` |
+| PUT | `/v1/config/cluster-links` | bare array of `ClusterLinkPairConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/engines` | `ListEngineConfigsResponse` |
+| PUT | `/v1/config/engines/{name}` | `EngineConfig` → `PutNamedConfigResponse` |
+| DELETE | `/v1/config/engines/{name}` | `DeleteNamedConfigResponse` |
+| GET | `/v1/config/gpu-clocks` | `GpuClocksConfig` |
+| PUT | `/v1/config/gpu-clocks` | `GpuClocksConfig` → `PutConfigSectionResponse` |
+| POST | `/v1/config/import` | `ImportNexusConfigRequest` → `ImportNexusConfigResponse` |
+| GET | `/v1/config/listen` | bare array of strings |
+| PUT | `/v1/config/listen` | bare array of strings → `PutConfigSectionResponse` |
+| GET | `/v1/config/memory` | `MemoryConfig` |
+| PUT | `/v1/config/memory` | `MemoryConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/peers` | `PeersConfig` |
+| PUT | `/v1/config/peers` | `PeersConfig` → `PutConfigSectionResponse` |
+| GET | `/v1/config/tools` | `ListToolConfigsResponse` |
+| PUT | `/v1/config/tools/{name}` | `ToolConfig` → `PutNamedConfigResponse` |
+| DELETE | `/v1/config/tools/{name}` | `DeleteNamedConfigResponse` |
+| POST | `/v1/daemon/restart` | `RestartNexusDaemonResponse` |
+| POST | `/v1/daemon/stop` | `StopNexusDaemonResponse` |
 | GET | `/v1/devices` | bare array of `HostDevice` |
 | POST | `/v1/devices` | `CreateHostDeviceRequest` → `HostDevice` |
 | GET | `/v1/devices/{id}` | `HostDevice` |
 | DELETE | `/v1/devices/{id}` | None: no JSON body |
 | POST | `/v1/devices/{id}/attach` | `AttachHostDeviceRequest` → `VmOperationStatus` |
 | POST | `/v1/devices/{id}/detach` | `VmOperationStatus` |
-| GET | `/v1/disk` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/disk/scan` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/disk` | `DiskStatus` |
+| POST | `/v1/disk/scan` | `DiskStatus` |
 | GET | `/v1/drive-snapshot-schedules` | bare array of `DriveSnapshotSchedule` |
 | POST | `/v1/drive-snapshot-schedules` | `CreateDriveSnapshotScheduleRequest` → `DriveSnapshotSchedule` |
 | GET | `/v1/drive-snapshot-schedules/{id}` | `DriveSnapshotSchedule` |
@@ -698,8 +703,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/engine-states/{name}/resolve` | `ResolveEngineStateRequest` → `ResolveEngineStateResponse` |
 | POST | `/v1/engine-states/{name}/verify` | `EngineState` |
 | any | `/v1/gossip/` | None: between nodes of one Nexus cluster, so the same service |
-| GET | `/v1/health` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/health/leader` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/health` | `NexusHealth` |
+| GET | `/v1/health/leader` | `NexusLeaderHealth` |
 | GET | `/v1/images` | `ListImagesResponse` |
 | GET | `/v1/images/export` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/images/import` | None: not JSON: logs, files, archives, streams, web assets |
@@ -732,20 +737,20 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/networks/{id}` | `VirtualNetwork` |
 | DELETE | `/v1/networks/{id}` | None: no JSON body |
 | PUT | `/v1/networks/{id}/policy` | `SetVirtualNetworkPolicyRequest` → `VirtualNetwork` |
-| POST | `/v1/node/cordon` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/drain` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/evacuate` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/lend` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/link-mode` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/cordon` | `SetNodeCordonRequest` → `MachineSchedule` |
+| POST | `/v1/node/drain` | `DrainNodeRequest` → `DrainNodeResponse` |
+| POST | `/v1/node/evacuate` | `EvacuateNodeRequest` → `EvacuateNodeResponse` |
+| POST | `/v1/node/lend` | `NodeLendStatus` |
+| POST | `/v1/node/link-mode` | `SetNodeLinkModeRequest` → `NodeLinkStatus` |
 | GET | `/v1/node/logs` | None: not JSON: logs, files, archives, streams, web assets |
-| GET | `/v1/node/publish` | **Missing**: wi_c9cbdc3e |
-| PUT | `/v1/node/publish` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/reclaim` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/reconcile` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/node/status` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/node/taints` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/node/telemetry` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/notify/test` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/node/publish` | `NodePublishStatus` |
+| PUT | `/v1/node/publish` | `NodePublishSettings` → `NodePublishStatus` |
+| POST | `/v1/node/reclaim` | `NodeLendStatus` |
+| POST | `/v1/node/reconcile` | `ReconcileNodeResponse` |
+| GET | `/v1/node/status` | `NodeStatus` |
+| POST | `/v1/node/taints` | `SetNodeTaintsRequest` → `MachineSchedule` |
+| GET | `/v1/node/telemetry` | `NodeTelemetry` |
+| POST | `/v1/notify/test` | `TestNotificationResponse` |
 | GET | `/v1/peers` | `ListPeersResponse` |
 | any | `/v1/peers/{name}/{rest...}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/prometheus/targets` | None: read by Prometheus service discovery |
@@ -760,7 +765,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | any | `/v1/raft/msg` | None: between nodes of one Nexus cluster, so the same service |
 | POST | `/v1/rdma/gangs` | None: between nodes of one Nexus cluster, so the same service |
 | DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
-| GET | `/v1/rdma/ports` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/rdma/ports` | `ListRdmaPortsResponse` |
 | GET | `/v1/remote-devices` | `RemoteDeviceList` |
 | GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
@@ -775,9 +780,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/states/{name}` | `ServerState` |
 | PUT | `/v1/states/{name}` | `SetServerStateRequest` → `SetServerStateResponse` |
 | DELETE | `/v1/states/{name}` | `RemoveServerStateResponse` |
-| GET | `/v1/storage/nfs` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/storage/nfs/mount` | **Missing**: wi_c9cbdc3e |
-| POST | `/v1/storage/nfs/unmount` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/storage/nfs` | `ListNfsMountsResponse` |
+| POST | `/v1/storage/nfs/mount` | `MountNfsRequest` → `ListNfsMountsResponse` |
+| POST | `/v1/storage/nfs/unmount` | `UnmountNfsRequest` → `UnmountNfsResponse` |
 | any | `/v1/storage/receive` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/templates` | bare array of `ProvisioningTemplate` |
 | POST | `/v1/templates` | `CreateProvisioningTemplateRequest` → `ProvisioningTemplate` |
@@ -1165,8 +1170,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
   lists them all. Flow's, Hive's and Pylon's have types. The work for the others:
-  - Nexus: `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device
-    leases).
+  - Nexus: `wi_6bc36160` (device leases).
   - Combine: `wi_bb1a4dbe` (policy, keys, user).
   - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
     handles, preferences), `wi_a3404714` (webhook `PATCH`).

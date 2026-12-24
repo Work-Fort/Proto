@@ -320,6 +320,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/reserve_queue_request.json` | `workfort.nexus.v1.ReserveQueueRequest` (`POST /v1/queue/reservation`: no grace period) |
 | `nexus/v1/import_server_states_request.json` | `workfort.nexus.v1.ImportServerStatesRequest` (`POST /v1/state/import`: the baseline becomes the default) |
 | `nexus/v1/machine_usage_report.json` | `workfort.nexus.v1.MachineUsageReport` (`GET /v1/usage`: one lane, energy not known) |
+| `nexus/v1/list_nexus_api_keys_response.json` | `workfort.nexus.v1.ListNexusApiKeysResponse` (`GET /v1/admin/keys`; one revoked key) |
+| `nexus/v1/set_nexus_policy_request.json` | `workfort.nexus.v1.SetNexusPolicyRequest` (`PUT /v1/admin/policy`; dry run, only on top of revision 0) |
+| `nexus/v1/create_webhook_subscription_request.json` | `workfort.nexus.v1.CreateWebhookSubscriptionRequest` (`POST /v1/admin/webhooks`; Nexus makes the secret) |
+| `nexus/v1/nexus_health.json` | `workfort.nexus.v1.NexusHealth` (`GET /health`; degraded) |
+| `nexus/v1/disk_status.json` | `workfort.nexus.v1.DiskStatus` (`GET /v1/disk`; tiering preview) |
+| `nexus/v1/evacuate_node_request.json` | `workfort.nexus.v1.EvacuateNodeRequest` (`POST /v1/node/evacuate`; jobs stay) |
+| `nexus/v1/node_status.json` | `workfort.nexus.v1.NodeStatus` (`GET /v1/node/status`; a cordoned leader on its fallback link) |
+| `nexus/v1/node_publish_settings.json` | `workfort.nexus.v1.NodePublishSettings` (`PUT /v1/node/publish`) |
+| `nexus/v1/preview_schedule_request.json` | `workfort.nexus.v1.PreviewScheduleRequest` (`POST /v1/cluster/schedule-preview`) |
+| `nexus/v1/import_nexus_config_request.json` | `workfort.nexus.v1.ImportNexusConfigRequest` (`POST /v1/config/import`; replaces everything) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

@@ -146,6 +146,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range hiveClientSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range nexusAdminSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range nexusVmDaemonSamples() {
 		samples[name] = msg
 	}
