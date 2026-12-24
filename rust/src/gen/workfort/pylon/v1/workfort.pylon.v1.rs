@@ -337,7 +337,8 @@ pub struct AppControl {
     #[prost(string, tag="2")]
     pub action: ::prost::alloc::string::String,
 }
-/// AppAccessError is the body of a refused launch or redeem request.
+/// AppAccessError is the body of a refused launch, redeem or browser check
+/// request (browser_check.proto).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AppAccessError {
     /// Open lowercase code; see the error codes at the top of this file.

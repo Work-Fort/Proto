@@ -419,7 +419,8 @@ func (x *AppControl) GetAction() string {
 	return ""
 }
 
-// AppAccessError is the body of a refused launch or redeem request.
+// AppAccessError is the body of a refused launch, redeem or browser check
+// request (browser_check.proto).
 type AppAccessError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open lowercase code; see the error codes at the top of this file.

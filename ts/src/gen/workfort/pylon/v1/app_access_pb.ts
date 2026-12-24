@@ -267,7 +267,8 @@ export const AppControlSchema: GenMessage<AppControl> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_app_access, 4);
 
 /**
- * AppAccessError is the body of a refused launch or redeem request.
+ * AppAccessError is the body of a refused launch, redeem or browser check
+ * request (browser_check.proto).
  *
  * @generated from message workfort.pylon.v1.AppAccessError
  */
