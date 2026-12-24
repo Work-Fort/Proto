@@ -23,6 +23,69 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// WebBundleChannelKind says what a channel is for. Each channel of an app has
+// its own kind. The channel "live" is a release channel and any other channel
+// is a test channel, until the owning team changes it with
+// SetWebBundleVisibilityRequest. Never guess the kind from the channel's name:
+// read it from the answer.
+//
+// A test channel can't be "signed_in". A change that would leave a channel
+// both test and signed_in is refused with 409 test_channel and changes
+// nothing, whichever of the two is being changed.
+type WebBundleChannelKind int32
+
+const (
+	// In answers: read this, and any unknown value, as a test channel, never as
+	// a release channel. In SetWebBundleVisibilityRequest: leave the kind as it
+	// is.
+	WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED WebBundleChannelKind = 0
+	// Builds for the app's users.
+	WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_RELEASE WebBundleChannelKind = 1
+	// Builds for trying out, seen by the owning team only.
+	WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_TEST WebBundleChannelKind = 2
+)
+
+// Enum value maps for WebBundleChannelKind.
+var (
+	WebBundleChannelKind_name = map[int32]string{
+		0: "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED",
+		1: "WEB_BUNDLE_CHANNEL_KIND_RELEASE",
+		2: "WEB_BUNDLE_CHANNEL_KIND_TEST",
+	}
+	WebBundleChannelKind_value = map[string]int32{
+		"WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED": 0,
+		"WEB_BUNDLE_CHANNEL_KIND_RELEASE":     1,
+		"WEB_BUNDLE_CHANNEL_KIND_TEST":        2,
+	}
+)
+
+func (x WebBundleChannelKind) Enum() *WebBundleChannelKind {
+	p := new(WebBundleChannelKind)
+	*p = x
+	return p
+}
+
+func (x WebBundleChannelKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WebBundleChannelKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_combine_v1_web_bundle_proto_enumTypes[0].Descriptor()
+}
+
+func (WebBundleChannelKind) Type() protoreflect.EnumType {
+	return &file_workfort_combine_v1_web_bundle_proto_enumTypes[0]
+}
+
+func (x WebBundleChannelKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WebBundleChannelKind.Descriptor instead.
+func (WebBundleChannelKind) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{0}
+}
+
 // WebBundleFile is one entry of the file index.
 type WebBundleFile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -989,7 +1052,10 @@ type WebBundlePromotion struct {
 	PromotedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=promoted_at,json=promotedAt,proto3" json:"promoted_at,omitempty"`
 	// Stable app ID, unique in the project. It never changes when the app is
 	// renamed. See "App ID and the deprecated game_id" above.
-	AppId         string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	AppId string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	// Kind of the channel. Combine always fills it in. Read unspecified or
+	// unknown as test, never as release.
+	Kind          WebBundleChannelKind `protobuf:"varint,9,opt,name=kind,proto3,enum=workfort.combine.v1.WebBundleChannelKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1079,6 +1145,13 @@ func (x *WebBundlePromotion) GetAppId() string {
 		return x.AppId
 	}
 	return ""
+}
+
+func (x *WebBundlePromotion) GetKind() WebBundleChannelKind {
+	if x != nil {
+		return x.Kind
+	}
+	return WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED
 }
 
 // PromoteWebBundleRequest makes a build live on a channel. Rollback is the
@@ -1200,7 +1273,10 @@ type WebBundleVisibility struct {
 	CanChange bool `protobuf:"varint,7,opt,name=can_change,json=canChange,proto3" json:"can_change,omitempty"`
 	// Stable app ID, unique in the project. It never changes when the app is
 	// renamed. See "App ID and the deprecated game_id" above.
-	AppId         string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	AppId string `protobuf:"bytes,8,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	// Kind of the channel. Combine always fills it in, also when nobody ever set
+	// it. Read unspecified or unknown as test, never as release.
+	Kind          WebBundleChannelKind `protobuf:"varint,9,opt,name=kind,proto3,enum=workfort.combine.v1.WebBundleChannelKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1290,6 +1366,13 @@ func (x *WebBundleVisibility) GetAppId() string {
 		return x.AppId
 	}
 	return ""
+}
+
+func (x *WebBundleVisibility) GetKind() WebBundleChannelKind {
+	if x != nil {
+		return x.Kind
+	}
+	return WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED
 }
 
 // GetWebBundleVisibilityRequest reads the setting of one channel of an app.
@@ -1419,7 +1502,7 @@ func (x *GetWebBundleVisibilityResponse) GetVisibility() *WebBundleVisibility {
 
 // SetWebBundleVisibilityRequest changes the setting of one channel of an app.
 // Other channels keep theirs. app_id (or, during the migration,
-// game_id), project_id, channel and visibility are required.
+// game_id), project_id, channel and visibility are required; kind is not.
 type SetWebBundleVisibilityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID.
@@ -1436,7 +1519,12 @@ type SetWebBundleVisibilityRequest struct {
 	Visibility string `protobuf:"bytes,4,opt,name=visibility,proto3" json:"visibility,omitempty"`
 	// Stable app ID, unique in the project. It never changes when the app is
 	// renamed. See "App ID and the deprecated game_id" above.
-	AppId         string `protobuf:"bytes,5,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	AppId string `protobuf:"bytes,5,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	// New kind of the channel. Unspecified means leave the kind as it is, so an
+	// older client that doesn't send it never changes a channel. A request that
+	// would leave the channel both test and "signed_in" is refused with 409
+	// test_channel and changes nothing.
+	Kind          WebBundleChannelKind `protobuf:"varint,6,opt,name=kind,proto3,enum=workfort.combine.v1.WebBundleChannelKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1505,6 +1593,13 @@ func (x *SetWebBundleVisibilityRequest) GetAppId() string {
 		return x.AppId
 	}
 	return ""
+}
+
+func (x *SetWebBundleVisibilityRequest) GetKind() WebBundleChannelKind {
+	if x != nil {
+		return x.Kind
+	}
+	return WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED
 }
 
 // SetWebBundleVisibilityResponse carries the setting after the change.
@@ -1725,9 +1820,11 @@ func (x *ListPromotedWebBundlesResponse) GetNextPageToken() string {
 // project and team names are there for every caller who may see the app, also
 // outside the owning team, so a launcher needs no access to Hive.
 type PromotedWebBundle struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Promotion *WebBundlePromotion    `protobuf:"bytes,1,opt,name=promotion,proto3" json:"promotion,omitempty"`
-	Launch    *WebBundleLaunch       `protobuf:"bytes,2,opt,name=launch,proto3" json:"launch,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Also says whether the channel is a release or a test channel
+	// (WebBundlePromotion.kind).
+	Promotion *WebBundlePromotion `protobuf:"bytes,1,opt,name=promotion,proto3" json:"promotion,omitempty"`
+	Launch    *WebBundleLaunch    `protobuf:"bytes,2,opt,name=launch,proto3" json:"launch,omitempty"`
 	// Who may see the app on this entry's channel: "team" or "signed_in". Read
 	// an empty or unknown value as "team".
 	Visibility string `protobuf:"bytes,3,opt,name=visibility,proto3" json:"visibility,omitempty"`
@@ -2312,7 +2409,7 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x06digest\x18\x05 \x01(\tR\x06digest\x12;\n" +
 	"\x17expected_prior_revision\x18\x06 \x01(\x03H\x00R\x15expectedPriorRevision\x88\x01\x01\x12\x15\n" +
 	"\x06app_id\x18\a \x01(\tR\x05appIdB\x1a\n" +
-	"\x18_expected_prior_revision\"\x91\x02\n" +
+	"\x18_expected_prior_revision\"\xd0\x02\n" +
 	"\x12WebBundlePromotion\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
@@ -2324,11 +2421,12 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"source_sha\x18\x06 \x01(\tR\tsourceSha\x12;\n" +
 	"\vpromoted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"promotedAt\x12\x15\n" +
-	"\x06app_id\x18\b \x01(\tR\x05appId\"^\n" +
+	"\x06app_id\x18\b \x01(\tR\x05appId\x12=\n" +
+	"\x04kind\x18\t \x01(\x0e2).workfort.combine.v1.WebBundleChannelKindR\x04kind\"^\n" +
 	"\x17PromoteWebBundleRequest\x12C\n" +
 	"\x06target\x18\x01 \x01(\v2+.workfort.combine.v1.WebBundleReleaseTargetR\x06target\"a\n" +
 	"\x18PromoteWebBundleResponse\x12E\n" +
-	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\xb9\x02\n" +
+	"\tpromotion\x18\x01 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\tpromotion\"\xf8\x02\n" +
 	"\x13WebBundleVisibility\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
@@ -2343,7 +2441,8 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
 	"can_change\x18\a \x01(\bR\tcanChange\x12\x15\n" +
-	"\x06app_id\x18\b \x01(\tR\x05appId\"\x8c\x01\n" +
+	"\x06app_id\x18\b \x01(\tR\x05appId\x12=\n" +
+	"\x04kind\x18\t \x01(\x0e2).workfort.combine.v1.WebBundleChannelKindR\x04kind\"\x8c\x01\n" +
 	"\x1dGetWebBundleVisibilityRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
@@ -2353,7 +2452,7 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x1eGetWebBundleVisibilityResponse\x12H\n" +
 	"\n" +
 	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
-	"visibility\"\xac\x01\n" +
+	"visibility\"\xeb\x01\n" +
 	"\x1dSetWebBundleVisibilityRequest\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x1b\n" +
@@ -2362,7 +2461,8 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\n" +
 	"visibility\x18\x04 \x01(\tR\n" +
 	"visibility\x12\x15\n" +
-	"\x06app_id\x18\x05 \x01(\tR\x05appId\"j\n" +
+	"\x06app_id\x18\x05 \x01(\tR\x05appId\x12=\n" +
+	"\x04kind\x18\x06 \x01(\x0e2).workfort.combine.v1.WebBundleChannelKindR\x04kind\"j\n" +
 	"\x1eSetWebBundleVisibilityResponse\x12H\n" +
 	"\n" +
 	"visibility\x18\x01 \x01(\v2(.workfort.combine.v1.WebBundleVisibilityR\n" +
@@ -2423,7 +2523,11 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12T\n" +
 	"\x11current_promotion\x18\x03 \x01(\v2'.workfort.combine.v1.WebBundlePromotionR\x10currentPromotion\x12P\n" +
-	"\x10existing_receipt\x18\x04 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\x0fexistingReceiptBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
+	"\x10existing_receipt\x18\x04 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\x0fexistingReceipt*\x86\x01\n" +
+	"\x14WebBundleChannelKind\x12'\n" +
+	"#WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fWEB_BUNDLE_CHANNEL_KIND_RELEASE\x10\x01\x12 \n" +
+	"\x1cWEB_BUNDLE_CHANNEL_KIND_TEST\x10\x02BAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
 
 var (
 	file_workfort_combine_v1_web_bundle_proto_rawDescOnce sync.Once
@@ -2437,72 +2541,77 @@ func file_workfort_combine_v1_web_bundle_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_web_bundle_proto_rawDescData
 }
 
+var file_workfort_combine_v1_web_bundle_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_workfort_combine_v1_web_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_workfort_combine_v1_web_bundle_proto_goTypes = []any{
-	(*WebBundleFile)(nil),                   // 0: workfort.combine.v1.WebBundleFile
-	(*WebBundleLaunch)(nil),                 // 1: workfort.combine.v1.WebBundleLaunch
-	(*WebBundleControl)(nil),                // 2: workfort.combine.v1.WebBundleControl
-	(*WebBundleManifest)(nil),               // 3: workfort.combine.v1.WebBundleManifest
-	(*BeginWebBundleUploadRequest)(nil),     // 4: workfort.combine.v1.BeginWebBundleUploadRequest
-	(*UploadOwner)(nil),                     // 5: workfort.combine.v1.UploadOwner
-	(*BeginWebBundleUploadResponse)(nil),    // 6: workfort.combine.v1.BeginWebBundleUploadResponse
-	(*UploadWebBundleFileRequest)(nil),      // 7: workfort.combine.v1.UploadWebBundleFileRequest
-	(*UploadWebBundleFileResponse)(nil),     // 8: workfort.combine.v1.UploadWebBundleFileResponse
-	(*CompleteWebBundleUploadRequest)(nil),  // 9: workfort.combine.v1.CompleteWebBundleUploadRequest
-	(*CompleteWebBundleUploadResponse)(nil), // 10: workfort.combine.v1.CompleteWebBundleUploadResponse
-	(*WebBundleReceipt)(nil),                // 11: workfort.combine.v1.WebBundleReceipt
-	(*WebBundleReleaseTarget)(nil),          // 12: workfort.combine.v1.WebBundleReleaseTarget
-	(*WebBundlePromotion)(nil),              // 13: workfort.combine.v1.WebBundlePromotion
-	(*PromoteWebBundleRequest)(nil),         // 14: workfort.combine.v1.PromoteWebBundleRequest
-	(*PromoteWebBundleResponse)(nil),        // 15: workfort.combine.v1.PromoteWebBundleResponse
-	(*WebBundleVisibility)(nil),             // 16: workfort.combine.v1.WebBundleVisibility
-	(*GetWebBundleVisibilityRequest)(nil),   // 17: workfort.combine.v1.GetWebBundleVisibilityRequest
-	(*GetWebBundleVisibilityResponse)(nil),  // 18: workfort.combine.v1.GetWebBundleVisibilityResponse
-	(*SetWebBundleVisibilityRequest)(nil),   // 19: workfort.combine.v1.SetWebBundleVisibilityRequest
-	(*SetWebBundleVisibilityResponse)(nil),  // 20: workfort.combine.v1.SetWebBundleVisibilityResponse
-	(*ListPromotedWebBundlesRequest)(nil),   // 21: workfort.combine.v1.ListPromotedWebBundlesRequest
-	(*ListPromotedWebBundlesResponse)(nil),  // 22: workfort.combine.v1.ListPromotedWebBundlesResponse
-	(*PromotedWebBundle)(nil),               // 23: workfort.combine.v1.PromotedWebBundle
-	(*ListWebBundleBuildsRequest)(nil),      // 24: workfort.combine.v1.ListWebBundleBuildsRequest
-	(*ListWebBundleBuildsResponse)(nil),     // 25: workfort.combine.v1.ListWebBundleBuildsResponse
-	(*WebBundleBuild)(nil),                  // 26: workfort.combine.v1.WebBundleBuild
-	(*CleanUpWebBundlesResponse)(nil),       // 27: workfort.combine.v1.CleanUpWebBundlesResponse
-	(*RemovedWebBundle)(nil),                // 28: workfort.combine.v1.RemovedWebBundle
-	(*WebBundleError)(nil),                  // 29: workfort.combine.v1.WebBundleError
-	(*timestamppb.Timestamp)(nil),           // 30: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                     // 31: workfort.common.v1.ActorRef
+	(WebBundleChannelKind)(0),               // 0: workfort.combine.v1.WebBundleChannelKind
+	(*WebBundleFile)(nil),                   // 1: workfort.combine.v1.WebBundleFile
+	(*WebBundleLaunch)(nil),                 // 2: workfort.combine.v1.WebBundleLaunch
+	(*WebBundleControl)(nil),                // 3: workfort.combine.v1.WebBundleControl
+	(*WebBundleManifest)(nil),               // 4: workfort.combine.v1.WebBundleManifest
+	(*BeginWebBundleUploadRequest)(nil),     // 5: workfort.combine.v1.BeginWebBundleUploadRequest
+	(*UploadOwner)(nil),                     // 6: workfort.combine.v1.UploadOwner
+	(*BeginWebBundleUploadResponse)(nil),    // 7: workfort.combine.v1.BeginWebBundleUploadResponse
+	(*UploadWebBundleFileRequest)(nil),      // 8: workfort.combine.v1.UploadWebBundleFileRequest
+	(*UploadWebBundleFileResponse)(nil),     // 9: workfort.combine.v1.UploadWebBundleFileResponse
+	(*CompleteWebBundleUploadRequest)(nil),  // 10: workfort.combine.v1.CompleteWebBundleUploadRequest
+	(*CompleteWebBundleUploadResponse)(nil), // 11: workfort.combine.v1.CompleteWebBundleUploadResponse
+	(*WebBundleReceipt)(nil),                // 12: workfort.combine.v1.WebBundleReceipt
+	(*WebBundleReleaseTarget)(nil),          // 13: workfort.combine.v1.WebBundleReleaseTarget
+	(*WebBundlePromotion)(nil),              // 14: workfort.combine.v1.WebBundlePromotion
+	(*PromoteWebBundleRequest)(nil),         // 15: workfort.combine.v1.PromoteWebBundleRequest
+	(*PromoteWebBundleResponse)(nil),        // 16: workfort.combine.v1.PromoteWebBundleResponse
+	(*WebBundleVisibility)(nil),             // 17: workfort.combine.v1.WebBundleVisibility
+	(*GetWebBundleVisibilityRequest)(nil),   // 18: workfort.combine.v1.GetWebBundleVisibilityRequest
+	(*GetWebBundleVisibilityResponse)(nil),  // 19: workfort.combine.v1.GetWebBundleVisibilityResponse
+	(*SetWebBundleVisibilityRequest)(nil),   // 20: workfort.combine.v1.SetWebBundleVisibilityRequest
+	(*SetWebBundleVisibilityResponse)(nil),  // 21: workfort.combine.v1.SetWebBundleVisibilityResponse
+	(*ListPromotedWebBundlesRequest)(nil),   // 22: workfort.combine.v1.ListPromotedWebBundlesRequest
+	(*ListPromotedWebBundlesResponse)(nil),  // 23: workfort.combine.v1.ListPromotedWebBundlesResponse
+	(*PromotedWebBundle)(nil),               // 24: workfort.combine.v1.PromotedWebBundle
+	(*ListWebBundleBuildsRequest)(nil),      // 25: workfort.combine.v1.ListWebBundleBuildsRequest
+	(*ListWebBundleBuildsResponse)(nil),     // 26: workfort.combine.v1.ListWebBundleBuildsResponse
+	(*WebBundleBuild)(nil),                  // 27: workfort.combine.v1.WebBundleBuild
+	(*CleanUpWebBundlesResponse)(nil),       // 28: workfort.combine.v1.CleanUpWebBundlesResponse
+	(*RemovedWebBundle)(nil),                // 29: workfort.combine.v1.RemovedWebBundle
+	(*WebBundleError)(nil),                  // 30: workfort.combine.v1.WebBundleError
+	(*timestamppb.Timestamp)(nil),           // 31: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                     // 32: workfort.common.v1.ActorRef
 }
 var file_workfort_combine_v1_web_bundle_proto_depIdxs = []int32{
-	2,  // 0: workfort.combine.v1.WebBundleLaunch.controls:type_name -> workfort.combine.v1.WebBundleControl
-	0,  // 1: workfort.combine.v1.WebBundleManifest.files:type_name -> workfort.combine.v1.WebBundleFile
-	1,  // 2: workfort.combine.v1.WebBundleManifest.launch:type_name -> workfort.combine.v1.WebBundleLaunch
-	3,  // 3: workfort.combine.v1.BeginWebBundleUploadRequest.manifest:type_name -> workfort.combine.v1.WebBundleManifest
-	5,  // 4: workfort.combine.v1.BeginWebBundleUploadRequest.owner:type_name -> workfort.combine.v1.UploadOwner
-	30, // 5: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 6: workfort.combine.v1.BeginWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	11, // 7: workfort.combine.v1.CompleteWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	30, // 8: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
-	30, // 9: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
-	12, // 10: workfort.combine.v1.PromoteWebBundleRequest.target:type_name -> workfort.combine.v1.WebBundleReleaseTarget
-	13, // 11: workfort.combine.v1.PromoteWebBundleResponse.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	31, // 12: workfort.combine.v1.WebBundleVisibility.updated_by:type_name -> workfort.common.v1.ActorRef
-	30, // 13: workfort.combine.v1.WebBundleVisibility.updated_at:type_name -> google.protobuf.Timestamp
-	16, // 14: workfort.combine.v1.GetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
-	16, // 15: workfort.combine.v1.SetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
-	23, // 16: workfort.combine.v1.ListPromotedWebBundlesResponse.bundles:type_name -> workfort.combine.v1.PromotedWebBundle
-	13, // 17: workfort.combine.v1.PromotedWebBundle.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	1,  // 18: workfort.combine.v1.PromotedWebBundle.launch:type_name -> workfort.combine.v1.WebBundleLaunch
-	26, // 19: workfort.combine.v1.ListWebBundleBuildsResponse.builds:type_name -> workfort.combine.v1.WebBundleBuild
-	11, // 20: workfort.combine.v1.WebBundleBuild.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	28, // 21: workfort.combine.v1.CleanUpWebBundlesResponse.removed:type_name -> workfort.combine.v1.RemovedWebBundle
-	30, // 22: workfort.combine.v1.RemovedWebBundle.uploaded_at:type_name -> google.protobuf.Timestamp
-	13, // 23: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	11, // 24: workfort.combine.v1.WebBundleError.existing_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	3,  // 0: workfort.combine.v1.WebBundleLaunch.controls:type_name -> workfort.combine.v1.WebBundleControl
+	1,  // 1: workfort.combine.v1.WebBundleManifest.files:type_name -> workfort.combine.v1.WebBundleFile
+	2,  // 2: workfort.combine.v1.WebBundleManifest.launch:type_name -> workfort.combine.v1.WebBundleLaunch
+	4,  // 3: workfort.combine.v1.BeginWebBundleUploadRequest.manifest:type_name -> workfort.combine.v1.WebBundleManifest
+	6,  // 4: workfort.combine.v1.BeginWebBundleUploadRequest.owner:type_name -> workfort.combine.v1.UploadOwner
+	31, // 5: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	12, // 6: workfort.combine.v1.BeginWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	12, // 7: workfort.combine.v1.CompleteWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	31, // 8: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
+	31, // 9: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
+	0,  // 10: workfort.combine.v1.WebBundlePromotion.kind:type_name -> workfort.combine.v1.WebBundleChannelKind
+	13, // 11: workfort.combine.v1.PromoteWebBundleRequest.target:type_name -> workfort.combine.v1.WebBundleReleaseTarget
+	14, // 12: workfort.combine.v1.PromoteWebBundleResponse.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	32, // 13: workfort.combine.v1.WebBundleVisibility.updated_by:type_name -> workfort.common.v1.ActorRef
+	31, // 14: workfort.combine.v1.WebBundleVisibility.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 15: workfort.combine.v1.WebBundleVisibility.kind:type_name -> workfort.combine.v1.WebBundleChannelKind
+	17, // 16: workfort.combine.v1.GetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
+	0,  // 17: workfort.combine.v1.SetWebBundleVisibilityRequest.kind:type_name -> workfort.combine.v1.WebBundleChannelKind
+	17, // 18: workfort.combine.v1.SetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
+	24, // 19: workfort.combine.v1.ListPromotedWebBundlesResponse.bundles:type_name -> workfort.combine.v1.PromotedWebBundle
+	14, // 20: workfort.combine.v1.PromotedWebBundle.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	2,  // 21: workfort.combine.v1.PromotedWebBundle.launch:type_name -> workfort.combine.v1.WebBundleLaunch
+	27, // 22: workfort.combine.v1.ListWebBundleBuildsResponse.builds:type_name -> workfort.combine.v1.WebBundleBuild
+	12, // 23: workfort.combine.v1.WebBundleBuild.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	29, // 24: workfort.combine.v1.CleanUpWebBundlesResponse.removed:type_name -> workfort.combine.v1.RemovedWebBundle
+	31, // 25: workfort.combine.v1.RemovedWebBundle.uploaded_at:type_name -> google.protobuf.Timestamp
+	14, // 26: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	12, // 27: workfort.combine.v1.WebBundleError.existing_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_web_bundle_proto_init() }
@@ -2517,13 +2626,14 @@ func file_workfort_combine_v1_web_bundle_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_web_bundle_proto_rawDesc), len(file_workfort_combine_v1_web_bundle_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_workfort_combine_v1_web_bundle_proto_goTypes,
 		DependencyIndexes: file_workfort_combine_v1_web_bundle_proto_depIdxs,
+		EnumInfos:         file_workfort_combine_v1_web_bundle_proto_enumTypes,
 		MessageInfos:      file_workfort_combine_v1_web_bundle_proto_msgTypes,
 	}.Build()
 	File_workfort_combine_v1_web_bundle_proto = out.File

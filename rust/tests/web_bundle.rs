@@ -156,6 +156,28 @@ fn visibility() {
 }
 
 #[test]
+fn channel_kind() {
+    let resp: PromoteWebBundleResponse = sample("combine/v1/promote_web_bundle_response.json");
+    assert_eq!(resp.promotion.unwrap().kind(), WebBundleChannelKind::Release);
+    let setting: GetWebBundleVisibilityResponse =
+        sample("combine/v1/get_web_bundle_visibility_response_default.json");
+    assert_eq!(setting.visibility.unwrap().kind(), WebBundleChannelKind::Test);
+    let change: SetWebBundleVisibilityRequest =
+        sample("combine/v1/set_web_bundle_visibility_request_kind.json");
+    assert_eq!(change.kind(), WebBundleChannelKind::Test);
+
+    // Missing: unspecified, never release.
+    let older: SetWebBundleVisibilityRequest =
+        sample("combine/v1/set_web_bundle_visibility_request.json");
+    assert_eq!(older.kind(), WebBundleChannelKind::Unspecified);
+    let promotion: WebBundlePromotion = from_wire_json(r#"{"channel":"live"}"#).unwrap();
+    assert_eq!(promotion.kind(), WebBundleChannelKind::Unspecified);
+
+    let refused: WebBundleError = sample("combine/v1/web_bundle_error_test_channel.json");
+    assert_eq!(refused.code, "test_channel");
+}
+
+#[test]
 fn job_conflict_returns_the_receipt() {
     let error: WebBundleError = sample("combine/v1/web_bundle_error_job_conflict.json");
     assert_eq!(error.code, "job_conflict");

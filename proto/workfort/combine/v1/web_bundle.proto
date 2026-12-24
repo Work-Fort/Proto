@@ -109,6 +109,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //   no_receipt      422   promotion target without a receipt for the same
 //                         project, app, source SHA and digest
 //   stale_revision  409   expected_prior_revision isn't the current revision
+//   test_channel    409   the change would leave a channel both a test channel
+//                         and signed_in; nothing is changed
 //
 // A caller without access to a project gets the service's usual permission
 // error, not one of these codes. For an upload that is 403 forbidden, and an
@@ -310,6 +312,26 @@ message WebBundleReceipt {
 // Promotion: which build of an app is live on a channel. Flow decides,
 // Combine stores.
 
+// WebBundleChannelKind says what a channel is for. Each channel of an app has
+// its own kind. The channel "live" is a release channel and any other channel
+// is a test channel, until the owning team changes it with
+// SetWebBundleVisibilityRequest. Never guess the kind from the channel's name:
+// read it from the answer.
+//
+// A test channel can't be "signed_in". A change that would leave a channel
+// both test and signed_in is refused with 409 test_channel and changes
+// nothing, whichever of the two is being changed.
+enum WebBundleChannelKind {
+  // In answers: read this, and any unknown value, as a test channel, never as
+  // a release channel. In SetWebBundleVisibilityRequest: leave the kind as it
+  // is.
+  WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED = 0;
+  // Builds for the app's users.
+  WEB_BUNDLE_CHANNEL_KIND_RELEASE = 1;
+  // Builds for trying out, seen by the owning team only.
+  WEB_BUNDLE_CHANNEL_KIND_TEST = 2;
+}
+
 // WebBundleReleaseTarget is everything a promotion is approved for. Flow
 // saves it when a work item enters the gate (workfort.flow.v1.WorkItemGate)
 // and sends exactly the same target to Combine after approval.
@@ -358,6 +380,9 @@ message WebBundlePromotion {
   // Stable app ID, unique in the project. It never changes when the app is
   // renamed. See "App ID and the deprecated game_id" above.
   string app_id = 8;
+  // Kind of the channel. Combine always fills it in. Read unspecified or
+  // unknown as test, never as release.
+  WebBundleChannelKind kind = 9;
 }
 
 // PromoteWebBundleRequest makes a build live on a channel. Rollback is the
@@ -387,6 +412,8 @@ message PromoteWebBundleResponse {
 // Each channel has its own setting, so opening one channel never opens
 // another. It covers the builds that are or were promoted on that channel;
 // builds that were never promoted on it stay with the owning team.
+//
+// Only a release channel can be signed_in; see WebBundleChannelKind.
 
 // WebBundleVisibility is the setting for one project, app and channel.
 message WebBundleVisibility {
@@ -411,6 +438,9 @@ message WebBundleVisibility {
   // Stable app ID, unique in the project. It never changes when the app is
   // renamed. See "App ID and the deprecated game_id" above.
   string app_id = 8;
+  // Kind of the channel. Combine always fills it in, also when nobody ever set
+  // it. Read unspecified or unknown as test, never as release.
+  WebBundleChannelKind kind = 9;
 }
 
 // GetWebBundleVisibilityRequest reads the setting of one channel of an app.
@@ -436,7 +466,7 @@ message GetWebBundleVisibilityResponse {
 
 // SetWebBundleVisibilityRequest changes the setting of one channel of an app.
 // Other channels keep theirs. app_id (or, during the migration,
-// game_id), project_id, channel and visibility are required.
+// game_id), project_id, channel and visibility are required; kind is not.
 message SetWebBundleVisibilityRequest {
   // Hive project ID.
   string project_id = 1;
@@ -451,6 +481,11 @@ message SetWebBundleVisibilityRequest {
   // Stable app ID, unique in the project. It never changes when the app is
   // renamed. See "App ID and the deprecated game_id" above.
   string app_id = 5;
+  // New kind of the channel. Unspecified means leave the kind as it is, so an
+  // older client that doesn't send it never changes a channel. A request that
+  // would leave the channel both test and "signed_in" is refused with 409
+  // test_channel and changes nothing.
+  WebBundleChannelKind kind = 6;
 }
 
 // SetWebBundleVisibilityResponse carries the setting after the change.
@@ -505,6 +540,8 @@ message ListPromotedWebBundlesResponse {
 // project and team names are there for every caller who may see the app, also
 // outside the owning team, so a launcher needs no access to Hive.
 message PromotedWebBundle {
+  // Also says whether the channel is a release or a test channel
+  // (WebBundlePromotion.kind).
   WebBundlePromotion promotion = 1;
   WebBundleLaunch launch = 2;
   // Who may see the app on this entry's channel: "team" or "signed_in". Read
