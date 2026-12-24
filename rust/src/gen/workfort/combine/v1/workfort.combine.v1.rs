@@ -653,10 +653,11 @@ pub struct DeclineAppStateInvitationResponse {
 pub struct ApiError {
     #[prost(string, tag="1")]
     pub error: ::prost::alloc::string::String,
-    /// Upstream pull request calls only: "forbidden", "head_sha_mismatch",
+    /// Open string. Upstream pull request calls: "forbidden", "head_sha_mismatch",
     /// "already_merged", "not_mergeable", "merge_method_not_allowed",
     /// "invalid_request", "not_found", "forge_access_denied", "rate_limited",
-    /// "unsupported", "timeout" or "forge_error".
+    /// "unsupported", "timeout" or "forge_error". Settings calls: the codes in
+    /// settings.proto. Other calls send none.
     #[prost(string, tag="2")]
     pub code: ::prost::alloc::string::String,
     /// With head_sha_mismatch: the pull request's head now.
@@ -1129,6 +1130,154 @@ pub struct CloseUpstreamPullRequestRequest {
     pub comment: ::prost::alloc::string::String,
     #[prost(string, tag="2")]
     pub on_behalf_of: ::prost::alloc::string::String,
+}
+/// Setting is one setting and the value in effect.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Setting {
+    /// Stable name, such as "git_maintenance_workers".
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// Always text, whatever the type, in canonical form. Always set, also when it
+    /// is empty. With error set: the unusable text found in the database.
+    #[prost(string, optional, tag="2")]
+    pub value: ::core::option::Option<::prost::alloc::string::String>,
+    /// Where the value comes from, highest precedence first: "database", "flag",
+    /// "environment", "config_file" or "default". Open string.
+    #[prost(string, tag="3")]
+    pub source: ::prost::alloc::string::String,
+    /// The value without any configuration. Always set, also when it is empty.
+    #[prost(string, optional, tag="4")]
+    pub default: ::core::option::Option<::prost::alloc::string::String>,
+    /// What the setting does and which values it accepts, for people.
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// Set if the value in the database is unusable: why. Not a refused call.
+    #[prost(string, tag="6")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(enumeration="SettingValueType", tag="7")]
+    pub value_type: i32,
+    /// With SETTING_VALUE_TYPE_CHOICE: every accepted value.
+    #[prost(string, repeated, tag="8")]
+    pub allowed_values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListSettingsResponse is the answer of GET /api/v1/settings. Combine sends a
+/// bare array today; see docs/service-calls.md, "Bare arrays".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSettingsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub settings: ::prost::alloc::vec::Vec<Setting>,
+}
+/// UpdateSettingRequest is the body of PUT /api/v1/settings/{key}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateSettingRequest {
+    /// Required, always text: "4", not 4. An empty value is a real value (it clears
+    /// a list), so an absent one is refused with invalid_request.
+    #[prost(string, optional, tag="1")]
+    pub value: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SettingChange is one saved change, from the audit trail.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SettingChange {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub key: ::prost::alloc::string::String,
+    /// Empty if the database had no value, or an empty one.
+    #[prost(string, tag="3")]
+    pub old_value: ::prost::alloc::string::String,
+    /// Empty if the change cleared the setting.
+    #[prost(string, tag="4")]
+    pub new_value: ::prost::alloc::string::String,
+    /// Who made the change: identity-provider subject and display name.
+    #[prost(string, tag="5")]
+    pub actor_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub actor_name: ::prost::alloc::string::String,
+    /// How the actor signed in, such as "oidc", or what made the change without a
+    /// sign-in, such as "startup-import". Open string.
+    #[prost(string, tag="7")]
+    pub auth_method: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListSettingChangesResponse is the answer of GET /api/v1/settings/changes:
+/// the latest 500 changes, newest first. Combine sends a bare array today; see
+/// docs/service-calls.md, "Bare arrays".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSettingChangesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub changes: ::prost::alloc::vec::Vec<SettingChange>,
+}
+// Combine's runtime settings: operational values kept in its database, which
+// administrators change without a restart. Bootstrap and access-control options
+// (listen addresses, file paths, sign-in, anonymous access) are not here.
+//
+//    GET /api/v1/settings          ListSettingsResponse
+//    GET /api/v1/settings/{key}    Setting
+//    PUT /api/v1/settings/{key}    UpdateSettingRequest, answers Setting
+//    GET /api/v1/settings/changes  ListSettingChangesResponse
+//
+// The GET calls take no body or query. All calls need policy:admin.
+//
+// A refused call answers ApiError, with one of these codes (open strings):
+//
+//    code               HTTP  meaning
+//    invalid_request    400   the body is not an UpdateSettingRequest with a value
+//    invalid_setting    400   the value breaks a rule of the setting; ApiError.error
+//                             names the setting and the rule, and nothing was saved
+//    forbidden          403   the caller doesn't hold policy:admin
+//    setting_not_found  404   no such setting, or not one this API manages
+//    internal           500   the settings could not be read or saved
+
+/// SettingValueType says how to read and edit the text of a value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SettingValueType {
+    /// The server is older than this field. Treat the value as text.
+    Unspecified = 0,
+    /// Free text, or a list whose format the description gives.
+    Text = 1,
+    /// Whole decimal number, such as "4".
+    Integer = 2,
+    /// Go duration, such as "30s" or "1h0m0s".
+    Duration = 3,
+    /// Five-field cron expression, a descriptor such as "@daily" or "@every 1h",
+    /// or "disabled".
+    Schedule = 4,
+    /// Size with a unit, such as "100GiB".
+    Size = 5,
+    /// One of Setting.allowed_values.
+    Choice = 6,
+}
+impl SettingValueType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SETTING_VALUE_TYPE_UNSPECIFIED",
+            Self::Text => "SETTING_VALUE_TYPE_TEXT",
+            Self::Integer => "SETTING_VALUE_TYPE_INTEGER",
+            Self::Duration => "SETTING_VALUE_TYPE_DURATION",
+            Self::Schedule => "SETTING_VALUE_TYPE_SCHEDULE",
+            Self::Size => "SETTING_VALUE_TYPE_SIZE",
+            Self::Choice => "SETTING_VALUE_TYPE_CHOICE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SETTING_VALUE_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SETTING_VALUE_TYPE_TEXT" => Some(Self::Text),
+            "SETTING_VALUE_TYPE_INTEGER" => Some(Self::Integer),
+            "SETTING_VALUE_TYPE_DURATION" => Some(Self::Duration),
+            "SETTING_VALUE_TYPE_SCHEDULE" => Some(Self::Schedule),
+            "SETTING_VALUE_TYPE_SIZE" => Some(Self::Size),
+            "SETTING_VALUE_TYPE_CHOICE" => Some(Self::Choice),
+            _ => None,
+        }
+    }
 }
 // This package is Git/forge scoped: it models Combine's upstream forge event
 // feed and its native repository Standard Webhooks payloads. Kinds, actions,

@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Combine's runtime settings: operational values kept in its database, which
+// administrators change without a restart. Bootstrap and access-control options
+// (listen addresses, file paths, sign-in, anonymous access) are not here.
+//
+//   GET /api/v1/settings          ListSettingsResponse
+//   GET /api/v1/settings/{key}    Setting
+//   PUT /api/v1/settings/{key}    UpdateSettingRequest, answers Setting
+//   GET /api/v1/settings/changes  ListSettingChangesResponse
+//
+// The GET calls take no body or query. All calls need policy:admin.
+//
+// A refused call answers ApiError, with one of these codes (open strings):
+//
+//   code               HTTP  meaning
+//   invalid_request    400   the body is not an UpdateSettingRequest with a value
+//   invalid_setting    400   the value breaks a rule of the setting; ApiError.error
+//                            names the setting and the rule, and nothing was saved
+//   forbidden          403   the caller doesn't hold policy:admin
+//   setting_not_found  404   no such setting, or not one this API manages
+//   internal           500   the settings could not be read or saved
+
+// SettingValueType says how to read and edit the text of a value.
+enum SettingValueType {
+  // The server is older than this field. Treat the value as text.
+  SETTING_VALUE_TYPE_UNSPECIFIED = 0;
+  // Free text, or a list whose format the description gives.
+  SETTING_VALUE_TYPE_TEXT = 1;
+  // Whole decimal number, such as "4".
+  SETTING_VALUE_TYPE_INTEGER = 2;
+  // Go duration, such as "30s" or "1h0m0s".
+  SETTING_VALUE_TYPE_DURATION = 3;
+  // Five-field cron expression, a descriptor such as "@daily" or "@every 1h",
+  // or "disabled".
+  SETTING_VALUE_TYPE_SCHEDULE = 4;
+  // Size with a unit, such as "100GiB".
+  SETTING_VALUE_TYPE_SIZE = 5;
+  // One of Setting.allowed_values.
+  SETTING_VALUE_TYPE_CHOICE = 6;
+}
+
+// Setting is one setting and the value in effect.
+message Setting {
+  // Stable name, such as "git_maintenance_workers".
+  string key = 1;
+  // Always text, whatever the type, in canonical form. Always set, also when it
+  // is empty. With error set: the unusable text found in the database.
+  optional string value = 2;
+  // Where the value comes from, highest precedence first: "database", "flag",
+  // "environment", "config_file" or "default". Open string.
+  string source = 3;
+  // The value without any configuration. Always set, also when it is empty.
+  optional string default = 4;
+  // What the setting does and which values it accepts, for people.
+  string description = 5;
+  // Set if the value in the database is unusable: why. Not a refused call.
+  string error = 6;
+  SettingValueType value_type = 7;
+  // With SETTING_VALUE_TYPE_CHOICE: every accepted value.
+  repeated string allowed_values = 8;
+}
+
+// ListSettingsResponse is the answer of GET /api/v1/settings. Combine sends a
+// bare array today; see docs/service-calls.md, "Bare arrays".
+message ListSettingsResponse {
+  repeated Setting settings = 1;
+}
+
+// UpdateSettingRequest is the body of PUT /api/v1/settings/{key}.
+message UpdateSettingRequest {
+  // Required, always text: "4", not 4. An empty value is a real value (it clears
+  // a list), so an absent one is refused with invalid_request.
+  optional string value = 1;
+}
+
+// SettingChange is one saved change, from the audit trail.
+message SettingChange {
+  string id = 1;
+  string key = 2;
+  // Empty if the database had no value, or an empty one.
+  string old_value = 3;
+  // Empty if the change cleared the setting.
+  string new_value = 4;
+  // Who made the change: identity-provider subject and display name.
+  string actor_id = 5;
+  string actor_name = 6;
+  // How the actor signed in, such as "oidc", or what made the change without a
+  // sign-in, such as "startup-import". Open string.
+  string auth_method = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// ListSettingChangesResponse is the answer of GET /api/v1/settings/changes:
+// the latest 500 changes, newest first. Combine sends a bare array today; see
+// docs/service-calls.md, "Bare arrays".
+message ListSettingChangesResponse {
+  repeated SettingChange changes = 1;
+}

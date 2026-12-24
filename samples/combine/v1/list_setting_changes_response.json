@@ -1,0 +1,1 @@
+{"changes":[{"id":"chg_4c1d","key":"git_maintenance_workers","old_value":"2","new_value":"4","actor_id":"usr_1","actor_name":"alice","auth_method":"oidc","created_at":"2026-12-17T08:30:00Z"},{"id":"chg_3b0c","key":"git_maintenance_workers","new_value":"2","actor_id":"system","actor_name":"Combine","auth_method":"startup-import","created_at":"2026-12-17T08:30:00Z"}]}

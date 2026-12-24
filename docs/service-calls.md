@@ -36,6 +36,8 @@ A message cannot describe a JSON array at the root. These answers have one:
 
 | Endpoint | Element | Wrapper to move to |
 | --- | --- | --- |
+| Combine `GET /api/v1/settings` | `Setting` | `ListSettingsResponse` |
+| Combine `GET /api/v1/settings/changes` | `SettingChange` | `ListSettingChangesResponse` |
 | Flow `GET /v1/agent-providers` | `AgentProvider` | `ListAgentProvidersResponse` |
 | Flow `GET /v1/boards` | `Board` | `ListBoardsResponse` |
 | Flow `GET /v1/instances`, `/v1/projects/{id}/instances` | `WorkflowInstance` | `ListWorkflowInstancesResponse` |
@@ -160,10 +162,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 69 | 31 | 108 |
 | Nexus | 253 | 31 | 54 | 168 |
-| Combine | 138 | 52 | 17 | 69 |
+| Combine | 138 | 56 | 17 | 65 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 345 | 163 | 418 |
+| **All** | 926 | 349 | 163 | 414 |
 
 ### Flow
 
@@ -910,10 +912,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | DELETE | `/api/v1/repos/{repo}/webhooks/{id}` | None: no JSON body |
 | POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/redeliver` | **Missing**: wi_8634111b |
 | POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/{delivery_id}/redeliver` | **Missing**: wi_8634111b |
-| GET | `/api/v1/settings` | **Missing**: wi_72ce53ba |
-| GET | `/api/v1/settings/changes` | **Missing**: wi_72ce53ba |
-| GET | `/api/v1/settings/{key}` | **Missing**: wi_72ce53ba |
-| PUT | `/api/v1/settings/{key}` | **Missing**: wi_72ce53ba |
+| GET | `/api/v1/settings` | bare array of `Setting` |
+| GET | `/api/v1/settings/changes` | bare array of `SettingChange` |
+| GET | `/api/v1/settings/{key}` | `Setting` |
+| PUT | `/api/v1/settings/{key}` | `UpdateSettingRequest` → `Setting` |
 | GET | `/api/v1/user` | **Missing**: wi_bb1a4dbe |
 | GET | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
 | POST | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
@@ -1130,7 +1132,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
   - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`
-    (policy, keys, user), `wi_72ce53ba` (settings).
+    (policy, keys, user).
   - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
     handles, preferences), `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.
