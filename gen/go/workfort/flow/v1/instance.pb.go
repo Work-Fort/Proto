@@ -524,8 +524,14 @@ type UpdateWorkflowInstanceRequest struct {
 	Rules *structpb.ListValue `protobuf:"bytes,7,opt,name=rules,proto3" json:"rules,omitempty"`
 	// Replaces all. Elements are strings.
 	AcceptsItemsFrom *structpb.ListValue `protobuf:"bytes,8,opt,name=accepts_items_from,json=acceptsItemsFrom,proto3" json:"accepts_items_from,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Team ID to move the instance to. Unset leaves it unchanged; "" is rejected
+	// with 400.
+	TeamId *string `protobuf:"bytes,9,opt,name=team_id,json=teamId,proto3,oneof" json:"team_id,omitempty"`
+	// Project ID or key to move the instance to. Unset leaves it unchanged; ""
+	// takes the instance out of its project.
+	ProjectId     *string `protobuf:"bytes,10,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateWorkflowInstanceRequest) Reset() {
@@ -612,6 +618,20 @@ func (x *UpdateWorkflowInstanceRequest) GetAcceptsItemsFrom() *structpb.ListValu
 		return x.AcceptsItemsFrom
 	}
 	return nil
+}
+
+func (x *UpdateWorkflowInstanceRequest) GetTeamId() string {
+	if x != nil && x.TeamId != nil {
+		return *x.TeamId
+	}
+	return ""
+}
+
+func (x *UpdateWorkflowInstanceRequest) GetProjectId() string {
+	if x != nil && x.ProjectId != nil {
+		return *x.ProjectId
+	}
+	return ""
 }
 
 // InstanceRule runs actions when a trigger happens and its filter passes, once
@@ -2356,7 +2376,7 @@ const file_workfort_flow_v1_instance_proto_rawDesc = "" +
 	"\tui_config\x18\b \x01(\v2\x17.google.protobuf.StructR\buiConfig\x124\n" +
 	"\x05rules\x18\t \x03(\v2\x1e.workfort.flow.v1.InstanceRuleR\x05rules\x12,\n" +
 	"\x12accepts_items_from\x18\n" +
-	" \x03(\tR\x10acceptsItemsFrom\"\xfd\x02\n" +
+	" \x03(\tR\x10acceptsItemsFrom\"\xda\x03\n" +
 	"\x1dUpdateWorkflowInstanceRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x16\n" +
@@ -2365,8 +2385,15 @@ const file_workfort_flow_v1_instance_proto_rawDesc = "" +
 	"\tui_config\x18\x05 \x01(\v2\x16.google.protobuf.ValueR\buiConfig\x12\x17\n" +
 	"\x04lead\x18\x06 \x01(\tH\x00R\x04lead\x88\x01\x01\x120\n" +
 	"\x05rules\x18\a \x01(\v2\x1a.google.protobuf.ListValueR\x05rules\x12H\n" +
-	"\x12accepts_items_from\x18\b \x01(\v2\x1a.google.protobuf.ListValueR\x10acceptsItemsFromB\a\n" +
-	"\x05_lead\"\x90\x03\n" +
+	"\x12accepts_items_from\x18\b \x01(\v2\x1a.google.protobuf.ListValueR\x10acceptsItemsFrom\x12\x1c\n" +
+	"\ateam_id\x18\t \x01(\tH\x01R\x06teamId\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"project_id\x18\n" +
+	" \x01(\tH\x02R\tprojectId\x88\x01\x01B\a\n" +
+	"\x05_leadB\n" +
+	"\n" +
+	"\b_team_idB\r\n" +
+	"\v_project_id\"\x90\x03\n" +
 	"\fInstanceRule\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x0e\n" +
 	"\x02on\x18\x02 \x01(\tR\x02on\x12\x1a\n" +

@@ -26753,6 +26753,12 @@ impl serde::Serialize for UpdateWorkflowInstanceRequest {
         if self.accepts_items_from.is_some() {
             len += 1;
         }
+        if self.team_id.is_some() {
+            len += 1;
+        }
+        if self.project_id.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UpdateWorkflowInstanceRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -26778,6 +26784,12 @@ impl serde::Serialize for UpdateWorkflowInstanceRequest {
         if let Some(v) = self.accepts_items_from.as_ref() {
             struct_ser.serialize_field("accepts_items_from", v)?;
         }
+        if let Some(v) = self.team_id.as_ref() {
+            struct_ser.serialize_field("team_id", v)?;
+        }
+        if let Some(v) = self.project_id.as_ref() {
+            struct_ser.serialize_field("project_id", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -26799,6 +26811,10 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
             "rules",
             "accepts_items_from",
             "acceptsItemsFrom",
+            "team_id",
+            "teamId",
+            "project_id",
+            "projectId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26811,6 +26827,8 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
             Lead,
             Rules,
             AcceptsItemsFrom,
+            TeamId,
+            ProjectId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26841,6 +26859,8 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
                             "lead" => Ok(GeneratedField::Lead),
                             "rules" => Ok(GeneratedField::Rules),
                             "acceptsItemsFrom" | "accepts_items_from" => Ok(GeneratedField::AcceptsItemsFrom),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26868,6 +26888,8 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
                 let mut lead__ = None;
                 let mut rules__ = None;
                 let mut accepts_items_from__ = None;
+                let mut team_id__ = None;
+                let mut project_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -26918,6 +26940,18 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
                             }
                             accepts_items_from__ = map_.next_value()?;
                         }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26932,6 +26966,8 @@ impl<'de> serde::Deserialize<'de> for UpdateWorkflowInstanceRequest {
                     lead: lead__,
                     rules: rules__,
                     accepts_items_from: accepts_items_from__,
+                    team_id: team_id__,
+                    project_id: project_id__,
                 })
             }
         }

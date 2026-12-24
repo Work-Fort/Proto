@@ -123,6 +123,12 @@ message UpdateWorkflowInstanceRequest {
   google.protobuf.ListValue rules = 7;
   // Replaces all. Elements are strings.
   google.protobuf.ListValue accepts_items_from = 8;
+  // Team ID to move the instance to. Unset leaves it unchanged; "" is rejected
+  // with 400.
+  optional string team_id = 9;
+  // Project ID or key to move the instance to. Unset leaves it unchanged; ""
+  // takes the instance out of its project.
+  optional string project_id = 10;
 }
 
 // InstanceRule runs actions when a trigger happens and its filter passes, once

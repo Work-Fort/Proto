@@ -705,6 +705,14 @@ pub struct UpdateWorkflowInstanceRequest {
     /// Replaces all. Elements are strings.
     #[prost(message, optional, tag="8")]
     pub accepts_items_from: ::core::option::Option<::pbjson_types::ListValue>,
+    /// Team ID to move the instance to. Unset leaves it unchanged; "" is rejected
+    /// with 400.
+    #[prost(string, optional, tag="9")]
+    pub team_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Project ID or key to move the instance to. Unset leaves it unchanged; ""
+    /// takes the instance out of its project.
+    #[prost(string, optional, tag="10")]
+    pub project_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// InstanceRule runs actions when a trigger happens and its filter passes, once
 /// per trigger event, as the instance's service identity.
