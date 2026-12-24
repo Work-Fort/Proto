@@ -121,6 +121,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
 | `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
 | `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |
+| `flow/v1/notification_badge.json` | `workfort.flow.v1.NotificationBadge` (a frame of the `GET /v1/notifications/subscribe` WebSocket stream) |
+| `flow/v1/notification_badge_zero.json` | `workfort.flow.v1.NotificationBadge` (nothing needs action: `count` is still sent) |
+| `flow/v1/notification_keepalive_ping.json` | `workfort.flow.v1.NotificationKeepalive` (Flow → client) |
+| `flow/v1/notification_keepalive_pong.json` | `workfort.flow.v1.NotificationKeepalive` (client → Flow) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |
@@ -187,7 +191,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/tool_grant.json` | `workfort.hive.v1.ToolGrant` (`PUT /v1/tool-accounts/{id}/grants/{agent_id}`, the answer) |
 | `hive/v1/list_tool_bindings_response.json` | `workfort.hive.v1.ListToolBindingsResponse` (`GET /v1/agents/me/tool-bindings`: two tools) |
 | `hive/v1/list_tool_bindings_response_empty.json` | `workfort.hive.v1.ListToolBindingsResponse` (no grant) |
-| `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, one moved outside its list) |
+| `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, which is usable and has a reason, one moved outside its list) |
 | `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |

@@ -825,7 +825,10 @@ pub struct AutoSwitchTarget {
     /// included. A missing value comes from an older Hive: treat it as usable.
     #[prost(bool, optional, tag="3")]
     pub usable: ::core::option::Option<bool>,
-    /// Why the account isn't usable, as text for people. Empty when it is.
+    /// A note for people. When usable is false, it says why. When usable is true,
+    /// it may say something about the account, for example that the agent is
+    /// already on it. A non-empty reason doesn't mean the account is unusable:
+    /// read usable for that.
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
 }
