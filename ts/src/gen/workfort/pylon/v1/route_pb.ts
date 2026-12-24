@@ -131,8 +131,8 @@ export type Listener = Message<"workfort.pylon.v1.Listener"> & {
   match?: ListenerMatch | undefined;
 
   /**
-   * Required for tls (passthrough or terminate). Unset or terminate for
-   * https; unset for http, tcp and udp.
+   * Unset means terminate for https and tls. Only tls also takes
+   * passthrough. Must be unset for http, tcp and udp.
    *
    * @generated from field: workfort.pylon.v1.TlsMode tls_mode = 5;
    */
@@ -140,7 +140,8 @@ export type Listener = Message<"workfort.pylon.v1.Listener"> & {
 
   /**
    * Certificate Pylon serves for match.host. Required for https and for tls
-   * with terminate, on create and on update; must be unset otherwise. Pylon
+   * without passthrough (tls_mode terminate or unset), on create and on
+   * update; must be unset otherwise. Pylon
    * may return it unset for a route stored before this field existed; see
    * "Certificates" at the top of this file.
    *
@@ -338,9 +339,17 @@ export type ServiceEndpoint = Message<"workfort.pylon.v1.ServiceEndpoint"> & {
   endpointId: string;
 
   /**
-   * Protocol Pylon speaks to the service. Unspecified means the listener's
-   * protocol. Must be compatible with it: http or https behind an http or
-   * https listener; tcp or tls behind a tcp or tls listener; udp behind udp.
+   * Protocol Pylon speaks to the service. Unspecified means the plain
+   * protocol: http behind an http or https listener, tcp behind a tcp or tls
+   * listener, udp behind udp. So behind a listener that terminates TLS the
+   * service gets plain traffic and needs no certificate.
+   *
+   * An explicit https (behind http or https) or tls (behind tcp or tls) makes
+   * Pylon open its own TLS connection to the service, so terminated traffic
+   * is encrypted again. No other combination is compatible.
+   *
+   * Behind a tls listener with passthrough this field has no effect: the
+   * client's TLS stream goes through unchanged.
    *
    * @generated from field: workfort.pylon.v1.RouteProtocol protocol = 2;
    */
@@ -781,8 +790,8 @@ export enum RouteProtocol {
   TCP = 3,
 
   /**
-   * TLS over TCP, matched by SNI. Listener.tls_mode says whether Pylon
-   * passes it through or terminates it.
+   * TLS over TCP, matched by SNI. Pylon terminates it unless
+   * Listener.tls_mode asks for passthrough.
    *
    * @generated from enum value: ROUTE_PROTOCOL_TLS = 4;
    */
@@ -838,14 +847,14 @@ export const BindScopeSchema: GenEnum<BindScope> = /*@__PURE__*/
   enumDesc(file_workfort_pylon_v1_route, 1);
 
 /**
- * TlsMode says what Pylon does with TLS on a tls listener.
+ * TlsMode says what Pylon does with TLS on an https or tls listener.
  *
  * @generated from enum workfort.pylon.v1.TlsMode
  */
 export enum TlsMode {
   /**
-   * Required to be unset for http, tcp and udp; for https it means
-   * terminate. Never allowed for tls.
+   * Means terminate for https and tls. The only value allowed for http, tcp
+   * and udp, which have no TLS to handle.
    *
    * @generated from enum value: TLS_MODE_UNSPECIFIED = 0;
    */
@@ -853,7 +862,8 @@ export enum TlsMode {
 
   /**
    * Pylon reads only the SNI name and forwards the TLS stream unchanged; the
-   * upstream holds the certificate. Refused for endpoints with source
+   * upstream holds the certificate. For tls only, and only when a route asks
+   * for it: it is never the default. Refused for endpoints with source
    * "nexus"; see "Certificates" at the top of this file.
    *
    * @generated from enum value: TLS_MODE_PASSTHROUGH = 1;
@@ -862,7 +872,8 @@ export enum TlsMode {
 
   /**
    * Pylon ends TLS with the route's certificate and forwards the plain
-   * stream.
+   * traffic, or encrypts it again when ServiceEndpoint.protocol asks for it.
+   * The default for https and tls.
    *
    * @generated from enum value: TLS_MODE_TERMINATE = 2;
    */

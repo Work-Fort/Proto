@@ -186,7 +186,7 @@ func TestRouteCertificates(t *testing.T) {
 	for name, route := range routes {
 		l := route.GetListener()
 		want := l.GetProtocol() == pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS ||
-			l.GetProtocol() == pylonv1.RouteProtocol_ROUTE_PROTOCOL_TLS && l.GetTlsMode() == pylonv1.TlsMode_TLS_MODE_TERMINATE
+			l.GetProtocol() == pylonv1.RouteProtocol_ROUTE_PROTOCOL_TLS && l.GetTlsMode() != pylonv1.TlsMode_TLS_MODE_PASSTHROUGH
 		if got := l.GetCertificate() != nil; got != want {
 			t.Errorf("%s: certificate set = %v, want %v", name, got, want)
 		}
