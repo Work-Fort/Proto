@@ -178,6 +178,9 @@ pub struct SetChannelTeamResponse {
     /// Absent when the channel has no team or the caller may not see it.
     #[prost(message, optional, tag="3")]
     pub team: ::core::option::Option<ChannelTeam>,
+    /// JSON string in ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub id: i64,
 }
 /// SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
 /// of the `channel_set_default` WebSocket request. New users join the default
@@ -201,10 +204,13 @@ pub struct SetChannelDefaultResponse {
     /// Always set by the sender, also when false.
     #[prost(bool, optional, tag="3")]
     pub default: ::core::option::Option<bool>,
+    /// JSON string in ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub id: i64,
 }
 /// ChannelUpdated is the `channel.updated` WebSocket event, sent when a
 /// channel's visibility, display name, team, default flag or parent changes. It
-/// carries the state after the change, but not yet the parent.
+/// carries the state after the change.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChannelUpdated {
     #[prost(string, tag="1")]
@@ -223,6 +229,16 @@ pub struct ChannelUpdated {
     /// Label people see instead of the name. Empty means none.
     #[prost(string, tag="6")]
     pub display_name: ::prost::alloc::string::String,
+    /// JSON string in ProtoJSON.
+    #[prost(int64, tag="7")]
+    pub id: i64,
+    /// Unset for a top-level channel. JSON string in ProtoJSON.
+    #[prost(int64, optional, tag="8")]
+    pub parent_id: ::core::option::Option<i64>,
+    #[prost(string, tag="9")]
+    pub parent_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub parent_name: ::prost::alloc::string::String,
 }
 /// ClientCapabilities is the reply to the `capabilities` WebSocket request,
 /// which clients load when they start.
@@ -234,114 +250,6 @@ pub struct ClientCapabilities {
     /// Teams the signed-in identity is in, and no others.
     #[prost(message, repeated, tag="2")]
     pub teams: ::prost::alloc::vec::Vec<ChannelTeam>,
-}
-/// HandleChanged is the `handle.changed` event, emitted when a role handle is
-/// claimed, handed off or released.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct HandleChanged {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Handle slug without the leading "@" (for example "sharkfin").
-    #[prost(string, tag="2")]
-    pub slug: ::prost::alloc::string::String,
-    /// Open handle mode (for example "exclusive", "broadcast").
-    #[prost(string, tag="3")]
-    pub mode: ::prost::alloc::string::String,
-    /// Current holder username; empty when released/unheld.
-    #[prost(string, tag="4")]
-    pub holder: ::prost::alloc::string::String,
-    /// Previous holder username; empty when previously unheld.
-    #[prost(string, tag="5")]
-    pub previous_holder: ::prost::alloc::string::String,
-    /// True when the holder actually changed.
-    #[prost(bool, tag="6")]
-    pub changed: bool,
-    /// Open action (for example "claimed", "handed_off", "released").
-    #[prost(string, tag="7")]
-    pub action: ::prost::alloc::string::String,
-    /// Who initiated the change.
-    #[prost(message, optional, tag="8")]
-    pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
-    #[prost(message, optional, tag="9")]
-    pub occurred_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// Schemaless escape hatch for Sharkfin-specific metadata.
-    #[prost(message, optional, tag="10")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-}
-/// AttachmentBrief summarizes a message attachment. Signed URLs are never
-/// embedded in events; consumers fetch them through Sharkfin's attachment URL
-/// API.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct AttachmentBrief {
-    /// Opaque attachment ID (for example "att_...").
-    #[prost(string, tag="1")]
-    pub id: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
-    pub filename: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub content_type: ::prost::alloc::string::String,
-    /// Size in bytes. JSON string in ProtoJSON.
-    #[prost(int64, tag="4")]
-    pub size_bytes: i64,
-    /// Image/video width in pixels.
-    #[prost(int32, optional, tag="5")]
-    pub width: ::core::option::Option<i32>,
-    /// Image/video height in pixels.
-    #[prost(int32, optional, tag="6")]
-    pub height: ::core::option::Option<i32>,
-    /// Audio/video duration in milliseconds. JSON string in ProtoJSON.
-    #[prost(int64, optional, tag="7")]
-    pub duration_ms: ::core::option::Option<i64>,
-}
-/// MessagePosted is the `message.posted` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct MessagePosted {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque message ID.
-    #[prost(string, tag="2")]
-    pub message_id: ::prost::alloc::string::String,
-    /// Per-channel sequential message number (1..N). JSON string in ProtoJSON.
-    #[prost(int64, tag="3")]
-    pub seq: i64,
-    /// Channel name.
-    #[prost(string, tag="4")]
-    pub channel: ::prost::alloc::string::String,
-    /// Immutable channel v4 UUID.
-    #[prost(string, tag="5")]
-    pub channel_uuid: ::prost::alloc::string::String,
-    /// Open channel type (for example "channel", "dm").
-    #[prost(string, tag="6")]
-    pub channel_type: ::prost::alloc::string::String,
-    #[prost(bool, tag="7")]
-    pub channel_public: bool,
-    /// Author (kind: "user", "agent" or "service").
-    #[prost(message, optional, tag="8")]
-    pub sender: ::core::option::Option<super::super::common::v1::ActorRef>,
-    #[prost(string, tag="9")]
-    pub body: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="10")]
-    pub mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="11")]
-    pub mention_identity_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(bool, tag="12")]
-    pub mentions_explicit: bool,
-    /// Opaque root message ID when the message is threaded.
-    #[prost(string, optional, tag="13")]
-    pub thread_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="14")]
-    pub attachments: ::prost::alloc::vec::Vec<AttachmentBrief>,
-    #[prost(message, optional, tag="15")]
-    pub sent_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// Schemaless escape hatch (for example sender_metadata, a2ui_prompt,
-    /// integration extras).
-    #[prost(message, optional, tag="16")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-    /// Optional A2UI surface message list.
-    #[prost(message, optional, tag="17")]
-    pub a2ui_surfaces: ::core::option::Option<::pbjson_types::ListValue>,
-    #[prost(map="string, string", tag="18")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 // Sharkfin's REST API as other services call it. Message IDs and seqs are
 // int64: ProtoJSON writes a string and reads both the JSON number Sharkfin
@@ -523,7 +431,7 @@ pub struct ReactionGroup {
     pub users: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
-/// posts a question card.
+/// posts a question card, and the `ask` WebSocket request.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AskQuestionRequest {
     #[prost(string, tag="1")]
@@ -556,6 +464,9 @@ pub struct AskQuestionRequest {
     /// Who the answers mention instead of the asker.
     #[prost(string, repeated, tag="11")]
     pub reply_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Channel name or UUID. Left out over REST, where the path names it.
+    #[prost(string, tag="12")]
+    pub channel: ::prost::alloc::string::String,
 }
 /// QuestionOption is one choice.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -801,6 +712,1735 @@ pub struct GetSessionResponse {
     /// RFC 3339, UTC. Only for callers with a session token.
     #[prost(string, tag="3")]
     pub expires_at: ::prost::alloc::string::String,
+}
+// Agent cards: acting on them, updating them, and reading their revisions,
+// actions and errors (source: Sharkfin pkg/daemon/card_action.go,
+// card_update.go, card_errors.go and agent_card.go; rules: Sharkfin
+// docs/a2ui-card-actions.md). A card is sent with SendMessageRequest. Question
+// and checklist cards are in message_api.proto.
+//
+// REST (Sharkfin). Each path below that starts with M is served as
+// /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
+//    POST M/card-actions               ActOnCardRequest -> ActOnCardResponse
+//    POST M/card-updates               UpdateCardRequest -> UpdateCardResponse
+//    GET  M/card-revisions/{revision}  -> CardRevision
+//    POST M/card-errors                ReportCardErrorRequest
+//                                      -> ReportCardErrorResponse (202)
+//    GET  M/card-errors                -> ListCardErrorsResponse
+//    GET  /api/v1/card-actions/{id}    -> StoredCardAction
+//    GET  /api/v1/a2ui/capabilities    -> an A2UI document, not modelled: its key
+//                                      is the A2UI version ("1.0")
+//
+// Refusals with a JSON body: StaleCardError (409), CardConfirmationRequired
+// (422) and InvalidCardError (400). Others are plain text. On the WebSocket
+// (socket.proto) the first two are the `d` of a reply with ok false, and the
+// third is JSON text in the message of an error. There a request names the card
+// with message_id, or with channel and seq, not both; over REST the path does
+// and these are ignored.
+//
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string. Revisions count from 1, the sent
+// card.
+
+/// ActOnCardRequest is a person's action on a card. It is also the
+/// `a2ui_card_action` WebSocket request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActOnCardRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    /// The revision the person saw. Required.
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+    /// Made by the client for each click; a retry sends the same one. Required.
+    #[prost(string, tag="5")]
+    pub click_id: ::prost::alloc::string::String,
+    /// The `action` message of the A2UI specification, or the object inside it.
+    #[prost(message, optional, tag="6")]
+    pub action: ::core::option::Option<::pbjson_types::Struct>,
+    /// Sent when the card set sendDataModel. Named as in the A2UI specification;
+    /// the wire helpers write the field name.
+    /// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+    #[prost(message, optional, tag="7")]
+    pub data_model: ::core::option::Option<::pbjson_types::Value>,
+    /// The text the person agreed to post, after CardConfirmationRequired.
+    #[prost(string, optional, tag="8")]
+    pub confirmed_text: ::core::option::Option<::prost::alloc::string::String>,
+    /// Replaces the caller's own metadata in the posted reply.
+    #[prost(message, optional, tag="9")]
+    pub sender_metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// ActOnCardResponse is its answer. It never holds what the person entered.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ActOnCardResponse {
+    #[prost(int64, tag="1")]
+    pub action_id: i64,
+    #[prost(int64, tag="2")]
+    pub message_id: i64,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    #[prost(string, tag="4")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int32, tag="5")]
+    pub revision: i32,
+    /// The reply that the action posted.
+    #[prost(int64, tag="6")]
+    pub reply_id: i64,
+    #[prost(int64, tag="7")]
+    pub reply_seq: i64,
+    /// This click was counted before.
+    #[prost(bool, tag="8")]
+    pub repeat: bool,
+}
+/// StaleCardError refuses an action, update or error report for a revision that
+/// is not the latest, or for a closed card.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StaleCardError {
+    #[prost(string, tag="1")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub latest_revision: i32,
+    #[prost(bool, tag="3")]
+    pub closed: bool,
+    /// The latest card.
+    #[prost(message, optional, tag="4")]
+    pub card: ::core::option::Option<A2uiCard>,
+}
+/// CardConfirmationRequired refuses an action until the person agreed to the
+/// text it posts. Show the text, then send it as confirmed_text.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CardConfirmationRequired {
+    #[prost(string, tag="1")]
+    pub error: ::prost::alloc::string::String,
+    /// Empty when the text comes from the data model: the client works it out.
+    #[prost(string, tag="2")]
+    pub text: ::prost::alloc::string::String,
+}
+/// InvalidCardError refuses a card or an update that breaks the A2UI
+/// specification or Sharkfin's limits.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InvalidCardError {
+    #[prost(string, tag="1")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub errors: ::prost::alloc::vec::Vec<CardProblem>,
+}
+/// CardProblem is one thing wrong with a card.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CardProblem {
+    /// Error code of the A2UI specification.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Named as in the A2UI specification; the wire helpers write the field name.
+    /// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+    #[prost(string, tag="2")]
+    pub surface_id: ::prost::alloc::string::String,
+    /// JSON pointer into the sent messages. Empty: the whole card.
+    #[prost(string, tag="3")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub message: ::prost::alloc::string::String,
+}
+/// UpdateCardRequest is an agent's update of a card it sent. It is also the
+/// `a2ui_card_update` WebSocket request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateCardRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    /// An array of updateComponents, updateDataModel and deleteSurface messages of
+    /// the A2UI specification, or JSON text holding it. deleteSurface closes the
+    /// card.
+    #[prost(message, optional, tag="4")]
+    pub a2ui: ::core::option::Option<::pbjson_types::Value>,
+    /// Refuses the update unless this is the latest revision. 0: no check.
+    #[prost(int32, tag="5")]
+    pub expected_revision: i32,
+}
+/// UpdateCardResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateCardResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+    #[prost(bool, tag="5")]
+    pub closed: bool,
+    /// Absent when nothing was stored.
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Answers an update that was one callRendererFunction, in the shape of the
+    /// A2UI specification. Always an error, and nothing was stored.
+    #[prost(message, optional, tag="7")]
+    pub renderer_function_response: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// CardRevision is a stored revision of a card.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CardRevision {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+    #[prost(int32, tag="5")]
+    pub latest_revision: i32,
+    #[prost(bool, tag="6")]
+    pub closed: bool,
+    #[prost(message, optional, tag="7")]
+    pub card: ::core::option::Option<A2uiCard>,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Files of the card's message, with links.
+    #[prost(message, repeated, tag="9")]
+    pub attachments: ::prost::alloc::vec::Vec<Attachment>,
+}
+/// StoredCardAction is an action with what the person entered. Only the agent
+/// that sent the card, its saved readers and the person may read it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StoredCardAction {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(int64, tag="2")]
+    pub message_id: i64,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    #[prost(string, tag="4")]
+    pub channel: ::prost::alloc::string::String,
+    /// The revision the person acted on.
+    #[prost(int32, tag="5")]
+    pub revision: i32,
+    /// Username.
+    #[prost(string, tag="6")]
+    pub actor: ::prost::alloc::string::String,
+    /// Name of the card's action event (for example "approve").
+    #[prost(string, tag="7")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub source_component_id: ::prost::alloc::string::String,
+    /// The reply that the action posted. 0: none.
+    #[prost(int64, tag="9")]
+    pub reply_id: i64,
+    #[prost(int64, tag="10")]
+    pub reply_seq: i64,
+    /// Open: "fixed" or "bound", as in A2UICardAction. Empty when not recorded.
+    #[prost(string, tag="11")]
+    pub text: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="12")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Private: `context` and `dataModel` as the client sent them, each only when
+    /// sent.
+    #[prost(message, optional, tag="13")]
+    pub payload: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// ReportCardErrorRequest says that a card doesn't draw. It is also the
+/// `a2ui_card_error` WebSocket request. Sharkfin refuses unknown fields, so that
+/// no client sends the error's text, which may hold what someone typed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReportCardErrorRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    /// The revision that failed: the latest one. Required.
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+    /// Error code of the A2UI specification.
+    #[prost(string, tag="5")]
+    pub code: ::prost::alloc::string::String,
+    /// Component ID and JSON pointer. Kept only if the revision has them.
+    #[prost(string, tag="6")]
+    pub component_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub path: ::prost::alloc::string::String,
+}
+/// ReportCardErrorResponse is its answer, an empty object.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReportCardErrorResponse {
+}
+/// ListCardErrorsResponse is the reports about one revision. Only the agent that
+/// sent the card and its saved readers may read them.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCardErrorsResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+    #[prost(int32, tag="5")]
+    pub latest_revision: i32,
+    /// `error` messages of the A2UI specification.
+    #[prost(message, repeated, tag="6")]
+    pub errors: ::prost::alloc::vec::Vec<::pbjson_types::Struct>,
+}
+// Reading and changing channels, their aliases, and the caller's own settings
+// for them (source: Sharkfin pkg/daemon/rest_handlers.go, ws_handler.go and
+// channel_*.go). Creating a channel is in rest_api.proto; the team and the
+// default flag are in channel.proto.
+//
+// REST (Sharkfin). {channel} is a name, an alias or a UUID:
+//    GET    /api/v1/channels                      -> bare array of ChannelRecord
+//    GET    /api/v1/channels/{channel}            -> ChannelRecord
+//    PATCH  /api/v1/channels/{channel}            UpdateChannelRequest -> the
+//                                                 answer of the change, below
+//    POST   /api/v1/channels/{channel}/archive    -> ArchiveChannelResponse
+//    POST   /api/v1/channels/{channel}/unarchive  -> ArchiveChannelResponse
+//    PUT    /api/v1/channels/{channel}/notify     SetChannelNotifyRequest
+//                                                 -> SetChannelNotifyResponse
+//    PUT    /api/v1/channels/{channel}/star       SetChannelStarRequest
+//                                                 -> ChannelStar
+//    GET    /api/v1/channel-aliases               -> bare array of ChannelAlias
+//    POST   /api/v1/channels/{channel}/aliases    AddChannelAliasRequest
+//                                                 -> ChannelAlias (201)
+//    DELETE /api/v1/channel-aliases/{alias}       no bodies
+//
+// PATCH takes one change per request and answers with:
+//    name          RenameChannelResponse
+//    display_name  SetChannelDisplayNameResponse
+//    public        SetChannelVisibilityResponse
+//    team          SetChannelTeamResponse
+//    default       SetChannelDefaultResponse
+//    parent        MoveChannelResponse
+//
+// The bare arrays become ListChannelsResponse and ListChannelAliasesResponse
+// (docs/service-calls.md, "Bare arrays"). Errors are plain text. The same types
+// are used on the WebSocket (socket.proto). There `channel` names the channel;
+// over REST the path does. IDs are int64: ProtoJSON writes a string and reads
+// both the JSON number Sharkfin sends today and a string.
+
+/// ChannelRecord is a channel as one caller sees it. It never holds messages.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelRecord {
+    /// Not sent by the WebSocket's channel_list.
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Label people see instead of the name. Empty means none.
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Unset for a top-level channel.
+    #[prost(int64, optional, tag="5")]
+    pub parent_id: ::core::option::Option<i64>,
+    #[prost(string, tag="6")]
+    pub parent_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub parent_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="8")]
+    pub public: bool,
+    /// The caller is a member.
+    #[prost(bool, tag="9")]
+    pub member: bool,
+    /// The caller's level: "all", "mentions" or "none". Empty for non-members.
+    #[prost(string, tag="10")]
+    pub notify_level: ::prost::alloc::string::String,
+    /// The caller marked the channel critical.
+    #[prost(bool, tag="11")]
+    pub notify_critical: bool,
+    #[prost(bool, tag="12")]
+    pub archived: bool,
+    /// RFC 3339 text, UTC. Empty when not archived.
+    #[prost(string, tag="13")]
+    pub archived_at: ::prost::alloc::string::String,
+    #[prost(string, tag="14")]
+    pub archived_by: ::prost::alloc::string::String,
+    /// Starred by the caller.
+    #[prost(bool, tag="15")]
+    pub starred: bool,
+    /// Former and added names that still lead to the channel.
+    #[prost(string, repeated, tag="16")]
+    pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Absent when the channel has no team or the caller may not see it.
+    #[prost(message, optional, tag="17")]
+    pub team: ::core::option::Option<ChannelTeam>,
+    /// New users join the channel.
+    #[prost(bool, tag="18")]
+    pub default: bool,
+}
+/// ListChannelsRequest is the `channel_list` WebSocket request. Over REST,
+/// include_archived is a query parameter.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListChannelsRequest {
+    #[prost(bool, tag="1")]
+    pub include_archived: bool,
+}
+/// ListChannelsResponse is the answer to `channel_list` and the wrapper for GET
+/// /api/v1/channels.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChannelsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub channels: ::prost::alloc::vec::Vec<ChannelRecord>,
+}
+/// UpdateChannelRequest is the body of PATCH /api/v1/channels/{channel}. Set
+/// exactly one field: two or more are refused.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateChannelRequest {
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    /// "" removes the display name. Only for a top-level channel.
+    #[prost(string, optional, tag="2")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag="3")]
+    pub public: ::core::option::Option<bool>,
+    /// Team slug, or "" for no team.
+    #[prost(string, optional, tag="4")]
+    pub team: ::core::option::Option<::prost::alloc::string::String>,
+    /// Whether new users join the channel.
+    #[prost(bool, optional, tag="5")]
+    pub default: ::core::option::Option<bool>,
+    /// Name or UUID of the new parent, or "" for the top level.
+    #[prost(string, optional, tag="6")]
+    pub parent: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RenameChannelRequest is the `channel_rename` WebSocket request. Set name or
+/// display_name, not both.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenameChannelRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// "" removes the display name.
+    #[prost(string, optional, tag="3")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RenameChannelResponse is the channel after a new name.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RenameChannelResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub old_name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub new_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub public: bool,
+    /// Sub-channels that were renamed with it.
+    #[prost(message, repeated, tag="6")]
+    pub sub_channels: ::prost::alloc::vec::Vec<RenamedSubChannel>,
+}
+/// RenamedSubChannel is a sub-channel whose name followed its parent's.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenamedSubChannel {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub old_name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub new_name: ::prost::alloc::string::String,
+}
+/// SetChannelDisplayNameResponse is the channel after a new display name, also
+/// over the WebSocket's `channel_rename`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelDisplayNameResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Empty: removed.
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+}
+/// SetChannelVisibilityRequest is the `channel_set_visibility` WebSocket
+/// request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelVisibilityRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Required: a request without it is refused.
+    #[prost(bool, optional, tag="2")]
+    pub public: ::core::option::Option<bool>,
+}
+/// SetChannelVisibilityResponse is the channel after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelVisibilityResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub public: bool,
+}
+/// MoveChannelRequest is the `channel_move` WebSocket request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MoveChannelRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Name or UUID of the new parent, or "" for the top level. Required: a
+    /// request without it is refused.
+    #[prost(string, optional, tag="2")]
+    pub parent: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// MoveChannelResponse is the channel after the move.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MoveChannelResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub public: bool,
+    /// Unset at the top level.
+    #[prost(int64, optional, tag="6")]
+    pub parent_id: ::core::option::Option<i64>,
+    #[prost(string, tag="7")]
+    pub parent_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub parent_name: ::prost::alloc::string::String,
+}
+/// ArchiveChannelRequest is the `channel_archive` and the `channel_unarchive`
+/// WebSocket request. The REST calls have no body.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ArchiveChannelRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+}
+/// ArchiveChannelResponse is the channel after either call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ArchiveChannelResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub public: bool,
+    #[prost(bool, tag="5")]
+    pub archived: bool,
+    /// RFC 3339 text, UTC. Empty when not archived.
+    #[prost(string, tag="6")]
+    pub archived_at: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub archived_by: ::prost::alloc::string::String,
+}
+/// InviteToChannelRequest is the `channel_invite` WebSocket request. Its reply
+/// has no data.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InviteToChannelRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+}
+/// JoinChannelRequest is the `channel_join` WebSocket request. Its reply has no
+/// data, and POST /api/v1/channels/{channel}/join has no bodies.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JoinChannelRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+}
+/// SetChannelNotifyRequest changes the caller's notification settings for a
+/// channel or direct message: a level, the critical flag or both. It is the body
+/// of PUT /api/v1/channels/{channel}/notify and the `channel_notify` WebSocket
+/// request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelNotifyRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// "all", "mentions" or "none". May be empty only with notify_critical.
+    #[prost(string, tag="2")]
+    pub level: ::prost::alloc::string::String,
+    /// Unset leaves it as it is.
+    #[prost(bool, optional, tag="3")]
+    pub notify_critical: ::core::option::Option<bool>,
+    /// Set at most one of the next three, and only with a level. duration and
+    /// expires_at need "all" or "mentions".
+    ///
+    /// How long the level lasts, as a Go duration of at least 1s ("30m", "2h").
+    #[prost(string, tag="4")]
+    pub duration: ::prost::alloc::string::String,
+    /// When the level ends: RFC 3339 text.
+    #[prost(string, tag="5")]
+    pub expires_at: ::prost::alloc::string::String,
+    /// The level doesn't end.
+    #[prost(bool, tag="6")]
+    pub permanent: bool,
+}
+/// SetChannelNotifyResponse is the settings after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelNotifyResponse {
+    /// Channel name.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// "none" when the caller is not a member.
+    #[prost(string, tag="2")]
+    pub notify_level: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub notify_critical: bool,
+    /// RFC 3339 text. Only for a level that this request made temporary.
+    #[prost(string, tag="4")]
+    pub expires_at: ::prost::alloc::string::String,
+}
+/// SetChannelStarRequest is the body of PUT /api/v1/channels/{channel}/star and
+/// the `channel_star` WebSocket request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChannelStarRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Required: a request without it is refused.
+    #[prost(bool, optional, tag="2")]
+    pub starred: ::core::option::Option<bool>,
+}
+/// ChannelStar is the answer to both, and the `channel.starred` WebSocket event
+/// that the caller's own connections get.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelStar {
+    /// Channel name.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub starred: bool,
+}
+/// AddChannelAliasRequest is the body of POST
+/// /api/v1/channels/{channel}/aliases.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddChannelAliasRequest {
+    /// A leading "#" is dropped and the rest is stored in lowercase.
+    #[prost(string, tag="1")]
+    pub alias: ::prost::alloc::string::String,
+}
+/// ChannelAlias is another name that leads to a channel, so that old links keep
+/// working.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelAlias {
+    #[prost(string, tag="1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub channel_id: i64,
+    #[prost(string, tag="3")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_name: ::prost::alloc::string::String,
+    /// RFC 3339 text, UTC.
+    #[prost(string, tag="5")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListChannelAliasesResponse is the wrapper for GET /api/v1/channel-aliases.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChannelAliasesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub aliases: ::prost::alloc::vec::Vec<ChannelAlias>,
+}
+/// HandleChanged is the `handle.changed` event, emitted when a role handle is
+/// claimed, handed off or released.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct HandleChanged {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Handle slug without the leading "@" (for example "sharkfin").
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    /// Open handle mode (for example "exclusive", "broadcast").
+    #[prost(string, tag="3")]
+    pub mode: ::prost::alloc::string::String,
+    /// Current holder username; empty when released/unheld.
+    #[prost(string, tag="4")]
+    pub holder: ::prost::alloc::string::String,
+    /// Previous holder username; empty when previously unheld.
+    #[prost(string, tag="5")]
+    pub previous_holder: ::prost::alloc::string::String,
+    /// True when the holder actually changed.
+    #[prost(bool, tag="6")]
+    pub changed: bool,
+    /// Open action (for example "claimed", "handed_off", "released").
+    #[prost(string, tag="7")]
+    pub action: ::prost::alloc::string::String,
+    /// Who initiated the change.
+    #[prost(message, optional, tag="8")]
+    pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
+    #[prost(message, optional, tag="9")]
+    pub occurred_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Schemaless escape hatch for Sharkfin-specific metadata.
+    #[prost(message, optional, tag="10")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// AttachmentBrief summarizes a message attachment. Signed URLs are never
+/// embedded in events; consumers fetch them through Sharkfin's attachment URL
+/// API.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachmentBrief {
+    /// Opaque attachment ID (for example "att_...").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub filename: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub content_type: ::prost::alloc::string::String,
+    /// Size in bytes. JSON string in ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub size_bytes: i64,
+    /// Image/video width in pixels.
+    #[prost(int32, optional, tag="5")]
+    pub width: ::core::option::Option<i32>,
+    /// Image/video height in pixels.
+    #[prost(int32, optional, tag="6")]
+    pub height: ::core::option::Option<i32>,
+    /// Audio/video duration in milliseconds. JSON string in ProtoJSON.
+    #[prost(int64, optional, tag="7")]
+    pub duration_ms: ::core::option::Option<i64>,
+}
+/// MessagePosted is the `message.posted` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MessagePosted {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque message ID.
+    #[prost(string, tag="2")]
+    pub message_id: ::prost::alloc::string::String,
+    /// Per-channel sequential message number (1..N). JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    /// Channel name.
+    #[prost(string, tag="4")]
+    pub channel: ::prost::alloc::string::String,
+    /// Immutable channel v4 UUID.
+    #[prost(string, tag="5")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// Open channel type (for example "channel", "dm").
+    #[prost(string, tag="6")]
+    pub channel_type: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub channel_public: bool,
+    /// Author (kind: "user", "agent" or "service").
+    #[prost(message, optional, tag="8")]
+    pub sender: ::core::option::Option<super::super::common::v1::ActorRef>,
+    #[prost(string, tag="9")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="10")]
+    pub mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="11")]
+    pub mention_identity_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="12")]
+    pub mentions_explicit: bool,
+    /// Opaque root message ID when the message is threaded.
+    #[prost(string, optional, tag="13")]
+    pub thread_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="14")]
+    pub attachments: ::prost::alloc::vec::Vec<AttachmentBrief>,
+    #[prost(message, optional, tag="15")]
+    pub sent_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Schemaless escape hatch (for example sender_metadata, a2ui_prompt,
+    /// integration extras).
+    #[prost(message, optional, tag="16")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Optional A2UI surface message list.
+    #[prost(message, optional, tag="17")]
+    pub a2ui_surfaces: ::core::option::Option<::pbjson_types::ListValue>,
+    #[prost(map="string, string", tag="18")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+// Reading messages, reactions, read cursors, answers to question cards and
+// attachments (source: Sharkfin pkg/daemon/rest_handlers.go, ws_handler.go,
+// reactions.go, read_cursors.go, prompts.go, checklist.go and media.go).
+// Sending a message, asking and resolving a question, adding a reaction with
+// POST, and uploads are in rest_api.proto.
+//
+// REST (Sharkfin). Each path below that starts with M is served as
+// /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
+//    GET    /api/v1/channels/{channel}/messages        -> bare array of
+//                                                      ChannelMessage
+//    GET    /api/v1/channels/{channel}/messages/{seq}  -> ChannelMessage
+//    GET    M/reactions          -> ListReactionsResponse
+//    PUT    M/reactions/{emoji}  -> AddReactionResponse, no request body
+//    DELETE M/reactions/{emoji}  -> AddReactionResponse, no request body
+//    POST   M/a2ui-respond       AnswerQuestionRequest -> AnswerQuestionResponse
+//    POST   M/a2ui-checklist     ToggleChecklistItemRequest
+//                                -> ToggleChecklistItemResponse
+//    GET    /api/v1/channels/{channel}/read-cursors  -> ListReadCursorsResponse
+//    POST   /api/v1/channels/{channel}/read          MarkReadRequest, may be
+//                                                    empty -> no body
+//    GET    /api/v1/attachments/{id}                 -> AttachmentDetails
+//
+// The bare array becomes ListMessagesResponse (docs/service-calls.md, "Bare
+// arrays"). Errors are plain text. The same types are used on the WebSocket
+// (socket.proto). There a request names a message with message_id, or with
+// channel and seq, not both; over REST the path does and these are ignored.
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string.
+
+/// ChannelMessage is a stored message. The `message.new` event is NewMessage.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChannelMessage {
+    /// Global ID, as in read cursors.
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    /// Number in the channel, from 1: the N of #channel#N.
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    /// Channel name. Not sent by the WebSocket's history, which names the channel
+    /// once.
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    /// "channel" or "dm". Only over REST.
+    #[prost(string, tag="4")]
+    pub channel_type: ::prost::alloc::string::String,
+    /// Sender's username.
+    #[prost(string, tag="5")]
+    pub from: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="6")]
+    pub from_type: ::prost::alloc::string::String,
+    /// GFM Markdown.
+    #[prost(string, tag="7")]
+    pub body: ::prost::alloc::string::String,
+    /// The metadata object as JSON text, not as an object.
+    #[prost(string, optional, tag="8")]
+    pub metadata: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, optional, tag="9")]
+    pub thread_id: ::core::option::Option<i64>,
+    #[prost(message, repeated, tag="10")]
+    pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+    /// Answers to a question card.
+    #[prost(message, repeated, tag="11")]
+    pub prompt_responses: ::prost::alloc::vec::Vec<QuestionAnswer>,
+    /// Items of a checklist card that were ticked or unticked.
+    #[prost(message, repeated, tag="12")]
+    pub checklist_state: ::prost::alloc::vec::Vec<ChecklistItemState>,
+    #[prost(message, repeated, tag="13")]
+    pub attachments: ::prost::alloc::vec::Vec<Attachment>,
+    /// RFC 3339 text, UTC, whole seconds.
+    #[prost(string, tag="14")]
+    pub sent_at: ::prost::alloc::string::String,
+    /// Usernames. Only over the WebSocket.
+    #[prost(string, repeated, tag="15")]
+    pub mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The sender gave the mentions, so names in the body are only text. Only over
+    /// the WebSocket.
+    #[prost(bool, tag="16")]
+    pub mentions_explicit: bool,
+}
+/// ListMessagesRequest is the `history` WebSocket request. Over REST the same
+/// names, without thread_id, are query parameters.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListMessagesRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Global message IDs. Not with before_seq or after_seq.
+    #[prost(int64, optional, tag="2")]
+    pub before: ::core::option::Option<i64>,
+    #[prost(int64, optional, tag="3")]
+    pub after: ::core::option::Option<i64>,
+    #[prost(int64, optional, tag="4")]
+    pub before_seq: ::core::option::Option<i64>,
+    #[prost(int64, optional, tag="5")]
+    pub after_seq: ::core::option::Option<i64>,
+    /// Default 50.
+    #[prost(int32, tag="6")]
+    pub limit: i32,
+    #[prost(int64, optional, tag="7")]
+    pub thread_id: ::core::option::Option<i64>,
+}
+/// ListMessagesResponse is the answer to `history` and the wrapper for GET
+/// /api/v1/channels/{channel}/messages.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMessagesResponse {
+    /// Channel name.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub messages: ::prost::alloc::vec::Vec<ChannelMessage>,
+}
+/// ListReactionsResponse is everyone's reactions to a message.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListReactionsResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="5")]
+    pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+}
+/// MarkReadRequest moves the caller's read cursor forward. It is the body of
+/// POST /api/v1/channels/{channel}/read and the `mark_read` WebSocket request,
+/// whose reply has no data.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MarkReadRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// Global ID of the last message read. Unset: the latest.
+    #[prost(int64, optional, tag="2")]
+    pub message_id: ::core::option::Option<i64>,
+}
+/// ListReadCursorsResponse is how far each member has read.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListReadCursorsResponse {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// 0 when the channel has no messages.
+    #[prost(int64, tag="3")]
+    pub latest_message_id: i64,
+    #[prost(message, repeated, tag="4")]
+    pub cursors: ::prost::alloc::vec::Vec<ReadCursor>,
+}
+/// ReadCursor is how far one member has read.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReadCursor {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Global message ID.
+    #[prost(int64, tag="4")]
+    pub last_read_message_id: i64,
+    /// RFC 3339 text, UTC.
+    #[prost(string, tag="5")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// AnswerQuestionRequest answers a question card, or posts a note on an open
+/// checklist. It is also the `a2ui_respond` WebSocket request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnswerQuestionRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    /// Option IDs.
+    #[prost(string, repeated, tag="4")]
+    pub choices: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Free text, where the question allows it.
+    #[prost(string, optional, tag="5")]
+    pub other_text: ::core::option::Option<::prost::alloc::string::String>,
+    /// Replaces the caller's own metadata in the posted answer.
+    #[prost(message, optional, tag="6")]
+    pub sender_metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// AnswerQuestionResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AnswerQuestionResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub summary: ::prost::alloc::string::String,
+    /// Absent for a note on an open checklist, which locks nothing.
+    #[prost(message, optional, tag="6")]
+    pub response: ::core::option::Option<QuestionAnswer>,
+    /// The message a note posted. 0 for an answer.
+    #[prost(int64, tag="7")]
+    pub note_message_id: i64,
+    #[prost(int64, tag="8")]
+    pub note_seq: i64,
+}
+/// ChecklistItemState is a checklist item that someone ticked or unticked.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChecklistItemState {
+    #[prost(string, tag="1")]
+    pub item_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub checked: bool,
+    /// Username of who changed it last.
+    #[prost(string, tag="3")]
+    pub checked_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub checked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ToggleChecklistItemRequest ticks or unticks one item. It is also the
+/// `a2ui_checklist_toggle` WebSocket request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ToggleChecklistItemRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    #[prost(string, tag="4")]
+    pub item_id: ::prost::alloc::string::String,
+    /// Required: a request without it is refused.
+    #[prost(bool, optional, tag="5")]
+    pub checked: ::core::option::Option<bool>,
+    /// Replaces the caller's own metadata in the posted message.
+    #[prost(message, optional, tag="6")]
+    pub sender_metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// ToggleChecklistItemResponse is the checklist after the change.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ToggleChecklistItemResponse {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub item_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub checked: bool,
+    /// False when the item already was in that state. Nothing is posted then.
+    #[prost(bool, tag="7")]
+    pub changed: bool,
+    #[prost(int32, tag="8")]
+    pub done: i32,
+    #[prost(int32, tag="9")]
+    pub total: i32,
+    /// Every item is ticked, which locks the checklist.
+    #[prost(bool, tag="10")]
+    pub completed: bool,
+    #[prost(message, repeated, tag="11")]
+    pub checklist_state: ::prost::alloc::vec::Vec<ChecklistItemState>,
+    /// The message that tells the asker. 0 when nothing changed.
+    #[prost(int64, tag="12")]
+    pub reply_id: i64,
+    #[prost(int64, tag="13")]
+    pub reply_seq: i64,
+    /// Set when this tick completed the checklist.
+    #[prost(message, optional, tag="14")]
+    pub response: ::core::option::Option<QuestionAnswer>,
+}
+/// AttachmentDetails is the answer of GET /api/v1/attachments/{id}. Fields 1 to
+/// 10 are those of Attachment.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachmentDetails {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub filename: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub content_type: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub size_bytes: i64,
+    #[prost(int32, optional, tag="5")]
+    pub width: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag="6")]
+    pub height: ::core::option::Option<i32>,
+    #[prost(int64, optional, tag="7")]
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Shown in the message.
+    #[prost(bool, tag="8")]
+    pub inline: bool,
+    /// Signed and short-lived.
+    #[prost(string, tag="9")]
+    pub url: ::prost::alloc::string::String,
+    /// RFC 3339 text, UTC.
+    #[prost(string, tag="10")]
+    pub url_expires_at: ::prost::alloc::string::String,
+    /// "pending" (uploaded, on no message yet; only its uploader may read it) or
+    /// "attached".
+    #[prost(string, tag="11")]
+    pub status: ::prost::alloc::string::String,
+    /// Name and UUID of the channel. Empty while pending.
+    #[prost(string, tag="12")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="13")]
+    pub channel_uuid: ::prost::alloc::string::String,
+}
+// The frames of Sharkfin's WebSockets (source: Sharkfin
+// pkg/daemon/ws_handler.go, hub.go, presence_handler.go and
+// presence_notifier.go). Each frame is one JSON text message with the shape of
+// SocketFrame; its `type` says which message `d` is. Decode `d` with that
+// message. Ignore an event with an unknown type.
+//
+// GET /ws. The client sends requests. Sharkfin answers each with one frame that
+// repeats its ref: "reply" (or "pong"), or "error" with SocketError. "-" means
+// no `d`:
+//
+//    type                         request                      reply
+//    ping                         -                            - ("pong")
+//    version                      -                            SocketVersion
+//    capabilities                 -                            ClientCapabilities
+//    set_state                    SetPresenceStateRequest      -
+//    user_list                    -                            ListChatUsersResponse
+//    channel_list                 ListChannelsRequest          ListChannelsResponse
+//    channel_create               CreateChannelRequest         CreateChannelResponse
+//    channel_rename               RenameChannelRequest         RenameChannelResponse or
+//                                                              SetChannelDisplayNameResponse
+//    channel_set_visibility       SetChannelVisibilityRequest  SetChannelVisibilityResponse
+//    channel_set_team             SetChannelTeamRequest        SetChannelTeamResponse
+//    channel_set_default          SetChannelDefaultRequest     SetChannelDefaultResponse
+//    channel_move                 MoveChannelRequest           MoveChannelResponse
+//    channel_archive              ArchiveChannelRequest        ArchiveChannelResponse
+//    channel_unarchive            ArchiveChannelRequest        ArchiveChannelResponse
+//    channel_invite               InviteToChannelRequest       -
+//    channel_join                 JoinChannelRequest           -
+//    channel_notify               SetChannelNotifyRequest      SetChannelNotifyResponse
+//    channel_star                 SetChannelStarRequest        ChannelStar
+//    send_message                 SocketSendMessageRequest     SendMessageResponse
+//    attachment_urls              CreateAttachmentUrlsRequest  CreateAttachmentUrlsResponse
+//    history                      ListMessagesRequest          ListMessagesResponse
+//    feed                         ListFeedRequest              ListFeedResponse
+//    unread_messages              ListUnreadMessagesRequest    ListUnreadMessagesResponse
+//    unread_counts                -                            ListUnreadCountsResponse
+//    dm_list                      -                            ListDirectMessagesResponse
+//    dm_open                      OpenDirectMessageRequest     OpenDirectMessageResponse
+//    mark_read                    MarkReadRequest              -
+//    read_cursors                 ListReadCursorsRequest       ListReadCursorsResponse
+//    set_setting                  SetServerSettingRequest      -
+//    get_settings                 -                            GetServerSettingsResponse
+//    mention_group_create         MentionGroupRequest          CreateMentionGroupResponse
+//    mention_group_delete         MentionGroupRequest          -
+//    mention_group_get            MentionGroupRequest          MentionGroup
+//    mention_group_list           -                            ListMentionGroupsResponse
+//    mention_group_add_member     MentionGroupMemberRequest    -
+//    mention_group_remove_member  MentionGroupMemberRequest    -
+//    handle_claim                 ChangeHandleHolderRequest    HandleHolderChange
+//    handle_release               ChangeHandleHolderRequest    HandleHolderChange
+//    handle_list                  ListHandlesRequest           ListHandlesResponse
+//    ask                          AskQuestionRequest           AskQuestionResponse
+//    a2ui_respond                 AnswerQuestionRequest        AnswerQuestionResponse
+//    a2ui_checklist_toggle        ToggleChecklistItemRequest   ToggleChecklistItemResponse
+//    a2ui_card_action             ActOnCardRequest             ActOnCardResponse
+//    a2ui_card_update             UpdateCardRequest            UpdateCardResponse
+//    a2ui_card_error              ReportCardErrorRequest       ReportCardErrorResponse
+//    reaction_add                 ReactToMessageRequest        AddReactionResponse
+//    reaction_remove              ReactToMessageRequest        AddReactionResponse
+//    reaction_toggle              ReactToMessageRequest        AddReactionResponse
+//    reaction_list                ListReactionsRequest         ListReactionsResponse
+//
+// A refused a2ui_card_* request can also get a "reply" with ok false and
+// StaleCardError or CardConfirmationRequired. With ?notifications_only=true only
+// ping, version, capabilities, set_state and unread_counts are allowed.
+//
+// Sharkfin also sends events, without ref and ok:
+//
+//    message.new             NewMessage
+//    presence                PresenceChanged
+//    capabilities            ClientCapabilities, only permissions: the role changed
+//    user.updated            UserUpdated
+//    channel.updated         ChannelUpdated
+//    channel.renamed         ChannelRenamed
+//    channel.aliases         ChannelAliasesChanged
+//    channel.archived        ChannelArchived
+//    channel.starred         ChannelStar
+//    read_cursor.updated     ReadCursorMoved
+//    reaction.added          ReactionChanged
+//    reaction.removed        ReactionChanged
+//    a2ui.responded          QuestionClosed
+//    a2ui.withdrawn          QuestionClosed
+//    a2ui.checklist_updated  ChecklistUpdated
+//    card.updated            CardUpdated
+//    handle.changed          HandleHolderChange (the webhook has HandleChanged)
+//    hold.changed            workfort.flow.v1.Hold, as Flow sent it
+//
+// GET /presence. The client sends nothing; the connection shows that the user is
+// online. Sharkfin sends one event, without ref and ok:
+//
+//    message.new             PresenceMessageNotice
+//
+// IDs and seqs are int64, except in CardUpdated: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string.
+
+/// SocketFrame is one frame, in either direction.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SocketFrame {
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Absent when the type has no data. Numbers in here are doubles, so decode
+    /// the data from the frame's JSON text, not from this field, where the
+    /// difference matters.
+    #[prost(message, optional, tag="2")]
+    pub d: ::core::option::Option<::pbjson_types::Struct>,
+    /// Chosen by the client for a request and repeated in the answer.
+    #[prost(string, tag="3")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Only in answers. Always set there, also when false.
+    #[prost(bool, optional, tag="4")]
+    pub ok: ::core::option::Option<bool>,
+}
+/// SocketError is the data of an "error" frame.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SocketError {
+    #[prost(string, tag="1")]
+    pub message: ::prost::alloc::string::String,
+}
+/// SocketVersion is the reply to `version`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SocketVersion {
+    #[prost(string, tag="1")]
+    pub version: ::prost::alloc::string::String,
+}
+/// SetPresenceStateRequest is the `set_state` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetPresenceStateRequest {
+    /// "active", "idle", "waking" or "working".
+    #[prost(string, tag="1")]
+    pub state: ::prost::alloc::string::String,
+    /// What the user works on, at most 128 bytes.
+    #[prost(string, tag="2")]
+    pub work_item: ::prost::alloc::string::String,
+}
+/// ListChatUsersResponse is the reply to `user_list`: the users the caller may
+/// see.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChatUsersResponse {
+    #[prost(message, repeated, tag="1")]
+    pub users: ::prost::alloc::vec::Vec<ChatUser>,
+}
+/// ChatUser is a user and their live presence.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChatUser {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub online: bool,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Open: see SetPresenceStateRequest. Empty when unknown.
+    #[prost(string, tag="4")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub work_item: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub last_seen: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// What the user published about themselves.
+    #[prost(message, optional, tag="7")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Leave the user out of @-mention suggestions.
+    #[prost(bool, tag="8")]
+    pub autocomplete_hidden: bool,
+}
+/// SocketSendMessageRequest is the `send_message` request. Unlike
+/// SendMessageRequest its metadata is text, and it has no mentions and no
+/// idempotency key. Of SendMessageResponse the reply has id, seq, channel and
+/// unreadable_mentions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SocketSendMessageRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// GFM Markdown. Required unless there are attachments.
+    #[prost(string, tag="2")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(int64, optional, tag="3")]
+    pub thread_id: ::core::option::Option<i64>,
+    /// A JSON object as text.
+    #[prost(string, optional, tag="4")]
+    pub metadata: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="5")]
+    pub attachment_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Who answers mention instead of the sender.
+    #[prost(string, repeated, tag="6")]
+    pub reply_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Agent card: an array of A2UI messages, or JSON text holding it.
+    #[prost(message, optional, tag="7")]
+    pub a2ui: ::core::option::Option<::pbjson_types::Value>,
+    /// Who may use the card.
+    #[prost(string, repeated, tag="8")]
+    pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListFeedRequest is the `feed` request: the latest messages of all channels
+/// the caller joined, without direct messages.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListFeedRequest {
+    /// Global message ID.
+    #[prost(int64, optional, tag="1")]
+    pub before_id: ::core::option::Option<i64>,
+    /// Default 50, at most 200.
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+    #[prost(bool, tag="3")]
+    pub mentions_only: bool,
+}
+/// ListFeedResponse is its reply, oldest first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListFeedResponse {
+    #[prost(message, repeated, tag="1")]
+    pub messages: ::prost::alloc::vec::Vec<ChannelMessage>,
+    #[prost(bool, tag="2")]
+    pub has_more: bool,
+}
+/// ListUnreadMessagesRequest is the `unread_messages` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListUnreadMessagesRequest {
+    /// Empty: every channel.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub mentions_only: bool,
+    #[prost(int64, optional, tag="3")]
+    pub thread_id: ::core::option::Option<i64>,
+}
+/// ListUnreadMessagesResponse is its reply.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUnreadMessagesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub messages: ::prost::alloc::vec::Vec<ChannelMessage>,
+}
+/// ListUnreadCountsResponse is the reply to `unread_counts`.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUnreadCountsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub counts: ::prost::alloc::vec::Vec<UnreadCount>,
+}
+/// UnreadCount is what the caller has not read in one channel.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UnreadCount {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="2")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(int32, tag="3")]
+    pub unread_count: i32,
+    #[prost(int32, tag="4")]
+    pub mention_count: i32,
+}
+/// ListDirectMessagesResponse is the reply to `dm_list`.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDirectMessagesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub dms: ::prost::alloc::vec::Vec<DirectMessage>,
+}
+/// DirectMessage is a conversation of the caller with one other user.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DirectMessage {
+    /// Name of its channel.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// The other user.
+    #[prost(string, tag="2")]
+    pub participant: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub starred: bool,
+    /// "all", "mentions" or "none".
+    #[prost(string, tag="4")]
+    pub notify_level: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub notify_critical: bool,
+}
+/// OpenDirectMessageRequest is the `dm_open` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OpenDirectMessageRequest {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+}
+/// OpenDirectMessageResponse is its reply.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OpenDirectMessageResponse {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub participant: ::prost::alloc::string::String,
+    /// False when the conversation was there already.
+    #[prost(bool, tag="3")]
+    pub created: bool,
+}
+/// ListReadCursorsRequest is the `read_cursors` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListReadCursorsRequest {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+}
+/// SetServerSettingRequest is the `set_setting` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetServerSettingRequest {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub value: ::prost::alloc::string::String,
+}
+/// GetServerSettingsResponse is the reply to `get_settings`, without secret
+/// settings.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetServerSettingsResponse {
+    #[prost(map="string, string", tag="1")]
+    pub settings: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+/// MentionGroupRequest is the `mention_group_create`, `mention_group_delete` and
+/// `mention_group_get` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MentionGroupRequest {
+    /// Name without the "@".
+    #[prost(string, tag="1")]
+    pub slug: ::prost::alloc::string::String,
+}
+/// CreateMentionGroupResponse is the reply to `mention_group_create`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateMentionGroupResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+}
+/// MentionGroup is a name that mentions several users, or a handle that one user
+/// holds.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MentionGroup {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    /// Open: "broadcast" or "exclusive".
+    #[prost(string, tag="3")]
+    pub mode: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub created_by: ::prost::alloc::string::String,
+    /// Usernames the caller may see.
+    #[prost(string, repeated, tag="5")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="6")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListMentionGroupsResponse is the reply to `mention_group_list`.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMentionGroupsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub groups: ::prost::alloc::vec::Vec<MentionGroup>,
+}
+/// MentionGroupMemberRequest is the `mention_group_add_member` and
+/// `mention_group_remove_member` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MentionGroupMemberRequest {
+    #[prost(string, tag="1")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+}
+/// ChangeHandleHolderRequest is the `handle_claim` and `handle_release` request.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChangeHandleHolderRequest {
+    #[prost(string, tag="1")]
+    pub handle: ::prost::alloc::string::String,
+}
+/// HandleHolderChange is the reply to both and the `handle.changed` event.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HandleHolderChange {
+    #[prost(string, tag="1")]
+    pub slug: ::prost::alloc::string::String,
+    /// Empty: nobody holds it.
+    #[prost(string, tag="2")]
+    pub holder: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub previous_holder: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub changed: bool,
+}
+/// ListHandlesRequest is the `handle_list` request.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListHandlesRequest {
+    /// Also list groups that are not handles.
+    #[prost(bool, tag="1")]
+    pub all: bool,
+}
+/// ListHandlesResponse is its reply.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListHandlesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub handles: ::prost::alloc::vec::Vec<Handle>,
+}
+/// Handle is a handle, or a mention group, and who has it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Handle {
+    #[prost(string, tag="1")]
+    pub slug: ::prost::alloc::string::String,
+    /// Open: "broadcast" or "exclusive".
+    #[prost(string, tag="2")]
+    pub mode: ::prost::alloc::string::String,
+    /// Empty: nobody holds it.
+    #[prost(string, tag="3")]
+    pub holder: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub holder_online: bool,
+    #[prost(string, repeated, tag="5")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="6")]
+    pub created_by: ::prost::alloc::string::String,
+}
+/// ReactToMessageRequest is the `reaction_add`, `reaction_remove` and
+/// `reaction_toggle` request. Set message_id, or channel and seq.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReactToMessageRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+    #[prost(string, tag="4")]
+    pub emoji: ::prost::alloc::string::String,
+}
+/// ListReactionsRequest is the `reaction_list` request. Set message_id, or
+/// channel and seq.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListReactionsRequest {
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub seq: i64,
+}
+/// NewMessage is the `message.new` event of /ws, sent to the channel's members
+/// and, in a public channel, to mentioned users.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NewMessage {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(int64, tag="2")]
+    pub seq: i64,
+    #[prost(string, tag="3")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="5")]
+    pub channel_type: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub from: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="7")]
+    pub from_type: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub body: ::prost::alloc::string::String,
+    /// RFC 3339 text, UTC, whole seconds.
+    #[prost(string, tag="9")]
+    pub sent_at: ::prost::alloc::string::String,
+    #[prost(int64, optional, tag="10")]
+    pub thread_id: ::core::option::Option<i64>,
+    /// Usernames.
+    #[prost(string, repeated, tag="11")]
+    pub mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The sender gave the mentions, so names in the body are only text.
+    #[prost(bool, tag="12")]
+    pub mentions_explicit: bool,
+    /// The metadata object as JSON text, not as an object.
+    #[prost(string, optional, tag="13")]
+    pub metadata: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="14")]
+    pub attachments: ::prost::alloc::vec::Vec<Attachment>,
+    /// Whether the receiver's desktop should alert them: "none", or the urgency of
+    /// the notification.
+    #[prost(string, tag="15")]
+    pub notify: ::prost::alloc::string::String,
+}
+/// PresenceChanged is the `presence` event. The user it is about doesn't get it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PresenceChanged {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    /// "online" or "offline".
+    #[prost(string, tag="2")]
+    pub status: ::prost::alloc::string::String,
+    /// Open: see SetPresenceStateRequest. Offline users have it only while
+    /// "waking".
+    #[prost(string, tag="3")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub work_item: ::prost::alloc::string::String,
+    /// The user's type, only when it was changed.
+    #[prost(string, tag="5")]
+    pub r#type: ::prost::alloc::string::String,
+}
+/// UserUpdated is the `user.updated` event: a user published other metadata.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UserUpdated {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    /// Sharkfin sends null for none; the wire helpers leave it out.
+    #[prost(message, optional, tag="2")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// ChannelRenamed is the `channel.renamed` event.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelRenamed {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub old_name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub new_name: ::prost::alloc::string::String,
+    /// Every alias the channel has now.
+    #[prost(string, repeated, tag="5")]
+    pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ChannelAliasesChanged is the `channel.aliases` event.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelAliasesChanged {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Every alias the channel has now.
+    #[prost(string, repeated, tag="4")]
+    pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ChannelArchived is the `channel.archived` event, also sent when a channel is
+/// no longer archived.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelArchived {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Always set by the sender, also when false.
+    #[prost(bool, optional, tag="4")]
+    pub archived: ::core::option::Option<bool>,
+    #[prost(string, tag="5")]
+    pub archived_by: ::prost::alloc::string::String,
+    /// RFC 3339 text, UTC. Empty when not archived.
+    #[prost(string, tag="6")]
+    pub archived_at: ::prost::alloc::string::String,
+}
+/// ReadCursorMoved is the `read_cursor.updated` event: a member read further.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReadCursorMoved {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="4")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Global message ID.
+    #[prost(int64, tag="5")]
+    pub last_read_message_id: i64,
+    /// RFC 3339 text, UTC.
+    #[prost(string, tag="6")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// ReactionChanged is the `reaction.added` and `reaction.removed` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactionChanged {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="3")]
+    pub channel_type: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub message_id: i64,
+    #[prost(int64, tag="5")]
+    pub seq: i64,
+    #[prost(string, tag="6")]
+    pub emoji: ::prost::alloc::string::String,
+    /// Who added or removed it.
+    #[prost(string, tag="7")]
+    pub username: ::prost::alloc::string::String,
+    /// All reactions the message has now.
+    #[prost(message, repeated, tag="8")]
+    pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+}
+/// QuestionClosed is the `a2ui.responded` and `a2ui.withdrawn` event: a question
+/// card was answered, or closed without an answer. The webhook has
+/// A2UIResponded.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QuestionClosed {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="3")]
+    pub channel_type: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub message_id: i64,
+    #[prost(int64, tag="5")]
+    pub seq: i64,
+    #[prost(message, optional, tag="6")]
+    pub response: ::core::option::Option<QuestionAnswer>,
+    /// System that resolved it (for example "flow"). Empty: answered in Sharkfin.
+    #[prost(string, tag="7")]
+    pub source: ::prost::alloc::string::String,
+}
+/// ChecklistUpdated is the `a2ui.checklist_updated` event: an item was ticked or
+/// unticked.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChecklistUpdated {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="3")]
+    pub channel_type: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub message_id: i64,
+    #[prost(int64, tag="5")]
+    pub seq: i64,
+    #[prost(string, tag="6")]
+    pub item_id: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub checked: bool,
+    /// Username of who did it.
+    #[prost(string, tag="8")]
+    pub by: ::prost::alloc::string::String,
+    #[prost(int32, tag="9")]
+    pub done: i32,
+    #[prost(int32, tag="10")]
+    pub total: i32,
+    /// Every item is ticked, which locks the checklist.
+    #[prost(bool, tag="11")]
+    pub completed: bool,
+    #[prost(message, repeated, tag="12")]
+    pub checklist_state: ::prost::alloc::vec::Vec<ChecklistItemState>,
+}
+/// PresenceMessageNotice is the `message.new` event of /presence: a new message
+/// for the user, without its text.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PresenceMessageNotice {
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    /// "channel" or "dm".
+    #[prost(string, tag="2")]
+    pub channel_type: ::prost::alloc::string::String,
+    /// Sender's username.
+    #[prost(string, tag="3")]
+    pub from: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub message_id: i64,
 }
 /// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
 /// server-sent events of GET /api/v1/wake/events (source: Sharkfin

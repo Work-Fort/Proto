@@ -30,6 +30,8 @@ message SetChannelTeamResponse {
   string name = 2;
   // Absent when the channel has no team or the caller may not see it.
   ChannelTeam team = 3;
+  // JSON string in ProtoJSON.
+  int64 id = 4;
 }
 
 // SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
@@ -48,11 +50,13 @@ message SetChannelDefaultResponse {
   string name = 2;
   // Always set by the sender, also when false.
   optional bool default = 3;
+  // JSON string in ProtoJSON.
+  int64 id = 4;
 }
 
 // ChannelUpdated is the `channel.updated` WebSocket event, sent when a
 // channel's visibility, display name, team, default flag or parent changes. It
-// carries the state after the change, but not yet the parent.
+// carries the state after the change.
 message ChannelUpdated {
   string uuid = 1;
   string name = 2;
@@ -64,6 +68,12 @@ message ChannelUpdated {
   optional bool default = 5;
   // Label people see instead of the name. Empty means none.
   string display_name = 6;
+  // JSON string in ProtoJSON.
+  int64 id = 7;
+  // Unset for a top-level channel. JSON string in ProtoJSON.
+  optional int64 parent_id = 8;
+  string parent_uuid = 9;
+  string parent_name = 10;
 }
 
 // ClientCapabilities is the reply to the `capabilities` WebSocket request,

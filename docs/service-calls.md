@@ -89,6 +89,9 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Hive `GET /v1/teams/{id}/members` | `TeamMember` | `ListTeamMembersResponse` |
 | Hive `GET /v1/teams/{id}/tasks` | `TaskRecord` | `ListTasksResponse` |
 | Hive `GET /v1/tool-sets` | `ToolSet` | `ListToolSetsResponse` |
+| Sharkfin `GET /api/v1/channel-aliases` | `ChannelAlias` | `ListChannelAliasesResponse` |
+| Sharkfin `GET /api/v1/channels` | `ChannelRecord` | `ListChannelsResponse` |
+| Sharkfin `GET /api/v1/channels/{channel}/messages` | `ChannelMessage` | `ListMessagesResponse` |
 | Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
 
 Until the server sends the wrapper, decode each element with the element type.
@@ -192,9 +195,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 33 | 55 | 165 |
 | Combine | 138 | 56 | 17 | 65 |
-| Sharkfin | 113 | 19 | 21 | 73 |
+| Sharkfin | 113 | 56 | 22 | 35 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 459 | 164 | 303 |
+| **All** | 926 | 496 | 165 | 265 |
 
 ### Flow
 
@@ -980,7 +983,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Method | Path | Type, or why none |
 | --- | --- | --- |
 | GET | `/` | None: web page |
-| GET | `/api/v1/a2ui/capabilities` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/a2ui/capabilities` | None: an A2UI document with the version (`1.0`) as its key |
 | GET | `/api/v1/admin/identities` | **Missing**: wi_04b21dac |
 | POST | `/api/v1/admin/identities/{username}/deactivate` | **Missing**: wi_04b21dac |
 | POST | `/api/v1/admin/identities/{username}/reactivate` | **Missing**: wi_04b21dac |
@@ -1004,44 +1007,44 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/api/v1/api-keys` | **Missing**: wi_04b21dac |
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | POST | `/api/v1/attachments/urls` | `CreateAttachmentUrlsRequest` |
-| GET | `/api/v1/attachments/{id}` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/attachments/{id}` | `AttachmentDetails` |
 | POST | `/api/v1/auth/register` | `RegisteredIdentity` |
 | GET | `/api/v1/auth/session` | `GetSessionResponse` |
 | POST | `/api/v1/auth/session` | `CreateSessionResponse` |
 | DELETE | `/api/v1/auth/session` | None: no JSON body |
-| GET | `/api/v1/card-actions/{id}` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/channel-aliases` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/card-actions/{id}` | `StoredCardAction` |
+| GET | `/api/v1/channel-aliases` | bare array of `ChannelAlias` |
 | DELETE | `/api/v1/channel-aliases/{alias}` | None: no JSON body |
-| GET | `/api/v1/channels` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels` | bare array of `ChannelRecord` |
 | POST | `/api/v1/channels` | `CreateChannelRequest` |
-| GET | `/api/v1/channels/{channel}` | **Missing**: wi_f4002fcc |
-| PATCH | `/api/v1/channels/{channel}` | **Missing**: wi_f4002fcc (team: `SetChannelTeamRequest`, default: `SetChannelDefaultRequest`; the rest is missing) |
-| POST | `/api/v1/channels/{channel}/aliases` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/archive` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}` | `ChannelRecord` |
+| PATCH | `/api/v1/channels/{channel}` | `UpdateChannelRequest` → one of `RenameChannelResponse`, `SetChannelDisplayNameResponse`, `SetChannelVisibilityResponse`, `SetChannelTeamResponse`, `SetChannelDefaultResponse`, `MoveChannelResponse` |
+| POST | `/api/v1/channels/{channel}/aliases` | `AddChannelAliasRequest` → `ChannelAlias` |
+| POST | `/api/v1/channels/{channel}/archive` | `ArchiveChannelResponse` |
 | POST | `/api/v1/channels/{channel}/ask` | `AskQuestionRequest` |
 | POST | `/api/v1/channels/{channel}/attachments` | `UploadAttachmentResponse` |
 | DELETE | `/api/v1/channels/{channel}/attachments/{id}` | None: no JSON body |
 | POST | `/api/v1/channels/{channel}/join` | None: no JSON body |
-| GET | `/api/v1/channels/{channel}/messages` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/messages` | bare array of `ChannelMessage` |
 | POST | `/api/v1/channels/{channel}/messages` | `SendMessageRequest` |
-| GET | `/api/v1/channels/{channel}/messages/{seq}` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-checklist` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/messages/{seq}` | `ChannelMessage` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-resolve` | `ResolveQuestionRequest` |
-| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-respond` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/messages/{seq}/card-actions` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/channels/{channel}/messages/{seq}/card-revisions/{revision}` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/messages/{seq}/card-updates` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/channels/{channel}/messages/{seq}/reactions` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-respond` | `AnswerQuestionRequest` → `AnswerQuestionResponse` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-actions` | `ActOnCardRequest` → `ActOnCardResponse` |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | `ListCardErrorsResponse` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | `ReportCardErrorRequest` → `ReportCardErrorResponse` |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/card-revisions/{revision}` | `CardRevision` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-updates` | `UpdateCardRequest` → `UpdateCardResponse` |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/reactions` | `ListReactionsResponse` |
 | POST | `/api/v1/channels/{channel}/messages/{seq}/reactions` | `AddReactionRequest` |
-| PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
-| DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
-| PUT | `/api/v1/channels/{channel}/notify` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/read` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/channels/{channel}/read-cursors` | **Missing**: wi_f4002fcc |
-| PUT | `/api/v1/channels/{channel}/star` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/channels/{channel}/unarchive` | **Missing**: wi_f4002fcc |
+| PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | `AddReactionResponse` |
+| DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | `AddReactionResponse` |
+| PUT | `/api/v1/channels/{channel}/notify` | `SetChannelNotifyRequest` → `SetChannelNotifyResponse` |
+| POST | `/api/v1/channels/{channel}/read` | `MarkReadRequest` |
+| GET | `/api/v1/channels/{channel}/read-cursors` | `ListReadCursorsResponse` |
+| PUT | `/api/v1/channels/{channel}/star` | `SetChannelStarRequest` → `ChannelStar` |
+| POST | `/api/v1/channels/{channel}/unarchive` | `ArchiveChannelResponse` |
 | GET | `/api/v1/handles` | **Missing**: wi_04b21dac |
 | GET | `/api/v1/handles/{slug}` | **Missing**: wi_04b21dac |
 | POST | `/api/v1/handles/{slug}/claim` | **Missing**: wi_04b21dac |
@@ -1053,18 +1056,18 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | PUT | `/api/v1/me/notification-preferences` | **Missing**: wi_04b21dac |
 | PUT | `/api/v1/me/state` | **Missing**: wi_04b21dac |
 | GET | `/api/v1/media/config` | `MediaConfig` |
-| POST | `/api/v1/messages/{id}/a2ui-checklist` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
-| POST | `/api/v1/messages/{id}/a2ui-respond` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/messages/{id}/card-actions` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/messages/{id}/card-errors` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/messages/{id}/card-errors` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/messages/{id}/card-revisions/{revision}` | **Missing**: wi_f4002fcc |
-| POST | `/api/v1/messages/{id}/card-updates` | **Missing**: wi_f4002fcc |
-| GET | `/api/v1/messages/{id}/reactions` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/a2ui-respond` | `AnswerQuestionRequest` → `AnswerQuestionResponse` |
+| POST | `/api/v1/messages/{id}/card-actions` | `ActOnCardRequest` → `ActOnCardResponse` |
+| GET | `/api/v1/messages/{id}/card-errors` | `ListCardErrorsResponse` |
+| POST | `/api/v1/messages/{id}/card-errors` | `ReportCardErrorRequest` → `ReportCardErrorResponse` |
+| GET | `/api/v1/messages/{id}/card-revisions/{revision}` | `CardRevision` |
+| POST | `/api/v1/messages/{id}/card-updates` | `UpdateCardRequest` → `UpdateCardResponse` |
+| GET | `/api/v1/messages/{id}/reactions` | `ListReactionsResponse` |
 | POST | `/api/v1/messages/{id}/reactions` | `AddReactionRequest` |
-| PUT | `/api/v1/messages/{id}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
-| DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
+| PUT | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
+| DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
 | GET | `/api/v1/presence` | **Missing**: wi_04b21dac |
 | GET | `/api/v1/presence/{target}` | **Missing**: wi_04b21dac |
 | GET | `/api/v1/wake/events` | `WakeEvent` |
@@ -1087,11 +1090,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/media/{id}` | None: file bytes |
 | GET | `/metrics` | None: Prometheus text |
 | GET | `/notifications/subscribe` | `Notification`, `NotificationDismissed` (WebSocket frames) |
-| GET | `/presence` | **Missing**: wi_f4002fcc (WebSocket frames) |
+| GET | `/presence` | `SocketFrame` with `PresenceMessageNotice` (WebSocket frames) |
 | any | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/health` | **Missing**: wi_04b21dac |
-| GET | `/ws` | **Missing**: wi_f4002fcc (WebSocket frames) |
+| GET | `/ws` | `SocketFrame`; [`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto) lists the type of each `d` (WebSocket frames) |
 
 ### Pylon
 
@@ -1159,8 +1162,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
   - Combine: `wi_bb1a4dbe` (policy, keys, user).
-  - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
-    handles, preferences), `wi_a3404714` (webhook `PATCH`).
+  - Sharkfin: `wi_04b21dac` (admin, handles, preferences), `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

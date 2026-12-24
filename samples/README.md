@@ -315,6 +315,17 @@ that have no generated bindings (Scope's Android parser tests,
 | `sharkfin/v1/card_updated.json` | `workfort.sharkfin.v1.CardUpdated` (`d` of the `card.updated` WebSocket event) |
 | `sharkfin/v1/card_updated_closed.json` | `workfort.sharkfin.v1.CardUpdated` (the agent closed the card) |
 | `sharkfin/v1/a2ui_card_action.json` | `workfort.sharkfin.v1.A2UICardAction` (message metadata `a2ui_card_action`) |
+| `sharkfin/v1/list_channels_response.json` | `workfort.sharkfin.v1.ListChannelsResponse` (the wrapper for `GET /api/v1/channels`: a starred sub-channel and an archived channel) |
+| `sharkfin/v1/update_channel_request.json` | `workfort.sharkfin.v1.UpdateChannelRequest` (`PATCH /api/v1/channels/{channel}`: `false` stays) |
+| `sharkfin/v1/update_channel_request_clear.json` | `workfort.sharkfin.v1.UpdateChannelRequest` (empty `parent`: moves the channel to the top level) |
+| `sharkfin/v1/set_channel_notify_request.json` | `workfort.sharkfin.v1.SetChannelNotifyRequest` (`PUT /api/v1/channels/{channel}/notify`: a level for two hours, not critical) |
+| `sharkfin/v1/list_messages_response.json` | `workfort.sharkfin.v1.ListMessagesResponse` (WebSocket `history` reply: an answered question and a checklist) |
+| `sharkfin/v1/act_on_card_request.json` | `workfort.sharkfin.v1.ActOnCardRequest` (`POST .../card-actions`, with a data model and an agreed text) |
+| `sharkfin/v1/stale_card_error.json` | `workfort.sharkfin.v1.StaleCardError` (`409` of a card action or update, with the latest card) |
+| `sharkfin/v1/card_revision.json` | `workfort.sharkfin.v1.CardRevision` (`GET .../card-revisions/{revision}`: an older revision) |
+| `sharkfin/v1/new_message.json` | `workfort.sharkfin.v1.NewMessage` (`d` of the `message.new` WebSocket event) |
+| `sharkfin/v1/socket_frame_request.json` | `workfort.sharkfin.v1.SocketFrame` (a `channel_star` request) |
+| `sharkfin/v1/socket_frame_error.json` | `workfort.sharkfin.v1.SocketFrame` (an `error` answer: `ok` stays) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

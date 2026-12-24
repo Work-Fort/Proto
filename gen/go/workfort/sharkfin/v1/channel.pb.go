@@ -148,7 +148,9 @@ type SetChannelTeamResponse struct {
 	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Absent when the channel has no team or the caller may not see it.
-	Team          *ChannelTeam `protobuf:"bytes,3,opt,name=team,proto3" json:"team,omitempty"`
+	Team *ChannelTeam `protobuf:"bytes,3,opt,name=team,proto3" json:"team,omitempty"`
+	// JSON string in ProtoJSON.
+	Id            int64 `protobuf:"varint,4,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -202,6 +204,13 @@ func (x *SetChannelTeamResponse) GetTeam() *ChannelTeam {
 		return x.Team
 	}
 	return nil
+}
+
+func (x *SetChannelTeamResponse) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
 }
 
 // SetChannelDefaultRequest is the body of `PATCH /api/v1/channels/{channel}` and
@@ -267,7 +276,9 @@ type SetChannelDefaultResponse struct {
 	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Always set by the sender, also when false.
-	Default       *bool `protobuf:"varint,3,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	Default *bool `protobuf:"varint,3,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	// JSON string in ProtoJSON.
+	Id            int64 `protobuf:"varint,4,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -323,9 +334,16 @@ func (x *SetChannelDefaultResponse) GetDefault() bool {
 	return false
 }
 
+func (x *SetChannelDefaultResponse) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
 // ChannelUpdated is the `channel.updated` WebSocket event, sent when a
 // channel's visibility, display name, team, default flag or parent changes. It
-// carries the state after the change, but not yet the parent.
+// carries the state after the change.
 type ChannelUpdated struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
@@ -337,7 +355,13 @@ type ChannelUpdated struct {
 	// Whether new users join the channel. Absent from older senders.
 	Default *bool `protobuf:"varint,5,opt,name=default,proto3,oneof" json:"default,omitempty"`
 	// Label people see instead of the name. Empty means none.
-	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	DisplayName string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// JSON string in ProtoJSON.
+	Id int64 `protobuf:"varint,7,opt,name=id,proto3" json:"id,omitempty"`
+	// Unset for a top-level channel. JSON string in ProtoJSON.
+	ParentId      *int64 `protobuf:"varint,8,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	ParentUuid    string `protobuf:"bytes,9,opt,name=parent_uuid,json=parentUuid,proto3" json:"parent_uuid,omitempty"`
+	ParentName    string `protobuf:"bytes,10,opt,name=parent_name,json=parentName,proto3" json:"parent_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -414,6 +438,34 @@ func (x *ChannelUpdated) GetDisplayName() string {
 	return ""
 }
 
+func (x *ChannelUpdated) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ChannelUpdated) GetParentId() int64 {
+	if x != nil && x.ParentId != nil {
+		return *x.ParentId
+	}
+	return 0
+}
+
+func (x *ChannelUpdated) GetParentUuid() string {
+	if x != nil {
+		return x.ParentUuid
+	}
+	return ""
+}
+
+func (x *ChannelUpdated) GetParentName() string {
+	if x != nil {
+		return x.ParentName
+	}
+	return ""
+}
+
 // ClientCapabilities is the reply to the `capabilities` WebSocket request,
 // which clients load when they start.
 type ClientCapabilities struct {
@@ -482,32 +534,43 @@ const file_workfort_sharkfin_v1_channel_proto_rawDesc = "" +
 	"\x15SetChannelTeamRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x17\n" +
 	"\x04team\x18\x02 \x01(\tH\x00R\x04team\x88\x01\x01B\a\n" +
-	"\x05_team\"w\n" +
+	"\x05_team\"\x87\x01\n" +
 	"\x16SetChannelTeamResponse\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x125\n" +
-	"\x04team\x18\x03 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\"_\n" +
+	"\x04team\x18\x03 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\x12\x0e\n" +
+	"\x02id\x18\x04 \x01(\x03R\x02id\"_\n" +
 	"\x18SetChannelDefaultRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x1d\n" +
 	"\adefault\x18\x02 \x01(\bH\x00R\adefault\x88\x01\x01B\n" +
 	"\n" +
-	"\b_default\"n\n" +
+	"\b_default\"~\n" +
 	"\x19SetChannelDefaultResponse\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
-	"\adefault\x18\x03 \x01(\bH\x00R\adefault\x88\x01\x01B\n" +
+	"\adefault\x18\x03 \x01(\bH\x00R\adefault\x88\x01\x01\x12\x0e\n" +
+	"\x02id\x18\x04 \x01(\x03R\x02idB\n" +
 	"\n" +
-	"\b_default\"\xe5\x01\n" +
+	"\b_default\"\xe7\x02\n" +
 	"\x0eChannelUpdated\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\x06public\x18\x03 \x01(\bH\x00R\x06public\x88\x01\x01\x125\n" +
 	"\x04team\x18\x04 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\x12\x1d\n" +
 	"\adefault\x18\x05 \x01(\bH\x01R\adefault\x88\x01\x01\x12!\n" +
-	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayNameB\t\n" +
+	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayName\x12\x0e\n" +
+	"\x02id\x18\a \x01(\x03R\x02id\x12 \n" +
+	"\tparent_id\x18\b \x01(\x03H\x02R\bparentId\x88\x01\x01\x12\x1f\n" +
+	"\vparent_uuid\x18\t \x01(\tR\n" +
+	"parentUuid\x12\x1f\n" +
+	"\vparent_name\x18\n" +
+	" \x01(\tR\n" +
+	"parentNameB\t\n" +
 	"\a_publicB\n" +
 	"\n" +
-	"\b_default\"o\n" +
+	"\b_defaultB\f\n" +
+	"\n" +
+	"_parent_id\"o\n" +
 	"\x12ClientCapabilities\x12 \n" +
 	"\vpermissions\x18\x01 \x03(\tR\vpermissions\x127\n" +
 	"\x05teams\x18\x02 \x03(\v2!.workfort.sharkfin.v1.ChannelTeamR\x05teamsBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"

@@ -904,7 +904,7 @@ func (x *ReactionGroup) GetUsers() []string {
 }
 
 // AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
-// posts a question card.
+// posts a question card, and the `ask` WebSocket request.
 type AskQuestionRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Question string                 `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
@@ -925,7 +925,9 @@ type AskQuestionRequest struct {
 	Media          string           `protobuf:"bytes,9,opt,name=media,proto3" json:"media,omitempty"`
 	SenderMetadata *structpb.Struct `protobuf:"bytes,10,opt,name=sender_metadata,json=senderMetadata,proto3" json:"sender_metadata,omitempty"`
 	// Who the answers mention instead of the asker.
-	ReplyTo       []string `protobuf:"bytes,11,rep,name=reply_to,json=replyTo,proto3" json:"reply_to,omitempty"`
+	ReplyTo []string `protobuf:"bytes,11,rep,name=reply_to,json=replyTo,proto3" json:"reply_to,omitempty"`
+	// Channel name or UUID. Left out over REST, where the path names it.
+	Channel       string `protobuf:"bytes,12,opt,name=channel,proto3" json:"channel,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1035,6 +1037,13 @@ func (x *AskQuestionRequest) GetReplyTo() []string {
 		return x.ReplyTo
 	}
 	return nil
+}
+
+func (x *AskQuestionRequest) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
 }
 
 // QuestionOption is one choice.
@@ -2336,7 +2345,7 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\rReactionGroup\x12\x14\n" +
 	"\x05emoji\x18\x01 \x01(\tR\x05emoji\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x05R\x05count\x12\x14\n" +
-	"\x05users\x18\x03 \x03(\tR\x05users\"\x87\x03\n" +
+	"\x05users\x18\x03 \x03(\tR\x05users\"\xa1\x03\n" +
 	"\x12AskQuestionRequest\x12\x1a\n" +
 	"\bquestion\x18\x01 \x01(\tR\bquestion\x12>\n" +
 	"\aoptions\x18\x02 \x03(\v2$.workfort.sharkfin.v1.QuestionOptionR\aoptions\x12\x14\n" +
@@ -2350,7 +2359,8 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x05media\x18\t \x01(\tR\x05media\x12@\n" +
 	"\x0fsender_metadata\x18\n" +
 	" \x01(\v2\x17.google.protobuf.StructR\x0esenderMetadata\x12\x19\n" +
-	"\breply_to\x18\v \x03(\tR\areplyTo\"b\n" +
+	"\breply_to\x18\v \x03(\tR\areplyTo\x12\x18\n" +
+	"\achannel\x18\f \x01(\tR\achannel\"b\n" +
 	"\x0eQuestionOption\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +

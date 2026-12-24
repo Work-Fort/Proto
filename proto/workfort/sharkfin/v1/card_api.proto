@@ -1,0 +1,210 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/card.proto";
+import "workfort/sharkfin/v1/rest_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Agent cards: acting on them, updating them, and reading their revisions,
+// actions and errors (source: Sharkfin pkg/daemon/card_action.go,
+// card_update.go, card_errors.go and agent_card.go; rules: Sharkfin
+// docs/a2ui-card-actions.md). A card is sent with SendMessageRequest. Question
+// and checklist cards are in message_api.proto.
+//
+// REST (Sharkfin). Each path below that starts with M is served as
+// /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
+//   POST M/card-actions               ActOnCardRequest -> ActOnCardResponse
+//   POST M/card-updates               UpdateCardRequest -> UpdateCardResponse
+//   GET  M/card-revisions/{revision}  -> CardRevision
+//   POST M/card-errors                ReportCardErrorRequest
+//                                     -> ReportCardErrorResponse (202)
+//   GET  M/card-errors                -> ListCardErrorsResponse
+//   GET  /api/v1/card-actions/{id}    -> StoredCardAction
+//   GET  /api/v1/a2ui/capabilities    -> an A2UI document, not modelled: its key
+//                                     is the A2UI version ("1.0")
+//
+// Refusals with a JSON body: StaleCardError (409), CardConfirmationRequired
+// (422) and InvalidCardError (400). Others are plain text. On the WebSocket
+// (socket.proto) the first two are the `d` of a reply with ok false, and the
+// third is JSON text in the message of an error. There a request names the card
+// with message_id, or with channel and seq, not both; over REST the path does
+// and these are ignored.
+//
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string. Revisions count from 1, the sent
+// card.
+
+// ActOnCardRequest is a person's action on a card. It is also the
+// `a2ui_card_action` WebSocket request.
+message ActOnCardRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  // The revision the person saw. Required.
+  int32 revision = 4;
+  // Made by the client for each click; a retry sends the same one. Required.
+  string click_id = 5;
+  // The `action` message of the A2UI specification, or the object inside it.
+  google.protobuf.Struct action = 6;
+  // Sent when the card set sendDataModel. Named as in the A2UI specification;
+  // the wire helpers write the field name.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  google.protobuf.Value dataModel = 7;
+  // The text the person agreed to post, after CardConfirmationRequired.
+  optional string confirmed_text = 8;
+  // Replaces the caller's own metadata in the posted reply.
+  google.protobuf.Struct sender_metadata = 9;
+}
+
+// ActOnCardResponse is its answer. It never holds what the person entered.
+message ActOnCardResponse {
+  int64 action_id = 1;
+  int64 message_id = 2;
+  int64 seq = 3;
+  string channel = 4;
+  int32 revision = 5;
+  // The reply that the action posted.
+  int64 reply_id = 6;
+  int64 reply_seq = 7;
+  // This click was counted before.
+  bool repeat = 8;
+}
+
+// StaleCardError refuses an action, update or error report for a revision that
+// is not the latest, or for a closed card.
+message StaleCardError {
+  string error = 1;
+  int32 latest_revision = 2;
+  bool closed = 3;
+  // The latest card.
+  A2UICard card = 4;
+}
+
+// CardConfirmationRequired refuses an action until the person agreed to the
+// text it posts. Show the text, then send it as confirmed_text.
+message CardConfirmationRequired {
+  string error = 1;
+  // Empty when the text comes from the data model: the client works it out.
+  string text = 2;
+}
+
+// InvalidCardError refuses a card or an update that breaks the A2UI
+// specification or Sharkfin's limits.
+message InvalidCardError {
+  string error = 1;
+  repeated CardProblem errors = 2;
+}
+
+// CardProblem is one thing wrong with a card.
+message CardProblem {
+  // Error code of the A2UI specification.
+  string code = 1;
+  // Named as in the A2UI specification; the wire helpers write the field name.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  string surfaceId = 2;
+  // JSON pointer into the sent messages. Empty: the whole card.
+  string path = 3;
+  string message = 4;
+}
+
+// UpdateCardRequest is an agent's update of a card it sent. It is also the
+// `a2ui_card_update` WebSocket request.
+message UpdateCardRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  // An array of updateComponents, updateDataModel and deleteSurface messages of
+  // the A2UI specification, or JSON text holding it. deleteSurface closes the
+  // card.
+  google.protobuf.Value a2ui = 4;
+  // Refuses the update unless this is the latest revision. 0: no check.
+  int32 expected_revision = 5;
+}
+
+// UpdateCardResponse is its answer.
+message UpdateCardResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  int32 revision = 4;
+  bool closed = 5;
+  // Absent when nothing was stored.
+  google.protobuf.Timestamp updated_at = 6;
+  // Answers an update that was one callRendererFunction, in the shape of the
+  // A2UI specification. Always an error, and nothing was stored.
+  google.protobuf.Struct renderer_function_response = 7;
+}
+
+// CardRevision is a stored revision of a card.
+message CardRevision {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  int32 revision = 4;
+  int32 latest_revision = 5;
+  bool closed = 6;
+  A2UICard card = 7;
+  google.protobuf.Timestamp created_at = 8;
+  // Files of the card's message, with links.
+  repeated Attachment attachments = 9;
+}
+
+// StoredCardAction is an action with what the person entered. Only the agent
+// that sent the card, its saved readers and the person may read it.
+message StoredCardAction {
+  int64 id = 1;
+  int64 message_id = 2;
+  int64 seq = 3;
+  string channel = 4;
+  // The revision the person acted on.
+  int32 revision = 5;
+  // Username.
+  string actor = 6;
+  // Name of the card's action event (for example "approve").
+  string name = 7;
+  string source_component_id = 8;
+  // The reply that the action posted. 0: none.
+  int64 reply_id = 9;
+  int64 reply_seq = 10;
+  // Open: "fixed" or "bound", as in A2UICardAction. Empty when not recorded.
+  string text = 11;
+  google.protobuf.Timestamp created_at = 12;
+  // Private: `context` and `dataModel` as the client sent them, each only when
+  // sent.
+  google.protobuf.Struct payload = 13;
+}
+
+// ReportCardErrorRequest says that a card doesn't draw. It is also the
+// `a2ui_card_error` WebSocket request. Sharkfin refuses unknown fields, so that
+// no client sends the error's text, which may hold what someone typed.
+message ReportCardErrorRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  // The revision that failed: the latest one. Required.
+  int32 revision = 4;
+  // Error code of the A2UI specification.
+  string code = 5;
+  // Component ID and JSON pointer. Kept only if the revision has them.
+  string component_id = 6;
+  string path = 7;
+}
+
+// ReportCardErrorResponse is its answer, an empty object.
+message ReportCardErrorResponse {}
+
+// ListCardErrorsResponse is the reports about one revision. Only the agent that
+// sent the card and its saved readers may read them.
+message ListCardErrorsResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  int32 revision = 4;
+  int32 latest_revision = 5;
+  // `error` messages of the A2UI specification.
+  repeated google.protobuf.Struct errors = 6;
+}
