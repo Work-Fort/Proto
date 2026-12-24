@@ -1,0 +1,1 @@
+{"grants":[{"project_id":"prj_data","suffix":"data.hosted.example","sources":["internal"]},{"project_id":"prj_wiki","suffix":"wiki.example.com","sources":["internal","public"]}],"next_page_token":"p2"}

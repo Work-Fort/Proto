@@ -132,6 +132,196 @@ impl<'de> serde::Deserialize<'de> for Access {
         deserializer.deserialize_struct("workfort.pylon.v1.Access", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for AddInternalSuffixRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.AddInternalSuffixRequest", len)?;
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AddInternalSuffixRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "suffix",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Suffix,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AddInternalSuffixRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.AddInternalSuffixRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AddInternalSuffixRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut suffix__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AddInternalSuffixRequest {
+                    suffix: suffix__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.AddInternalSuffixRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for AddInternalSuffixResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.suffix.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.AddInternalSuffixResponse", len)?;
+        if let Some(v) = self.suffix.as_ref() {
+            struct_ser.serialize_field("suffix", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AddInternalSuffixResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "suffix",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Suffix,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AddInternalSuffixResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.AddInternalSuffixResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AddInternalSuffixResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut suffix__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AddInternalSuffixResponse {
+                    suffix: suffix__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.AddInternalSuffixResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for AddPolicyGroupMemberRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -956,6 +1146,269 @@ impl<'de> serde::Deserialize<'de> for BrowserCheckState {
             }
         }
         deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CertificateSettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.public_enabled {
+            len += 1;
+        }
+        if self.public_names_per_week != 0 {
+            len += 1;
+        }
+        if !self.public_directory_url.is_empty() {
+            len += 1;
+        }
+        if !self.internal_directory_url.is_empty() {
+            len += 1;
+        }
+        if !self.internal_eab_key_id.is_empty() {
+            len += 1;
+        }
+        if !self.public_dns_provider.is_empty() {
+            len += 1;
+        }
+        if !self.public_dns_zone_id.is_empty() {
+            len += 1;
+        }
+        if self.check_http_names {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.CertificateSettings", len)?;
+        if self.public_enabled {
+            struct_ser.serialize_field("public_enabled", &self.public_enabled)?;
+        }
+        if self.public_names_per_week != 0 {
+            struct_ser.serialize_field("public_names_per_week", &self.public_names_per_week)?;
+        }
+        if !self.public_directory_url.is_empty() {
+            struct_ser.serialize_field("public_directory_url", &self.public_directory_url)?;
+        }
+        if !self.internal_directory_url.is_empty() {
+            struct_ser.serialize_field("internal_directory_url", &self.internal_directory_url)?;
+        }
+        if !self.internal_eab_key_id.is_empty() {
+            struct_ser.serialize_field("internal_eab_key_id", &self.internal_eab_key_id)?;
+        }
+        if !self.public_dns_provider.is_empty() {
+            struct_ser.serialize_field("public_dns_provider", &self.public_dns_provider)?;
+        }
+        if !self.public_dns_zone_id.is_empty() {
+            struct_ser.serialize_field("public_dns_zone_id", &self.public_dns_zone_id)?;
+        }
+        if self.check_http_names {
+            struct_ser.serialize_field("check_http_names", &self.check_http_names)?;
+        }
+        if self.revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CertificateSettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "public_enabled",
+            "publicEnabled",
+            "public_names_per_week",
+            "publicNamesPerWeek",
+            "public_directory_url",
+            "publicDirectoryUrl",
+            "internal_directory_url",
+            "internalDirectoryUrl",
+            "internal_eab_key_id",
+            "internalEabKeyId",
+            "public_dns_provider",
+            "publicDnsProvider",
+            "public_dns_zone_id",
+            "publicDnsZoneId",
+            "check_http_names",
+            "checkHttpNames",
+            "revision",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            PublicEnabled,
+            PublicNamesPerWeek,
+            PublicDirectoryUrl,
+            InternalDirectoryUrl,
+            InternalEabKeyId,
+            PublicDnsProvider,
+            PublicDnsZoneId,
+            CheckHttpNames,
+            Revision,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "publicEnabled" | "public_enabled" => Ok(GeneratedField::PublicEnabled),
+                            "publicNamesPerWeek" | "public_names_per_week" => Ok(GeneratedField::PublicNamesPerWeek),
+                            "publicDirectoryUrl" | "public_directory_url" => Ok(GeneratedField::PublicDirectoryUrl),
+                            "internalDirectoryUrl" | "internal_directory_url" => Ok(GeneratedField::InternalDirectoryUrl),
+                            "internalEabKeyId" | "internal_eab_key_id" => Ok(GeneratedField::InternalEabKeyId),
+                            "publicDnsProvider" | "public_dns_provider" => Ok(GeneratedField::PublicDnsProvider),
+                            "publicDnsZoneId" | "public_dns_zone_id" => Ok(GeneratedField::PublicDnsZoneId),
+                            "checkHttpNames" | "check_http_names" => Ok(GeneratedField::CheckHttpNames),
+                            "revision" => Ok(GeneratedField::Revision),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CertificateSettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.CertificateSettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CertificateSettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut public_enabled__ = None;
+                let mut public_names_per_week__ = None;
+                let mut public_directory_url__ = None;
+                let mut internal_directory_url__ = None;
+                let mut internal_eab_key_id__ = None;
+                let mut public_dns_provider__ = None;
+                let mut public_dns_zone_id__ = None;
+                let mut check_http_names__ = None;
+                let mut revision__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::PublicEnabled => {
+                            if public_enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicEnabled"));
+                            }
+                            public_enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PublicNamesPerWeek => {
+                            if public_names_per_week__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicNamesPerWeek"));
+                            }
+                            public_names_per_week__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PublicDirectoryUrl => {
+                            if public_directory_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDirectoryUrl"));
+                            }
+                            public_directory_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InternalDirectoryUrl => {
+                            if internal_directory_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("internalDirectoryUrl"));
+                            }
+                            internal_directory_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InternalEabKeyId => {
+                            if internal_eab_key_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("internalEabKeyId"));
+                            }
+                            internal_eab_key_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PublicDnsProvider => {
+                            if public_dns_provider__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsProvider"));
+                            }
+                            public_dns_provider__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PublicDnsZoneId => {
+                            if public_dns_zone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsZoneId"));
+                            }
+                            public_dns_zone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CheckHttpNames => {
+                            if check_http_names__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkHttpNames"));
+                            }
+                            check_http_names__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CertificateSettings {
+                    public_enabled: public_enabled__.unwrap_or_default(),
+                    public_names_per_week: public_names_per_week__.unwrap_or_default(),
+                    public_directory_url: public_directory_url__.unwrap_or_default(),
+                    internal_directory_url: internal_directory_url__.unwrap_or_default(),
+                    internal_eab_key_id: internal_eab_key_id__.unwrap_or_default(),
+                    public_dns_provider: public_dns_provider__.unwrap_or_default(),
+                    public_dns_zone_id: public_dns_zone_id__.unwrap_or_default(),
+                    check_http_names: check_http_names__.unwrap_or_default(),
+                    revision: revision__.unwrap_or_default(),
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.CertificateSettings", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CertificateStatus {
@@ -4197,6 +4650,173 @@ impl<'de> serde::Deserialize<'de> for GetBrowserCheckResponse {
         deserializer.deserialize_struct("workfort.pylon.v1.GetBrowserCheckResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GetCertificateSettingsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let len = 0;
+        let struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetCertificateSettingsRequest", len)?;
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetCertificateSettingsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                            Ok(GeneratedField::__SkipField__)
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetCertificateSettingsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetCertificateSettingsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetCertificateSettingsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                while map_.next_key::<GeneratedField>()?.is_some() {
+                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                }
+                Ok(GetCertificateSettingsRequest {
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetCertificateSettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetCertificateSettingsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetCertificateSettingsResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetCertificateSettingsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetCertificateSettingsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetCertificateSettingsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetCertificateSettingsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetCertificateSettingsResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetCertificateSettingsResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for GetEndpointRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -4768,6 +5388,456 @@ impl<'de> serde::Deserialize<'de> for GetRouteResponse {
         deserializer.deserialize_struct("workfort.pylon.v1.GetRouteResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GrantHostSuffixRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        if !self.sources.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.GrantHostSuffixRequest", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        if !self.sources.is_empty() {
+            struct_ser.serialize_field("sources", &self.sources)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GrantHostSuffixRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "suffix",
+            "sources",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            Suffix,
+            Sources,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            "sources" => Ok(GeneratedField::Sources),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GrantHostSuffixRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GrantHostSuffixRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GrantHostSuffixRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut suffix__ = None;
+                let mut sources__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sources => {
+                            if sources__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sources"));
+                            }
+                            sources__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GrantHostSuffixRequest {
+                    project_id: project_id__.unwrap_or_default(),
+                    suffix: suffix__.unwrap_or_default(),
+                    sources: sources__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GrantHostSuffixRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GrantHostSuffixResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.grant.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.GrantHostSuffixResponse", len)?;
+        if let Some(v) = self.grant.as_ref() {
+            struct_ser.serialize_field("grant", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GrantHostSuffixResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "grant",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Grant,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "grant" => Ok(GeneratedField::Grant),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GrantHostSuffixResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GrantHostSuffixResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GrantHostSuffixResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut grant__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Grant => {
+                            if grant__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("grant"));
+                            }
+                            grant__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GrantHostSuffixResponse {
+                    grant: grant__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GrantHostSuffixResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for HostSuffixGrant {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        if !self.sources.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.HostSuffixGrant", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        if !self.sources.is_empty() {
+            struct_ser.serialize_field("sources", &self.sources)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for HostSuffixGrant {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "suffix",
+            "sources",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            Suffix,
+            Sources,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            "sources" => Ok(GeneratedField::Sources),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = HostSuffixGrant;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.HostSuffixGrant")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<HostSuffixGrant, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut suffix__ = None;
+                let mut sources__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sources => {
+                            if sources__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sources"));
+                            }
+                            sources__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(HostSuffixGrant {
+                    project_id: project_id__.unwrap_or_default(),
+                    suffix: suffix__.unwrap_or_default(),
+                    sources: sources__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.HostSuffixGrant", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for InternalSuffix {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.InternalSuffix", len)?;
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for InternalSuffix {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "suffix",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Suffix,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = InternalSuffix;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.InternalSuffix")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<InternalSuffix, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut suffix__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(InternalSuffix {
+                    suffix: suffix__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.InternalSuffix", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ListAdminEndpointsResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5142,6 +6212,480 @@ impl<'de> serde::Deserialize<'de> for ListEndpointsResponse {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.ListEndpointsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListHostSuffixGrantsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if self.limit != 0 {
+            len += 1;
+        }
+        if !self.page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListHostSuffixGrantsRequest", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if self.limit != 0 {
+            struct_ser.serialize_field("limit", &self.limit)?;
+        }
+        if !self.page_token.is_empty() {
+            struct_ser.serialize_field("page_token", &self.page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListHostSuffixGrantsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "limit",
+            "page_token",
+            "pageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            Limit,
+            PageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "limit" => Ok(GeneratedField::Limit),
+                            "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListHostSuffixGrantsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListHostSuffixGrantsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListHostSuffixGrantsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut limit__ = None;
+                let mut page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PageToken => {
+                            if page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageToken"));
+                            }
+                            page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListHostSuffixGrantsRequest {
+                    project_id: project_id__.unwrap_or_default(),
+                    limit: limit__.unwrap_or_default(),
+                    page_token: page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListHostSuffixGrantsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListHostSuffixGrantsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.grants.is_empty() {
+            len += 1;
+        }
+        if !self.next_page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListHostSuffixGrantsResponse", len)?;
+        if !self.grants.is_empty() {
+            struct_ser.serialize_field("grants", &self.grants)?;
+        }
+        if !self.next_page_token.is_empty() {
+            struct_ser.serialize_field("next_page_token", &self.next_page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListHostSuffixGrantsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "grants",
+            "next_page_token",
+            "nextPageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Grants,
+            NextPageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "grants" => Ok(GeneratedField::Grants),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListHostSuffixGrantsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListHostSuffixGrantsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListHostSuffixGrantsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut grants__ = None;
+                let mut next_page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Grants => {
+                            if grants__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("grants"));
+                            }
+                            grants__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListHostSuffixGrantsResponse {
+                    grants: grants__.unwrap_or_default(),
+                    next_page_token: next_page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListHostSuffixGrantsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListInternalSuffixesRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.limit != 0 {
+            len += 1;
+        }
+        if !self.page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListInternalSuffixesRequest", len)?;
+        if self.limit != 0 {
+            struct_ser.serialize_field("limit", &self.limit)?;
+        }
+        if !self.page_token.is_empty() {
+            struct_ser.serialize_field("page_token", &self.page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListInternalSuffixesRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "limit",
+            "page_token",
+            "pageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Limit,
+            PageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "limit" => Ok(GeneratedField::Limit),
+                            "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListInternalSuffixesRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListInternalSuffixesRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListInternalSuffixesRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut limit__ = None;
+                let mut page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PageToken => {
+                            if page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageToken"));
+                            }
+                            page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListInternalSuffixesRequest {
+                    limit: limit__.unwrap_or_default(),
+                    page_token: page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListInternalSuffixesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListInternalSuffixesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.suffixes.is_empty() {
+            len += 1;
+        }
+        if !self.next_page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ListInternalSuffixesResponse", len)?;
+        if !self.suffixes.is_empty() {
+            struct_ser.serialize_field("suffixes", &self.suffixes)?;
+        }
+        if !self.next_page_token.is_empty() {
+            struct_ser.serialize_field("next_page_token", &self.next_page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListInternalSuffixesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "suffixes",
+            "next_page_token",
+            "nextPageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Suffixes,
+            NextPageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "suffixes" => Ok(GeneratedField::Suffixes),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListInternalSuffixesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.ListInternalSuffixesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListInternalSuffixesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut suffixes__ = None;
+                let mut next_page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Suffixes => {
+                            if suffixes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffixes"));
+                            }
+                            suffixes__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListInternalSuffixesResponse {
+                    suffixes: suffixes__.unwrap_or_default(),
+                    next_page_token: next_page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.ListInternalSuffixesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListNetworkPoliciesRequest {
@@ -8628,6 +10172,358 @@ impl<'de> serde::Deserialize<'de> for RedeemGameTicketResponse {
         deserializer.deserialize_struct("workfort.pylon.v1.RedeemGameTicketResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RemoveInternalSuffixRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.RemoveInternalSuffixRequest", len)?;
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RemoveInternalSuffixRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "suffix",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Suffix,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RemoveInternalSuffixRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.RemoveInternalSuffixRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RemoveInternalSuffixRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut suffix__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RemoveInternalSuffixRequest {
+                    suffix: suffix__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.RemoveInternalSuffixRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RemoveInternalSuffixResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let len = 0;
+        let struct_ser = serializer.serialize_struct("workfort.pylon.v1.RemoveInternalSuffixResponse", len)?;
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RemoveInternalSuffixResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                            Ok(GeneratedField::__SkipField__)
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RemoveInternalSuffixResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.RemoveInternalSuffixResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RemoveInternalSuffixResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                while map_.next_key::<GeneratedField>()?.is_some() {
+                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                }
+                Ok(RemoveInternalSuffixResponse {
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.RemoveInternalSuffixResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RevokeHostSuffixRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.suffix.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.RevokeHostSuffixRequest", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.suffix.is_empty() {
+            struct_ser.serialize_field("suffix", &self.suffix)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RevokeHostSuffixRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "suffix",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            Suffix,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "suffix" => Ok(GeneratedField::Suffix),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RevokeHostSuffixRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.RevokeHostSuffixRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RevokeHostSuffixRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut suffix__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Suffix => {
+                            if suffix__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("suffix"));
+                            }
+                            suffix__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RevokeHostSuffixRequest {
+                    project_id: project_id__.unwrap_or_default(),
+                    suffix: suffix__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.RevokeHostSuffixRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RevokeHostSuffixResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let len = 0;
+        let struct_ser = serializer.serialize_struct("workfort.pylon.v1.RevokeHostSuffixResponse", len)?;
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RevokeHostSuffixResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                            Ok(GeneratedField::__SkipField__)
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RevokeHostSuffixResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.RevokeHostSuffixResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RevokeHostSuffixResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                while map_.next_key::<GeneratedField>()?.is_some() {
+                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                }
+                Ok(RevokeHostSuffixResponse {
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.RevokeHostSuffixResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Route {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -11814,6 +13710,347 @@ impl<'de> serde::Deserialize<'de> for TlsMode {
             }
         }
         deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateCertificateSettingsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.base_revision != 0 {
+            len += 1;
+        }
+        if self.public_enabled.is_some() {
+            len += 1;
+        }
+        if self.public_names_per_week.is_some() {
+            len += 1;
+        }
+        if self.public_directory_url.is_some() {
+            len += 1;
+        }
+        if self.internal_directory_url.is_some() {
+            len += 1;
+        }
+        if self.internal_eab_key_id.is_some() {
+            len += 1;
+        }
+        if self.public_dns_provider.is_some() {
+            len += 1;
+        }
+        if self.public_dns_zone_id.is_some() {
+            len += 1;
+        }
+        if self.check_http_names.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.UpdateCertificateSettingsRequest", len)?;
+        if self.base_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("base_revision", ToString::to_string(&self.base_revision).as_str())?;
+        }
+        if let Some(v) = self.public_enabled.as_ref() {
+            struct_ser.serialize_field("public_enabled", v)?;
+        }
+        if let Some(v) = self.public_names_per_week.as_ref() {
+            struct_ser.serialize_field("public_names_per_week", v)?;
+        }
+        if let Some(v) = self.public_directory_url.as_ref() {
+            struct_ser.serialize_field("public_directory_url", v)?;
+        }
+        if let Some(v) = self.internal_directory_url.as_ref() {
+            struct_ser.serialize_field("internal_directory_url", v)?;
+        }
+        if let Some(v) = self.internal_eab_key_id.as_ref() {
+            struct_ser.serialize_field("internal_eab_key_id", v)?;
+        }
+        if let Some(v) = self.public_dns_provider.as_ref() {
+            struct_ser.serialize_field("public_dns_provider", v)?;
+        }
+        if let Some(v) = self.public_dns_zone_id.as_ref() {
+            struct_ser.serialize_field("public_dns_zone_id", v)?;
+        }
+        if let Some(v) = self.check_http_names.as_ref() {
+            struct_ser.serialize_field("check_http_names", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "base_revision",
+            "baseRevision",
+            "public_enabled",
+            "publicEnabled",
+            "public_names_per_week",
+            "publicNamesPerWeek",
+            "public_directory_url",
+            "publicDirectoryUrl",
+            "internal_directory_url",
+            "internalDirectoryUrl",
+            "internal_eab_key_id",
+            "internalEabKeyId",
+            "public_dns_provider",
+            "publicDnsProvider",
+            "public_dns_zone_id",
+            "publicDnsZoneId",
+            "check_http_names",
+            "checkHttpNames",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            BaseRevision,
+            PublicEnabled,
+            PublicNamesPerWeek,
+            PublicDirectoryUrl,
+            InternalDirectoryUrl,
+            InternalEabKeyId,
+            PublicDnsProvider,
+            PublicDnsZoneId,
+            CheckHttpNames,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "baseRevision" | "base_revision" => Ok(GeneratedField::BaseRevision),
+                            "publicEnabled" | "public_enabled" => Ok(GeneratedField::PublicEnabled),
+                            "publicNamesPerWeek" | "public_names_per_week" => Ok(GeneratedField::PublicNamesPerWeek),
+                            "publicDirectoryUrl" | "public_directory_url" => Ok(GeneratedField::PublicDirectoryUrl),
+                            "internalDirectoryUrl" | "internal_directory_url" => Ok(GeneratedField::InternalDirectoryUrl),
+                            "internalEabKeyId" | "internal_eab_key_id" => Ok(GeneratedField::InternalEabKeyId),
+                            "publicDnsProvider" | "public_dns_provider" => Ok(GeneratedField::PublicDnsProvider),
+                            "publicDnsZoneId" | "public_dns_zone_id" => Ok(GeneratedField::PublicDnsZoneId),
+                            "checkHttpNames" | "check_http_names" => Ok(GeneratedField::CheckHttpNames),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateCertificateSettingsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.UpdateCertificateSettingsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateCertificateSettingsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut base_revision__ = None;
+                let mut public_enabled__ = None;
+                let mut public_names_per_week__ = None;
+                let mut public_directory_url__ = None;
+                let mut internal_directory_url__ = None;
+                let mut internal_eab_key_id__ = None;
+                let mut public_dns_provider__ = None;
+                let mut public_dns_zone_id__ = None;
+                let mut check_http_names__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::BaseRevision => {
+                            if base_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("baseRevision"));
+                            }
+                            base_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PublicEnabled => {
+                            if public_enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicEnabled"));
+                            }
+                            public_enabled__ = map_.next_value()?;
+                        }
+                        GeneratedField::PublicNamesPerWeek => {
+                            if public_names_per_week__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicNamesPerWeek"));
+                            }
+                            public_names_per_week__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::PublicDirectoryUrl => {
+                            if public_directory_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDirectoryUrl"));
+                            }
+                            public_directory_url__ = map_.next_value()?;
+                        }
+                        GeneratedField::InternalDirectoryUrl => {
+                            if internal_directory_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("internalDirectoryUrl"));
+                            }
+                            internal_directory_url__ = map_.next_value()?;
+                        }
+                        GeneratedField::InternalEabKeyId => {
+                            if internal_eab_key_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("internalEabKeyId"));
+                            }
+                            internal_eab_key_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::PublicDnsProvider => {
+                            if public_dns_provider__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsProvider"));
+                            }
+                            public_dns_provider__ = map_.next_value()?;
+                        }
+                        GeneratedField::PublicDnsZoneId => {
+                            if public_dns_zone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsZoneId"));
+                            }
+                            public_dns_zone_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::CheckHttpNames => {
+                            if check_http_names__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkHttpNames"));
+                            }
+                            check_http_names__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateCertificateSettingsRequest {
+                    base_revision: base_revision__.unwrap_or_default(),
+                    public_enabled: public_enabled__,
+                    public_names_per_week: public_names_per_week__,
+                    public_directory_url: public_directory_url__,
+                    internal_directory_url: internal_directory_url__,
+                    internal_eab_key_id: internal_eab_key_id__,
+                    public_dns_provider: public_dns_provider__,
+                    public_dns_zone_id: public_dns_zone_id__,
+                    check_http_names: check_http_names__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.UpdateCertificateSettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateCertificateSettingsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.UpdateCertificateSettingsResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateCertificateSettingsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.UpdateCertificateSettingsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateCertificateSettingsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateCertificateSettingsResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.UpdateCertificateSettingsResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UpdateEndpointRequest {

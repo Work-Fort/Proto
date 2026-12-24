@@ -1,0 +1,1 @@
+{"settings":{"public_enabled":true,"public_names_per_week":5,"public_directory_url":"https://acme.example.com/directory","internal_directory_url":"https://ca.hosted.example/acme/directory","internal_eab_key_id":"eab_example","public_dns_provider":"route53","public_dns_zone_id":"ZEXAMPLE","check_http_names":true,"revision":"2","updated_at":"2026-12-17T08:30:00Z"}}

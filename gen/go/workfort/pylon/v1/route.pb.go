@@ -1682,7 +1682,8 @@ func (*DeleteRouteResponse) Descriptor() ([]byte, []int) {
 	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{20}
 }
 
-// RouteError is the body of a refused route request.
+// RouteError is the body of a refused route request, and of a refused request
+// in certificate_settings.proto, which lists the codes it uses.
 type RouteError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open lowercase code; see the error codes at the top of this file.

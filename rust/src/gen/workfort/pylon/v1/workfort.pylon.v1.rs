@@ -505,6 +505,318 @@ impl BrowserCheckState {
         }
     }
 }
+// Host name grants and certificate settings: which host names a project's
+// routes may use, and how Pylon gets the certificates for them. The rules they
+// feed are under "Host names" and "Certificates" in route.proto. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (all under Pylon's API, with the caller's sign-in or mTLS
+// identity; operators only):
+//
+//    GET    /v1/host-suffix-grants       ListHostSuffixGrantsRequest
+//                                          -> ListHostSuffixGrantsResponse
+//    PUT    /v1/host-suffix-grants/{project_id}/{suffix}
+//                                        GrantHostSuffixRequest
+//                                          -> GrantHostSuffixResponse
+//    DELETE /v1/host-suffix-grants/{project_id}/{suffix}
+//                                        RevokeHostSuffixRequest
+//                                          -> RevokeHostSuffixResponse
+//    GET    /v1/internal-suffixes        ListInternalSuffixesRequest
+//                                          -> ListInternalSuffixesResponse
+//    PUT    /v1/internal-suffixes/{suffix}
+//                                        AddInternalSuffixRequest
+//                                          -> AddInternalSuffixResponse
+//    DELETE /v1/internal-suffixes/{suffix}
+//                                        RemoveInternalSuffixRequest
+//                                          -> RemoveInternalSuffixResponse
+//    GET    /v1/certificate-settings     GetCertificateSettingsRequest
+//                                          -> GetCertificateSettingsResponse
+//    PATCH  /v1/certificate-settings     UpdateCertificateSettingsRequest
+//                                          -> UpdateCertificateSettingsResponse
+//
+// The caller is always taken from the request's identity, never from a body.
+// Both PUTs can be repeated: they answer 200 whether or not the entry existed.
+//
+// Suffixes
+// --------
+// A suffix is a lowercase host name without scheme, port, wildcard or leading
+// or trailing dot (for example "wiki.hosted.example"). It covers that name
+// itself and every name below it.
+//
+// Effect on routes
+// ----------------
+// Changes apply without a restart, to stored routes too. A route with a
+// Listener.certificate whose project may no longer use its host name or
+// certificate source goes to state failed (ROUTE_STATE_FAILED), and is served
+// again once it may. Stored http routes are never affected; see
+// CertificateSettings.check_http_names.
+//
+// Secrets
+// -------
+// No body here carries a secret, in either direction. The HMAC key that
+// belongs to CertificateSettings.internal_eab_key_id, the ACME account keys
+// and the DNS credentials are never readable or writable through this API.
+//
+// Error codes
+// -----------
+// Errors carry RouteError (route.proto) with one of these codes (open strings,
+// more can be added):
+//
+//    code             HTTP  meaning
+//    not_found        404   no such grant or internal suffix to remove
+//    forbidden        403   the caller isn't an operator
+//    invalid_route    422   a field is missing or not valid. RouteError.field
+//                           names it (for example "suffix", "sources\[1\]")
+//    stale_revision   409   UpdateCertificateSettingsRequest.base_revision isn't
+//                           the settings' current revision
+
+/// HostSuffixGrant lets the routes of one project use the host names under a
+/// suffix. There is at most one per project and suffix.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HostSuffixGrant {
+    /// Hive project that may use the names.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// See "Suffixes" at the top of this file.
+    #[prost(string, tag="2")]
+    pub suffix: ::prost::alloc::string::String,
+    /// Certificate sources the project may use for these names, with the values
+    /// of ListenerCertificate.source: "internal", "public". Never empty; sorted,
+    /// without duplicates. Names under an internal suffix are refused "public"
+    /// even when it is listed here.
+    #[prost(string, repeated, tag="3")]
+    pub sources: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListHostSuffixGrantsRequest lists the grants, sorted by project and suffix.
+/// Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListHostSuffixGrantsRequest {
+    /// Only grants of this project. Optional.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// At most this many grants; Pylon may cap it. Zero means Pylon's default.
+    #[prost(uint32, tag="2")]
+    pub limit: u32,
+    /// From ListHostSuffixGrantsResponse.next_page_token. Opaque.
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListHostSuffixGrantsResponse is one page of grants.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListHostSuffixGrantsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub grants: ::prost::alloc::vec::Vec<HostSuffixGrant>,
+    /// Set when there are more grants. Opaque.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// GrantHostSuffixRequest adds a grant, or replaces the sources of the grant
+/// the project already has for this suffix. Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GrantHostSuffixRequest {
+    /// Hive project ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Suffix to grant (from the path). Required; see "Suffixes" at the top of
+    /// this file.
+    #[prost(string, tag="2")]
+    pub suffix: ::prost::alloc::string::String,
+    /// The complete list of allowed sources: "internal", "public" or both.
+    /// Required; an empty list or another value gets invalid_route.
+    #[prost(string, repeated, tag="3")]
+    pub sources: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// GrantHostSuffixResponse is the stored grant.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GrantHostSuffixResponse {
+    #[prost(message, optional, tag="1")]
+    pub grant: ::core::option::Option<HostSuffixGrant>,
+}
+/// RevokeHostSuffixRequest takes a grant away. Operators only. Allowed while
+/// routes use names under the suffix; see "Effect on routes" at the top of this
+/// file. Other grants of the project that cover a name keep it usable.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeHostSuffixRequest {
+    /// Hive project ID (from the path). Required.
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Exact suffix of the grant (from the path). Required.
+    #[prost(string, tag="2")]
+    pub suffix: ::prost::alloc::string::String,
+}
+/// RevokeHostSuffixResponse is empty on success.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeHostSuffixResponse {
+}
+/// InternalSuffix marks the names under a suffix as internal: they never get a
+/// certificate from source "public", whatever the grants, and only they can get
+/// one from source "internal". It grants nothing by itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InternalSuffix {
+    /// See "Suffixes" at the top of this file. Unique.
+    #[prost(string, tag="1")]
+    pub suffix: ::prost::alloc::string::String,
+}
+/// ListInternalSuffixesRequest lists the internal suffixes, sorted. Operators
+/// only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListInternalSuffixesRequest {
+    /// At most this many suffixes; Pylon may cap it. Zero means Pylon's default.
+    #[prost(uint32, tag="1")]
+    pub limit: u32,
+    /// From ListInternalSuffixesResponse.next_page_token. Opaque.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// ListInternalSuffixesResponse is one page of internal suffixes.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInternalSuffixesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub suffixes: ::prost::alloc::vec::Vec<InternalSuffix>,
+    /// Set when there are more suffixes. Opaque.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// AddInternalSuffixRequest marks a suffix as internal. Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddInternalSuffixRequest {
+    /// Suffix to mark (from the path). Required; see "Suffixes" at the top of
+    /// this file.
+    #[prost(string, tag="1")]
+    pub suffix: ::prost::alloc::string::String,
+}
+/// AddInternalSuffixResponse is the stored suffix.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddInternalSuffixResponse {
+    #[prost(message, optional, tag="1")]
+    pub suffix: ::core::option::Option<InternalSuffix>,
+}
+/// RemoveInternalSuffixRequest removes the mark. Operators only. From then on
+/// the names under the suffix can get public certificates where a grant allows
+/// it, unless another internal suffix covers them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoveInternalSuffixRequest {
+    /// Exact internal suffix (from the path). Required.
+    #[prost(string, tag="1")]
+    pub suffix: ::prost::alloc::string::String,
+}
+/// RemoveInternalSuffixResponse is empty on success.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoveInternalSuffixResponse {
+}
+/// CertificateSettings say how Pylon gets route certificates. There is one set
+/// per installation. It always exists and starts as Pylon's defaults, so there
+/// is nothing to create. ProtoJSON leaves out empty fields, so a missing field
+/// means empty, false or zero.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CertificateSettings {
+    /// Whether routes may get certificates from source "public". While false, a
+    /// new use of that source gets name_not_allowed and nothing is ordered or
+    /// renewed from the public CA; certificates already issued are served until
+    /// they expire.
+    #[prost(bool, tag="1")]
+    pub public_enabled: bool,
+    /// How many new public certificate names each project may take in any seven
+    /// days; one more gets name_quota_exceeded. Renewals and names the project
+    /// already has never count. Zero means no new names.
+    #[prost(uint32, tag="2")]
+    pub public_names_per_week: u32,
+    /// ACME directory URL of the public CA, an https:// URL without user
+    /// information. Empty: no public certificates.
+    #[prost(string, tag="3")]
+    pub public_directory_url: ::prost::alloc::string::String,
+    /// ACME directory URL of the installation's own CA, in the same form. Empty:
+    /// no internal certificates.
+    #[prost(string, tag="4")]
+    pub internal_directory_url: ::prost::alloc::string::String,
+    /// Key ID of the External Account Binding (RFC 8555, section 7.3.4) at the
+    /// internal CA. An identifier, not a secret; see "Secrets" at the top of this
+    /// file for its key. Empty: the CA needs no binding.
+    #[prost(string, tag="5")]
+    pub internal_eab_key_id: ::prost::alloc::string::String,
+    /// What writes the DNS records that answer the public CA's challenges. Open
+    /// lowercase string; "route53" today. Empty: none, so no new public
+    /// certificates. Its credentials aren't settings; see "Secrets" at the top of
+    /// this file.
+    #[prost(string, tag="6")]
+    pub public_dns_provider: ::prost::alloc::string::String,
+    /// The provider's ID of the DNS zone to write those records in. An
+    /// identifier, not a secret. Required while public_dns_provider is set.
+    #[prost(string, tag="7")]
+    pub public_dns_zone_id: ::prost::alloc::string::String,
+    /// Whether plain http routes are also limited to host names granted to their
+    /// project; https and tls routes always are. False by default. While true,
+    /// new http routes and updates that change the host are checked. Stored http
+    /// routes keep running without a grant, and an update that keeps the host
+    /// isn't checked.
+    #[prost(bool, tag="8")]
+    pub check_http_names: bool,
+    /// Starts at 1 and increases with every change, so it's never zero. A missing
+    /// or zero UpdateCertificateSettingsRequest.base_revision therefore always
+    /// gets stale_revision. Output only.
+    #[prost(int64, tag="9")]
+    pub revision: i64,
+    /// When the settings last changed. Unset when Pylon has no record of a
+    /// change, for example while they are its defaults. Output only.
+    #[prost(message, optional, tag="10")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// GetCertificateSettingsRequest reads the settings. Operators only.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetCertificateSettingsRequest {
+}
+/// GetCertificateSettingsResponse is the current settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetCertificateSettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<CertificateSettings>,
+}
+/// UpdateCertificateSettingsRequest changes only the settings it names; an
+/// absent field is unchanged, and a field that is present but empty, false or
+/// zero sets that value. Pylon checks the settings as they would be after the
+/// update; if they aren't valid, it refuses the request with invalid_route and
+/// changes nothing. Operators only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateCertificateSettingsRequest {
+    /// Revision the change is based on. Required; a different current revision
+    /// gets stale_revision. Revisions start at 1, so a missing or zero
+    /// base_revision always gets stale_revision.
+    #[prost(int64, tag="1")]
+    pub base_revision: i64,
+    /// See CertificateSettings.public_enabled.
+    #[prost(bool, optional, tag="2")]
+    pub public_enabled: ::core::option::Option<bool>,
+    /// See CertificateSettings.public_names_per_week.
+    #[prost(uint32, optional, tag="3")]
+    pub public_names_per_week: ::core::option::Option<u32>,
+    /// See CertificateSettings.public_directory_url. "" removes it.
+    #[prost(string, optional, tag="4")]
+    pub public_directory_url: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.internal_directory_url. "" removes it.
+    #[prost(string, optional, tag="5")]
+    pub internal_directory_url: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.internal_eab_key_id. "" removes it.
+    #[prost(string, optional, tag="6")]
+    pub internal_eab_key_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.public_dns_provider. "" removes it. Setting it
+    /// needs a zone ID, in this request or already stored; without one the
+    /// request gets invalid_route with RouteError.field "public_dns_zone_id".
+    #[prost(string, optional, tag="7")]
+    pub public_dns_provider: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.public_dns_zone_id. "" removes it, which is
+    /// refused in the same way while a provider stays set.
+    #[prost(string, optional, tag="8")]
+    pub public_dns_zone_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.check_http_names.
+    #[prost(bool, optional, tag="9")]
+    pub check_http_names: ::core::option::Option<bool>,
+}
+/// UpdateCertificateSettingsResponse is the stored settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateCertificateSettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<CertificateSettings>,
+}
 /// Route takes traffic from one listener to one upstream.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Route {
@@ -803,7 +1115,8 @@ pub struct DeleteRouteRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteRouteResponse {
 }
-/// RouteError is the body of a refused route request.
+/// RouteError is the body of a refused route request, and of a refused request
+/// in certificate_settings.proto, which lists the codes it uses.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RouteError {
     /// Open lowercase code; see the error codes at the top of this file.
@@ -873,9 +1186,11 @@ pub struct RouteError {
 //
 // Host names
 // ----------
-// A project may only use host names (ListenerMatch.host, on http, https and
-// tls) under suffixes granted to it. Grants are runtime settings in Pylon,
-// never part of a route:
+// A project may only use host names (ListenerMatch.host) under suffixes granted
+// to it. That always holds for https and tls routes, and for http routes only
+// while CertificateSettings.check_http_names is true. Grants and that setting
+// are runtime settings in Pylon (certificate_settings.proto), never part of a
+// route:
 //
 //    - Internal names sit under the hosted suffix of the installation (for
 //      example "hosted.example"), and each project's grants are suffixes

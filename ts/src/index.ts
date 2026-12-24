@@ -92,6 +92,7 @@ export * from "./gen/workfort/pylon/v1/game_launch_pb.js";
 export * from "./gen/workfort/pylon/v1/route_pb.js";
 export * from "./gen/workfort/pylon/v1/endpoint_pb.js";
 export * from "./gen/workfort/pylon/v1/network_policy_pb.js";
+export * from "./gen/workfort/pylon/v1/certificate_settings_pb.js";
 export * from "./gen/workfort/pylon/v1/browser_check_pb.js";
 export * from "./gen/workfort/pylon/v1/settings_pb.js";
 export * from "./gen/workfort/pylon/v1/service_admin_pb.js";

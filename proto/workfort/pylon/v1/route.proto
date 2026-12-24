@@ -61,9 +61,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //
 // Host names
 // ----------
-// A project may only use host names (ListenerMatch.host, on http, https and
-// tls) under suffixes granted to it. Grants are runtime settings in Pylon,
-// never part of a route:
+// A project may only use host names (ListenerMatch.host) under suffixes granted
+// to it. That always holds for https and tls routes, and for http routes only
+// while CertificateSettings.check_http_names is true. Grants and that setting
+// are runtime settings in Pylon (certificate_settings.proto), never part of a
+// route:
 //
 //   - Internal names sit under the hosted suffix of the installation (for
 //     example "hosted.example"), and each project's grants are suffixes
@@ -544,7 +546,8 @@ message DeleteRouteRequest {
 // DeleteRouteResponse is empty on success.
 message DeleteRouteResponse {}
 
-// RouteError is the body of a refused route request.
+// RouteError is the body of a refused route request, and of a refused request
+// in certificate_settings.proto, which lists the codes it uses.
 message RouteError {
   // Open lowercase code; see the error codes at the top of this file.
   string code = 1;
