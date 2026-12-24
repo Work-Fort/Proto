@@ -1,0 +1,223 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Drive settings, drive snapshots and snapshot schedules (source: Nexus
+// internal/infra/httpapi/handler.go, drive_snapshots.go,
+// drive_snapshot_schedules.go and drive_snapshot_space.go). Drive and the other
+// drive bodies are in vm_api.proto. Times are RFC 3339 text and durations Go
+// durations such as "24h". {id} of a drive or schedule is an ID or a name.
+//
+// REST (Nexus):
+//   PUT    /v1/drives/{id}/owner              SetDriveOwnerRequest -> Drive
+//   PUT    /v1/drives/{id}/pin-hot            SetDrivePinHotRequest -> Drive
+//   PUT    /v1/drives/{id}/snapshot-space     SetDriveSnapshotSpaceRequest
+//                                             -> Drive
+//   POST   /v1/drives/{id}/stage-hot          no body -> Drive
+//   GET    /v1/drive-snapshots?drive=&deleted=
+//                                             -> bare array of DriveSnapshot
+//   POST   /v1/drive-snapshots                CreateDriveSnapshotRequest
+//                                             -> DriveSnapshot (201)
+//   GET    /v1/drive-snapshots/{id}           -> DriveSnapshot
+//   PATCH  /v1/drive-snapshots/{id}           UpdateDriveSnapshotRequest
+//                                             -> DriveSnapshot
+//   DELETE /v1/drive-snapshots/{id}           no bodies
+//   POST   /v1/drive-snapshots/{id}/restore   RestoreDriveSnapshotRequest
+//                                             -> Drive (201)
+//   POST   /v1/drive-snapshots/{id}/rollback  no body
+//                                             -> RollbackDriveSnapshotResponse
+//   GET    /v1/drive-snapshot-schedules       -> bare array of
+//                                             DriveSnapshotSchedule
+//   POST   /v1/drive-snapshot-schedules       CreateDriveSnapshotScheduleRequest
+//                                             -> DriveSnapshotSchedule (201)
+//   GET    /v1/drive-snapshot-schedules/{id}  -> DriveSnapshotSchedule
+//   PATCH  /v1/drive-snapshot-schedules/{id}  UpdateDriveSnapshotScheduleRequest
+//                                             -> DriveSnapshotSchedule
+//   DELETE /v1/drive-snapshot-schedules/{id}?snapshots=keep|delete
+//                                             no bodies
+//
+// The bare arrays become ListDriveSnapshotsResponse and
+// ListDriveSnapshotSchedulesResponse (docs/service-calls.md, "Bare arrays").
+
+// SetDriveOwnerRequest is the body of PUT /v1/drives/{id}/owner.
+message SetDriveOwnerRequest {
+  // Not empty.
+  string owner = 1;
+  // Replaces the drive's tags; without it they are removed.
+  repeated string tags = 2;
+}
+
+// SetDrivePinHotRequest is the body of PUT /v1/drives/{id}/pin-hot.
+message SetDrivePinHotRequest {
+  // Required, so false is sent. True keeps the drive on the hot tier.
+  optional bool pin_hot = 1;
+}
+
+// SetDriveSnapshotSpaceRequest is the body of PUT
+// /v1/drives/{id}/snapshot-space.
+message SetDriveSnapshotSpaceRequest {
+  // Required, so 0 is sent. How much the drive's snapshots may hold beyond its
+  // size; 0 means the drive's size. A JSON string in ProtoJSON.
+  optional int64 bytes = 1;
+}
+
+// DriveSnapshot is a read-only snapshot of a drive. It outlives the drive.
+message DriveSnapshot {
+  string id = 1;
+  string drive_id = 2;
+  // As it was when the drive was deleted.
+  string drive_name = 3;
+  bool drive_deleted = 4;
+  string node_id = 5;
+  // Owner and tags recorded from the drive.
+  string owner = 6;
+  repeated string tags = 7;
+  // Size of the drive when the snapshot was taken.
+  int64 size_bytes = 8;
+  // Unique among the drive's live snapshots.
+  string name = 9;
+  // Open: "manual", "scheduled", "pre-rollback", "pre-offload" or
+  // "pre-delete".
+  string kind = 10;
+  // Schedule that took it.
+  string schedule_id = 11;
+  string created_at = 12;
+  string created_by = 13;
+  // When retention may remove it. Empty: never.
+  string expires_at = 14;
+  // Measured bytes that only this snapshot holds.
+  int64 exclusive_bytes = 15;
+  // Set on the record of a deleted snapshot, as are the next two.
+  string deleted_at = 16;
+  string deleted_by = 17;
+  // Open: "admin", "retention" or "schedule-deleted".
+  string delete_reason = 18;
+}
+
+// ListDriveSnapshotsResponse is the wrapper that GET /v1/drive-snapshots moves
+// to.
+message ListDriveSnapshotsResponse {
+  repeated DriveSnapshot snapshots = 1;
+}
+
+// CreateDriveSnapshotRequest is the body of POST /v1/drive-snapshots.
+message CreateDriveSnapshotRequest {
+  // Required: drive ID or name.
+  string drive = 1;
+  // Default: "manual-" and the time.
+  string name = 2;
+  // Lets retention remove the snapshot this long after it is taken. Empty:
+  // never.
+  string expires_in = 3;
+}
+
+// UpdateDriveSnapshotRequest is the body of PATCH /v1/drive-snapshots/{id}.
+message UpdateDriveSnapshotRequest {
+  // Required: a time, or "never". Empty also means never.
+  optional string expires_at = 1;
+}
+
+// RestoreDriveSnapshotRequest is the body of POST
+// /v1/drive-snapshots/{id}/restore. It describes the new drive.
+message RestoreDriveSnapshotRequest {
+  // Required.
+  string name = 1;
+  // Default: the source drive's. Required once that drive was deleted.
+  string mount_path = 2;
+  string owner = 3;
+  repeated string tags = 4;
+}
+
+// RollbackDriveSnapshotResponse is the answer of POST
+// /v1/drive-snapshots/{id}/rollback.
+message RollbackDriveSnapshotResponse {
+  Drive drive = 1;
+  // The drive's data before the rollback.
+  DriveSnapshot pre_rollback_snapshot = 2;
+}
+
+// DriveSnapshotSchedule takes snapshots of the drives that its selector covers:
+// drive_id, owner and/or tags, or all.
+message DriveSnapshotSchedule {
+  string id = 1;
+  string name = 2;
+  string drive_id = 3;
+  string owner = 4;
+  // Drives with one of these tags.
+  repeated string tags = 5;
+  bool all = 6;
+  // Runs fall on multiples of interval since the Unix epoch plus offset, in
+  // UTC.
+  string interval = 7;
+  string offset = 8;
+  // How many of its newest snapshots each drive keeps.
+  int32 keep = 9;
+  // Also expires its older snapshots, but never a drive's newest. Empty for no
+  // limit.
+  string max_age = 10;
+  // Snapshot space asked for each drive; 0 means the drive's size.
+  int64 snapshot_space_bytes = 11;
+  // False: paused.
+  bool enabled = 12;
+  string created_by = 13;
+  string created_at = 14;
+  string updated_at = 15;
+  // Empty before the first run.
+  string last_run_at = 16;
+  // What failed or was skipped in the last run, per drive.
+  string last_error = 17;
+  // Only while enabled.
+  string next_run_at = 18;
+}
+
+// ListDriveSnapshotSchedulesResponse is the wrapper that GET
+// /v1/drive-snapshot-schedules moves to.
+message ListDriveSnapshotSchedulesResponse {
+  repeated DriveSnapshotSchedule schedules = 1;
+}
+
+// CreateDriveSnapshotScheduleRequest is the body of POST
+// /v1/drive-snapshot-schedules. See DriveSnapshotSchedule for the fields.
+message CreateDriveSnapshotScheduleRequest {
+  // Required.
+  string name = 1;
+  // The selector is exactly one of: drive, owner and/or tags, or all. drive is
+  // an ID or a name.
+  string drive = 2;
+  string owner = 3;
+  repeated string tags = 4;
+  bool all = 5;
+  // Required; at least "15m".
+  string interval = 6;
+  // Less than interval.
+  string offset = 7;
+  // Required; 1 to 1000.
+  int32 keep = 8;
+  string max_age = 9;
+  int64 snapshot_space_bytes = 10;
+  // Unset means true.
+  optional bool enabled = 11;
+}
+
+// UpdateDriveSnapshotScheduleRequest is the body of PATCH
+// /v1/drive-snapshot-schedules/{id}. Missing fields stay as they are, but any of
+// drive, owner, tags and all replaces the whole selector.
+message UpdateDriveSnapshotScheduleRequest {
+  optional string name = 1;
+  optional string drive = 2;
+  optional string owner = 3;
+  repeated string tags = 4;
+  optional bool all = 5;
+  optional string interval = 6;
+  // Empty means 0.
+  optional string offset = 7;
+  optional int32 keep = 8;
+  // Empty or "0" removes the limit.
+  optional string max_age = 9;
+  optional int64 snapshot_space_bytes = 10;
+  optional bool enabled = 11;
+}
