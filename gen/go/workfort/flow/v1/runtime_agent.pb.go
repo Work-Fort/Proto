@@ -383,7 +383,10 @@ type RuntimeAgentResponse struct {
 	// With capacity_exceeded (also sent as the Retry-After header).
 	RetryAfterSeconds int32 `protobuf:"varint,4,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3" json:"retry_after_seconds,omitempty"`
 	// Readable error, safe to show.
-	Error         string `protobuf:"bytes,5,opt,name=error,proto3" json:"error,omitempty"`
+	Error string `protobuf:"bytes,5,opt,name=error,proto3" json:"error,omitempty"`
+	// Set by stop only: whether the container was running when the stop was
+	// requested. Absent from a Flow that doesn't report it.
+	WasRunning    *bool `protobuf:"varint,6,opt,name=was_running,json=wasRunning,proto3,oneof" json:"was_running,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -453,6 +456,13 @@ func (x *RuntimeAgentResponse) GetError() string {
 	return ""
 }
 
+func (x *RuntimeAgentResponse) GetWasRunning() bool {
+	if x != nil && x.WasRunning != nil {
+		return *x.WasRunning
+	}
+	return false
+}
+
 var File_workfort_flow_v1_runtime_agent_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_runtime_agent_proto_rawDesc = "" +
@@ -492,13 +502,16 @@ const file_workfort_flow_v1_runtime_agent_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"@\n" +
 	"\x11RuntimeAgentDrive\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
-	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\xb2\x01\n" +
+	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\xe8\x01\n" +
 	"\x14RuntimeAgentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\bagent_id\x18\x02 \x01(\tR\aagentId\x12!\n" +
 	"\fcontainer_id\x18\x03 \x01(\tR\vcontainerId\x12.\n" +
 	"\x13retry_after_seconds\x18\x04 \x01(\x05R\x11retryAfterSeconds\x12\x14\n" +
-	"\x05error\x18\x05 \x01(\tR\x05errorB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"\x05error\x18\x05 \x01(\tR\x05error\x12$\n" +
+	"\vwas_running\x18\x06 \x01(\bH\x00R\n" +
+	"wasRunning\x88\x01\x01B\x0e\n" +
+	"\f_was_runningB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_runtime_agent_proto_rawDescOnce sync.Once
@@ -537,6 +550,7 @@ func file_workfort_flow_v1_runtime_agent_proto_init() {
 	if File_workfort_flow_v1_runtime_agent_proto != nil {
 		return
 	}
+	file_workfort_flow_v1_runtime_agent_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

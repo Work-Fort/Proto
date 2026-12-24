@@ -170,6 +170,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range itemAttachmentSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range runtimeAgentSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range workerJobSamples() {
 		samples[name] = msg
 	}
