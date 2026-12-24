@@ -60,8 +60,12 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Flow `GET /v1/workers` | `ItemWorker` | `ListItemWorkersResponse` |
 | Hive `GET /v1/agents` | `AgentRecord` | `ListAgentsResponse` |
 | Hive `GET /v1/api-keys` | `ApiKey` | `ListApiKeysResponse` |
+| Hive `GET /v1/base-prompts` | `BasePrompt` | `ListBasePromptsResponse` |
 | Hive `GET /v1/catalog/accounts` | `ProviderAccount` | `ListProviderAccountsResponse` |
 | Hive `GET /v1/catalog/sign-ins` | `KeptSignIn` | `ListSignInsResponse` |
+| Hive `GET /v1/memory/search` | `MemorySearchResult` | `SearchMemoryResponse` |
+| Hive `GET /v1/roles` | `RoleRecord` | `ListRolesResponse` |
+| Hive `GET /v1/roles/{id}/documents`, `/v1/agents/{id}/memory`, `/v1/teams/{id}/memory`, `/v1/projects/{id}/memory`, `/v1/org/memory` | `DocumentRecord` | `ListDocumentsResponse` |
 | Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
 
 Until the server sends the wrapper, decode each element with the element type.
@@ -69,9 +73,10 @@ Moving to the wrapper breaks old readers, so readers must accept both first.
 
 ### Lists that replace the old one
 
-In Flow's `PATCH` bodies, a list that is left out stays as it is, and an empty
-list clears it. A repeated field cannot tell these apart, so such lists are
-`google.protobuf.ListValue` fields; the comment names the message of the entries.
+In Flow's `PATCH` bodies and Hive's `SetMemoryMarksRequest`, a list that is left
+out stays as it is, and an empty list clears it. A repeated field cannot tell these
+apart, so such lists are `google.protobuf.ListValue` fields; the comment names the
+message of the entries.
 Fields where `null` has its own meaning, such as `ui_config`, are
 `google.protobuf.Value`. The Rust types read a `null` there as a missing field.
 
@@ -161,12 +166,12 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
-| Hive | 208 | 69 | 31 | 108 |
+| Hive | 208 | 104 | 31 | 73 |
 | Nexus | 253 | 33 | 55 | 165 |
 | Combine | 138 | 56 | 17 | 65 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 351 | 164 | 411 |
+| **All** | 926 | 386 | 164 | 376 |
 
 ### Flow
 
@@ -365,9 +370,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/agents/{id}/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/{id}/handoff` | `PutHandoffRequest` → `AgentHandoff` |
 | DELETE | `/v1/agents/{id}/handoff` | None: no JSON body |
-| GET | `/v1/agents/{id}/loaded-documents` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/agents/{id}/loaded-documents` | `AgentLoadedDocuments` |
+| GET | `/v1/agents/{id}/memory` | bare array of `DocumentRecord` |
+| POST | `/v1/agents/{id}/memory` | `WriteDocumentRequest` → `DocumentRecord` |
 | GET | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
 | PUT | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
 | GET | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
@@ -397,10 +402,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/authz/check` | `CheckAuthzRequest` → `CheckAuthzResponse` |
 | POST | `/v1/auto-switch` | `StartAutoSwitchRequest` → `StartAutoSwitchResponse` |
 | GET | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` |
-| GET | `/v1/base-prompts` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/base-prompts` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/base-prompts/{id}` | **Missing**: wi_3c31ac13 |
-| PATCH | `/v1/base-prompts/{id}` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/base-prompts` | bare array of `BasePrompt` |
+| POST | `/v1/base-prompts` | `CreateBasePromptRequest` → `BasePrompt` |
+| GET | `/v1/base-prompts/{id}` | `BasePrompt` |
+| PATCH | `/v1/base-prompts/{id}` | `UpdateBasePromptRequest` → `BasePrompt` |
 | DELETE | `/v1/base-prompts/{id}` | None: no JSON body |
 | GET | `/v1/catalog/accounts` | bare array of `ProviderAccount` |
 | POST | `/v1/catalog/accounts` | **Missing**: wi_93363c63 (request missing, answer `ProviderAccount`) |
@@ -428,15 +433,15 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/commands/roster` | `SlashCommandAnswer` |
 | GET | `/v1/directory/principals` | `PrincipalDirectory` |
 | GET | `/v1/directory/teams` | `TeamDirectory` |
-| POST | `/v1/document-revisions/purge` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/documents` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/documents/deleted` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/documents/{id}` | **Missing**: wi_3c31ac13 |
-| PUT | `/v1/documents/{id}` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/document-revisions/purge` | `PurgeDocumentRevisionsRequest` → `PurgeDocumentRevisionsResponse` |
+| GET | `/v1/documents` | `SearchDocumentsResponse` |
+| GET | `/v1/documents/deleted` | `ListDeletedDocumentsResponse` |
+| GET | `/v1/documents/{id}` | `DocumentRecord` |
+| PUT | `/v1/documents/{id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/documents/{id}` | None: no JSON body |
-| GET | `/v1/documents/{id}/revisions` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/documents/{id}/revisions/{number}` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/documents/{id}/revisions/{number}/restore` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |
+| GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
+| POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |
 | GET | `/v1/health` | **Missing**: wi_93363c63 |
 | GET | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
 | PUT | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
@@ -446,15 +451,15 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | PUT | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
 | PATCH | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
 | DELETE | `/v1/me/preferences/{namespace}` | None: no JSON body |
-| GET | `/v1/memory/counts` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/memory/review` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/memory/search` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/memory/{id}` | **Missing**: wi_3c31ac13 |
-| PATCH | `/v1/memory/{id}/marks` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/memory/counts` | `MemoryCounts` |
+| GET | `/v1/memory/review` | `MemoryReview` |
+| GET | `/v1/memory/search` | bare array of `MemorySearchResult` |
+| GET | `/v1/memory/{id}` | `DocumentRecord` |
+| PATCH | `/v1/memory/{id}/marks` | `SetMemoryMarksRequest` → `DocumentRecord` |
 | GET | `/v1/model-issues` | `ListModelIssuesResponse` |
-| GET | `/v1/org/memory` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/org/memory` | **Missing**: wi_3c31ac13 |
-| PUT | `/v1/org/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/org/memory` | bare array of `DocumentRecord` |
+| POST | `/v1/org/memory` | `WriteDocumentRequest` → `DocumentRecord` |
+| PUT | `/v1/org/memory/{doc_id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/org/memory/{doc_id}` | None: no JSON body |
 | GET | `/v1/permissions` | **Missing**: wi_93363c63 |
 | POST | `/v1/permissions` | **Missing**: wi_93363c63 |
@@ -493,20 +498,20 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/projects/{id}` | **Missing**: wi_76096399 |
 | PATCH | `/v1/projects/{id}` | **Missing**: wi_76096399 |
 | DELETE | `/v1/projects/{id}` | None: no JSON body |
-| GET | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
-| PUT | `/v1/projects/{id}/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/projects/{id}/memory` | bare array of `DocumentRecord` |
+| POST | `/v1/projects/{id}/memory` | `WriteDocumentRequest` → `DocumentRecord` |
+| PUT | `/v1/projects/{id}/memory/{doc_id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/projects/{id}/memory/{doc_id}` | None: no JSON body |
 | POST | `/v1/refs` | `ResolveRefsRequest` → `ResolveRefsResponse` |
 | GET | `/v1/roles` | bare array of `RoleRecord` |
-| POST | `/v1/roles` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| POST | `/v1/roles` | `CreateRoleRequest` → `RoleRecord` |
 | GET | `/v1/roles/{id}` | `RoleRecord` |
-| PUT | `/v1/roles/{id}` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| PUT | `/v1/roles/{id}` | `UpdateRoleRequest` → `RoleRecord` |
 | DELETE | `/v1/roles/{id}` | None: no JSON body |
-| GET | `/v1/roles/{id}/documents` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/roles/{id}/documents` | **Missing**: wi_3c31ac13 |
-| PUT | `/v1/roles/{id}/lock` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
-| PUT | `/v1/roles/{id}/owner` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| GET | `/v1/roles/{id}/documents` | bare array of `DocumentRecord` |
+| POST | `/v1/roles/{id}/documents` | `WriteDocumentRequest` → `DocumentRecord` |
+| PUT | `/v1/roles/{id}/lock` | `SetRoleLockRequest` → `RoleRecord` |
+| PUT | `/v1/roles/{id}/owner` | `SetRoleOwnerRequest` → `RoleRecord` |
 | GET | `/v1/runtime-images` | `ListRuntimeImagesResponse` |
 | GET | `/v1/runtime-images/resolve` | `RuntimeImage` |
 | PUT | `/v1/runtime-images/{runtime}/{tool_set}` | `RuntimeImage` → `RuntimeImage` |
@@ -524,9 +529,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
 | PUT | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
 | DELETE | `/v1/teams/{id}/members/{kind}/{principal}` | None: no JSON body |
-| GET | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
-| POST | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
-| PUT | `/v1/teams/{id}/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/teams/{id}/memory` | bare array of `DocumentRecord` |
+| POST | `/v1/teams/{id}/memory` | `WriteDocumentRequest` → `DocumentRecord` |
+| PUT | `/v1/teams/{id}/memory/{doc_id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/teams/{id}/memory/{doc_id}` | None: no JSON body |
 | GET | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
 | PUT | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
@@ -1128,8 +1133,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
   lists them all. Flow's and Pylon's have types. The work for the others:
-  - Hive: `wi_76096399` (agents, teams, projects, tasks), `wi_3c31ac13` (documents,
-    memory, roles, base prompts), `wi_93363c63` (catalog, policy, settings).
+  - Hive: `wi_76096399` (agents, teams, projects, tasks), `wi_93363c63` (catalog,
+    policy, settings).
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
   - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`

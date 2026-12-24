@@ -865,6 +865,474 @@ pub struct ListAutoSwitchAgentsResponse {
     #[prost(message, repeated, tag="1")]
     pub agents: ::prost::alloc::vec::Vec<AutoSwitchAgent>,
 }
+// Base prompts: text that agents get by provider, runtime and model (source:
+// Hive internal/daemon/rest_types.go and rest_base_prompts.go). An agent sees
+// those that match it as ProvisionedBasePrompt (provisioning.proto).
+//
+// REST (Hive):
+//    GET    /v1/base-prompts       -> bare array of BasePrompt
+//    POST   /v1/base-prompts       CreateBasePromptRequest -> BasePrompt (201)
+//    GET    /v1/base-prompts/{id}  -> BasePrompt
+//    PATCH  /v1/base-prompts/{id}  UpdateBasePromptRequest -> BasePrompt
+//    DELETE /v1/base-prompts/{id}  no bodies
+//
+// The bare array becomes ListBasePromptsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+/// BasePrompt is a base prompt and the agents it is for.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BasePrompt {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Unique.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Globs that ignore case, separated by "|". Empty matches all.
+    #[prost(string, tag="3")]
+    pub provider_pattern: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub runtime_pattern: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub model_pattern: ::prost::alloc::string::String,
+    /// Lower comes first.
+    #[prost(int32, tag="6")]
+    pub priority: i32,
+    #[prost(bool, tag="7")]
+    pub enabled: bool,
+    /// Markdown.
+    #[prost(string, tag="8")]
+    pub content: ::prost::alloc::string::String,
+    /// Only for members of this team. Empty for a system prompt.
+    #[prost(string, tag="9")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListBasePromptsResponse is the wrapper that GET /v1/base-prompts moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBasePromptsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub base_prompts: ::prost::alloc::vec::Vec<BasePrompt>,
+}
+/// CreateBasePromptRequest is the body of POST /v1/base-prompts. See BasePrompt
+/// for the fields.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateBasePromptRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub provider_pattern: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub runtime_pattern: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub model_pattern: ::prost::alloc::string::String,
+    /// Unset means 100.
+    #[prost(int32, optional, tag="5")]
+    pub priority: ::core::option::Option<i32>,
+    /// Unset means true.
+    #[prost(bool, optional, tag="6")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Not empty.
+    #[prost(string, tag="7")]
+    pub content: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// UpdateBasePromptRequest is the body of PATCH /v1/base-prompts/{id}. Missing
+/// fields stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateBasePromptRequest {
+    /// Not empty.
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub provider_pattern: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="3")]
+    pub runtime_pattern: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub model_pattern: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int32, optional, tag="5")]
+    pub priority: ::core::option::Option<i32>,
+    #[prost(bool, optional, tag="6")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Not empty.
+    #[prost(string, optional, tag="7")]
+    pub content: ::core::option::Option<::prost::alloc::string::String>,
+    /// Empty makes it a system prompt.
+    #[prost(string, optional, tag="8")]
+    pub team_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+// Documents, their versions and the memory of agents, teams, projects and the
+// organization (source: Hive internal/daemon/rest_types.go, rest_huma.go,
+// rest_refs.go, rest_revisions.go, rest_deleted_documents.go,
+// rest_loaded_documents.go, rest_team_memory.go and rest_projects.go). Memory
+// search, counts and reviews are in memory_api.proto.
+//
+// REST (Hive):
+//    GET    /v1/documents                         -> SearchDocumentsResponse
+//    GET    /v1/documents/deleted                 -> ListDeletedDocumentsResponse
+//    GET    /v1/documents/{id}                    -> DocumentRecord
+//    PUT    /v1/documents/{id}                    WriteDocumentRequest
+//                                                 -> DocumentRecord
+//    DELETE /v1/documents/{id}                    no bodies
+//    GET    /v1/documents/{id}/revisions          -> ListDocumentRevisionsResponse
+//    GET    /v1/documents/{id}/revisions/{number} -> DocumentRevision
+//    POST   /v1/documents/{id}/revisions/{number}/restore
+//                                                 no request body
+//                                                 -> DocumentRecord
+//    POST   /v1/document-revisions/purge          PurgeDocumentRevisionsRequest
+//                                                 -> PurgeDocumentRevisionsResponse
+//    GET    /v1/memory/{id}                       -> DocumentRecord
+//    GET    /v1/agents/{id}/loaded-documents      -> AgentLoadedDocuments
+//
+//    GET    /v1/agents/{id}/memory, /v1/teams/{id}/memory,
+//           /v1/projects/{id}/memory, /v1/org/memory, /v1/roles/{id}/documents
+//                                                 -> bare array of DocumentRecord
+//    POST   on the same paths                     WriteDocumentRequest
+//                                                 -> DocumentRecord (201)
+//    PUT    /v1/teams/{id}/memory/{doc_id}, /v1/projects/{id}/memory/{doc_id},
+//           /v1/org/memory/{doc_id}               WriteDocumentRequest
+//                                                 -> DocumentRecord
+//    DELETE on the same paths                     no bodies
+//
+// The bare arrays become ListDocumentsResponse (docs/service-calls.md, "Bare
+// arrays"). Most answers use PascalCase keys ("RoleID"), carried as json_name.
+// Requests and the entries of SearchDocumentsResponse use snake_case.
+
+/// DocumentRecord is a role document or a memory document.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DocumentRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// "role", "memory" (of an agent), "team_memory", "project_memory" or
+    /// "org_memory". It decides which one of the owner IDs below is set;
+    /// "org_memory" has none.
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+    /// Markdown.
+    #[prost(string, tag="4")]
+    pub content: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub role_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Who created it and who last changed it. Only for team, project and
+    /// organization memory.
+    #[prost(string, tag="9")]
+    pub author_id: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub updated_by: ::prost::alloc::string::String,
+    /// When agents get it: see WriteDocumentRequest.load.
+    #[prost(string, tag="11")]
+    pub load: ::prost::alloc::string::String,
+    /// Person who gave the rule that this memory document holds. Memory reviews
+    /// never delete such a rule on their own judgment.
+    #[prost(string, tag="12")]
+    pub given_by: ::prost::alloc::string::String,
+    /// Lower-level documents that this promoted rule was made from.
+    #[prost(message, repeated, tag="13")]
+    pub promoted_from: ::prost::alloc::vec::Vec<MemorySource>,
+    #[prost(message, optional, tag="14")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="15")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// MemorySource is a memory document that a promoted rule was made from. Its
+/// keys are snake_case everywhere.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MemorySource {
+    #[prost(string, tag="1")]
+    pub document_id: ::prost::alloc::string::String,
+    /// Level it was at: "agent", "team" or "project".
+    #[prost(string, tag="2")]
+    pub level: ::prost::alloc::string::String,
+    /// Agent, team or project that held it.
+    #[prost(string, tag="3")]
+    pub owner_id: ::prost::alloc::string::String,
+}
+/// ListDocumentsResponse is the wrapper that the lists of role documents and of
+/// agent, team, project and organization memory move to. GET /v1/documents
+/// answers SearchDocumentsResponse instead.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDocumentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub documents: ::prost::alloc::vec::Vec<DocumentRecord>,
+}
+/// WriteDocumentRequest is the body that creates or updates a document of any
+/// kind.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WriteDocumentRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    /// Markdown. Always sent, also when empty: absent is refused.
+    #[prost(string, optional, tag="2")]
+    pub content: ::core::option::Option<::prost::alloc::string::String>,
+    /// When agents get the document: "always" (at start, the default),
+    /// "reference" (only counted; fetched on demand) or "scaffold" (reference for
+    /// frontier models, at start for the others). Empty in an update keeps it.
+    /// Only for memory: leave it out for role documents.
+    #[prost(string, tag="3")]
+    pub load: ::prost::alloc::string::String,
+}
+/// SearchDocumentsResponse is the answer of GET /v1/documents: the documents
+/// that the caller may read, best match first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchDocumentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<DocumentSearchResult>,
+}
+/// DocumentSearchResult is a workfort.common.v1.EntityRef (same field numbers)
+/// with the time of the last update.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DocumentSearchResult {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// "memory_doc" or "role_doc".
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+    /// Service-rooted deep link.
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    /// "org", "team", "project", "agent" or "role".
+    #[prost(string, tag="5")]
+    pub status: ::prost::alloc::string::String,
+    /// The owner, for display (for example "Team: flow").
+    #[prost(string, tag="6")]
+    pub subtitle: ::prost::alloc::string::String,
+    /// "neutral".
+    #[prost(string, tag="7")]
+    pub tone: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// DocumentRevisionSummary is a version of a document without its content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DocumentRevisionSummary {
+    #[prost(string, tag="1")]
+    pub document_id: ::prost::alloc::string::String,
+    /// Counts from 1 for each document.
+    #[prost(int32, tag="2")]
+    pub number: i32,
+    /// See DocumentRecord.kind.
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    /// Role, agent, team or project, depending on kind. Empty for "org_memory".
+    #[prost(string, tag="4")]
+    pub owner_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub load: ::prost::alloc::string::String,
+    /// What made the version: "create", "update", "delete" (holds the last title
+    /// and content), "restore", "import" (directly into the database) or
+    /// "baseline" (the content when Hive started to keep versions).
+    #[prost(string, tag="7")]
+    pub action: ::prost::alloc::string::String,
+    /// Name of the caller, "system" (Hive itself), "import" or "unknown".
+    #[prost(string, tag="8")]
+    pub actor: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Title and content were removed for good, so it can't be restored.
+    #[prost(bool, tag="10")]
+    pub purged: bool,
+    /// Unset when not purged.
+    #[prost(message, optional, tag="11")]
+    pub purged_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="12")]
+    pub purged_by: ::prost::alloc::string::String,
+}
+/// DocumentRevision is a DocumentRevisionSummary (same field numbers) with the
+/// content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DocumentRevision {
+    #[prost(string, tag="1")]
+    pub document_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub number: i32,
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub owner_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub load: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub action: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub actor: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(bool, tag="10")]
+    pub purged: bool,
+    #[prost(message, optional, tag="11")]
+    pub purged_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="12")]
+    pub purged_by: ::prost::alloc::string::String,
+    /// Markdown. Empty when purged.
+    #[prost(string, tag="13")]
+    pub content: ::prost::alloc::string::String,
+}
+/// ListDocumentRevisionsResponse is the answer of GET
+/// /v1/documents/{id}/revisions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDocumentRevisionsResponse {
+    /// Newest first.
+    #[prost(message, repeated, tag="1")]
+    pub revisions: ::prost::alloc::vec::Vec<DocumentRevisionSummary>,
+    /// Pass as `before` to get the next page; 0 on the last page.
+    #[prost(int32, tag="2")]
+    pub next_before: i32,
+}
+/// PurgeDocumentRevisionsRequest is the body of POST
+/// /v1/document-revisions/purge. It removes the title and content of old
+/// versions for good. Set exactly one rule: before, keep_last or revisions.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PurgeDocumentRevisionsRequest {
+    #[prost(message, optional, tag="1")]
+    pub target: ::core::option::Option<DocumentPurgeTarget>,
+    /// Rule: versions made before this time.
+    #[prost(message, optional, tag="2")]
+    pub before: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Rule: all but this many of the newest versions of each document. At least
+    /// 1; an explicit 0 is refused.
+    #[prost(int32, optional, tag="3")]
+    pub keep_last: ::core::option::Option<i32>,
+    /// Rule: these versions of the target document. The current version of an
+    /// existing document is refused.
+    #[prost(int32, repeated, tag="4")]
+    pub revisions: ::prost::alloc::vec::Vec<i32>,
+    /// For the audit log, at most 500 characters.
+    #[prost(string, tag="5")]
+    pub reason: ::prost::alloc::string::String,
+    /// Only count.
+    #[prost(bool, tag="6")]
+    pub dry_run: bool,
+}
+/// DocumentPurgeTarget says whose versions to purge. Set exactly one field; all
+/// but org are IDs.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DocumentPurgeTarget {
+    #[prost(string, tag="1")]
+    pub document: ::prost::alloc::string::String,
+    /// All memory documents of the agent, team or project, also deleted ones.
+    #[prost(string, tag="2")]
+    pub agent: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub team: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub project: ::prost::alloc::string::String,
+    /// All documents of the role.
+    #[prost(string, tag="5")]
+    pub role: ::prost::alloc::string::String,
+    /// All organization memory.
+    #[prost(bool, tag="6")]
+    pub org: bool,
+}
+/// PurgeDocumentRevisionsResponse says what was purged, or would be.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PurgeDocumentRevisionsResponse {
+    /// Documents that lose at least one version.
+    #[prost(int32, tag="1")]
+    pub documents: i32,
+    /// Versions that lose their title and content.
+    #[prost(int32, tag="2")]
+    pub revisions: i32,
+    /// Nothing was changed.
+    #[prost(bool, tag="3")]
+    pub dry_run: bool,
+}
+/// ListDeletedDocumentsResponse is the answer of GET /v1/documents/deleted.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDeletedDocumentsResponse {
+    /// Newest deletion first. A page can hold fewer than the limit and still have
+    /// a next page.
+    #[prost(message, repeated, tag="1")]
+    pub documents: ::prost::alloc::vec::Vec<DeletedDocument>,
+    /// Pass as `cursor` to get the next page; 0 on the last page.
+    #[prost(int32, tag="2")]
+    pub next_cursor: i32,
+}
+/// DeletedDocument is a deleted document, as its last version says.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeletedDocument {
+    /// Restore any version of it under this ID.
+    #[prost(string, tag="1")]
+    pub document_id: ::prost::alloc::string::String,
+    /// See DocumentRecord.kind.
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    /// See DocumentRevisionSummary.owner_id.
+    #[prost(string, tag="3")]
+    pub owner_id: ::prost::alloc::string::String,
+    /// False when the owner is gone too: the document can't be restored.
+    #[prost(bool, tag="4")]
+    pub owner_exists: bool,
+    /// Empty when purged.
+    #[prost(string, tag="5")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub load: ::prost::alloc::string::String,
+    /// Number of the deleting version.
+    #[prost(int32, tag="7")]
+    pub number: i32,
+    #[prost(message, optional, tag="8")]
+    pub deleted_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="9")]
+    pub deleted_by: ::prost::alloc::string::String,
+    /// The deleting version was purged.
+    #[prost(bool, tag="10")]
+    pub purged: bool,
+}
+/// AgentLoadedDocuments is the answer of GET /v1/agents/{id}/loaded-documents:
+/// the document versions that provisioning served to an agent at a time.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AgentLoadedDocuments {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// The time asked for.
+    #[prost(message, optional, tag="2")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When this set was first served. It held until the next one.
+    #[prost(message, optional, tag="3")]
+    pub recorded_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Those that the caller may read.
+    #[prost(message, repeated, tag="4")]
+    pub documents: ::prost::alloc::vec::Vec<LoadedDocument>,
+    /// Number of versions left out because the caller may not read them.
+    #[prost(int32, tag="5")]
+    pub hidden: i32,
+}
+/// LoadedDocument is one served version.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LoadedDocument {
+    #[prost(string, tag="1")]
+    pub document_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub number: i32,
+    /// See DocumentRecord.kind.
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    /// Empty when purged.
+    #[prost(string, tag="4")]
+    pub title: ::prost::alloc::string::String,
+    /// False when the version was purged, so it can't be read or restored.
+    #[prost(bool, tag="5")]
+    pub has_content: bool,
+}
 /// MemoryUpdated is the `memory.updated` event. It is metadata-only: the
 /// document body is never carried inline; consumers fetch it from Hive.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -887,6 +1355,149 @@ pub struct MemoryUpdated {
     /// Schemaless escape hatch for Hive-specific metadata.
     #[prost(message, optional, tag="7")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+// Memory search, counts and reviews (source: Hive
+// internal/daemon/rest_memory_search.go, rest_memory_counts.go and
+// rest_memory_review.go). The memory documents themselves are in
+// document_api.proto.
+//
+// REST (Hive):
+//    GET   /v1/memory/search      -> bare array of MemorySearchResult
+//    GET   /v1/memory/counts      -> MemoryCounts
+//    GET   /v1/memory/review      -> MemoryReview
+//    PATCH /v1/memory/{id}/marks  SetMemoryMarksRequest -> DocumentRecord
+//
+// The bare array becomes SearchMemoryResponse (docs/service-calls.md, "Bare
+// arrays"). A level is "org", "team", "project" or "agent".
+
+/// MemorySearchResult is a memory document that matches a search.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MemorySearchResult {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub level: ::prost::alloc::string::String,
+    /// Team, project or agent. Empty for level "org".
+    #[prost(string, tag="4")]
+    pub owner_id: ::prost::alloc::string::String,
+    /// See WriteDocumentRequest.load.
+    #[prost(string, tag="5")]
+    pub load: ::prost::alloc::string::String,
+    /// Part of the content around the matches, with matched words in **bold**.
+    #[prost(string, tag="6")]
+    pub snippet: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="7")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// SearchMemoryResponse is the wrapper that GET /v1/memory/search moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchMemoryResponse {
+    /// Best match first.
+    #[prost(message, repeated, tag="1")]
+    pub results: ::prost::alloc::vec::Vec<MemorySearchResult>,
+}
+/// MemoryCounts is the answer of GET /v1/memory/counts. It counts only what the
+/// caller may read.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MemoryCounts {
+    /// "org", "team", "project" and "agent", in this order.
+    #[prost(message, repeated, tag="1")]
+    pub levels: ::prost::alloc::vec::Vec<MemoryLevelCount>,
+}
+/// MemoryLevelCount counts the documents of one level.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MemoryLevelCount {
+    #[prost(string, tag="1")]
+    pub level: ::prost::alloc::string::String,
+    /// What the caller may read: "all", "some" (only the owners listed) or
+    /// "none".
+    #[prost(string, tag="2")]
+    pub access: ::prost::alloc::string::String,
+    /// Documents by load.
+    #[prost(int32, tag="3")]
+    pub always: i32,
+    #[prost(int32, tag="4")]
+    pub reference: i32,
+    /// Every owner whose memory the caller may read, also without documents.
+    /// Empty for level "org".
+    #[prost(message, repeated, tag="5")]
+    pub owners: ::prost::alloc::vec::Vec<MemoryOwnerCount>,
+}
+/// MemoryOwnerCount counts the documents of one team, project or agent.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MemoryOwnerCount {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub always: i32,
+    #[prost(int32, tag="3")]
+    pub reference: i32,
+}
+/// MemoryReview is the answer of GET /v1/memory/review: the memory that a
+/// reviewer at a level sees.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MemoryReview {
+    /// Level of the reviewer.
+    #[prost(string, tag="1")]
+    pub level: ::prost::alloc::string::String,
+    /// Team, project or agent under review. Both are empty for level "org".
+    #[prost(string, tag="2")]
+    pub owner_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner_name: ::prost::alloc::string::String,
+    /// The level's own memory first, then the levels below it by owner name.
+    #[prost(message, repeated, tag="4")]
+    pub documents: ::prost::alloc::vec::Vec<MemoryReviewDocument>,
+    /// Number of documents left out because the caller may not read them.
+    #[prost(int32, tag="5")]
+    pub unreadable: i32,
+}
+/// MemoryReviewDocument is a memory document in a review.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MemoryReviewDocument {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub level: ::prost::alloc::string::String,
+    /// Both are empty for level "org".
+    #[prost(string, tag="4")]
+    pub owner_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub owner_name: ::prost::alloc::string::String,
+    /// See WriteDocumentRequest.load.
+    #[prost(string, tag="6")]
+    pub load: ::prost::alloc::string::String,
+    /// See DocumentRecord.
+    #[prost(string, tag="7")]
+    pub given_by: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="8")]
+    pub promoted_from: ::prost::alloc::vec::Vec<MemorySource>,
+    /// Only for team, project and organization memory.
+    #[prost(string, tag="9")]
+    pub author_id: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Markdown. Only with content=true in the query.
+    #[prost(string, tag="12")]
+    pub content: ::prost::alloc::string::String,
+}
+/// SetMemoryMarksRequest is the body of PATCH /v1/memory/{id}/marks. Missing
+/// fields stay as they are.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetMemoryMarksRequest {
+    /// See DocumentRecord.given_by. At most 200 characters; empty clears it.
+    #[prost(string, optional, tag="1")]
+    pub given_by: ::core::option::Option<::prost::alloc::string::String>,
+    /// Replaces all, at most 100; empty clears it. Elements are MemorySource. It
+    /// is a ListValue to tell a missing list from an empty one.
+    #[prost(message, optional, tag="2")]
+    pub promoted_from: ::core::option::Option<::pbjson_types::ListValue>,
 }
 // Hive's model issues: GET /v1/model-issues (source: Hive
 // internal/daemon/model_issues.go). Read by Flow.
@@ -1448,6 +2059,68 @@ pub struct ProvisionedReferenceCounts {
     /// The agent's own.
     #[prost(int32, tag="4")]
     pub memory: i32,
+}
+// Changes to roles (source: Hive internal/daemon/rest_types.go and
+// rest_role_lock.go). RoleRecord is in agent_api.proto, the documents of a role
+// are in document_api.proto.
+//
+// REST (Hive):
+//    GET    /v1/roles             -> bare array of RoleRecord
+//    POST   /v1/roles             CreateRoleRequest -> RoleRecord (201)
+//    GET    /v1/roles/{id}        -> RoleRecord
+//    PUT    /v1/roles/{id}        UpdateRoleRequest -> RoleRecord
+//    DELETE /v1/roles/{id}        no bodies
+//    PUT    /v1/roles/{id}/owner  SetRoleOwnerRequest -> RoleRecord
+//    PUT    /v1/roles/{id}/lock   SetRoleLockRequest -> RoleRecord
+//
+// The bare array becomes ListRolesResponse (docs/service-calls.md, "Bare
+// arrays"). Requests use snake_case keys, unlike RoleRecord.
+
+/// ListRolesResponse is the wrapper that GET /v1/roles moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRolesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub roles: ::prost::alloc::vec::Vec<RoleRecord>,
+}
+/// CreateRoleRequest is the body of POST /v1/roles.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateRoleRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Role to inherit from. Empty for a root role.
+    #[prost(string, tag="2")]
+    pub parent_id: ::prost::alloc::string::String,
+    /// Empty for no owner.
+    #[prost(string, tag="3")]
+    pub owner_team_id: ::prost::alloc::string::String,
+    /// "inherit" (default), "locked" or "unlocked".
+    #[prost(string, tag="4")]
+    pub lock: ::prost::alloc::string::String,
+}
+/// UpdateRoleRequest is the body of PUT /v1/roles/{id}. It replaces both fields.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateRoleRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Empty makes it a root role. Always sent: absent is refused.
+    #[prost(string, optional, tag="2")]
+    pub parent_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SetRoleOwnerRequest is the body of PUT /v1/roles/{id}/owner.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetRoleOwnerRequest {
+    /// Empty removes the owner. Always sent: absent is refused.
+    #[prost(string, optional, tag="1")]
+    pub owner_team_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SetRoleLockRequest is the body of PUT /v1/roles/{id}/lock.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetRoleLockRequest {
+    /// "inherit" follows the owning team; "locked" and "unlocked" override it.
+    #[prost(string, tag="1")]
+    pub lock: ::prost::alloc::string::String,
 }
 /// ResolveCandidatesRequest is the body of POST /v1/profiles/resolve-candidates:
 /// which accounts and models may this agent's work go to?

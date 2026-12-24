@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "workfort/hive/v1/agent_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Changes to roles (source: Hive internal/daemon/rest_types.go and
+// rest_role_lock.go). RoleRecord is in agent_api.proto, the documents of a role
+// are in document_api.proto.
+//
+// REST (Hive):
+//   GET    /v1/roles             -> bare array of RoleRecord
+//   POST   /v1/roles             CreateRoleRequest -> RoleRecord (201)
+//   GET    /v1/roles/{id}        -> RoleRecord
+//   PUT    /v1/roles/{id}        UpdateRoleRequest -> RoleRecord
+//   DELETE /v1/roles/{id}        no bodies
+//   PUT    /v1/roles/{id}/owner  SetRoleOwnerRequest -> RoleRecord
+//   PUT    /v1/roles/{id}/lock   SetRoleLockRequest -> RoleRecord
+//
+// The bare array becomes ListRolesResponse (docs/service-calls.md, "Bare
+// arrays"). Requests use snake_case keys, unlike RoleRecord.
+
+// ListRolesResponse is the wrapper that GET /v1/roles moves to.
+message ListRolesResponse {
+  repeated RoleRecord roles = 1;
+}
+
+// CreateRoleRequest is the body of POST /v1/roles.
+message CreateRoleRequest {
+  // Not empty.
+  string name = 1;
+  // Role to inherit from. Empty for a root role.
+  string parent_id = 2;
+  // Empty for no owner.
+  string owner_team_id = 3;
+  // "inherit" (default), "locked" or "unlocked".
+  string lock = 4;
+}
+
+// UpdateRoleRequest is the body of PUT /v1/roles/{id}. It replaces both fields.
+message UpdateRoleRequest {
+  // Not empty.
+  string name = 1;
+  // Empty makes it a root role. Always sent: absent is refused.
+  optional string parent_id = 2;
+}
+
+// SetRoleOwnerRequest is the body of PUT /v1/roles/{id}/owner.
+message SetRoleOwnerRequest {
+  // Empty removes the owner. Always sent: absent is refused.
+  optional string owner_team_id = 1;
+}
+
+// SetRoleLockRequest is the body of PUT /v1/roles/{id}/lock.
+message SetRoleLockRequest {
+  // "inherit" follows the owning team; "locked" and "unlocked" override it.
+  string lock = 1;
+}

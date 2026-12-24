@@ -226,6 +226,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, which is usable and has a reason, one moved outside its list) |
 | `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
+| `hive/v1/document_record.json` | `workfort.hive.v1.DocumentRecord` (`GET /v1/documents/{id}`: a team memory document with review marks) |
+| `hive/v1/write_document_request.json` | `workfort.hive.v1.WriteDocumentRequest` (`POST /v1/teams/{id}/memory`: empty content is still sent) |
+| `hive/v1/list_document_revisions_response.json` | `workfort.hive.v1.ListDocumentRevisionsResponse` (`GET /v1/documents/{id}/revisions`: one version is purged, and there is a next page) |
+| `hive/v1/memory_counts.json` | `workfort.hive.v1.MemoryCounts` (`GET /v1/memory/counts`) |
+| `hive/v1/set_memory_marks_request.json` | `workfort.hive.v1.SetMemoryMarksRequest` (`PATCH /v1/memory/{id}/marks`: clears `given_by`, replaces `promoted_from`) |
+| `hive/v1/update_base_prompt_request.json` | `workfort.hive.v1.UpdateBasePromptRequest` (`PATCH /v1/base-prompts/{id}`: priority 0, off, no team) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |

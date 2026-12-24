@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Base prompts: text that agents get by provider, runtime and model (source:
+// Hive internal/daemon/rest_types.go and rest_base_prompts.go). An agent sees
+// those that match it as ProvisionedBasePrompt (provisioning.proto).
+//
+// REST (Hive):
+//   GET    /v1/base-prompts       -> bare array of BasePrompt
+//   POST   /v1/base-prompts       CreateBasePromptRequest -> BasePrompt (201)
+//   GET    /v1/base-prompts/{id}  -> BasePrompt
+//   PATCH  /v1/base-prompts/{id}  UpdateBasePromptRequest -> BasePrompt
+//   DELETE /v1/base-prompts/{id}  no bodies
+//
+// The bare array becomes ListBasePromptsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// BasePrompt is a base prompt and the agents it is for.
+message BasePrompt {
+  string id = 1;
+  // Unique.
+  string name = 2;
+  // Globs that ignore case, separated by "|". Empty matches all.
+  string provider_pattern = 3;
+  string runtime_pattern = 4;
+  string model_pattern = 5;
+  // Lower comes first.
+  int32 priority = 6;
+  bool enabled = 7;
+  // Markdown.
+  string content = 8;
+  // Only for members of this team. Empty for a system prompt.
+  string team_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// ListBasePromptsResponse is the wrapper that GET /v1/base-prompts moves to.
+message ListBasePromptsResponse {
+  repeated BasePrompt base_prompts = 1;
+}
+
+// CreateBasePromptRequest is the body of POST /v1/base-prompts. See BasePrompt
+// for the fields.
+message CreateBasePromptRequest {
+  // Not empty.
+  string name = 1;
+  string provider_pattern = 2;
+  string runtime_pattern = 3;
+  string model_pattern = 4;
+  // Unset means 100.
+  optional int32 priority = 5;
+  // Unset means true.
+  optional bool enabled = 6;
+  // Not empty.
+  string content = 7;
+  string team_id = 8;
+}
+
+// UpdateBasePromptRequest is the body of PATCH /v1/base-prompts/{id}. Missing
+// fields stay as they are.
+message UpdateBasePromptRequest {
+  // Not empty.
+  optional string name = 1;
+  optional string provider_pattern = 2;
+  optional string runtime_pattern = 3;
+  optional string model_pattern = 4;
+  optional int32 priority = 5;
+  optional bool enabled = 6;
+  // Not empty.
+  optional string content = 7;
+  // Empty makes it a system prompt.
+  optional string team_id = 8;
+}
