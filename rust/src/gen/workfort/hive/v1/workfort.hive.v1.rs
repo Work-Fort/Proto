@@ -4386,6 +4386,10 @@ pub struct WakeAgentResponse {
     /// With held: the hold's ID, when known.
     #[prost(string, tag="8")]
     pub hold_id: ::prost::alloc::string::String,
+    /// Set when Hive resized the stopped VM to the wake spec's cores and
+    /// memory_gib before starting it, or tried to.
+    #[prost(message, optional, tag="9")]
+    pub resize: ::core::option::Option<VmResize>,
 }
 /// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
 /// recreate the agent's VM. It never holds secrets.

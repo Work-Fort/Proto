@@ -161,7 +161,7 @@ exists here and at least one side still uses a hand-written struct.
 
 | Caller → server | Calls | Types | State |
 | --- | --- | --- | --- |
-| Flow → Hive | wake | `WakeAgentRequest` / `WakeAgentResponse` | Request typed; `hold_check` and `hold_id` of the answer are new here |
+| Flow → Hive | wake | `WakeAgentRequest` / `WakeAgentResponse` | Request typed; `hold_check`, `hold_id` and `resize` of the answer are new here |
 | Flow → Hive | agents: get, list, claim, release, renew; roles | `hive/v1/agent_api.proto` | Defined |
 | Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
@@ -1206,8 +1206,8 @@ Read from the source of both sides, not tested against running services.
 - **Job links and device leases.** Flow reads top-level `links` and
   `remote_devices` from Nexus's job. Nexus sends neither, so `Job` has no such
   fields. The devices a job asked for are in `spec.remote_devices`.
-- **Wake answer.** Hive already sends `hold_check`, `hold_id` and the statuses
-  `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
+- **Wake answer.** Hive already sends `hold_check`, `hold_id`, `resize` and the
+  statuses `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
 - **Slash commands.** Nexus writes `kind`, `endpoint` and `route` directly on
   each command. Scope reads them only inside `action`, as Hive sends them, so it
   skips Nexus's `/cluster` and `/machines`. `SlashCommand` has `action` and not
