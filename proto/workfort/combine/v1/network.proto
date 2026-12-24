@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// UpstreamNetworkSettings is how Combine reaches its upstream forges (source:
+// Combine internal/infra/httpapi/api_network.go).
+//
+//   GET /api/v1/network -> UpstreamNetworkSettings
+//   PUT /api/v1/network UpstreamNetworkSettings -> UpstreamNetworkSettings
+//
+// Both need policy:admin and answer 404 outside local mode. A PUT replaces all
+// settings: an empty or missing one is cleared. Combine refuses unknown fields,
+// and must keep doing so when it adopts this type, or a misspelled setting would
+// be cleared.
+message UpstreamNetworkSettings {
+  // http:// or https:// URL with a host. SECRET in a request, where it may hold
+  // a user name and password: never log it. Answers leave those out, so sending
+  // an answer back removes them.
+  string http_proxy = 1;
+  // Whether the saved URL has a user name or password. Ignored in a request.
+  bool http_proxy_has_credentials = 2;
+  // As http_proxy.
+  string https_proxy = 3;
+  bool https_proxy_has_credentials = 4;
+  // Hosts, domains, IP addresses and CIDR ranges to reach directly, separated by
+  // commas.
+  string no_proxy = 5;
+  // PEM certificates to trust in addition to the system's.
+  string ca_bundle = 6;
+}

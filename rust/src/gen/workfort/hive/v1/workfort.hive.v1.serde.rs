@@ -28046,6 +28046,9 @@ impl serde::Serialize for ReportAppliedProfileRequest {
         if !self.model.is_empty() {
             len += 1;
         }
+        if !self.runtimes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ReportAppliedProfileRequest", len)?;
         if let Some(v) = self.applied_profile_revision.as_ref() {
             struct_ser.serialize_field("applied_profile_revision", v)?;
@@ -28058,6 +28061,9 @@ impl serde::Serialize for ReportAppliedProfileRequest {
         }
         if !self.model.is_empty() {
             struct_ser.serialize_field("model", &self.model)?;
+        }
+        if !self.runtimes.is_empty() {
+            struct_ser.serialize_field("runtimes", &self.runtimes)?;
         }
         struct_ser.end()
     }
@@ -28074,6 +28080,7 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
             "runtime",
             "harness",
             "model",
+            "runtimes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -28082,6 +28089,7 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
             Runtime,
             Harness,
             Model,
+            Runtimes,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -28108,6 +28116,7 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
                             "runtime" => Ok(GeneratedField::Runtime),
                             "harness" => Ok(GeneratedField::Harness),
                             "model" => Ok(GeneratedField::Model),
+                            "runtimes" => Ok(GeneratedField::Runtimes),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -28131,6 +28140,7 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
                 let mut runtime__ = None;
                 let mut harness__ = None;
                 let mut model__ = None;
+                let mut runtimes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AppliedProfileRevision => {
@@ -28159,6 +28169,12 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
                             }
                             model__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Runtimes => {
+                            if runtimes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runtimes"));
+                            }
+                            runtimes__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -28169,6 +28185,7 @@ impl<'de> serde::Deserialize<'de> for ReportAppliedProfileRequest {
                     runtime: runtime__.unwrap_or_default(),
                     harness: harness__.unwrap_or_default(),
                     model: model__.unwrap_or_default(),
+                    runtimes: runtimes__.unwrap_or_default(),
                 })
             }
         }

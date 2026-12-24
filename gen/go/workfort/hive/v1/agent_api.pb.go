@@ -706,8 +706,12 @@ type ReportAppliedProfileRequest struct {
 	Runtime                string  `protobuf:"bytes,2,opt,name=runtime,proto3" json:"runtime,omitempty"`
 	Harness                string  `protobuf:"bytes,3,opt,name=harness,proto3" json:"harness,omitempty"`
 	Model                  string  `protobuf:"bytes,4,opt,name=model,proto3" json:"model,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Every runtime the runner's image serves, at most 16. Empty (older
+	// runners): it serves only runtime. Read back as
+	// AgentProfile.served_runtimes.
+	Runtimes      []string `protobuf:"bytes,5,rep,name=runtimes,proto3" json:"runtimes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ReportAppliedProfileRequest) Reset() {
@@ -766,6 +770,13 @@ func (x *ReportAppliedProfileRequest) GetModel() string {
 		return x.Model
 	}
 	return ""
+}
+
+func (x *ReportAppliedProfileRequest) GetRuntimes() []string {
+	if x != nil {
+		return x.Runtimes
+	}
+	return nil
 }
 
 // AppliedProfileStatus is its answer.
@@ -1751,12 +1762,13 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\x16RenewAgentLeaseRequest\x12\x1f\n" +
 	"\vworkflow_id\x18\x01 \x01(\tR\n" +
 	"workflowId\x12*\n" +
-	"\x11lease_ttl_seconds\x18\x02 \x01(\x05R\x0fleaseTtlSeconds\"\xc3\x01\n" +
+	"\x11lease_ttl_seconds\x18\x02 \x01(\x05R\x0fleaseTtlSeconds\"\xdf\x01\n" +
 	"\x1bReportAppliedProfileRequest\x12=\n" +
 	"\x18applied_profile_revision\x18\x01 \x01(\rH\x00R\x16appliedProfileRevision\x88\x01\x01\x12\x18\n" +
 	"\aruntime\x18\x02 \x01(\tR\aruntime\x12\x18\n" +
 	"\aharness\x18\x03 \x01(\tR\aharness\x12\x14\n" +
-	"\x05model\x18\x04 \x01(\tR\x05modelB\x1b\n" +
+	"\x05model\x18\x04 \x01(\tR\x05model\x12\x1a\n" +
+	"\bruntimes\x18\x05 \x03(\tR\bruntimesB\x1b\n" +
 	"\x19_applied_profile_revision\"\xe1\x02\n" +
 	"\x14AppliedProfileStatus\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x128\n" +

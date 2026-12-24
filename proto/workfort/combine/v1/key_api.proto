@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Keys: the admin API for the keys of agents, and the caller's own SSH keys and
+// API tokens (source: Combine internal/infra/httpapi/api_admin_keys.go,
+// api_keys.go and api_tokens.go).
+//
+// REST (Combine):
+//   GET    /api/v1/api-keys?principal=<name>
+//                                   -> bare array of CombineApiKey
+//   POST   /api/v1/api-keys         CreateCombineApiKeyRequest
+//                                   -> CreateCombineApiKeyResponse (201)
+//   DELETE /api/v1/api-keys/{id}    no bodies
+//   GET    /api/v1/user/keys        -> bare array of UserSshKey
+//   POST   /api/v1/user/keys        AddUserSshKeyRequest -> UserSshKey (201)
+//   DELETE /api/v1/user/keys/{id}   no bodies
+//   GET    /api/v1/user/tokens      -> bare array of UserToken
+//   POST   /api/v1/user/tokens      CreateUserTokenRequest
+//                                   -> CreateUserTokenResponse (201)
+//   DELETE /api/v1/user/tokens/{id} no bodies
+//
+// The bare arrays become ListCombineApiKeysResponse, ListUserSshKeysResponse and
+// ListUserTokensResponse (docs/service-calls.md, "Bare arrays").
+
+// CombineApiKey describes a key of an agent. It never holds the key itself.
+message CombineApiKey {
+  // A decimal number, as text.
+  string id = 1;
+  string name = 2;
+  // Username the key acts as.
+  string principal = 3;
+  // Non-secret start of the key, for display.
+  string key_prefix = 4;
+  // Capabilities that limit the key. Empty: no limit, which only keys made
+  // elsewhere can have.
+  repeated string scopes = 5;
+  // Unset when the key doesn't expire.
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+  // Unset when the key isn't revoked.
+  google.protobuf.Timestamp revoked_at = 8;
+}
+
+// ListCombineApiKeysResponse is the wrapper that GET /api/v1/api-keys moves to.
+message ListCombineApiKeysResponse {
+  // Empty for an unknown principal.
+  repeated CombineApiKey keys = 1;
+}
+
+// CreateCombineApiKeyRequest is the body of POST /api/v1/api-keys. Combine
+// refuses unknown fields, and must keep doing so when it adopts this type: a
+// misspelled expires_at would make a key that never expires.
+message CreateCombineApiKeyRequest {
+  // Required.
+  string name = 1;
+  // Name of an agent. A new name makes the agent. Required.
+  string principal = 2;
+  // At least one capability; "*" is refused.
+  repeated string scopes = 3;
+  // In the future. Unset: the key doesn't expire.
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+// CreateCombineApiKeyResponse is a CombineApiKey (same field numbers) with the
+// key itself.
+message CreateCombineApiKeyResponse {
+  string id = 1;
+  string name = 2;
+  string principal = 3;
+  string key_prefix = 4;
+  repeated string scopes = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp revoked_at = 8;
+  // SECRET: the key, sent only this once. Never log it.
+  string key = 9;
+}
+
+// UserSshKey is an SSH public key of the caller.
+message UserSshKey {
+  int64 id = 1;
+  // As in an authorized_keys file, without the comment.
+  string key = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+// ListUserSshKeysResponse is the wrapper that GET /api/v1/user/keys moves to.
+message ListUserSshKeysResponse {
+  repeated UserSshKey keys = 1;
+}
+
+// AddUserSshKeyRequest is the body of POST /api/v1/user/keys. The answer is the
+// UserSshKey. If Combine saved the key but can't read it back, it answers
+// {"status":"created"} instead, which reads as a UserSshKey without an id.
+message AddUserSshKeyRequest {
+  // Public key, as in an authorized_keys file. Required.
+  string key = 1;
+}
+
+// UserToken describes an API token of the caller. It never holds the token
+// itself.
+message UserToken {
+  // The same number as CombineApiKey.id, which is text.
+  int64 id = 1;
+  string name = 2;
+  // Non-secret start of the token, for display.
+  string key_prefix = 3;
+  // Capabilities that limit the token. Empty: no limit.
+  repeated string scopes = 4;
+  // Unset when the token doesn't expire.
+  google.protobuf.Timestamp expires_at = 5;
+  // Unset when the token was never used.
+  google.protobuf.Timestamp last_used_at = 6;
+  // Unset when the token isn't revoked.
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// ListUserTokensResponse is the wrapper that GET /api/v1/user/tokens moves to.
+message ListUserTokensResponse {
+  repeated UserToken tokens = 1;
+}
+
+// CreateUserTokenRequest is the body of POST /api/v1/user/tokens.
+message CreateUserTokenRequest {
+  // Required.
+  string name = 1;
+  // Empty: no limit. Refused if the token could then manage the policy or keys,
+  // or act for others, and the caller's own credential can't.
+  repeated string scopes = 2;
+  // At least 1. Unset: the token doesn't expire. 0 is refused.
+  optional int32 expires_in_days = 3;
+}
+
+// CreateUserTokenResponse is a UserToken (same field numbers) with the token
+// itself.
+message CreateUserTokenResponse {
+  int64 id = 1;
+  string name = 2;
+  string key_prefix = 3;
+  repeated string scopes = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  google.protobuf.Timestamp last_used_at = 6;
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+  // SECRET: the token, sent only this once. Never log it.
+  string token = 9;
+}

@@ -1,0 +1,1 @@
+{"id":"12","name":"worker","principal":"worker-1","key_prefix":"example","scopes":["repo:read","repo:write"],"expires_at":"2026-12-17T08:30:00Z","created_at":"2026-12-17T08:30:00Z","key":"example-not-a-real-key"}
