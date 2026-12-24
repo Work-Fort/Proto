@@ -1525,6 +1525,44 @@ impl EndpointState {
         }
     }
 }
+// The older admin API for endpoints that operators register by hand. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; only operators may
+// create and delete):
+//
+//    GET    /api/admin/endpoints       -> ListAdminEndpointsResponse
+//    POST   /api/admin/endpoints       AdminEndpoint -> AdminEndpoint (201)
+//    DELETE /api/admin/endpoints/{id}  no body (204); 409 while a route uses it
+
+/// AdminEndpoint is the operator view of an endpoint. EndpointEntry
+/// (endpoint.proto) is the registry contract, for every source: new callers use
+/// that one. Both show the same stored endpoint: id is
+/// EndpointEntry.endpoint_id, and url holds its protocol and address.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AdminEndpoint {
+    /// Chosen by the operator: 1 to 64 lowercase letters, digits, "_" or "-".
+    /// Required.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Hive project the endpoint belongs to. Required.
+    #[prost(string, tag="2")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Origin where Pylon reaches the service, with the scheme http, https, tcp,
+    /// tls or udp (for example "tcp://10.0.0.5:5432"). Required.
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    /// Output only; ignored on create.
+    #[prost(message, optional, tag="4")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListAdminEndpointsResponse is the endpoints of source "operator" that have an
+/// address and that the caller may see, sorted by id.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAdminEndpointsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub endpoints: ::prost::alloc::vec::Vec<AdminEndpoint>,
+}
 // Deprecated: use app_access.proto (CreateAppLaunchRequest,
 // RedeemAppTicketRequest, AppAccessError) on top of route.proto, the
 // protocol-neutral route contract (#nexus#1201, #nexus#1213). These types
@@ -1676,6 +1714,46 @@ pub struct GameLaunchError {
     /// and with ticket_invalid never says why the ticket was refused.
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
+}
+/// PylonHealth is the body of `GET /v1/health`, Pylon's own health. It needs no
+/// sign-in. The HTTP status is 200 when healthy, 218 when degraded and 503 when
+/// unhealthy, with this body each time.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PylonHealth {
+    /// "healthy", "degraded" (a check has a warning) or "unhealthy" (a check has
+    /// an error).
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    /// Pylon's release. Missing when it isn't known.
+    #[prost(string, optional, tag="2")]
+    pub version: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="3")]
+    pub checks: ::prost::alloc::vec::Vec<PylonHealthCheck>,
+    /// Missing when Pylon probes no services.
+    #[prost(message, optional, tag="4")]
+    pub services: ::core::option::Option<PylonServiceCounts>,
+}
+/// PylonHealthCheck is the outcome of one check.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PylonHealthCheck {
+    /// Open name (for example "database", "prober").
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// "ok", "warning" or "error".
+    #[prost(string, tag="2")]
+    pub severity: ::prost::alloc::string::String,
+    /// Plain-language detail. Carries no addresses or secrets.
+    #[prost(string, optional, tag="3")]
+    pub message: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PylonServiceCounts counts the services Pylon probes. They never affect its
+/// own health.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PylonServiceCounts {
+    #[prost(uint32, tag="1")]
+    pub total: u32,
+    #[prost(uint32, tag="2")]
+    pub connected: u32,
 }
 // Network access policies: named lists of source networks that may connect. A
 // route with access mode network_policy (route.proto,
@@ -1843,6 +1921,118 @@ pub struct NetworkPolicyError {
     #[prost(string, tag="3")]
     pub field: ::prost::alloc::string::String,
 }
+// Access policy of Pylon's own admin API: who is an operator or a super admin.
+// It isn't the shared policy of workfort.policy.v1. Bodies are snake_case
+// ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; super admins only):
+//
+//    GET    /api/admin/policy/grants       -> ListPolicyGrantsResponse
+//    POST   /api/admin/policy/grants       CreatePolicyGrantRequest
+//                                            -> PolicyGrant (201)
+//    DELETE /api/admin/policy/grants/{id}  no body (204)
+//    GET    /api/admin/policy/groups       -> ListPolicyGroupMembersResponse
+//    POST   /api/admin/policy/groups/{group}/members
+//                                          AddPolicyGroupMemberRequest
+//                                            -> PolicyGroupMember (201)
+//    DELETE /api/admin/policy/groups/{group}/members/{principal}
+//                                          no body (204); ?principal_type=
+//                                          limits it to one type
+//
+// Pylon refuses a request with a key it doesn't know (400), and a DELETE that
+// would leave no super admin (409).
+//
+// Principals
+// ----------
+// principal_type says what principal names:
+//
+//    user   a signed-in user: a user name, or "sub:" and the token's subject
+//    mtls   the name in a client certificate
+//    group  a group from the sign-in token or from the members stored here
+//
+// A user never matches an mtls principal of the same name, or the reverse.
+
+/// PolicyGrant gives a principal a role.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PolicyGrant {
+    /// Pylon-assigned stable ID (for example "grt_4c1d").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// "user", "mtls" or "group".
+    #[prost(string, tag="2")]
+    pub principal_type: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub principal: ::prost::alloc::string::String,
+    /// "operator" or "super_admin".
+    #[prost(string, tag="4")]
+    pub role: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// PolicyPrincipal names a principal.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PolicyPrincipal {
+    /// "user", "mtls" or "group".
+    #[prost(string, tag="1")]
+    pub principal_type: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+}
+/// ListPolicyGrantsResponse is every grant, oldest first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPolicyGrantsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub grants: ::prost::alloc::vec::Vec<PolicyGrant>,
+    /// Super admins without a grant, which the API can't remove: the user of an
+    /// install with local sign-in. Empty elsewhere.
+    #[prost(message, repeated, tag="2")]
+    pub bootstrap_admins: ::prost::alloc::vec::Vec<PolicyPrincipal>,
+}
+/// CreatePolicyGrantRequest gives a principal a role. All fields are required.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreatePolicyGrantRequest {
+    /// "user", "mtls" or "group".
+    #[prost(string, tag="1")]
+    pub principal_type: ::prost::alloc::string::String,
+    /// Pylon drops a leading "group:" or "mtls:" that repeats the type.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// "operator" or "super_admin".
+    #[prost(string, tag="3")]
+    pub role: ::prost::alloc::string::String,
+}
+/// PolicyGroupMember is a group membership stored in Pylon. Memberships from
+/// sign-in tokens aren't listed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PolicyGroupMember {
+    #[prost(string, tag="1")]
+    pub group: ::prost::alloc::string::String,
+    /// "user" or "mtls".
+    #[prost(string, tag="2")]
+    pub principal_type: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub principal: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListPolicyGroupMembersResponse is the stored members of all groups, in one
+/// list.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPolicyGroupMembersResponse {
+    #[prost(message, repeated, tag="1")]
+    pub members: ::prost::alloc::vec::Vec<PolicyGroupMember>,
+}
+/// AddPolicyGroupMemberRequest adds a member to the group in the path. Both
+/// fields are required.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddPolicyGroupMemberRequest {
+    /// "user" or "mtls"; a group can't be a member.
+    #[prost(string, tag="1")]
+    pub principal_type: ::prost::alloc::string::String,
+    /// Pylon drops a leading "mtls:" that repeats the type.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+}
 /// ServiceEntry is one item of `GET /api/services`: a service discovered and
 /// probed by Pylon (Pylon `domain.ServiceEntry`, Scope `TrackedService`).
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1983,6 +2173,124 @@ pub struct ServiceDisconnected {
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     #[prost(message, optional, tag="9")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+// Service catalog: the services an operator told Pylon to probe. What Pylon
+// found is in ServiceList (service.proto). Bodies are snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//    GET    /api/admin/services        -> ListServiceRecordsResponse
+//    POST   /api/admin/services        ServiceSpec -> ServiceRecord (201)
+//    POST   /api/admin/services/probe  ProbeServiceRequest
+//                                        -> ProbeServiceResponse
+//    GET    /api/admin/services/{id}   -> ServiceRecord
+//    PUT    /api/admin/services/{id}   ServiceSpec -> ServiceRecord
+//    DELETE /api/admin/services/{id}   no body (204)
+//
+// POST and PUT take ?wait=true: Pylon then probes the service once before it
+// answers. Pylon refuses a request with a key it doesn't know (400).
+
+/// ServiceSpec is what an operator sets of a service. PUT replaces every field,
+/// so a missing one becomes empty.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceSpec {
+    /// Name to use when the service's manifest has none. Unique unless empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Absolute http or https URL, without credentials. Required; unique.
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
+    /// Where Pylon probes the service, when that isn't url. Same rules as url.
+    #[prost(string, tag="3")]
+    pub probe_url: ::prost::alloc::string::String,
+    /// Path that Pylon probes instead of /ui/health. Optional.
+    #[prost(string, tag="4")]
+    pub health_path: ::prost::alloc::string::String,
+    /// Label to use when the manifest has none.
+    #[prost(string, tag="5")]
+    pub label: ::prost::alloc::string::String,
+    /// Route to use when the manifest has none.
+    #[prost(string, tag="6")]
+    pub route: ::prost::alloc::string::String,
+    /// Display hint to use when the manifest has none; see ServiceEntry.display.
+    #[prost(string, tag="7")]
+    pub display: ::prost::alloc::string::String,
+    /// Used when the manifest has no commands_path; same rules as
+    /// workfort.common.v1.ServiceManifest.commands_path.
+    #[prost(string, tag="8")]
+    pub commands_path: ::prost::alloc::string::String,
+}
+/// ServiceRecord is a stored service: the fields of ServiceSpec next to the ones
+/// that Pylon sets, all in one object.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceRecord {
+    /// Pylon-assigned stable ID (for example "svc_4c1d").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// See ServiceSpec for this field and the ones up to commands_path.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub probe_url: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub health_path: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub label: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub route: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub display: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub commands_path: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListServiceRecordsResponse is every stored service, oldest first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListServiceRecordsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub services: ::prost::alloc::vec::Vec<ServiceRecord>,
+}
+/// ProbeServiceRequest probes a service once, as Pylon's polls would, and stores
+/// nothing. Needs url or probe_url. The fields are those of ServiceSpec.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProbeServiceRequest {
+    #[prost(string, tag="1")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub probe_url: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub health_path: ::prost::alloc::string::String,
+}
+/// ProbeServiceResponse is the outcome of a probe. The answer is 200 also when
+/// the probe failed.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProbeServiceResponse {
+    /// The URL that Pylon requested.
+    #[prost(string, tag="1")]
+    pub probe_url: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub connected: bool,
+    /// Whether the service ships a UI.
+    #[prost(bool, tag="3")]
+    pub ui: bool,
+    /// HTTP status of the service's answer. Missing when there was no answer.
+    #[prost(uint32, optional, tag="4")]
+    pub status_code: ::core::option::Option<u32>,
+    /// The manifest the service answered with. Missing when there was none that
+    /// could be read. Pylon leaves out its status and metadata, and writes
+    /// "ws_paths": null when the service named none. The Go and TypeScript
+    /// bindings read that as empty; the Rust bindings refuse it, so a Rust reader
+    /// removes the null first.
+    #[prost(message, optional, tag="5")]
+    pub manifest: ::core::option::Option<super::super::common::v1::ServiceManifest>,
+    /// Why the probe failed, in plain language. Missing when it didn't.
+    #[prost(string, optional, tag="6")]
+    pub error: ::core::option::Option<::prost::alloc::string::String>,
 }
 // Runtime settings: what an operator can change while Pylon runs. Pylon stores
 // them in its database and applies a change without a restart. Bodies are

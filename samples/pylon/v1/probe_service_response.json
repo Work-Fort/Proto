@@ -1,0 +1,1 @@
+{"probe_url":"https://wiki.example.com/ui/health","connected":true,"ui":true,"status_code":200,"manifest":{"name":"wiki","label":"Wiki","route":"/wiki","display":"nav","ws_paths":["/ws"],"version":"v1.2.3"}}

@@ -14,7 +14,26 @@ export const file_workfort_common_v1_theme: GenFile = /*@__PURE__*/
   fileDesc("Ch53b3JrZm9ydC9jb21tb24vdjEvdGhlbWUucHJvdG8SEndvcmtmb3J0LmNvbW1vbi52MSJwCgxUaGVtZVBheWxvYWQSEgoFdGhlbWUYASABKAlIAIgBARIRCgRza2luGAIgASgJSAGIAQESJgoFa25vYnMYAyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0QggKBl90aGVtZUIHCgVfc2tpbkI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
 
 /**
- * ThemePayload is the body of `GET /api/theme`.
+ * ThemePayload is the fort theme as readers use it: the body of Pylon's
+ * `GET /api/theme`, and of `GET` and `PUT /api/admin/theme`. Without a theme,
+ * both GETs answer 204 with no body.
+ *
+ * Pylon doesn't check a theme against this message. It stores any single JSON
+ * object of at most 16 KiB and answers with it as stored, only without the
+ * whitespace between tokens. So Pylon must not decode a theme with this message
+ * and write it back. These are the differences:
+ *
+ *   - theme and skin can hold any JSON value in Pylon. Here they are strings,
+ *     and a reader refuses the whole body for a number, object or list.
+ *   - knobs can hold any JSON value in Pylon. Here it is an object.
+ *   - Pylon keeps other keys. Here they are dropped.
+ *   - Pylon keeps a null theme, skin or knobs. Here null reads as missing and
+ *     isn't written again. A null inside knobs stays.
+ *   - Pylon keeps numbers in knobs digit by digit. Here they are doubles, so
+ *     large integers lose digits, and a number out of range is refused.
+ *   - Pylon keeps the order of keys, and a key that is there twice. Here the
+ *     order is lost, and Go and Rust refuse a second theme, skin or knobs.
+ *   - Pylon accepts strings that aren't valid UTF-8. Here they are refused.
  *
  * @generated from message workfort.common.v1.ThemePayload
  */

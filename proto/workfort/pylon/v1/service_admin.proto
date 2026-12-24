@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/service.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Service catalog: the services an operator told Pylon to probe. What Pylon
+// found is in ServiceList (service.proto). Bodies are snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//   GET    /api/admin/services        -> ListServiceRecordsResponse
+//   POST   /api/admin/services        ServiceSpec -> ServiceRecord (201)
+//   POST   /api/admin/services/probe  ProbeServiceRequest
+//                                       -> ProbeServiceResponse
+//   GET    /api/admin/services/{id}   -> ServiceRecord
+//   PUT    /api/admin/services/{id}   ServiceSpec -> ServiceRecord
+//   DELETE /api/admin/services/{id}   no body (204)
+//
+// POST and PUT take ?wait=true: Pylon then probes the service once before it
+// answers. Pylon refuses a request with a key it doesn't know (400).
+
+// ServiceSpec is what an operator sets of a service. PUT replaces every field,
+// so a missing one becomes empty.
+message ServiceSpec {
+  // Name to use when the service's manifest has none. Unique unless empty.
+  string name = 1;
+  // Absolute http or https URL, without credentials. Required; unique.
+  string url = 2;
+  // Where Pylon probes the service, when that isn't url. Same rules as url.
+  string probe_url = 3;
+  // Path that Pylon probes instead of /ui/health. Optional.
+  string health_path = 4;
+  // Label to use when the manifest has none.
+  string label = 5;
+  // Route to use when the manifest has none.
+  string route = 6;
+  // Display hint to use when the manifest has none; see ServiceEntry.display.
+  string display = 7;
+  // Used when the manifest has no commands_path; same rules as
+  // workfort.common.v1.ServiceManifest.commands_path.
+  string commands_path = 8;
+}
+
+// ServiceRecord is a stored service: the fields of ServiceSpec next to the ones
+// that Pylon sets, all in one object.
+message ServiceRecord {
+  // Pylon-assigned stable ID (for example "svc_4c1d").
+  string id = 1;
+  // See ServiceSpec for this field and the ones up to commands_path.
+  string name = 2;
+  string url = 3;
+  string probe_url = 4;
+  string health_path = 5;
+  string label = 6;
+  string route = 7;
+  string display = 8;
+  string commands_path = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// ListServiceRecordsResponse is every stored service, oldest first.
+message ListServiceRecordsResponse {
+  repeated ServiceRecord services = 1;
+}
+
+// ProbeServiceRequest probes a service once, as Pylon's polls would, and stores
+// nothing. Needs url or probe_url. The fields are those of ServiceSpec.
+message ProbeServiceRequest {
+  string url = 1;
+  string probe_url = 2;
+  string health_path = 3;
+}
+
+// ProbeServiceResponse is the outcome of a probe. The answer is 200 also when
+// the probe failed.
+message ProbeServiceResponse {
+  // The URL that Pylon requested.
+  string probe_url = 1;
+  bool connected = 2;
+  // Whether the service ships a UI.
+  bool ui = 3;
+  // HTTP status of the service's answer. Missing when there was no answer.
+  optional uint32 status_code = 4;
+  // The manifest the service answered with. Missing when there was none that
+  // could be read. Pylon leaves out its status and metadata, and writes
+  // "ws_paths": null when the service named none. The Go and TypeScript
+  // bindings read that as empty; the Rust bindings refuse it, so a Rust reader
+  // removes the null first.
+  workfort.common.v1.ServiceManifest manifest = 5;
+  // Why the probe failed, in plain language. Missing when it didn't.
+  optional string error = 6;
+}

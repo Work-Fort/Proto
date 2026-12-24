@@ -1,0 +1,1 @@
+{"grants":[{"id":"grt_4c1d","principal_type":"group","principal":"operators","role":"operator","created_at":"2026-12-17T08:30:00Z"}],"bootstrap_admins":[{"principal_type":"user","principal":"alice"}]}
