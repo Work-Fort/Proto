@@ -133,6 +133,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // endpoint too: the service has no launch page of its own, so Pylon serves
 // it. Routes with another access mode have no launch page.
 //
+// On a single computer, Pylon checks the browser before the first redeem: a
+// secure context for http://*.localhost, a "__Host-" cookie and IndexedDB. A
+// browser that fails can't open apps there. The check adds nothing to any
+// request body.
+//
 // The ticket is a short-lived credential: nobody may log it, store it or put
 // it in the path or query of a URL.
 //
@@ -145,45 +150,53 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // Errors carry AppAccessError with one of these codes (open strings, more can
 // be added):
 //
-//   code                  HTTP  meaning
-//   invalid_request       400   the request body isn't valid: neither or both
-//                                of route_id and (project_id, app_id), missing
-//                                or too long IDs, a digest that isn't 64
-//                                lowercase hex characters, a non-empty digest
-//                                or slot_id for a route to a service endpoint,
-//                                or not valid JSON.
-//                                413 instead when the body is too large. Also
-//                                a route the user may see whose protocol isn't
-//                                http or https, or whose access mode isn't
-//                                ticket
-//   no_access             404   the user may not open this app. Also the
-//                                answer when the route, project, app or build
-//                                is unknown to the user, so it never shows
-//                                that something exists. Includes a digest
-//                                other than the route's from a user who may
-//                                not test the app's builds
-//   people_only           403   only a signed-in person can launch an app.
-//                                Service certificates and tokens issued to an
-//                                OIDC client itself are refused
-//   build_not_available   409   the user may open the app, but the build
-//                                can't be served: the route's build was
-//                                removed, or the user may test the app's
-//                                builds and the named one was removed or is
-//                                unknown. See "Test builds" above
-//   ticket_invalid        403   the ticket is unknown, expired, already used
-//                                or sent to the wrong host. Always this one
-//                                code: the answer never says which
-//   session_expired       401   the launch page was reloaded (a redeem
-//                                request with an empty ticket), but the
-//                                user's session for this app has ended: its
-//                                time ran out, or the user signed out of
-//                                WorkFort. They need to launch the app again
-//   rate_limited          429   too many launches by this user; try again
-//                                later
-//   internal              500   Pylon failed in a way the caller can't fix;
-//                                the same request can be tried again
-//   upstream_unreachable  502   Pylon couldn't reach a service it needs; the
-//                                same request can be tried again later
+//   code                    HTTP  meaning
+//   invalid_request         400   the request body isn't valid: neither or
+//                                  both of route_id and (project_id, app_id),
+//                                  missing or too long IDs, a digest that isn't
+//                                  64 lowercase hex characters, a non-empty
+//                                  digest or slot_id for a route to a service
+//                                  endpoint, or not valid JSON.
+//                                  413 instead when the body is too large. Also
+//                                  a route the user may see whose protocol
+//                                  isn't http or https, or whose access mode
+//                                  isn't ticket
+//   no_access               404   the user may not open this app. Also the
+//                                  answer when the route, project, app or build
+//                                  is unknown to the user, so it never shows
+//                                  that something exists. Includes a digest
+//                                  other than the route's from a user who may
+//                                  not test the app's builds
+//   people_only             403   only a signed-in person can launch an app.
+//                                  Service certificates and tokens issued to an
+//                                  OIDC client itself are refused
+//   build_not_available     409   the user may open the app, but the build
+//                                  can't be served: the route's build was
+//                                  removed, or the user may test the app's
+//                                  builds and the named one was removed or is
+//                                  unknown. See "Test builds" above
+//   ticket_invalid          403   the ticket is unknown, expired, already used
+//                                  or sent to the wrong host. Always this one
+//                                  code: the answer never says which
+//   session_expired         401   the launch page was reloaded (a redeem
+//                                  request with an empty ticket), but the
+//                                  user's session for this app has ended: its
+//                                  time ran out, or the user signed out of
+//                                  WorkFort. They need to launch the app again
+//   browser_check_required  428   only with apps on a single computer
+//                                  (*.localhost): this browser hasn't passed
+//                                  Pylon's browser check yet. The Location
+//                                  header names the check page. The ticket
+//                                  stays unused, and the launch page comes
+//                                  back and redeems it after the check passes
+//   no_apps                 409   the browser check can't start because no app
+//                                  has a route yet (browser_check.proto)
+//   rate_limited            429   too many launches by this user; try again
+//                                  later
+//   internal                500   Pylon failed in a way the caller can't fix;
+//                                  the same request can be tried again
+//   upstream_unreachable    502   Pylon couldn't reach a service it needs; the
+//                                  same request can be tried again later
 //
 // A launch request without a valid sign-in gets Pylon's usual sign-in error,
 // not one of these codes.
@@ -315,7 +328,8 @@ message AppControl {
   string action = 2;
 }
 
-// AppAccessError is the body of a refused launch or redeem request.
+// AppAccessError is the body of a refused launch, redeem or browser check
+// request (browser_check.proto).
 message AppAccessError {
   // Open lowercase code; see the error codes at the top of this file.
   string code = 1;
