@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// API keys (source: Sharkfin pkg/daemon/api_keys.go). Every call needs the
+// manage_roles permission.
+//
+// REST (Sharkfin):
+//   GET    /api/v1/api-keys[?principal=]  -> bare array of SharkfinApiKey
+//   POST   /api/v1/api-keys               CreateSharkfinApiKeyRequest
+//                                         -> SharkfinApiKey (201), with key
+//   DELETE /api/v1/api-keys/{id}          no bodies
+//
+// The bare array becomes ListSharkfinApiKeysResponse (docs/service-calls.md,
+// "Bare arrays"). Errors are plain text.
+
+// SharkfinApiKey is an API key. Times are RFC 3339 text, UTC.
+message SharkfinApiKey {
+  string id = 1;
+  string name = 2;
+  // Username the key signs in as.
+  string principal = 3;
+  // Start of the secret, to recognize it.
+  string key_prefix = 4;
+  // Policy groups the key adds to its principal's.
+  repeated string scopes = 5;
+  // Empty: the key doesn't expire.
+  string expires_at = 6;
+  // Empty: not revoked.
+  string revoked_at = 7;
+  // Empty: never used.
+  string last_used_at = 8;
+  string created_at = 9;
+  // Secret: never log it. Only in the answer that creates the key.
+  string key = 10;
+}
+
+// ListSharkfinApiKeysResponse is the wrapper for GET /api/v1/api-keys.
+message ListSharkfinApiKeysResponse {
+  repeated SharkfinApiKey keys = 1;
+}
+
+// CreateSharkfinApiKeyRequest is the body of POST /api/v1/api-keys.
+message CreateSharkfinApiKeyRequest {
+  // At most 128 bytes. Required.
+  string name = 1;
+  // 1 to 64 characters of a-z, A-Z, 0-9, "_" and "-". Required. An agent with
+  // this username is created when there is none.
+  string principal = 2;
+  // At least one. Only super admins may give others than "agent-build".
+  repeated string scopes = 3;
+  // In the future. Unset: the key doesn't expire.
+  google.protobuf.Timestamp expires_at = 4;
+}

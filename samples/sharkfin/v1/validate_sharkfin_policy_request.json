@@ -1,0 +1,1 @@
+{"policy":"{}","tests":[{"name":"bob can't write","username":"bob","channel":"design","action":"write","expect":"deny"}]}

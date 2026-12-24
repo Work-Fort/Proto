@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/item_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Jobs that a work item's worker runs through Flow, such as builds and tests.
+//
+// REST (Flow):
+//   POST /v1/items/{id}/jobs                    RunWorkerJobRequest
+//                                               -> WorkerJob (201)
+//   GET  /v1/items/{id}/jobs                    -> ListWorkerJobsResponse
+//   GET  /v1/items/{id}/jobs/{job_id}           -> WorkerJob
+//        ?wait_seconds=0..50
+//   GET  /v1/items/{id}/jobs/{job_id}/log       text, no type; header
+//        ?step=&tail=                           X-Output-Truncated
+//   GET  /v1/items/{id}/jobs/{job_id}/artifact  file bytes, no type; header
+//        ?name=                                 X-Flow-Artifact-Sha256
+
+// RunWorkerJobRequest is the body of POST /v1/items/{id}/jobs.
+message RunWorkerJobRequest {
+  // 1 to 50 shell commands, run in order in one job. The script Flow builds
+  // from commands and env must fit in 2,400 bytes, otherwise Flow returns 400.
+  // Each command counts twice because the script also prints it; longer work
+  // belongs in a script in the repository.
+  repeated string commands = 1;
+  // Full commit SHA; must be the branch's tip in Combine.
+  string commit = 2;
+  // Empty: the item's combine_branch.
+  string branch = 3;
+  // Not for secrets: Nexus stores and shows it with the job.
+  map<string, string> env = 4;
+  // One of the instance's job_profiles; empty: the first.
+  string profile = 5;
+  // Use the profile's larger size.
+  bool large = 6;
+  // The worker's FLOW_SPAWN_ATTEMPT_ID: identifies which attempt is calling so
+  // an old worker can't start jobs. Not a secret; access still depends on the
+  // caller's identity.
+  string spawn_attempt_id = 7;
+  // Optional caller-generated key for safe retries of POST /v1/items/{id}/jobs.
+  // Same key and same body on the same item returns the existing WorkerJob;
+  // same key with a different body returns 409. Empty means no check.
+  string idempotency_key = 8;
+}
+
+// WorkerJob is a job that a work item's worker started, and its outcome.
+message WorkerJob {
+  string job_id = 1;
+  string work_item_id = 2;
+  // Open string: Nexus's states, plus "submitting" and "submit_failed".
+  string state = 3;
+  // ProtoJSON omits false, so a missing value means false.
+  bool ended = 4;
+  // ProtoJSON omits false, so a missing value means false.
+  bool succeeded = 5;
+  string error = 6;
+  string commit = 7;
+  string web_url = 8;
+  repeated JobArtifact artifacts = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  // Whether Flow has read the job's artifacts (as on WorkItemJob); a finished
+  // job may show no artifacts while false.
+  bool artifacts_known = 12;
+  // The Nexus profile that actually ran (so the larger one when large was set).
+  string profile = 13;
+}
+
+// ListWorkerJobsResponse is the answer of GET /v1/items/{id}/jobs, oldest first.
+message ListWorkerJobsResponse {
+  repeated WorkerJob jobs = 1;
+}

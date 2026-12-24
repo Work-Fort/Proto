@@ -54,6 +54,298 @@ pub struct A2uiResponded {
     #[prost(string, optional, tag="17")]
     pub source: ::core::option::Option<::prost::alloc::string::String>,
 }
+// Administration of identities, roles, server settings and message references
+// (source: Sharkfin pkg/daemon/rest_handlers.go and seq_admin.go,
+// pkg/seqrewrite). Every call needs the manage_roles permission. The policy is
+// in policy_api.proto.
+//
+// REST (Sharkfin):
+//    GET    /api/v1/admin/identities  -> ListChatIdentitiesResponse
+//    PUT    /api/v1/admin/identities/{username}/role
+//                                     SetChatIdentityRoleRequest
+//                                     -> SetChatIdentityRoleResponse
+//    PUT    /api/v1/admin/identities/{username}/type
+//                                     SetChatIdentityTypeRequest
+//                                     -> SetChatIdentityTypeResponse
+//    POST   /api/v1/admin/identities/{username}/deactivate
+//                                     -> ChatIdentityActivation
+//    POST   /api/v1/admin/identities/{username}/reactivate
+//                                     -> ChatIdentityActivation
+//    DELETE /api/v1/admin/identities/{username}/sessions  no bodies
+//    GET    /api/v1/admin/roles       -> ListChatRolesResponse
+//    GET    /api/v1/admin/settings    -> GetServerSettingsResponse (socket.proto)
+//    PUT    /api/v1/admin/settings    SetServerSettingRequest (socket.proto)
+//                                     -> SetServerSettingResponse
+//    GET    /api/v1/admin/seq-map\[?max_id=\]  -> MessageSeqMap
+//    POST   /api/v1/admin/rewrite-refs       RewriteMessageRefsRequest
+//                                            -> RewriteMessageRefsResponse
+//
+// Errors are plain text. Message IDs are int64: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string.
+
+/// ChatIdentity is a user, agent or service that Sharkfin knows.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChatIdentity {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="4")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Name of a ChatRole.
+    #[prost(string, tag="5")]
+    pub role: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub deactivated: bool,
+    /// RFC 3339 text, UTC. Empty when active.
+    #[prost(string, tag="7")]
+    pub deactivated_at: ::prost::alloc::string::String,
+}
+/// ListChatIdentitiesResponse is the answer of GET /api/v1/admin/identities.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChatIdentitiesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub identities: ::prost::alloc::vec::Vec<ChatIdentity>,
+}
+/// SetChatIdentityRoleRequest is the body of PUT
+/// /api/v1/admin/identities/{username}/role.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChatIdentityRoleRequest {
+    /// Name of a ChatRole.
+    #[prost(string, tag="1")]
+    pub role: ::prost::alloc::string::String,
+}
+/// SetChatIdentityRoleResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChatIdentityRoleResponse {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub role: ::prost::alloc::string::String,
+}
+/// SetChatIdentityTypeRequest is the body of PUT
+/// /api/v1/admin/identities/{username}/type.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChatIdentityTypeRequest {
+    /// "user", "agent" or "service".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+}
+/// SetChatIdentityTypeResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetChatIdentityTypeResponse {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub r#type: ::prost::alloc::string::String,
+}
+/// ChatIdentityActivation is the identity after it was deactivated or
+/// reactivated.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChatIdentityActivation {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub deactivated: bool,
+    /// RFC 3339 text, UTC. Empty when active.
+    #[prost(string, tag="3")]
+    pub deactivated_at: ::prost::alloc::string::String,
+}
+/// ChatRole is a role and what it allows.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChatRole {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub built_in: bool,
+    /// Open, for example "manage_roles".
+    #[prost(string, repeated, tag="3")]
+    pub permissions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListChatRolesResponse is the answer of GET /api/v1/admin/roles.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChatRolesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub roles: ::prost::alloc::vec::Vec<ChatRole>,
+}
+/// SetServerSettingResponse is the answer of PUT /api/v1/admin/settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetServerSettingResponse {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// As stored, which can differ from the request.
+    #[prost(string, tag="2")]
+    pub value: ::prost::alloc::string::String,
+}
+/// MessageSeqMap gives the seq of every message up to cutoff_max_id.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MessageSeqMap {
+    #[prost(int64, tag="1")]
+    pub cutoff_max_id: i64,
+    /// By channel name: an object with the seq (a number) by message ID.
+    #[prost(map="string, message", tag="2")]
+    pub channels: ::std::collections::HashMap<::prost::alloc::string::String, ::pbjson_types::Struct>,
+}
+/// RewriteMessageRefsRequest is the body of POST /api/v1/admin/rewrite-refs. It
+/// changes references by message ID in message texts to references by seq.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RewriteMessageRefsRequest {
+    /// Highest message ID to look at. Required.
+    #[prost(int64, tag="1")]
+    pub cutoff_max_id: i64,
+    /// Unset or true changes nothing. Only false writes.
+    #[prost(bool, optional, tag="2")]
+    pub dry_run: ::core::option::Option<bool>,
+    /// Write also when it was done before.
+    #[prost(bool, tag="3")]
+    pub force: bool,
+}
+/// RewriteMessageRefsResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RewriteMessageRefsResponse {
+    #[prost(int64, tag="1")]
+    pub cutoff_max_id: i64,
+    #[prost(bool, tag="2")]
+    pub dry_run: bool,
+    /// The changes were written.
+    #[prost(bool, tag="3")]
+    pub applied: bool,
+    /// Messages looked at.
+    #[prost(int32, tag="4")]
+    pub scanned: i32,
+    #[prost(int32, tag="5")]
+    pub changed_messages: i32,
+    #[prost(int32, tag="6")]
+    pub replacements: i32,
+    /// Some of the changed messages.
+    #[prost(message, repeated, tag="7")]
+    pub samples: ::prost::alloc::vec::Vec<RewrittenMessageSample>,
+    /// cutoff_max_id of the run before, as text. Empty: there was none.
+    #[prost(string, tag="8")]
+    pub previous_cutoff: ::prost::alloc::string::String,
+}
+/// RewrittenMessageSample is the text of a message before and after.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RewrittenMessageSample {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub before: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub after: ::prost::alloc::string::String,
+}
+// Holding the agent that sent a message (source: Sharkfin
+// pkg/daemon/agent_holds.go). Flow owns the holds (workfort.flow.v1 hold.proto):
+// Sharkfin finds the target in the message's metadata, asks Flow for the person
+// who is signed in, and answers with Flow's own types. Only people may call
+// these, and without a configured Flow they answer 404.
+//
+// REST (Sharkfin):
+//    GET  /api/v1/agent-holds?message_id=
+//                          -> workfort.flow.v1.ActiveHoldResponse
+//    POST /api/v1/agent-holds
+//                          HoldMessageSenderRequest -> workfort.flow.v1.Hold
+//                          (201, or 200 with the hold that was already open)
+//    POST /api/v1/agent-holds/{id}/release
+//                          ReleaseMessageSenderHoldRequest
+//                          -> workfort.flow.v1.Hold, or 409 with
+//                          workfort.flow.v1.HoldConflict
+//
+// The requests differ from Flow's: they name a message, never the target or the
+// person. Errors are plain text, a 409 of the second call too. Message IDs are
+// int64: ProtoJSON writes a string and reads both the JSON number clients send
+// today and a string.
+
+/// HoldMessageSenderRequest is the body of POST /api/v1/agent-holds.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HoldMessageSenderRequest {
+    /// A message of the agent that the caller can read. Required.
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    /// At most 500 characters.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// ReleaseMessageSenderHoldRequest is the body of POST
+/// /api/v1/agent-holds/{id}/release.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleaseMessageSenderHoldRequest {
+    /// A message of the held agent that the caller can read. Required.
+    #[prost(int64, tag="1")]
+    pub message_id: i64,
+    /// The hold's current generation. Required.
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+}
+// API keys (source: Sharkfin pkg/daemon/api_keys.go). Every call needs the
+// manage_roles permission.
+//
+// REST (Sharkfin):
+//    GET    /api/v1/api-keys\[?principal=\]  -> bare array of SharkfinApiKey
+//    POST   /api/v1/api-keys               CreateSharkfinApiKeyRequest
+//                                          -> SharkfinApiKey (201), with key
+//    DELETE /api/v1/api-keys/{id}          no bodies
+//
+// The bare array becomes ListSharkfinApiKeysResponse (docs/service-calls.md,
+// "Bare arrays"). Errors are plain text.
+
+/// SharkfinApiKey is an API key. Times are RFC 3339 text, UTC.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinApiKey {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Username the key signs in as.
+    #[prost(string, tag="3")]
+    pub principal: ::prost::alloc::string::String,
+    /// Start of the secret, to recognize it.
+    #[prost(string, tag="4")]
+    pub key_prefix: ::prost::alloc::string::String,
+    /// Policy groups the key adds to its principal's.
+    #[prost(string, repeated, tag="5")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Empty: the key doesn't expire.
+    #[prost(string, tag="6")]
+    pub expires_at: ::prost::alloc::string::String,
+    /// Empty: not revoked.
+    #[prost(string, tag="7")]
+    pub revoked_at: ::prost::alloc::string::String,
+    /// Empty: never used.
+    #[prost(string, tag="8")]
+    pub last_used_at: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub created_at: ::prost::alloc::string::String,
+    /// Secret: never log it. Only in the answer that creates the key.
+    #[prost(string, tag="10")]
+    pub key: ::prost::alloc::string::String,
+}
+/// ListSharkfinApiKeysResponse is the wrapper for GET /api/v1/api-keys.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSharkfinApiKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<SharkfinApiKey>,
+}
+/// CreateSharkfinApiKeyRequest is the body of POST /api/v1/api-keys.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateSharkfinApiKeyRequest {
+    /// At most 128 bytes. Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// 1 to 64 characters of a-z, A-Z, 0-9, "_" and "-". Required. An agent with
+    /// this username is created when there is none.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// At least one. Only super admins may give others than "agent-build".
+    #[prost(string, repeated, tag="3")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// In the future. Unset: the key doesn't expire.
+    #[prost(message, optional, tag="4")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
 // Agent cards on Sharkfin's WebSocket and in message metadata (rules: Sharkfin
 // docs/a2ui-card-actions.md).
 //
@@ -1391,6 +1683,213 @@ pub struct HandleChanged {
     #[prost(message, optional, tag="10")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
+// REST (Sharkfin), without sign-in (source: Sharkfin pkg/daemon/health.go):
+//    GET /v1/health  -> SharkfinHealth, with status 200 when ok, 218 when
+//                    degraded and 503 when unhealthy
+
+/// SharkfinHealth is the answer of GET /v1/health.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SharkfinHealth {
+    /// "ok", "degraded" or "unhealthy": the worst of the checks.
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    /// Sharkfin's release. Empty when it isn't known.
+    #[prost(string, tag="2")]
+    pub version: ::prost::alloc::string::String,
+    /// By name of the check. Open, for example "database", "websocket".
+    #[prost(map="string, message", tag="3")]
+    pub checks: ::std::collections::HashMap<::prost::alloc::string::String, SharkfinHealthCheck>,
+}
+/// SharkfinHealthCheck is the outcome of one check.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SharkfinHealthCheck {
+    /// As in SharkfinHealth.
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    /// Unset: not measured.
+    #[prost(double, optional, tag="2")]
+    pub latency_ms: ::core::option::Option<f64>,
+    /// For people.
+    #[prost(string, tag="3")]
+    pub detail: ::prost::alloc::string::String,
+    /// For people. Empty when ok.
+    #[prost(string, tag="4")]
+    pub error: ::prost::alloc::string::String,
+}
+// Who is online, and what the caller publishes and wants to be told (source:
+// Sharkfin pkg/daemon/rest_presence.go, identity_metadata.go,
+// notification_preferences.go, reaction_wakes.go and watch_expiry.go). The level
+// of one channel is set in channel_api.proto.
+//
+// REST (Sharkfin):
+//    GET   /api/v1/presence[?online=][&type=]    -> ListUserPresenceResponse
+//    GET   /api/v1/presence/{target}             -> UserPresence
+//    PUT   /api/v1/me/state                      SetPresenceStateRequest
+//                                                (socket.proto) -> UserPresence
+//    GET   /api/v1/me/metadata                   -> MyMetadataResponse
+//    PUT   /api/v1/me/metadata                   PublishedMetadata
+//                                                -> MyMetadataResponse
+//    PATCH /api/v1/me/metadata                   google.protobuf.Struct
+//                                                -> MyMetadataResponse
+//    GET   /api/v1/me/notification-preferences   -> NotificationModes
+//    PUT   /api/v1/me/notification-preferences   NotificationModes
+//                                                -> NotificationModes
+//    GET   /api/v1/me/reaction-wakes             -> ReactionWakeModes
+//    PUT   /api/v1/me/reaction-wakes             SetReactionWakeModeRequest
+//                                                -> ReactionWakeModes
+//    GET   /api/v1/watches\[?all=true\]            -> bare array of ChannelWatch
+//
+// PATCH /api/v1/me/metadata is a JSON merge patch (RFC 7396) with the keys of
+// PublishedMetadata: null removes a key, which a message can't say. The bare
+// array becomes ListChannelWatchesResponse (docs/service-calls.md, "Bare
+// arrays"). Errors are plain text.
+
+/// UserPresence is a user's live presence.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UserPresence {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    /// Open: "user", "agent" or "service".
+    #[prost(string, tag="2")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub online: bool,
+    /// Open: see SetPresenceStateRequest. Empty when unknown.
+    #[prost(string, tag="4")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub work_item: ::prost::alloc::string::String,
+    /// Unset when not known.
+    #[prost(message, optional, tag="6")]
+    pub last_seen: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub connections: ::core::option::Option<PresenceConnections>,
+    /// Handle that led to this user. Only for GET /api/v1/presence/{target} with a
+    /// handle.
+    #[prost(string, tag="8")]
+    pub resolved_handle: ::prost::alloc::string::String,
+}
+/// PresenceConnections are a user's open connections.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PresenceConnections {
+    /// Chat WebSockets.
+    #[prost(int32, tag="1")]
+    pub ws: i32,
+    /// Notification streams.
+    #[prost(int32, tag="2")]
+    pub watch: i32,
+    /// The /presence WebSocket is open.
+    #[prost(bool, tag="3")]
+    pub presence: bool,
+}
+/// ListUserPresenceResponse is the answer of GET /api/v1/presence.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUserPresenceResponse {
+    #[prost(message, repeated, tag="1")]
+    pub users: ::prost::alloc::vec::Vec<UserPresence>,
+}
+/// PublishedMetadata is what a user publishes about themselves. Everyone who can
+/// read a message can see its sender's. At most 1024 bytes, and 128 per value but
+/// hold_target. An empty value is kept, so it differs from an unset one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublishedMetadata {
+    /// As the session reports it; may be an alias.
+    #[prost(string, optional, tag="1")]
+    pub model: ::core::option::Option<::prost::alloc::string::String>,
+    /// Model the agent was started with.
+    #[prost(string, optional, tag="2")]
+    pub requested_model: ::core::option::Option<::prost::alloc::string::String>,
+    /// Model that the provider reported.
+    #[prost(string, optional, tag="3")]
+    pub resolved_model: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub provider: ::core::option::Option<::prost::alloc::string::String>,
+    /// Name of the provider account. Never an email address, key or token.
+    #[prost(string, optional, tag="5")]
+    pub account: ::core::option::Option<::prost::alloc::string::String>,
+    /// Revision of the agent's profile, as decimal text.
+    #[prost(string, optional, tag="6")]
+    pub profile_revision: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="7")]
+    pub harness: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="8")]
+    pub harness_version: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="9")]
+    pub runtime: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="10")]
+    pub adjutant_version: ::core::option::Option<::prost::alloc::string::String>,
+    /// What to hold to pause the user: "agent:<id>" or "worker:<id>".
+    #[prost(string, optional, tag="11")]
+    pub hold_target: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="12")]
+    pub label: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// MyMetadataResponse is what the caller publishes, after a change too.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MyMetadataResponse {
+    #[prost(string, tag="1")]
+    pub username: ::prost::alloc::string::String,
+    /// Always set; empty for none.
+    #[prost(message, optional, tag="2")]
+    pub metadata: ::core::option::Option<PublishedMetadata>,
+}
+/// NotificationModes says which messages alert the caller. Each is "all",
+/// "starred_mentions", "mentions" or "none". In a PUT an empty one stays as it
+/// is.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NotificationModes {
+    #[prost(string, tag="1")]
+    pub desktop_mode: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub mobile_mode: ::prost::alloc::string::String,
+}
+/// ReactionWakeModes says which reactions to the caller's messages wake them:
+/// "opted_in" (only on messages that ask for it), "all" or "none".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactionWakeModes {
+    #[prost(string, tag="1")]
+    pub mode: ::prost::alloc::string::String,
+    /// Channels with a mode of their own, by name.
+    #[prost(map="string, string", tag="2")]
+    pub channels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+/// SetReactionWakeModeRequest is the body of PUT /api/v1/me/reaction-wakes.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetReactionWakeModeRequest {
+    /// As in ReactionWakeModes. With a channel also "default": the general mode.
+    #[prost(string, tag="1")]
+    pub mode: ::prost::alloc::string::String,
+    /// Name, alias or UUID. Empty sets the general mode.
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+}
+/// ChannelWatch is the caller's notification level for a channel.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelWatch {
+    /// Channel name.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// "all", "mentions" or "none". "none" is listed only with ?all=true.
+    #[prost(string, tag="3")]
+    pub notify_level: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub notify_critical: bool,
+    /// RFC 3339 text, UTC. Empty: the level doesn't end.
+    #[prost(string, tag="5")]
+    pub expires_at: ::prost::alloc::string::String,
+    /// Until expires_at, at least 1. An int64: ProtoJSON writes a string and reads
+    /// both the JSON number Sharkfin sends today and a string.
+    #[prost(int64, tag="6")]
+    pub remaining_seconds: i64,
+}
+/// ListChannelWatchesResponse is the wrapper for GET /api/v1/watches.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChannelWatchesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub watches: ::prost::alloc::vec::Vec<ChannelWatch>,
+}
 /// AttachmentBrief summarizes a message attachment. Signed URLs are never
 /// embedded in events; consumers fetch them through Sharkfin's attachment URL
 /// API.
@@ -1779,6 +2278,307 @@ pub struct AttachmentDetails {
     #[prost(string, tag="13")]
     pub channel_uuid: ::prost::alloc::string::String,
 }
+// The access policy document of the chat server (source: Sharkfin
+// pkg/daemon/policy_handlers.go and pkg/policy). Every call needs the
+// manage_roles permission. This is not the shared contract of
+// workfort.policy.v1.
+//
+// REST (Sharkfin):
+//    GET  /api/v1/admin/policy            -> GetSharkfinPolicyResponse
+//    PUT  /api/v1/admin/policy            SetSharkfinPolicyRequest
+//                                         -> SetSharkfinPolicyResponse
+//    POST /api/v1/admin/policy/validate   ValidateSharkfinPolicyRequest
+//                                         -> ValidateSharkfinPolicyResponse
+//                                         (200, or 400 when not valid)
+//    POST /api/v1/admin/policy/import     ImportSharkfinPolicyRequest
+//                                         -> ImportSharkfinPolicyResponse (201)
+//    GET  /api/v1/admin/policy/revisions\[?limit=\]
+//                                         -> ListSharkfinPolicyRevisionsResponse
+//
+// Other errors are plain text. Versions are int64: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string. Times are RFC
+// 3339 text, UTC.
+
+/// SharkfinPolicy is a parsed policy. A principal is a subject, a username, a
+/// name prefix ("worker-*"), "group:<name>", "team:<slug>" or "*" (everyone);
+/// some sections take only some of these.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SharkfinPolicy {
+    /// Members by group name: arrays of strings.
+    #[prost(map="string, message", tag="1")]
+    pub groups: ::std::collections::HashMap<::prost::alloc::string::String, ::pbjson_types::ListValue>,
+    #[prost(message, repeated, tag="2")]
+    pub channels: ::prost::alloc::vec::Vec<SharkfinPolicyChannelRule>,
+    /// Public channels that no channel rule but "*" matches. Unset: the server's
+    /// default.
+    #[prost(message, optional, tag="3")]
+    pub public_channels: ::core::option::Option<SharkfinPolicyPublicChannels>,
+    #[prost(message, repeated, tag="4")]
+    pub handles: ::prost::alloc::vec::Vec<SharkfinPolicyHandleRule>,
+    #[prost(message, optional, tag="5")]
+    pub autocomplete: ::core::option::Option<SharkfinPolicyAutocomplete>,
+    #[prost(message, optional, tag="6")]
+    pub wake: ::core::option::Option<SharkfinPolicyWake>,
+    #[prost(message, optional, tag="7")]
+    pub prompts: ::core::option::Option<SharkfinPolicyPrompts>,
+    /// Who may message whom. Sharkfin leaves out an empty list as well, though in
+    /// the document it differs from none: only teammates may message each other.
+    /// policy_raw tells them apart.
+    #[prost(message, repeated, tag="8")]
+    pub dms: ::prost::alloc::vec::Vec<SharkfinPolicyDirectMessageRule>,
+    #[prost(message, optional, tag="9")]
+    pub directory: ::core::option::Option<SharkfinPolicyDirectory>,
+}
+/// SharkfinPolicyChannelRule gives principals access to channels.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyChannelRule {
+    /// Glob of channel names.
+    #[prost(string, tag="1")]
+    pub channel: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub read: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="3")]
+    pub write: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// May make public links to files. manage includes it.
+    #[prost(string, repeated, tag="4")]
+    pub share: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="5")]
+    pub manage: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyPublicChannels gives principals access to public channels.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyPublicChannels {
+    #[prost(string, repeated, tag="1")]
+    pub read: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub write: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyHandleRule says who may claim handles.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyHandleRule {
+    /// Glob of handles.
+    #[prost(string, tag="1")]
+    pub handle: ::prost::alloc::string::String,
+    /// Globs of usernames, or principals.
+    #[prost(string, repeated, tag="2")]
+    pub claim: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyAutocomplete leaves users out of @-mention suggestions.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyAutocomplete {
+    /// Leave out whoever holds an exclusive handle.
+    #[prost(bool, tag="1")]
+    pub hide_handle_holders: bool,
+    /// Usernames, "group:<name>" or "type:<identity type>".
+    #[prost(string, repeated, tag="2")]
+    pub hide: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyWake says which messages wake offline users.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyWake {
+    /// May read the wake stream.
+    #[prost(string, repeated, tag="1")]
+    pub subscribers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Whose messages wake. Empty: nobody's.
+    #[prost(string, repeated, tag="2")]
+    pub callers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Who may be woken. Empty: everyone.
+    #[prost(string, repeated, tag="3")]
+    pub targets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyPrompts says who may resolve the questions of others.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyPrompts {
+    #[prost(string, repeated, tag="1")]
+    pub resolvers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyDirectMessageRule lets principals message others.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyDirectMessageRule {
+    #[prost(string, repeated, tag="1")]
+    pub from: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SharkfinPolicyDirectory says who may see every user, handle and group.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyDirectory {
+    #[prost(string, repeated, tag="1")]
+    pub read: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// GetSharkfinPolicyResponse is the answer of GET /api/v1/admin/policy.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSharkfinPolicyResponse {
+    /// "db", "file" (read-only) or "none".
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// Path of the file. Only for "file".
+    #[prost(string, tag="2")]
+    pub path: ::prost::alloc::string::String,
+    /// 0 unless source is "db".
+    #[prost(int64, tag="3")]
+    pub version: i64,
+    /// The document as it was written: JSON with comments.
+    #[prost(string, tag="4")]
+    pub policy_raw: ::prost::alloc::string::String,
+    /// Unset (null today) when there is none.
+    #[prost(message, optional, tag="5")]
+    pub policy: ::core::option::Option<SharkfinPolicy>,
+    /// Username. This and the next two only for "db".
+    #[prost(string, tag="6")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// SetSharkfinPolicyRequest is the body of PUT /api/v1/admin/policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetSharkfinPolicyRequest {
+    /// The document: JSON, also with comments. Required.
+    #[prost(string, tag="1")]
+    pub policy: ::prost::alloc::string::String,
+    /// Why, for the list of revisions.
+    #[prost(string, tag="2")]
+    pub note: ::prost::alloc::string::String,
+}
+/// SetSharkfinPolicyResponse is the new revision.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetSharkfinPolicyResponse {
+    /// "db".
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub version: i64,
+    #[prost(string, tag="3")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ValidateSharkfinPolicyRequest is the body of POST
+/// /api/v1/admin/policy/validate. Nothing is stored.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateSharkfinPolicyRequest {
+    /// The document: JSON, also with comments. Required.
+    #[prost(string, tag="1")]
+    pub policy: ::prost::alloc::string::String,
+    /// Checks to run against it. Sharkfin also reads an object with this list as
+    /// its "tests"; this type has only the list.
+    #[prost(message, repeated, tag="2")]
+    pub tests: ::prost::alloc::vec::Vec<SharkfinPolicyTest>,
+}
+/// SharkfinPolicyTest asks whether a caller may do something.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyTest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// The caller: a subject, a username or both, and the groups of the sign-in.
+    #[prost(string, tag="2")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub groups: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="5")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub channel: ::prost::alloc::string::String,
+    /// The channel is public.
+    #[prost(bool, tag="7")]
+    pub public: bool,
+    /// "read", "write", "share", "manage", "wake_subscribe", "wake_trigger",
+    /// "resolve_prompt", "dm" or "directory".
+    #[prost(string, tag="8")]
+    pub action: ::prost::alloc::string::String,
+    /// Username that gets the message. Only for "dm".
+    #[prost(string, tag="9")]
+    pub target: ::prost::alloc::string::String,
+    /// "allow" or "deny".
+    #[prost(string, tag="10")]
+    pub expect: ::prost::alloc::string::String,
+}
+/// ValidateSharkfinPolicyResponse is the answer, also with status 400.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateSharkfinPolicyResponse {
+    /// The document is valid and every test passed.
+    #[prost(bool, tag="1")]
+    pub valid: bool,
+    /// Why the document or the tests can't be read.
+    #[prost(string, tag="2")]
+    pub error: ::prost::alloc::string::String,
+    /// Unset with an error.
+    #[prost(message, optional, tag="3")]
+    pub policy: ::core::option::Option<SharkfinPolicy>,
+    #[prost(message, repeated, tag="4")]
+    pub results: ::prost::alloc::vec::Vec<SharkfinPolicyTestResult>,
+    /// Unset when no tests ran.
+    #[prost(bool, optional, tag="5")]
+    pub tests_passed: ::core::option::Option<bool>,
+}
+/// SharkfinPolicyTestResult is the outcome of one test. Sharkfin writes the keys
+/// as Go field names, which readers accept as json_name.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyTestResult {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub passed: bool,
+    /// "allow" or "deny", as is want.
+    #[prost(string, tag="3")]
+    pub got: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub want: ::prost::alloc::string::String,
+}
+/// ImportSharkfinPolicyRequest is the body of POST /api/v1/admin/policy/import,
+/// which stores a revision also while the policy comes from a file. The body may
+/// be left out.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImportSharkfinPolicyRequest {
+    /// Empty: the policy in use.
+    #[prost(string, tag="1")]
+    pub policy: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub note: ::prost::alloc::string::String,
+}
+/// ImportSharkfinPolicyResponse is the stored revision.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImportSharkfinPolicyResponse {
+    /// Where the policy in use comes from: "db" or "file".
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// The revision is in use. False while the policy comes from a file.
+    #[prost(bool, tag="2")]
+    pub active_in_memory: bool,
+    #[prost(int64, tag="3")]
+    pub version: i64,
+    #[prost(string, tag="4")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// SharkfinPolicyRevision is a stored revision, without its document.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SharkfinPolicyRevision {
+    #[prost(int64, tag="1")]
+    pub version: i64,
+    #[prost(string, tag="2")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListSharkfinPolicyRevisionsResponse is the answer of GET
+/// /api/v1/admin/policy/revisions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSharkfinPolicyRevisionsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub revisions: ::prost::alloc::vec::Vec<SharkfinPolicyRevision>,
+}
 // The frames of Sharkfin's WebSockets (source: Sharkfin
 // pkg/daemon/ws_handler.go, hub.go, presence_handler.go and
 // presence_notifier.go). Each frame is one JSON text message with the shape of
@@ -1903,7 +2703,8 @@ pub struct SocketVersion {
     #[prost(string, tag="1")]
     pub version: ::prost::alloc::string::String,
 }
-/// SetPresenceStateRequest is the `set_state` request.
+/// SetPresenceStateRequest is the `set_state` request and the body of PUT
+/// /api/v1/me/state.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetPresenceStateRequest {
     /// "active", "idle", "waking" or "working".
@@ -2075,7 +2876,8 @@ pub struct ListReadCursorsRequest {
     #[prost(string, tag="1")]
     pub channel: ::prost::alloc::string::String,
 }
-/// SetServerSettingRequest is the `set_setting` request.
+/// SetServerSettingRequest is the `set_setting` request and the body of PUT
+/// /api/v1/admin/settings.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetServerSettingRequest {
     #[prost(string, tag="1")]
@@ -2083,8 +2885,8 @@ pub struct SetServerSettingRequest {
     #[prost(string, tag="2")]
     pub value: ::prost::alloc::string::String,
 }
-/// GetServerSettingsResponse is the reply to `get_settings`, without secret
-/// settings.
+/// GetServerSettingsResponse is the reply to `get_settings` and the answer of GET
+/// /api/v1/admin/settings, without secret settings.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetServerSettingsResponse {
     #[prost(map="string, string", tag="1")]
@@ -2146,7 +2948,9 @@ pub struct ChangeHandleHolderRequest {
     #[prost(string, tag="1")]
     pub handle: ::prost::alloc::string::String,
 }
-/// HandleHolderChange is the reply to both and the `handle.changed` event.
+/// HandleHolderChange is the reply to both, the `handle.changed` event and the
+/// answer of POST /api/v1/handles/{slug}/claim and /api/v1/handles/{slug}/release,
+/// which have no request body.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HandleHolderChange {
     #[prost(string, tag="1")]
@@ -2166,13 +2970,16 @@ pub struct ListHandlesRequest {
     #[prost(bool, tag="1")]
     pub all: bool,
 }
-/// ListHandlesResponse is its reply.
+/// ListHandlesResponse is its reply and the wrapper for GET
+/// /api/v1/handles\[?all=true\], which sends a bare array of Handle
+/// (docs/service-calls.md, "Bare arrays").
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListHandlesResponse {
     #[prost(message, repeated, tag="1")]
     pub handles: ::prost::alloc::vec::Vec<Handle>,
 }
-/// Handle is a handle, or a mention group, and who has it.
+/// Handle is a handle, or a mention group, and who has it. It is also the answer
+/// of GET /api/v1/handles/{slug}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Handle {
     #[prost(string, tag="1")]

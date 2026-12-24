@@ -204,29 +204,36 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{` + event + `,"item_id":"A","checked":true,"by":"b","done":1,"total":2,"completed":true,"checklist_state":[` + item + `]}`, &sharkfinv1.ChecklistUpdated{}, ""},
 		{`{"channel":"c","channel_type":"dm","from":"f","message_id":4821}`, &sharkfinv1.PresenceMessageNotice{}, ""},
 	} {
-		desc := c.msg.ProtoReflect().Descriptor()
-		t.Run(string(desc.Name()), func(t *testing.T) {
-			if err := protojson.Unmarshal([]byte(c.body), c.msg); err != nil {
-				t.Fatalf("a key without a field: %v", err)
-			}
-			var missing []string
-			for i := 0; i < desc.Fields().Len(); i++ {
-				if f := desc.Fields().Get(i); !c.msg.ProtoReflect().Has(f) {
-					missing = append(missing, string(f.Name()))
-				}
-			}
-			if got := strings.Join(missing, " "); got != c.without {
-				t.Errorf("fields without a value: got %q, want %q", got, c.without)
-			}
-			raw, err := wire.Marshal(c.msg)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got, want := numbersAsText(t, raw), numbersAsText(t, []byte(c.body)); !reflect.DeepEqual(got, want) {
-				t.Errorf("written again:\n got %v\nwant %v", got, want)
-			}
-		})
+		checkFullBody(t, c.body, c.msg, c.without)
 	}
+}
+
+// checkFullBody checks that msg has a field for every key of body, that body sets
+// every field of msg but those named in without, and that msg writes body again.
+func checkFullBody(t *testing.T, body string, msg proto.Message, without string) {
+	t.Helper()
+	desc := msg.ProtoReflect().Descriptor()
+	t.Run(string(desc.Name()), func(t *testing.T) {
+		if err := protojson.Unmarshal([]byte(body), msg); err != nil {
+			t.Fatalf("a key without a field: %v", err)
+		}
+		var missing []string
+		for i := 0; i < desc.Fields().Len(); i++ {
+			if f := desc.Fields().Get(i); !msg.ProtoReflect().Has(f) {
+				missing = append(missing, string(f.Name()))
+			}
+		}
+		if got := strings.Join(missing, " "); got != without {
+			t.Errorf("fields without a value: got %q, want %q", got, without)
+		}
+		raw, err := wire.Marshal(msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, want := numbersAsText(t, raw), numbersAsText(t, []byte(body)); !reflect.DeepEqual(got, want) {
+			t.Errorf("written again:\n got %v\nwant %v", got, want)
+		}
+	})
 }
 
 // numbersAsText decodes JSON with every number as a string: Sharkfin writes IDs
