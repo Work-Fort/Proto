@@ -2240,7 +2240,8 @@ pub struct SearchWorkItemsRequest {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchWorkItemsResponse {
     /// The matching rows after limit and offset. Left out of ProtoJSON when
-    /// empty: readers accept a missing list only when total is 0.
+    /// empty: readers treat a missing list as an empty page, whatever total is
+    /// (for example a page past the last match, offset >= total).
     #[prost(message, repeated, tag="1")]
     pub items: ::prost::alloc::vec::Vec<WorkItemRow>,
     /// Number of matching items before limit and offset. Optional so 0 is still
