@@ -17,8 +17,8 @@ export const file_workfort_flow_v1_action_summary: GenFile = /*@__PURE__*/
  * need the calling user's action.
  *
  * The action badge is due_soon_count when it is set, else total_count. The
- * {"type": "badge", "count": <n>} frame on the /v1/notifications/subscribe
- * WebSocket stream carries the same number. Flow sends the frame again when
+ * NotificationBadge frame on the /v1/notifications/subscribe WebSocket stream
+ * carries the same number. Flow sends the frame again when
  * the number changes, also when only time has passed: an item that enters the
  * window (now reaches due_at - badge_due_within) updates the badge without any
  * change to the item. A change of the preference updates it too.

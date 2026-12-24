@@ -121,6 +121,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
 | `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
 | `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |
+| `flow/v1/notification_badge.json` | `workfort.flow.v1.NotificationBadge` (a frame of the `GET /v1/notifications/subscribe` WebSocket stream) |
+| `flow/v1/notification_badge_zero.json` | `workfort.flow.v1.NotificationBadge` (nothing needs action: `count` is still sent) |
+| `flow/v1/notification_keepalive_ping.json` | `workfort.flow.v1.NotificationKeepalive` (Flow → client) |
+| `flow/v1/notification_keepalive_pong.json` | `workfort.flow.v1.NotificationKeepalive` (client → Flow) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |

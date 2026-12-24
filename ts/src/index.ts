@@ -21,6 +21,7 @@ export * from "./gen/workfort/flow/v1/item_attachments_pb.js";
 export * from "./gen/workfort/flow/v1/hold_pb.js";
 export * from "./gen/workfort/flow/v1/preferences_pb.js";
 export * from "./gen/workfort/flow/v1/action_summary_pb.js";
+export * from "./gen/workfort/flow/v1/notification_stream_pb.js";
 export * from "./gen/workfort/flow/v1/runtime_agent_pb.js";
 export * from "./gen/workfort/allot/v1/quota_pb.js";
 export * from "./gen/workfort/allot/v1/hub_api_pb.js";
