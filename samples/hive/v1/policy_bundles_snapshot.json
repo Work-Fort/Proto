@@ -1,0 +1,1 @@
+{"revision":{"revision":"5","sha256":"00ff","created_by":"alice","created_at":"2026-12-17T08:30:00Z","rolled_back_from":"2"},"bundles":[{"name":"reader","label":"Reader","grants":[{"permission":"*:*:read"}]}],"assignments":[{"id":"asg_1","bundle":"reader","principals":["*"]}]}

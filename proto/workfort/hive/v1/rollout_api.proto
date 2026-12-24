@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "workfort/hive/v1/operations.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Switching many agents to another provider account (source: Hive
+// internal/daemon/rest_rollouts.go). AccountRollout and the event about it are
+// in operations.proto.
+//
+// REST (Hive):
+//   GET  /v1/account-rollouts                    -> bare array of
+//                                                   AccountRollout
+//   POST /v1/account-rollouts                    CreateAccountRolloutRequest
+//                                                -> CreateAccountRolloutResponse
+//                                                   (201, or 200 for a dry run)
+//   GET  /v1/account-rollouts/{id}               -> AccountRollout
+//   POST /v1/account-rollouts/{id}/pause, /resume, /cancel
+//                                                no request body
+//                                                -> AccountRollout
+//   POST /v1/account-rollouts/{id}/skip/{agent}  no request body
+//                                                -> AccountRollout
+//
+// The bare array becomes ListAccountRolloutsResponse (docs/service-calls.md,
+// "Bare arrays").
+
+// ListAccountRolloutsResponse is the wrapper that GET /v1/account-rollouts moves
+// to.
+message ListAccountRolloutsResponse {
+  // Newest first, without their agents.
+  repeated AccountRollout rollouts = 1;
+}
+
+// CreateAccountRolloutRequest is the body of POST /v1/account-rollouts. Choose
+// the agents with agents, team_id or all.
+message CreateAccountRolloutRequest {
+  // Agent IDs or names, at most 1000.
+  repeated string agents = 1;
+  // Every agent of the team.
+  string team_id = 2;
+  // Every agent.
+  bool all = 3;
+  // Agent IDs or names to leave out, at most 1000.
+  repeated string exclude = 4;
+  // Account to switch to. Required.
+  string account = 5;
+  // Empty: each agent keeps its model if the account has it, otherwise it gets
+  // the account's default model.
+  string model = 6;
+  // Empty: the preset that matches.
+  string preset = 7;
+  // Only preview.
+  bool dry_run = 8;
+  // Start although no agent stays on another account.
+  bool confirm_all_agents = 9;
+}
+
+// CreateAccountRolloutResponse is the answer of POST /v1/account-rollouts.
+message CreateAccountRolloutResponse {
+  AccountRolloutPreview preview = 1;
+  // Unset for a dry run.
+  AccountRollout rollout = 2;
+}
+
+// AccountRolloutPreview is what a rollout will do.
+message AccountRolloutPreview {
+  string account = 1;
+  string account_kind = 2;
+  string runtime = 3;
+  string harness = 4;
+  // The model and preset asked for.
+  string model = 5;
+  string preset = 6;
+  // For agents whose model the account doesn't have.
+  string default_model = 7;
+  // In the order in which they are switched.
+  repeated AccountRolloutPreviewAgent agents = 8;
+  // Number of agents for each action.
+  int32 switch = 9;
+  int32 update = 10;
+  int32 skip = 11;
+  repeated string warnings = 12;
+  // Set when no agent stays on another account.
+  string danger = 13;
+  // Starting needs confirm_all_agents.
+  bool requires_confirmation = 14;
+  // Agents that are better left on their account: add them to exclude.
+  repeated string fallback_candidates = 15;
+}
+
+// AccountRolloutPreviewAgent is what a rollout will do to one agent.
+message AccountRolloutPreviewAgent {
+  string agent_id = 1;
+  string agent_name = 2;
+  string team_id = 3;
+  string team_name = 4;
+  // "switch" (change the profile and restart the agent), "update" (change only
+  // the profile) or "skip".
+  string action = 5;
+  // Why it is skipped or only updated.
+  string reason = 6;
+  string from_account = 7;
+  string from_model = 8;
+  string to_model = 9;
+  string from_runtime = 10;
+  string to_runtime = 11;
+  repeated string warnings = 12;
+}

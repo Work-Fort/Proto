@@ -1,0 +1,191 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Changing the model catalog: provider accounts, model presets, credential
+// names and the sign-in settings (source: Hive internal/daemon/rest_profiles.go
+// and rest_signin.go). ProviderAccount and the sign-in calls are in
+// account_api.proto, discovered models in catalog.proto.
+//
+// REST (Hive):
+//   POST   /v1/catalog/accounts            CreateProviderAccountRequest
+//                                          -> ProviderAccount (201)
+//   PATCH  /v1/catalog/accounts/{account}  UpdateProviderAccountRequest
+//                                          -> ProviderAccount
+//   DELETE /v1/catalog/accounts/{account}  no bodies
+//   GET    /v1/catalog/credentials         -> ListCredentialRefsResponse
+//   PUT    /v1/catalog/credentials         PutCredentialRefsRequest
+//                                          -> PutCredentialRefsResponse
+//   GET    /v1/catalog/presets             -> bare array of ModelPreset
+//   POST   /v1/catalog/presets             CreateModelPresetRequest
+//                                          -> ModelPreset (201)
+//   GET    /v1/catalog/presets/{name}      -> ModelPreset
+//   PATCH  /v1/catalog/presets/{name}      UpdateModelPresetRequest
+//                                          -> ModelPreset
+//   DELETE /v1/catalog/presets/{name}      no bodies
+//   GET    /v1/catalog/sign-in-settings    -> SignInSettings
+//
+// The bare array becomes ListModelPresetsResponse (docs/service-calls.md, "Bare
+// arrays"). No body here ever holds a secret, only the names of credentials.
+
+// CreateProviderAccountRequest is the body of POST /v1/catalog/accounts. See
+// ProviderAccount for the fields.
+message CreateProviderAccountRequest {
+  // Unique and permanent: lowercase letters, digits, ".", "_" and "-", at most
+  // 64. Required.
+  string name = 1;
+  // Required.
+  string kind = 2;
+  // http or https. Required for "openai-compatible", refused for
+  // "openai-chatgpt".
+  string base_url = 3;
+  // Bare credential name, never the secret. Empty is allowed for some kinds;
+  // with a sign-in it then becomes the account name.
+  string credential_ref = 4;
+  // Overrides of what the kind implies. Required for custom kinds, refused for
+  // "openai-chatgpt".
+  string runtime = 5;
+  string harness = 6;
+  string provider = 7;
+  string description = 8;
+  // "subscription" (the default) or "overflow".
+  string tier = 9;
+  // Unset means true.
+  optional bool routable = 10;
+  // Empty: derived from the kind.
+  string allot_provider = 11;
+  // Empty: the account name.
+  string allot_account = 12;
+  // The one principal that may keep the sign-in. Empty for "openai-chatgpt":
+  // SignInSettings.default_keeper.
+  string keeper = 13;
+}
+
+// UpdateProviderAccountRequest is the body of PATCH
+// /v1/catalog/accounts/{account}. Missing fields stay as they are.
+message UpdateProviderAccountRequest {
+  // A new kind or keeper deletes the account's sign-in.
+  optional string kind = 1;
+  // Empty clears it.
+  optional string base_url = 2;
+  // Bare credential name, never the secret. Empty clears it, but is refused for
+  // kinds that need one.
+  optional string credential_ref = 3;
+  optional string runtime = 4;
+  optional string harness = 5;
+  optional string provider = 6;
+  optional string description = 7;
+  optional string tier = 8;
+  optional bool routable = 9;
+  // Empty goes back to the default of the kind.
+  optional string allot_provider = 10;
+  // Empty goes back to the account name.
+  optional string allot_account = 11;
+  // Empty clears it.
+  optional string keeper = 12;
+}
+
+// CredentialRef is the name of a credential that runtimes can use. Hive never
+// has the secret.
+message CredentialRef {
+  // Where runtimes find it: "secret" (API key files) or "auth_share" (sign-in
+  // folders).
+  string source = 1;
+  // Bare name, for ProviderAccount.credential_ref.
+  string ref = 2;
+  // Last PUT that had it.
+  google.protobuf.Timestamp last_seen_at = 3;
+}
+
+// ListCredentialRefsResponse is the answer of GET /v1/catalog/credentials.
+message ListCredentialRefsResponse {
+  // By source, then by ref.
+  repeated CredentialRef credentials = 1;
+}
+
+// PutCredentialRefsRequest is the body of PUT /v1/catalog/credentials.
+message PutCredentialRefsRequest {
+  // As in CredentialRef. The names of other sources stay.
+  string source = 1;
+  // Replaces all names of the source; an empty list removes them. At most 500
+  // bare names, never secrets.
+  repeated string refs = 2;
+}
+
+// PutCredentialRefsResponse is the answer of PUT /v1/catalog/credentials.
+message PutCredentialRefsResponse {
+  string source = 1;
+  // All names of the source, by ref.
+  repeated CredentialRef credentials = 2;
+}
+
+// ModelPreset is a set of settings for the models it matches.
+message ModelPreset {
+  // Unique and permanent.
+  string name = 1;
+  // Globs, separated by "|".
+  string provider_pattern = 2;
+  string model_pattern = 3;
+  // The lowest one that matches a model wins.
+  int32 priority = 4;
+  // Open map (for example "context_window", "temperature", "extra_body").
+  google.protobuf.Struct settings = 5;
+  string description = 6;
+  // Hides the models it matches, whatever the priorities.
+  bool hidden = 7;
+  // "frontier", "standard" or "basic". Empty counts as "standard".
+  string tier = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// ListModelPresetsResponse is the wrapper that GET /v1/catalog/presets moves to.
+message ListModelPresetsResponse {
+  repeated ModelPreset presets = 1;
+}
+
+// CreateModelPresetRequest is the body of POST /v1/catalog/presets. See
+// ModelPreset for the fields.
+message CreateModelPresetRequest {
+  // At most 64 characters. Required.
+  string name = 1;
+  string provider_pattern = 2;
+  string model_pattern = 3;
+  // Unset means 100.
+  optional int32 priority = 4;
+  google.protobuf.Struct settings = 5;
+  string description = 6;
+  bool hidden = 7;
+  string tier = 8;
+}
+
+// UpdateModelPresetRequest is the body of PATCH /v1/catalog/presets/{name}.
+// Missing fields stay as they are.
+message UpdateModelPresetRequest {
+  optional string provider_pattern = 1;
+  optional string model_pattern = 2;
+  optional int32 priority = 3;
+  // Replaces all settings; an empty object removes them.
+  google.protobuf.Struct settings = 4;
+  optional string description = 5;
+  optional bool hidden = 6;
+  // Empty clears it.
+  optional string tier = 7;
+}
+
+// SignInSettings is the answer of GET /v1/catalog/sign-in-settings.
+message SignInSettings {
+  // Keeper of new "openai-chatgpt" accounts that name none. Empty: none is
+  // configured.
+  string default_keeper = 1;
+  // Keeper that apps offer for "claude-acp", "agy-acp" and "github-copilot".
+  // Hive never fills it in. Empty: none is configured.
+  string default_login_keeper = 2;
+  // Team that local workers join. Empty outside local mode.
+  string local_worker_team_id = 3;
+}

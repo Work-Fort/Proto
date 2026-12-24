@@ -1,0 +1,237 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/policy/v1/policy.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Hive's own authorization policy: groups and rules (source: Hive
+// internal/daemon/rest_policy.go and rest_policy_bundle_revisions.go). The
+// shared policy contract with its bundles and assignments is
+// workfort.policy.v1; the revisions of the bundles use its types.
+//
+// REST (Hive):
+//   GET    /v1/policy                           -> HivePolicy
+//   POST   /v1/policy/evaluate                  EvaluateHivePolicyRequest
+//                                               -> EvaluateHivePolicyResponse
+//   POST   /v1/policy/import                    ImportHivePolicyRequest
+//                                               -> ImportHivePolicyResponse
+//   GET    /v1/policy/groups                    -> bare array of
+//                                                  HivePolicyGroup
+//   POST   /v1/policy/groups                    CreateHivePolicyGroupRequest
+//                                               -> HivePolicyGroup (201)
+//   GET    /v1/policy/groups/{name}             -> HivePolicyGroup
+//   PUT    /v1/policy/groups/{name}             UpdateHivePolicyGroupRequest
+//                                               -> HivePolicyGroup
+//   DELETE /v1/policy/groups/{name}             no bodies
+//   POST   /v1/policy/groups/{name}/members     AddHivePolicyGroupMemberRequest
+//                                               -> HivePolicyGroup
+//   DELETE /v1/policy/groups/{name}/members/{principal}
+//                                               no bodies
+//   GET    /v1/policy/rules                     -> bare array of HivePolicyRule
+//   POST   /v1/policy/rules                     WriteHivePolicyRuleRequest
+//                                               -> HivePolicyRule (201)
+//   GET    /v1/policy/rules/{id}                -> HivePolicyRule
+//   PUT    /v1/policy/rules/{id}                WriteHivePolicyRuleRequest
+//                                               -> HivePolicyRule
+//   DELETE /v1/policy/rules/{id}                no bodies
+//   GET    /v1/policy/bundles/revisions
+//                       -> workfort.policy.v1.ListPolicyRevisionsResponse
+//   GET    /v1/policy/bundles/revisions/{revision}
+//                       -> PolicyBundlesSnapshot
+//   POST   /v1/policy/bundles/rollback
+//                       workfort.policy.v1.RollbackPolicyRequest
+//                       -> workfort.policy.v1.RollbackPolicyResponse, without
+//                          report
+//
+// The bare arrays become ListHivePolicyGroupsResponse and
+// ListHivePolicyRulesResponse (docs/service-calls.md, "Bare arrays").
+
+// HivePolicy is the active policy.
+message HivePolicy {
+  // "db", "file" (read-only) or "none".
+  string source = 1;
+  // Rises with every change; 0 unless source is "db".
+  int64 revision = 2;
+  // Principals that are always super admins. Only Hive's start options change
+  // them.
+  repeated string bootstrap_admins = 3;
+  repeated HivePolicyGroup groups = 4;
+  repeated HivePolicyRule rules = 5;
+}
+
+// HivePolicyGroup is a named list of principals.
+message HivePolicyGroup {
+  // Rules name it as "group:<name>".
+  string name = 1;
+  string description = 2;
+  // Only policy:admin may change it: it is marked so, or its rights make it so.
+  bool protected = 3;
+  repeated string members = 4;
+  // Unset when the policy comes from a file.
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// ListHivePolicyGroupsResponse is the wrapper that GET /v1/policy/groups moves
+// to.
+message ListHivePolicyGroupsResponse {
+  repeated HivePolicyGroup groups = 1;
+}
+
+// CreateHivePolicyGroupRequest is the body of POST /v1/policy/groups.
+message CreateHivePolicyGroupRequest {
+  // No spaces and no "/". Required.
+  string name = 1;
+  string description = 2;
+  // Needs policy:admin.
+  bool protected = 3;
+  repeated string members = 4;
+}
+
+// UpdateHivePolicyGroupRequest is the body of PUT /v1/policy/groups/{name}.
+// Missing fields stay as they are.
+message UpdateHivePolicyGroupRequest {
+  optional string description = 1;
+  // Changing it needs policy:admin.
+  optional bool protected = 2;
+}
+
+// AddHivePolicyGroupMemberRequest is the body of POST
+// /v1/policy/groups/{name}/members.
+message AddHivePolicyGroupMemberRequest {
+  // Required.
+  string principal = 1;
+}
+
+// HivePolicyRule gives principals capabilities on teams.
+message HivePolicyRule {
+  // Empty when the policy comes from a file.
+  string id = 1;
+  // "*" (every team), "self" (the caller's own team) or a glob of team names.
+  string team = 2;
+  // Usernames, subjects, name prefixes ("worker-*"), "group:<name>",
+  // "user:<name>" (only people), "agent:<name>" (only agents) or "*".
+  repeated string principals = 3;
+  // "*" is all of them.
+  repeated string capabilities = 4;
+  string description = 5;
+  // Unset when the policy comes from a file.
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// ListHivePolicyRulesResponse is the wrapper that GET /v1/policy/rules moves to.
+message ListHivePolicyRulesResponse {
+  repeated HivePolicyRule rules = 1;
+}
+
+// WriteHivePolicyRuleRequest is the body that creates or replaces a rule. See
+// HivePolicyRule for the fields.
+message WriteHivePolicyRuleRequest {
+  // Required.
+  string team = 1;
+  // At least one.
+  repeated string principals = 2;
+  // At least one.
+  repeated string capabilities = 3;
+  string description = 4;
+}
+
+// EvaluateHivePolicyRequest is the body of POST /v1/policy/evaluate: may this
+// caller do this?
+message EvaluateHivePolicyRequest {
+  // Empty: the username.
+  string subject = 1;
+  // Always sent, also when empty: absent is refused.
+  optional string username = 2;
+  // Groups in the caller's sign-in token.
+  repeated string groups = 3;
+  // "oidc" (a person), "oidc_agent", "mtls" or "api_key". "user:" and "agent:"
+  // principals match only when it is set.
+  string auth_method = 4;
+  // A capability that Hive knows. Required.
+  string capability = 5;
+  // Name of the team it is used on. Empty: no team.
+  string team = 6;
+  // Name of the caller's own team.
+  string caller_team = 7;
+}
+
+// EvaluateHivePolicyResponse is the answer of POST /v1/policy/evaluate.
+message EvaluateHivePolicyResponse {
+  bool allowed = 1;
+  // For people.
+  string reason = 2;
+  // What allowed it: a rule ID, "rules[<index>]" for a policy from a file, or
+  // "hive:<assignment ID>". Empty for a bootstrap admin.
+  string source = 3;
+  // Only for a bundle assignment: the bundle, and its permission that matched.
+  string bundle = 4;
+  string permission = 5;
+}
+
+// ImportHivePolicyRequest is the body of POST /v1/policy/import.
+message ImportHivePolicyRequest {
+  // Permissions document, HuJSON. Parts for other services are ignored.
+  // Required.
+  string document = 1;
+  // Tests that the result must pass, HuJSON.
+  string tests = 2;
+  // Replace the stored policy instead of merging into it.
+  bool replace = 3;
+  // Only report.
+  bool dry_run = 4;
+}
+
+// ImportHivePolicyResponse is the answer of POST /v1/policy/import. Without
+// dry_run, an import with mismatches or failed tests is a 422 instead.
+message ImportHivePolicyResponse {
+  bool applied = 1;
+  bool dry_run = 2;
+  // The revision after the call.
+  int64 revision = 3;
+  // Number of groups and rules in the result.
+  int32 groups = 4;
+  int32 rules = 5;
+  // Number of decisions that were compared.
+  int32 cases_checked = 6;
+  repeated HivePolicyMismatch mismatches = 7;
+  // One sentence for each failed test.
+  repeated string test_failures = 8;
+  // One line for each difference from the stored policy.
+  repeated string structural_diff = 9;
+}
+
+// HivePolicyMismatch is a decision that an import would get wrong.
+message HivePolicyMismatch {
+  HivePolicyCase case = 1;
+  // Whether it should be allowed, and whether it would be.
+  bool want = 2;
+  bool got = 3;
+}
+
+// HivePolicyCase is the question of a HivePolicyMismatch. See
+// EvaluateHivePolicyRequest for the fields.
+message HivePolicyCase {
+  string name = 1;
+  string subject = 2;
+  string username = 3;
+  repeated string groups = 4;
+  string auth_method = 5;
+  string capability = 6;
+  string team = 7;
+  string caller_team = 8;
+}
+
+// PolicyBundlesSnapshot is the answer of GET
+// /v1/policy/bundles/revisions/{revision}: the shared bundles and their
+// assignments as they were saved.
+message PolicyBundlesSnapshot {
+  // Its sha256 is that of the snapshot.
+  workfort.policy.v1.PolicyRevision revision = 1;
+  repeated workfort.policy.v1.Bundle bundles = 2;
+  repeated workfort.policy.v1.BundleAssignment assignments = 3;
+}
