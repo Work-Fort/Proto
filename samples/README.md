@@ -156,7 +156,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/notification_keepalive_ping.json` | `workfort.flow.v1.NotificationKeepalive` (Flow → client) |
 | `flow/v1/notification_keepalive_pong.json` | `workfort.flow.v1.NotificationKeepalive` (client → Flow) |
 | `flow/v1/workflow_instance.json` | `workfort.flow.v1.WorkflowInstance` (`GET /v1/instances/{id}`) |
-| `flow/v1/update_workflow_instance_request.json` | `workfort.flow.v1.UpdateWorkflowInstanceRequest` (`PATCH /v1/instances/{id}`: lists that replace the old ones) |
+| `flow/v1/update_workflow_instance_request.json` | `workfort.flow.v1.UpdateWorkflowInstanceRequest` (`PATCH /v1/instances/{id}`: lists that replace the old ones, a move to another team and out of the project) |
 | `flow/v1/item_worker.json` | `workfort.flow.v1.ItemWorker` (`GET /v1/items/{id}/worker`) |
 | `flow/v1/run_worker_job_request.json` | `workfort.flow.v1.RunWorkerJobRequest` (`POST /v1/items/{id}/jobs`: every field set) |
 | `flow/v1/run_worker_job_request_minimal.json` | `workfort.flow.v1.RunWorkerJobRequest` (the item's branch and the first profile) |

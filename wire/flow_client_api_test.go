@@ -42,6 +42,7 @@ func flowClientSamples() map[string]proto.Message {
 		"flow/v1/update_workflow_instance_request.json": &flowv1.UpdateWorkflowInstanceRequest{
 			Lead: proto.String(""), UiConfig: structpb.NewNullValue(),
 			Rules: &structpb.ListValue{}, AcceptsItemsFrom: stringList("app-builds"),
+			TeamId: proto.String("tm_2"), ProjectId: proto.String(""),
 		},
 		"flow/v1/item_worker.json": &flowv1.ItemWorker{
 			WorkItemId: "wi_1", InstanceId: "ins_1", Title: "Add a type", StepId: "stp_dev", InWorkerSteps: true,
@@ -79,6 +80,10 @@ func TestFlowUpdatePresence(t *testing.T) {
 		msg  proto.Message
 	}{
 		{`{}`, &flowv1.UpdateWorkflowInstanceRequest{}},
+		{`{"team_id":"tm_2"}`, &flowv1.UpdateWorkflowInstanceRequest{}},
+		{`{"team_id":""}`, &flowv1.UpdateWorkflowInstanceRequest{}},
+		{`{"project_id":"app"}`, &flowv1.UpdateWorkflowInstanceRequest{}},
+		{`{"project_id":""}`, &flowv1.UpdateWorkflowInstanceRequest{}},
 		{`{"rules":[]}`, &flowv1.UpdateWorkflowInstanceRequest{}},
 		{`{"rules":[{"do":[{"post":{"text":"hi"}}],"key":"k","on":"schedule"}]}`, &flowv1.UpdateWorkflowInstanceRequest{}},
 		{`{"ui_config":null}`, &flowv1.UpdateWorkflowInstanceRequest{}},

@@ -46,6 +46,19 @@ fn update_request_keeps_empty_lists_but_not_null() {
 }
 
 #[test]
+fn update_request_tells_missing_team_and_project_from_empty() {
+    let missing: UpdateWorkflowInstanceRequest = from_wire_json("{}").unwrap();
+    assert_eq!(missing.team_id, None);
+    assert_eq!(missing.project_id, None);
+    let raw = r#"{"team_id":"","project_id":""}"#;
+    let empty: UpdateWorkflowInstanceRequest = from_wire_json(raw).unwrap();
+    assert_eq!(empty.team_id.as_deref(), Some(""));
+    assert_eq!(empty.project_id.as_deref(), Some(""));
+    let got: Value = serde_json::from_str(&to_wire_json(&empty).unwrap()).unwrap();
+    assert_eq!(got, serde_json::from_str::<Value>(raw).unwrap());
+}
+
+#[test]
 fn reads_todays_work_save_key() {
     let w: ItemWorker =
         from_wire_json(r#"{"work_save":{"stop_id":"stop_1","pushed":true}}"#).unwrap();
