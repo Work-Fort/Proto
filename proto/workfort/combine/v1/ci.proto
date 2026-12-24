@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Runs of the upstream forge's CI (source: Combine
+// internal/infra/httpapi/api_forge_ci.go). Checks and job logs are in
+// repo_api.proto.
+//
+// REST (Combine), under /api/v1/repos/{repo}/ci:
+//   POST .../runs/{run_id}/cancel          -> CancelCiRunResponse (202)
+//                                          (?force=true)
+//   POST .../runs/{run_id}/rerun-failed    -> RerunFailedCiJobsResponse (202),
+//                                          or CiRerunLimitError (409)
+//   POST .../workflows/{workflow}/dispatch DispatchCiWorkflowRequest
+//                                          -> DispatchCiWorkflowResponse (202)
+//
+// Cancel and rerun-failed read no body.
+
+// CancelCiRunResponse is the answer of POST .../runs/{run_id}/cancel.
+message CancelCiRunResponse {
+  string repo = 1;
+  int64 run_id = 2;
+  // Also skips what would still run after a normal cancel.
+  bool force = 3;
+}
+
+// RerunFailedCiJobsResponse is the answer of POST
+// .../runs/{run_id}/rerun-failed.
+message RerunFailedCiJobsResponse {
+  string repo = 1;
+  int64 run_id = 2;
+  string head_sha = 3;
+  // Re-runs of the commit, with this one.
+  int32 reruns = 4;
+  int32 max_reruns = 5;
+}
+
+// CiRerunLimitError is the 409 answer when a commit was re-run too often. Other
+// refused calls answer ApiError.
+message CiRerunLimitError {
+  string error = 1;
+  int32 reruns = 2;
+  int32 max_reruns = 3;
+}
+
+// DispatchCiWorkflowRequest is the body of POST
+// .../workflows/{workflow}/dispatch. The body may be missing. Unknown keys are
+// refused today; the wire helpers skip them.
+message DispatchCiWorkflowRequest {
+  // Branch or tag to run on. Empty: the forge's default branch.
+  string ref = 1;
+  // Input name to a string, number or boolean. Write numbers as strings: a
+  // JSON number here is a double and may lose digits.
+  google.protobuf.Struct inputs = 2;
+}
+
+// DispatchCiWorkflowResponse is its answer.
+message DispatchCiWorkflowResponse {
+  string repo = 1;
+  string workflow = 2;
+  string ref = 3;
+  // Both unset when the run was started but could not be found.
+  int64 run_id = 4;
+  string html_url = 5;
+  // Says so then. Don't start it again.
+  string note = 6;
+}

@@ -1,0 +1,56 @@
+import { fromJsonString } from "@bufbuild/protobuf";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import {
+  CleanUpWebBundlesResponseSchema,
+  CompareRefsResponseSchema,
+  DispatchCiWorkflowRequestSchema,
+  ForgeDesiredSettingsSchema,
+  ForgeDiffSchema,
+  ImportRepoResponseSchema,
+  ListPullRequestsResponseSchema,
+  RepoWebhookSchema,
+  SetForgeDesiredRequestSchema,
+  SubmitPullRequestReviewRequestSchema,
+  UpdateRepoUpstreamRequestSchema,
+  UpdateRepoWebhookRequestSchema,
+  fromWireJson,
+  toWireJson,
+} from "./index.js";
+
+const sample = (name: string) =>
+  readFileSync(new URL(`../../samples/combine/v1/${name}.json`, import.meta.url), "utf8");
+
+describe("Combine's repository, pull request, CI, forge, upstream and webhook endpoints", () => {
+  it.each([
+    ["import_repo_response", ImportRepoResponseSchema],
+    ["update_repo_upstream_request", UpdateRepoUpstreamRequestSchema],
+    ["compare_refs_response", CompareRefsResponseSchema],
+    ["list_pull_requests_response", ListPullRequestsResponseSchema],
+    ["submit_pull_request_review_request", SubmitPullRequestReviewRequestSchema],
+    ["dispatch_ci_workflow_request", DispatchCiWorkflowRequestSchema],
+    ["set_forge_desired_request", SetForgeDesiredRequestSchema],
+    ["forge_diff", ForgeDiffSchema],
+    ["repo_webhook", RepoWebhookSchema],
+    ["clean_up_web_bundles_response", CleanUpWebBundlesResponseSchema],
+  ] as const)("round-trips %s", (name, schema) => {
+    const raw = sample(name);
+    expect(toWireJson(schema, fromJsonString(schema, raw))).toEqual(JSON.parse(raw));
+  });
+
+  it("reads today's number IDs", () => {
+    expect(fromWireJson(RepoWebhookSchema, { id: 5, url: "u" }).id).toBe(5n);
+  });
+
+  it("tells missing fields of a change from cleared ones", () => {
+    expect(fromWireJson(UpdateRepoWebhookRequestSchema, {}).events).toBeUndefined();
+    const cleared = { url: "", events: [], active: false };
+    expect(toWireJson(UpdateRepoWebhookRequestSchema, fromWireJson(UpdateRepoWebhookRequestSchema, cleared))).toEqual(cleared);
+  });
+
+  it("tells rules that are not managed from no rules", () => {
+    expect(fromWireJson(ForgeDesiredSettingsSchema, { branch_rules: null }).branchRules).toBeUndefined();
+    expect(toWireJson(ForgeDesiredSettingsSchema, fromWireJson(ForgeDesiredSettingsSchema, { branch_rules: [] }))).toEqual({ branch_rules: [] });
+  });
+});

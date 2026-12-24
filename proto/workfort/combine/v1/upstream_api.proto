@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// The upstream of a repository: settings, sync and published branches (source:
+// Combine internal/infra/httpapi/api_repos.go and internal/app/backend). The
+// event feed is in upstream.proto, publishing and upstream pull requests in
+// repo_api.proto.
+//
+// REST (Combine):
+//   GET   /api/v1/repos/{repo}/upstream            -> RepoUpstream
+//   PATCH /api/v1/repos/{repo}/upstream            UpdateRepoUpstreamRequest
+//                                                  -> RepoUpstream
+//   POST  /api/v1/repos/{repo}/sync                SyncUpstreamRequest
+//                                                  -> SyncUpstreamResponse, or
+//                                                  SyncUpstreamConflict (409)
+//   POST  /api/v1/repos/{repo}/upstream/unpublish  UnpublishBranchRequest
+//                                                  -> UnpublishBranchResponse
+//   GET   /api/v1/repos/{repo}/upstream/prs/{number}/diff
+//                                                  -> RepoDiff (browse.proto)
+
+// RepoUpstream is a repository's upstream settings and status.
+message RepoUpstream {
+  string repo = 1;
+  // Empty: no upstream.
+  string upstream_url = 2;
+  // Patterns of the branches and tags that sync with the upstream.
+  repeated string public_branches = 3;
+  repeated string public_tags = 4;
+  // "off", "manual" or "auto".
+  string sync_mode = 5;
+  bool allow_trunk_push = 6;
+  // Unset: never synced.
+  google.protobuf.Timestamp last_sync_at = 7;
+  // "ok" or "error".
+  string last_sync_status = 8;
+  string last_sync_error = 9;
+  bool allow_trunk_force_push = 10;
+  // Combine polls the upstream for events.
+  bool upstream_events = 11;
+  // The workflow that builds releases.
+  string release_workflow = 12;
+  repeated UpstreamEventSource event_sources = 13;
+}
+
+// UpstreamEventSource is the last poll of one source of upstream events.
+message UpstreamEventSource {
+  string source = 1;
+  // Open string.
+  string status = 2;
+  string error = 3;
+  google.protobuf.Timestamp last_poll_at = 4;
+  google.protobuf.Timestamp last_success_at = 5;
+}
+
+// UpdateRepoUpstreamRequest is the body of PATCH
+// /api/v1/repos/{repo}/upstream. Missing fields stay as they are.
+message UpdateRepoUpstreamRequest {
+  // Empty removes the upstream.
+  optional string upstream_url = 1;
+  // Replaces all. Elements are strings. A missing list stays as it is and an
+  // empty one empties it, which a repeated field can't tell apart.
+  google.protobuf.ListValue public_branches = 2;
+  // As public_branches.
+  google.protobuf.ListValue public_tags = 3;
+  optional string sync_mode = 4;
+  optional bool allow_trunk_push = 5;
+  optional bool allow_trunk_force_push = 6;
+  optional bool upstream_events = 7;
+  // Empty goes back to "Release".
+  optional string release_workflow = 8;
+}
+
+// SyncUpstreamRequest is the body of POST /api/v1/repos/{repo}/sync. The body
+// may be missing.
+message SyncUpstreamRequest {
+  bool dry_run = 1;
+}
+
+// SyncUpstreamResponse is its answer.
+message SyncUpstreamResponse {
+  string repo = 1;
+  string upstream_url = 2;
+  bool dry_run = 3;
+  repeated RefSyncChange branches = 4;
+  repeated RefSyncChange tags = 5;
+}
+
+// RefSyncChange is what a sync did, or would do, to one ref.
+message RefSyncChange {
+  // Full name, for example "refs/heads/main".
+  string ref = 1;
+  // "created", "fast_forwarded", "unchanged", "skipped" or "conflict".
+  string action = 2;
+  // All zeros for a new ref.
+  string old_oid = 3;
+  string new_oid = 4;
+  // Why it was skipped or conflicts.
+  string reason = 5;
+}
+
+// SyncUpstreamConflict is the 409 answer of a sync that found refs it can't
+// update. Other refused calls answer ApiError.
+message SyncUpstreamConflict {
+  string error = 1;
+  SyncUpstreamResponse sync = 2;
+}
+
+// UnpublishBranchRequest is the body of POST
+// /api/v1/repos/{repo}/upstream/unpublish: deletes a branch on the upstream,
+// never in Combine. Trunk is always refused.
+message UnpublishBranchRequest {
+  string upstream_branch = 1;
+  // Full SHA the upstream branch must still be at. Required.
+  optional string expected_sha = 2;
+  bool dry_run = 3;
+}
+
+// UnpublishBranchResponse is its answer.
+message UnpublishBranchResponse {
+  string repo = 1;
+  string upstream_branch = 2;
+  string upstream_url = 3;
+  // Where the branch was, so it can be restored.
+  string commit = 4;
+  bool dry_run = 5;
+  bool deleted = 6;
+  // The upstream has no such branch; nothing changed.
+  bool already_gone = 7;
+}

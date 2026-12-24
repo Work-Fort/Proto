@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Browsing a repository: branches, tags, commits, diffs and file lines (source:
+// Combine internal/infra/httpapi/api_browse.go, internal/domain/diff.go).
+//
+// REST (Combine), under /api/v1/repos/{repo}:
+//   GET .../branches       -> bare array of RepoBranch
+//   GET .../tags           -> bare array of RepoTag
+//   GET .../commits        -> ListRepoCommitsResponse
+//                          (?ref=, ?page=, ?limit= up to 100, default 30)
+//   GET .../commits/{sha}  -> GetRepoCommitResponse (?path=, ?full=true)
+//   GET .../compare        -> CompareRefsResponse
+//                          (?base=, ?head=, ?mode=, ?path=, ?full=true)
+//   GET .../blobs/lines    -> ListFileLinesResponse
+//                          (?ref=, ?path=, ?start=, ?end=, at most 500 lines)
+//
+// The bare arrays become ListRepoBranchesResponse and ListRepoTagsResponse
+// (docs/service-calls.md, "Bare arrays"). A refused call answers ApiError with
+// a code. Text from Git that isn't valid UTF-8 is sent with the replacement
+// character.
+
+// RepoBranch is a branch.
+message RepoBranch {
+  string name = 1;
+  string sha = 2;
+  bool is_default = 3;
+}
+
+// ListRepoBranchesResponse wraps the answer of GET .../branches.
+message ListRepoBranchesResponse {
+  repeated RepoBranch branches = 1;
+}
+
+// RepoTag is a tag.
+message RepoTag {
+  string name = 1;
+  string sha = 2;
+}
+
+// ListRepoTagsResponse wraps the answer of GET .../tags.
+message ListRepoTagsResponse {
+  repeated RepoTag tags = 1;
+}
+
+// RepoCommit is a commit. Events carry CommitInfo.
+message RepoCommit {
+  string sha = 1;
+  // Missing in the commits of a pull request, as are author_email and parents.
+  string short_sha = 2;
+  string message = 3;
+  // The author's name.
+  string author = 4;
+  string author_email = 5;
+  // When it was authored.
+  google.protobuf.Timestamp date = 6;
+  // Empty for a root commit.
+  repeated string parents = 7;
+}
+
+// ListRepoCommitsResponse is one page of commits, newest first.
+message ListRepoCommitsResponse {
+  // As asked, or the default branch.
+  string ref = 1;
+  // From 1.
+  int32 page = 2;
+  int32 limit = 3;
+  bool has_more = 4;
+  // Empty for a repository without commits.
+  repeated RepoCommit commits = 5;
+}
+
+// GetRepoCommitResponse is the answer of GET .../commits/{sha}.
+message GetRepoCommitResponse {
+  RepoCommit commit = 1;
+  // Against the first parent, or the empty tree.
+  RepoDiff diff = 2;
+}
+
+// CompareRefsResponse is the answer of GET .../compare.
+message CompareRefsResponse {
+  string base_ref = 1;
+  string head_ref = 2;
+  // "three_dot" (the default: from the merge base) or "two_dot" (from the
+  // base).
+  string mode = 3;
+  string base_sha = 4;
+  string head_sha = 5;
+  // Empty when the two share no history.
+  string merge_base_sha = 6;
+  // All commits on head but not on base.
+  int32 total_commits = 7;
+  // At most 250 of them, newest first.
+  repeated RepoCommit commits = 8;
+  RepoDiff diff = 9;
+}
+
+// RepoDiff is a diff between two commits: part of the answers above, and the
+// answer of GET .../upstream/prs/{number}/diff and, with ?format=json or by the
+// Accept header, of GET .../pulls/{number}/diff.
+message RepoDiff {
+  string base_sha = 1;
+  string head_sha = 2;
+  string merge_base_sha = 3;
+  // A file is truncated, or files are missing because there are too many.
+  bool truncated = 4;
+  // All changed files, also those not listed.
+  int32 total_files = 5;
+  repeated DiffFile files = 6;
+}
+
+// DiffFile is the diff of one file.
+message DiffFile {
+  string path = 1;
+  // Set for a rename.
+  string old_path = 2;
+  // "added", "modified", "deleted" or "renamed".
+  string status = 3;
+  bool is_binary = 4;
+  // Too large: lines are counted, but there are no hunks. Ask with ?path= and
+  // ?full=true for them.
+  bool is_truncated = 5;
+  int32 additions = 6;
+  int32 deletions = 7;
+  // Blob IDs.
+  string old_sha = 8;
+  string new_sha = 9;
+  repeated DiffHunk hunks = 10;
+}
+
+// DiffHunk is one hunk of a file.
+message DiffHunk {
+  string header = 1;
+  int32 old_start = 2;
+  int32 old_lines = 3;
+  int32 new_start = 4;
+  int32 new_lines = 5;
+  repeated DiffLine lines = 6;
+}
+
+// DiffLine is one line of a hunk.
+message DiffLine {
+  // "context", "add" or "del".
+  string type = 1;
+  // From 1. Not set for added lines.
+  int32 old_line = 2;
+  // From 1. Not set for deleted lines.
+  int32 new_line = 3;
+  // Without the +, - or space in front and without the line break.
+  string content = 4;
+}
+
+// ListFileLinesResponse is the answer of GET .../blobs/lines.
+message ListFileLinesResponse {
+  // As asked, or the default branch.
+  string ref = 1;
+  // The commit it was read from.
+  string resolved_sha = 2;
+  string path = 3;
+  int32 total_lines = 4;
+  // Binary files have no lines here.
+  bool is_binary = 5;
+  // Nothing comes after these lines.
+  bool eof = 6;
+  repeated FileLine lines = 7;
+}
+
+// FileLine is one line of a file.
+message FileLine {
+  // From 1.
+  int32 line = 1;
+  string content = 2;
+  // content is only the start of a very long line.
+  bool truncated = 3;
+}

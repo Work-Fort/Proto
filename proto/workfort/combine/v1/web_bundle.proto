@@ -555,6 +555,31 @@ message WebBundleBuild {
 }
 
 // ---------------------------------------------------------------------------
+// Cleanup of old bundles, for policy admins only:
+//   GET  /api/v1/bundles/cleanup  -> CleanUpWebBundlesResponse, a dry run
+//   POST /api/v1/bundles/cleanup  -> CleanUpWebBundlesResponse
+// POST reads no body. A refused call answers ApiError (repo_api.proto).
+
+// CleanUpWebBundlesResponse lists the bundles that were removed, or would be.
+message CleanUpWebBundlesResponse {
+  bool dry_run = 1;
+  // How many bundles of each app stay without being promoted.
+  int32 keep_unpromoted = 2;
+  int64 freed_bytes = 3;
+  repeated RemovedWebBundle removed = 4;
+}
+
+// RemovedWebBundle is one of them.
+message RemovedWebBundle {
+  string project_id = 1;
+  string app_id = 2;
+  string digest = 3;
+  google.protobuf.Timestamp uploaded_at = 4;
+  // Without files that something else still uses.
+  int64 freed_bytes = 5;
+}
+
+// ---------------------------------------------------------------------------
 // Errors.
 
 // WebBundleError is the body of a refused web bundle request.

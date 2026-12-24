@@ -1,0 +1,1 @@
+{"settings":{"settings":{"description":"","topics":[],"merge_methods":["merge","squash"],"delete_branch_on_merge":false},"branch_rules":[{"bypass_actors":[{"id":"42","mode":"always","type":"app"}],"name":"protect-trunk","required_approvals":0,"required_status_checks":[],"targets":["~DEFAULT_BRANCH"]}]},"note":"Protect trunk"}

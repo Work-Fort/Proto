@@ -67,6 +67,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/setting_change.json` | `workfort.combine.v1.SettingChange` |
 | `combine/v1/list_setting_changes_response.json` | `workfort.combine.v1.ListSettingChangesResponse` (a change by a person, and a startup import) |
 | `combine/v1/setting_error_invalid.json` | `workfort.combine.v1.ApiError` (`400`, `invalid_setting`) |
+| `combine/v1/import_repo_response.json` | `workfort.combine.v1.ImportRepoResponse` (`POST /api/v1/repos/import`: a private repository and its first sync) |
+| `combine/v1/update_repo_upstream_request.json` | `workfort.combine.v1.UpdateRepoUpstreamRequest` (`PATCH /api/v1/repos/{repo}/upstream`: replaces the branches, empties the tags) |
+| `combine/v1/compare_refs_response.json` | `workfort.combine.v1.CompareRefsResponse` (`GET /api/v1/repos/{repo}/compare`: a renamed file and a truncated one) |
+| `combine/v1/list_pull_requests_response.json` | `workfort.combine.v1.ListPullRequestsResponse` (the wrapper for `GET /api/v1/pulls`: one open pull request with its review and CI state) |
+| `combine/v1/submit_pull_request_review_request.json` | `workfort.combine.v1.SubmitPullRequestReviewRequest` (`POST /api/v1/repos/{repo}/pulls/{number}/reviews`: with a line comment) |
+| `combine/v1/dispatch_ci_workflow_request.json` | `workfort.combine.v1.DispatchCiWorkflowRequest` (`POST /api/v1/repos/{repo}/ci/workflows/{workflow}/dispatch`: a text and a boolean input) |
+| `combine/v1/set_forge_desired_request.json` | `workfort.combine.v1.SetForgeDesiredRequest` (`PUT /api/v1/repos/{repo}/forge/desired`: empty values that are managed, and one rule) |
+| `combine/v1/forge_diff.json` | `workfort.combine.v1.ForgeDiff` (`GET /api/v1/repos/{repo}/forge/diff`: a match and a difference) |
+| `combine/v1/repo_webhook.json` | `workfort.combine.v1.RepoWebhook` (`GET /api/v1/repos/{repo}/webhooks/{id}`) |
+| `combine/v1/clean_up_web_bundles_response.json` | `workfort.combine.v1.CleanUpWebBundlesResponse` (`GET /api/v1/bundles/cleanup`: a dry run) |
 | `arcade/v1/list_save_slots_request.json` | `workfort.arcade.v1.ListSaveSlotsRequest` |
 | `arcade/v1/list_save_slots_response.json` | `workfort.arcade.v1.ListSaveSlotsResponse` (own, forked, shared and empty slots) |
 | `arcade/v1/list_save_snapshots_response.json` | `workfort.arcade.v1.ListSaveSnapshotsResponse` (a conflict and normal history) |

@@ -36,6 +36,16 @@ A message cannot describe a JSON array at the root. These answers have one:
 
 | Endpoint | Element | Wrapper to move to |
 | --- | --- | --- |
+| Combine `GET /api/v1/pulls`, `/api/v1/repos/{repo}/pulls` | `PullRequest` | `ListPullRequestsResponse` |
+| Combine `GET /api/v1/repos` | `Repo` | `ListReposResponse` |
+| Combine `GET /api/v1/repos/{repo}/branches` | `RepoBranch` | `ListRepoBranchesResponse` |
+| Combine `GET /api/v1/repos/{repo}/issues` | `Issue` | `ListIssuesResponse` |
+| Combine `GET /api/v1/repos/{repo}/issues/{number}/comments` | `IssueComment` | `ListIssueCommentsResponse` |
+| Combine `GET /api/v1/repos/{repo}/pulls/{number}/commits` | `RepoCommit` | `ListPullRequestCommitsResponse` |
+| Combine `GET /api/v1/repos/{repo}/pulls/{number}/files` | `PullRequestFile` | `ListPullRequestFilesResponse` |
+| Combine `GET /api/v1/repos/{repo}/pulls/{number}/reviews` | `PullRequestReview` | `ListPullRequestReviewsResponse` |
+| Combine `GET /api/v1/repos/{repo}/tags` | `RepoTag` | `ListRepoTagsResponse` |
+| Combine `GET /api/v1/repos/{repo}/webhooks` | `RepoWebhook` | `ListRepoWebhooksResponse` |
 | Combine `GET /api/v1/settings` | `Setting` | `ListSettingsResponse` |
 | Combine `GET /api/v1/settings/changes` | `SettingChange` | `ListSettingChangesResponse` |
 | Flow `GET /v1/agent-providers` | `AgentProvider` | `ListAgentProvidersResponse` |
@@ -830,8 +840,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/api/v1/api-keys` | **Missing**: wi_bb1a4dbe |
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | GET | `/api/v1/bundles/builds/{project}/{app}` | `ListWebBundleBuildsResponse` |
-| GET | `/api/v1/bundles/cleanup` | **Missing**: wi_8634111b |
-| POST | `/api/v1/bundles/cleanup` | **Missing**: wi_8634111b |
+| GET | `/api/v1/bundles/cleanup` | `CleanUpWebBundlesResponse` |
+| POST | `/api/v1/bundles/cleanup` | `CleanUpWebBundlesResponse` |
 | GET | `/api/v1/bundles/covers/{project}/{app}/{digest}` | None: file bytes |
 | HEAD | `/api/v1/bundles/covers/{project}/{app}/{digest}` | None: no body |
 | GET | `/api/v1/bundles/files/{project}/{app}/{digest}/{path}` | None: file bytes |
@@ -873,64 +883,64 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/api/v1/policy/shared/rollback` | `RollbackPolicyRequest` → `RollbackPolicyResponse` |
 | POST | `/api/v1/policy/shared/validate` | `ValidatePolicyRequest` → `ValidatePolicyResponse` |
 | GET | `/api/v1/policy/teams` | **Missing**: wi_bb1a4dbe |
-| GET | `/api/v1/pulls` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/import` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}` | **Missing**: wi_8634111b |
-| PATCH | `/api/v1/repos/{repo}` | **Missing**: wi_8634111b |
+| GET | `/api/v1/pulls` | bare array of `PullRequest` |
+| GET | `/api/v1/repos` | bare array of `Repo` |
+| POST | `/api/v1/repos` | `CreateRepoRequest` → `Repo`, or `ImportRepoResponse` with `upstream` set |
+| POST | `/api/v1/repos/import` | `ImportRepoRequest` → `ImportRepoResponse` |
+| GET | `/api/v1/repos/{repo}` | `Repo` |
+| PATCH | `/api/v1/repos/{repo}` | `UpdateRepoRequest` → `Repo` |
 | DELETE | `/api/v1/repos/{repo}` | None: no JSON body |
-| GET | `/api/v1/repos/{repo}/blobs/lines` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/branches` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/blobs/lines` | `ListFileLinesResponse` |
+| GET | `/api/v1/repos/{repo}/branches` | bare array of `RepoBranch` |
 | GET | `/api/v1/repos/{repo}/ci/checks` | `ListCiChecksResponse` |
 | GET | `/api/v1/repos/{repo}/ci/jobs/{job_id}/log` | `CiJobLog` |
-| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/cancel` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/rerun-failed` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/ci/workflows/{workflow}/dispatch` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/commits` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/commits/{sha}` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/compare` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/forge` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/forge/desired` | **Missing**: wi_8634111b |
-| PUT | `/api/v1/repos/{repo}/forge/desired` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/forge/diff` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/forge/history` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/issues` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/cancel` | `CancelCiRunResponse` |
+| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/rerun-failed` | `RerunFailedCiJobsResponse`, or `CiRerunLimitError` (`409`) |
+| POST | `/api/v1/repos/{repo}/ci/workflows/{workflow}/dispatch` | `DispatchCiWorkflowRequest` → `DispatchCiWorkflowResponse` |
+| GET | `/api/v1/repos/{repo}/commits` | `ListRepoCommitsResponse` |
+| GET | `/api/v1/repos/{repo}/commits/{sha}` | `GetRepoCommitResponse` |
+| GET | `/api/v1/repos/{repo}/compare` | `CompareRefsResponse` |
+| GET | `/api/v1/repos/{repo}/forge` | `ForgeState` |
+| GET | `/api/v1/repos/{repo}/forge/desired` | `ForgeDesired` |
+| PUT | `/api/v1/repos/{repo}/forge/desired` | `SetForgeDesiredRequest` → `ForgeDesired` |
+| GET | `/api/v1/repos/{repo}/forge/diff` | `ForgeDiff` |
+| GET | `/api/v1/repos/{repo}/forge/history` | `ListForgeDesiredResponse` |
+| GET | `/api/v1/repos/{repo}/issues` | bare array of `Issue` |
 | POST | `/api/v1/repos/{repo}/issues` | `CreateIssueRequest` → `Issue` |
 | GET | `/api/v1/repos/{repo}/issues/{number}` | `Issue` |
 | PATCH | `/api/v1/repos/{repo}/issues/{number}` | `UpdateIssueRequest` → `Issue` |
-| GET | `/api/v1/repos/{repo}/issues/{number}/comments` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/issues/{number}/comments` | bare array of `IssueComment` |
 | POST | `/api/v1/repos/{repo}/issues/{number}/comments` | `CreateCommentRequest` → `IssueComment` |
-| GET | `/api/v1/repos/{repo}/pulls` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/pulls` | bare array of `PullRequest` |
 | POST | `/api/v1/repos/{repo}/pulls` | `CreatePullRequestRequest` → `PullRequest` |
 | GET | `/api/v1/repos/{repo}/pulls/{number}` | `PullRequest` |
 | PATCH | `/api/v1/repos/{repo}/pulls/{number}` | `UpdatePullRequestRequest` → `PullRequest` |
-| GET | `/api/v1/repos/{repo}/pulls/{number}/commits` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/pulls/{number}/diff` | None: diff as text |
-| GET | `/api/v1/repos/{repo}/pulls/{number}/files` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/pulls/{number}/merge` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/pulls/{number}/reviews` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/sync` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/tags` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/upstream` | **Missing**: wi_8634111b |
-| PATCH | `/api/v1/repos/{repo}/upstream` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/commits` | bare array of `RepoCommit` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/diff` | diff as text; `RepoDiff` with `?format=json` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/files` | bare array of `PullRequestFile` |
+| POST | `/api/v1/repos/{repo}/pulls/{number}/merge` | `MergePullRequestRequest` → `PullRequest` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/reviews` | bare array of `PullRequestReview` |
+| POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | `SubmitPullRequestReviewRequest` → `PullRequestReview` |
+| POST | `/api/v1/repos/{repo}/sync` | `SyncUpstreamRequest` → `SyncUpstreamResponse`, or `SyncUpstreamConflict` (`409`) |
+| GET | `/api/v1/repos/{repo}/tags` | bare array of `RepoTag` |
+| GET | `/api/v1/repos/{repo}/upstream` | `RepoUpstream` |
+| PATCH | `/api/v1/repos/{repo}/upstream` | `UpdateRepoUpstreamRequest` → `RepoUpstream` |
 | GET | `/api/v1/repos/{repo}/upstream/events` | `UpstreamEventPage` |
 | GET | `/api/v1/repos/{repo}/upstream/prs` | `ListUpstreamPullRequestsResponse` |
 | GET | `/api/v1/repos/{repo}/upstream/prs/{number}` | `UpstreamPullRequest` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/close` | `CloseUpstreamPullRequestRequest` → `UpstreamPullRequest` |
-| GET | `/api/v1/repos/{repo}/upstream/prs/{number}/diff` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/upstream/prs/{number}/diff` | `RepoDiff` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/merge` | `MergeUpstreamPullRequestRequest` → `MergeUpstreamPullRequestResponse` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/review` | `ReviewUpstreamPullRequestRequest` → `ReviewUpstreamPullRequestResponse` |
 | POST | `/api/v1/repos/{repo}/upstream/publish` | `PublishBranchRequest` → `PublishBranchResponse` |
-| POST | `/api/v1/repos/{repo}/upstream/unpublish` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/webhooks` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/webhooks` | **Missing**: wi_8634111b |
-| GET | `/api/v1/repos/{repo}/webhooks/{id}` | **Missing**: wi_8634111b |
-| PATCH | `/api/v1/repos/{repo}/webhooks/{id}` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/upstream/unpublish` | `UnpublishBranchRequest` → `UnpublishBranchResponse` |
+| GET | `/api/v1/repos/{repo}/webhooks` | bare array of `RepoWebhook` |
+| POST | `/api/v1/repos/{repo}/webhooks` | `CreateRepoWebhookRequest` → `RepoWebhook` |
+| GET | `/api/v1/repos/{repo}/webhooks/{id}` | `RepoWebhook` |
+| PATCH | `/api/v1/repos/{repo}/webhooks/{id}` | `UpdateRepoWebhookRequest` → `RepoWebhook` |
 | DELETE | `/api/v1/repos/{repo}/webhooks/{id}` | None: no JSON body |
-| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/redeliver` | **Missing**: wi_8634111b |
-| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/{delivery_id}/redeliver` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/redeliver` | `RedeliverFailedWebhooksResponse` |
+| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/{delivery_id}/redeliver` | `RedeliverWebhookResponse` |
 | GET | `/api/v1/settings` | bare array of `Setting` |
 | GET | `/api/v1/settings/changes` | bare array of `SettingChange` |
 | GET | `/api/v1/settings/{key}` | `Setting` |
@@ -1148,8 +1158,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
   lists them all. Flow's, Hive's and Pylon's have types. The work for the others:
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
-  - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`
-    (policy, keys, user).
+  - Combine: `wi_bb1a4dbe` (policy, keys, user).
   - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
     handles, preferences), `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.

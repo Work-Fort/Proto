@@ -30,7 +30,10 @@ type ApiError struct {
 	// "already_merged", "not_mergeable", "merge_method_not_allowed",
 	// "invalid_request", "not_found", "forge_access_denied", "rate_limited",
 	// "unsupported", "timeout" or "forge_error". Settings calls: the codes in
-	// settings.proto. Other calls send none.
+	// settings.proto. Browsing (browse.proto), structured diffs and GET
+	// /api/v1/pulls: "forbidden", "not_found", "ref_not_found", "path_not_found",
+	// "not_a_file", "no_merge_base", "invalid_request", "timeout" or "internal".
+	// Other calls send none.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// With head_sha_mismatch: the pull request's head now.
 	HeadSha string `protobuf:"bytes,3,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`
@@ -721,9 +724,18 @@ type PullRequest struct {
 	MergedAt  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=merged_at,json=mergedAt,proto3" json:"merged_at,omitempty"`
 	ClosedAt  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=closed_at,json=closedAt,proto3" json:"closed_at,omitempty"`
 	// The commits the diff is between.
-	BaseSha       string `protobuf:"bytes,16,opt,name=base_sha,json=baseSha,proto3" json:"base_sha,omitempty"`
-	HeadSha       string `protobuf:"bytes,17,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`
-	MergeBaseSha  string `protobuf:"bytes,18,opt,name=merge_base_sha,json=mergeBaseSha,proto3" json:"merge_base_sha,omitempty"`
+	BaseSha      string `protobuf:"bytes,16,opt,name=base_sha,json=baseSha,proto3" json:"base_sha,omitempty"`
+	HeadSha      string `protobuf:"bytes,17,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`
+	MergeBaseSha string `protobuf:"bytes,18,opt,name=merge_base_sha,json=mergeBaseSha,proto3" json:"merge_base_sha,omitempty"`
+	// The fields below are only in GET /api/v1/pulls (review.proto).
+	Repo string `protobuf:"bytes,19,opt,name=repo,proto3" json:"repo,omitempty"`
+	// "changes_requested" when a reviewer's latest verdict asks for changes, else
+	// "approved", else "commented". Empty without reviews.
+	ReviewState string `protobuf:"bytes,20,opt,name=review_state,json=reviewState,proto3" json:"review_state,omitempty"`
+	// Checks of an open pull request's head on the upstream forge: "success",
+	// "failing", "pending", or "unknown" while they were not read. Empty without
+	// checks or upstream.
+	CiState       string `protobuf:"bytes,21,opt,name=ci_state,json=ciState,proto3" json:"ci_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -880,6 +892,27 @@ func (x *PullRequest) GetHeadSha() string {
 func (x *PullRequest) GetMergeBaseSha() string {
 	if x != nil {
 		return x.MergeBaseSha
+	}
+	return ""
+}
+
+func (x *PullRequest) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *PullRequest) GetReviewState() string {
+	if x != nil {
+		return x.ReviewState
+	}
+	return ""
+}
+
+func (x *PullRequest) GetCiState() string {
+	if x != nil {
+		return x.CiState
 	}
 	return ""
 }
@@ -2447,7 +2480,7 @@ const file_workfort_combine_v1_repo_api_proto_rawDesc = "" +
 	"\x06_titleB\a\n" +
 	"\x05_bodyB\t\n" +
 	"\a_statusB\x0e\n" +
-	"\f_assignee_id\"\x8a\x06\n" +
+	"\f_assignee_id\"\xdc\x06\n" +
 	"\vPullRequest\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x03R\x06number\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
@@ -2469,7 +2502,10 @@ const file_workfort_combine_v1_repo_api_proto_rawDesc = "" +
 	"\tclosed_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt\x12\x19\n" +
 	"\bbase_sha\x18\x10 \x01(\tR\abaseSha\x12\x19\n" +
 	"\bhead_sha\x18\x11 \x01(\tR\aheadSha\x12$\n" +
-	"\x0emerge_base_sha\x18\x12 \x01(\tR\fmergeBaseShaB\x0f\n" +
+	"\x0emerge_base_sha\x18\x12 \x01(\tR\fmergeBaseSha\x12\x12\n" +
+	"\x04repo\x18\x13 \x01(\tR\x04repo\x12!\n" +
+	"\freview_state\x18\x14 \x01(\tR\vreviewState\x12\x19\n" +
+	"\bci_state\x18\x15 \x01(\tR\aciStateB\x0f\n" +
 	"\r_merge_methodB\f\n" +
 	"\n" +
 	"_mergeable\"\xb4\x01\n" +
