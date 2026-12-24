@@ -1,13 +1,16 @@
-import { toJson } from "@bufbuild/protobuf";
+import { type JsonValue, toJson } from "@bufbuild/protobuf";
 import { expect, it } from "vitest";
 
 import {
   AgentRecordSchema,
   DrainStatusSchema,
+  ExtendRemoteDeviceLeaseRequestSchema,
   GetSessionResponseSchema,
   IngestRequestSchema,
   JobSchema,
+  LeaseRemoteDeviceRequestSchema,
   ListPoolsResponseSchema,
+  RemoteDeviceListSchema,
   SelectAccountRequestSchema,
   SubmitJobRequestSchema,
   fromWireJson,
@@ -68,4 +71,28 @@ it("reads Allot's ingest and Sharkfin's session", () => {
 
   const session = { auth_method: "mtls", identity: { id: "u-1", username: "dev" } };
   expect(toWireJson(GetSessionResponseSchema, fromWireJson(GetSessionResponseSchema, session))).toEqual(session);
+});
+
+it("round-trips Nexus's remote device list, lease and extend bodies", () => {
+  const list: JsonValue = {
+    "devices": [
+      {
+        "id": "rdev_1",
+        "lease": {
+          "lease_id": "l1",
+          "lent_by": "u-1",
+          "last_stream_close": { "reason": "busy", "side": "client", "closed_at": "2026-12-24T04:30:00Z" }
+        },
+        "busy": true
+      },
+      { "id": "rdev_2" }
+    ]
+  };
+  expect(toWireJson(RemoteDeviceListSchema, fromWireJson(RemoteDeviceListSchema, list))).toEqual(list);
+  const lease = { vm_id: "vm-1", ttl_sec: 3600 };
+  expect(toWireJson(LeaseRemoteDeviceRequestSchema, fromWireJson(LeaseRemoteDeviceRequestSchema, lease))).toEqual(lease);
+  const extend = { lease_id: "l1", expires_at: "2026-12-25T04:00:00Z" };
+  expect(toWireJson(ExtendRemoteDeviceLeaseRequestSchema, fromWireJson(ExtendRemoteDeviceLeaseRequestSchema, extend))).toEqual(
+    extend,
+  );
 });

@@ -79,3 +79,27 @@ fn reads_ingest_and_session() {
     assert_eq!(session.expires_at, "2026-12-24T10:00:00Z");
     assert_eq!(session.identity.unwrap().id, "u-1");
 }
+
+#[test]
+fn round_trips_remote_device_bodies() {
+    let body = serde_json::json!({"devices": [
+        {"id": "rdev_1", "busy": true, "lease": {
+            "lease_id": "l1", "lent_by": "u-1",
+            "last_stream_close": {
+                "reason": "busy", "side": "client", "closed_at": "2026-12-24T04:30:00Z"
+            }
+        }},
+        {"id": "rdev_2"}
+    ]});
+    let list: nexus::v1::RemoteDeviceList = from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(to_wire_value(&list).unwrap(), body);
+
+    let body = serde_json::json!({"vm_id": "vm-1", "ttl_sec": 3600});
+    let lease: nexus::v1::LeaseRemoteDeviceRequest = from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(to_wire_value(&lease).unwrap(), body);
+
+    let body = serde_json::json!({"lease_id": "l1", "expires_at": "2026-12-25T04:00:00Z"});
+    let extend: nexus::v1::ExtendRemoteDeviceLeaseRequest =
+        from_wire_json(&body.to_string()).unwrap();
+    assert_eq!(to_wire_value(&extend).unwrap(), body);
+}

@@ -1249,8 +1249,19 @@ pub struct RemoteDevice {
     /// Absent when it is free.
     #[prost(message, optional, tag="7")]
     pub lease: ::core::option::Option<RemoteDeviceLease>,
+    /// Another process on the client's machine holds the device. Advisory: it can
+    /// be stale, and a busy device can still be leased.
+    #[prost(bool, tag="8")]
+    pub busy: bool,
 }
-/// RemoteDeviceLease is the use of a device by one VM or job.
+/// RemoteDeviceList is the answer of GET /v1/remote-devices.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RemoteDeviceList {
+    #[prost(message, repeated, tag="1")]
+    pub devices: ::prost::alloc::vec::Vec<RemoteDevice>,
+}
+/// RemoteDeviceLease is the use of a device by one VM or job. It is the answer
+/// of POST and PATCH /v1/remote-devices/{id}/lease.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoteDeviceLease {
     #[prost(string, tag="1")]
@@ -1269,6 +1280,56 @@ pub struct RemoteDeviceLease {
     pub expires_at: ::prost::alloc::string::String,
     #[prost(string, tag="8")]
     pub endpoint: ::prost::alloc::string::String,
+    /// The device's owner when the owner lent it; empty otherwise.
+    #[prost(string, tag="9")]
+    pub lent_by: ::prost::alloc::string::String,
+    /// Most recent stream close on this lease; absent again once a later stream
+    /// is ready.
+    #[prost(message, optional, tag="10")]
+    pub last_stream_close: ::core::option::Option<RemoteDeviceStreamClose>,
+}
+/// RemoteDeviceStreamClose is why a connection to a leased device ended.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceStreamClose {
+    /// For example "busy", "connection closed" or "stream_ready timeout".
+    #[prost(string, tag="1")]
+    pub reason: ::prost::alloc::string::String,
+    /// Side that closed it: "client", "tcp" or "bridge".
+    #[prost(string, tag="2")]
+    pub side: ::prost::alloc::string::String,
+    /// RFC 3339, UTC.
+    #[prost(string, tag="3")]
+    pub closed_at: ::prost::alloc::string::String,
+}
+/// LeaseRemoteDeviceRequest is the body of POST /v1/remote-devices/{id}/lease.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LeaseRemoteDeviceRequest {
+    /// The lease ends when this VM stops or is deleted.
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// The lease ends when this job ends.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    /// Give ttl_sec or expires_at, not both; at most 7 days.
+    #[prost(int32, tag="3")]
+    pub ttl_sec: i32,
+    /// RFC 3339.
+    #[prost(string, tag="4")]
+    pub expires_at: ::prost::alloc::string::String,
+}
+/// ExtendRemoteDeviceLeaseRequest is the body of PATCH
+/// /v1/remote-devices/{id}/lease. It sets a new expiry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExtendRemoteDeviceLeaseRequest {
+    /// Optional; 409 when it no longer names the device's lease.
+    #[prost(string, tag="1")]
+    pub lease_id: ::prost::alloc::string::String,
+    /// Give ttl_sec or expires_at, not both; at most 7 days.
+    #[prost(int32, tag="2")]
+    pub ttl_sec: i32,
+    /// RFC 3339.
+    #[prost(string, tag="3")]
+    pub expires_at: ::prost::alloc::string::String,
 }
 /// CreateDriveRequest is the body of POST /v1/drives.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
