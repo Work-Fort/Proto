@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Settings and branch rules of a repository on its upstream forge: how they
+// are, how they should be, and the difference (source: Combine
+// internal/infra/httpapi/api_forge.go, internal/domain/forge.go).
+//
+// REST (Combine), under /api/v1/repos/{repo}:
+//   GET .../forge          -> ForgeState
+//   GET .../forge/desired  -> ForgeDesired
+//   PUT .../forge/desired  SetForgeDesiredRequest -> ForgeDesired
+//   GET .../forge/diff     -> ForgeDiff
+//   GET .../forge/history  -> ListForgeDesiredResponse
+//
+// A field that is missing is not known (ForgeState) or not managed
+// (ForgeDesiredSettings), which differs from an empty one. A repeated field
+// can't tell the two apart, so such a list is a google.protobuf.ListValue and
+// its comment names the elements.
+
+// ForgeRepoRef names a repository on a forge.
+message ForgeRepoRef {
+  // Web host, for example "github.com".
+  string host = 1;
+  string owner = 2;
+  string name = 3;
+}
+
+// ForgeState is what the forge says now.
+message ForgeState {
+  // For example "github".
+  string forge = 1;
+  ForgeRepoRef repo = 2;
+  ForgeRepoSettings settings = 3;
+  repeated ForgeBranchRule branch_rules = 4;
+  // "branch_rules" when the rules could not be read at all.
+  repeated string unknown = 5;
+  google.protobuf.Timestamp fetched_at = 6;
+}
+
+// ForgeRepoSettings are the settings of a repository.
+message ForgeRepoSettings {
+  optional string default_branch = 1;
+  optional string description = 2;
+  optional string homepage = 3;
+  // Elements are strings.
+  google.protobuf.ListValue topics = 4;
+  // "merge", "squash" and "rebase". Never empty when known or managed.
+  repeated string merge_methods = 5;
+  optional bool delete_branch_on_merge = 6;
+  // Names of the fields the forge would not show. Refused in desired settings.
+  repeated string unknown = 7;
+}
+
+// ForgeBranchRule protects the branches that match its targets.
+message ForgeBranchRule {
+  string name = 1;
+  // "~DEFAULT_BRANCH", "~ALL" or branch name patterns; a leading "!" excludes.
+  repeated string targets = 2;
+  optional bool require_pull_request = 3;
+  optional int32 required_approvals = 4;
+  // Elements are strings, the names of the checks.
+  google.protobuf.ListValue required_status_checks = 5;
+  optional bool block_force_push = 6;
+  optional bool block_deletion = 7;
+  optional bool linear_history = 8;
+  // Elements are ForgeBypassActor.
+  google.protobuf.ListValue bypass_actors = 9;
+  // Names of the fields the forge would not show.
+  repeated string unknown = 10;
+  // Rules of the forge that have no field here, for example "github:update".
+  // Only sent by Combine.
+  repeated string unmodeled = 11;
+}
+
+// ForgeBypassActor may bypass a branch rule.
+message ForgeBypassActor {
+  // "app", "user", "team", "role", "org_admin" or "deploy_key".
+  string type = 1;
+  // The forge's ID; for a role its name or number. Combine also reads a JSON
+  // number.
+  string id = 2;
+  // "always" (the default) or "pull_request".
+  string mode = 3;
+}
+
+// ForgeDesiredSettings are how a repository should be on its forge.
+message ForgeDesiredSettings {
+  ForgeRepoSettings settings = 1;
+  // Elements are ForgeBranchRule. Missing or null leaves the rules alone; an
+  // empty list means there should be none.
+  google.protobuf.ListValue branch_rules = 2;
+}
+
+// ForgeDesired is one revision of the desired settings. The newest is in force.
+message ForgeDesired {
+  string repo = 1;
+  int64 revision = 2;
+  ForgeDesiredSettings settings = 3;
+  string created_by = 4;
+  string note = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// SetForgeDesiredRequest is the body of PUT .../forge/desired. Unknown keys are
+// refused today; the wire helpers skip them, so check for them before decoding.
+message SetForgeDesiredRequest {
+  // Required. Replaces all.
+  ForgeDesiredSettings settings = 1;
+  string note = 2;
+  // Saves branch rules that would lock Combine out. Super admins only.
+  bool allow_lockout = 3;
+}
+
+// ListForgeDesiredResponse is the answer of GET .../forge/history, newest
+// first.
+message ListForgeDesiredResponse {
+  repeated ForgeDesired revisions = 1;
+}
+
+// ForgeDiff is the answer of GET .../forge/diff.
+message ForgeDiff {
+  string repo = 1;
+  int64 desired_revision = 2;
+  google.protobuf.Timestamp checked_at = 3;
+  string forge = 4;
+  // host/owner/name.
+  string upstream = 5;
+  // The last scheduled check.
+  ForgeDriftReport last_report = 6;
+  repeated ForgeDiffEntry entries = 7;
+  // Entries that differ, are missing or are extra.
+  int32 drifted = 8;
+  // Entries the forge would not show.
+  int32 unknown = 9;
+}
+
+// ForgeDiffEntry compares one managed field.
+message ForgeDiffEntry {
+  // For example "settings.description" or
+  // "branch_rules[protect-trunk].required_approvals".
+  string path = 1;
+  // "match", "differs", "unknown", "missing" or "extra".
+  string status = 2;
+  // Any JSON value, of the field's type.
+  google.protobuf.Value desired = 3;
+  google.protobuf.Value live = 4;
+}
+
+// ForgeDriftReport is the result of a scheduled check.
+message ForgeDriftReport {
+  google.protobuf.Timestamp checked_at = 1;
+  int64 desired_revision = 2;
+  int32 drifted = 3;
+  int32 unknown = 4;
+  string error = 5;
+}

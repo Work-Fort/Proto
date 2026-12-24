@@ -1,0 +1,1 @@
+{"pull_requests":[{"number":"7","title":"Add a file","source_branch":"feat/a","target_branch":"main","status":"open","author":{"id":"usr_1","username":"alice"},"created_at":"2026-12-17T08:30:00Z","updated_at":"2026-12-17T08:30:00Z","base_sha":"00ee","head_sha":"00ff","repo":"sample","review_state":"approved","ci_state":"pending"}]}

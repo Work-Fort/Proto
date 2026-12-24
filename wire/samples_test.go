@@ -113,6 +113,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range combineSettingsSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range combineRepoSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range pylonAdminSamples() {
 		samples[name] = msg
 	}

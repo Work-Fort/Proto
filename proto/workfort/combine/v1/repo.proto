@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/upstream_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Repositories (source: Combine internal/infra/httpapi/api_repos.go). Issues
+// and pull requests are in repo_api.proto and review.proto, branches, commits
+// and files in browse.proto, the upstream in upstream_api.proto.
+//
+// REST (Combine). {repo} may contain slashes:
+//   GET    /api/v1/repos         -> bare array of Repo
+//   POST   /api/v1/repos         CreateRepoRequest -> Repo (201), or
+//                                ImportRepoResponse (201) with upstream set
+//   POST   /api/v1/repos/import  ImportRepoRequest -> ImportRepoResponse (201)
+//   GET    /api/v1/repos/{repo}  -> Repo
+//   PATCH  /api/v1/repos/{repo}  UpdateRepoRequest -> Repo
+//   DELETE /api/v1/repos/{repo}  no bodies
+//
+// The bare array becomes ListReposResponse (docs/service-calls.md, "Bare
+// arrays"). A refused call answers ApiError.
+
+// Repo is a repository as the REST API shows it. Events carry RepositoryInfo.
+message Repo {
+  string name = 1;
+  string description = 2;
+  string project_name = 3;
+  bool private = 4;
+  // Pulls from another repository.
+  bool mirror = 5;
+  bool hidden = 6;
+  // Empty: no upstream.
+  string upstream_url = 7;
+  // Patterns of the branches and tags that sync with the upstream.
+  repeated string upstream_public_branches = 8;
+  repeated string upstream_public_tags = 9;
+  // "off", "manual" or "auto". Empty without an upstream.
+  string upstream_sync_mode = 10;
+  bool upstream_allow_trunk_push = 11;
+  // Unset: never synced.
+  google.protobuf.Timestamp upstream_last_sync_at = 12;
+  // "ok" or "error".
+  string upstream_last_sync_status = 13;
+  string upstream_last_sync_error = 14;
+  // Combine polls the upstream for events.
+  bool upstream_events = 15;
+  // Merge methods that pull requests may use.
+  bool allow_squash_merge = 16;
+  bool allow_merge_commit = 17;
+  bool allow_rebase_merge = 18;
+  google.protobuf.Timestamp created_at = 19;
+  google.protobuf.Timestamp updated_at = 20;
+  bool upstream_allow_trunk_force_push = 21;
+  // Only in the answers of both GET calls. Empty when it can't be read.
+  string default_branch = 22;
+}
+
+// ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
+// caller may read.
+message ListReposResponse {
+  repeated Repo repos = 1;
+}
+
+// CreateRepoRequest is the body of POST /api/v1/repos.
+message CreateRepoRequest {
+  // Required.
+  string name = 1;
+  string description = 2;
+  bool private = 3;
+  string project_name = 4;
+  // OWNER/REPO: also creates the repository on GitHub and tracks it. The
+  // fields below configure that and are refused without it.
+  string upstream = 5;
+  repeated string public_branches = 6;
+  repeated string public_tags = 7;
+  // "off", "manual" or "auto".
+  string sync_mode = 8;
+  bool allow_trunk_push = 9;
+  bool allow_trunk_force_push = 10;
+  bool upstream_events = 11;
+  string release_workflow = 12;
+}
+
+// ImportRepoRequest is the body of POST /api/v1/repos/import: a repository that
+// tracks an existing upstream.
+message ImportRepoRequest {
+  // Required.
+  string name = 1;
+  string upstream_url = 2;
+  string description = 3;
+  string project_name = 4;
+  bool private = 5;
+  bool hidden = 6;
+  repeated string public_branches = 7;
+  repeated string public_tags = 8;
+  // "off", "manual" or "auto".
+  string sync_mode = 9;
+  bool allow_trunk_push = 10;
+  // Lets repository admins force-publish trunk. Also needs allow_trunk_push.
+  bool allow_trunk_force_push = 11;
+  bool upstream_events = 12;
+  // The workflow that builds releases. Empty: "Release".
+  string release_workflow = 13;
+}
+
+// ImportRepoResponse is the answer of POST /api/v1/repos/import, and of POST
+// /api/v1/repos with upstream set.
+message ImportRepoResponse {
+  Repo repo = 1;
+  // The first sync.
+  SyncUpstreamResponse sync = 2;
+}
+
+// UpdateRepoRequest is the body of PATCH /api/v1/repos/{repo}. Missing fields
+// stay as they are.
+message UpdateRepoRequest {
+  optional string description = 1;
+  optional bool private = 2;
+  optional bool hidden = 3;
+  optional string project_name = 4;
+  // At least one merge method must stay allowed (422).
+  optional bool allow_squash_merge = 5;
+  optional bool allow_merge_commit = 6;
+  optional bool allow_rebase_merge = 7;
+}

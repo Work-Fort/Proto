@@ -2014,6 +2014,154 @@ func (x *WebBundleBuild) GetLiveChannels() []string {
 	return nil
 }
 
+// CleanUpWebBundlesResponse lists the bundles that were removed, or would be.
+type CleanUpWebBundlesResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	DryRun bool                   `protobuf:"varint,1,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
+	// How many bundles of each app stay without being promoted.
+	KeepUnpromoted int32               `protobuf:"varint,2,opt,name=keep_unpromoted,json=keepUnpromoted,proto3" json:"keep_unpromoted,omitempty"`
+	FreedBytes     int64               `protobuf:"varint,3,opt,name=freed_bytes,json=freedBytes,proto3" json:"freed_bytes,omitempty"`
+	Removed        []*RemovedWebBundle `protobuf:"bytes,4,rep,name=removed,proto3" json:"removed,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CleanUpWebBundlesResponse) Reset() {
+	*x = CleanUpWebBundlesResponse{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CleanUpWebBundlesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CleanUpWebBundlesResponse) ProtoMessage() {}
+
+func (x *CleanUpWebBundlesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CleanUpWebBundlesResponse.ProtoReflect.Descriptor instead.
+func (*CleanUpWebBundlesResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *CleanUpWebBundlesResponse) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
+}
+
+func (x *CleanUpWebBundlesResponse) GetKeepUnpromoted() int32 {
+	if x != nil {
+		return x.KeepUnpromoted
+	}
+	return 0
+}
+
+func (x *CleanUpWebBundlesResponse) GetFreedBytes() int64 {
+	if x != nil {
+		return x.FreedBytes
+	}
+	return 0
+}
+
+func (x *CleanUpWebBundlesResponse) GetRemoved() []*RemovedWebBundle {
+	if x != nil {
+		return x.Removed
+	}
+	return nil
+}
+
+// RemovedWebBundle is one of them.
+type RemovedWebBundle struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ProjectId  string                 `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	AppId      string                 `protobuf:"bytes,2,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	Digest     string                 `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
+	UploadedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=uploaded_at,json=uploadedAt,proto3" json:"uploaded_at,omitempty"`
+	// Without files that something else still uses.
+	FreedBytes    int64 `protobuf:"varint,5,opt,name=freed_bytes,json=freedBytes,proto3" json:"freed_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemovedWebBundle) Reset() {
+	*x = RemovedWebBundle{}
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemovedWebBundle) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemovedWebBundle) ProtoMessage() {}
+
+func (x *RemovedWebBundle) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemovedWebBundle.ProtoReflect.Descriptor instead.
+func (*RemovedWebBundle) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *RemovedWebBundle) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *RemovedWebBundle) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *RemovedWebBundle) GetDigest() string {
+	if x != nil {
+		return x.Digest
+	}
+	return ""
+}
+
+func (x *RemovedWebBundle) GetUploadedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UploadedAt
+	}
+	return nil
+}
+
+func (x *RemovedWebBundle) GetFreedBytes() int64 {
+	if x != nil {
+		return x.FreedBytes
+	}
+	return 0
+}
+
 // WebBundleError is the body of a refused web bundle request.
 type WebBundleError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2034,7 +2182,7 @@ type WebBundleError struct {
 
 func (x *WebBundleError) Reset() {
 	*x = WebBundleError{}
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[27]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2046,7 +2194,7 @@ func (x *WebBundleError) String() string {
 func (*WebBundleError) ProtoMessage() {}
 
 func (x *WebBundleError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[27]
+	mi := &file_workfort_combine_v1_web_bundle_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2059,7 +2207,7 @@ func (x *WebBundleError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebBundleError.ProtoReflect.Descriptor instead.
 func (*WebBundleError) Descriptor() ([]byte, []int) {
-	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{27}
+	return file_workfort_combine_v1_web_bundle_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *WebBundleError) GetCode() string {
@@ -2255,7 +2403,22 @@ const file_workfort_combine_v1_web_bundle_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +
 	"\x0eWebBundleBuild\x12?\n" +
 	"\areceipt\x18\x01 \x01(\v2%.workfort.combine.v1.WebBundleReceiptR\areceipt\x12#\n" +
-	"\rlive_channels\x18\x02 \x03(\tR\fliveChannels\"\xe6\x01\n" +
+	"\rlive_channels\x18\x02 \x03(\tR\fliveChannels\"\xbf\x01\n" +
+	"\x19CleanUpWebBundlesResponse\x12\x17\n" +
+	"\adry_run\x18\x01 \x01(\bR\x06dryRun\x12'\n" +
+	"\x0fkeep_unpromoted\x18\x02 \x01(\x05R\x0ekeepUnpromoted\x12\x1f\n" +
+	"\vfreed_bytes\x18\x03 \x01(\x03R\n" +
+	"freedBytes\x12?\n" +
+	"\aremoved\x18\x04 \x03(\v2%.workfort.combine.v1.RemovedWebBundleR\aremoved\"\xbe\x01\n" +
+	"\x10RemovedWebBundle\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x15\n" +
+	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x16\n" +
+	"\x06digest\x18\x03 \x01(\tR\x06digest\x12;\n" +
+	"\vuploaded_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"uploadedAt\x12\x1f\n" +
+	"\vfreed_bytes\x18\x05 \x01(\x03R\n" +
+	"freedBytes\"\xe6\x01\n" +
 	"\x0eWebBundleError\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12T\n" +
@@ -2274,7 +2437,7 @@ func file_workfort_combine_v1_web_bundle_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_web_bundle_proto_rawDescData
 }
 
-var file_workfort_combine_v1_web_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_workfort_combine_v1_web_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_workfort_combine_v1_web_bundle_proto_goTypes = []any{
 	(*WebBundleFile)(nil),                   // 0: workfort.combine.v1.WebBundleFile
 	(*WebBundleLaunch)(nil),                 // 1: workfort.combine.v1.WebBundleLaunch
@@ -2303,9 +2466,11 @@ var file_workfort_combine_v1_web_bundle_proto_goTypes = []any{
 	(*ListWebBundleBuildsRequest)(nil),      // 24: workfort.combine.v1.ListWebBundleBuildsRequest
 	(*ListWebBundleBuildsResponse)(nil),     // 25: workfort.combine.v1.ListWebBundleBuildsResponse
 	(*WebBundleBuild)(nil),                  // 26: workfort.combine.v1.WebBundleBuild
-	(*WebBundleError)(nil),                  // 27: workfort.combine.v1.WebBundleError
-	(*timestamppb.Timestamp)(nil),           // 28: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                     // 29: workfort.common.v1.ActorRef
+	(*CleanUpWebBundlesResponse)(nil),       // 27: workfort.combine.v1.CleanUpWebBundlesResponse
+	(*RemovedWebBundle)(nil),                // 28: workfort.combine.v1.RemovedWebBundle
+	(*WebBundleError)(nil),                  // 29: workfort.combine.v1.WebBundleError
+	(*timestamppb.Timestamp)(nil),           // 30: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                     // 31: workfort.common.v1.ActorRef
 }
 var file_workfort_combine_v1_web_bundle_proto_depIdxs = []int32{
 	2,  // 0: workfort.combine.v1.WebBundleLaunch.controls:type_name -> workfort.combine.v1.WebBundleControl
@@ -2313,15 +2478,15 @@ var file_workfort_combine_v1_web_bundle_proto_depIdxs = []int32{
 	1,  // 2: workfort.combine.v1.WebBundleManifest.launch:type_name -> workfort.combine.v1.WebBundleLaunch
 	3,  // 3: workfort.combine.v1.BeginWebBundleUploadRequest.manifest:type_name -> workfort.combine.v1.WebBundleManifest
 	5,  // 4: workfort.combine.v1.BeginWebBundleUploadRequest.owner:type_name -> workfort.combine.v1.UploadOwner
-	28, // 5: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	30, // 5: workfort.combine.v1.BeginWebBundleUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
 	11, // 6: workfort.combine.v1.BeginWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
 	11, // 7: workfort.combine.v1.CompleteWebBundleUploadResponse.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	28, // 8: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
-	28, // 9: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
+	30, // 8: workfort.combine.v1.WebBundleReceipt.uploaded_at:type_name -> google.protobuf.Timestamp
+	30, // 9: workfort.combine.v1.WebBundlePromotion.promoted_at:type_name -> google.protobuf.Timestamp
 	12, // 10: workfort.combine.v1.PromoteWebBundleRequest.target:type_name -> workfort.combine.v1.WebBundleReleaseTarget
 	13, // 11: workfort.combine.v1.PromoteWebBundleResponse.promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	29, // 12: workfort.combine.v1.WebBundleVisibility.updated_by:type_name -> workfort.common.v1.ActorRef
-	28, // 13: workfort.combine.v1.WebBundleVisibility.updated_at:type_name -> google.protobuf.Timestamp
+	31, // 12: workfort.combine.v1.WebBundleVisibility.updated_by:type_name -> workfort.common.v1.ActorRef
+	30, // 13: workfort.combine.v1.WebBundleVisibility.updated_at:type_name -> google.protobuf.Timestamp
 	16, // 14: workfort.combine.v1.GetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
 	16, // 15: workfort.combine.v1.SetWebBundleVisibilityResponse.visibility:type_name -> workfort.combine.v1.WebBundleVisibility
 	23, // 16: workfort.combine.v1.ListPromotedWebBundlesResponse.bundles:type_name -> workfort.combine.v1.PromotedWebBundle
@@ -2329,13 +2494,15 @@ var file_workfort_combine_v1_web_bundle_proto_depIdxs = []int32{
 	1,  // 18: workfort.combine.v1.PromotedWebBundle.launch:type_name -> workfort.combine.v1.WebBundleLaunch
 	26, // 19: workfort.combine.v1.ListWebBundleBuildsResponse.builds:type_name -> workfort.combine.v1.WebBundleBuild
 	11, // 20: workfort.combine.v1.WebBundleBuild.receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	13, // 21: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
-	11, // 22: workfort.combine.v1.WebBundleError.existing_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
-	23, // [23:23] is the sub-list for method output_type
-	23, // [23:23] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	28, // 21: workfort.combine.v1.CleanUpWebBundlesResponse.removed:type_name -> workfort.combine.v1.RemovedWebBundle
+	30, // 22: workfort.combine.v1.RemovedWebBundle.uploaded_at:type_name -> google.protobuf.Timestamp
+	13, // 23: workfort.combine.v1.WebBundleError.current_promotion:type_name -> workfort.combine.v1.WebBundlePromotion
+	11, // 24: workfort.combine.v1.WebBundleError.existing_receipt:type_name -> workfort.combine.v1.WebBundleReceipt
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_web_bundle_proto_init() }
@@ -2351,7 +2518,7 @@ func file_workfort_combine_v1_web_bundle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_web_bundle_proto_rawDesc), len(file_workfort_combine_v1_web_bundle_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   28,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

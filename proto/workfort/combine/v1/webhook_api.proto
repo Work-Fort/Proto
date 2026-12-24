@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Webhooks of a repository (source: Combine
+// internal/infra/httpapi/api_webhooks.go and api_webhook_redeliver.go). The
+// payloads they send are in webhook.proto.
+//
+// REST (Combine), under /api/v1/repos/{repo}/webhooks:
+//   GET    ...       -> bare array of RepoWebhook
+//   POST   ...       CreateRepoWebhookRequest -> RepoWebhook (201)
+//   GET    .../{id}  -> RepoWebhook
+//   PATCH  .../{id}  UpdateRepoWebhookRequest -> RepoWebhook
+//   DELETE .../{id}  no bodies
+//   POST   .../{id}/deliveries/redeliver?failed=true&since=<RFC 3339>
+//                    -> RedeliverFailedWebhooksResponse
+//   POST   .../{id}/deliveries/{delivery_id}/redeliver
+//                    -> RedeliverWebhookResponse
+//
+// The bare array becomes ListRepoWebhooksResponse (docs/service-calls.md, "Bare
+// arrays"). Both redeliver calls read no body.
+
+// RepoWebhook is a webhook of a repository.
+message RepoWebhook {
+  int64 id = 1;
+  string url = 2;
+  // Combine's own event names: "push", "branch_tag_create",
+  // "branch_tag_delete", "collaborator", "repository",
+  // "repository_visibility_change", "issue_opened", "issue_status_changed",
+  // "issue_closed", "issue_comment", "pull_request_opened",
+  // "pull_request_closed", "pull_request_merged" or "pull_request_review".
+  repeated string events = 3;
+  // "json" or "form".
+  string content_type = 4;
+  // "legacy" (Combine's own payload) or "standard" (Standard Webhooks, only as
+  // "json").
+  string format = 5;
+  bool active = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// ListRepoWebhooksResponse wraps the answer of GET .../webhooks.
+message ListRepoWebhooksResponse {
+  repeated RepoWebhook webhooks = 1;
+}
+
+// CreateRepoWebhookRequest is the body of POST .../webhooks. See RepoWebhook
+// for the values.
+message CreateRepoWebhookRequest {
+  // Required.
+  string url = 1;
+  // At least one.
+  repeated string events = 2;
+  // Empty: "json".
+  string content_type = 3;
+  // Unset: "legacy". Empty is refused.
+  optional string format = 4;
+  // Unset means true.
+  optional bool active = 5;
+}
+
+// UpdateRepoWebhookRequest is the body of PATCH .../webhooks/{id}. Missing
+// fields stay as they are.
+message UpdateRepoWebhookRequest {
+  optional string url = 1;
+  // Replaces all. Elements are strings. A missing list stays as it is and an
+  // empty one empties it, which a repeated field can't tell apart.
+  google.protobuf.ListValue events = 2;
+  optional string content_type = 3;
+  optional string format = 4;
+  optional bool active = 5;
+}
+
+// RedeliverWebhookResponse is the answer after one delivery was sent again. It
+// is 200 also when the receiver refused it.
+message RedeliverWebhookResponse {
+  // UUID of the new delivery.
+  string delivery_id = 1;
+  // UUID of the old one.
+  string redelivered_from = 2;
+  bool success = 3;
+  // HTTP status of the receiver, 0 without an answer.
+  int32 response_status = 4;
+  // Why there was no answer.
+  string error = 5;
+}
+
+// RedeliverFailedWebhooksResponse counts the failed deliveries that were sent
+// again.
+message RedeliverFailedWebhooksResponse {
+  // Accepted by the receiver.
+  int32 sent = 1;
+  // Already sent again before this call.
+  int32 skipped = 2;
+  // Failed again.
+  int32 failed = 3;
+  // Left for another call.
+  int32 remaining = 4;
+  // Only with status 500: it stopped early, and the counts say how far it got.
+  string error = 5;
+}

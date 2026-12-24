@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/browse.proto";
+import "workfort/combine/v1/repo_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Merging and reviewing pull requests, and the lists of issues, comments and
+// pull requests (source: Combine internal/infra/httpapi/api_pulls.go,
+// api_reviews.go, api_issues.go and api_browse.go). The elements and the calls
+// that change them are in repo_api.proto.
+//
+// REST (Combine):
+//   GET  /api/v1/pulls     -> bare array of PullRequest, over all repositories
+//                          (?status=, ?repo=, ?q=, ?page=, ?limit=; the header
+//                          X-Total-Count has the number of all matches)
+// and under /api/v1/repos/{repo}:
+//   GET  .../issues                    -> bare array of Issue
+//                                      (?status=, ?label=, ?assignee=)
+//   GET  .../issues/{number}/comments  -> bare array of IssueComment
+//   GET  .../pulls                     -> bare array of PullRequest
+//                                      (?status=, ?author=)
+//   GET  .../pulls/{number}/commits    -> bare array of RepoCommit
+//                                      (browse.proto)
+//   GET  .../pulls/{number}/diff       -> text, or RepoDiff (browse.proto)
+//   GET  .../pulls/{number}/files      -> bare array of PullRequestFile
+//   POST .../pulls/{number}/merge      MergePullRequestRequest -> PullRequest
+//   GET  .../pulls/{number}/reviews    -> bare array of PullRequestReview
+//   POST .../pulls/{number}/reviews    SubmitPullRequestReviewRequest
+//                                      -> PullRequestReview (201)
+//
+// The bare arrays become the List...Response messages (docs/service-calls.md,
+// "Bare arrays").
+
+// ListIssuesResponse wraps the answer of GET .../issues.
+message ListIssuesResponse {
+  repeated Issue issues = 1;
+}
+
+// ListIssueCommentsResponse wraps the answer of GET
+// .../issues/{number}/comments.
+message ListIssueCommentsResponse {
+  repeated IssueComment comments = 1;
+}
+
+// ListPullRequestsResponse wraps the answers of GET .../pulls and GET
+// /api/v1/pulls.
+message ListPullRequestsResponse {
+  repeated PullRequest pull_requests = 1;
+}
+
+// ListPullRequestCommitsResponse wraps the answer of GET
+// .../pulls/{number}/commits.
+message ListPullRequestCommitsResponse {
+  repeated RepoCommit commits = 1;
+}
+
+// PullRequestFile is a file that a pull request changes.
+message PullRequestFile {
+  string filename = 1;
+  // Set for a rename.
+  string old_path = 2;
+  int32 additions = 3;
+  int32 deletions = 4;
+  // As in DiffFile.
+  string status = 5;
+  bool is_binary = 6;
+  bool is_truncated = 7;
+}
+
+// ListPullRequestFilesResponse wraps the answer of GET
+// .../pulls/{number}/files.
+message ListPullRequestFilesResponse {
+  repeated PullRequestFile files = 1;
+}
+
+// MergePullRequestRequest is the body of POST .../pulls/{number}/merge.
+message MergePullRequestRequest {
+  // "merge", "squash" or "rebase". Required.
+  string merge_method = 1;
+  // Commit message. Empty: written by Combine.
+  string message = 2;
+}
+
+// SubmitPullRequestReviewRequest is the body of POST
+// .../pulls/{number}/reviews.
+message SubmitPullRequestReviewRequest {
+  // "approved", "changes_requested" or "commented". Required.
+  string state = 1;
+  string body = 2;
+  repeated NewReviewComment comments = 3;
+}
+
+// NewReviewComment is a comment on a line, sent with a review.
+message NewReviewComment {
+  string path = 1;
+  int32 line = 2;
+  // "left" or "right". Empty: "right".
+  string side = 3;
+  string body = 4;
+}
+
+// PullRequestReview is a review of a pull request. Events carry ReviewInfo.
+message PullRequestReview {
+  int64 id = 1;
+  UserRef author = 2;
+  // As in SubmitPullRequestReviewRequest.
+  string state = 3;
+  string body = 4;
+  repeated ReviewComment comments = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// ReviewComment is a comment on a line.
+message ReviewComment {
+  int64 id = 1;
+  string path = 2;
+  int32 line = 3;
+  string side = 4;
+  string body = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// ListPullRequestReviewsResponse wraps the answer of GET
+// .../pulls/{number}/reviews.
+message ListPullRequestReviewsResponse {
+  repeated PullRequestReview reviews = 1;
+}
