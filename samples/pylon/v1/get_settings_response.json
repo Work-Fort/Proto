@@ -1,0 +1,1 @@
+{"settings":{"fort_name":"Example Fort","poll_interval":"10s","probe_timeout":"5s","route_private_addresses":["10.20.0.5","fd00:20::5"],"app_domain":"apps.example"}}

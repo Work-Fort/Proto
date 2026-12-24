@@ -1913,6 +1913,96 @@ pub struct ServiceDisconnected {
     #[prost(message, optional, tag="9")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Runtime settings: what an operator can change while Pylon runs. Pylon stores
+// them in its database and applies a change without a restart. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//    GET   /api/admin/settings  -> GetSettingsResponse
+//    PATCH /api/admin/settings  PatchSettingsRequest -> PatchSettingsResponse
+//
+// Before these types, both calls answered with the bare fields of Settings,
+// not under "settings". The PATCH body has the same form as before.
+//
+// Bootstrap settings aren't here: listen addresses, file paths, OIDC, and the
+// Hive URL and certificates. Pylon needs those to start, so they stay in its
+// flags and environment.
+
+/// Settings are all runtime settings, as they are now. ProtoJSON leaves out
+/// empty fields, so a missing field means empty.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Settings {
+    /// Display name of the fort, shown in GET /api/discovery. Empty: the fort has
+    /// no name, and discovery leaves it out.
+    #[prost(string, tag="1")]
+    pub fort_name: ::prost::alloc::string::String,
+    /// Time between two polls of the services, as a Go duration string (for
+    /// example "10s", "1m30s"). Always positive.
+    #[prost(string, tag="2")]
+    pub poll_interval: ::prost::alloc::string::String,
+    /// How long one health probe of a service may take, as a Go duration string.
+    /// Always positive.
+    #[prost(string, tag="3")]
+    pub probe_timeout: ::prost::alloc::string::String,
+    /// Private IP addresses of this host that route listeners (Listener in
+    /// route.proto) may bind besides loopback, without a port
+    /// (for example "10.20.0.5", "fd00:20::5"). Private means RFC 1918 or IPv6
+    /// unique local. Empty: loopback only.
+    #[prost(string, repeated, tag="4")]
+    pub route_private_addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The domain that app origins sit under (for example "apps.example"): the
+    /// host of a ticket route is exactly one label followed by "." and this
+    /// domain. In the form of CreateAppLaunchResponse.app_domain
+    /// (app_access.proto): a lowercase host name only, without scheme, port,
+    /// wildcard or leading or trailing dot. Empty turns app launch off.
+    #[prost(string, tag="5")]
+    pub app_domain: ::prost::alloc::string::String,
+}
+/// GetSettingsResponse is the answer of GET /api/admin/settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<Settings>,
+}
+/// PatchSettingsRequest changes only the settings it names; an absent field is
+/// unchanged. A field that is present but empty sets the empty value, where
+/// Settings allows one. If any value isn't valid, Pylon refuses the request and
+/// changes nothing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchSettingsRequest {
+    /// See Settings.fort_name. "" removes the name.
+    #[prost(string, optional, tag="1")]
+    pub fort_name: ::core::option::Option<::prost::alloc::string::String>,
+    /// See Settings.poll_interval. Can't be empty.
+    #[prost(string, optional, tag="2")]
+    pub poll_interval: ::core::option::Option<::prost::alloc::string::String>,
+    /// See Settings.probe_timeout. Can't be empty.
+    #[prost(string, optional, tag="3")]
+    pub probe_timeout: ::core::option::Option<::prost::alloc::string::String>,
+    /// Replaces the whole list. A message, because a plain list can't tell
+    /// "unchanged" from "empty": absent leaves the list unchanged, and {} empties
+    /// it.
+    #[prost(message, optional, tag="4")]
+    pub route_private_addresses: ::core::option::Option<RoutePrivateAddresses>,
+    /// See Settings.app_domain. "" turns app launch off.
+    #[prost(string, optional, tag="5")]
+    pub app_domain: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RoutePrivateAddresses is a complete new list for
+/// Settings.route_private_addresses.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RoutePrivateAddresses {
+    /// See Settings.route_private_addresses. Empty: loopback only.
+    #[prost(string, repeated, tag="1")]
+    pub addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// PatchSettingsResponse is all settings after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchSettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<Settings>,
+}
 /// ThemeUpdated is the `theme.updated` event.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ThemeUpdated {
