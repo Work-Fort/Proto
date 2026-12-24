@@ -239,6 +239,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/team_record.json` | `workfort.hive.v1.TeamRecord` (`GET /v1/teams/{id}`) |
 | `hive/v1/project_record.json` | `workfort.hive.v1.ProjectRecord` (`GET /v1/projects/{id}`) |
 | `hive/v1/task_record.json` | `workfort.hive.v1.TaskRecord` (`GET /v1/tasks/{id}`) |
+| `nexus/v1/replace_vm_env_request.json` | `workfort.nexus.v1.ReplaceVmEnvRequest` (`PUT /v1/vms/{id}/env`: removes every variable) |
+| `nexus/v1/set_vm_resources_request.json` | `workfort.nexus.v1.SetVmResourcesRequest` (`PUT /v1/vms/{id}/resources`: no CPU limit, memory unchanged) |
+| `nexus/v1/drive_snapshot.json` | `workfort.nexus.v1.DriveSnapshot` (`GET /v1/drive-snapshots/{id}`: a deleted snapshot of a deleted drive) |
+| `nexus/v1/update_drive_snapshot_schedule_request.json` | `workfort.nexus.v1.UpdateDriveSnapshotScheduleRequest` (`PATCH /v1/drive-snapshot-schedules/{id}`: paused, new selector, no age limit) |
+| `nexus/v1/virtual_network.json` | `workfort.nexus.v1.VirtualNetwork` (`GET /v1/networks/{id}`: with a port range rule) |
+| `nexus/v1/image_task.json` | `workfort.nexus.v1.ImageTask` (`GET /v1/images/tasks/{id}`: a finished sync from another node) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |

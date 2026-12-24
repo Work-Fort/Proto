@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Host devices: devices of the node that a VM can use (source: Nexus
+// internal/infra/httpapi/handler.go). Devices bridged from client machines are
+// RemoteDevice in vm_api.proto. {id} is an ID or a name.
+//
+// REST (Nexus):
+//   GET    /v1/devices              -> bare array of HostDevice
+//   POST   /v1/devices              CreateHostDeviceRequest -> HostDevice (201)
+//   GET    /v1/devices/{id}         -> HostDevice
+//   DELETE /v1/devices/{id}         no bodies
+//   POST   /v1/devices/{id}/attach  AttachHostDeviceRequest
+//                                   -> VmOperationStatus (vm_api.proto)
+//   POST   /v1/devices/{id}/detach  no body -> VmOperationStatus
+//
+// The bare array becomes ListHostDevicesResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// HostDevice maps a device of the node into a VM.
+message HostDevice {
+  string id = 1;
+  string name = 2;
+  // Device path on the node, or a CDI device name.
+  string host_path = 3;
+  string container_path = 4;
+  // Any of "r", "w" and "m" together.
+  string permissions = 5;
+  // Numeric group in the VM.
+  uint32 gid = 6;
+  // Empty when it is not attached.
+  string vm_id = 7;
+  // RFC 3339.
+  string created_at = 8;
+}
+
+// ListHostDevicesResponse is the wrapper that GET /v1/devices moves to.
+message ListHostDevicesResponse {
+  repeated HostDevice devices = 1;
+}
+
+// CreateHostDeviceRequest is the body of POST /v1/devices. See HostDevice for
+// the fields.
+message CreateHostDeviceRequest {
+  // Not empty.
+  string name = 1;
+  // Not empty.
+  string host_path = 2;
+  // Required key. For a CDI device it may be empty, which means host_path.
+  optional string container_path = 3;
+  // Required key. For a CDI device it may be empty, which means "rwm".
+  optional string permissions = 4;
+  uint32 gid = 5;
+}
+
+// AttachHostDeviceRequest is the body of POST /v1/devices/{id}/attach.
+message AttachHostDeviceRequest {
+  // Required: VM ID or name.
+  string vm_id = 1;
+}

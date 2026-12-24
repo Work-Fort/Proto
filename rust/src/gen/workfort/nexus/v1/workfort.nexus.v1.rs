@@ -276,273 +276,78 @@ pub struct JobRemoteStatus {
     #[prost(string, tag="11")]
     pub currency: ::prost::alloc::string::String,
 }
-// Nexus compute job events (Standard Webhooks `job.*` payloads, Nexus
-// v0.44.0+). Jobs are workflow-agnostic: callers correlate through `owner`,
-// `labels` and `metadata`. States, lanes and outcomes are open lowercase
-// strings so new values never require a schema change.
+// Host devices: devices of the node that a VM can use (source: Nexus
+// internal/infra/httpapi/handler.go). Devices bridged from client machines are
+// RemoteDevice in vm_api.proto. {id} is an ID or a name.
+//
+// REST (Nexus):
+//    GET    /v1/devices              -> bare array of HostDevice
+//    POST   /v1/devices              CreateHostDeviceRequest -> HostDevice (201)
+//    GET    /v1/devices/{id}         -> HostDevice
+//    DELETE /v1/devices/{id}         no bodies
+//    POST   /v1/devices/{id}/attach  AttachHostDeviceRequest
+//                                    -> VmOperationStatus (vm_api.proto)
+//    POST   /v1/devices/{id}/detach  no body -> VmOperationStatus
+//
+// The bare array becomes ListHostDevicesResponse (docs/service-calls.md, "Bare
+// arrays").
 
-/// JobLinks points at the job in the Nexus API and web UI.
+/// HostDevice maps a device of the node into a VM.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct JobLinks {
+pub struct HostDevice {
     #[prost(string, tag="1")]
-    pub api: ::prost::alloc::string::String,
+    pub id: ::prost::alloc::string::String,
     #[prost(string, tag="2")]
-    pub web: ::prost::alloc::string::String,
+    pub name: ::prost::alloc::string::String,
+    /// Device path on the node, or a CDI device name.
+    #[prost(string, tag="3")]
+    pub host_path: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub container_path: ::prost::alloc::string::String,
+    /// Any of "r", "w" and "m" together.
+    #[prost(string, tag="5")]
+    pub permissions: ::prost::alloc::string::String,
+    /// Numeric group in the VM.
+    #[prost(uint32, tag="6")]
+    pub gid: u32,
+    /// Empty when it is not attached.
+    #[prost(string, tag="7")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="8")]
+    pub created_at: ::prost::alloc::string::String,
 }
-/// ArtifactRef is one artifact collected from a job.
+/// ListHostDevicesResponse is the wrapper that GET /v1/devices moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListHostDevicesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub devices: ::prost::alloc::vec::Vec<HostDevice>,
+}
+/// CreateHostDeviceRequest is the body of POST /v1/devices. See HostDevice for
+/// the fields.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ArtifactRef {
+pub struct CreateHostDeviceRequest {
+    /// Not empty.
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-    /// Size in bytes. ProtoJSON serializes int64 as a JSON string (for example
-    /// "1048576"); decoders accept both strings and numbers.
-    #[prost(int64, tag="2")]
-    pub bytes: i64,
-    /// Lowercase hex SHA-256 digest.
-    #[prost(string, tag="3")]
-    pub sha256: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
-    pub url: ::prost::alloc::string::String,
-}
-/// JobSubmitted is the `job.submitted` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct JobSubmitted {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque job ID.
+    /// Not empty.
     #[prost(string, tag="2")]
-    pub job_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub owner: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="4")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Open lowercase state (for example "queued").
-    #[prost(string, tag="5")]
-    pub state: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
-    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
-    pub links: ::core::option::Option<JobLinks>,
-    #[prost(int32, tag="8")]
-    pub priority: i32,
-    /// Open scheduling lane (for example "main", "background", "build",
-    /// "cluster").
-    #[prost(string, tag="9")]
-    pub lane: ::prost::alloc::string::String,
-    #[prost(int32, tag="10")]
-    pub attempt: i32,
-    /// Job ID this job retries, when it is a retry.
-    #[prost(string, tag="11")]
-    pub retry_of: ::prost::alloc::string::String,
-    /// Schemaless escape hatch.
-    #[prost(message, optional, tag="12")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    pub host_path: ::prost::alloc::string::String,
+    /// Required key. For a CDI device it may be empty, which means host_path.
+    #[prost(string, optional, tag="3")]
+    pub container_path: ::core::option::Option<::prost::alloc::string::String>,
+    /// Required key. For a CDI device it may be empty, which means "rwm".
+    #[prost(string, optional, tag="4")]
+    pub permissions: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(uint32, tag="5")]
+    pub gid: u32,
 }
-/// JobStarted is the `job.started` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct JobStarted {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque job ID.
-    #[prost(string, tag="2")]
-    pub job_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub owner: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="4")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Open lowercase state (for example "running").
-    #[prost(string, tag="5")]
-    pub state: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
-    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
-    pub links: ::core::option::Option<JobLinks>,
-    #[prost(int32, tag="8")]
-    pub attempt: i32,
-    /// Open scheduling lane.
-    #[prost(string, tag="9")]
-    pub lane: ::prost::alloc::string::String,
-    /// Schemaless escape hatch.
-    #[prost(message, optional, tag="10")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-    /// Build profile runtime that ran the job (for example "podman" or
-    /// "cloud:burst"); empty for the default runtime.
-    #[prost(string, tag="11")]
-    pub runtime: ::prost::alloc::string::String,
-    /// Cloud pool the job runs in; empty for a local job.
-    #[prost(string, tag="12")]
-    pub cloud_pool: ::prost::alloc::string::String,
-}
-/// JobStepFinished is the `job.step_finished` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct JobStepFinished {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque job ID.
-    #[prost(string, tag="2")]
-    pub job_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub owner: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="4")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Open lowercase job state.
-    #[prost(string, tag="5")]
-    pub state: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
-    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
-    pub links: ::core::option::Option<JobLinks>,
-    /// Zero-based step index.
-    #[prost(int32, tag="8")]
-    pub step_index: i32,
-    /// Step name.
-    #[prost(string, tag="9")]
-    pub step: ::prost::alloc::string::String,
-    /// Tool the step ran.
-    #[prost(string, tag="10")]
-    pub tool: ::prost::alloc::string::String,
-    /// Open lowercase outcome: "ok", "failed", "guard", "guard_unreadable",
-    /// "timeout", "stalled", "cancelled", "skipped".
-    #[prost(string, tag="11")]
-    pub outcome: ::prost::alloc::string::String,
-    /// Process exit code. Explicit presence keeps exit code 0 distinct from an
-    /// absent exit code (for example a skipped step).
-    #[prost(int32, optional, tag="12")]
-    pub exit_code: ::core::option::Option<i32>,
-    #[prost(string, tag="13")]
-    pub error: ::prost::alloc::string::String,
-    /// Evaluated skip condition: "true", "false" or "error: ...".
-    #[prost(string, tag="14")]
-    pub skip_when: ::prost::alloc::string::String,
-    /// Evaluated pass condition: "true", "false" or "error: ...".
-    #[prost(string, tag="15")]
-    pub pass_when: ::prost::alloc::string::String,
-    /// Schemaless per-step tool output.
-    #[prost(message, optional, tag="16")]
-    pub output: ::core::option::Option<::pbjson_types::Struct>,
-    /// Schemaless escape hatch.
-    #[prost(message, optional, tag="17")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-}
-/// JobArtifactsReady is the `job.artifacts_ready` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct JobArtifactsReady {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque job ID.
-    #[prost(string, tag="2")]
-    pub job_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub owner: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="4")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Open lowercase state (for example "collecting").
-    #[prost(string, tag="5")]
-    pub state: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
-    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
-    pub links: ::core::option::Option<JobLinks>,
-    /// Commit the artifacts were built from.
-    #[prost(string, tag="8")]
-    pub commit: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="9")]
-    pub artifacts: ::prost::alloc::vec::Vec<ArtifactRef>,
-    /// Total artifact size in bytes. ProtoJSON serializes int64 as a JSON
-    /// string; decoders accept both strings and numbers.
-    #[prost(int64, tag="10")]
-    pub artifact_bytes: i64,
-    /// Schemaless escape hatch.
-    #[prost(message, optional, tag="11")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-}
-/// JobFinished is the `job.finished` event.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct JobFinished {
-    #[prost(message, optional, tag="1")]
-    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
-    /// Opaque job ID.
-    #[prost(string, tag="2")]
-    pub job_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub owner: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="4")]
-    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// Open lowercase terminal state: "done", "failed", "cancelled".
-    #[prost(string, tag="5")]
-    pub state: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
-    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
-    pub links: ::core::option::Option<JobLinks>,
-    #[prost(string, tag="8")]
-    pub error: ::prost::alloc::string::String,
-    /// Human-readable failure detail (for example "step 0 exited 3"); empty on
-    /// success.
-    #[prost(string, tag="9")]
-    pub error_detail: ::prost::alloc::string::String,
-    /// Schemaless escape hatch.
-    #[prost(message, optional, tag="10")]
-    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
-    /// What the output sink returned for the job's uploaded outputs. Set only
-    /// when the job had an output sink and the upload succeeded.
-    #[prost(message, optional, tag="11")]
-    pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
-    /// Build profile runtime that ran the job (for example "podman" or
-    /// "cloud:burst"); empty for the default runtime.
-    #[prost(string, tag="12")]
-    pub runtime: ::prost::alloc::string::String,
-    /// Cloud pool the job ran in; empty for a local job.
-    #[prost(string, tag="13")]
-    pub cloud_pool: ::prost::alloc::string::String,
-    /// Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
-    /// Fields 14 to 19 are left free for other event fields.
-    #[deprecated]
-    #[prost(message, optional, tag="20")]
-    pub bundle_receipt: ::core::option::Option<super::super::combine::v1::WebBundleReceipt>,
-}
-/// OutputSinkReceipt is what an output sink returned after Nexus uploaded a
-/// job's outputs to it, passed on unchanged.
+/// AttachHostDeviceRequest is the body of POST /v1/devices/{id}/attach.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct OutputSinkReceipt {
-    /// Sink type that produced the receipt; the same value as
-    /// JobOutputSink.type.
+pub struct AttachHostDeviceRequest {
+    /// Required: VM ID or name.
     #[prost(string, tag="1")]
-    pub r#type: ::prost::alloc::string::String,
-    /// Opaque reference to the stored result that only the sink type
-    /// interprets (for example an upload or build ID).
-    #[prost(string, tag="2")]
-    pub r#ref: ::prost::alloc::string::String,
-    /// Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
-    /// sink type.
-    #[prost(string, tag="3")]
-    pub digest: ::prost::alloc::string::String,
-}
-/// JobOutputSink says where Nexus uploads a job's outputs once its last step
-/// succeeds. Nexus uploads with its own identity, so build scripts never see
-/// the target or any credentials. It names no channel: uploading never changes
-/// what is live.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct JobOutputSink {
-    /// Open lowercase sink type (for example "blob-store"). The type defines how
-    /// target is read and what the receipt holds.
-    #[prost(string, tag="1")]
-    pub r#type: ::prost::alloc::string::String,
-    /// Legacy, do not use; see target. Nexus never reads or writes it.
-    #[deprecated]
-    #[prost(string, tag="2")]
-    pub project_id: ::prost::alloc::string::String,
-    /// Legacy, do not use; see target. Nexus never reads or writes it.
-    #[deprecated]
-    #[prost(string, tag="3")]
-    pub game_id: ::prost::alloc::string::String,
-    /// Names of the job outputs to upload.
-    #[prost(string, repeated, tag="4")]
-    pub output_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Opaque reference to the resource the outputs go to. Only the sink type
-    /// interprets it; Nexus passes it on unchanged.
-    #[prost(string, tag="5")]
-    pub target: ::prost::alloc::string::String,
+    pub vm_id: ::prost::alloc::string::String,
 }
 /// VmRef identifies a Nexus VM or worker and its current state.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1531,6 +1336,719 @@ pub struct ReplayWebhookResponse {
     #[prost(int32, tag="2")]
     pub queued: i32,
 }
+// Drive settings, drive snapshots and snapshot schedules (source: Nexus
+// internal/infra/httpapi/handler.go, drive_snapshots.go,
+// drive_snapshot_schedules.go and drive_snapshot_space.go). Drive and the other
+// drive bodies are in vm_api.proto. Times are RFC 3339 text and durations Go
+// durations such as "24h". {id} of a drive or schedule is an ID or a name.
+//
+// REST (Nexus):
+//    PUT    /v1/drives/{id}/owner              SetDriveOwnerRequest -> Drive
+//    PUT    /v1/drives/{id}/pin-hot            SetDrivePinHotRequest -> Drive
+//    PUT    /v1/drives/{id}/snapshot-space     SetDriveSnapshotSpaceRequest
+//                                              -> Drive
+//    POST   /v1/drives/{id}/stage-hot          no body -> Drive
+//    GET    /v1/drive-snapshots?drive=&deleted=
+//                                              -> bare array of DriveSnapshot
+//    POST   /v1/drive-snapshots                CreateDriveSnapshotRequest
+//                                              -> DriveSnapshot (201)
+//    GET    /v1/drive-snapshots/{id}           -> DriveSnapshot
+//    PATCH  /v1/drive-snapshots/{id}           UpdateDriveSnapshotRequest
+//                                              -> DriveSnapshot
+//    DELETE /v1/drive-snapshots/{id}           no bodies
+//    POST   /v1/drive-snapshots/{id}/restore   RestoreDriveSnapshotRequest
+//                                              -> Drive (201)
+//    POST   /v1/drive-snapshots/{id}/rollback  no body
+//                                              -> RollbackDriveSnapshotResponse
+//    GET    /v1/drive-snapshot-schedules       -> bare array of
+//                                              DriveSnapshotSchedule
+//    POST   /v1/drive-snapshot-schedules       CreateDriveSnapshotScheduleRequest
+//                                              -> DriveSnapshotSchedule (201)
+//    GET    /v1/drive-snapshot-schedules/{id}  -> DriveSnapshotSchedule
+//    PATCH  /v1/drive-snapshot-schedules/{id}  UpdateDriveSnapshotScheduleRequest
+//                                              -> DriveSnapshotSchedule
+//    DELETE /v1/drive-snapshot-schedules/{id}?snapshots=keep|delete
+//                                              no bodies
+//
+// The bare arrays become ListDriveSnapshotsResponse and
+// ListDriveSnapshotSchedulesResponse (docs/service-calls.md, "Bare arrays").
+
+/// SetDriveOwnerRequest is the body of PUT /v1/drives/{id}/owner.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetDriveOwnerRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub owner: ::prost::alloc::string::String,
+    /// Replaces the drive's tags; without it they are removed.
+    #[prost(string, repeated, tag="2")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SetDrivePinHotRequest is the body of PUT /v1/drives/{id}/pin-hot.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetDrivePinHotRequest {
+    /// Required, so false is sent. True keeps the drive on the hot tier.
+    #[prost(bool, optional, tag="1")]
+    pub pin_hot: ::core::option::Option<bool>,
+}
+/// SetDriveSnapshotSpaceRequest is the body of PUT
+/// /v1/drives/{id}/snapshot-space.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetDriveSnapshotSpaceRequest {
+    /// Required, so 0 is sent. How much the drive's snapshots may hold beyond its
+    /// size; 0 means the drive's size. A JSON string in ProtoJSON.
+    #[prost(int64, optional, tag="1")]
+    pub bytes: ::core::option::Option<i64>,
+}
+/// DriveSnapshot is a read-only snapshot of a drive. It outlives the drive.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DriveSnapshot {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// As it was when the drive was deleted.
+    #[prost(string, tag="3")]
+    pub drive_name: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub drive_deleted: bool,
+    #[prost(string, tag="5")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Owner and tags recorded from the drive.
+    #[prost(string, tag="6")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="7")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Size of the drive when the snapshot was taken.
+    #[prost(int64, tag="8")]
+    pub size_bytes: i64,
+    /// Unique among the drive's live snapshots.
+    #[prost(string, tag="9")]
+    pub name: ::prost::alloc::string::String,
+    /// Open: "manual", "scheduled", "pre-rollback", "pre-offload" or
+    /// "pre-delete".
+    #[prost(string, tag="10")]
+    pub kind: ::prost::alloc::string::String,
+    /// Schedule that took it.
+    #[prost(string, tag="11")]
+    pub schedule_id: ::prost::alloc::string::String,
+    #[prost(string, tag="12")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="13")]
+    pub created_by: ::prost::alloc::string::String,
+    /// When retention may remove it. Empty: never.
+    #[prost(string, tag="14")]
+    pub expires_at: ::prost::alloc::string::String,
+    /// Measured bytes that only this snapshot holds.
+    #[prost(int64, tag="15")]
+    pub exclusive_bytes: i64,
+    /// Set on the record of a deleted snapshot, as are the next two.
+    #[prost(string, tag="16")]
+    pub deleted_at: ::prost::alloc::string::String,
+    #[prost(string, tag="17")]
+    pub deleted_by: ::prost::alloc::string::String,
+    /// Open: "admin", "retention" or "schedule-deleted".
+    #[prost(string, tag="18")]
+    pub delete_reason: ::prost::alloc::string::String,
+}
+/// ListDriveSnapshotsResponse is the wrapper that GET /v1/drive-snapshots moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDriveSnapshotsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub snapshots: ::prost::alloc::vec::Vec<DriveSnapshot>,
+}
+/// CreateDriveSnapshotRequest is the body of POST /v1/drive-snapshots.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateDriveSnapshotRequest {
+    /// Required: drive ID or name.
+    #[prost(string, tag="1")]
+    pub drive: ::prost::alloc::string::String,
+    /// Default: "manual-" and the time.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Lets retention remove the snapshot this long after it is taken. Empty:
+    /// never.
+    #[prost(string, tag="3")]
+    pub expires_in: ::prost::alloc::string::String,
+}
+/// UpdateDriveSnapshotRequest is the body of PATCH /v1/drive-snapshots/{id}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateDriveSnapshotRequest {
+    /// Required: a time, or "never". Empty also means never.
+    #[prost(string, optional, tag="1")]
+    pub expires_at: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RestoreDriveSnapshotRequest is the body of POST
+/// /v1/drive-snapshots/{id}/restore. It describes the new drive.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RestoreDriveSnapshotRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Default: the source drive's. Required once that drive was deleted.
+    #[prost(string, tag="2")]
+    pub mount_path: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// RollbackDriveSnapshotResponse is the answer of POST
+/// /v1/drive-snapshots/{id}/rollback.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RollbackDriveSnapshotResponse {
+    #[prost(message, optional, tag="1")]
+    pub drive: ::core::option::Option<Drive>,
+    /// The drive's data before the rollback.
+    #[prost(message, optional, tag="2")]
+    pub pre_rollback_snapshot: ::core::option::Option<DriveSnapshot>,
+}
+/// DriveSnapshotSchedule takes snapshots of the drives that its selector covers:
+/// drive_id, owner and/or tags, or all.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DriveSnapshotSchedule {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub drive_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub owner: ::prost::alloc::string::String,
+    /// Drives with one of these tags.
+    #[prost(string, repeated, tag="5")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="6")]
+    pub all: bool,
+    /// Runs fall on multiples of interval since the Unix epoch plus offset, in
+    /// UTC.
+    #[prost(string, tag="7")]
+    pub interval: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub offset: ::prost::alloc::string::String,
+    /// How many of its newest snapshots each drive keeps.
+    #[prost(int32, tag="9")]
+    pub keep: i32,
+    /// Also expires its older snapshots, but never a drive's newest. Empty for no
+    /// limit.
+    #[prost(string, tag="10")]
+    pub max_age: ::prost::alloc::string::String,
+    /// Snapshot space asked for each drive; 0 means the drive's size.
+    #[prost(int64, tag="11")]
+    pub snapshot_space_bytes: i64,
+    /// False: paused.
+    #[prost(bool, tag="12")]
+    pub enabled: bool,
+    #[prost(string, tag="13")]
+    pub created_by: ::prost::alloc::string::String,
+    #[prost(string, tag="14")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="15")]
+    pub updated_at: ::prost::alloc::string::String,
+    /// Empty before the first run.
+    #[prost(string, tag="16")]
+    pub last_run_at: ::prost::alloc::string::String,
+    /// What failed or was skipped in the last run, per drive.
+    #[prost(string, tag="17")]
+    pub last_error: ::prost::alloc::string::String,
+    /// Only while enabled.
+    #[prost(string, tag="18")]
+    pub next_run_at: ::prost::alloc::string::String,
+}
+/// ListDriveSnapshotSchedulesResponse is the wrapper that GET
+/// /v1/drive-snapshot-schedules moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDriveSnapshotSchedulesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub schedules: ::prost::alloc::vec::Vec<DriveSnapshotSchedule>,
+}
+/// CreateDriveSnapshotScheduleRequest is the body of POST
+/// /v1/drive-snapshot-schedules. See DriveSnapshotSchedule for the fields.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateDriveSnapshotScheduleRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// The selector is exactly one of: drive, owner and/or tags, or all. drive is
+    /// an ID or a name.
+    #[prost(string, tag="2")]
+    pub drive: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="5")]
+    pub all: bool,
+    /// Required; at least "15m".
+    #[prost(string, tag="6")]
+    pub interval: ::prost::alloc::string::String,
+    /// Less than interval.
+    #[prost(string, tag="7")]
+    pub offset: ::prost::alloc::string::String,
+    /// Required; 1 to 1000.
+    #[prost(int32, tag="8")]
+    pub keep: i32,
+    #[prost(string, tag="9")]
+    pub max_age: ::prost::alloc::string::String,
+    #[prost(int64, tag="10")]
+    pub snapshot_space_bytes: i64,
+    /// Unset means true.
+    #[prost(bool, optional, tag="11")]
+    pub enabled: ::core::option::Option<bool>,
+}
+/// UpdateDriveSnapshotScheduleRequest is the body of PATCH
+/// /v1/drive-snapshot-schedules/{id}. Missing fields stay as they are, but any of
+/// drive, owner, tags and all replaces the whole selector.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateDriveSnapshotScheduleRequest {
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub drive: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="3")]
+    pub owner: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="4")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag="5")]
+    pub all: ::core::option::Option<bool>,
+    #[prost(string, optional, tag="6")]
+    pub interval: ::core::option::Option<::prost::alloc::string::String>,
+    /// Empty means 0.
+    #[prost(string, optional, tag="7")]
+    pub offset: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int32, optional, tag="8")]
+    pub keep: ::core::option::Option<i32>,
+    /// Empty or "0" removes the limit.
+    #[prost(string, optional, tag="9")]
+    pub max_age: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, optional, tag="10")]
+    pub snapshot_space_bytes: ::core::option::Option<i64>,
+    #[prost(bool, optional, tag="11")]
+    pub enabled: ::core::option::Option<bool>,
+}
+// Container images of a node, and files kept as OCI artifacts (source: Nexus
+// scheduler/internal/infra/httpapi/images.go and cluster_control.go). The image
+// list, GET /v1/images, is ListImagesResponse in vm_api.proto. Times are RFC
+// 3339 text.
+//
+// REST (Nexus):
+//    POST /v1/images/pull         PullImageRequest -> ImagePullResult, or with
+//                                 async ImageTask (202)
+//    POST /v1/images/sync         SyncImageRequest -> ImagePullResult, or with
+//                                 async ImageTask (202)
+//    GET  /v1/images/tasks        -> ListImageTasksResponse
+//    GET  /v1/images/tasks/{id}   -> ImageTask
+//    POST /v1/artifacts/oci/push  PushOciArtifactRequest
+//                                 -> PushOciArtifactResponse (201)
+//    POST /v1/artifacts/oci/pull  PullOciArtifactRequest
+//                                 -> PullOciArtifactResponse
+
+/// PullImageRequest is the body of POST /v1/images/pull.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PullImageRequest {
+    /// Required: image reference.
+    #[prost(string, tag="1")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Answer 202 with a task instead of waiting.
+    #[prost(bool, tag="2")]
+    pub r#async: bool,
+}
+/// SyncImageRequest is the body of POST /v1/images/sync, which copies an image
+/// from another node.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SyncImageRequest {
+    /// Required: image reference.
+    #[prost(string, tag="1")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Required: name of the node to copy from.
+    #[prost(string, tag="2")]
+    pub peer: ::prost::alloc::string::String,
+    /// Cluster link to use. Empty lets Nexus choose.
+    #[prost(string, tag="3")]
+    pub link: ::prost::alloc::string::String,
+    /// Answer 202 with a task instead of waiting.
+    #[prost(bool, tag="4")]
+    pub r#async: bool,
+}
+/// ImagePullResult is an image that a node got.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImagePullResult {
+    #[prost(string, tag="1")]
+    pub r#ref: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
+    /// Where it came from: "registry", "import" or "peer:<node>".
+    #[prost(string, tag="3")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub pulled_at: ::prost::alloc::string::String,
+}
+/// ImageTask is a pull or sync that runs in the background.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImageTask {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// "pull" or "sync".
+    #[prost(string, tag="2")]
+    pub op: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Only for "sync".
+    #[prost(string, tag="4")]
+    pub peer: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub link: ::prost::alloc::string::String,
+    /// "running", "done" or "failed".
+    #[prost(string, tag="6")]
+    pub status: ::prost::alloc::string::String,
+    /// Once it is done.
+    #[prost(message, optional, tag="7")]
+    pub result: ::core::option::Option<ImagePullResult>,
+    /// Why it failed.
+    #[prost(string, tag="8")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub started_at: ::prost::alloc::string::String,
+    /// Empty while it runs.
+    #[prost(string, tag="10")]
+    pub finished_at: ::prost::alloc::string::String,
+}
+/// ListImageTasksResponse is the answer of GET /v1/images/tasks.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListImageTasksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub tasks: ::prost::alloc::vec::Vec<ImageTask>,
+}
+/// PushOciArtifactRequest is the body of POST /v1/artifacts/oci/push. At most 16
+/// MiB.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PushOciArtifactRequest {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub tag: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub files: ::prost::alloc::vec::Vec<OciArtifactUpload>,
+}
+/// OciArtifactUpload is a file to push.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OciArtifactUpload {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Default "application/octet-stream".
+    #[prost(string, tag="2")]
+    pub media_type: ::prost::alloc::string::String,
+    /// Standard base64. Used instead of data when it is not empty.
+    #[prost(string, tag="3")]
+    pub data_base64: ::prost::alloc::string::String,
+    /// The content as text.
+    #[prost(string, tag="4")]
+    pub data: ::prost::alloc::string::String,
+}
+/// PushOciArtifactResponse is the answer of POST /v1/artifacts/oci/push.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PushOciArtifactResponse {
+    /// Digest of the manifest.
+    #[prost(string, tag="1")]
+    pub digest: ::prost::alloc::string::String,
+}
+/// PullOciArtifactRequest is the body of POST /v1/artifacts/oci/pull.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PullOciArtifactRequest {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    /// Tag or digest.
+    #[prost(string, tag="2")]
+    pub r#ref: ::prost::alloc::string::String,
+}
+/// PullOciArtifactResponse is the answer of POST /v1/artifacts/oci/pull.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PullOciArtifactResponse {
+    #[prost(message, repeated, tag="1")]
+    pub files: ::prost::alloc::vec::Vec<OciArtifactFile>,
+}
+/// OciArtifactFile is a file of a pulled artifact.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OciArtifactFile {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub media_type: ::prost::alloc::string::String,
+    /// Bytes before base64. A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub size: i64,
+    /// Standard base64.
+    #[prost(string, tag="4")]
+    pub data_base64: ::prost::alloc::string::String,
+}
+// Nexus compute job events (Standard Webhooks `job.*` payloads, Nexus
+// v0.44.0+). Jobs are workflow-agnostic: callers correlate through `owner`,
+// `labels` and `metadata`. States, lanes and outcomes are open lowercase
+// strings so new values never require a schema change.
+
+/// JobLinks points at the job in the Nexus API and web UI.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobLinks {
+    #[prost(string, tag="1")]
+    pub api: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub web: ::prost::alloc::string::String,
+}
+/// ArtifactRef is one artifact collected from a job.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ArtifactRef {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Size in bytes. ProtoJSON serializes int64 as a JSON string (for example
+    /// "1048576"); decoders accept both strings and numbers.
+    #[prost(int64, tag="2")]
+    pub bytes: i64,
+    /// Lowercase hex SHA-256 digest.
+    #[prost(string, tag="3")]
+    pub sha256: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+}
+/// JobSubmitted is the `job.submitted` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobSubmitted {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque job ID.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Open lowercase state (for example "queued").
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub links: ::core::option::Option<JobLinks>,
+    #[prost(int32, tag="8")]
+    pub priority: i32,
+    /// Open scheduling lane (for example "main", "background", "build",
+    /// "cluster").
+    #[prost(string, tag="9")]
+    pub lane: ::prost::alloc::string::String,
+    #[prost(int32, tag="10")]
+    pub attempt: i32,
+    /// Job ID this job retries, when it is a retry.
+    #[prost(string, tag="11")]
+    pub retry_of: ::prost::alloc::string::String,
+    /// Schemaless escape hatch.
+    #[prost(message, optional, tag="12")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// JobStarted is the `job.started` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobStarted {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque job ID.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Open lowercase state (for example "running").
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub links: ::core::option::Option<JobLinks>,
+    #[prost(int32, tag="8")]
+    pub attempt: i32,
+    /// Open scheduling lane.
+    #[prost(string, tag="9")]
+    pub lane: ::prost::alloc::string::String,
+    /// Schemaless escape hatch.
+    #[prost(message, optional, tag="10")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// Build profile runtime that ran the job (for example "podman" or
+    /// "cloud:burst"); empty for the default runtime.
+    #[prost(string, tag="11")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Cloud pool the job runs in; empty for a local job.
+    #[prost(string, tag="12")]
+    pub cloud_pool: ::prost::alloc::string::String,
+}
+/// JobStepFinished is the `job.step_finished` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobStepFinished {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque job ID.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Open lowercase job state.
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub links: ::core::option::Option<JobLinks>,
+    /// Zero-based step index.
+    #[prost(int32, tag="8")]
+    pub step_index: i32,
+    /// Step name.
+    #[prost(string, tag="9")]
+    pub step: ::prost::alloc::string::String,
+    /// Tool the step ran.
+    #[prost(string, tag="10")]
+    pub tool: ::prost::alloc::string::String,
+    /// Open lowercase outcome: "ok", "failed", "guard", "guard_unreadable",
+    /// "timeout", "stalled", "cancelled", "skipped".
+    #[prost(string, tag="11")]
+    pub outcome: ::prost::alloc::string::String,
+    /// Process exit code. Explicit presence keeps exit code 0 distinct from an
+    /// absent exit code (for example a skipped step).
+    #[prost(int32, optional, tag="12")]
+    pub exit_code: ::core::option::Option<i32>,
+    #[prost(string, tag="13")]
+    pub error: ::prost::alloc::string::String,
+    /// Evaluated skip condition: "true", "false" or "error: ...".
+    #[prost(string, tag="14")]
+    pub skip_when: ::prost::alloc::string::String,
+    /// Evaluated pass condition: "true", "false" or "error: ...".
+    #[prost(string, tag="15")]
+    pub pass_when: ::prost::alloc::string::String,
+    /// Schemaless per-step tool output.
+    #[prost(message, optional, tag="16")]
+    pub output: ::core::option::Option<::pbjson_types::Struct>,
+    /// Schemaless escape hatch.
+    #[prost(message, optional, tag="17")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// JobArtifactsReady is the `job.artifacts_ready` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobArtifactsReady {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque job ID.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Open lowercase state (for example "collecting").
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub links: ::core::option::Option<JobLinks>,
+    /// Commit the artifacts were built from.
+    #[prost(string, tag="8")]
+    pub commit: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="9")]
+    pub artifacts: ::prost::alloc::vec::Vec<ArtifactRef>,
+    /// Total artifact size in bytes. ProtoJSON serializes int64 as a JSON
+    /// string; decoders accept both strings and numbers.
+    #[prost(int64, tag="10")]
+    pub artifact_bytes: i64,
+    /// Schemaless escape hatch.
+    #[prost(message, optional, tag="11")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// JobFinished is the `job.finished` event.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobFinished {
+    #[prost(message, optional, tag="1")]
+    pub meta: ::core::option::Option<super::super::common::v1::EventMeta>,
+    /// Opaque job ID.
+    #[prost(string, tag="2")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="4")]
+    pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// Open lowercase terminal state: "done", "failed", "cancelled".
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub links: ::core::option::Option<JobLinks>,
+    #[prost(string, tag="8")]
+    pub error: ::prost::alloc::string::String,
+    /// Human-readable failure detail (for example "step 0 exited 3"); empty on
+    /// success.
+    #[prost(string, tag="9")]
+    pub error_detail: ::prost::alloc::string::String,
+    /// Schemaless escape hatch.
+    #[prost(message, optional, tag="10")]
+    pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+    /// What the output sink returned for the job's uploaded outputs. Set only
+    /// when the job had an output sink and the upload succeeded.
+    #[prost(message, optional, tag="11")]
+    pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
+    /// Build profile runtime that ran the job (for example "podman" or
+    /// "cloud:burst"); empty for the default runtime.
+    #[prost(string, tag="12")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Cloud pool the job ran in; empty for a local job.
+    #[prost(string, tag="13")]
+    pub cloud_pool: ::prost::alloc::string::String,
+    /// Legacy, do not use; see sink_receipt. Nexus never reads or writes it.
+    /// Fields 14 to 19 are left free for other event fields.
+    #[deprecated]
+    #[prost(message, optional, tag="20")]
+    pub bundle_receipt: ::core::option::Option<super::super::combine::v1::WebBundleReceipt>,
+}
+/// OutputSinkReceipt is what an output sink returned after Nexus uploaded a
+/// job's outputs to it, passed on unchanged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OutputSinkReceipt {
+    /// Sink type that produced the receipt; the same value as
+    /// JobOutputSink.type.
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Opaque reference to the stored result that only the sink type
+    /// interprets (for example an upload or build ID).
+    #[prost(string, tag="2")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
+    /// sink type.
+    #[prost(string, tag="3")]
+    pub digest: ::prost::alloc::string::String,
+}
+/// JobOutputSink says where Nexus uploads a job's outputs once its last step
+/// succeeds. Nexus uploads with its own identity, so build scripts never see
+/// the target or any credentials. It names no channel: uploading never changes
+/// what is live.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JobOutputSink {
+    /// Open lowercase sink type (for example "blob-store"). The type defines how
+    /// target is read and what the receipt holds.
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Legacy, do not use; see target. Nexus never reads or writes it.
+    #[deprecated]
+    #[prost(string, tag="2")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Legacy, do not use; see target. Nexus never reads or writes it.
+    #[deprecated]
+    #[prost(string, tag="3")]
+    pub game_id: ::prost::alloc::string::String,
+    /// Names of the job outputs to upload.
+    #[prost(string, repeated, tag="4")]
+    pub output_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Opaque reference to the resource the outputs go to. Only the sink type
+    /// interprets it; Nexus passes it on unchanged.
+    #[prost(string, tag="5")]
+    pub target: ::prost::alloc::string::String,
+}
 // Nexus's job REST API as other services call it: POST /v1/jobs,
 // GET /v1/jobs/{id} and POST /v1/jobs/{id}/cancel. Errors are a
 // workfort.common.v1.Problem. Times are RFC 3339 text, as Nexus sends them.
@@ -1812,6 +2330,413 @@ pub struct JobSpan {
     /// Any JSON the tool wrote.
     #[prost(message, optional, tag="3")]
     pub data: ::core::option::Option<::pbjson_types::Value>,
+}
+// Virtual networks and VPN status (source: Nexus
+// internal/infra/httpapi/networks.go and internal/domain/network.go). {id} is
+// an ID or a name.
+//
+// REST (Nexus):
+//    GET    /v1/networks              -> bare array of VirtualNetwork
+//    POST   /v1/networks              CreateVirtualNetworkRequest
+//                                     -> VirtualNetwork (201)
+//    GET    /v1/networks/{id}         -> VirtualNetwork
+//    PUT    /v1/networks/{id}/policy  SetVirtualNetworkPolicyRequest
+//                                     -> VirtualNetwork
+//    DELETE /v1/networks/{id}         no bodies
+//    POST   /v1/network/reset         no body -> VmOperationStatus (vm_api.proto)
+//    GET    /v1/vpn/status            -> VpnStatus
+//
+// The bare array becomes ListVirtualNetworksResponse (docs/service-calls.md,
+// "Bare arrays").
+
+/// VirtualNetwork is an isolated network for VMs on one node.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VirtualNetwork {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// IPv4 block, for example "10.89.1.0/24".
+    #[prost(string, tag="4")]
+    pub cidr: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub gateway: ::prost::alloc::string::String,
+    /// Linux bridge on the node.
+    #[prost(string, tag="6")]
+    pub bridge_name: ::prost::alloc::string::String,
+    /// "none"; "vpc", closed to other networks but with outbound internet;
+    /// "strict", only traffic inside the network and what the rules allow; or
+    /// "sandbox", outbound public internet only.
+    #[prost(string, tag="7")]
+    pub isolation: ::prost::alloc::string::String,
+    /// The block is reachable over the node's VPN.
+    #[prost(bool, tag="8")]
+    pub vpn_expose: bool,
+    #[prost(message, repeated, tag="9")]
+    pub firewall_rules: ::prost::alloc::vec::Vec<FirewallRule>,
+    /// RFC 3339.
+    #[prost(string, tag="10")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// FirewallRule allows or denies traffic of a virtual network.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FirewallRule {
+    /// Nexus sets it when it is empty.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Required: "ingress" or "egress".
+    #[prost(string, tag="2")]
+    pub direction: ::prost::alloc::string::String,
+    /// Required: "allow" or "deny".
+    #[prost(string, tag="3")]
+    pub action: ::prost::alloc::string::String,
+    /// Required key: "any", "tcp", "udp" or "icmp". Empty and "all" mean "any".
+    #[prost(string, optional, tag="4")]
+    pub protocol: ::core::option::Option<::prost::alloc::string::String>,
+    /// Only with tcp or udp; 0 for all ports.
+    #[prost(int32, tag="5")]
+    pub port: i32,
+    /// Last port of a range that starts at port.
+    #[prost(int32, tag="6")]
+    pub port_end: i32,
+    /// IPv4 block of the other side.
+    #[prost(string, tag="7")]
+    pub cidr: ::prost::alloc::string::String,
+    /// Virtual network of the other side.
+    #[prost(string, tag="8")]
+    pub target_net_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="9")]
+    pub priority: i32,
+    #[prost(string, tag="10")]
+    pub description: ::prost::alloc::string::String,
+}
+/// ListVirtualNetworksResponse is the wrapper that GET /v1/networks moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListVirtualNetworksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub networks: ::prost::alloc::vec::Vec<VirtualNetwork>,
+}
+/// CreateVirtualNetworkRequest is the body of POST /v1/networks. See
+/// VirtualNetwork for the fields.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateVirtualNetworkRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub cidr: ::prost::alloc::string::String,
+    /// At most 15 characters.
+    #[prost(string, tag="3")]
+    pub bridge_name: ::prost::alloc::string::String,
+    /// Default "vpc".
+    #[prost(string, tag="4")]
+    pub isolation: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub vpn_expose: bool,
+    #[prost(message, repeated, tag="6")]
+    pub firewall_rules: ::prost::alloc::vec::Vec<FirewallRule>,
+}
+/// SetVirtualNetworkPolicyRequest is the body of PUT /v1/networks/{id}/policy.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetVirtualNetworkPolicyRequest {
+    /// Empty leaves it unchanged.
+    #[prost(string, tag="1")]
+    pub isolation: ::prost::alloc::string::String,
+    /// Replaced also when it is left out: that turns it off.
+    #[prost(bool, tag="2")]
+    pub vpn_expose: bool,
+    /// Replaced also when it is left out: that removes every rule.
+    #[prost(message, repeated, tag="3")]
+    pub firewall_rules: ::prost::alloc::vec::Vec<FirewallRule>,
+}
+/// VpnStatus is the answer of GET /v1/vpn/status.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VpnStatus {
+    /// "none" without a VPN.
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub connected: bool,
+    /// Network interface on the node.
+    #[prost(string, tag="3")]
+    pub interface: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub node_ip: ::prost::alloc::string::String,
+    /// IPv4 blocks that the node offers over the VPN.
+    #[prost(string, repeated, tag="5")]
+    pub advertised_routes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Human-readable.
+    #[prost(string, tag="6")]
+    pub detail: ::prost::alloc::string::String,
+}
+// Provisioning templates: scripts that set up a VM that runs an init system
+// (source: Nexus internal/infra/httpapi/handler.go). {ref} is an ID or a name.
+//
+// REST (Nexus):
+//    GET    /v1/templates        -> bare array of ProvisioningTemplate
+//    POST   /v1/templates        CreateProvisioningTemplateRequest
+//                                -> ProvisioningTemplate (201)
+//    GET    /v1/templates/{ref}  -> ProvisioningTemplate
+//    PUT    /v1/templates/{ref}  UpdateProvisioningTemplateRequest
+//                                -> ProvisioningTemplate
+//    DELETE /v1/templates/{ref}  no bodies
+//
+// The bare array becomes ListProvisioningTemplatesResponse
+// (docs/service-calls.md, "Bare arrays").
+
+/// ProvisioningTemplate is a script for one Linux distribution.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisioningTemplate {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// The ID in /etc/os-release, for example "debian".
+    #[prost(string, tag="3")]
+    pub distro: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub script: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="5")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// ListProvisioningTemplatesResponse is the wrapper that GET /v1/templates moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListProvisioningTemplatesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub templates: ::prost::alloc::vec::Vec<ProvisioningTemplate>,
+}
+/// CreateProvisioningTemplateRequest is the body of POST /v1/templates. No field
+/// may be empty.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateProvisioningTemplateRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub distro: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub script: ::prost::alloc::string::String,
+}
+/// UpdateProvisioningTemplateRequest is the body of PUT /v1/templates/{ref}.
+/// Empty and missing fields stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateProvisioningTemplateRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub distro: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub script: ::prost::alloc::string::String,
+}
+// Changing a VM's settings and moving it to another node (source: Nexus
+// internal/infra/httpapi/handler.go). Vm and the other VM bodies are in
+// vm_api.proto. {id} is an ID or a name.
+//
+// REST (Nexus):
+//    PATCH /v1/vms/{id}                 UpdateVmRequest -> Vm
+//    PUT   /v1/vms/{id}/env             ReplaceVmEnvRequest -> Vm
+//    PUT   /v1/vms/{id}/health-check    SetVmHealthCheckRequest -> Vm
+//    PUT   /v1/vms/{id}/resources       SetVmResourcesRequest -> Vm
+//    PUT   /v1/vms/{id}/restart-policy  SetVmRestartPolicyRequest -> Vm
+//    PUT   /v1/vms/{id}/shares          ReplaceVmSharesRequest -> Vm
+//    PUT   /v1/vms/{id}/tags            ReplaceVmTagsRequest -> Vm
+//    POST  /v1/vms/{id}/sync-shell      no body -> Vm
+//    POST  /v1/vms/{id}/migrate         MigrateVmRequest -> MigratedWorkload
+
+/// UpdateVmRequest is the body of PATCH /v1/vms/{id}. Missing fields stay as
+/// they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateVmRequest {
+    /// For example "20G". Must be larger than the current size.
+    #[prost(string, tag="1")]
+    pub root_size: ::prost::alloc::string::String,
+    /// Default shell for console sessions.
+    #[prost(string, optional, tag="2")]
+    pub shell: ::core::option::Option<::prost::alloc::string::String>,
+    /// At most 3600; 0 means 10.
+    #[prost(int32, optional, tag="3")]
+    pub stop_grace_sec: ::core::option::Option<i32>,
+    /// Identity that runs inside the VM, which then may not stop, change or
+    /// delete it. Empty clears it.
+    #[prost(string, optional, tag="4")]
+    pub runs_as: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// ReplaceVmEnvRequest is the body of PUT /v1/vms/{id}/env.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReplaceVmEnvRequest {
+    /// Required: the whole environment, names to strings. An empty object removes
+    /// every variable. A Struct, because an empty map would not be sent. May
+    /// contain secrets: never log it.
+    #[prost(message, optional, tag="1")]
+    pub env: ::core::option::Option<::pbjson_types::Struct>,
+}
+/// SetVmHealthCheckRequest is the body of PUT /v1/vms/{id}/health-check. It
+/// replaces the whole check. Fields 1 to 9 are those of VmHealthCheck.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetVmHealthCheckRequest {
+    /// Set http or command.
+    #[prost(message, optional, tag="1")]
+    pub http: ::core::option::Option<VmHttpHealthCheck>,
+    #[prost(string, repeated, tag="2")]
+    pub command: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Exit codes of command that count as failures; empty: all but 126 and 127.
+    #[prost(int32, repeated, tag="3")]
+    pub failure_exit_codes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag="4")]
+    pub interval_sec: i32,
+    #[prost(int32, tag="5")]
+    pub timeout_sec: i32,
+    #[prost(int32, tag="6")]
+    pub start_period_sec: i32,
+    #[prost(int32, tag="7")]
+    pub failure_threshold: i32,
+    #[prost(int32, tag="8")]
+    pub timeout_threshold_sec: i32,
+    #[prost(int32, tag="9")]
+    pub max_restarts: i32,
+    /// Removes the check. Refused together with any other field.
+    #[prost(bool, tag="10")]
+    pub disabled: bool,
+}
+/// SetVmResourcesRequest is the body of PUT /v1/vms/{id}/resources. The VM must
+/// be stopped. Missing fields stay as they are; 0 means no limit.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetVmResourcesRequest {
+    #[prost(int32, optional, tag="1")]
+    pub cores: ::core::option::Option<i32>,
+    /// Give memory_mib or memory_gib; with both they must agree.
+    #[prost(int32, optional, tag="2")]
+    pub memory_mib: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag="3")]
+    pub memory_gib: ::core::option::Option<i32>,
+}
+/// SetVmRestartPolicyRequest is the body of PUT /v1/vms/{id}/restart-policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetVmRestartPolicyRequest {
+    /// Required: "none", "on-boot" or "always".
+    #[prost(string, tag="1")]
+    pub restart_policy: ::prost::alloc::string::String,
+    /// Required: "immediate", "backoff" or "fixed".
+    #[prost(string, tag="2")]
+    pub restart_strategy: ::prost::alloc::string::String,
+    /// Tries in a row before giving up, under "always"; 0 for no limit. Setting it
+    /// forgets the tries so far. Unset leaves it unchanged.
+    #[prost(int32, optional, tag="3")]
+    pub restart_max_tries: ::core::option::Option<i32>,
+}
+/// ReplaceVmSharesRequest is the body of PUT /v1/vms/{id}/shares. The VM must be
+/// stopped.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReplaceVmSharesRequest {
+    /// Required: all host shares as strings, <share> or <share>/<subpath>. An empty
+    /// list detaches all but the shares that Nexus attaches to every VM. A
+    /// ListValue, because an empty repeated field would not be sent.
+    #[prost(message, optional, tag="1")]
+    pub shares: ::core::option::Option<::pbjson_types::ListValue>,
+}
+/// ReplaceVmTagsRequest is the body of PUT /v1/vms/{id}/tags.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReplaceVmTagsRequest {
+    /// Required: all tags as strings, at most 20. An empty list removes them. A
+    /// ListValue, because an empty repeated field would not be sent.
+    #[prost(message, optional, tag="1")]
+    pub tags: ::core::option::Option<::pbjson_types::ListValue>,
+}
+/// MigrateVmRequest is the body of POST /v1/vms/{id}/migrate. The answer comes
+/// when the move is done, which takes as long as sending the VM's data.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MigrateVmRequest {
+    /// Name of a configured cluster peer.
+    #[prost(string, tag="1")]
+    pub target_node: ::prost::alloc::string::String,
+    /// Base URL of the destination, instead of a configured peer's.
+    #[prost(string, tag="2")]
+    pub target_url: ::prost::alloc::string::String,
+    /// Start the VM on the destination if it was running. Unset means true.
+    #[prost(bool, optional, tag="3")]
+    pub start: ::core::option::Option<bool>,
+}
+/// MigratedWorkload is a VM that was moved to another node.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MigratedWorkload {
+    /// ID on the source node.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub from_node: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub to_node: ::prost::alloc::string::String,
+    #[prost(bool, tag="5")]
+    pub was_running: bool,
+    /// ID on the destination.
+    #[prost(string, tag="6")]
+    pub new_id: ::prost::alloc::string::String,
+    /// Why the move failed.
+    #[prost(string, tag="7")]
+    pub error: ::prost::alloc::string::String,
+    /// The VM moved, but removing the source's copy of it or its drives failed.
+    #[prost(string, tag="8")]
+    pub cleanup_error: ::prost::alloc::string::String,
+}
+// Snapshots of a VM's root filesystem (source: Nexus
+// internal/infra/httpapi/handler.go). Snapshots of drives are in
+// drive_snapshot_api.proto. {id} and {snap} are IDs or names.
+//
+// REST (Nexus):
+//    GET    /v1/vms/{id}/snapshots                 -> bare array of VmSnapshot
+//    POST   /v1/vms/{id}/snapshots                 CreateVmSnapshotRequest
+//                                                  -> VmSnapshot (201)
+//    DELETE /v1/vms/{id}/snapshots/{snap}          no bodies
+//    POST   /v1/vms/{id}/snapshots/{snap}/restore  no bodies
+//    POST   /v1/vms/{id}/snapshots/{snap}/clone    CloneVmSnapshotRequest
+//                                                  -> Vm (201)
+//
+// The bare array becomes ListVmSnapshotsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+/// VmSnapshot is a snapshot of a VM.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmSnapshot {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub vm_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="4")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListVmSnapshotsResponse is the wrapper that GET /v1/vms/{id}/snapshots moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListVmSnapshotsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub snapshots: ::prost::alloc::vec::Vec<VmSnapshot>,
+}
+/// CreateVmSnapshotRequest is the body of POST /v1/vms/{id}/snapshots. The VM
+/// must be stopped.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateVmSnapshotRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// CloneVmSnapshotRequest is the body of POST
+/// /v1/vms/{id}/snapshots/{snap}/clone.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloneVmSnapshotRequest {
+    /// Name of the new VM. Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
 }
 /// LabelSelector matches one label. With `has_value` false it matches any job
 /// carrying `key`; with `has_value` true it matches `key` equal to `value`.
