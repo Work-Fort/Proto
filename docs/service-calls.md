@@ -238,9 +238,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
-| Sharkfin | 122 | 95 | 26 | 1 |
+| Sharkfin | 122 | 96 | 26 | 0 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 941 | 772 | 168 | 1 |
+| **All** | 941 | 773 | 168 | 0 |
 
 ### Flow
 
@@ -1131,7 +1131,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/webhooks` | `RegisterWebhookRequest` |
 | POST | `/api/v1/webhooks/alertmanager` | None: Alertmanager's own format |
 | POST | `/api/v1/webhooks/flow` | `HoldEvent` (Standard Webhook) |
-| PATCH | `/api/v1/webhooks/{id}` | **Missing**: wi_a3404714 (answer `MessageWebhook`) |
+| PATCH | `/api/v1/webhooks/{id}` | `UpdateWebhookRequest` → `MessageWebhook` |
 | DELETE | `/api/v1/webhooks/{id}` | None: no JSON body |
 | GET | `/assets/` | None: web assets |
 | GET | `/auth/callback` | None: browser redirects of the OpenID Connect sign-in |
@@ -1220,9 +1220,9 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 ## Still to do
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
-  lists them all. Flow's, Hive's, Combine's and Pylon's have types. The work for the others:
+  lists them all. Flow's, Hive's, Combine's, Sharkfin's and
+  Pylon's have types. The work for the other:
   - Nexus: `wi_6bc36160` (device leases).
-  - Sharkfin: `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

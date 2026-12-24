@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/rest_api.proto.
  */
 export const file_workfort_sharkfin_v1_rest_api: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9zaGFya2Zpbi92MS9yZXN0X2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEisAIKElNlbmRNZXNzYWdlUmVxdWVzdBIMCgRib2R5GAEgASgJEikKCG1ldGFkYXRhGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIWCgl0aHJlYWRfaWQYAyABKANIAIgBARIWCg5hdHRhY2htZW50X2lkcxgEIAMoCRIcCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlIAYgBARIsCghtZW50aW9ucxgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSEAoIcmVwbHlfdG8YByADKAkSJAoEYTJ1aRgIIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRILCgNmb3IYCSADKAlCDAoKX3RocmVhZF9pZEISChBfaWRlbXBvdGVuY3lfa2V5IvoBChNTZW5kTWVzc2FnZVJlc3BvbnNlEgoKAmlkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdzZW50X2F0GAMgASgJEg8KB2NoYW5uZWwYBCABKAkSDAoEYm9keRgFIAEoCRIpCghtZXRhZGF0YRgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSNQoLYXR0YWNobWVudHMYByADKAsyIC53b3JrZm9ydC5zaGFya2Zpbi52MS5BdHRhY2htZW50EhsKE3VucmVzb2x2ZWRfbWVudGlvbnMYCCADKAkSGwoTdW5yZWFkYWJsZV9tZW50aW9ucxgJIAMoCSKJAQoUQ3JlYXRlQ2hhbm5lbFJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgZwdWJsaWMYAiABKAhIAIgBARIOCgZwYXJlbnQYAyABKAkSDwoHbWVtYmVycxgEIAMoCRIMCgR0ZWFtGAUgASgJEhQKDGRpc3BsYXlfbmFtZRgGIAEoCUIJCgdfcHVibGljIuYBChVDcmVhdGVDaGFubmVsUmVzcG9uc2USCgoCaWQYASABKAMSDAoEdXVpZBgCIAEoCRIMCgRuYW1lGAMgASgJEhQKDGRpc3BsYXlfbmFtZRgEIAEoCRIOCgZwdWJsaWMYBSABKAgSFgoJcGFyZW50X2lkGAYgASgDSACIAQESEwoLcGFyZW50X3V1aWQYByABKAkSEwoLcGFyZW50X25hbWUYCCABKAkSLwoEdGVhbRgJIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQgwKCl9wYXJlbnRfaWQiTgoSUmVnaXN0ZXJlZElkZW50aXR5EgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBHR5cGUYAyABKAkSDAoEcm9sZRgEIAEoCSJFChZSZWdpc3RlcldlYmhvb2tSZXF1ZXN0EgsKA3VybBgBIAEoCRITCgZmb3JtYXQYAiABKAlIAIgBAUIJCgdfZm9ybWF0IkkKDk1lc3NhZ2VXZWJob29rEgoKAmlkGAEgASgJEgsKA3VybBgCIAEoCRIOCgZmb3JtYXQYAyABKAkSDgoGYWN0aXZlGAQgASgIIk4KFExpc3RXZWJob29rc1Jlc3BvbnNlEjYKCHdlYmhvb2tzGAEgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuTWVzc2FnZVdlYmhvb2siMwoSQWRkUmVhY3Rpb25SZXF1ZXN0Eg0KBWVtb2ppGAEgASgJEg4KBnRvZ2dsZRgCIAEoCCLEAQoTQWRkUmVhY3Rpb25SZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRINCgVlbW9qaRgFIAEoCRINCgVhZGRlZBgGIAEoCBIPCgdjaGFuZ2VkGAcgASgIEjYKCXJlYWN0aW9ucxgIIAMoCzIjLndvcmtmb3J0LnNoYXJrZmluLnYxLlJlYWN0aW9uR3JvdXAiPAoNUmVhY3Rpb25Hcm91cBINCgVlbW9qaRgBIAEoCRINCgVjb3VudBgCIAEoBRINCgV1c2VycxgDIAMoCSKsAgoSQXNrUXVlc3Rpb25SZXF1ZXN0EhAKCHF1ZXN0aW9uGAEgASgJEjUKB29wdGlvbnMYAiADKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5RdWVzdGlvbk9wdGlvbhINCgVtdWx0aRgDIAEoCBIRCgljaGVja2xpc3QYBCABKAgSDQoFb3RoZXIYBSABKAgSEwoLb3RoZXJfbGFiZWwYBiABKAkSCwoDZm9yGAcgAygJEhYKDmF0dGFjaG1lbnRfaWRzGAggAygJEg0KBW1lZGlhGAkgASgJEjAKD3NlbmRlcl9tZXRhZGF0YRgKIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSEAoIcmVwbHlfdG8YCyADKAkSDwoHY2hhbm5lbBgMIAEoCSJJCg5RdWVzdGlvbk9wdGlvbhIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVpbWFnZRgDIAEoCRINCgVtZWRpYRgEIAEoCSK1AQoOUXVlc3Rpb25Qcm9tcHQSDAoEa2luZBgBIAEoCRIMCgRtb2RlGAIgASgJEhAKCHF1ZXN0aW9uGAMgASgJEjUKB29wdGlvbnMYBCADKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5RdWVzdGlvbk9wdGlvbhILCgNmb3IYBSADKAkSDQoFb3RoZXIYBiABKAgSDQoFbWVkaWEYByABKAkSEwoLb3RoZXJfbGFiZWwYCCABKAkimQEKE0Fza1F1ZXN0aW9uUmVzcG9uc2USCgoCaWQYASABKAMSCwoDc2VxGAIgASgDEg8KB2NoYW5uZWwYAyABKAkSFAoMY2hhbm5lbF91dWlkGAQgASgJEgwKBGJvZHkYBSABKAkSNAoGcHJvbXB0GAYgASgLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25Qcm9tcHQikgEKFlJlc29sdmVRdWVzdGlvblJlcXVlc3QSDwoHc3VtbWFyeRgBIAEoCRIRCgl3aXRoZHJhd24YAiABKAgSEwoLcmVzb2x2ZWRfYnkYAyABKAkSEwoGc2lsZW50GAQgASgISACIAQESDwoHY2hvaWNlcxgFIAMoCRIOCgZzb3VyY2UYBiABKAlCCQoHX3NpbGVudCLfAQoXUmVzb2x2ZVF1ZXN0aW9uUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxILCgNzZXEYAiABKAMSDwoHY2hhbm5lbBgDIAEoCRIUCgxjaGFubmVsX3V1aWQYBCABKAkSDwoHc3VtbWFyeRgFIAEoCRITCgtyZXNvbHZlZF9ieRgGIAEoCRIOCgZzaWxlbnQYByABKAgSDgoGc291cmNlGAggASgJEjYKCHJlc3BvbnNlGAkgASgLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25BbnN3ZXIirwIKDlF1ZXN0aW9uQW5zd2VyEhIKCm1lc3NhZ2VfaWQYASABKAMSEQoJcmVzcG9uZGVyGAIgASgJEg8KB2Nob2ljZXMYAyADKAkSFwoKb3RoZXJfdGV4dBgEIAEoCUgAiAEBEh0KEHJlcGx5X21lc3NhZ2VfaWQYBSABKANIAYgBARIWCglyZXBseV9zZXEYBiABKANIAogBARIwCgxyZXNwb25kZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXdpdGhkcmF3bhgIIAEoCBITCgZyZWFzb24YCSABKAlIA4gBAUINCgtfb3RoZXJfdGV4dEITChFfcmVwbHlfbWVzc2FnZV9pZEIMCgpfcmVwbHlfc2VxQgkKB19yZWFzb24igAIKC01lZGlhQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSGAoQbWF4X3VwbG9hZF9ieXRlcxgCIAEoAxIXCg9tYXhfYXR0YWNobWVudHMYAyABKAUSFAoMaW5saW5lX3R5cGVzGAQgAygJEhsKE3BlbmRpbmdfdHRsX3NlY29uZHMYBSABKAMSHQoVaW1hZ2VfdXJsX3R0bF9zZWNvbmRzGAYgASgDEhoKEmF2X3VybF90dGxfc2Vjb25kcxgHIAEoAxIeChZ1cGxvYWRfcmF0ZV9wZXJfbWludXRlGAggASgFEh8KF3N1cHBvcnRzX3JhbmdlX3JlcXVlc3RzGAkgASgIIlAKGFVwbG9hZEF0dGFjaG1lbnRSZXNwb25zZRI0CgphdHRhY2htZW50GAEgASgLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudCLxAQoKQXR0YWNobWVudBIKCgJpZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkSEgoKc2l6ZV9ieXRlcxgEIAEoAxISCgV3aWR0aBgFIAEoBUgAiAEBEhMKBmhlaWdodBgGIAEoBUgBiAEBEhgKC2R1cmF0aW9uX21zGAcgASgDSAKIAQESDgoGaW5saW5lGAggASgIEgsKA3VybBgJIAEoCRIWCg51cmxfZXhwaXJlc19hdBgKIAEoCUIICgZfd2lkdGhCCQoHX2hlaWdodEIOCgxfZHVyYXRpb25fbXMiTgobQ3JlYXRlQXR0YWNobWVudFVybHNSZXF1ZXN0EgsKA2lkcxgBIAMoCRITCgtkaXNwb3NpdGlvbhgCIAEoCRINCgVwcm94eRgDIAEoCCK8AQocQ3JlYXRlQXR0YWNobWVudFVybHNSZXNwb25zZRJKCgR1cmxzGAEgAygLMjwud29ya2ZvcnQuc2hhcmtmaW4udjEuQ3JlYXRlQXR0YWNobWVudFVybHNSZXNwb25zZS5VcmxzRW50cnkaUAoJVXJsc0VudHJ5EgsKA2tleRgBIAEoCRIyCgV2YWx1ZRgCIAEoCzIjLndvcmtmb3J0LnNoYXJrZmluLnYxLkF0dGFjaG1lbnRVcmw6AjgBIjQKDUF0dGFjaG1lbnRVcmwSCwoDdXJsGAEgASgJEhYKDnVybF9leHBpcmVzX2F0GAIgASgJInEKD1Nlc3Npb25JZGVudGl0eRIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSDAoEdHlwZRgEIAEoCRIMCgRyb2xlGAUgASgJEg4KBmdyb3VwcxgGIAMoCSJzChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USDQoFdG9rZW4YASABKAkSEgoKZXhwaXJlc19hdBgCIAEoCRI3CghpZGVudGl0eRgDIAEoCzIlLndvcmtmb3J0LnNoYXJrZmluLnYxLlNlc3Npb25JZGVudGl0eSJ2ChJHZXRTZXNzaW9uUmVzcG9uc2USEwoLYXV0aF9tZXRob2QYASABKAkSNwoIaWRlbnRpdHkYAiABKAsyJS53b3JrZm9ydC5zaGFya2Zpbi52MS5TZXNzaW9uSWRlbnRpdHkSEgoKZXhwaXJlc19hdBgDIAEoCUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_channel]);
+  fileDesc("CiN3b3JrZm9ydC9zaGFya2Zpbi92MS9yZXN0X2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEisAIKElNlbmRNZXNzYWdlUmVxdWVzdBIMCgRib2R5GAEgASgJEikKCG1ldGFkYXRhGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIWCgl0aHJlYWRfaWQYAyABKANIAIgBARIWCg5hdHRhY2htZW50X2lkcxgEIAMoCRIcCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlIAYgBARIsCghtZW50aW9ucxgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSEAoIcmVwbHlfdG8YByADKAkSJAoEYTJ1aRgIIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRILCgNmb3IYCSADKAlCDAoKX3RocmVhZF9pZEISChBfaWRlbXBvdGVuY3lfa2V5IvoBChNTZW5kTWVzc2FnZVJlc3BvbnNlEgoKAmlkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdzZW50X2F0GAMgASgJEg8KB2NoYW5uZWwYBCABKAkSDAoEYm9keRgFIAEoCRIpCghtZXRhZGF0YRgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSNQoLYXR0YWNobWVudHMYByADKAsyIC53b3JrZm9ydC5zaGFya2Zpbi52MS5BdHRhY2htZW50EhsKE3VucmVzb2x2ZWRfbWVudGlvbnMYCCADKAkSGwoTdW5yZWFkYWJsZV9tZW50aW9ucxgJIAMoCSKJAQoUQ3JlYXRlQ2hhbm5lbFJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgZwdWJsaWMYAiABKAhIAIgBARIOCgZwYXJlbnQYAyABKAkSDwoHbWVtYmVycxgEIAMoCRIMCgR0ZWFtGAUgASgJEhQKDGRpc3BsYXlfbmFtZRgGIAEoCUIJCgdfcHVibGljIuYBChVDcmVhdGVDaGFubmVsUmVzcG9uc2USCgoCaWQYASABKAMSDAoEdXVpZBgCIAEoCRIMCgRuYW1lGAMgASgJEhQKDGRpc3BsYXlfbmFtZRgEIAEoCRIOCgZwdWJsaWMYBSABKAgSFgoJcGFyZW50X2lkGAYgASgDSACIAQESEwoLcGFyZW50X3V1aWQYByABKAkSEwoLcGFyZW50X25hbWUYCCABKAkSLwoEdGVhbRgJIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQgwKCl9wYXJlbnRfaWQiTgoSUmVnaXN0ZXJlZElkZW50aXR5EgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBHR5cGUYAyABKAkSDAoEcm9sZRgEIAEoCSJFChZSZWdpc3RlcldlYmhvb2tSZXF1ZXN0EgsKA3VybBgBIAEoCRITCgZmb3JtYXQYAiABKAlIAIgBAUIJCgdfZm9ybWF0IkkKDk1lc3NhZ2VXZWJob29rEgoKAmlkGAEgASgJEgsKA3VybBgCIAEoCRIOCgZmb3JtYXQYAyABKAkSDgoGYWN0aXZlGAQgASgIIiYKFFVwZGF0ZVdlYmhvb2tSZXF1ZXN0Eg4KBmZvcm1hdBgBIAEoCSJOChRMaXN0V2ViaG9va3NSZXNwb25zZRI2Cgh3ZWJob29rcxgBIAMoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLk1lc3NhZ2VXZWJob29rIjMKEkFkZFJlYWN0aW9uUmVxdWVzdBINCgVlbW9qaRgBIAEoCRIOCgZ0b2dnbGUYAiABKAgixAEKE0FkZFJlYWN0aW9uUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxILCgNzZXEYAiABKAMSDwoHY2hhbm5lbBgDIAEoCRIUCgxjaGFubmVsX3V1aWQYBCABKAkSDQoFZW1vamkYBSABKAkSDQoFYWRkZWQYBiABKAgSDwoHY2hhbmdlZBgHIAEoCBI2CglyZWFjdGlvbnMYCCADKAsyIy53b3JrZm9ydC5zaGFya2Zpbi52MS5SZWFjdGlvbkdyb3VwIjwKDVJlYWN0aW9uR3JvdXASDQoFZW1vamkYASABKAkSDQoFY291bnQYAiABKAUSDQoFdXNlcnMYAyADKAkirAIKEkFza1F1ZXN0aW9uUmVxdWVzdBIQCghxdWVzdGlvbhgBIAEoCRI1CgdvcHRpb25zGAIgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25PcHRpb24SDQoFbXVsdGkYAyABKAgSEQoJY2hlY2tsaXN0GAQgASgIEg0KBW90aGVyGAUgASgIEhMKC290aGVyX2xhYmVsGAYgASgJEgsKA2ZvchgHIAMoCRIWCg5hdHRhY2htZW50X2lkcxgIIAMoCRINCgVtZWRpYRgJIAEoCRIwCg9zZW5kZXJfbWV0YWRhdGEYCiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhAKCHJlcGx5X3RvGAsgAygJEg8KB2NoYW5uZWwYDCABKAkiSQoOUXVlc3Rpb25PcHRpb24SCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSDQoFaW1hZ2UYAyABKAkSDQoFbWVkaWEYBCABKAkitQEKDlF1ZXN0aW9uUHJvbXB0EgwKBGtpbmQYASABKAkSDAoEbW9kZRgCIAEoCRIQCghxdWVzdGlvbhgDIAEoCRI1CgdvcHRpb25zGAQgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25PcHRpb24SCwoDZm9yGAUgAygJEg0KBW90aGVyGAYgASgIEg0KBW1lZGlhGAcgASgJEhMKC290aGVyX2xhYmVsGAggASgJIpkBChNBc2tRdWVzdGlvblJlc3BvbnNlEgoKAmlkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRIMCgRib2R5GAUgASgJEjQKBnByb21wdBgGIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLlF1ZXN0aW9uUHJvbXB0IpIBChZSZXNvbHZlUXVlc3Rpb25SZXF1ZXN0Eg8KB3N1bW1hcnkYASABKAkSEQoJd2l0aGRyYXduGAIgASgIEhMKC3Jlc29sdmVkX2J5GAMgASgJEhMKBnNpbGVudBgEIAEoCEgAiAEBEg8KB2Nob2ljZXMYBSADKAkSDgoGc291cmNlGAYgASgJQgkKB19zaWxlbnQi3wEKF1Jlc29sdmVRdWVzdGlvblJlc3BvbnNlEhIKCm1lc3NhZ2VfaWQYASABKAMSCwoDc2VxGAIgASgDEg8KB2NoYW5uZWwYAyABKAkSFAoMY2hhbm5lbF91dWlkGAQgASgJEg8KB3N1bW1hcnkYBSABKAkSEwoLcmVzb2x2ZWRfYnkYBiABKAkSDgoGc2lsZW50GAcgASgIEg4KBnNvdXJjZRgIIAEoCRI2CghyZXNwb25zZRgJIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLlF1ZXN0aW9uQW5zd2VyIq8CCg5RdWVzdGlvbkFuc3dlchISCgptZXNzYWdlX2lkGAEgASgDEhEKCXJlc3BvbmRlchgCIAEoCRIPCgdjaG9pY2VzGAMgAygJEhcKCm90aGVyX3RleHQYBCABKAlIAIgBARIdChByZXBseV9tZXNzYWdlX2lkGAUgASgDSAGIAQESFgoJcmVwbHlfc2VxGAYgASgDSAKIAQESMAoMcmVzcG9uZGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCgl3aXRoZHJhd24YCCABKAgSEwoGcmVhc29uGAkgASgJSAOIAQFCDQoLX290aGVyX3RleHRCEwoRX3JlcGx5X21lc3NhZ2VfaWRCDAoKX3JlcGx5X3NlcUIJCgdfcmVhc29uIoACCgtNZWRpYUNvbmZpZxIPCgdlbmFibGVkGAEgASgIEhgKEG1heF91cGxvYWRfYnl0ZXMYAiABKAMSFwoPbWF4X2F0dGFjaG1lbnRzGAMgASgFEhQKDGlubGluZV90eXBlcxgEIAMoCRIbChNwZW5kaW5nX3R0bF9zZWNvbmRzGAUgASgDEh0KFWltYWdlX3VybF90dGxfc2Vjb25kcxgGIAEoAxIaChJhdl91cmxfdHRsX3NlY29uZHMYByABKAMSHgoWdXBsb2FkX3JhdGVfcGVyX21pbnV0ZRgIIAEoBRIfChdzdXBwb3J0c19yYW5nZV9yZXF1ZXN0cxgJIAEoCCJQChhVcGxvYWRBdHRhY2htZW50UmVzcG9uc2USNAoKYXR0YWNobWVudBgBIAEoCzIgLndvcmtmb3J0LnNoYXJrZmluLnYxLkF0dGFjaG1lbnQi8QEKCkF0dGFjaG1lbnQSCgoCaWQYASABKAkSEAoIZmlsZW5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEgoFd2lkdGgYBSABKAVIAIgBARITCgZoZWlnaHQYBiABKAVIAYgBARIYCgtkdXJhdGlvbl9tcxgHIAEoA0gCiAEBEg4KBmlubGluZRgIIAEoCBILCgN1cmwYCSABKAkSFgoOdXJsX2V4cGlyZXNfYXQYCiABKAlCCAoGX3dpZHRoQgkKB19oZWlnaHRCDgoMX2R1cmF0aW9uX21zIk4KG0NyZWF0ZUF0dGFjaG1lbnRVcmxzUmVxdWVzdBILCgNpZHMYASADKAkSEwoLZGlzcG9zaXRpb24YAiABKAkSDQoFcHJveHkYAyABKAgivAEKHENyZWF0ZUF0dGFjaG1lbnRVcmxzUmVzcG9uc2USSgoEdXJscxgBIAMoCzI8Lndvcmtmb3J0LnNoYXJrZmluLnYxLkNyZWF0ZUF0dGFjaG1lbnRVcmxzUmVzcG9uc2UuVXJsc0VudHJ5GlAKCVVybHNFbnRyeRILCgNrZXkYASABKAkSMgoFdmFsdWUYAiABKAsyIy53b3JrZm9ydC5zaGFya2Zpbi52MS5BdHRhY2htZW50VXJsOgI4ASI0Cg1BdHRhY2htZW50VXJsEgsKA3VybBgBIAEoCRIWCg51cmxfZXhwaXJlc19hdBgCIAEoCSJxCg9TZXNzaW9uSWRlbnRpdHkSCgoCaWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEgwKBHR5cGUYBCABKAkSDAoEcm9sZRgFIAEoCRIOCgZncm91cHMYBiADKAkicwoVQ3JlYXRlU2Vzc2lvblJlc3BvbnNlEg0KBXRva2VuGAEgASgJEhIKCmV4cGlyZXNfYXQYAiABKAkSNwoIaWRlbnRpdHkYAyABKAsyJS53b3JrZm9ydC5zaGFya2Zpbi52MS5TZXNzaW9uSWRlbnRpdHkidgoSR2V0U2Vzc2lvblJlc3BvbnNlEhMKC2F1dGhfbWV0aG9kGAEgASgJEjcKCGlkZW50aXR5GAIgASgLMiUud29ya2ZvcnQuc2hhcmtmaW4udjEuU2Vzc2lvbklkZW50aXR5EhIKCmV4cGlyZXNfYXQYAyABKAlCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_channel]);
 
 /**
  * SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
@@ -323,7 +323,8 @@ export const RegisterWebhookRequestSchema: GenMessage<RegisterWebhookRequest> = 
   messageDesc(file_workfort_sharkfin_v1_rest_api, 5);
 
 /**
- * MessageWebhook is its answer.
+ * MessageWebhook is the answer of POST /api/v1/webhooks and PATCH
+ * /api/v1/webhooks/{id}.
  *
  * @generated from message workfort.sharkfin.v1.MessageWebhook
  */
@@ -357,6 +358,28 @@ export const MessageWebhookSchema: GenMessage<MessageWebhook> = /*@__PURE__*/
   messageDesc(file_workfort_sharkfin_v1_rest_api, 6);
 
 /**
+ * UpdateWebhookRequest is the body of PATCH /api/v1/webhooks/{id}. The answer
+ * is the updated MessageWebhook.
+ *
+ * @generated from message workfort.sharkfin.v1.UpdateWebhookRequest
+ */
+export type UpdateWebhookRequest = Message<"workfort.sharkfin.v1.UpdateWebhookRequest"> & {
+  /**
+   * Payload format, "legacy" or "proto". Required.
+   *
+   * @generated from field: string format = 1;
+   */
+  format: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.UpdateWebhookRequest.
+ * Use `create(UpdateWebhookRequestSchema)` to create a new message.
+ */
+export const UpdateWebhookRequestSchema: GenMessage<UpdateWebhookRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 7);
+
+/**
  * ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin
  * sends a bare array today; see docs/service-calls.md, "Bare arrays".
  *
@@ -374,7 +397,7 @@ export type ListWebhooksResponse = Message<"workfort.sharkfin.v1.ListWebhooksRes
  * Use `create(ListWebhooksResponseSchema)` to create a new message.
  */
 export const ListWebhooksResponseSchema: GenMessage<ListWebhooksResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 7);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 8);
 
 /**
  * AddReactionRequest is the body of POST
@@ -401,7 +424,7 @@ export type AddReactionRequest = Message<"workfort.sharkfin.v1.AddReactionReques
  * Use `create(AddReactionRequestSchema)` to create a new message.
  */
 export const AddReactionRequestSchema: GenMessage<AddReactionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 8);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 9);
 
 /**
  * AddReactionResponse is its answer.
@@ -455,7 +478,7 @@ export type AddReactionResponse = Message<"workfort.sharkfin.v1.AddReactionRespo
  * Use `create(AddReactionResponseSchema)` to create a new message.
  */
 export const AddReactionResponseSchema: GenMessage<AddReactionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 9);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 10);
 
 /**
  * ReactionGroup is everyone who reacted with one emoji.
@@ -484,7 +507,7 @@ export type ReactionGroup = Message<"workfort.sharkfin.v1.ReactionGroup"> & {
  * Use `create(ReactionGroupSchema)` to create a new message.
  */
 export const ReactionGroupSchema: GenMessage<ReactionGroup> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 10);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 11);
 
 /**
  * AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
@@ -577,7 +600,7 @@ export type AskQuestionRequest = Message<"workfort.sharkfin.v1.AskQuestionReques
  * Use `create(AskQuestionRequestSchema)` to create a new message.
  */
 export const AskQuestionRequestSchema: GenMessage<AskQuestionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 11);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 12);
 
 /**
  * QuestionOption is one choice.
@@ -614,7 +637,7 @@ export type QuestionOption = Message<"workfort.sharkfin.v1.QuestionOption"> & {
  * Use `create(QuestionOptionSchema)` to create a new message.
  */
 export const QuestionOptionSchema: GenMessage<QuestionOption> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 12);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 13);
 
 /**
  * QuestionPrompt is a posted question.
@@ -668,7 +691,7 @@ export type QuestionPrompt = Message<"workfort.sharkfin.v1.QuestionPrompt"> & {
  * Use `create(QuestionPromptSchema)` to create a new message.
  */
 export const QuestionPromptSchema: GenMessage<QuestionPrompt> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 13);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 14);
 
 /**
  * AskQuestionResponse is the posted question message.
@@ -712,7 +735,7 @@ export type AskQuestionResponse = Message<"workfort.sharkfin.v1.AskQuestionRespo
  * Use `create(AskQuestionResponseSchema)` to create a new message.
  */
 export const AskQuestionResponseSchema: GenMessage<AskQuestionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 14);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 15);
 
 /**
  * ResolveQuestionRequest is the body of POST
@@ -768,7 +791,7 @@ export type ResolveQuestionRequest = Message<"workfort.sharkfin.v1.ResolveQuesti
  * Use `create(ResolveQuestionRequestSchema)` to create a new message.
  */
 export const ResolveQuestionRequestSchema: GenMessage<ResolveQuestionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 15);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 16);
 
 /**
  * ResolveQuestionResponse is its answer.
@@ -827,7 +850,7 @@ export type ResolveQuestionResponse = Message<"workfort.sharkfin.v1.ResolveQuest
  * Use `create(ResolveQuestionResponseSchema)` to create a new message.
  */
 export const ResolveQuestionResponseSchema: GenMessage<ResolveQuestionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 16);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 17);
 
 /**
  * QuestionAnswer is a stored answer or withdrawal.
@@ -886,7 +909,7 @@ export type QuestionAnswer = Message<"workfort.sharkfin.v1.QuestionAnswer"> & {
  * Use `create(QuestionAnswerSchema)` to create a new message.
  */
 export const QuestionAnswerSchema: GenMessage<QuestionAnswer> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 17);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 18);
 
 /**
  * MediaConfig is the answer of GET /api/v1/media/config. Only enabled is sent
@@ -946,7 +969,7 @@ export type MediaConfig = Message<"workfort.sharkfin.v1.MediaConfig"> & {
  * Use `create(MediaConfigSchema)` to create a new message.
  */
 export const MediaConfigSchema: GenMessage<MediaConfig> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 18);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 19);
 
 /**
  * UploadAttachmentResponse is the answer of POST
@@ -966,7 +989,7 @@ export type UploadAttachmentResponse = Message<"workfort.sharkfin.v1.UploadAttac
  * Use `create(UploadAttachmentResponseSchema)` to create a new message.
  */
 export const UploadAttachmentResponseSchema: GenMessage<UploadAttachmentResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 19);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 20);
 
 /**
  * Attachment is a file on a message.
@@ -1034,7 +1057,7 @@ export type Attachment = Message<"workfort.sharkfin.v1.Attachment"> & {
  * Use `create(AttachmentSchema)` to create a new message.
  */
 export const AttachmentSchema: GenMessage<Attachment> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 20);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 21);
 
 /**
  * CreateAttachmentUrlsRequest is the body of POST /api/v1/attachments/urls.
@@ -1067,7 +1090,7 @@ export type CreateAttachmentUrlsRequest = Message<"workfort.sharkfin.v1.CreateAt
  * Use `create(CreateAttachmentUrlsRequestSchema)` to create a new message.
  */
 export const CreateAttachmentUrlsRequestSchema: GenMessage<CreateAttachmentUrlsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 21);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 22);
 
 /**
  * CreateAttachmentUrlsResponse is its answer.
@@ -1088,7 +1111,7 @@ export type CreateAttachmentUrlsResponse = Message<"workfort.sharkfin.v1.CreateA
  * Use `create(CreateAttachmentUrlsResponseSchema)` to create a new message.
  */
 export const CreateAttachmentUrlsResponseSchema: GenMessage<CreateAttachmentUrlsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 22);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 23);
 
 /**
  * AttachmentUrl is a signed URL.
@@ -1112,7 +1135,7 @@ export type AttachmentUrl = Message<"workfort.sharkfin.v1.AttachmentUrl"> & {
  * Use `create(AttachmentUrlSchema)` to create a new message.
  */
 export const AttachmentUrlSchema: GenMessage<AttachmentUrl> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 23);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 24);
 
 /**
  * SessionIdentity is the identity a session belongs to.
@@ -1160,7 +1183,7 @@ export type SessionIdentity = Message<"workfort.sharkfin.v1.SessionIdentity"> & 
  * Use `create(SessionIdentitySchema)` to create a new message.
  */
 export const SessionIdentitySchema: GenMessage<SessionIdentity> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 24);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 25);
 
 /**
  * CreateSessionResponse is the answer (201) of POST /api/v1/auth/session.
@@ -1193,7 +1216,7 @@ export type CreateSessionResponse = Message<"workfort.sharkfin.v1.CreateSessionR
  * Use `create(CreateSessionResponseSchema)` to create a new message.
  */
 export const CreateSessionResponseSchema: GenMessage<CreateSessionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 25);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 26);
 
 /**
  * GetSessionResponse is the answer of GET /api/v1/auth/session.
@@ -1226,5 +1249,5 @@ export type GetSessionResponse = Message<"workfort.sharkfin.v1.GetSessionRespons
  * Use `create(GetSessionResponseSchema)` to create a new message.
  */
 export const GetSessionResponseSchema: GenMessage<GetSessionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_rest_api, 26);
+  messageDesc(file_workfort_sharkfin_v1_rest_api, 27);
 

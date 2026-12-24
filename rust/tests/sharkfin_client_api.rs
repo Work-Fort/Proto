@@ -6,6 +6,7 @@ use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::sharkfin::v1::{
     ActOnCardRequest, CardRevision, ChannelMessage, ListChannelsResponse, ListMessagesResponse,
     NewMessage, SetChannelNotifyRequest, SocketFrame, StaleCardError, UpdateChannelRequest,
+    UpdateWebhookRequest,
 };
 
 macro_rules! assert_round_trip {
@@ -46,6 +47,7 @@ fn samples_round_trip() {
         &sample("set_channel_notify_request"),
         SetChannelNotifyRequest
     );
+    assert_round_trip!(&sample("update_webhook_request"), UpdateWebhookRequest);
     assert_round_trip!(&sample("list_messages_response"), ListMessagesResponse);
     assert_round_trip!(&sample("act_on_card_request"), ActOnCardRequest);
     assert_round_trip!(&sample("stale_card_error"), StaleCardError);
