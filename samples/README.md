@@ -32,6 +32,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `policy/v1/list_policy_revisions_response.json` | `workfort.policy.v1.ListPolicyRevisionsResponse` (`GET <base>/revisions`) |
 | `policy/v1/rollback_policy_request.json` | `workfort.policy.v1.RollbackPolicyRequest` (`POST <base>/rollback`) |
 | `policy/v1/list_bundles_response.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <base>/bundles`: bundles and central assignments) |
+| `policy/v1/list_bundles_response_editor.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <manage>/bundles` for a caller with `policy:manage`: `can_create`, and `can_replace` on every bundle but the privileged one) |
 | `policy/v1/get_bundle_response.json` | `workfort.policy.v1.GetBundleResponse` (Hive `GET <manage>/bundles/{name}`, with the bundles `revision`) |
 | `policy/v1/update_bundle_request.json` | `workfort.policy.v1.UpdateBundleRequest` (`PUT <manage>/bundles/{name}` with `base_revision`) |
 | `policy/v1/list_bundle_assignments_response.json` | `workfort.policy.v1.ListBundleAssignmentsResponse` (`GET <manage>/assignments`: a role not expanded) |
@@ -111,6 +112,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/approve_work_item_request_subject.json` | `workfort.flow.v1.ApproveWorkItemRequest` (`POST /v1/items/{id}/approve`: the subject of `item_gate_container_image.json`; a `null` in `fields_patch` deletes the key) |
 | `flow/v1/approve_work_item_request_commit.json` | `workfort.flow.v1.ApproveWorkItemRequest` (a new head of the open pull request) |
 | `flow/v1/reject_work_item_request.json` | `workfort.flow.v1.RejectWorkItemRequest` (`POST /v1/items/{id}/reject`) |
+| `flow/v1/list_work_item_attachments_response.json` | `workfort.flow.v1.ListWorkItemAttachmentsResponse` (`GET /v1/items/{id}/attachments`: an upload with signed URLs, and a Sharkfin copy without them) |
 | `flow/v1/work_item.json` | `workfort.flow.v1.WorkItem` (`GET /v1/items/{id}`; approve and reject answer it without the GET-only fields) |
 | `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
 | `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |
@@ -169,6 +171,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/get_browser_check_response_passed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (the browser passed) |
 | `pylon/v1/get_browser_check_response_failed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (failed, `cookie_dropped`) |
 | `pylon/v1/get_browser_check_response_expired.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (expired, `not_reached`: the page never loaded) |
+| `pylon/v1/settings.json` | `workfort.pylon.v1.Settings` (answer of `GET` and `PATCH /api/admin/settings`, every setting set) |
+| `pylon/v1/settings_minimal.json` | `workfort.pylon.v1.Settings` (no fort name, loopback only, app launch off) |
+| `pylon/v1/patch_settings_request.json` | `workfort.pylon.v1.PatchSettingsRequest` (`PATCH /api/admin/settings`, changes two settings) |
+| `pylon/v1/patch_settings_request_clear.json` | `workfort.pylon.v1.PatchSettingsRequest` (empties the fort name, the address list and the app domain) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
@@ -181,6 +187,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/tool_grant.json` | `workfort.hive.v1.ToolGrant` (`PUT /v1/tool-accounts/{id}/grants/{agent_id}`, the answer) |
 | `hive/v1/list_tool_bindings_response.json` | `workfort.hive.v1.ListToolBindingsResponse` (`GET /v1/agents/me/tool-bindings`: two tools) |
 | `hive/v1/list_tool_bindings_response_empty.json` | `workfort.hive.v1.ListToolBindingsResponse` (no grant) |
+| `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, one moved outside its list) |
+| `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |

@@ -75,7 +75,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | agents: get, list, claim, release, renew; roles | `hive/v1/agent_api.proto` | Defined |
 | Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
-| Flow → Hive | `/v1/auto-switch/agents` | None | Gap: `wi_fe20e18a` |
+| Flow → Hive | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` (`hive/v1/auto_switch.proto`) | Defined |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
@@ -97,6 +97,7 @@ exists here and at least one side still uses a hand-written struct.
 | Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
+| Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
@@ -115,8 +116,8 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
   not listed one by one and mostly have no type. A rough count of registered
   routes: Nexus 320, Hive 200, Combine 200, Sharkfin 180, Flow 130, Pylon 60
   (including its admin API).
-- **The gap above** (`wi_fe20e18a`), plus the Flow badge frame (`wi_2b3432e2`) and Pylon
-  settings (`wi_4856e5bd`).
+- **Missing types**: the Flow badge frame (`wi_2b3432e2`) and Pylon settings
+  (`wi_4856e5bd`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

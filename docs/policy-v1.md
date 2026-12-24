@@ -151,7 +151,7 @@ rollback need policy-admin.
 | `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
 | `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
 | `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. |
-| `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version`, `max_age` and the bundles `revision`. |
+| `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version`, `max_age` and the bundles `revision`. `can_replace` on each bundle and `can_create` on the response say what the caller may do; see [Managing bundles](#managing-bundles). |
 
 Error bodies other than `422` keep each service's existing error format.
 
@@ -162,7 +162,7 @@ Hive only. These routes are outside `<base>`, under `<manage>`:
 
 | Route | Request | Response |
 | --- | --- | --- |
-| `GET <manage>/bundles` | — | `ListBundlesResponse` (only `bundles` and `revision`) |
+| `GET <manage>/bundles` | — | `ListBundlesResponse` (only `bundles`, `revision` and `can_create`) |
 | `GET <manage>/bundles/{name}` | — | `GetBundleResponse` |
 | `POST <manage>/bundles` | `CreateBundleRequest` | `CreateBundleResponse` (`201`) |
 | `PUT <manage>/bundles/{name}` | `UpdateBundleRequest` | `UpdateBundleResponse` |
@@ -176,6 +176,20 @@ Hive only. These routes are outside `<base>`, under `<manage>`:
 Bodies are flat: the fields of `Bundle` or `BundleAssignment` next to
 `revision` or `base_revision`, never nested. Read-only fields sent back in a
 write are ignored, `revision` included.
+
+Both bundle listings tell the caller what it may do, so an editor knows when to
+offer Save and Create:
+
+- `Bundle.can_replace`: the caller may save (replace or delete) this bundle. It
+  needs `policy:manage` or `policy:admin`, and `policy:admin` for a privileged
+  bundle.
+- `ListBundlesResponse.can_create`: the caller may create bundles. Same check,
+  without the privileged part.
+
+Hive works them out for each request with the check its writes use, API key
+scopes included, and still checks every write. ProtoJSON leaves them out when
+false. They are per caller and `version` doesn't cover them, so never share a
+cached copy of them between callers.
 
 ### Revisions and conflicts
 

@@ -823,7 +823,13 @@ type Bundle struct {
 	// True when any grant matches a privileged permission, "*:policy:admin"
 	// included ("*:*:read" never does); only policy-admin may change or assign
 	// such a bundle.
-	Privileged    bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
+	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
+	// Whether the caller may save (replace or delete) this bundle, worked out
+	// by Hive for this request with the check its writes use, API key scopes
+	// included: policy:manage or policy:admin, and policy:admin for a
+	// privileged bundle. Per caller, so ListBundlesResponse.version doesn't
+	// cover it. The editor uses it to offer Save; Hive still checks every write.
+	CanReplace    bool `protobuf:"varint,6,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -889,6 +895,13 @@ func (x *Bundle) GetGrants() []*Grant {
 func (x *Bundle) GetPrivileged() bool {
 	if x != nil {
 		return x.Privileged
+	}
+	return false
+}
+
+func (x *Bundle) GetCanReplace() bool {
+	if x != nil {
+		return x.CanReplace
 	}
 	return false
 }
@@ -968,7 +981,10 @@ type ListBundlesResponse struct {
 	// base_revision. Not for caching: it doesn't change with a role's holders,
 	// so use version for that. Unset from a service that doesn't check
 	// revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
-	Revision      int64 `protobuf:"varint,5,opt,name=revision,proto3" json:"revision,omitempty"`
+	Revision int64 `protobuf:"varint,5,opt,name=revision,proto3" json:"revision,omitempty"`
+	// Whether the caller may create bundles (same check as Bundle.can_replace,
+	// without the privileged part). Per caller; version doesn't cover it.
+	CanCreate     bool `protobuf:"varint,6,opt,name=can_create,json=canCreate,proto3" json:"can_create,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1036,6 +1052,13 @@ func (x *ListBundlesResponse) GetRevision() int64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *ListBundlesResponse) GetCanCreate() bool {
+	if x != nil {
+		return x.CanCreate
+	}
+	return false
 }
 
 // GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
@@ -4003,7 +4026,7 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\x04deny\x18\x05 \x03(\tR\x04deny\x1a;\n" +
 	"\rResourceEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa7\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc8\x01\n" +
 	"\x06Bundle\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12 \n" +
@@ -4011,14 +4034,18 @@ const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\x06grants\x18\x04 \x03(\v2\x19.workfort.policy.v1.GrantR\x06grants\x12\x1e\n" +
 	"\n" +
 	"privileged\x18\x05 \x01(\bR\n" +
-	"privileged\"\x14\n" +
-	"\x12ListBundlesRequest\"\xfd\x01\n" +
+	"privileged\x12\x1f\n" +
+	"\vcan_replace\x18\x06 \x01(\bR\n" +
+	"canReplace\"\x14\n" +
+	"\x12ListBundlesRequest\"\x9c\x02\n" +
 	"\x13ListBundlesResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x122\n" +
 	"\amax_age\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x06maxAge\x124\n" +
 	"\abundles\x18\x03 \x03(\v2\x1a.workfort.policy.v1.BundleR\abundles\x12F\n" +
 	"\vassignments\x18\x04 \x03(\v2$.workfort.policy.v1.BundleAssignmentR\vassignments\x12\x1a\n" +
-	"\brevision\x18\x05 \x01(\x03R\brevision\"&\n" +
+	"\brevision\x18\x05 \x01(\x03R\brevision\x12\x1d\n" +
+	"\n" +
+	"can_create\x18\x06 \x01(\bR\tcanCreate\"&\n" +
 	"\x10GetBundleRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\xef\x01\n" +
 	"\x11GetBundleResponse\x12\x12\n" +

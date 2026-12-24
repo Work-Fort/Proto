@@ -191,8 +191,11 @@ type WorkItemTransitioned struct {
 	// Template-defined work item fields at the time of the transition.
 	Fields *structpb.Struct `protobuf:"bytes,12,opt,name=fields,proto3" json:"fields,omitempty"`
 	// Hook configuration attached to the transition or target step.
-	HookConfig    *structpb.Struct    `protobuf:"bytes,13,opt,name=hook_config,json=hookConfig,proto3" json:"hook_config,omitempty"`
-	Payload       *structpb.Struct    `protobuf:"bytes,14,opt,name=payload,proto3" json:"payload,omitempty"`
+	HookConfig *structpb.Struct `protobuf:"bytes,13,opt,name=hook_config,json=hookConfig,proto3" json:"hook_config,omitempty"`
+	Payload    *structpb.Struct `protobuf:"bytes,14,opt,name=payload,proto3" json:"payload,omitempty"`
+	// Untyped, and not sent by Flow. It stays a ListValue because changing the
+	// type of a field is a breaking change; read a work item's files as
+	// WorkItemAttachment from GET /v1/items/{id}/attachments.
 	Attachments   *structpb.ListValue `protobuf:"bytes,15,opt,name=attachments,proto3" json:"attachments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

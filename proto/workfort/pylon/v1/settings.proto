@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Runtime settings: what an operator can change while Pylon runs. Pylon stores
+// them in its database and applies a change without a restart. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//   GET   /api/admin/settings  -> Settings
+//   PATCH /api/admin/settings  PatchSettingsRequest -> Settings (after the change)
+//
+// Bootstrap settings aren't here: listen addresses, file paths, OIDC, and the
+// Hive URL and certificates. Pylon needs those to start, so they stay in its
+// flags and environment.
+
+// Settings are all runtime settings, as they are now. ProtoJSON leaves out
+// empty fields, so a missing field means empty.
+message Settings {
+  // Display name of the fort, shown in GET /api/discovery. Empty: the fort has
+  // no name, and discovery leaves it out.
+  string fort_name = 1;
+  // Time between two polls of the services, as a Go duration string (for
+  // example "10s", "1m30s"). Always positive.
+  string poll_interval = 2;
+  // How long one health probe of a service may take, as a Go duration string.
+  // Always positive.
+  string probe_timeout = 3;
+  // Private IP addresses of this host that route listeners (Listener in
+  // route.proto) may bind besides loopback, without a port
+  // (for example "10.20.0.5", "fd00:20::5"). Private means RFC 1918 or IPv6
+  // unique local. Empty: loopback only.
+  repeated string route_private_addresses = 4;
+  // The domain that app origins sit under (for example "apps.example"): the
+  // host of a ticket route is exactly one label followed by "." and this
+  // domain. In the form of CreateAppLaunchResponse.app_domain
+  // (app_access.proto): a lowercase host name only, without scheme, port,
+  // wildcard or leading or trailing dot. Empty turns app launch off.
+  string app_domain = 5;
+}
+
+// PatchSettingsRequest changes only the settings it names; an absent field is
+// unchanged. A field that is present but empty sets the empty value, where
+// Settings allows one. If any value isn't valid, Pylon refuses the request and
+// changes nothing.
+message PatchSettingsRequest {
+  // See Settings.fort_name. "" removes the name.
+  optional string fort_name = 1;
+  // See Settings.poll_interval. Can't be empty.
+  optional string poll_interval = 2;
+  // See Settings.probe_timeout. Can't be empty.
+  optional string probe_timeout = 3;
+  // Replaces the whole list. A message, because a plain list can't tell
+  // "unchanged" from "empty": absent leaves the list unchanged, and {} empties
+  // it.
+  RoutePrivateAddresses route_private_addresses = 4;
+  // See Settings.app_domain. "" turns app launch off.
+  optional string app_domain = 5;
+}
+
+// RoutePrivateAddresses is a complete new list for
+// Settings.route_private_addresses.
+message RoutePrivateAddresses {
+  // See Settings.route_private_addresses. Empty: loopback only.
+  repeated string addresses = 1;
+}

@@ -425,6 +425,9 @@ impl serde::Serialize for Bundle {
         if self.privileged {
             len += 1;
         }
+        if self.can_replace {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.Bundle", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -441,6 +444,9 @@ impl serde::Serialize for Bundle {
         if self.privileged {
             struct_ser.serialize_field("privileged", &self.privileged)?;
         }
+        if self.can_replace {
+            struct_ser.serialize_field("can_replace", &self.can_replace)?;
+        }
         struct_ser.end()
     }
 }
@@ -456,6 +462,8 @@ impl<'de> serde::Deserialize<'de> for Bundle {
             "description",
             "grants",
             "privileged",
+            "can_replace",
+            "canReplace",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -465,6 +473,7 @@ impl<'de> serde::Deserialize<'de> for Bundle {
             Description,
             Grants,
             Privileged,
+            CanReplace,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -492,6 +501,7 @@ impl<'de> serde::Deserialize<'de> for Bundle {
                             "description" => Ok(GeneratedField::Description),
                             "grants" => Ok(GeneratedField::Grants),
                             "privileged" => Ok(GeneratedField::Privileged),
+                            "canReplace" | "can_replace" => Ok(GeneratedField::CanReplace),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -516,6 +526,7 @@ impl<'de> serde::Deserialize<'de> for Bundle {
                 let mut description__ = None;
                 let mut grants__ = None;
                 let mut privileged__ = None;
+                let mut can_replace__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -548,6 +559,12 @@ impl<'de> serde::Deserialize<'de> for Bundle {
                             }
                             privileged__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CanReplace => {
+                            if can_replace__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canReplace"));
+                            }
+                            can_replace__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -559,6 +576,7 @@ impl<'de> serde::Deserialize<'de> for Bundle {
                     description: description__.unwrap_or_default(),
                     grants: grants__.unwrap_or_default(),
                     privileged: privileged__.unwrap_or_default(),
+                    can_replace: can_replace__.unwrap_or_default(),
                 })
             }
         }
@@ -4308,6 +4326,9 @@ impl serde::Serialize for ListBundlesResponse {
         if self.revision != 0 {
             len += 1;
         }
+        if self.can_create {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.policy.v1.ListBundlesResponse", len)?;
         if !self.version.is_empty() {
             struct_ser.serialize_field("version", &self.version)?;
@@ -4326,6 +4347,9 @@ impl serde::Serialize for ListBundlesResponse {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
         }
+        if self.can_create {
+            struct_ser.serialize_field("can_create", &self.can_create)?;
+        }
         struct_ser.end()
     }
 }
@@ -4342,6 +4366,8 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
             "bundles",
             "assignments",
             "revision",
+            "can_create",
+            "canCreate",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4351,6 +4377,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
             Bundles,
             Assignments,
             Revision,
+            CanCreate,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -4378,6 +4405,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                             "bundles" => Ok(GeneratedField::Bundles),
                             "assignments" => Ok(GeneratedField::Assignments),
                             "revision" => Ok(GeneratedField::Revision),
+                            "canCreate" | "can_create" => Ok(GeneratedField::CanCreate),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -4402,6 +4430,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                 let mut bundles__ = None;
                 let mut assignments__ = None;
                 let mut revision__ = None;
+                let mut can_create__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Version => {
@@ -4436,6 +4465,12 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::CanCreate => {
+                            if can_create__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canCreate"));
+                            }
+                            can_create__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -4447,6 +4482,7 @@ impl<'de> serde::Deserialize<'de> for ListBundlesResponse {
                     bundles: bundles__.unwrap_or_default(),
                     assignments: assignments__.unwrap_or_default(),
                     revision: revision__.unwrap_or_default(),
+                    can_create: can_create__.unwrap_or_default(),
                 })
             }
         }

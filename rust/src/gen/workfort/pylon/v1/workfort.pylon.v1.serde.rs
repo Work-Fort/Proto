@@ -6071,6 +6071,174 @@ impl<'de> serde::Deserialize<'de> for OidcDiscovery {
         deserializer.deserialize_struct("workfort.pylon.v1.OidcDiscovery", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for PatchSettingsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.fort_name.is_some() {
+            len += 1;
+        }
+        if self.poll_interval.is_some() {
+            len += 1;
+        }
+        if self.probe_timeout.is_some() {
+            len += 1;
+        }
+        if self.route_private_addresses.is_some() {
+            len += 1;
+        }
+        if self.app_domain.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchSettingsRequest", len)?;
+        if let Some(v) = self.fort_name.as_ref() {
+            struct_ser.serialize_field("fort_name", v)?;
+        }
+        if let Some(v) = self.poll_interval.as_ref() {
+            struct_ser.serialize_field("poll_interval", v)?;
+        }
+        if let Some(v) = self.probe_timeout.as_ref() {
+            struct_ser.serialize_field("probe_timeout", v)?;
+        }
+        if let Some(v) = self.route_private_addresses.as_ref() {
+            struct_ser.serialize_field("route_private_addresses", v)?;
+        }
+        if let Some(v) = self.app_domain.as_ref() {
+            struct_ser.serialize_field("app_domain", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "fort_name",
+            "fortName",
+            "poll_interval",
+            "pollInterval",
+            "probe_timeout",
+            "probeTimeout",
+            "route_private_addresses",
+            "routePrivateAddresses",
+            "app_domain",
+            "appDomain",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            FortName,
+            PollInterval,
+            ProbeTimeout,
+            RoutePrivateAddresses,
+            AppDomain,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "fortName" | "fort_name" => Ok(GeneratedField::FortName),
+                            "pollInterval" | "poll_interval" => Ok(GeneratedField::PollInterval),
+                            "probeTimeout" | "probe_timeout" => Ok(GeneratedField::ProbeTimeout),
+                            "routePrivateAddresses" | "route_private_addresses" => Ok(GeneratedField::RoutePrivateAddresses),
+                            "appDomain" | "app_domain" => Ok(GeneratedField::AppDomain),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PatchSettingsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.PatchSettingsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PatchSettingsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut fort_name__ = None;
+                let mut poll_interval__ = None;
+                let mut probe_timeout__ = None;
+                let mut route_private_addresses__ = None;
+                let mut app_domain__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::FortName => {
+                            if fort_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fortName"));
+                            }
+                            fort_name__ = map_.next_value()?;
+                        }
+                        GeneratedField::PollInterval => {
+                            if poll_interval__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pollInterval"));
+                            }
+                            poll_interval__ = map_.next_value()?;
+                        }
+                        GeneratedField::ProbeTimeout => {
+                            if probe_timeout__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("probeTimeout"));
+                            }
+                            probe_timeout__ = map_.next_value()?;
+                        }
+                        GeneratedField::RoutePrivateAddresses => {
+                            if route_private_addresses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("routePrivateAddresses"));
+                            }
+                            route_private_addresses__ = map_.next_value()?;
+                        }
+                        GeneratedField::AppDomain => {
+                            if app_domain__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("appDomain"));
+                            }
+                            app_domain__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PatchSettingsRequest {
+                    fort_name: fort_name__,
+                    poll_interval: poll_interval__,
+                    probe_timeout: probe_timeout__,
+                    route_private_addresses: route_private_addresses__,
+                    app_domain: app_domain__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.PatchSettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for RedeemAppTicketRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -7002,6 +7170,101 @@ impl<'de> serde::Deserialize<'de> for RouteError {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.RouteError", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RoutePrivateAddresses {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.addresses.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.RoutePrivateAddresses", len)?;
+        if !self.addresses.is_empty() {
+            struct_ser.serialize_field("addresses", &self.addresses)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RoutePrivateAddresses {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "addresses",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Addresses,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "addresses" => Ok(GeneratedField::Addresses),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RoutePrivateAddresses;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.RoutePrivateAddresses")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RoutePrivateAddresses, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut addresses__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Addresses => {
+                            if addresses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("addresses"));
+                            }
+                            addresses__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RoutePrivateAddresses {
+                    addresses: addresses__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.RoutePrivateAddresses", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for RouteProtocol {
@@ -8572,6 +8835,174 @@ impl<'de> serde::Deserialize<'de> for SetEndpointDisabledResponse {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.SetEndpointDisabledResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for Settings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.fort_name.is_empty() {
+            len += 1;
+        }
+        if !self.poll_interval.is_empty() {
+            len += 1;
+        }
+        if !self.probe_timeout.is_empty() {
+            len += 1;
+        }
+        if !self.route_private_addresses.is_empty() {
+            len += 1;
+        }
+        if !self.app_domain.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Settings", len)?;
+        if !self.fort_name.is_empty() {
+            struct_ser.serialize_field("fort_name", &self.fort_name)?;
+        }
+        if !self.poll_interval.is_empty() {
+            struct_ser.serialize_field("poll_interval", &self.poll_interval)?;
+        }
+        if !self.probe_timeout.is_empty() {
+            struct_ser.serialize_field("probe_timeout", &self.probe_timeout)?;
+        }
+        if !self.route_private_addresses.is_empty() {
+            struct_ser.serialize_field("route_private_addresses", &self.route_private_addresses)?;
+        }
+        if !self.app_domain.is_empty() {
+            struct_ser.serialize_field("app_domain", &self.app_domain)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Settings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "fort_name",
+            "fortName",
+            "poll_interval",
+            "pollInterval",
+            "probe_timeout",
+            "probeTimeout",
+            "route_private_addresses",
+            "routePrivateAddresses",
+            "app_domain",
+            "appDomain",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            FortName,
+            PollInterval,
+            ProbeTimeout,
+            RoutePrivateAddresses,
+            AppDomain,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "fortName" | "fort_name" => Ok(GeneratedField::FortName),
+                            "pollInterval" | "poll_interval" => Ok(GeneratedField::PollInterval),
+                            "probeTimeout" | "probe_timeout" => Ok(GeneratedField::ProbeTimeout),
+                            "routePrivateAddresses" | "route_private_addresses" => Ok(GeneratedField::RoutePrivateAddresses),
+                            "appDomain" | "app_domain" => Ok(GeneratedField::AppDomain),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Settings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.Settings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Settings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut fort_name__ = None;
+                let mut poll_interval__ = None;
+                let mut probe_timeout__ = None;
+                let mut route_private_addresses__ = None;
+                let mut app_domain__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::FortName => {
+                            if fort_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fortName"));
+                            }
+                            fort_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PollInterval => {
+                            if poll_interval__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pollInterval"));
+                            }
+                            poll_interval__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ProbeTimeout => {
+                            if probe_timeout__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("probeTimeout"));
+                            }
+                            probe_timeout__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RoutePrivateAddresses => {
+                            if route_private_addresses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("routePrivateAddresses"));
+                            }
+                            route_private_addresses__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AppDomain => {
+                            if app_domain__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("appDomain"));
+                            }
+                            app_domain__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(Settings {
+                    fort_name: fort_name__.unwrap_or_default(),
+                    poll_interval: poll_interval__.unwrap_or_default(),
+                    probe_timeout: probe_timeout__.unwrap_or_default(),
+                    route_private_addresses: route_private_addresses__.unwrap_or_default(),
+                    app_domain: app_domain__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.Settings", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for StaticBundle {
