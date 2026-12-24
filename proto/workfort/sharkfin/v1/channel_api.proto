@@ -1,0 +1,282 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "workfort/sharkfin/v1/channel.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Reading and changing channels, their aliases, and the caller's own settings
+// for them (source: Sharkfin pkg/daemon/rest_handlers.go, ws_handler.go and
+// channel_*.go). Creating a channel is in rest_api.proto; the team and the
+// default flag are in channel.proto.
+//
+// REST (Sharkfin). {channel} is a name, an alias or a UUID:
+//   GET    /api/v1/channels                      -> bare array of ChannelRecord
+//   GET    /api/v1/channels/{channel}            -> ChannelRecord
+//   PATCH  /api/v1/channels/{channel}            UpdateChannelRequest -> the
+//                                                answer of the change, below
+//   POST   /api/v1/channels/{channel}/archive    -> ArchiveChannelResponse
+//   POST   /api/v1/channels/{channel}/unarchive  -> ArchiveChannelResponse
+//   PUT    /api/v1/channels/{channel}/notify     SetChannelNotifyRequest
+//                                                -> SetChannelNotifyResponse
+//   PUT    /api/v1/channels/{channel}/star       SetChannelStarRequest
+//                                                -> ChannelStar
+//   GET    /api/v1/channel-aliases               -> bare array of ChannelAlias
+//   POST   /api/v1/channels/{channel}/aliases    AddChannelAliasRequest
+//                                                -> ChannelAlias (201)
+//   DELETE /api/v1/channel-aliases/{alias}       no bodies
+//
+// PATCH takes one change per request and answers with:
+//   name          RenameChannelResponse
+//   display_name  SetChannelDisplayNameResponse
+//   public        SetChannelVisibilityResponse
+//   team          SetChannelTeamResponse
+//   default       SetChannelDefaultResponse
+//   parent        MoveChannelResponse
+//
+// The bare arrays become ListChannelsResponse and ListChannelAliasesResponse
+// (docs/service-calls.md, "Bare arrays"). Errors are plain text. The same types
+// are used on the WebSocket (socket.proto). There `channel` names the channel;
+// over REST the path does. IDs are int64: ProtoJSON writes a string and reads
+// both the JSON number Sharkfin sends today and a string.
+
+// ChannelRecord is a channel as one caller sees it. It never holds messages.
+message ChannelRecord {
+  // Not sent by the WebSocket's channel_list.
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  // Label people see instead of the name. Empty means none.
+  string display_name = 4;
+  // Unset for a top-level channel.
+  optional int64 parent_id = 5;
+  string parent_uuid = 6;
+  string parent_name = 7;
+  bool public = 8;
+  // The caller is a member.
+  bool member = 9;
+  // The caller's level: "all", "mentions" or "none". Empty for non-members.
+  string notify_level = 10;
+  // The caller marked the channel critical.
+  bool notify_critical = 11;
+  bool archived = 12;
+  // RFC 3339 text, UTC. Empty when not archived.
+  string archived_at = 13;
+  string archived_by = 14;
+  // Starred by the caller.
+  bool starred = 15;
+  // Former and added names that still lead to the channel.
+  repeated string aliases = 16;
+  // Absent when the channel has no team or the caller may not see it.
+  ChannelTeam team = 17;
+  // New users join the channel.
+  bool default = 18;
+}
+
+// ListChannelsRequest is the `channel_list` WebSocket request. Over REST,
+// include_archived is a query parameter.
+message ListChannelsRequest {
+  bool include_archived = 1;
+}
+
+// ListChannelsResponse is the answer to `channel_list` and the wrapper for GET
+// /api/v1/channels.
+message ListChannelsResponse {
+  repeated ChannelRecord channels = 1;
+}
+
+// UpdateChannelRequest is the body of PATCH /api/v1/channels/{channel}. Set
+// exactly one field: two or more are refused.
+message UpdateChannelRequest {
+  optional string name = 1;
+  // "" removes the display name. Only for a top-level channel.
+  optional string display_name = 2;
+  optional bool public = 3;
+  // Team slug, or "" for no team.
+  optional string team = 4;
+  // Whether new users join the channel.
+  optional bool default = 5;
+  // Name or UUID of the new parent, or "" for the top level.
+  optional string parent = 6;
+}
+
+// RenameChannelRequest is the `channel_rename` WebSocket request. Set name or
+// display_name, not both.
+message RenameChannelRequest {
+  string channel = 1;
+  string name = 2;
+  // "" removes the display name.
+  optional string display_name = 3;
+}
+
+// RenameChannelResponse is the channel after a new name.
+message RenameChannelResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string old_name = 3;
+  string new_name = 4;
+  bool public = 5;
+  // Sub-channels that were renamed with it.
+  repeated RenamedSubChannel sub_channels = 6;
+}
+
+// RenamedSubChannel is a sub-channel whose name followed its parent's.
+message RenamedSubChannel {
+  int64 id = 1;
+  string uuid = 2;
+  string old_name = 3;
+  string new_name = 4;
+}
+
+// SetChannelDisplayNameResponse is the channel after a new display name, also
+// over the WebSocket's `channel_rename`.
+message SetChannelDisplayNameResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  // Empty: removed.
+  string display_name = 4;
+}
+
+// SetChannelVisibilityRequest is the `channel_set_visibility` WebSocket
+// request.
+message SetChannelVisibilityRequest {
+  string channel = 1;
+  // Required: a request without it is refused.
+  optional bool public = 2;
+}
+
+// SetChannelVisibilityResponse is the channel after the change.
+message SetChannelVisibilityResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  bool public = 4;
+}
+
+// MoveChannelRequest is the `channel_move` WebSocket request.
+message MoveChannelRequest {
+  string channel = 1;
+  // Name or UUID of the new parent, or "" for the top level. Required: a
+  // request without it is refused.
+  optional string parent = 2;
+}
+
+// MoveChannelResponse is the channel after the move.
+message MoveChannelResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  string display_name = 4;
+  bool public = 5;
+  // Unset at the top level.
+  optional int64 parent_id = 6;
+  string parent_uuid = 7;
+  string parent_name = 8;
+}
+
+// ArchiveChannelRequest is the `channel_archive` and the `channel_unarchive`
+// WebSocket request. The REST calls have no body.
+message ArchiveChannelRequest {
+  string channel = 1;
+}
+
+// ArchiveChannelResponse is the channel after either call.
+message ArchiveChannelResponse {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  bool public = 4;
+  bool archived = 5;
+  // RFC 3339 text, UTC. Empty when not archived.
+  string archived_at = 6;
+  string archived_by = 7;
+}
+
+// InviteToChannelRequest is the `channel_invite` WebSocket request. Its reply
+// has no data.
+message InviteToChannelRequest {
+  string channel = 1;
+  string username = 2;
+}
+
+// JoinChannelRequest is the `channel_join` WebSocket request. Its reply has no
+// data, and POST /api/v1/channels/{channel}/join has no bodies.
+message JoinChannelRequest {
+  string channel = 1;
+}
+
+// SetChannelNotifyRequest changes the caller's notification settings for a
+// channel or direct message: a level, the critical flag or both. It is the body
+// of PUT /api/v1/channels/{channel}/notify and the `channel_notify` WebSocket
+// request.
+message SetChannelNotifyRequest {
+  string channel = 1;
+  // "all", "mentions" or "none". May be empty only with notify_critical.
+  string level = 2;
+  // Unset leaves it as it is.
+  optional bool notify_critical = 3;
+  // Set at most one of the next three, and only with a level. duration and
+  // expires_at need "all" or "mentions".
+  //
+  // How long the level lasts, as a Go duration of at least 1s ("30m", "2h").
+  string duration = 4;
+  // When the level ends: RFC 3339 text.
+  string expires_at = 5;
+  // The level doesn't end.
+  bool permanent = 6;
+}
+
+// SetChannelNotifyResponse is the settings after the change.
+message SetChannelNotifyResponse {
+  // Channel name.
+  string channel = 1;
+  // "none" when the caller is not a member.
+  string notify_level = 2;
+  bool notify_critical = 3;
+  // RFC 3339 text. Only for a level that this request made temporary.
+  string expires_at = 4;
+}
+
+// SetChannelStarRequest is the body of PUT /api/v1/channels/{channel}/star and
+// the `channel_star` WebSocket request.
+message SetChannelStarRequest {
+  string channel = 1;
+  // Required: a request without it is refused.
+  optional bool starred = 2;
+}
+
+// ChannelStar is the answer to both, and the `channel.starred` WebSocket event
+// that the caller's own connections get.
+message ChannelStar {
+  // Channel name.
+  string channel = 1;
+  string uuid = 2;
+  // "channel" or "dm".
+  string type = 3;
+  bool starred = 4;
+}
+
+// AddChannelAliasRequest is the body of POST
+// /api/v1/channels/{channel}/aliases.
+message AddChannelAliasRequest {
+  // A leading "#" is dropped and the rest is stored in lowercase.
+  string alias = 1;
+}
+
+// ChannelAlias is another name that leads to a channel, so that old links keep
+// working.
+message ChannelAlias {
+  string alias = 1;
+  int64 channel_id = 2;
+  string channel_uuid = 3;
+  string channel_name = 4;
+  // RFC 3339 text, UTC.
+  string created_at = 5;
+}
+
+// ListChannelAliasesResponse is the wrapper for GET /api/v1/channel-aliases.
+message ListChannelAliasesResponse {
+  repeated ChannelAlias aliases = 1;
+}

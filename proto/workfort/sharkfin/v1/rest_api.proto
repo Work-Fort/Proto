@@ -131,7 +131,7 @@ message ReactionGroup {
 }
 
 // AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
-// posts a question card.
+// posts a question card, and the `ask` WebSocket request.
 message AskQuestionRequest {
   string question = 1;
   // 2 to 10, or 1 with other.
@@ -152,6 +152,8 @@ message AskQuestionRequest {
   google.protobuf.Struct sender_metadata = 10;
   // Who the answers mention instead of the asker.
   repeated string reply_to = 11;
+  // Channel name or UUID. Left out over REST, where the path names it.
+  string channel = 12;
 }
 
 // QuestionOption is one choice.
