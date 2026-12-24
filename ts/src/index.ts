@@ -42,6 +42,7 @@ export * from "./gen/workfort/hive/v1/model_issues_pb.js";
 export * from "./gen/workfort/hive/v1/runtime_image_pb.js";
 export * from "./gen/workfort/hive/v1/team_directory_pb.js";
 export * from "./gen/workfort/hive/v1/tool_account_pb.js";
+export * from "./gen/workfort/hive/v1/auto_switch_pb.js";
 export * from "./gen/workfort/hive/v1/wake_pb.js";
 export * from "./gen/workfort/hive/v1/agent_api_pb.js";
 export * from "./gen/workfort/hive/v1/provisioning_pb.js";

@@ -805,6 +805,62 @@ pub struct CheckAuthzResponse {
     #[prost(string, tag="2")]
     pub reason: ::prost::alloc::string::String,
 }
+// The agents Hive may switch between model accounts by itself:
+//
+//    GET /v1/auto-switch/agents  -> ListAutoSwitchAgentsResponse
+//
+// It needs agent:auto-switch or agent:manage, and lists only agents of teams
+// the caller holds it for. POST /v1/auto-switch, which starts a switch, is in
+// operations.proto (StartAutoSwitchRequest).
+
+/// AutoSwitchTarget is one account in an agent's auto switch list.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AutoSwitchTarget {
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    /// The model listed for the account. Empty: none is listed.
+    #[prost(string, tag="2")]
+    pub model: ::prost::alloc::string::String,
+    /// A switch to this account can work now.
+    #[prost(bool, tag="3")]
+    pub usable: bool,
+    /// Why the account isn't usable, as text for people. Empty when it is.
+    #[prost(string, tag="4")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// AutoSwitchAgent is an agent with auto switch on.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AutoSwitchAgent {
+    /// Agent ID.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Current account and model.
+    #[prost(string, tag="3")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub model: ::prost::alloc::string::String,
+    /// An unfinished account rollout includes this agent.
+    #[prost(bool, tag="5")]
+    pub switching: bool,
+    /// The current account is not in the agent's own auto switch list (it was
+    /// moved outside the list by hand): leave the agent where it is. A missing
+    /// value means false.
+    #[prost(bool, tag="6")]
+    pub off_list: bool,
+    /// The agent's auto switch list, best first.
+    #[prost(message, repeated, tag="7")]
+    pub accounts: ::prost::alloc::vec::Vec<AutoSwitchTarget>,
+}
+/// ListAutoSwitchAgentsResponse is the body of GET /v1/auto-switch/agents.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAutoSwitchAgentsResponse {
+    /// Left out of ProtoJSON when empty: no agent the caller may switch has auto
+    /// switch on.
+    #[prost(message, repeated, tag="1")]
+    pub agents: ::prost::alloc::vec::Vec<AutoSwitchAgent>,
+}
 /// MemoryUpdated is the `memory.updated` event. It is metadata-only: the
 /// document body is never carried inline; consumers fetch it from Hive.
 #[derive(Clone, PartialEq, ::prost::Message)]
