@@ -9,8 +9,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 // App state: what one user's copy of a hosted web app wrote, kept as
 // immutable snapshots in slots. Any hosted app can use it; nothing here is
 // specific to one kind of app. Bodies are snake_case ProtoJSON under
-// /combine/v1/app-state. Combine hosts them for now; nothing here depends on
-// Combine, so clients don't change when they move to a service of their own.
+// /combine/v1/app-state. Combine hosts them for now. The messages don't depend
+// on Combine, but the package and the paths carry its name: moving app state
+// to a service of its own means a new package, and clients change with it.
 //
 // APP STATE MAY CONTAIN CODE. Some runtimes run scripts embedded in the files
 // an app loads (for example engine resource files). Treat a snapshot from
