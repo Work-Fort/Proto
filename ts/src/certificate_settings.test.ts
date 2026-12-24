@@ -28,6 +28,10 @@ describe("pylon host name grants and certificate settings (public entry)", () =>
     expect([defaults.settings?.publicEnabled, defaults.settings?.revision]).toEqual([false, 1n]);
     const stored = read(GetCertificateSettingsResponseSchema, "get_certificate_settings_response.json");
     expect([stored.settings?.publicEnabled, stored.settings?.revision]).toEqual([true, 2n]);
+    expect([defaults.settings?.publicDnsProvider, defaults.settings?.checkHttpNames]).toEqual(["", false]);
+    expect([stored.settings?.publicDnsProvider, stored.settings?.publicDnsZoneId, stored.settings?.checkHttpNames]).toEqual(
+      ["route53", "ZEXAMPLE", true],
+    );
   });
 
   it("tells an unchanged setting from a cleared one", () => {
@@ -35,5 +39,6 @@ describe("pylon host name grants and certificate settings (public entry)", () =>
     expect([some.publicEnabled, some.publicNamesPerWeek]).toEqual([true, undefined]);
     const clear = read(UpdateCertificateSettingsRequestSchema, "update_certificate_settings_request_clear.json");
     expect([clear.publicEnabled, clear.publicNamesPerWeek, clear.internalEabKeyId]).toEqual([false, 0, ""]);
+    expect([clear.publicDnsProvider, clear.publicDnsZoneId, clear.checkHttpNames]).toEqual(["", "", false]);
   });
 });

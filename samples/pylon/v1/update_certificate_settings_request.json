@@ -1,1 +1,1 @@
-{"base_revision":"1","public_enabled":true,"public_directory_url":"https://acme.example.com/directory","internal_directory_url":"https://ca.hosted.example/acme/directory","internal_eab_key_id":"eab_example"}
+{"base_revision":"1","public_enabled":true,"public_directory_url":"https://acme.example.com/directory","internal_directory_url":"https://ca.hosted.example/acme/directory","internal_eab_key_id":"eab_example","public_dns_provider":"route53","public_dns_zone_id":"ZEXAMPLE","check_http_names":true}

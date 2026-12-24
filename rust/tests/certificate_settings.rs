@@ -45,6 +45,7 @@ fn certificate_settings() {
     let defaults: GetCertificateSettingsResponse = sample("get_certificate_settings_response_defaults.json");
     let defaults = defaults.settings.unwrap();
     assert_eq!((defaults.public_enabled, defaults.revision), (false, 1));
+    assert_eq!((defaults.public_dns_provider.as_str(), defaults.check_http_names), ("", false));
 
     let req: UpdateCertificateSettingsRequest = sample("update_certificate_settings_request.json");
     assert_eq!((req.base_revision, req.public_enabled), (defaults.revision, Some(true)));
@@ -52,11 +53,19 @@ fn certificate_settings() {
     let resp: UpdateCertificateSettingsResponse = sample("update_certificate_settings_response.json");
     let stored: GetCertificateSettingsResponse = sample("get_certificate_settings_response.json");
     assert_eq!(resp.settings, stored.settings);
-    assert_eq!(resp.settings.unwrap().revision, 2);
+    let settings = resp.settings.unwrap();
+    assert_eq!(settings.revision, 2);
+    assert_eq!(req.public_dns_provider, Some(settings.public_dns_provider));
+    assert_eq!(req.public_dns_zone_id, Some(settings.public_dns_zone_id));
+    assert_eq!(req.check_http_names, Some(settings.check_http_names));
 
     let clear: UpdateCertificateSettingsRequest = sample("update_certificate_settings_request_clear.json");
     assert_eq!((clear.public_enabled, clear.public_names_per_week), (Some(false), Some(0)));
     assert_eq!(clear.internal_eab_key_id.as_deref(), Some(""));
+    assert_eq!((clear.public_dns_provider.as_deref(), clear.public_dns_zone_id.as_deref()), (Some(""), Some("")));
+    assert_eq!(clear.check_http_names, Some(false));
+    let err: RouteError = sample("route_error_missing_dns_zone.json");
+    assert_eq!((err.code.as_str(), err.field.as_str()), ("invalid_route", "public_dns_zone_id"));
     let err: RouteError = sample("route_error_stale_settings.json");
     assert_eq!(err.code, "stale_revision");
 }

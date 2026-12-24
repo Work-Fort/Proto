@@ -49,7 +49,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // Changes apply without a restart, to stored routes too. A route with a
 // Listener.certificate whose project may no longer use its host name or
 // certificate source goes to state failed (ROUTE_STATE_FAILED), and is served
-// again once it may.
+// again once it may. Stored http routes are never affected; see
+// CertificateSettings.check_http_names.
 //
 // Secrets
 // -------
@@ -204,13 +205,27 @@ message CertificateSettings {
   // internal CA. An identifier, not a secret; see "Secrets" at the top of this
   // file for its key. Empty: the CA needs no binding.
   string internal_eab_key_id = 5;
+  // What writes the DNS records that answer the public CA's challenges. Open
+  // lowercase string; "route53" today. Empty: none, so no new public
+  // certificates. Its credentials aren't settings; see "Secrets" at the top of
+  // this file.
+  string public_dns_provider = 6;
+  // The provider's ID of the DNS zone to write those records in. An
+  // identifier, not a secret. Required while public_dns_provider is set.
+  string public_dns_zone_id = 7;
+  // Whether plain http routes are also limited to host names granted to their
+  // project; https and tls routes always are. False by default. While true,
+  // new http routes and updates that change the host are checked. Stored http
+  // routes keep running without a grant, and an update that keeps the host
+  // isn't checked.
+  bool check_http_names = 8;
   // Starts at 1 and increases with every change, so it's never zero. A missing
   // or zero UpdateCertificateSettingsRequest.base_revision therefore always
   // gets stale_revision. Output only.
-  int64 revision = 6;
+  int64 revision = 9;
   // When the settings last changed. Unset when Pylon has no record of a
   // change, for example while they are its defaults. Output only.
-  google.protobuf.Timestamp updated_at = 7;
+  google.protobuf.Timestamp updated_at = 10;
 }
 
 // GetCertificateSettingsRequest reads the settings. Operators only.
@@ -223,8 +238,9 @@ message GetCertificateSettingsResponse {
 
 // UpdateCertificateSettingsRequest changes only the settings it names; an
 // absent field is unchanged, and a field that is present but empty, false or
-// zero sets that value. If any value isn't valid, Pylon refuses the request
-// and changes nothing. Operators only.
+// zero sets that value. Pylon checks the settings as they would be after the
+// update; if they aren't valid, it refuses the request with invalid_route and
+// changes nothing. Operators only.
 message UpdateCertificateSettingsRequest {
   // Revision the change is based on. Required; a different current revision
   // gets stale_revision. Revisions start at 1, so a missing or zero
@@ -240,6 +256,15 @@ message UpdateCertificateSettingsRequest {
   optional string internal_directory_url = 5;
   // See CertificateSettings.internal_eab_key_id. "" removes it.
   optional string internal_eab_key_id = 6;
+  // See CertificateSettings.public_dns_provider. "" removes it. Setting it
+  // needs a zone ID, in this request or already stored; without one the
+  // request gets invalid_route with RouteError.field "public_dns_zone_id".
+  optional string public_dns_provider = 7;
+  // See CertificateSettings.public_dns_zone_id. "" removes it, which is
+  // refused in the same way while a provider stays set.
+  optional string public_dns_zone_id = 8;
+  // See CertificateSettings.check_http_names.
+  optional bool check_http_names = 9;
 }
 
 // UpdateCertificateSettingsResponse is the stored settings.

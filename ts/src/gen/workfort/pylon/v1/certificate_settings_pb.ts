@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/certificate_settings.proto.
  */
 export const file_workfort_pylon_v1_certificate_settings: GenFile = /*@__PURE__*/
-  fileDesc("Cix3b3JrZm9ydC9weWxvbi92MS9jZXJ0aWZpY2F0ZV9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEiRgoPSG9zdFN1ZmZpeEdyYW50EhIKCnByb2plY3RfaWQYASABKAkSDgoGc3VmZml4GAIgASgJEg8KB3NvdXJjZXMYAyADKAkiVAobTGlzdEhvc3RTdWZmaXhHcmFudHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKA0SEgoKcGFnZV90b2tlbhgDIAEoCSJrChxMaXN0SG9zdFN1ZmZpeEdyYW50c1Jlc3BvbnNlEjIKBmdyYW50cxgBIAMoCzIiLndvcmtmb3J0LnB5bG9uLnYxLkhvc3RTdWZmaXhHcmFudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiTQoWR3JhbnRIb3N0U3VmZml4UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg4KBnN1ZmZpeBgCIAEoCRIPCgdzb3VyY2VzGAMgAygJIkwKF0dyYW50SG9zdFN1ZmZpeFJlc3BvbnNlEjEKBWdyYW50GAEgASgLMiIud29ya2ZvcnQucHlsb24udjEuSG9zdFN1ZmZpeEdyYW50Ij0KF1Jldm9rZUhvc3RTdWZmaXhSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDgoGc3VmZml4GAIgASgJIhoKGFJldm9rZUhvc3RTdWZmaXhSZXNwb25zZSIgCg5JbnRlcm5hbFN1ZmZpeBIOCgZzdWZmaXgYASABKAkiQAobTGlzdEludGVybmFsU3VmZml4ZXNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgNEhIKCnBhZ2VfdG9rZW4YAiABKAkibAocTGlzdEludGVybmFsU3VmZml4ZXNSZXNwb25zZRIzCghzdWZmaXhlcxgBIAMoCzIhLndvcmtmb3J0LnB5bG9uLnYxLkludGVybmFsU3VmZml4EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIqChhBZGRJbnRlcm5hbFN1ZmZpeFJlcXVlc3QSDgoGc3VmZml4GAEgASgJIk4KGUFkZEludGVybmFsU3VmZml4UmVzcG9uc2USMQoGc3VmZml4GAEgASgLMiEud29ya2ZvcnQucHlsb24udjEuSW50ZXJuYWxTdWZmaXgiLQobUmVtb3ZlSW50ZXJuYWxTdWZmaXhSZXF1ZXN0Eg4KBnN1ZmZpeBgBIAEoCSIeChxSZW1vdmVJbnRlcm5hbFN1ZmZpeFJlc3BvbnNlIukBChNDZXJ0aWZpY2F0ZVNldHRpbmdzEhYKDnB1YmxpY19lbmFibGVkGAEgASgIEh0KFXB1YmxpY19uYW1lc19wZXJfd2VlaxgCIAEoDRIcChRwdWJsaWNfZGlyZWN0b3J5X3VybBgDIAEoCRIeChZpbnRlcm5hbF9kaXJlY3RvcnlfdXJsGAQgASgJEhsKE2ludGVybmFsX2VhYl9rZXlfaWQYBSABKAkSEAoIcmV2aXNpb24YBiABKAMSLgoKdXBkYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiHwodR2V0Q2VydGlmaWNhdGVTZXR0aW5nc1JlcXVlc3QiWgoeR2V0Q2VydGlmaWNhdGVTZXR0aW5nc1Jlc3BvbnNlEjgKCHNldHRpbmdzGAEgASgLMiYud29ya2ZvcnQucHlsb24udjEuQ2VydGlmaWNhdGVTZXR0aW5ncyLdAgogVXBkYXRlQ2VydGlmaWNhdGVTZXR0aW5nc1JlcXVlc3QSFQoNYmFzZV9yZXZpc2lvbhgBIAEoAxIbCg5wdWJsaWNfZW5hYmxlZBgCIAEoCEgAiAEBEiIKFXB1YmxpY19uYW1lc19wZXJfd2VlaxgDIAEoDUgBiAEBEiEKFHB1YmxpY19kaXJlY3RvcnlfdXJsGAQgASgJSAKIAQESIwoWaW50ZXJuYWxfZGlyZWN0b3J5X3VybBgFIAEoCUgDiAEBEiAKE2ludGVybmFsX2VhYl9rZXlfaWQYBiABKAlIBIgBAUIRCg9fcHVibGljX2VuYWJsZWRCGAoWX3B1YmxpY19uYW1lc19wZXJfd2Vla0IXChVfcHVibGljX2RpcmVjdG9yeV91cmxCGQoXX2ludGVybmFsX2RpcmVjdG9yeV91cmxCFgoUX2ludGVybmFsX2VhYl9rZXlfaWQiXQohVXBkYXRlQ2VydGlmaWNhdGVTZXR0aW5nc1Jlc3BvbnNlEjgKCHNldHRpbmdzGAEgASgLMiYud29ya2ZvcnQucHlsb24udjEuQ2VydGlmaWNhdGVTZXR0aW5nc0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cix3b3JrZm9ydC9weWxvbi92MS9jZXJ0aWZpY2F0ZV9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEiRgoPSG9zdFN1ZmZpeEdyYW50EhIKCnByb2plY3RfaWQYASABKAkSDgoGc3VmZml4GAIgASgJEg8KB3NvdXJjZXMYAyADKAkiVAobTGlzdEhvc3RTdWZmaXhHcmFudHNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKA0SEgoKcGFnZV90b2tlbhgDIAEoCSJrChxMaXN0SG9zdFN1ZmZpeEdyYW50c1Jlc3BvbnNlEjIKBmdyYW50cxgBIAMoCzIiLndvcmtmb3J0LnB5bG9uLnYxLkhvc3RTdWZmaXhHcmFudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiTQoWR3JhbnRIb3N0U3VmZml4UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEg4KBnN1ZmZpeBgCIAEoCRIPCgdzb3VyY2VzGAMgAygJIkwKF0dyYW50SG9zdFN1ZmZpeFJlc3BvbnNlEjEKBWdyYW50GAEgASgLMiIud29ya2ZvcnQucHlsb24udjEuSG9zdFN1ZmZpeEdyYW50Ij0KF1Jldm9rZUhvc3RTdWZmaXhSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDgoGc3VmZml4GAIgASgJIhoKGFJldm9rZUhvc3RTdWZmaXhSZXNwb25zZSIgCg5JbnRlcm5hbFN1ZmZpeBIOCgZzdWZmaXgYASABKAkiQAobTGlzdEludGVybmFsU3VmZml4ZXNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgNEhIKCnBhZ2VfdG9rZW4YAiABKAkibAocTGlzdEludGVybmFsU3VmZml4ZXNSZXNwb25zZRIzCghzdWZmaXhlcxgBIAMoCzIhLndvcmtmb3J0LnB5bG9uLnYxLkludGVybmFsU3VmZml4EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIqChhBZGRJbnRlcm5hbFN1ZmZpeFJlcXVlc3QSDgoGc3VmZml4GAEgASgJIk4KGUFkZEludGVybmFsU3VmZml4UmVzcG9uc2USMQoGc3VmZml4GAEgASgLMiEud29ya2ZvcnQucHlsb24udjEuSW50ZXJuYWxTdWZmaXgiLQobUmVtb3ZlSW50ZXJuYWxTdWZmaXhSZXF1ZXN0Eg4KBnN1ZmZpeBgBIAEoCSIeChxSZW1vdmVJbnRlcm5hbFN1ZmZpeFJlc3BvbnNlIrwCChNDZXJ0aWZpY2F0ZVNldHRpbmdzEhYKDnB1YmxpY19lbmFibGVkGAEgASgIEh0KFXB1YmxpY19uYW1lc19wZXJfd2VlaxgCIAEoDRIcChRwdWJsaWNfZGlyZWN0b3J5X3VybBgDIAEoCRIeChZpbnRlcm5hbF9kaXJlY3RvcnlfdXJsGAQgASgJEhsKE2ludGVybmFsX2VhYl9rZXlfaWQYBSABKAkSGwoTcHVibGljX2Ruc19wcm92aWRlchgGIAEoCRIaChJwdWJsaWNfZG5zX3pvbmVfaWQYByABKAkSGAoQY2hlY2tfaHR0cF9uYW1lcxgIIAEoCBIQCghyZXZpc2lvbhgJIAEoAxIuCgp1cGRhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIfCh1HZXRDZXJ0aWZpY2F0ZVNldHRpbmdzUmVxdWVzdCJaCh5HZXRDZXJ0aWZpY2F0ZVNldHRpbmdzUmVzcG9uc2USOAoIc2V0dGluZ3MYASABKAsyJi53b3JrZm9ydC5weWxvbi52MS5DZXJ0aWZpY2F0ZVNldHRpbmdzIoMECiBVcGRhdGVDZXJ0aWZpY2F0ZVNldHRpbmdzUmVxdWVzdBIVCg1iYXNlX3JldmlzaW9uGAEgASgDEhsKDnB1YmxpY19lbmFibGVkGAIgASgISACIAQESIgoVcHVibGljX25hbWVzX3Blcl93ZWVrGAMgASgNSAGIAQESIQoUcHVibGljX2RpcmVjdG9yeV91cmwYBCABKAlIAogBARIjChZpbnRlcm5hbF9kaXJlY3RvcnlfdXJsGAUgASgJSAOIAQESIAoTaW50ZXJuYWxfZWFiX2tleV9pZBgGIAEoCUgEiAEBEiAKE3B1YmxpY19kbnNfcHJvdmlkZXIYByABKAlIBYgBARIfChJwdWJsaWNfZG5zX3pvbmVfaWQYCCABKAlIBogBARIdChBjaGVja19odHRwX25hbWVzGAkgASgISAeIAQFCEQoPX3B1YmxpY19lbmFibGVkQhgKFl9wdWJsaWNfbmFtZXNfcGVyX3dlZWtCFwoVX3B1YmxpY19kaXJlY3RvcnlfdXJsQhkKF19pbnRlcm5hbF9kaXJlY3RvcnlfdXJsQhYKFF9pbnRlcm5hbF9lYWJfa2V5X2lkQhYKFF9wdWJsaWNfZG5zX3Byb3ZpZGVyQhUKE19wdWJsaWNfZG5zX3pvbmVfaWRCEwoRX2NoZWNrX2h0dHBfbmFtZXMiXQohVXBkYXRlQ2VydGlmaWNhdGVTZXR0aW5nc1Jlc3BvbnNlEjgKCHNldHRpbmdzGAEgASgLMiYud29ya2ZvcnQucHlsb24udjEuQ2VydGlmaWNhdGVTZXR0aW5nc0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * HostSuffixGrant lets the routes of one project use the host names under a
@@ -428,11 +428,40 @@ export type CertificateSettings = Message<"workfort.pylon.v1.CertificateSettings
   internalEabKeyId: string;
 
   /**
+   * What writes the DNS records that answer the public CA's challenges. Open
+   * lowercase string; "route53" today. Empty: none, so no new public
+   * certificates. Its credentials aren't settings; see "Secrets" at the top of
+   * this file.
+   *
+   * @generated from field: string public_dns_provider = 6;
+   */
+  publicDnsProvider: string;
+
+  /**
+   * The provider's ID of the DNS zone to write those records in. An
+   * identifier, not a secret. Required while public_dns_provider is set.
+   *
+   * @generated from field: string public_dns_zone_id = 7;
+   */
+  publicDnsZoneId: string;
+
+  /**
+   * Whether plain http routes are also limited to host names granted to their
+   * project; https and tls routes always are. False by default. While true,
+   * new http routes and updates that change the host are checked. Stored http
+   * routes keep running without a grant, and an update that keeps the host
+   * isn't checked.
+   *
+   * @generated from field: bool check_http_names = 8;
+   */
+  checkHttpNames: boolean;
+
+  /**
    * Starts at 1 and increases with every change, so it's never zero. A missing
    * or zero UpdateCertificateSettingsRequest.base_revision therefore always
    * gets stale_revision. Output only.
    *
-   * @generated from field: int64 revision = 6;
+   * @generated from field: int64 revision = 9;
    */
   revision: bigint;
 
@@ -440,7 +469,7 @@ export type CertificateSettings = Message<"workfort.pylon.v1.CertificateSettings
    * When the settings last changed. Unset when Pylon has no record of a
    * change, for example while they are its defaults. Output only.
    *
-   * @generated from field: google.protobuf.Timestamp updated_at = 7;
+   * @generated from field: google.protobuf.Timestamp updated_at = 10;
    */
   updatedAt?: Timestamp | undefined;
 };
@@ -489,8 +518,9 @@ export const GetCertificateSettingsResponseSchema: GenMessage<GetCertificateSett
 /**
  * UpdateCertificateSettingsRequest changes only the settings it names; an
  * absent field is unchanged, and a field that is present but empty, false or
- * zero sets that value. If any value isn't valid, Pylon refuses the request
- * and changes nothing. Operators only.
+ * zero sets that value. Pylon checks the settings as they would be after the
+ * update; if they aren't valid, it refuses the request with invalid_route and
+ * changes nothing. Operators only.
  *
  * @generated from message workfort.pylon.v1.UpdateCertificateSettingsRequest
  */
@@ -538,6 +568,30 @@ export type UpdateCertificateSettingsRequest = Message<"workfort.pylon.v1.Update
    * @generated from field: optional string internal_eab_key_id = 6;
    */
   internalEabKeyId?: string | undefined;
+
+  /**
+   * See CertificateSettings.public_dns_provider. "" removes it. Setting it
+   * needs a zone ID, in this request or already stored; without one the
+   * request gets invalid_route with RouteError.field "public_dns_zone_id".
+   *
+   * @generated from field: optional string public_dns_provider = 7;
+   */
+  publicDnsProvider?: string | undefined;
+
+  /**
+   * See CertificateSettings.public_dns_zone_id. "" removes it, which is
+   * refused in the same way while a provider stays set.
+   *
+   * @generated from field: optional string public_dns_zone_id = 8;
+   */
+  publicDnsZoneId?: string | undefined;
+
+  /**
+   * See CertificateSettings.check_http_names.
+   *
+   * @generated from field: optional bool check_http_names = 9;
+   */
+  checkHttpNames?: boolean | undefined;
 };
 
 /**

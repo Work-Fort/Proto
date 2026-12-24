@@ -548,7 +548,8 @@ impl BrowserCheckState {
 // Changes apply without a restart, to stored routes too. A route with a
 // Listener.certificate whose project may no longer use its host name or
 // certificate source goes to state failed (ROUTE_STATE_FAILED), and is served
-// again once it may.
+// again once it may. Stored http routes are never affected; see
+// CertificateSettings.check_http_names.
 //
 // Secrets
 // -------
@@ -733,14 +734,31 @@ pub struct CertificateSettings {
     /// file for its key. Empty: the CA needs no binding.
     #[prost(string, tag="5")]
     pub internal_eab_key_id: ::prost::alloc::string::String,
+    /// What writes the DNS records that answer the public CA's challenges. Open
+    /// lowercase string; "route53" today. Empty: none, so no new public
+    /// certificates. Its credentials aren't settings; see "Secrets" at the top of
+    /// this file.
+    #[prost(string, tag="6")]
+    pub public_dns_provider: ::prost::alloc::string::String,
+    /// The provider's ID of the DNS zone to write those records in. An
+    /// identifier, not a secret. Required while public_dns_provider is set.
+    #[prost(string, tag="7")]
+    pub public_dns_zone_id: ::prost::alloc::string::String,
+    /// Whether plain http routes are also limited to host names granted to their
+    /// project; https and tls routes always are. False by default. While true,
+    /// new http routes and updates that change the host are checked. Stored http
+    /// routes keep running without a grant, and an update that keeps the host
+    /// isn't checked.
+    #[prost(bool, tag="8")]
+    pub check_http_names: bool,
     /// Starts at 1 and increases with every change, so it's never zero. A missing
     /// or zero UpdateCertificateSettingsRequest.base_revision therefore always
     /// gets stale_revision. Output only.
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag="9")]
     pub revision: i64,
     /// When the settings last changed. Unset when Pylon has no record of a
     /// change, for example while they are its defaults. Output only.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag="10")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
 /// GetCertificateSettingsRequest reads the settings. Operators only.
@@ -755,8 +773,9 @@ pub struct GetCertificateSettingsResponse {
 }
 /// UpdateCertificateSettingsRequest changes only the settings it names; an
 /// absent field is unchanged, and a field that is present but empty, false or
-/// zero sets that value. If any value isn't valid, Pylon refuses the request
-/// and changes nothing. Operators only.
+/// zero sets that value. Pylon checks the settings as they would be after the
+/// update; if they aren't valid, it refuses the request with invalid_route and
+/// changes nothing. Operators only.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateCertificateSettingsRequest {
     /// Revision the change is based on. Required; a different current revision
@@ -779,6 +798,18 @@ pub struct UpdateCertificateSettingsRequest {
     /// See CertificateSettings.internal_eab_key_id. "" removes it.
     #[prost(string, optional, tag="6")]
     pub internal_eab_key_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.public_dns_provider. "" removes it. Setting it
+    /// needs a zone ID, in this request or already stored; without one the
+    /// request gets invalid_route with RouteError.field "public_dns_zone_id".
+    #[prost(string, optional, tag="7")]
+    pub public_dns_provider: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.public_dns_zone_id. "" removes it, which is
+    /// refused in the same way while a provider stays set.
+    #[prost(string, optional, tag="8")]
+    pub public_dns_zone_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// See CertificateSettings.check_http_names.
+    #[prost(bool, optional, tag="9")]
+    pub check_http_names: ::core::option::Option<bool>,
 }
 /// UpdateCertificateSettingsResponse is the stored settings.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1155,9 +1186,11 @@ pub struct RouteError {
 //
 // Host names
 // ----------
-// A project may only use host names (ListenerMatch.host, on http, https and
-// tls) under suffixes granted to it. Grants are runtime settings in Pylon
-// (certificate_settings.proto), never part of a route:
+// A project may only use host names (ListenerMatch.host) under suffixes granted
+// to it. That always holds for https and tls routes, and for http routes only
+// while CertificateSettings.check_http_names is true. Grants and that setting
+// are runtime settings in Pylon (certificate_settings.proto), never part of a
+// route:
 //
 //    - Internal names sit under the hosted suffix of the installation (for
 //      example "hosted.example"), and each project's grants are suffixes

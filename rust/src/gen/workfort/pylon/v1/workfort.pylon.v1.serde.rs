@@ -1171,6 +1171,15 @@ impl serde::Serialize for CertificateSettings {
         if !self.internal_eab_key_id.is_empty() {
             len += 1;
         }
+        if !self.public_dns_provider.is_empty() {
+            len += 1;
+        }
+        if !self.public_dns_zone_id.is_empty() {
+            len += 1;
+        }
+        if self.check_http_names {
+            len += 1;
+        }
         if self.revision != 0 {
             len += 1;
         }
@@ -1192,6 +1201,15 @@ impl serde::Serialize for CertificateSettings {
         }
         if !self.internal_eab_key_id.is_empty() {
             struct_ser.serialize_field("internal_eab_key_id", &self.internal_eab_key_id)?;
+        }
+        if !self.public_dns_provider.is_empty() {
+            struct_ser.serialize_field("public_dns_provider", &self.public_dns_provider)?;
+        }
+        if !self.public_dns_zone_id.is_empty() {
+            struct_ser.serialize_field("public_dns_zone_id", &self.public_dns_zone_id)?;
+        }
+        if self.check_http_names {
+            struct_ser.serialize_field("check_http_names", &self.check_http_names)?;
         }
         if self.revision != 0 {
             #[allow(clippy::needless_borrow)]
@@ -1221,6 +1239,12 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
             "internalDirectoryUrl",
             "internal_eab_key_id",
             "internalEabKeyId",
+            "public_dns_provider",
+            "publicDnsProvider",
+            "public_dns_zone_id",
+            "publicDnsZoneId",
+            "check_http_names",
+            "checkHttpNames",
             "revision",
             "updated_at",
             "updatedAt",
@@ -1233,6 +1257,9 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
             PublicDirectoryUrl,
             InternalDirectoryUrl,
             InternalEabKeyId,
+            PublicDnsProvider,
+            PublicDnsZoneId,
+            CheckHttpNames,
             Revision,
             UpdatedAt,
             __SkipField__,
@@ -1262,6 +1289,9 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
                             "publicDirectoryUrl" | "public_directory_url" => Ok(GeneratedField::PublicDirectoryUrl),
                             "internalDirectoryUrl" | "internal_directory_url" => Ok(GeneratedField::InternalDirectoryUrl),
                             "internalEabKeyId" | "internal_eab_key_id" => Ok(GeneratedField::InternalEabKeyId),
+                            "publicDnsProvider" | "public_dns_provider" => Ok(GeneratedField::PublicDnsProvider),
+                            "publicDnsZoneId" | "public_dns_zone_id" => Ok(GeneratedField::PublicDnsZoneId),
+                            "checkHttpNames" | "check_http_names" => Ok(GeneratedField::CheckHttpNames),
                             "revision" => Ok(GeneratedField::Revision),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
                             _ => Ok(GeneratedField::__SkipField__),
@@ -1288,6 +1318,9 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
                 let mut public_directory_url__ = None;
                 let mut internal_directory_url__ = None;
                 let mut internal_eab_key_id__ = None;
+                let mut public_dns_provider__ = None;
+                let mut public_dns_zone_id__ = None;
+                let mut check_http_names__ = None;
                 let mut revision__ = None;
                 let mut updated_at__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -1324,6 +1357,24 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
                             }
                             internal_eab_key_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PublicDnsProvider => {
+                            if public_dns_provider__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsProvider"));
+                            }
+                            public_dns_provider__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PublicDnsZoneId => {
+                            if public_dns_zone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsZoneId"));
+                            }
+                            public_dns_zone_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CheckHttpNames => {
+                            if check_http_names__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkHttpNames"));
+                            }
+                            check_http_names__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Revision => {
                             if revision__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("revision"));
@@ -1349,6 +1400,9 @@ impl<'de> serde::Deserialize<'de> for CertificateSettings {
                     public_directory_url: public_directory_url__.unwrap_or_default(),
                     internal_directory_url: internal_directory_url__.unwrap_or_default(),
                     internal_eab_key_id: internal_eab_key_id__.unwrap_or_default(),
+                    public_dns_provider: public_dns_provider__.unwrap_or_default(),
+                    public_dns_zone_id: public_dns_zone_id__.unwrap_or_default(),
+                    check_http_names: check_http_names__.unwrap_or_default(),
                     revision: revision__.unwrap_or_default(),
                     updated_at: updated_at__,
                 })
@@ -13684,6 +13738,15 @@ impl serde::Serialize for UpdateCertificateSettingsRequest {
         if self.internal_eab_key_id.is_some() {
             len += 1;
         }
+        if self.public_dns_provider.is_some() {
+            len += 1;
+        }
+        if self.public_dns_zone_id.is_some() {
+            len += 1;
+        }
+        if self.check_http_names.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.UpdateCertificateSettingsRequest", len)?;
         if self.base_revision != 0 {
             #[allow(clippy::needless_borrow)]
@@ -13704,6 +13767,15 @@ impl serde::Serialize for UpdateCertificateSettingsRequest {
         }
         if let Some(v) = self.internal_eab_key_id.as_ref() {
             struct_ser.serialize_field("internal_eab_key_id", v)?;
+        }
+        if let Some(v) = self.public_dns_provider.as_ref() {
+            struct_ser.serialize_field("public_dns_provider", v)?;
+        }
+        if let Some(v) = self.public_dns_zone_id.as_ref() {
+            struct_ser.serialize_field("public_dns_zone_id", v)?;
+        }
+        if let Some(v) = self.check_http_names.as_ref() {
+            struct_ser.serialize_field("check_http_names", v)?;
         }
         struct_ser.end()
     }
@@ -13727,6 +13799,12 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
             "internalDirectoryUrl",
             "internal_eab_key_id",
             "internalEabKeyId",
+            "public_dns_provider",
+            "publicDnsProvider",
+            "public_dns_zone_id",
+            "publicDnsZoneId",
+            "check_http_names",
+            "checkHttpNames",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13737,6 +13815,9 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
             PublicDirectoryUrl,
             InternalDirectoryUrl,
             InternalEabKeyId,
+            PublicDnsProvider,
+            PublicDnsZoneId,
+            CheckHttpNames,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -13765,6 +13846,9 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
                             "publicDirectoryUrl" | "public_directory_url" => Ok(GeneratedField::PublicDirectoryUrl),
                             "internalDirectoryUrl" | "internal_directory_url" => Ok(GeneratedField::InternalDirectoryUrl),
                             "internalEabKeyId" | "internal_eab_key_id" => Ok(GeneratedField::InternalEabKeyId),
+                            "publicDnsProvider" | "public_dns_provider" => Ok(GeneratedField::PublicDnsProvider),
+                            "publicDnsZoneId" | "public_dns_zone_id" => Ok(GeneratedField::PublicDnsZoneId),
+                            "checkHttpNames" | "check_http_names" => Ok(GeneratedField::CheckHttpNames),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -13790,6 +13874,9 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
                 let mut public_directory_url__ = None;
                 let mut internal_directory_url__ = None;
                 let mut internal_eab_key_id__ = None;
+                let mut public_dns_provider__ = None;
+                let mut public_dns_zone_id__ = None;
+                let mut check_http_names__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::BaseRevision => {
@@ -13832,6 +13919,24 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
                             }
                             internal_eab_key_id__ = map_.next_value()?;
                         }
+                        GeneratedField::PublicDnsProvider => {
+                            if public_dns_provider__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsProvider"));
+                            }
+                            public_dns_provider__ = map_.next_value()?;
+                        }
+                        GeneratedField::PublicDnsZoneId => {
+                            if public_dns_zone_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicDnsZoneId"));
+                            }
+                            public_dns_zone_id__ = map_.next_value()?;
+                        }
+                        GeneratedField::CheckHttpNames => {
+                            if check_http_names__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkHttpNames"));
+                            }
+                            check_http_names__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -13844,6 +13949,9 @@ impl<'de> serde::Deserialize<'de> for UpdateCertificateSettingsRequest {
                     public_directory_url: public_directory_url__,
                     internal_directory_url: internal_directory_url__,
                     internal_eab_key_id: internal_eab_key_id__,
+                    public_dns_provider: public_dns_provider__,
+                    public_dns_zone_id: public_dns_zone_id__,
+                    check_http_names: check_http_names__,
                 })
             }
         }

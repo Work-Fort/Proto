@@ -775,13 +775,27 @@ type CertificateSettings struct {
 	// internal CA. An identifier, not a secret; see "Secrets" at the top of this
 	// file for its key. Empty: the CA needs no binding.
 	InternalEabKeyId string `protobuf:"bytes,5,opt,name=internal_eab_key_id,json=internalEabKeyId,proto3" json:"internal_eab_key_id,omitempty"`
+	// What writes the DNS records that answer the public CA's challenges. Open
+	// lowercase string; "route53" today. Empty: none, so no new public
+	// certificates. Its credentials aren't settings; see "Secrets" at the top of
+	// this file.
+	PublicDnsProvider string `protobuf:"bytes,6,opt,name=public_dns_provider,json=publicDnsProvider,proto3" json:"public_dns_provider,omitempty"`
+	// The provider's ID of the DNS zone to write those records in. An
+	// identifier, not a secret. Required while public_dns_provider is set.
+	PublicDnsZoneId string `protobuf:"bytes,7,opt,name=public_dns_zone_id,json=publicDnsZoneId,proto3" json:"public_dns_zone_id,omitempty"`
+	// Whether plain http routes are also limited to host names granted to their
+	// project; https and tls routes always are. False by default. While true,
+	// new http routes and updates that change the host are checked. Stored http
+	// routes keep running without a grant, and an update that keeps the host
+	// isn't checked.
+	CheckHttpNames bool `protobuf:"varint,8,opt,name=check_http_names,json=checkHttpNames,proto3" json:"check_http_names,omitempty"`
 	// Starts at 1 and increases with every change, so it's never zero. A missing
 	// or zero UpdateCertificateSettingsRequest.base_revision therefore always
 	// gets stale_revision. Output only.
-	Revision int64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	Revision int64 `protobuf:"varint,9,opt,name=revision,proto3" json:"revision,omitempty"`
 	// When the settings last changed. Unset when Pylon has no record of a
 	// change, for example while they are its defaults. Output only.
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -849,6 +863,27 @@ func (x *CertificateSettings) GetInternalEabKeyId() string {
 		return x.InternalEabKeyId
 	}
 	return ""
+}
+
+func (x *CertificateSettings) GetPublicDnsProvider() string {
+	if x != nil {
+		return x.PublicDnsProvider
+	}
+	return ""
+}
+
+func (x *CertificateSettings) GetPublicDnsZoneId() string {
+	if x != nil {
+		return x.PublicDnsZoneId
+	}
+	return ""
+}
+
+func (x *CertificateSettings) GetCheckHttpNames() bool {
+	if x != nil {
+		return x.CheckHttpNames
+	}
+	return false
 }
 
 func (x *CertificateSettings) GetRevision() int64 {
@@ -949,8 +984,9 @@ func (x *GetCertificateSettingsResponse) GetSettings() *CertificateSettings {
 
 // UpdateCertificateSettingsRequest changes only the settings it names; an
 // absent field is unchanged, and a field that is present but empty, false or
-// zero sets that value. If any value isn't valid, Pylon refuses the request
-// and changes nothing. Operators only.
+// zero sets that value. Pylon checks the settings as they would be after the
+// update; if they aren't valid, it refuses the request with invalid_route and
+// changes nothing. Operators only.
 type UpdateCertificateSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Revision the change is based on. Required; a different current revision
@@ -967,8 +1003,17 @@ type UpdateCertificateSettingsRequest struct {
 	InternalDirectoryUrl *string `protobuf:"bytes,5,opt,name=internal_directory_url,json=internalDirectoryUrl,proto3,oneof" json:"internal_directory_url,omitempty"`
 	// See CertificateSettings.internal_eab_key_id. "" removes it.
 	InternalEabKeyId *string `protobuf:"bytes,6,opt,name=internal_eab_key_id,json=internalEabKeyId,proto3,oneof" json:"internal_eab_key_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// See CertificateSettings.public_dns_provider. "" removes it. Setting it
+	// needs a zone ID, in this request or already stored; without one the
+	// request gets invalid_route with RouteError.field "public_dns_zone_id".
+	PublicDnsProvider *string `protobuf:"bytes,7,opt,name=public_dns_provider,json=publicDnsProvider,proto3,oneof" json:"public_dns_provider,omitempty"`
+	// See CertificateSettings.public_dns_zone_id. "" removes it, which is
+	// refused in the same way while a provider stays set.
+	PublicDnsZoneId *string `protobuf:"bytes,8,opt,name=public_dns_zone_id,json=publicDnsZoneId,proto3,oneof" json:"public_dns_zone_id,omitempty"`
+	// See CertificateSettings.check_http_names.
+	CheckHttpNames *bool `protobuf:"varint,9,opt,name=check_http_names,json=checkHttpNames,proto3,oneof" json:"check_http_names,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpdateCertificateSettingsRequest) Reset() {
@@ -1041,6 +1086,27 @@ func (x *UpdateCertificateSettingsRequest) GetInternalEabKeyId() string {
 		return *x.InternalEabKeyId
 	}
 	return ""
+}
+
+func (x *UpdateCertificateSettingsRequest) GetPublicDnsProvider() string {
+	if x != nil && x.PublicDnsProvider != nil {
+		return *x.PublicDnsProvider
+	}
+	return ""
+}
+
+func (x *UpdateCertificateSettingsRequest) GetPublicDnsZoneId() string {
+	if x != nil && x.PublicDnsZoneId != nil {
+		return *x.PublicDnsZoneId
+	}
+	return ""
+}
+
+func (x *UpdateCertificateSettingsRequest) GetCheckHttpNames() bool {
+	if x != nil && x.CheckHttpNames != nil {
+		return *x.CheckHttpNames
+	}
+	return false
 }
 
 // UpdateCertificateSettingsResponse is the stored settings.
@@ -1134,31 +1200,41 @@ const file_workfort_pylon_v1_certificate_settings_proto_rawDesc = "" +
 	"\x06suffix\x18\x01 \x01(\v2!.workfort.pylon.v1.InternalSuffixR\x06suffix\"5\n" +
 	"\x1bRemoveInternalSuffixRequest\x12\x16\n" +
 	"\x06suffix\x18\x01 \x01(\tR\x06suffix\"\x1e\n" +
-	"\x1cRemoveInternalSuffixResponse\"\xdd\x02\n" +
+	"\x1cRemoveInternalSuffixResponse\"\xe4\x03\n" +
 	"\x13CertificateSettings\x12%\n" +
 	"\x0epublic_enabled\x18\x01 \x01(\bR\rpublicEnabled\x121\n" +
 	"\x15public_names_per_week\x18\x02 \x01(\rR\x12publicNamesPerWeek\x120\n" +
 	"\x14public_directory_url\x18\x03 \x01(\tR\x12publicDirectoryUrl\x124\n" +
 	"\x16internal_directory_url\x18\x04 \x01(\tR\x14internalDirectoryUrl\x12-\n" +
-	"\x13internal_eab_key_id\x18\x05 \x01(\tR\x10internalEabKeyId\x12\x1a\n" +
-	"\brevision\x18\x06 \x01(\x03R\brevision\x129\n" +
+	"\x13internal_eab_key_id\x18\x05 \x01(\tR\x10internalEabKeyId\x12.\n" +
+	"\x13public_dns_provider\x18\x06 \x01(\tR\x11publicDnsProvider\x12+\n" +
+	"\x12public_dns_zone_id\x18\a \x01(\tR\x0fpublicDnsZoneId\x12(\n" +
+	"\x10check_http_names\x18\b \x01(\bR\x0echeckHttpNames\x12\x1a\n" +
+	"\brevision\x18\t \x01(\x03R\brevision\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x1f\n" +
+	"updated_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x1f\n" +
 	"\x1dGetCertificateSettingsRequest\"d\n" +
 	"\x1eGetCertificateSettingsResponse\x12B\n" +
-	"\bsettings\x18\x01 \x01(\v2&.workfort.pylon.v1.CertificateSettingsR\bsettings\"\xca\x03\n" +
+	"\bsettings\x18\x01 \x01(\v2&.workfort.pylon.v1.CertificateSettingsR\bsettings\"\xa4\x05\n" +
 	" UpdateCertificateSettingsRequest\x12#\n" +
 	"\rbase_revision\x18\x01 \x01(\x03R\fbaseRevision\x12*\n" +
 	"\x0epublic_enabled\x18\x02 \x01(\bH\x00R\rpublicEnabled\x88\x01\x01\x126\n" +
 	"\x15public_names_per_week\x18\x03 \x01(\rH\x01R\x12publicNamesPerWeek\x88\x01\x01\x125\n" +
 	"\x14public_directory_url\x18\x04 \x01(\tH\x02R\x12publicDirectoryUrl\x88\x01\x01\x129\n" +
 	"\x16internal_directory_url\x18\x05 \x01(\tH\x03R\x14internalDirectoryUrl\x88\x01\x01\x122\n" +
-	"\x13internal_eab_key_id\x18\x06 \x01(\tH\x04R\x10internalEabKeyId\x88\x01\x01B\x11\n" +
+	"\x13internal_eab_key_id\x18\x06 \x01(\tH\x04R\x10internalEabKeyId\x88\x01\x01\x123\n" +
+	"\x13public_dns_provider\x18\a \x01(\tH\x05R\x11publicDnsProvider\x88\x01\x01\x120\n" +
+	"\x12public_dns_zone_id\x18\b \x01(\tH\x06R\x0fpublicDnsZoneId\x88\x01\x01\x12-\n" +
+	"\x10check_http_names\x18\t \x01(\bH\aR\x0echeckHttpNames\x88\x01\x01B\x11\n" +
 	"\x0f_public_enabledB\x18\n" +
 	"\x16_public_names_per_weekB\x17\n" +
 	"\x15_public_directory_urlB\x19\n" +
 	"\x17_internal_directory_urlB\x16\n" +
-	"\x14_internal_eab_key_id\"g\n" +
+	"\x14_internal_eab_key_idB\x16\n" +
+	"\x14_public_dns_providerB\x15\n" +
+	"\x13_public_dns_zone_idB\x13\n" +
+	"\x11_check_http_names\"g\n" +
 	"!UpdateCertificateSettingsResponse\x12B\n" +
 	"\bsettings\x18\x01 \x01(\v2&.workfort.pylon.v1.CertificateSettingsR\bsettingsB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 

@@ -24,6 +24,9 @@ func certificateSettingsSamples() map[string]proto.Message {
 		PublicDirectoryUrl:   "https://acme.example.com/directory",
 		InternalDirectoryUrl: "https://ca.hosted.example/acme/directory",
 		InternalEabKeyId:     "eab_example",
+		PublicDnsProvider:    "route53",
+		PublicDnsZoneId:      "ZEXAMPLE",
+		CheckHttpNames:       true,
 		Revision:             2,
 		UpdatedAt:            timestamppb.New(firedAt),
 	}
@@ -60,6 +63,9 @@ func certificateSettingsSamples() map[string]proto.Message {
 			PublicDirectoryUrl:   proto.String(stored.PublicDirectoryUrl),
 			InternalDirectoryUrl: proto.String(stored.InternalDirectoryUrl),
 			InternalEabKeyId:     proto.String(stored.InternalEabKeyId),
+			PublicDnsProvider:    proto.String(stored.PublicDnsProvider),
+			PublicDnsZoneId:      proto.String(stored.PublicDnsZoneId),
+			CheckHttpNames:       proto.Bool(true),
 		},
 		"pylon/v1/update_certificate_settings_request_clear.json": &pylonv1.UpdateCertificateSettingsRequest{
 			BaseRevision:         2,
@@ -68,10 +74,16 @@ func certificateSettingsSamples() map[string]proto.Message {
 			PublicDirectoryUrl:   proto.String(""),
 			InternalDirectoryUrl: proto.String(""),
 			InternalEabKeyId:     proto.String(""),
+			PublicDnsProvider:    proto.String(""),
+			PublicDnsZoneId:      proto.String(""),
+			CheckHttpNames:       proto.Bool(false),
 		},
 		"pylon/v1/update_certificate_settings_response.json": &pylonv1.UpdateCertificateSettingsResponse{Settings: stored},
 		"pylon/v1/route_error_invalid_source.json": &pylonv1.RouteError{
 			Code: "invalid_route", Message: "A certificate source is internal or public.", Field: "sources[1]",
+		},
+		"pylon/v1/route_error_missing_dns_zone.json": &pylonv1.RouteError{
+			Code: "invalid_route", Message: "A public DNS provider needs a zone ID.", Field: "public_dns_zone_id",
 		},
 		"pylon/v1/route_error_stale_settings.json": &pylonv1.RouteError{
 			Code: "stale_revision", Message: "The certificate settings changed; they are at revision 2 now.",
@@ -109,6 +121,9 @@ func TestUpdateCertificateSettingsPresence(t *testing.T) {
 		`{"public_directory_url":""}`:   {PublicDirectoryUrl: proto.String("")},
 		`{"internal_directory_url":""}`: {InternalDirectoryUrl: proto.String("")},
 		`{"internal_eab_key_id":""}`:    {InternalEabKeyId: proto.String("")},
+		`{"public_dns_provider":""}`:    {PublicDnsProvider: proto.String("")},
+		`{"public_dns_zone_id":""}`:     {PublicDnsZoneId: proto.String("")},
+		`{"check_http_names":false}`:    {CheckHttpNames: proto.Bool(false)},
 	} {
 		got := &pylonv1.UpdateCertificateSettingsRequest{}
 		if err := wire.Unmarshal([]byte(body), got); err != nil || !proto.Equal(got, want) {

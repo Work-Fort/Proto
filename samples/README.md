@@ -195,10 +195,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/remove_internal_suffix_request.json` | `workfort.pylon.v1.RemoveInternalSuffixRequest` (names the suffix) |
 | `pylon/v1/get_certificate_settings_response.json` | `workfort.pylon.v1.GetCertificateSettingsResponse` (every setting set, revision 2) |
 | `pylon/v1/get_certificate_settings_response_defaults.json` | `workfort.pylon.v1.GetCertificateSettingsResponse` (never changed: revision 1, public certificates off) |
-| `pylon/v1/update_certificate_settings_request.json` | `workfort.pylon.v1.UpdateCertificateSettingsRequest` (sets the directories and turns public certificates on) |
+| `pylon/v1/update_certificate_settings_request.json` | `workfort.pylon.v1.UpdateCertificateSettingsRequest` (sets the directories and the DNS zone, and turns public certificates and the http name check on) |
 | `pylon/v1/update_certificate_settings_request_clear.json` | `workfort.pylon.v1.UpdateCertificateSettingsRequest` (sets false, zero and empty values) |
 | `pylon/v1/update_certificate_settings_response.json` | `workfort.pylon.v1.UpdateCertificateSettingsResponse` (next revision) |
 | `pylon/v1/route_error_invalid_source.json` | `workfort.pylon.v1.RouteError` (`422`, a grant with an unknown certificate source) |
+| `pylon/v1/route_error_missing_dns_zone.json` | `workfort.pylon.v1.RouteError` (`422`, a public DNS provider without a zone ID) |
 | `pylon/v1/route_error_stale_settings.json` | `workfort.pylon.v1.RouteError` (`409`, certificate settings changed in the meantime) |
 | `pylon/v1/create_browser_check_response.json` | `workfort.pylon.v1.CreateBrowserCheckResponse` (`201`, the page hasn't loaded yet) |
 | `pylon/v1/get_browser_check_response_passed.json` | `workfort.pylon.v1.GetBrowserCheckResponse` (the browser passed) |
