@@ -6,13 +6,15 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { VmResize } from "./agent_replacement_pb.js";
+import { file_workfort_hive_v1_agent_replacement } from "./agent_replacement_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/hive/v1/wake.proto.
  */
 export const file_workfort_hive_v1_wake: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3dha2UucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiXQoQV2FrZUFnZW50UmVxdWVzdBIOCgZyZWFzb24YASABKAkSDwoHY2hhbm5lbBgCIAEoCRISCgptZXNzYWdlX2lkGAMgASgJEhQKDHJlcXVlc3RlZF9ieRgEIAEoCSLBAQoRV2FrZUFnZW50UmVzcG9uc2USDgoGc3RhdHVzGAEgASgJEhAKCGFnZW50X2lkGAIgASgJEhMKC25leHVzX3ZtX2lkGAMgASgJEhYKCXJlY3JlYXRlZBgEIAEoCEgAiAEBEhsKE3JldHJ5X2FmdGVyX3NlY29uZHMYBSABKAUSDQoFZXJyb3IYBiABKAkSEgoKaG9sZF9jaGVjaxgHIAEoCRIPCgdob2xkX2lkGAggASgJQgwKCl9yZWNyZWF0ZWQi/gQKCFdha2VTcGVjEhAKCGFnZW50X2lkGAEgASgJEhAKCG5vZGVfdXJsGAIgASgJEg8KB25vZGVfaWQYAyABKAkSDwoHdm1fbmFtZRgEIAEoCRITCgtzdGF0ZV9kcml2ZRgFIAEoCRIVCg1zZWNyZXRzX2RyaXZlGAYgASgJEh8KF3NlY3JldHNfZHJpdmVfcmVhZF9vbmx5GAcgASgIEisKBmRyaXZlcxgIIAMoCzIbLndvcmtmb3J0LmhpdmUudjEuV2FrZURyaXZlEg4KBnNoYXJlcxgJIAMoCRISCgpuZXR3b3JrX2lkGAogASgJEg0KBWNvcmVzGAsgASgFEhIKCm1lbW9yeV9naWIYDCABKAUSEQoJcm9vdF9zaXplGA0gASgJEgwKBHRhZ3MYDiADKAkSDwoHcnVuc19hcxgPIAEoCRIwCgNlbnYYECADKAsyIy53b3JrZm9ydC5oaXZlLnYxLldha2VTcGVjLkVudkVudHJ5EhYKDnJlc3RhcnRfcG9saWN5GBEgASgJEhgKEG1heF9pZGxlX21pbnV0ZXMYEiABKAUSHAoUbWF4X2R1cmF0aW9uX21pbnV0ZXMYEyABKAUSFwoPc3RvcHBlZF90dGxfc2VjGBQgASgFEhIKCnVwZGF0ZWRfYnkYFSABKAkSLgoKY3JlYXRlZF9hdBgWIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgXIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIqCglXYWtlRHJpdmUSCgoCaWQYASABKAkSEQoJcmVhZF9vbmx5GAIgASgIIq0EChJQdXRXYWtlU3BlY1JlcXVlc3QSEAoIbm9kZV91cmwYASABKAkSDwoHbm9kZV9pZBgCIAEoCRIPCgd2bV9uYW1lGAMgASgJEhMKC3N0YXRlX2RyaXZlGAQgASgJEhUKDXNlY3JldHNfZHJpdmUYBSABKAkSJAoXc2VjcmV0c19kcml2ZV9yZWFkX29ubHkYBiABKAhIAIgBARIrCgZkcml2ZXMYByADKAsyGy53b3JrZm9ydC5oaXZlLnYxLldha2VEcml2ZRIOCgZzaGFyZXMYCCADKAkSEgoKbmV0d29ya19pZBgJIAEoCRINCgVjb3JlcxgKIAEoBRISCgptZW1vcnlfZ2liGAsgASgFEhEKCXJvb3Rfc2l6ZRgMIAEoCRIMCgR0YWdzGA0gAygJEg8KB3J1bnNfYXMYDiABKAkSOgoDZW52GA8gAygLMi0ud29ya2ZvcnQuaGl2ZS52MS5QdXRXYWtlU3BlY1JlcXVlc3QuRW52RW50cnkSFgoOcmVzdGFydF9wb2xpY3kYECABKAkSGAoQbWF4X2lkbGVfbWludXRlcxgRIAEoBRIcChRtYXhfZHVyYXRpb25fbWludXRlcxgSIAEoBRIXCg9zdG9wcGVkX3R0bF9zZWMYEyABKAUaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIaChhfc2VjcmV0c19kcml2ZV9yZWFkX29ubHlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Cht3b3JrZm9ydC9oaXZlL3YxL3dha2UucHJvdG8SEHdvcmtmb3J0LmhpdmUudjEiXQoQV2FrZUFnZW50UmVxdWVzdBIOCgZyZWFzb24YASABKAkSDwoHY2hhbm5lbBgCIAEoCRISCgptZXNzYWdlX2lkGAMgASgJEhQKDHJlcXVlc3RlZF9ieRgEIAEoCSLtAQoRV2FrZUFnZW50UmVzcG9uc2USDgoGc3RhdHVzGAEgASgJEhAKCGFnZW50X2lkGAIgASgJEhMKC25leHVzX3ZtX2lkGAMgASgJEhYKCXJlY3JlYXRlZBgEIAEoCEgAiAEBEhsKE3JldHJ5X2FmdGVyX3NlY29uZHMYBSABKAUSDQoFZXJyb3IYBiABKAkSEgoKaG9sZF9jaGVjaxgHIAEoCRIPCgdob2xkX2lkGAggASgJEioKBnJlc2l6ZRgJIAEoCzIaLndvcmtmb3J0LmhpdmUudjEuVm1SZXNpemVCDAoKX3JlY3JlYXRlZCKtBQoIV2FrZVNwZWMSEAoIYWdlbnRfaWQYASABKAkSEAoIbm9kZV91cmwYAiABKAkSDwoHbm9kZV9pZBgDIAEoCRIPCgd2bV9uYW1lGAQgASgJEhMKC3N0YXRlX2RyaXZlGAUgASgJEhUKDXNlY3JldHNfZHJpdmUYBiABKAkSHwoXc2VjcmV0c19kcml2ZV9yZWFkX29ubHkYByABKAgSKwoGZHJpdmVzGAggAygLMhsud29ya2ZvcnQuaGl2ZS52MS5XYWtlRHJpdmUSDgoGc2hhcmVzGAkgAygJEhIKCm5ldHdvcmtfaWQYCiABKAkSDQoFY29yZXMYCyABKAUSEgoKbWVtb3J5X2dpYhgMIAEoBRIRCglyb290X3NpemUYDSABKAkSDAoEdGFncxgOIAMoCRIPCgdydW5zX2FzGA8gASgJEjAKA2VudhgQIAMoCzIjLndvcmtmb3J0LmhpdmUudjEuV2FrZVNwZWMuRW52RW50cnkSFgoOcmVzdGFydF9wb2xpY3kYESABKAkSGAoQbWF4X2lkbGVfbWludXRlcxgSIAEoBRIcChRtYXhfZHVyYXRpb25fbWludXRlcxgTIAEoBRIXCg9zdG9wcGVkX3R0bF9zZWMYFCABKAUSEgoKdXBkYXRlZF9ieRgVIAEoCRIuCgpjcmVhdGVkX2F0GBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GBcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgphbGxvd19yb290GBggASgIEhkKEWFsbG93X3Jvb3RfcmVhc29uGBkgASgJGioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiKgoJV2FrZURyaXZlEgoKAmlkGAEgASgJEhEKCXJlYWRfb25seRgCIAEoCCLwBAoSUHV0V2FrZVNwZWNSZXF1ZXN0EhAKCG5vZGVfdXJsGAEgASgJEg8KB25vZGVfaWQYAiABKAkSDwoHdm1fbmFtZRgDIAEoCRITCgtzdGF0ZV9kcml2ZRgEIAEoCRIVCg1zZWNyZXRzX2RyaXZlGAUgASgJEiQKF3NlY3JldHNfZHJpdmVfcmVhZF9vbmx5GAYgASgISACIAQESKwoGZHJpdmVzGAcgAygLMhsud29ya2ZvcnQuaGl2ZS52MS5XYWtlRHJpdmUSDgoGc2hhcmVzGAggAygJEhIKCm5ldHdvcmtfaWQYCSABKAkSDQoFY29yZXMYCiABKAUSEgoKbWVtb3J5X2dpYhgLIAEoBRIRCglyb290X3NpemUYDCABKAkSDAoEdGFncxgNIAMoCRIPCgdydW5zX2FzGA4gASgJEjoKA2VudhgPIAMoCzItLndvcmtmb3J0LmhpdmUudjEuUHV0V2FrZVNwZWNSZXF1ZXN0LkVudkVudHJ5EhYKDnJlc3RhcnRfcG9saWN5GBAgASgJEhgKEG1heF9pZGxlX21pbnV0ZXMYESABKAUSHAoUbWF4X2R1cmF0aW9uX21pbnV0ZXMYEiABKAUSFwoPc3RvcHBlZF90dGxfc2VjGBMgASgFEhcKCmFsbG93X3Jvb3QYFCABKAhIAYgBARIZChFhbGxvd19yb290X3JlYXNvbhgVIAEoCRoqCghFbnZFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhoKGF9zZWNyZXRzX2RyaXZlX3JlYWRfb25seUINCgtfYWxsb3dfcm9vdEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_hive_v1_agent_replacement]);
 
 /**
  * WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
@@ -125,6 +127,14 @@ export type WakeAgentResponse = Message<"workfort.hive.v1.WakeAgentResponse"> & 
    * @generated from field: string hold_id = 8;
    */
   holdId: string;
+
+  /**
+   * Set when Hive resized the stopped VM to the wake spec's cores and
+   * memory_gib before starting it, or tried to.
+   *
+   * @generated from field: workfort.hive.v1.VmResize resize = 9;
+   */
+  resize?: VmResize | undefined;
 };
 
 /**
@@ -265,6 +275,20 @@ export type WakeSpec = Message<"workfort.hive.v1.WakeSpec"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 23;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * The VM may run from a root (USER 0) image.
+   *
+   * @generated from field: bool allow_root = 24;
+   */
+  allowRoot: boolean;
+
+  /**
+   * Why; set only with allow_root.
+   *
+   * @generated from field: string allow_root_reason = 25;
+   */
+  allowRootReason: string;
 };
 
 /**
@@ -411,6 +435,21 @@ export type PutWakeSpecRequest = Message<"workfort.hive.v1.PutWakeSpecRequest"> 
    * @generated from field: int32 stopped_ttl_sec = 19;
    */
   stoppedTtlSec: number;
+
+  /**
+   * Absent: false. True needs allow_root_reason.
+   *
+   * @generated from field: optional bool allow_root = 20;
+   */
+  allowRoot?: boolean | undefined;
+
+  /**
+   * One line, at most 512 bytes. Required when allow_root is true; refused
+   * otherwise.
+   *
+   * @generated from field: string allow_root_reason = 21;
+   */
+  allowRootReason: string;
 };
 
 /**

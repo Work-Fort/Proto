@@ -6921,6 +6921,150 @@ pub struct ReconcileFinding {
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
 }
+// The control frames of the GET /v1/remote-devices/connect WebSocket, the
+// tunnel that bridges a client machine's devices to VMs and jobs (source:
+// Nexus internal/infra/remotedev/tunnel.go). Each is one JSON text message, a
+// flat object without a oneof wrapper, told apart by a top-level "type":
+//
+//    type             sender           message
+//    "register"       client           RegisterRemoteDevicesFrame
+//    "registered"     Nexus            RemoteDevicesRegisteredFrame
+//    "lease_updated"  Nexus            RemoteDeviceLeaseUpdatedFrame
+//    "stream_open"    Nexus            RemoteDeviceStreamOpenFrame
+//    "stream_ready"   client           RemoteDeviceStreamReadyFrame
+//    "stream_close"   client or Nexus  RemoteDeviceStreamCloseFrame
+//    "error"          Nexus            RemoteDeviceTunnelErrorFrame
+//
+// Read "type" first, then decode the message. A sender always sets "type".
+//
+// Binary messages are the streams' data and have no type here: a 4-byte
+// big-endian stream_id, then at most 262144 (256 KiB) raw bytes.
+//
+// Nexus numbers the streams of a connection from 1, so a stream_id is never 0.
+
+/// RegisterRemoteDevicesFrame is the full set of devices attached to the
+/// client, sent on connect and again on every change. A device left out is
+/// unregistered and its lease ends; one with the same kind and serial keeps its
+/// ID and lease. Without devices, all are unregistered.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RegisterRemoteDevicesFrame {
+    /// Frame discriminator, always "register".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub devices: ::prost::alloc::vec::Vec<RemoteDeviceRegistration>,
+}
+/// RemoteDeviceRegistration is a device the client offers.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceRegistration {
+    /// Required. For example "adb".
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Required; at most 256 bytes.
+    #[prost(string, tag="2")]
+    pub serial: ::prost::alloc::string::String,
+    /// Name for people; at most 256 bytes.
+    #[prost(string, tag="3")]
+    pub label: ::prost::alloc::string::String,
+    /// The client's own ID of the device, returned in "registered"; at most 256
+    /// bytes.
+    #[prost(string, tag="4")]
+    pub local_id: ::prost::alloc::string::String,
+    /// Another process on the client's machine holds the device. See
+    /// RemoteDevice.busy.
+    #[prost(bool, tag="5")]
+    pub busy: bool,
+}
+/// RemoteDevicesRegisteredFrame answers "register" with the devices Nexus
+/// accepted. A refused device is left out and reported in an "error" frame.
+/// Without devices, none is registered.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RemoteDevicesRegisteredFrame {
+    /// Frame discriminator, always "registered".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub devices: ::prost::alloc::vec::Vec<RegisteredRemoteDevice>,
+}
+/// RegisteredRemoteDevice is a device Nexus accepted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RegisteredRemoteDevice {
+    /// The ID Nexus gave it, as in RemoteDevice.id.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub serial: ::prost::alloc::string::String,
+    /// From the registration; empty when the client sent none.
+    #[prost(string, tag="4")]
+    pub local_id: ::prost::alloc::string::String,
+}
+/// RemoteDeviceLeaseUpdatedFrame says that a device's lease was granted or
+/// changed, or that it ended.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceLeaseUpdatedFrame {
+    /// Frame discriminator, always "lease_updated".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Absent when the lease ended. Nexus's hand-written frame has null there; the
+    /// wire helpers leave the key out. A reader must take both as ended.
+    #[prost(message, optional, tag="3")]
+    pub lease: ::core::option::Option<RemoteDeviceLease>,
+}
+/// RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
+/// lease endpoint. The client answers "stream_ready" or "stream_close".
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceStreamOpenFrame {
+    /// Frame discriminator, always "stream_open".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(uint32, tag="2")]
+    pub stream_id: u32,
+    #[prost(string, tag="3")]
+    pub device_id: ::prost::alloc::string::String,
+}
+/// RemoteDeviceStreamReadyFrame says that the client can carry the stream.
+/// Nexus sends no data before it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceStreamReadyFrame {
+    /// Frame discriminator, always "stream_ready".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(uint32, tag="2")]
+    pub stream_id: u32,
+}
+/// RemoteDeviceStreamCloseFrame ends a stream; either side sends it.
+/// RemoteDeviceStreamClose is the record of it on the lease.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceStreamCloseFrame {
+    /// Frame discriminator, always "stream_close".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(uint32, tag="2")]
+    pub stream_id: u32,
+    /// Open string, for example "busy" when another process on the client's
+    /// machine holds the device. Optional.
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// RemoteDeviceTunnelErrorFrame reports a frame or device that Nexus refused.
+/// The connection stays open.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceTunnelErrorFrame {
+    /// Frame discriminator, always "error".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// Open string, for example "bad_message", "unknown_type", "bad_device",
+    /// "bad_frame" or "frame_too_large".
+    #[prost(string, tag="2")]
+    pub code: ::prost::alloc::string::String,
+    /// For people.
+    #[prost(string, tag="3")]
+    pub message: ::prost::alloc::string::String,
+}
 // Bundles: tools, scripts and inputs that are staged on a node for its jobs
 // (source: Nexus scheduler/internal/infra/httpapi/bundles.go,
 // scheduler/internal/infra/bundles and scheduler/internal/service/bundles.go).

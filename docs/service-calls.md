@@ -153,6 +153,9 @@ Some hand-written readers would misread the generated form without an error:
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
   The wire helpers leave the empty list out, so a script with `jq '.results[]'`
   would fail: change it to `.results[]?` first, also in Adjutant's web search skill.
+- **Remote device tunnel.** Scope refuses a `registered` frame without `devices`, which
+  Nexus sends as `[]` when no device is left. The wire helpers leave the empty list
+  out, so Scope must accept a missing `devices` before Nexus switches.
 
 ## Inventory
 
@@ -161,7 +164,7 @@ exists here and at least one side still uses a hand-written struct.
 
 | Caller → server | Calls | Types | State |
 | --- | --- | --- | --- |
-| Flow → Hive | wake | `WakeAgentRequest` / `WakeAgentResponse` | Request typed; `hold_check` and `hold_id` of the answer are new here |
+| Flow → Hive | wake | `WakeAgentRequest` / `WakeAgentResponse` | Request typed; `hold_check`, `hold_id` and `resize` of the answer are new here |
 | Flow → Hive | agents: get, list, claim, release, renew; roles | `hive/v1/agent_api.proto` | Defined |
 | Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
@@ -198,6 +201,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
+| Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
@@ -213,18 +217,18 @@ services' calls and the calls of web UIs and CLIs are listed together.
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
 are not bodies and mostly have no type. "Missing" names the work item that adds the
-type; a few of these may turn out to have no JSON body. Error answers and the pages
-that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
+type; a few of these may turn out to have no JSON body. Error answers are not listed
+per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.json`).
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
-| Nexus | 253 | 197 | 56 | 0 |
+| Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 92 | 26 | 4 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 935 | 765 | 166 | 4 |
+| **All** | 935 | 766 | 165 | 4 |
 
 ### Flow
 
@@ -783,7 +787,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/rdma/ports` | `ListRdmaPortsResponse` |
 | GET | `/v1/remote-devices` | `RemoteDeviceList` |
-| GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/remote-devices/connect` | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (WebSocket text frames; binary frames stay raw: a 4-byte big-endian `stream_id`, then at most 256 KiB of data) |
 | POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
 | DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
 | GET | `/v1/resources` | bare array of `MachineResource` |
@@ -1134,6 +1138,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 ### Pylon
 
+Errors of the calls under `/api/admin/`, and sign-in errors (`401`) on every path, are
+`AdminError` ([`admin_error.proto`](../proto/workfort/pylon/v1/admin_error.proto)).
+
 | Method | Path | Type, or why none |
 | --- | --- | --- |
 | any | `/.well-known/jwks.json` | None: defined by OAuth 2.0 and OpenID Connect |
@@ -1211,8 +1218,8 @@ Read from the source of both sides, not tested against running services.
 - **Job links and device leases.** Flow reads top-level `links` and
   `remote_devices` from Nexus's job. Nexus sends neither, so `Job` has no such
   fields. The devices a job asked for are in `spec.remote_devices`.
-- **Wake answer.** Hive already sends `hold_check`, `hold_id` and the statuses
-  `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
+- **Wake answer.** Hive already sends `hold_check`, `hold_id`, `resize` and the
+  statuses `held` and `hold_unavailable`, which `WakeAgentResponse` lacked.
 - **Slash commands.** Nexus writes `kind`, `endpoint` and `route` directly on
   each command. Scope reads them only inside `action`, as Hive sends them, so it
   skips Nexus's `/cluster` and `/machines`. `SlashCommand` has `action` and not

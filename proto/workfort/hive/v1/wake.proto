@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.hive.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/agent_replacement.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
@@ -49,6 +50,9 @@ message WakeAgentResponse {
   string hold_check = 7;
   // With held: the hold's ID, when known.
   string hold_id = 8;
+  // Set when Hive resized the stopped VM to the wake spec's cores and
+  // memory_gib before starting it, or tried to.
+  VmResize resize = 9;
 }
 
 // WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
@@ -82,6 +86,10 @@ message WakeSpec {
   string updated_by = 21;
   google.protobuf.Timestamp created_at = 22;
   google.protobuf.Timestamp updated_at = 23;
+  // The VM may run from a root (USER 0) image.
+  bool allow_root = 24;
+  // Why; set only with allow_root.
+  string allow_root_reason = 25;
 }
 
 // WakeDrive is a persistent drive of a WakeSpec.
@@ -118,4 +126,9 @@ message PutWakeSpecRequest {
   int32 max_duration_minutes = 18;
   // Default: 600.
   int32 stopped_ttl_sec = 19;
+  // Absent: false. True needs allow_root_reason.
+  optional bool allow_root = 20;
+  // One line, at most 512 bytes. Required when allow_root is true; refused
+  // otherwise.
+  string allow_root_reason = 21;
 }

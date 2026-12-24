@@ -4386,6 +4386,10 @@ pub struct WakeAgentResponse {
     /// With held: the hold's ID, when known.
     #[prost(string, tag="8")]
     pub hold_id: ::prost::alloc::string::String,
+    /// Set when Hive resized the stopped VM to the wake spec's cores and
+    /// memory_gib before starting it, or tried to.
+    #[prost(message, optional, tag="9")]
+    pub resize: ::core::option::Option<VmResize>,
 }
 /// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
 /// recreate the agent's VM. It never holds secrets.
@@ -4442,6 +4446,12 @@ pub struct WakeSpec {
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(message, optional, tag="23")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The VM may run from a root (USER 0) image.
+    #[prost(bool, tag="24")]
+    pub allow_root: bool,
+    /// Why; set only with allow_root.
+    #[prost(string, tag="25")]
+    pub allow_root_reason: ::prost::alloc::string::String,
 }
 /// WakeDrive is a persistent drive of a WakeSpec.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4499,6 +4509,13 @@ pub struct PutWakeSpecRequest {
     /// Default: 600.
     #[prost(int32, tag="19")]
     pub stopped_ttl_sec: i32,
+    /// Absent: false. True needs allow_root_reason.
+    #[prost(bool, optional, tag="20")]
+    pub allow_root: ::core::option::Option<bool>,
+    /// One line, at most 512 bytes. Required when allow_root is true; refused
+    /// otherwise.
+    #[prost(string, tag="21")]
+    pub allow_root_reason: ::prost::alloc::string::String,
 }
 include!("workfort.hive.v1.serde.rs");
 // @@protoc_insertion_point(module)

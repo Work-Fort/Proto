@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// The control frames of the GET /v1/remote-devices/connect WebSocket, the
+// tunnel that bridges a client machine's devices to VMs and jobs (source:
+// Nexus internal/infra/remotedev/tunnel.go). Each is one JSON text message, a
+// flat object without a oneof wrapper, told apart by a top-level "type":
+//
+//   type             sender           message
+//   "register"       client           RegisterRemoteDevicesFrame
+//   "registered"     Nexus            RemoteDevicesRegisteredFrame
+//   "lease_updated"  Nexus            RemoteDeviceLeaseUpdatedFrame
+//   "stream_open"    Nexus            RemoteDeviceStreamOpenFrame
+//   "stream_ready"   client           RemoteDeviceStreamReadyFrame
+//   "stream_close"   client or Nexus  RemoteDeviceStreamCloseFrame
+//   "error"          Nexus            RemoteDeviceTunnelErrorFrame
+//
+// Read "type" first, then decode the message. A sender always sets "type".
+//
+// Binary messages are the streams' data and have no type here: a 4-byte
+// big-endian stream_id, then at most 262144 (256 KiB) raw bytes.
+//
+// Nexus numbers the streams of a connection from 1, so a stream_id is never 0.
+
+// RegisterRemoteDevicesFrame is the full set of devices attached to the
+// client, sent on connect and again on every change. A device left out is
+// unregistered and its lease ends; one with the same kind and serial keeps its
+// ID and lease. Without devices, all are unregistered.
+message RegisterRemoteDevicesFrame {
+  // Frame discriminator, always "register".
+  string type = 1;
+  repeated RemoteDeviceRegistration devices = 2;
+}
+
+// RemoteDeviceRegistration is a device the client offers.
+message RemoteDeviceRegistration {
+  // Required. For example "adb".
+  string kind = 1;
+  // Required; at most 256 bytes.
+  string serial = 2;
+  // Name for people; at most 256 bytes.
+  string label = 3;
+  // The client's own ID of the device, returned in "registered"; at most 256
+  // bytes.
+  string local_id = 4;
+  // Another process on the client's machine holds the device. See
+  // RemoteDevice.busy.
+  bool busy = 5;
+}
+
+// RemoteDevicesRegisteredFrame answers "register" with the devices Nexus
+// accepted. A refused device is left out and reported in an "error" frame.
+// Without devices, none is registered.
+message RemoteDevicesRegisteredFrame {
+  // Frame discriminator, always "registered".
+  string type = 1;
+  repeated RegisteredRemoteDevice devices = 2;
+}
+
+// RegisteredRemoteDevice is a device Nexus accepted.
+message RegisteredRemoteDevice {
+  // The ID Nexus gave it, as in RemoteDevice.id.
+  string id = 1;
+  string kind = 2;
+  string serial = 3;
+  // From the registration; empty when the client sent none.
+  string local_id = 4;
+}
+
+// RemoteDeviceLeaseUpdatedFrame says that a device's lease was granted or
+// changed, or that it ended.
+message RemoteDeviceLeaseUpdatedFrame {
+  // Frame discriminator, always "lease_updated".
+  string type = 1;
+  string device_id = 2;
+  // Absent when the lease ended. Nexus's hand-written frame has null there; the
+  // wire helpers leave the key out. A reader must take both as ended.
+  RemoteDeviceLease lease = 3;
+}
+
+// RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
+// lease endpoint. The client answers "stream_ready" or "stream_close".
+message RemoteDeviceStreamOpenFrame {
+  // Frame discriminator, always "stream_open".
+  string type = 1;
+  uint32 stream_id = 2;
+  string device_id = 3;
+}
+
+// RemoteDeviceStreamReadyFrame says that the client can carry the stream.
+// Nexus sends no data before it.
+message RemoteDeviceStreamReadyFrame {
+  // Frame discriminator, always "stream_ready".
+  string type = 1;
+  uint32 stream_id = 2;
+}
+
+// RemoteDeviceStreamCloseFrame ends a stream; either side sends it.
+// RemoteDeviceStreamClose is the record of it on the lease.
+message RemoteDeviceStreamCloseFrame {
+  // Frame discriminator, always "stream_close".
+  string type = 1;
+  uint32 stream_id = 2;
+  // Open string, for example "busy" when another process on the client's
+  // machine holds the device. Optional.
+  string reason = 3;
+}
+
+// RemoteDeviceTunnelErrorFrame reports a frame or device that Nexus refused.
+// The connection stays open.
+message RemoteDeviceTunnelErrorFrame {
+  // Frame discriminator, always "error".
+  string type = 1;
+  // Open string, for example "bad_message", "unknown_type", "bad_device",
+  // "bad_frame" or "frame_too_large".
+  string code = 2;
+  // For people.
+  string message = 3;
+}

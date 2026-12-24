@@ -123,7 +123,10 @@ type WakeAgentResponse struct {
 	// direct Nexus hold of the VM) or "unavailable" (Flow could not say).
 	HoldCheck string `protobuf:"bytes,7,opt,name=hold_check,json=holdCheck,proto3" json:"hold_check,omitempty"`
 	// With held: the hold's ID, when known.
-	HoldId        string `protobuf:"bytes,8,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	HoldId string `protobuf:"bytes,8,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	// Set when Hive resized the stopped VM to the wake spec's cores and
+	// memory_gib before starting it, or tried to.
+	Resize        *VmResize `protobuf:"bytes,9,opt,name=resize,proto3" json:"resize,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -214,6 +217,13 @@ func (x *WakeAgentResponse) GetHoldId() string {
 	return ""
 }
 
+func (x *WakeAgentResponse) GetResize() *VmResize {
+	if x != nil {
+		return x.Resize
+	}
+	return nil
+}
+
 // WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
 // recreate the agent's VM. It never holds secrets.
 type WakeSpec struct {
@@ -246,8 +256,12 @@ type WakeSpec struct {
 	UpdatedBy          string                 `protobuf:"bytes,21,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The VM may run from a root (USER 0) image.
+	AllowRoot bool `protobuf:"varint,24,opt,name=allow_root,json=allowRoot,proto3" json:"allow_root,omitempty"`
+	// Why; set only with allow_root.
+	AllowRootReason string `protobuf:"bytes,25,opt,name=allow_root_reason,json=allowRootReason,proto3" json:"allow_root_reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WakeSpec) Reset() {
@@ -441,6 +455,20 @@ func (x *WakeSpec) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WakeSpec) GetAllowRoot() bool {
+	if x != nil {
+		return x.AllowRoot
+	}
+	return false
+}
+
+func (x *WakeSpec) GetAllowRootReason() string {
+	if x != nil {
+		return x.AllowRootReason
+	}
+	return ""
+}
+
 // WakeDrive is a persistent drive of a WakeSpec.
 type WakeDrive struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -523,8 +551,13 @@ type PutWakeSpecRequest struct {
 	MaxDurationMinutes int32             `protobuf:"varint,18,opt,name=max_duration_minutes,json=maxDurationMinutes,proto3" json:"max_duration_minutes,omitempty"`
 	// Default: 600.
 	StoppedTtlSec int32 `protobuf:"varint,19,opt,name=stopped_ttl_sec,json=stoppedTtlSec,proto3" json:"stopped_ttl_sec,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Absent: false. True needs allow_root_reason.
+	AllowRoot *bool `protobuf:"varint,20,opt,name=allow_root,json=allowRoot,proto3,oneof" json:"allow_root,omitempty"`
+	// One line, at most 512 bytes. Required when allow_root is true; refused
+	// otherwise.
+	AllowRootReason string `protobuf:"bytes,21,opt,name=allow_root_reason,json=allowRootReason,proto3" json:"allow_root_reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PutWakeSpecRequest) Reset() {
@@ -690,17 +723,31 @@ func (x *PutWakeSpecRequest) GetStoppedTtlSec() int32 {
 	return 0
 }
 
+func (x *PutWakeSpecRequest) GetAllowRoot() bool {
+	if x != nil && x.AllowRoot != nil {
+		return *x.AllowRoot
+	}
+	return false
+}
+
+func (x *PutWakeSpecRequest) GetAllowRootReason() string {
+	if x != nil {
+		return x.AllowRootReason
+	}
+	return ""
+}
+
 var File_workfort_hive_v1_wake_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\n" +
-	"\x1bworkfort/hive/v1/wake.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x86\x01\n" +
+	"\x1bworkfort/hive/v1/wake.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a(workfort/hive/v1/agent_replacement.proto\"\x86\x01\n" +
 	"\x10WakeAgentRequest\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x03 \x01(\tR\tmessageId\x12!\n" +
-	"\frequested_by\x18\x04 \x01(\tR\vrequestedBy\"\x95\x02\n" +
+	"\frequested_by\x18\x04 \x01(\tR\vrequestedBy\"\xc9\x02\n" +
 	"\x11WakeAgentResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x19\n" +
 	"\bagent_id\x18\x02 \x01(\tR\aagentId\x12\x1e\n" +
@@ -710,9 +757,10 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\x05error\x18\x06 \x01(\tR\x05error\x12\x1d\n" +
 	"\n" +
 	"hold_check\x18\a \x01(\tR\tholdCheck\x12\x17\n" +
-	"\ahold_id\x18\b \x01(\tR\x06holdIdB\f\n" +
+	"\ahold_id\x18\b \x01(\tR\x06holdId\x122\n" +
+	"\x06resize\x18\t \x01(\v2\x1a.workfort.hive.v1.VmResizeR\x06resizeB\f\n" +
 	"\n" +
-	"_recreated\"\x89\a\n" +
+	"_recreated\"\xd4\a\n" +
 	"\bWakeSpec\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x19\n" +
 	"\bnode_url\x18\x02 \x01(\tR\anodeUrl\x12\x17\n" +
@@ -743,13 +791,16 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a6\n" +
+	"updated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"allow_root\x18\x18 \x01(\bR\tallowRoot\x12*\n" +
+	"\x11allow_root_reason\x18\x19 \x01(\tR\x0fallowRootReason\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +
 	"\tWakeDrive\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
-	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\x8e\x06\n" +
+	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\xed\x06\n" +
 	"\x12PutWakeSpecRequest\x12\x19\n" +
 	"\bnode_url\x18\x01 \x01(\tR\anodeUrl\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12\x17\n" +
@@ -773,11 +824,15 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\x0erestart_policy\x18\x10 \x01(\tR\rrestartPolicy\x12(\n" +
 	"\x10max_idle_minutes\x18\x11 \x01(\x05R\x0emaxIdleMinutes\x120\n" +
 	"\x14max_duration_minutes\x18\x12 \x01(\x05R\x12maxDurationMinutes\x12&\n" +
-	"\x0fstopped_ttl_sec\x18\x13 \x01(\x05R\rstoppedTtlSec\x1a6\n" +
+	"\x0fstopped_ttl_sec\x18\x13 \x01(\x05R\rstoppedTtlSec\x12\"\n" +
+	"\n" +
+	"allow_root\x18\x14 \x01(\bH\x01R\tallowRoot\x88\x01\x01\x12*\n" +
+	"\x11allow_root_reason\x18\x15 \x01(\tR\x0fallowRootReason\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x1a\n" +
-	"\x18_secrets_drive_read_onlyB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\x18_secrets_drive_read_onlyB\r\n" +
+	"\v_allow_rootB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_wake_proto_rawDescOnce sync.Once
@@ -800,20 +855,22 @@ var file_workfort_hive_v1_wake_proto_goTypes = []any{
 	(*PutWakeSpecRequest)(nil),    // 4: workfort.hive.v1.PutWakeSpecRequest
 	nil,                           // 5: workfort.hive.v1.WakeSpec.EnvEntry
 	nil,                           // 6: workfort.hive.v1.PutWakeSpecRequest.EnvEntry
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(*VmResize)(nil),              // 7: workfort.hive.v1.VmResize
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_wake_proto_depIdxs = []int32{
-	3, // 0: workfort.hive.v1.WakeSpec.drives:type_name -> workfort.hive.v1.WakeDrive
-	5, // 1: workfort.hive.v1.WakeSpec.env:type_name -> workfort.hive.v1.WakeSpec.EnvEntry
-	7, // 2: workfort.hive.v1.WakeSpec.created_at:type_name -> google.protobuf.Timestamp
-	7, // 3: workfort.hive.v1.WakeSpec.updated_at:type_name -> google.protobuf.Timestamp
-	3, // 4: workfort.hive.v1.PutWakeSpecRequest.drives:type_name -> workfort.hive.v1.WakeDrive
-	6, // 5: workfort.hive.v1.PutWakeSpecRequest.env:type_name -> workfort.hive.v1.PutWakeSpecRequest.EnvEntry
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 0: workfort.hive.v1.WakeAgentResponse.resize:type_name -> workfort.hive.v1.VmResize
+	3, // 1: workfort.hive.v1.WakeSpec.drives:type_name -> workfort.hive.v1.WakeDrive
+	5, // 2: workfort.hive.v1.WakeSpec.env:type_name -> workfort.hive.v1.WakeSpec.EnvEntry
+	8, // 3: workfort.hive.v1.WakeSpec.created_at:type_name -> google.protobuf.Timestamp
+	8, // 4: workfort.hive.v1.WakeSpec.updated_at:type_name -> google.protobuf.Timestamp
+	3, // 5: workfort.hive.v1.PutWakeSpecRequest.drives:type_name -> workfort.hive.v1.WakeDrive
+	6, // 6: workfort.hive.v1.PutWakeSpecRequest.env:type_name -> workfort.hive.v1.PutWakeSpecRequest.EnvEntry
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_wake_proto_init() }
@@ -821,6 +878,7 @@ func file_workfort_hive_v1_wake_proto_init() {
 	if File_workfort_hive_v1_wake_proto != nil {
 		return
 	}
+	file_workfort_hive_v1_agent_replacement_proto_init()
 	file_workfort_hive_v1_wake_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_hive_v1_wake_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
