@@ -26415,6 +26415,12 @@ impl serde::Serialize for PutWakeSpecRequest {
         if self.stopped_ttl_sec != 0 {
             len += 1;
         }
+        if self.allow_root.is_some() {
+            len += 1;
+        }
+        if !self.allow_root_reason.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PutWakeSpecRequest", len)?;
         if !self.node_url.is_empty() {
             struct_ser.serialize_field("node_url", &self.node_url)?;
@@ -26473,6 +26479,12 @@ impl serde::Serialize for PutWakeSpecRequest {
         if self.stopped_ttl_sec != 0 {
             struct_ser.serialize_field("stopped_ttl_sec", &self.stopped_ttl_sec)?;
         }
+        if let Some(v) = self.allow_root.as_ref() {
+            struct_ser.serialize_field("allow_root", v)?;
+        }
+        if !self.allow_root_reason.is_empty() {
+            struct_ser.serialize_field("allow_root_reason", &self.allow_root_reason)?;
+        }
         struct_ser.end()
     }
 }
@@ -26516,6 +26528,10 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
             "maxDurationMinutes",
             "stopped_ttl_sec",
             "stoppedTtlSec",
+            "allow_root",
+            "allowRoot",
+            "allow_root_reason",
+            "allowRootReason",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26539,6 +26555,8 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
             MaxIdleMinutes,
             MaxDurationMinutes,
             StoppedTtlSec,
+            AllowRoot,
+            AllowRootReason,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26580,6 +26598,8 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
                             "maxIdleMinutes" | "max_idle_minutes" => Ok(GeneratedField::MaxIdleMinutes),
                             "maxDurationMinutes" | "max_duration_minutes" => Ok(GeneratedField::MaxDurationMinutes),
                             "stoppedTtlSec" | "stopped_ttl_sec" => Ok(GeneratedField::StoppedTtlSec),
+                            "allowRoot" | "allow_root" => Ok(GeneratedField::AllowRoot),
+                            "allowRootReason" | "allow_root_reason" => Ok(GeneratedField::AllowRootReason),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26618,6 +26638,8 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
                 let mut max_idle_minutes__ = None;
                 let mut max_duration_minutes__ = None;
                 let mut stopped_ttl_sec__ = None;
+                let mut allow_root__ = None;
+                let mut allow_root_reason__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::NodeUrl => {
@@ -26746,6 +26768,18 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::AllowRoot => {
+                            if allow_root__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRoot"));
+                            }
+                            allow_root__ = map_.next_value()?;
+                        }
+                        GeneratedField::AllowRootReason => {
+                            if allow_root_reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRootReason"));
+                            }
+                            allow_root_reason__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26771,6 +26805,8 @@ impl<'de> serde::Deserialize<'de> for PutWakeSpecRequest {
                     max_idle_minutes: max_idle_minutes__.unwrap_or_default(),
                     max_duration_minutes: max_duration_minutes__.unwrap_or_default(),
                     stopped_ttl_sec: stopped_ttl_sec__.unwrap_or_default(),
+                    allow_root: allow_root__,
+                    allow_root_reason: allow_root_reason__.unwrap_or_default(),
                 })
             }
         }
@@ -37627,6 +37663,12 @@ impl serde::Serialize for WakeSpec {
         if self.updated_at.is_some() {
             len += 1;
         }
+        if self.allow_root {
+            len += 1;
+        }
+        if !self.allow_root_reason.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.WakeSpec", len)?;
         if !self.agent_id.is_empty() {
             struct_ser.serialize_field("agent_id", &self.agent_id)?;
@@ -37697,6 +37739,12 @@ impl serde::Serialize for WakeSpec {
         if let Some(v) = self.updated_at.as_ref() {
             struct_ser.serialize_field("updated_at", v)?;
         }
+        if self.allow_root {
+            struct_ser.serialize_field("allow_root", &self.allow_root)?;
+        }
+        if !self.allow_root_reason.is_empty() {
+            struct_ser.serialize_field("allow_root_reason", &self.allow_root_reason)?;
+        }
         struct_ser.end()
     }
 }
@@ -37748,6 +37796,10 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
             "createdAt",
             "updated_at",
             "updatedAt",
+            "allow_root",
+            "allowRoot",
+            "allow_root_reason",
+            "allowRootReason",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -37775,6 +37827,8 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
             UpdatedBy,
             CreatedAt,
             UpdatedAt,
+            AllowRoot,
+            AllowRootReason,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -37820,6 +37874,8 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
                             "updatedBy" | "updated_by" => Ok(GeneratedField::UpdatedBy),
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "allowRoot" | "allow_root" => Ok(GeneratedField::AllowRoot),
+                            "allowRootReason" | "allow_root_reason" => Ok(GeneratedField::AllowRootReason),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -37862,6 +37918,8 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
                 let mut updated_by__ = None;
                 let mut created_at__ = None;
                 let mut updated_at__ = None;
+                let mut allow_root__ = None;
+                let mut allow_root_reason__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AgentId => {
@@ -38014,6 +38072,18 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
                             }
                             updated_at__ = map_.next_value()?;
                         }
+                        GeneratedField::AllowRoot => {
+                            if allow_root__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRoot"));
+                            }
+                            allow_root__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AllowRootReason => {
+                            if allow_root_reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRootReason"));
+                            }
+                            allow_root_reason__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -38043,6 +38113,8 @@ impl<'de> serde::Deserialize<'de> for WakeSpec {
                     updated_by: updated_by__.unwrap_or_default(),
                     created_at: created_at__,
                     updated_at: updated_at__,
+                    allow_root: allow_root__.unwrap_or_default(),
+                    allow_root_reason: allow_root_reason__.unwrap_or_default(),
                 })
             }
         }
