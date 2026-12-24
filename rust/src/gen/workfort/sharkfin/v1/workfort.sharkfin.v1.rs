@@ -203,8 +203,8 @@ pub struct SetChannelDefaultResponse {
     pub default: ::core::option::Option<bool>,
 }
 /// ChannelUpdated is the `channel.updated` WebSocket event, sent when a
-/// channel's visibility, team or default flag changes. It carries the state of
-/// all three.
+/// channel's visibility, display name, team, default flag or parent changes. It
+/// carries the state after the change, but not yet the parent.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChannelUpdated {
     #[prost(string, tag="1")]
@@ -220,6 +220,9 @@ pub struct ChannelUpdated {
     /// Whether new users join the channel. Absent from older senders.
     #[prost(bool, optional, tag="5")]
     pub default: ::core::option::Option<bool>,
+    /// Label people see instead of the name. Empty means none.
+    #[prost(string, tag="6")]
+    pub display_name: ::prost::alloc::string::String,
 }
 /// ClientCapabilities is the reply to the `capabilities` WebSocket request,
 /// which clients load when they start.
@@ -411,6 +414,10 @@ pub struct CreateChannelRequest {
     /// Hive team ID or slug.
     #[prost(string, tag="5")]
     pub team: ::prost::alloc::string::String,
+    /// Label people see for a top-level channel; name stays its address. Empty
+    /// means none. Refused with a parent: a sub-channel's comes from its name.
+    #[prost(string, tag="6")]
+    pub display_name: ::prost::alloc::string::String,
 }
 /// CreateChannelResponse is its answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

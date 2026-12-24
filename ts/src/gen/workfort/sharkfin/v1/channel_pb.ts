@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/channel.proto.
  */
 export const file_workfort_sharkfin_v1_channel: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtImUKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbSJNChhTZXRDaGFubmVsRGVmYXVsdFJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRIUCgdkZWZhdWx0GAIgASgISACIAQFCCgoIX2RlZmF1bHQiWQoZU2V0Q2hhbm5lbERlZmF1bHRSZXNwb25zZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoHZGVmYXVsdBgDIAEoCEgAiAEBQgoKCF9kZWZhdWx0Ip8BCg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtEhQKB2RlZmF1bHQYBSABKAhIAYgBAUIJCgdfcHVibGljQgoKCF9kZWZhdWx0IlsKEkNsaWVudENhcGFiaWxpdGllcxITCgtwZXJtaXNzaW9ucxgBIAMoCRIwCgV0ZWFtcxgCIAMoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
+  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtImUKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbSJNChhTZXRDaGFubmVsRGVmYXVsdFJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRIUCgdkZWZhdWx0GAIgASgISACIAQFCCgoIX2RlZmF1bHQiWQoZU2V0Q2hhbm5lbERlZmF1bHRSZXNwb25zZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoHZGVmYXVsdBgDIAEoCEgAiAEBQgoKCF9kZWZhdWx0IrUBCg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtEhQKB2RlZmF1bHQYBSABKAhIAYgBARIUCgxkaXNwbGF5X25hbWUYBiABKAlCCQoHX3B1YmxpY0IKCghfZGVmYXVsdCJbChJDbGllbnRDYXBhYmlsaXRpZXMSEwoLcGVybWlzc2lvbnMYASADKAkSMAoFdGVhbXMYAiADKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z");
 
 /**
  * ChannelTeam is the team a channel is grouped under. It is for grouping only
@@ -171,8 +171,8 @@ export const SetChannelDefaultResponseSchema: GenMessage<SetChannelDefaultRespon
 
 /**
  * ChannelUpdated is the `channel.updated` WebSocket event, sent when a
- * channel's visibility, team or default flag changes. It carries the state of
- * all three.
+ * channel's visibility, display name, team, default flag or parent changes. It
+ * carries the state after the change, but not yet the parent.
  *
  * @generated from message workfort.sharkfin.v1.ChannelUpdated
  */
@@ -207,6 +207,13 @@ export type ChannelUpdated = Message<"workfort.sharkfin.v1.ChannelUpdated"> & {
    * @generated from field: optional bool default = 5;
    */
   default?: boolean | undefined;
+
+  /**
+   * Label people see instead of the name. Empty means none.
+   *
+   * @generated from field: string display_name = 6;
+   */
+  displayName: string;
 };
 
 /**

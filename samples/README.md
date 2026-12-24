@@ -250,6 +250,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
 | `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
+| `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
+| `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
+| `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |
+| `sharkfin/v1/channel_updated_no_display_name.json` | `workfort.sharkfin.v1.ChannelUpdated` (the channel has no display name: the key is left out) |
 | `sharkfin/v1/card_updated.json` | `workfort.sharkfin.v1.CardUpdated` (`d` of the `card.updated` WebSocket event) |
 | `sharkfin/v1/card_updated_closed.json` | `workfort.sharkfin.v1.CardUpdated` (the agent closed the card) |
 | `sharkfin/v1/a2ui_card_action.json` | `workfort.sharkfin.v1.A2UICardAction` (message metadata `a2ui_card_action`) |

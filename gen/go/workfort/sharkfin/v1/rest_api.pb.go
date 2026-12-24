@@ -258,7 +258,10 @@ type CreateChannelRequest struct {
 	Parent  string   `protobuf:"bytes,3,opt,name=parent,proto3" json:"parent,omitempty"`
 	Members []string `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`
 	// Hive team ID or slug.
-	Team          string `protobuf:"bytes,5,opt,name=team,proto3" json:"team,omitempty"`
+	Team string `protobuf:"bytes,5,opt,name=team,proto3" json:"team,omitempty"`
+	// Label people see for a top-level channel; name stays its address. Empty
+	// means none. Refused with a parent: a sub-channel's comes from its name.
+	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -324,6 +327,13 @@ func (x *CreateChannelRequest) GetMembers() []string {
 func (x *CreateChannelRequest) GetTeam() string {
 	if x != nil {
 		return x.Team
+	}
+	return ""
+}
+
+func (x *CreateChannelRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
 	}
 	return ""
 }
@@ -2271,13 +2281,14 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\bmetadata\x18\x06 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12B\n" +
 	"\vattachments\x18\a \x03(\v2 .workfort.sharkfin.v1.AttachmentR\vattachments\x12/\n" +
 	"\x13unresolved_mentions\x18\b \x03(\tR\x12unresolvedMentions\x12/\n" +
-	"\x13unreadable_mentions\x18\t \x03(\tR\x12unreadableMentions\"\x98\x01\n" +
+	"\x13unreadable_mentions\x18\t \x03(\tR\x12unreadableMentions\"\xbb\x01\n" +
 	"\x14CreateChannelRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\x06public\x18\x02 \x01(\bH\x00R\x06public\x88\x01\x01\x12\x16\n" +
 	"\x06parent\x18\x03 \x01(\tR\x06parent\x12\x18\n" +
 	"\amembers\x18\x04 \x03(\tR\amembers\x12\x12\n" +
-	"\x04team\x18\x05 \x01(\tR\x04teamB\t\n" +
+	"\x04team\x18\x05 \x01(\tR\x04team\x12!\n" +
+	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayNameB\t\n" +
 	"\a_public\"\xb3\x02\n" +
 	"\x15CreateChannelResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
