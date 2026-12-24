@@ -805,6 +805,401 @@ pub struct CheckAuthzResponse {
     #[prost(string, tag="2")]
     pub reason: ::prost::alloc::string::String,
 }
+// Creating and changing agents, switching them on and off, and their roles and
+// permissions (source: Hive internal/daemon/rest_types.go, rest_huma.go and
+// rest_replacements.go). AgentRecord is in agent_api.proto.
+//
+// REST (Hive):
+//    POST /v1/agents                   CreateAgentRequest -> AgentRecord
+//    PUT  /v1/agents/{id}              UpdateAgentRequest -> AgentRecord
+//    PUT  /v1/agents/{id}/switch       SwitchAgentRequest -> AgentRecord
+//    PUT  /v1/agents/{id}/roles        SetAgentRolesRequest
+//                                      -> bare array of AgentRoleAssignment
+//    GET  /v1/agents/{id}/permissions  -> bare array of AgentPermission
+//    PUT  /v1/agents/{id}/permissions  SetAgentPermissionsRequest
+//                                      -> bare array of AgentPermission
+//
+// The bare arrays become ListAgentRolesResponse and
+// ListAgentPermissionsResponse (docs/service-calls.md, "Bare arrays").
+
+/// CreateAgentRequest is the body of POST /v1/agents (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateAgentRequest {
+    /// The agent's permanent ID, chosen by the caller. Required.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Primary team. Required.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub model: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Agent this agent reports to.
+    #[prost(string, tag="6")]
+    pub lead_id: ::prost::alloc::string::String,
+    /// Needs org-wide agent:manage.
+    #[prost(string, tag="7")]
+    pub nexus_vm_id: ::prost::alloc::string::String,
+    /// Tool set whose images the agent runs on. Needs org-wide agent:manage.
+    #[prost(string, tag="8")]
+    pub tool_set: ::prost::alloc::string::String,
+    /// Name of the project the agent works on. Needs agent:manage on the
+    /// project's team.
+    #[prost(string, tag="9")]
+    pub project: ::prost::alloc::string::String,
+}
+/// UpdateAgentRequest is the body of PUT /v1/agents/{id}. Optional fields stay
+/// as they are when missing and are cleared by "".
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateAgentRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Send the current model and runtime to keep them: empty or missing clears
+    /// them.
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub runtime: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="5")]
+    pub lead_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Changing it needs org-wide agent:manage. 409 while the agent is being
+    /// switched on or off.
+    #[prost(string, optional, tag="6")]
+    pub nexus_vm_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Used from the agent's next replacement. Changing it needs org-wide
+    /// agent:manage.
+    #[prost(string, optional, tag="7")]
+    pub tool_set: ::core::option::Option<::prost::alloc::string::String>,
+    /// Project name. Setting it needs agent:manage on the project's team.
+    #[prost(string, optional, tag="8")]
+    pub project: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SwitchAgentRequest is the body of PUT /v1/agents/{id}/switch. The answer
+/// (202) comes at once; follow AgentRecord.switch.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SwitchAgentRequest {
+    /// True brings the agent back, false takes it offline. Always sent: absent is
+    /// refused.
+    #[prost(bool, optional, tag="1")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Only with enabled false: stop at once instead of after the current turn.
+    #[prost(bool, tag="2")]
+    pub now: bool,
+}
+/// SetAgentRolesRequest is the body of PUT /v1/agents/{id}/roles.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetAgentRolesRequest {
+    /// Replaces all roles; an empty list removes them. Leave agent_id empty: it is
+    /// in the path. A lower priority number comes first.
+    #[prost(message, repeated, tag="1")]
+    pub roles: ::prost::alloc::vec::Vec<AgentRoleAssignment>,
+}
+/// ListAgentRolesResponse is the wrapper that the answer of PUT
+/// /v1/agents/{id}/roles moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAgentRolesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub roles: ::prost::alloc::vec::Vec<AgentRoleAssignment>,
+}
+/// AgentPermission is a permission an agent has.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentPermission {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Permission name.
+    #[prost(string, tag="2")]
+    pub permission_id: ::prost::alloc::string::String,
+    /// Empty: every team.
+    #[prost(string, tag="3")]
+    pub scope_team_id: ::prost::alloc::string::String,
+}
+/// AgentPermissionGrant is an entry of SetAgentPermissionsRequest.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentPermissionGrant {
+    /// Permission name. Required.
+    #[prost(string, tag="1")]
+    pub permission: ::prost::alloc::string::String,
+    /// Empty: every team.
+    #[prost(string, tag="2")]
+    pub scope_team_id: ::prost::alloc::string::String,
+}
+/// SetAgentPermissionsRequest is the body of PUT /v1/agents/{id}/permissions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetAgentPermissionsRequest {
+    /// Replaces all permissions; an empty list removes them.
+    #[prost(message, repeated, tag="1")]
+    pub permissions: ::prost::alloc::vec::Vec<AgentPermissionGrant>,
+}
+/// ListAgentPermissionsResponse is the wrapper that GET and PUT
+/// /v1/agents/{id}/permissions move to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAgentPermissionsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub permissions: ::prost::alloc::vec::Vec<AgentPermission>,
+}
+// Replacing an agent's VM, the lock around it, and recovery to the last state
+// the agent was verified in (source: Hive internal/daemon/rest_replacements.go
+// and rest_recovery.go). The webhook about a replacement is ReplacementStatus
+// in operations.proto.
+//
+// REST (Hive):
+//    POST   /v1/agents/{id}/replace           -> AgentReplacement (202)
+//    GET    /v1/agents/{id}/replacements      -> ListAgentReplacementsResponse
+//    POST   /v1/agents/{id}/replacement-lock  AcquireReplacementLockRequest
+//                                             -> ReplacementLock, or 409 with
+//                                                ReplacementLockConflict
+//    DELETE /v1/agents/{id}/replacement-lock  no bodies
+//    POST   /v1/agents/{id}/recover           -> RecoverAgentResponse
+//    GET    /v1/agents/{id}/verified-state    -> AgentVerifiedState
+//    PUT    /v1/agents/{id}/verified-state    PutVerifiedStateRequest
+//                                             -> AgentVerifiedState
+//
+// The POSTs of replace and recover have no request body.
+
+/// AgentReplacement is one replacement of an agent's VM image or environment.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentReplacement {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub nexus_vm_id: ::prost::alloc::string::String,
+    /// Profile revision the restarted agent must report; 0 for no profile.
+    #[prost(uint32, tag="4")]
+    pub target_revision: u32,
+    /// Open state: "applied" and "failed" are final; "pending", "draining",
+    /// "stopping", "updating", "starting", "verifying", "rolling_back".
+    #[prost(string, tag="5")]
+    pub state: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub prev_image: ::prost::alloc::string::String,
+    /// Empty when the image does not change.
+    #[prost(string, tag="7")]
+    pub target_image: ::prost::alloc::string::String,
+    /// Why it failed or is being rolled back; safe to show.
+    #[prost(string, tag="8")]
+    pub error: ::prost::alloc::string::String,
+    /// Set when a hold ended it: "held" (a Flow hold), "nexus_held" (a direct
+    /// Nexus hold of the VM) or "unavailable" (Flow could not say).
+    #[prost(string, tag="9")]
+    pub hold_check: ::prost::alloc::string::String,
+    /// The hold's ID, when known.
+    #[prost(string, tag="10")]
+    pub hold_id: ::prost::alloc::string::String,
+    /// Set when it resized the stopped VM to the agent's wake spec, or tried to.
+    #[prost(message, optional, tag="11")]
+    pub resize: ::core::option::Option<VmResize>,
+    /// Name of who asked for it.
+    #[prost(string, tag="12")]
+    pub actor: ::prost::alloc::string::String,
+    /// Open source: "profile", "manual", "tool_set" or "recovery".
+    #[prost(string, tag="13")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="14")]
+    pub drain_started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="15")]
+    pub drained_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="16")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="17")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// VmResize is a resize of a stopped VM to the size in its wake spec.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmResize {
+    /// The size before.
+    #[prost(message, optional, tag="1")]
+    pub from: ::core::option::Option<VmSize>,
+    /// The wake spec's size.
+    #[prost(message, optional, tag="2")]
+    pub to: ::core::option::Option<VmSize>,
+    /// Why Nexus refused it; the VM then started at its old size. Empty when the
+    /// resize worked.
+    #[prost(string, tag="3")]
+    pub resize_failed: ::prost::alloc::string::String,
+}
+/// VmSize is a VM's size. 0 means no limit.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VmSize {
+    #[prost(int32, tag="1")]
+    pub cores: i32,
+    #[prost(int32, tag="2")]
+    pub memory_gib: i32,
+}
+/// ListAgentReplacementsResponse is the answer of GET
+/// /v1/agents/{id}/replacements.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAgentReplacementsResponse {
+    /// Hive can replace this agent: it has a VM, and Nexus is configured.
+    #[prost(bool, tag="1")]
+    pub available: bool,
+    /// The current lock; absent when nobody holds it.
+    #[prost(message, optional, tag="2")]
+    pub lock: ::core::option::Option<ReplacementLock>,
+    /// Newest first.
+    #[prost(message, repeated, tag="3")]
+    pub replacements: ::prost::alloc::vec::Vec<AgentReplacement>,
+    /// Absent while none was recorded.
+    #[prost(message, optional, tag="4")]
+    pub verified_state: ::core::option::Option<AgentVerifiedState>,
+}
+/// ReplacementLock is the expiring lock that whoever drains, stops or updates an
+/// agent's VM must hold.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReplacementLock {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// "<caller>" or "<caller>/<holder of the request>".
+    #[prost(string, tag="2")]
+    pub holder: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// AcquireReplacementLockRequest is the body of POST
+/// /v1/agents/{id}/replacement-lock. The same holder renews the lock by sending
+/// it again.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AcquireReplacementLockRequest {
+    /// Tells apart several runs of one caller. At most 128 characters.
+    #[prost(string, tag="1")]
+    pub holder: ::prost::alloc::string::String,
+    /// Shown to others who want the lock. At most 256 characters.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+    /// 30 to 7200. Missing: 600.
+    #[prost(int32, tag="3")]
+    pub ttl_seconds: i32,
+}
+/// ReplacementLockConflict is the 409 answer while someone else holds the lock:
+/// a workfort.common.v1.Problem (same field numbers) that names the holder.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReplacementLockConflict {
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// HTTP status (JSON number).
+    #[prost(int32, tag="3")]
+    pub status: i32,
+    #[prost(string, tag="4")]
+    pub detail: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub instance: ::prost::alloc::string::String,
+    /// As in ReplacementLock.
+    #[prost(string, tag="9")]
+    pub holder: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// RecoverAgentResponse is the answer of POST /v1/agents/{id}/recover: 202 when a
+/// recovery was queued, otherwise 200 with the reason.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecoverAgentResponse {
+    /// "queued", "skipped" or "noop".
+    #[prost(string, tag="1")]
+    pub action: ::prost::alloc::string::String,
+    /// Open reason why nothing was queued: "disabled", "locked",
+    /// "replacement_in_progress", "no_verified_state", "not_gave_up",
+    /// "ineligible_reason", "unmanaged_image", "already_on_verified_state",
+    /// "already_attempted" or "image_missing".
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+    /// With "locked".
+    #[prost(string, tag="3")]
+    pub lock_holder: ::prost::alloc::string::String,
+    /// What the agent's runner reported.
+    #[prost(string, tag="4")]
+    pub unhealthy_reason: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub last_recovery_replacement_id: ::prost::alloc::string::String,
+    /// What the recovery takes back to the verified state.
+    #[prost(bool, tag="6")]
+    pub revert_image: bool,
+    #[prost(bool, tag="7")]
+    pub revert_profile: bool,
+    #[prost(string, tag="8")]
+    pub target_image: ::prost::alloc::string::String,
+    /// The queued recovery, or the open replacement that made Hive skip it.
+    #[prost(message, optional, tag="9")]
+    pub replacement: ::core::option::Option<AgentReplacement>,
+}
+/// AgentVerifiedState is the last state an agent was verified to run in. It never
+/// holds secrets or environment values. 404 while none was recorded.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentVerifiedState {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub verified_image: ::prost::alloc::string::String,
+    /// Last image Hive placed on the VM or accepted as verified. A VM on another
+    /// image was changed from outside, and recovery leaves its image alone.
+    #[prost(string, tag="3")]
+    pub last_managed_image: ::prost::alloc::string::String,
+    /// The agent's own profile then; absent when it had none.
+    #[prost(message, optional, tag="4")]
+    pub verified_profile: ::core::option::Option<VerifiedProfile>,
+    /// The own profile was recorded. Recovery restores it only then.
+    #[prost(bool, tag="5")]
+    pub verified_profile_saved: bool,
+    #[prost(uint32, tag="6")]
+    pub verified_profile_revision: u32,
+    #[prost(string, tag="7")]
+    pub verified_profile_hash: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub verified_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="9")]
+    pub verified_actor: ::prost::alloc::string::String,
+    /// "replacement", "switch_on", "recovery", "external" or another label sent
+    /// with PUT.
+    #[prost(string, tag="10")]
+    pub verified_source: ::prost::alloc::string::String,
+    /// Image and profile the last recovery was queued for. Opaque.
+    #[prost(string, tag="11")]
+    pub last_recovery_key: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="12")]
+    pub last_recovery_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="13")]
+    pub last_recovery_replacement_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="14")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// VerifiedProfile is the profile of an AgentVerifiedState, without settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerifiedProfile {
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub preset: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+}
+/// PutVerifiedStateRequest is the body of PUT /v1/agents/{id}/verified-state, for
+/// tools that change an agent's image themselves.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PutVerifiedStateRequest {
+    /// At most 512 characters. Empty: the image Nexus reports for the VM.
+    #[prost(string, tag="1")]
+    pub image: ::prost::alloc::string::String,
+    /// Label of who verified it: lowercase letters, digits, "_", "." and "-", at
+    /// most 64. Empty: "external".
+    #[prost(string, tag="2")]
+    pub source: ::prost::alloc::string::String,
+}
 // The agents Hive may switch between model accounts by itself:
 //
 //    GET /v1/auto-switch/agents  -> ListAutoSwitchAgentsResponse
@@ -1167,6 +1562,360 @@ pub struct StartAutoSwitchResponse {
     /// Rollout ID, for GET /v1/account-rollouts/{id}.
     #[prost(string, tag="1")]
     pub id: ::prost::alloc::string::String,
+}
+// Worker profiles of agents and teams, and an agent's public card (source: Hive
+// internal/daemon/rest_profiles.go). What a runner gets is ProfileRef in
+// refs.proto.
+//
+// REST (Hive):
+//    GET    /v1/agent-profiles       -> bare array of AgentProfile
+//    GET    /v1/agents/{id}/profile  -> AgentProfile
+//    PUT    /v1/agents/{id}/profile  PutProfileRequest -> AgentProfile
+//    DELETE /v1/agents/{id}/profile  -> AgentProfile
+//    GET    /v1/teams/{id}/profile   -> TeamProfile
+//    PUT    /v1/teams/{id}/profile   PutProfileRequest -> TeamProfile
+//    DELETE /v1/teams/{id}/profile   -> TeamProfile
+//    GET    /v1/agents/by-identity/{handle}/card  -> AgentCard
+//
+// The bare array becomes ListAgentProfilesResponse (docs/service-calls.md,
+// "Bare arrays"). DELETE takes apply_immediately in the query.
+
+/// AgentProfile is an agent's own profile, its team's default, and what they
+/// resolve to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AgentProfile {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+    /// The agent's own; absent when it only inherits.
+    #[prost(message, optional, tag="3")]
+    pub profile: ::core::option::Option<ProfileSpec>,
+    /// Absent when the team has none.
+    #[prost(message, optional, tag="4")]
+    pub team_default: ::core::option::Option<ProfileSpec>,
+    /// Absent when no profile resolves.
+    #[prost(message, optional, tag="5")]
+    pub effective: ::core::option::Option<EffectiveProfile>,
+    /// Notes for people on a change the running agent can't pick up yet.
+    #[prost(string, repeated, tag="6")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Auto switch is on, but the effective account is not in its list: a switch
+    /// would move the agent back to a listed account.
+    #[prost(bool, tag="7")]
+    pub auto_switch_off_list: bool,
+    /// Only after a change: it needs a new image, and Hive queued the replacement
+    /// (GET /v1/agents/{id}/replacements).
+    #[prost(bool, tag="8")]
+    pub replacement_queued: bool,
+    /// Only after a change: it needs a new image, and this is why no replacement
+    /// was queued.
+    #[prost(string, tag="9")]
+    pub pending_reason: ::prost::alloc::string::String,
+    /// Hive can replace the agent, so it can switch to any runtime. When false,
+    /// only served_runtimes can take effect.
+    #[prost(bool, tag="10")]
+    pub runtime_switchable: bool,
+    /// Runtimes the agent's running image serves; empty when unknown.
+    #[prost(string, repeated, tag="11")]
+    pub served_runtimes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListAgentProfilesResponse is the wrapper that GET /v1/agent-profiles moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAgentProfilesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub profiles: ::prost::alloc::vec::Vec<AgentProfile>,
+}
+/// TeamProfile is the default that a team's agents inherit.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TeamProfile {
+    #[prost(string, tag="1")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Absent when the team has none.
+    #[prost(message, optional, tag="2")]
+    pub profile: ::core::option::Option<ProfileSpec>,
+    /// The account no longer offers the profile's model: choose another.
+    #[prost(bool, tag="3")]
+    pub model_unavailable: bool,
+    /// Only after a change: notes for people.
+    #[prost(string, repeated, tag="4")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Only after a change with apply_immediately: agents that were not restarted
+    /// because of a hold.
+    #[prost(message, repeated, tag="5")]
+    pub held_agents: ::prost::alloc::vec::Vec<HeldAgent>,
+}
+/// HeldAgent is an agent that a change to many agents left alone.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HeldAgent {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_name: ::prost::alloc::string::String,
+    /// "held" (a Flow hold), "nexus_held" (a direct Nexus hold of the VM) or
+    /// "unavailable" (Flow could not say).
+    #[prost(string, tag="3")]
+    pub hold_check: ::prost::alloc::string::String,
+    /// The hold's ID, when known.
+    #[prost(string, tag="4")]
+    pub hold_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub detail: ::prost::alloc::string::String,
+}
+/// ProfileSpec is a profile as it is stored. Unset fields inherit from the team's
+/// default.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProfileSpec {
+    /// Provider account name.
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    /// Empty: the preset that matches the model.
+    #[prost(string, tag="2")]
+    pub preset: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+    /// Free-form provider and model settings (for example "reasoning_effort").
+    /// null under a key clears an inherited one.
+    #[prost(message, optional, tag="4")]
+    pub settings: ::core::option::Option<::pbjson_types::Struct>,
+    /// Model to route among accounts; the caller of POST
+    /// /v1/profiles/resolve-candidates gets the accounts that offer it.
+    #[prost(string, tag="5")]
+    pub canonical_model: ::prost::alloc::string::String,
+    /// Open Allot strategy: "drain_soonest_reset" (default), "sequential" or
+    /// "balance".
+    #[prost(string, tag="6")]
+    pub strategy: ::prost::alloc::string::String,
+    /// Passed to Allot. Unset: Allot's default.
+    #[prost(bool, optional, tag="7")]
+    pub avoid_cold_start: ::core::option::Option<bool>,
+    /// Account names, best first; at most 64.
+    #[prost(string, repeated, tag="8")]
+    pub allowed_accounts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Accounts that are never candidates; at most 64.
+    #[prost(string, repeated, tag="9")]
+    pub denied_accounts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Admit accounts of the "overflow" tier.
+    #[prost(bool, optional, tag="10")]
+    pub allow_overflow: ::core::option::Option<bool>,
+    /// Only in an agent's own profile.
+    #[prost(message, optional, tag="11")]
+    pub auto_switch: ::core::option::Option<AutoSwitchSetting>,
+    /// Who last changed it.
+    #[prost(string, tag="12")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="13")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// AutoSwitchSetting says whether an agent may be moved to another account
+/// without a person. See also auto_switch.proto.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AutoSwitchSetting {
+    /// Always sent: absent is refused.
+    #[prost(bool, optional, tag="1")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Accounts the agent may be moved to, best first.
+    #[prost(message, repeated, tag="2")]
+    pub accounts: ::prost::alloc::vec::Vec<AutoSwitchAccount>,
+}
+/// AutoSwitchAccount is an account of an AutoSwitchSetting.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AutoSwitchAccount {
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    /// Model to use there. Empty: none is listed.
+    #[prost(string, tag="2")]
+    pub model: ::prost::alloc::string::String,
+}
+/// PutProfileRequest is the body of PUT /v1/agents/{id}/profile and
+/// /v1/teams/{id}/profile. It replaces the stored profile, except auto_switch;
+/// fields 1 to 11 mean what they mean in ProfileSpec.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PutProfileRequest {
+    /// Required for a team.
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub preset: ::prost::alloc::string::String,
+    /// Required for a team.
+    #[prost(string, tag="3")]
+    pub model: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub settings: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(string, tag="5")]
+    pub canonical_model: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub strategy: ::prost::alloc::string::String,
+    #[prost(bool, optional, tag="7")]
+    pub avoid_cold_start: ::core::option::Option<bool>,
+    #[prost(string, repeated, tag="8")]
+    pub allowed_accounts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="9")]
+    pub denied_accounts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag="10")]
+    pub allow_overflow: ::core::option::Option<bool>,
+    /// Agents only: refused for a team. Missing: stays as it is. Send enabled
+    /// false to turn it off.
+    #[prost(message, optional, tag="11")]
+    pub auto_switch: ::core::option::Option<AutoSwitchSetting>,
+    /// Restart the agents now. Otherwise running agents pick up what they can at
+    /// their next turn.
+    #[prost(bool, tag="12")]
+    pub apply_immediately: bool,
+}
+/// EffectiveProfile is what an agent's own profile and its team's default
+/// resolve to, with what the agent last reported to run.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EffectiveProfile {
+    #[prost(string, tag="1")]
+    pub account: ::prost::alloc::string::String,
+    /// Open account kind (for example "claude-acp").
+    #[prost(string, tag="2")]
+    pub account_kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub harness: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub model: ::prost::alloc::string::String,
+    /// The applied preset.
+    #[prost(string, tag="7")]
+    pub preset: ::prost::alloc::string::String,
+    /// base_url and credential_ref are sent to admins only.
+    #[prost(string, tag="8")]
+    pub base_url: ::prost::alloc::string::String,
+    /// Bare credential name, never the secret.
+    #[prost(string, tag="9")]
+    pub credential_ref: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub settings: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(uint32, tag="11")]
+    pub profile_revision: u32,
+    /// Revision for which a restart was last requested.
+    #[prost(uint32, tag="12")]
+    pub restart_requested_revision: u32,
+    #[prost(message, optional, tag="13")]
+    pub model_context: ::core::option::Option<ModelContextMetadata>,
+    /// The account no longer offers the model: choose another.
+    #[prost(bool, tag="14")]
+    pub model_unavailable: bool,
+    /// The account's slugs in Allot.
+    #[prost(string, tag="15")]
+    pub allot_provider: ::prost::alloc::string::String,
+    #[prost(string, tag="16")]
+    pub allot_account: ::prost::alloc::string::String,
+    /// Revision the agent runs; 0 for no profile, unset when unknown. Below
+    /// profile_revision, the agent has not picked up the latest change.
+    #[prost(uint32, optional, tag="17")]
+    pub applied_profile_revision: ::core::option::Option<u32>,
+    #[prost(string, tag="18")]
+    pub applied_runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="19")]
+    pub applied_harness: ::prost::alloc::string::String,
+    #[prost(string, tag="20")]
+    pub applied_model: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="21")]
+    pub applied_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// AgentCard is an agent's public metadata.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AgentCard {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Agent this agent reports to.
+    #[prost(string, tag="4")]
+    pub lead_id: ::prost::alloc::string::String,
+    /// Absent when no profile resolves.
+    #[prost(message, optional, tag="5")]
+    pub profile: ::core::option::Option<AgentCardProfile>,
+}
+/// AgentCardProfile is the public part of an EffectiveProfile: no account name,
+/// base URL or credential name.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AgentCardProfile {
+    #[prost(string, tag="1")]
+    pub account_kind: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub harness: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub model: ::prost::alloc::string::String,
+    /// Without "extra_body".
+    #[prost(message, optional, tag="6")]
+    pub settings: ::core::option::Option<::pbjson_types::Struct>,
+    #[prost(uint32, tag="7")]
+    pub profile_revision: u32,
+}
+// Projects (source: Hive internal/daemon/rest_projects.go).
+//
+// REST (Hive); {id} is a project's ID or name:
+//    GET    /v1/projects       -> bare array of ProjectRecord
+//    POST   /v1/projects       CreateProjectRequest -> ProjectRecord
+//    GET    /v1/projects/{id}  -> ProjectRecord
+//    PATCH  /v1/projects/{id}  UpdateProjectRequest -> ProjectRecord
+//    DELETE /v1/projects/{id}  no bodies
+//
+// The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+/// ProjectRecord is a project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProjectRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Unique: lowercase letters, digits and inner "-", at most 64.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Team that owns the project.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// "enabled" or "disabled". Disabled gives the project's agents no memory at
+    /// any level.
+    #[prost(string, tag="4")]
+    pub memory: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListProjectsResponse is the wrapper that GET /v1/projects moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListProjectsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub projects: ::prost::alloc::vec::Vec<ProjectRecord>,
+}
+/// CreateProjectRequest is the body of POST /v1/projects (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateProjectRequest {
+    /// See ProjectRecord.name. Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// UpdateProjectRequest is the body of PATCH /v1/projects/{id}. Empty or missing
+/// fields stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateProjectRequest {
+    /// 409 while agents belong to the project.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Moves the project to this team.
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+    /// See ProjectRecord.memory. Needs team:manage on the project's team.
+    #[prost(string, tag="3")]
+    pub memory: ::prost::alloc::string::String,
 }
 // Hive's tool accounts: credentials for tools (not models), the grants that
 // give them to single agents, and the bindings an agent gets from its grants.
@@ -1597,6 +2346,226 @@ pub struct RuntimeImageNotFound {
     /// more than one tool set, so its tool set is unknown.
     #[prost(string, tag="5")]
     pub tool_set: ::prost::alloc::string::String,
+}
+// Tasks of a team (source: Hive internal/daemon/rest_types.go and
+// rest_huma.go). They are Hive's own, not Flow's work items.
+//
+// REST (Hive):
+//    GET    /v1/teams/{id}/tasks  -> bare array of TaskRecord
+//    POST   /v1/tasks             CreateTaskRequest -> TaskRecord
+//    GET    /v1/tasks/{id}        -> TaskRecord
+//    PUT    /v1/tasks/{id}        UpdateTaskRequest -> TaskRecord
+//    DELETE /v1/tasks/{id}        no bodies
+//
+// The bare array becomes ListTasksResponse (docs/service-calls.md, "Bare
+// arrays").
+
+/// TaskRecord is a task.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TaskRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Empty while nobody is assigned.
+    #[prost(string, tag="3")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub description: ::prost::alloc::string::String,
+    /// "pending", "in_progress" or "completed".
+    #[prost(string, tag="6")]
+    pub status: ::prost::alloc::string::String,
+    /// Free-form reference to the Flow task it came from.
+    #[prost(string, tag="7")]
+    pub flow_task_ref: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListTasksResponse is the wrapper that GET /v1/teams/{id}/tasks moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListTasksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub tasks: ::prost::alloc::vec::Vec<TaskRecord>,
+}
+/// CreateTaskRequest is the body of POST /v1/tasks (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateTaskRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub description: ::prost::alloc::string::String,
+    /// See TaskRecord.status. Empty: "pending".
+    #[prost(string, tag="5")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub flow_task_ref: ::prost::alloc::string::String,
+}
+/// UpdateTaskRequest is the body of PUT /v1/tasks/{id}.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateTaskRequest {
+    /// Empty or missing title, description and status stay as they are.
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub status: ::prost::alloc::string::String,
+    /// "" unassigns the task. Always sent: absent is refused.
+    #[prost(string, optional, tag="4")]
+    pub agent_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Send the current value to keep it: empty or missing clears it.
+    #[prost(string, tag="5")]
+    pub flow_task_ref: ::prost::alloc::string::String,
+}
+// Teams and their members (source: Hive internal/daemon/rest_teams.go). The
+// directory that other services read is in team_directory.proto.
+//
+// REST (Hive):
+//    GET    /v1/teams               -> bare array of TeamRecord
+//    POST   /v1/teams               CreateTeamRequest -> TeamRecord
+//    GET    /v1/teams/{id}          -> TeamRecord
+//    PUT    /v1/teams/{id}          UpdateTeamRequest -> TeamRecord
+//    PATCH  /v1/teams/{id}          PatchTeamRequest -> TeamRecord
+//    DELETE /v1/teams/{id}          no bodies
+//    GET    /v1/teams/{id}/members  -> bare array of TeamMember
+//    PUT    /v1/teams/{id}/members  PutTeamMemberRequest -> TeamMember
+//    DELETE /v1/teams/{id}/members/{kind}/{principal}  no bodies
+//
+// The bare arrays become ListTeamsResponse and ListTeamMembersResponse
+// (docs/service-calls.md, "Bare arrays").
+
+/// TeamRecord is a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TeamRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Cross-service identifier. It never changes and is never used again.
+    #[prost(string, tag="3")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Sharkfin mention handle without the "@"; empty for none.
+    #[prost(string, tag="5")]
+    pub sharkfin_handle: ::prost::alloc::string::String,
+    /// Writes to the team's roles need role:lock too.
+    #[prost(bool, tag="6")]
+    pub roles_locked: bool,
+    /// "enabled" or "disabled". Disabled gives the team's agents no memory at any
+    /// level.
+    #[prost(string, tag="7")]
+    pub memory: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListTeamsResponse is the wrapper that GET /v1/teams moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListTeamsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub teams: ::prost::alloc::vec::Vec<TeamRecord>,
+}
+/// CreateTeamRequest is the body of POST /v1/teams (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateTeamRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Lowercase letters, digits and "-", not starting with "-". Empty derives it
+    /// from the name.
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    /// Empty: the name.
+    #[prost(string, tag="3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// See TeamRecord.sharkfin_handle.
+    #[prost(string, tag="4")]
+    pub sharkfin_handle: ::prost::alloc::string::String,
+}
+/// UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
+/// stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateTeamRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="2")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+    /// "" removes it.
+    #[prost(string, optional, tag="3")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PatchTeamRequest is the body of PATCH /v1/teams/{id}. Missing fields stay as
+/// they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchTeamRequest {
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+    /// "" removes it.
+    #[prost(string, optional, tag="3")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// Changing it needs role:lock for the team as well.
+    #[prost(bool, optional, tag="4")]
+    pub roles_locked: ::core::option::Option<bool>,
+    /// See TeamRecord.memory.
+    #[prost(string, optional, tag="5")]
+    pub memory: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// TeamMember is an effective member of a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TeamMember {
+    /// "agent" or "user".
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Agent ID, or the user's OIDC sub.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// Exact Sharkfin username; the agent ID for agents.
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    /// May hold the team's Sharkfin handle.
+    #[prost(bool, tag="4")]
+    pub can_hold_handle: bool,
+    /// False when the agent is only a member because this is its primary team.
+    #[prost(bool, tag="5")]
+    pub explicit: bool,
+}
+/// ListTeamMembersResponse is the wrapper that GET /v1/teams/{id}/members moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListTeamMembersResponse {
+    #[prost(message, repeated, tag="1")]
+    pub members: ::prost::alloc::vec::Vec<TeamMember>,
+}
+/// PutTeamMemberRequest is the body of PUT /v1/teams/{id}/members: it adds one
+/// explicit member or replaces it. The fields mean what they mean in TeamMember.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PutTeamMemberRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// May be empty for an agent.
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub can_hold_handle: bool,
 }
 // Hive's team directory: GET /v1/directory/teams (source: Hive
 // internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and

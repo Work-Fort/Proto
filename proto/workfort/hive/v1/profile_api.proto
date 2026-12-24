@@ -1,0 +1,217 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/catalog.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Worker profiles of agents and teams, and an agent's public card (source: Hive
+// internal/daemon/rest_profiles.go). What a runner gets is ProfileRef in
+// refs.proto.
+//
+// REST (Hive):
+//   GET    /v1/agent-profiles       -> bare array of AgentProfile
+//   GET    /v1/agents/{id}/profile  -> AgentProfile
+//   PUT    /v1/agents/{id}/profile  PutProfileRequest -> AgentProfile
+//   DELETE /v1/agents/{id}/profile  -> AgentProfile
+//   GET    /v1/teams/{id}/profile   -> TeamProfile
+//   PUT    /v1/teams/{id}/profile   PutProfileRequest -> TeamProfile
+//   DELETE /v1/teams/{id}/profile   -> TeamProfile
+//   GET    /v1/agents/by-identity/{handle}/card  -> AgentCard
+//
+// The bare array becomes ListAgentProfilesResponse (docs/service-calls.md,
+// "Bare arrays"). DELETE takes apply_immediately in the query.
+
+// AgentProfile is an agent's own profile, its team's default, and what they
+// resolve to.
+message AgentProfile {
+  string agent_id = 1;
+  string team_id = 2;
+  // The agent's own; absent when it only inherits.
+  ProfileSpec profile = 3;
+  // Absent when the team has none.
+  ProfileSpec team_default = 4;
+  // Absent when no profile resolves.
+  EffectiveProfile effective = 5;
+  // Notes for people on a change the running agent can't pick up yet.
+  repeated string warnings = 6;
+  // Auto switch is on, but the effective account is not in its list: a switch
+  // would move the agent back to a listed account.
+  bool auto_switch_off_list = 7;
+  // Only after a change: it needs a new image, and Hive queued the replacement
+  // (GET /v1/agents/{id}/replacements).
+  bool replacement_queued = 8;
+  // Only after a change: it needs a new image, and this is why no replacement
+  // was queued.
+  string pending_reason = 9;
+  // Hive can replace the agent, so it can switch to any runtime. When false,
+  // only served_runtimes can take effect.
+  bool runtime_switchable = 10;
+  // Runtimes the agent's running image serves; empty when unknown.
+  repeated string served_runtimes = 11;
+}
+
+// ListAgentProfilesResponse is the wrapper that GET /v1/agent-profiles moves to.
+message ListAgentProfilesResponse {
+  repeated AgentProfile profiles = 1;
+}
+
+// TeamProfile is the default that a team's agents inherit.
+message TeamProfile {
+  string team_id = 1;
+  // Absent when the team has none.
+  ProfileSpec profile = 2;
+  // The account no longer offers the profile's model: choose another.
+  bool model_unavailable = 3;
+  // Only after a change: notes for people.
+  repeated string warnings = 4;
+  // Only after a change with apply_immediately: agents that were not restarted
+  // because of a hold.
+  repeated HeldAgent held_agents = 5;
+}
+
+// HeldAgent is an agent that a change to many agents left alone.
+message HeldAgent {
+  string agent_id = 1;
+  string agent_name = 2;
+  // "held" (a Flow hold), "nexus_held" (a direct Nexus hold of the VM) or
+  // "unavailable" (Flow could not say).
+  string hold_check = 3;
+  // The hold's ID, when known.
+  string hold_id = 4;
+  string detail = 5;
+}
+
+// ProfileSpec is a profile as it is stored. Unset fields inherit from the team's
+// default.
+message ProfileSpec {
+  // Provider account name.
+  string account = 1;
+  // Empty: the preset that matches the model.
+  string preset = 2;
+  string model = 3;
+  // Free-form provider and model settings (for example "reasoning_effort").
+  // null under a key clears an inherited one.
+  google.protobuf.Struct settings = 4;
+  // Model to route among accounts; the caller of POST
+  // /v1/profiles/resolve-candidates gets the accounts that offer it.
+  string canonical_model = 5;
+  // Open Allot strategy: "drain_soonest_reset" (default), "sequential" or
+  // "balance".
+  string strategy = 6;
+  // Passed to Allot. Unset: Allot's default.
+  optional bool avoid_cold_start = 7;
+  // Account names, best first; at most 64.
+  repeated string allowed_accounts = 8;
+  // Accounts that are never candidates; at most 64.
+  repeated string denied_accounts = 9;
+  // Admit accounts of the "overflow" tier.
+  optional bool allow_overflow = 10;
+  // Only in an agent's own profile.
+  AutoSwitchSetting auto_switch = 11;
+  // Who last changed it.
+  string updated_by = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+// AutoSwitchSetting says whether an agent may be moved to another account
+// without a person. See also auto_switch.proto.
+message AutoSwitchSetting {
+  // Always sent: absent is refused.
+  optional bool enabled = 1;
+  // Accounts the agent may be moved to, best first.
+  repeated AutoSwitchAccount accounts = 2;
+}
+
+// AutoSwitchAccount is an account of an AutoSwitchSetting.
+message AutoSwitchAccount {
+  string account = 1;
+  // Model to use there. Empty: none is listed.
+  string model = 2;
+}
+
+// PutProfileRequest is the body of PUT /v1/agents/{id}/profile and
+// /v1/teams/{id}/profile. It replaces the stored profile, except auto_switch;
+// fields 1 to 11 mean what they mean in ProfileSpec.
+message PutProfileRequest {
+  // Required for a team.
+  string account = 1;
+  string preset = 2;
+  // Required for a team.
+  string model = 3;
+  google.protobuf.Struct settings = 4;
+  string canonical_model = 5;
+  string strategy = 6;
+  optional bool avoid_cold_start = 7;
+  repeated string allowed_accounts = 8;
+  repeated string denied_accounts = 9;
+  optional bool allow_overflow = 10;
+  // Agents only: refused for a team. Missing: stays as it is. Send enabled
+  // false to turn it off.
+  AutoSwitchSetting auto_switch = 11;
+  // Restart the agents now. Otherwise running agents pick up what they can at
+  // their next turn.
+  bool apply_immediately = 12;
+}
+
+// EffectiveProfile is what an agent's own profile and its team's default
+// resolve to, with what the agent last reported to run.
+message EffectiveProfile {
+  string account = 1;
+  // Open account kind (for example "claude-acp").
+  string account_kind = 2;
+  string runtime = 3;
+  string harness = 4;
+  string provider = 5;
+  string model = 6;
+  // The applied preset.
+  string preset = 7;
+  // base_url and credential_ref are sent to admins only.
+  string base_url = 8;
+  // Bare credential name, never the secret.
+  string credential_ref = 9;
+  google.protobuf.Struct settings = 10;
+  uint32 profile_revision = 11;
+  // Revision for which a restart was last requested.
+  uint32 restart_requested_revision = 12;
+  ModelContextMetadata model_context = 13;
+  // The account no longer offers the model: choose another.
+  bool model_unavailable = 14;
+  // The account's slugs in Allot.
+  string allot_provider = 15;
+  string allot_account = 16;
+  // Revision the agent runs; 0 for no profile, unset when unknown. Below
+  // profile_revision, the agent has not picked up the latest change.
+  optional uint32 applied_profile_revision = 17;
+  string applied_runtime = 18;
+  string applied_harness = 19;
+  string applied_model = 20;
+  google.protobuf.Timestamp applied_at = 21;
+}
+
+// AgentCard is an agent's public metadata.
+message AgentCard {
+  string id = 1;
+  string name = 2;
+  string team_id = 3;
+  // Agent this agent reports to.
+  string lead_id = 4;
+  // Absent when no profile resolves.
+  AgentCardProfile profile = 5;
+}
+
+// AgentCardProfile is the public part of an EffectiveProfile: no account name,
+// base URL or credential name.
+message AgentCardProfile {
+  string account_kind = 1;
+  string runtime = 2;
+  string harness = 3;
+  string provider = 4;
+  string model = 5;
+  // Without "extra_body".
+  google.protobuf.Struct settings = 6;
+  uint32 profile_revision = 7;
+}
