@@ -67,6 +67,10 @@ func hiveClientSamples() map[string]proto.Message {
 			Account: "main", Model: "model-a", AvoidColdStart: proto.Bool(false),
 			AutoSwitch: &hivev1.AutoSwitchSetting{Enabled: proto.Bool(false)}, ApplyImmediately: true,
 		},
+		"hive/v1/report_applied_profile_request.json": &hivev1.ReportAppliedProfileRequest{
+			AppliedProfileRevision: proto.Uint32(4), Runtime: "claude", Harness: "claude", Model: "model-a",
+			Runtimes: []string{"claude", "native"},
+		},
 		"hive/v1/team_record.json": &hivev1.TeamRecord{
 			Id: "tm_1", Name: "Sample", Slug: "sample", DisplayName: "Sample team", SharkfinHandle: "sample",
 			RolesLocked: true, Memory: "enabled", CreatedAt: at, UpdatedAt: at,
@@ -136,6 +140,7 @@ func TestHiveClientPresence(t *testing.T) {
 		{`{"roles_locked":false}`, &hivev1.PatchTeamRequest{}},
 		{`{"auto_switch":{"enabled":false}}`, &hivev1.PutProfileRequest{}},
 		{`{"settings":{"temperature":null}}`, &hivev1.PutProfileRequest{}},
+		{`{"applied_profile_revision":0,"runtime":"claude"}`, &hivev1.ReportAppliedProfileRequest{}},
 	} {
 		decodeReencode(t, c.body, c.msg, c.body)
 	}

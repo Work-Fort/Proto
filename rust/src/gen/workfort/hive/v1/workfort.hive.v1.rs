@@ -622,6 +622,11 @@ pub struct ReportAppliedProfileRequest {
     pub harness: ::prost::alloc::string::String,
     #[prost(string, tag="4")]
     pub model: ::prost::alloc::string::String,
+    /// Every runtime the runner's image serves, at most 16. Empty (older
+    /// runners): it serves only runtime. Read back as
+    /// AgentProfile.served_runtimes.
+    #[prost(string, repeated, tag="5")]
+    pub runtimes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// AppliedProfileStatus is its answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

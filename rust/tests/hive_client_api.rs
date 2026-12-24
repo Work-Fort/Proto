@@ -5,7 +5,7 @@ use serde_json::Value;
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::hive::v1::{
     AgentProfile, ListAgentReplacementsResponse, ProjectRecord, PutProfileRequest,
-    SwitchAgentRequest, TaskRecord, TeamRecord, UpdateAgentRequest,
+    ReportAppliedProfileRequest, SwitchAgentRequest, TaskRecord, TeamRecord, UpdateAgentRequest,
 };
 
 macro_rules! round_trip {
@@ -33,6 +33,10 @@ fn samples_round_trip() {
     );
     round_trip!("agent_profile", AgentProfile);
     round_trip!("put_profile_request", PutProfileRequest);
+    round_trip!(
+        "report_applied_profile_request",
+        ReportAppliedProfileRequest
+    );
     round_trip!("team_record", TeamRecord);
     round_trip!("project_record", ProjectRecord);
     round_trip!("task_record", TaskRecord);
