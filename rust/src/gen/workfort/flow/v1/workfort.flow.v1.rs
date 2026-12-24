@@ -238,6 +238,64 @@ pub struct HoldEvent {
     #[prost(message, optional, tag="4")]
     pub timestamp: ::core::option::Option<::pbjson_types::Timestamp>,
 }
+// Files attached to a work item (source: Flow internal/daemon/rest_media.go).
+//
+// REST (Flow):
+//    GET  /v1/items/{id}/attachments           ListWorkItemAttachmentsResponse
+//    POST /v1/items/{id}/attachments           -> WorkItemAttachment
+//    GET  /v1/items/{id}/attachments/{att_id}  -> WorkItemAttachment
+//
+// Before it adopted these types, Flow answered the list with a bare JSON array
+// of attachments. Readers that must work with an older Flow accept both.
+
+/// WorkItemAttachment is a file attached to a work item: its metadata and, in
+/// Flow's REST answers, short-lived signed URLs of its bytes.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkItemAttachment {
+    /// Opaque attachment ID ("att_...").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub work_item_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub filename: ::prost::alloc::string::String,
+    /// MIME type.
+    #[prost(string, tag="4")]
+    pub content_type: ::prost::alloc::string::String,
+    /// Size in bytes. A JSON string in ProtoJSON; readers accept a number.
+    #[prost(int64, tag="5")]
+    pub size_bytes: i64,
+    /// Open origin of the file (for example "upload", "sharkfin", "nexus").
+    #[prost(string, tag="6")]
+    pub source: ::prost::alloc::string::String,
+    /// Sharkfin attachment the file was copied from; empty for other sources.
+    #[prost(string, tag="7")]
+    pub sharkfin_attachment_id: ::prost::alloc::string::String,
+    /// Who attached the file; empty when unknown.
+    #[prost(string, tag="8")]
+    pub created_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Signed URL that shows the file inline, relative to Flow's base URL. It
+    /// needs no Authorization, so whoever has it can read the file until
+    /// url_expires_at: don't log it or put it in prompts. Empty when not signed.
+    #[prost(string, tag="10")]
+    pub url: ::prost::alloc::string::String,
+    /// Like url, but downloads the file (Content-Disposition: attachment).
+    #[prost(string, tag="11")]
+    pub download_url: ::prost::alloc::string::String,
+    /// When url and download_url stop working; unset when they are empty.
+    #[prost(message, optional, tag="12")]
+    pub url_expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListWorkItemAttachmentsResponse is the answer of
+/// GET /v1/items/{id}/attachments.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListWorkItemAttachmentsResponse {
+    /// Oldest first. Left out of ProtoJSON when the item has none.
+    #[prost(message, repeated, tag="1")]
+    pub attachments: ::prost::alloc::vec::Vec<WorkItemAttachment>,
+}
 // Approving and rejecting a work item, and the work item both answer (source:
 // Flow internal/daemon/rest_types.go and rest_huma.go).
 //
@@ -1201,6 +1259,9 @@ pub struct WorkItemTransitioned {
     pub hook_config: ::core::option::Option<::pbjson_types::Struct>,
     #[prost(message, optional, tag="14")]
     pub payload: ::core::option::Option<::pbjson_types::Struct>,
+    /// Untyped, and not sent by Flow. It stays a ListValue because changing the
+    /// type of a field is a breaking change; read a work item's files as
+    /// WorkItemAttachment from GET /v1/items/{id}/attachments.
     #[prost(message, optional, tag="15")]
     pub attachments: ::core::option::Option<::pbjson_types::ListValue>,
 }

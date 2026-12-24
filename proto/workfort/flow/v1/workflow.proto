@@ -58,5 +58,8 @@ message WorkItemTransitioned {
   // Hook configuration attached to the transition or target step.
   google.protobuf.Struct hook_config = 13;
   google.protobuf.Struct payload = 14;
+  // Untyped, and not sent by Flow. It stays a ListValue because changing the
+  // type of a field is a breaking change; read a work item's files as
+  // WorkItemAttachment from GET /v1/items/{id}/attachments.
   google.protobuf.ListValue attachments = 15;
 }
