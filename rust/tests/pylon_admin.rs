@@ -34,6 +34,8 @@ fn samples_round_trip() {
     round_trip::<AdminEndpoint>("pylon/v1/create_admin_endpoint_request");
     round_trip::<AdminEndpoint>("pylon/v1/admin_endpoint");
     round_trip::<ListAdminEndpointsResponse>("pylon/v1/list_admin_endpoints_response");
+    round_trip::<AdminError>("pylon/v1/admin_error");
+    round_trip::<AdminError>("pylon/v1/admin_error_sign_in");
     round_trip::<PylonHealth>("pylon/v1/pylon_health");
     round_trip::<PylonHealth>("pylon/v1/pylon_health_minimal");
 }

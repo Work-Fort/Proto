@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   AddPolicyGroupMemberRequestSchema,
   AdminEndpointSchema,
+  AdminErrorSchema,
   CreatePolicyGrantRequestSchema,
   ListAdminEndpointsResponseSchema,
   ListPolicyGrantsResponseSchema,
@@ -42,6 +43,8 @@ const cases: [string, DescMessage][] = [
   ["pylon/v1/create_admin_endpoint_request", AdminEndpointSchema],
   ["pylon/v1/admin_endpoint", AdminEndpointSchema],
   ["pylon/v1/list_admin_endpoints_response", ListAdminEndpointsResponseSchema],
+  ["pylon/v1/admin_error", AdminErrorSchema],
+  ["pylon/v1/admin_error_sign_in", AdminErrorSchema],
   ["pylon/v1/pylon_health", PylonHealthSchema],
   ["pylon/v1/pylon_health_minimal", PylonHealthSchema],
   ["common/v1/theme_payload", ThemePayloadSchema],
