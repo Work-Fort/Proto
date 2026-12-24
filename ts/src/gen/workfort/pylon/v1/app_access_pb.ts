@@ -78,7 +78,9 @@ export type CreateAppLaunchRequest = Message<"workfort.pylon.v1.CreateAppLaunchR
    * empty means no app state, and the session's app state calls get not_found.
    * Pylon stores it with the session when the ticket is redeemed. Naming a
    * slot gives no access to it, and the user always comes from the sign-in.
-   * See "App state" at the top of this file.
+   * See "App state" at the top of this file. Like digest, must be empty for a
+   * route to a service endpoint, which has no build and so no app state: a
+   * non-empty slot_id there gets invalid_request.
    *
    * @generated from field: string slot_id = 5;
    */
@@ -214,11 +216,15 @@ export type RedeemAppTicketResponse = Message<"workfort.pylon.v1.RedeemAppTicket
   /**
    * ID of the app state slot the session is bound to, from
    * CreateAppLaunchRequest.slot_id. Empty when the launch named none: the app
-   * has no app state then. The launch page sends the value it got here with
-   * every app state write, and Pylon refuses a write that names another slot
-   * than the session's. On a reload this is the slot of the origin's current
-   * session, which a later launch in another tab may have changed. See "App
-   * state" at the top of this file.
+   * has no app state then. The launch page sends the value it got here as
+   * grant.slot_id in the body of BeginAppStateWriteRequest and
+   * CompleteAppStateWriteRequest (Combine's app_state_runtime.proto). When the
+   * session has a slot, a missing or different value there is not_found
+   * (AppStateError), like any other grant mismatch. File uploads are covered
+   * by their write ID and carry no slot ID of their own, and
+   * LoadAppStateRequest may leave it out. On a reload this is the slot of the
+   * origin's current session, which a later launch in another tab may have
+   * changed. See "App state" at the top of this file.
    *
    * @generated from field: string slot_id = 4;
    */
