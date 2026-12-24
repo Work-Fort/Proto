@@ -23,7 +23,10 @@ fn card_updated_decodes_and_round_trips() {
     ] {
         let msg: CardUpdated = from_wire_json(raw).unwrap();
         let card = msg.card.clone().unwrap();
-        assert_eq!((card.surface_id.as_str(), card.revision), ("main", revision));
+        assert_eq!(
+            (card.surface_id.as_str(), card.revision),
+            ("main", revision)
+        );
         assert_eq!(card.messages.as_ref().unwrap().values.len(), 1);
         assert_eq!(
             msg,
