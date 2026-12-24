@@ -26,6 +26,7 @@ describe("policy", () => {
     const samples: [DescMessage, string][] = [
       [GetPolicyResponseSchema, "get_policy_response_bare_wildcard.json"],
       [ListBundlesResponseSchema, "list_bundles_response.json"],
+      [ListBundlesResponseSchema, "list_bundles_response_editor.json"],
       [GetBundleResponseSchema, "get_bundle_response.json"],
       [UpdateBundleRequestSchema, "update_bundle_request.json"],
       [ListBundleAssignmentsResponseSchema, "list_bundle_assignments_response.json"],
@@ -52,6 +53,19 @@ describe("policy", () => {
     const unchecked = fromWireJson(UpdateBundleRequestSchema, { name: "writer" });
     expect(unchecked.baseRevision).toBeUndefined();
     expect(toWireJson(UpdateBundleRequestSchema, unchecked)).toEqual({ name: "writer" });
+  });
+
+  it("tells the caller which bundles it may save and whether it may create one", () => {
+    const list = read(ListBundlesResponseSchema, "list_bundles_response_editor.json");
+    expect(list.canCreate).toBe(true);
+    expect(list.bundles.map((b) => [b.privileged, b.canReplace])).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+    // Left out means false.
+    const reader = read(ListBundlesResponseSchema, "list_bundles_response.json");
+    expect(reader.canCreate).toBe(false);
+    expect(reader.bundles.some((b) => b.canReplace)).toBe(false);
   });
 
   it("reads one page of who may do something", () => {

@@ -258,6 +258,13 @@ pub struct Bundle {
     /// such a bundle.
     #[prost(bool, tag="5")]
     pub privileged: bool,
+    /// Whether the caller may save (replace or delete) this bundle, worked out
+    /// by Hive for this request with the check its writes use, API key scopes
+    /// included: policy:manage or policy:admin, and policy:admin for a
+    /// privileged bundle. Per caller, so ListBundlesResponse.version doesn't
+    /// cover it. The editor uses it to offer Save; Hive still checks every write.
+    #[prost(bool, tag="6")]
+    pub can_replace: bool,
 }
 /// ListBundlesRequest is empty (GET <base>/bundles).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -307,6 +314,10 @@ pub struct ListBundlesResponse {
     /// revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
     #[prost(int64, tag="5")]
     pub revision: i64,
+    /// Whether the caller may create bundles (same check as Bundle.can_replace,
+    /// without the privileged part). Per caller; version doesn't cover it.
+    #[prost(bool, tag="6")]
+    pub can_create: bool,
 }
 /// GetBundleRequest names the bundle of GET <manage>/bundles/{name}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

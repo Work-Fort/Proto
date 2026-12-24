@@ -144,7 +144,7 @@ service PolicyService {
 // RollbackPolicyRequest, with the bundles revision, and follows these rules.
 service BundleService {
   // GET <base>/bundles. GET <manage>/bundles, for editors, returns the same
-  // body with only `bundles` and `revision` set.
+  // body with only `bundles`, `revision` and `can_create` set.
   rpc ListBundles(ListBundlesRequest) returns (ListBundlesResponse);
   // GET <manage>/bundles/{name}
   rpc GetBundle(GetBundleRequest) returns (GetBundleResponse);
@@ -378,6 +378,12 @@ message Bundle {
   // included ("*:*:read" never does); only policy-admin may change or assign
   // such a bundle.
   bool privileged = 5;
+  // Whether the caller may save (replace or delete) this bundle, worked out
+  // by Hive for this request with the check its writes use, API key scopes
+  // included: policy:manage or policy:admin, and policy:admin for a
+  // privileged bundle. Per caller, so ListBundlesResponse.version doesn't
+  // cover it. The editor uses it to offer Save; Hive still checks every write.
+  bool can_replace = 6;
 }
 
 // ListBundlesRequest is empty (GET <base>/bundles).
@@ -421,6 +427,9 @@ message ListBundlesResponse {
   // so use version for that. Unset from a service that doesn't check
   // revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
   int64 revision = 5;
+  // Whether the caller may create bundles (same check as Bundle.can_replace,
+  // without the privileged part). Per caller; version doesn't cover it.
+  bool can_create = 6;
 }
 
 // GetBundleRequest names the bundle of GET <manage>/bundles/{name}.

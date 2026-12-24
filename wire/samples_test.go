@@ -446,6 +446,17 @@ func policySamples(t *testing.T) map[string]proto.Message {
 			},
 			Revision: 12,
 		},
+		// GET <manage>/bundles for a caller with policy:manage but not
+		// policy:admin: the privileged bundle can't be saved.
+		"policy/v1/list_bundles_response_editor.json": &policyv1.ListBundlesResponse{
+			Bundles: []*policyv1.Bundle{
+				{Name: "writer", Label: "Write repositories and work items", CanReplace: true,
+					Grants: []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}}},
+				{Name: "policy-admins", Label: "Administer permissions", Privileged: true,
+					Grants: []*policyv1.Grant{{Permission: "*:policy:admin"}}},
+			},
+			Revision: 12, CanCreate: true,
+		},
 		"policy/v1/get_bundle_response.json": &policyv1.GetBundleResponse{
 			Name: "writer", Label: "Write repositories and work items",
 			Grants:     []*policyv1.Grant{{Permission: "*:repo:write"}, {Permission: "flow:item:write"}},
