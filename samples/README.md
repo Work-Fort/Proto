@@ -32,6 +32,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `policy/v1/list_policy_revisions_response.json` | `workfort.policy.v1.ListPolicyRevisionsResponse` (`GET <base>/revisions`) |
 | `policy/v1/rollback_policy_request.json` | `workfort.policy.v1.RollbackPolicyRequest` (`POST <base>/rollback`) |
 | `policy/v1/list_bundles_response.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <base>/bundles`: bundles and central assignments) |
+| `policy/v1/list_bundles_response_editor.json` | `workfort.policy.v1.ListBundlesResponse` (Hive `GET <manage>/bundles` for a caller with `policy:manage`: `can_create`, and `can_replace` on every bundle but the privileged one) |
 | `policy/v1/get_bundle_response.json` | `workfort.policy.v1.GetBundleResponse` (Hive `GET <manage>/bundles/{name}`, with the bundles `revision`) |
 | `policy/v1/update_bundle_request.json` | `workfort.policy.v1.UpdateBundleRequest` (`PUT <manage>/bundles/{name}` with `base_revision`) |
 | `policy/v1/list_bundle_assignments_response.json` | `workfort.policy.v1.ListBundleAssignmentsResponse` (`GET <manage>/assignments`: a role not expanded) |

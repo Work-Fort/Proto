@@ -41,6 +41,22 @@ fn bundle_revisions() {
 }
 
 #[test]
+fn bundle_caller_rights() {
+    let list: ListBundlesResponse = sample("list_bundles_response_editor.json");
+    assert!(list.can_create);
+    let rights: Vec<_> = list
+        .bundles
+        .iter()
+        .map(|b| (b.privileged, b.can_replace))
+        .collect();
+    assert_eq!(rights, [(false, true), (true, false)]);
+
+    // Left out means false.
+    let reader: ListBundlesResponse = sample("list_bundles_response.json");
+    assert!(!reader.can_create && reader.bundles.iter().all(|b| !b.can_replace));
+}
+
+#[test]
 fn who_may_page() {
     let req: EvalPolicyRequest = sample("eval_request_who_may_page.json");
     assert_eq!(req.principal, None);
