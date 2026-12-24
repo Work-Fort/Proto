@@ -193,6 +193,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
 | Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
+| Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
@@ -212,7 +213,8 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
 
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
-services' calls and the calls of web UIs and CLIs are listed together.
+services' calls and the calls of web UIs and CLIs are listed together. Flow's
+`/v1/items/{id}/jobs` routes are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -222,13 +224,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 160 | 133 | 27 | 0 |
+| Flow | 165 | 136 | 29 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 92 | 26 | 4 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 935 | 766 | 165 | 4 |
+| **All** | 940 | 769 | 167 | 4 |
 
 ### Flow
 
@@ -294,6 +296,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/items/{id}/gate-card` | `CreateGateCardRequest` → `GateCard` |
 | GET | `/v1/items/{id}/gate-cards` | bare array of `GateCard` |
 | GET | `/v1/items/{id}/history` | bare array of `WorkItemHistoryEntry` |
+| GET | `/v1/items/{id}/jobs` | `ListWorkerJobsResponse` |
+| POST | `/v1/items/{id}/jobs` | `RunWorkerJobRequest` → `WorkerJob` |
+| GET | `/v1/items/{id}/jobs/{job_id}` | `WorkerJob` |
+| GET | `/v1/items/{id}/jobs/{job_id}/artifact` | None: not JSON (raw file bytes, header `X-Flow-Artifact-Sha256`) |
+| GET | `/v1/items/{id}/jobs/{job_id}/log` | None: not JSON (`text/plain`, header `X-Output-Truncated`) |
 | GET | `/v1/items/{id}/links` | bare array of `WorkItemExternalLink` |
 | POST | `/v1/items/{id}/links` | `UpsertWorkItemLinkRequest` → `WorkItemExternalLink` |
 | DELETE | `/v1/items/{id}/links` | None: no JSON body |

@@ -1,0 +1,1 @@
+{"commands":["mise run lint","mise run test"],"commit":"0123456789012345678901234567890123456789","branch":"feature-1","env":{"CI":"true"},"profile":"go","large":true,"spawn_attempt_id":"attempt_1","idempotency_key":"key_1"}
