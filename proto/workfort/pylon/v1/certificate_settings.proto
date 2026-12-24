@@ -1,0 +1,248 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Host name grants and certificate settings: which host names a project's
+// routes may use, and how Pylon gets the certificates for them. The rules they
+// feed are under "Host names" and "Certificates" in route.proto. Bodies are
+// snake_case ProtoJSON.
+//
+// Endpoints (all under Pylon's API, with the caller's sign-in or mTLS
+// identity; operators only):
+//
+//   GET    /v1/host-suffix-grants       ListHostSuffixGrantsRequest
+//                                         -> ListHostSuffixGrantsResponse
+//   PUT    /v1/host-suffix-grants/{project_id}/{suffix}
+//                                       GrantHostSuffixRequest
+//                                         -> GrantHostSuffixResponse
+//   DELETE /v1/host-suffix-grants/{project_id}/{suffix}
+//                                       RevokeHostSuffixRequest
+//                                         -> RevokeHostSuffixResponse
+//   GET    /v1/internal-suffixes        ListInternalSuffixesRequest
+//                                         -> ListInternalSuffixesResponse
+//   PUT    /v1/internal-suffixes/{suffix}
+//                                       AddInternalSuffixRequest
+//                                         -> AddInternalSuffixResponse
+//   DELETE /v1/internal-suffixes/{suffix}
+//                                       RemoveInternalSuffixRequest
+//                                         -> RemoveInternalSuffixResponse
+//   GET    /v1/certificate-settings     GetCertificateSettingsRequest
+//                                         -> GetCertificateSettingsResponse
+//   PATCH  /v1/certificate-settings     UpdateCertificateSettingsRequest
+//                                         -> UpdateCertificateSettingsResponse
+//
+// The caller is always taken from the request's identity, never from a body.
+// Both PUTs can be repeated: they answer 200 whether or not the entry existed.
+//
+// Suffixes
+// --------
+// A suffix is a lowercase host name without scheme, port, wildcard or leading
+// or trailing dot (for example "wiki.hosted.example"). It covers that name
+// itself and every name below it.
+//
+// Effect on routes
+// ----------------
+// Changes apply without a restart, to stored routes too. A route with a
+// Listener.certificate whose project may no longer use its host name or
+// certificate source goes to state failed (ROUTE_STATE_FAILED), and is served
+// again once it may.
+//
+// Secrets
+// -------
+// No body here carries a secret, in either direction. The HMAC key that
+// belongs to CertificateSettings.internal_eab_key_id, the ACME account keys
+// and the DNS credentials are never readable or writable through this API.
+//
+// Error codes
+// -----------
+// Errors carry RouteError (route.proto) with one of these codes (open strings,
+// more can be added):
+//
+//   code             HTTP  meaning
+//   not_found        404   no such grant or internal suffix to remove
+//   forbidden        403   the caller isn't an operator
+//   invalid_route    422   a field is missing or not valid. RouteError.field
+//                          names it (for example "suffix", "sources[1]")
+//   stale_revision   409   UpdateCertificateSettingsRequest.base_revision isn't
+//                          the settings' current revision
+
+// HostSuffixGrant lets the routes of one project use the host names under a
+// suffix. There is at most one per project and suffix.
+message HostSuffixGrant {
+  // Hive project that may use the names.
+  string project_id = 1;
+  // See "Suffixes" at the top of this file.
+  string suffix = 2;
+  // Certificate sources the project may use for these names, with the values
+  // of ListenerCertificate.source: "internal", "public". Never empty; sorted,
+  // without duplicates. Names under an internal suffix are refused "public"
+  // even when it is listed here.
+  repeated string sources = 3;
+}
+
+// ListHostSuffixGrantsRequest lists the grants, sorted by project and suffix.
+// Operators only.
+message ListHostSuffixGrantsRequest {
+  // Only grants of this project. Optional.
+  string project_id = 1;
+  // At most this many grants; Pylon may cap it. Zero means Pylon's default.
+  uint32 limit = 2;
+  // From ListHostSuffixGrantsResponse.next_page_token. Opaque.
+  string page_token = 3;
+}
+
+// ListHostSuffixGrantsResponse is one page of grants.
+message ListHostSuffixGrantsResponse {
+  repeated HostSuffixGrant grants = 1;
+  // Set when there are more grants. Opaque.
+  string next_page_token = 2;
+}
+
+// GrantHostSuffixRequest adds a grant, or replaces the sources of the grant
+// the project already has for this suffix. Operators only.
+message GrantHostSuffixRequest {
+  // Hive project ID (from the path). Required.
+  string project_id = 1;
+  // Suffix to grant (from the path). Required; see "Suffixes" at the top of
+  // this file.
+  string suffix = 2;
+  // The complete list of allowed sources: "internal", "public" or both.
+  // Required; an empty list or another value gets invalid_route.
+  repeated string sources = 3;
+}
+
+// GrantHostSuffixResponse is the stored grant.
+message GrantHostSuffixResponse {
+  HostSuffixGrant grant = 1;
+}
+
+// RevokeHostSuffixRequest takes a grant away. Operators only. Allowed while
+// routes use names under the suffix; see "Effect on routes" at the top of this
+// file. Other grants of the project that cover a name keep it usable.
+message RevokeHostSuffixRequest {
+  // Hive project ID (from the path). Required.
+  string project_id = 1;
+  // Exact suffix of the grant (from the path). Required.
+  string suffix = 2;
+}
+
+// RevokeHostSuffixResponse is empty on success.
+message RevokeHostSuffixResponse {}
+
+// InternalSuffix marks the names under a suffix as internal: they never get a
+// certificate from source "public", whatever the grants, and only they can get
+// one from source "internal". It grants nothing by itself.
+message InternalSuffix {
+  // See "Suffixes" at the top of this file. Unique.
+  string suffix = 1;
+}
+
+// ListInternalSuffixesRequest lists the internal suffixes, sorted. Operators
+// only.
+message ListInternalSuffixesRequest {
+  // At most this many suffixes; Pylon may cap it. Zero means Pylon's default.
+  uint32 limit = 1;
+  // From ListInternalSuffixesResponse.next_page_token. Opaque.
+  string page_token = 2;
+}
+
+// ListInternalSuffixesResponse is one page of internal suffixes.
+message ListInternalSuffixesResponse {
+  repeated InternalSuffix suffixes = 1;
+  // Set when there are more suffixes. Opaque.
+  string next_page_token = 2;
+}
+
+// AddInternalSuffixRequest marks a suffix as internal. Operators only.
+message AddInternalSuffixRequest {
+  // Suffix to mark (from the path). Required; see "Suffixes" at the top of
+  // this file.
+  string suffix = 1;
+}
+
+// AddInternalSuffixResponse is the stored suffix.
+message AddInternalSuffixResponse {
+  InternalSuffix suffix = 1;
+}
+
+// RemoveInternalSuffixRequest removes the mark. Operators only. From then on
+// the names under the suffix can get public certificates where a grant allows
+// it, unless another internal suffix covers them.
+message RemoveInternalSuffixRequest {
+  // Exact internal suffix (from the path). Required.
+  string suffix = 1;
+}
+
+// RemoveInternalSuffixResponse is empty on success.
+message RemoveInternalSuffixResponse {}
+
+// CertificateSettings say how Pylon gets route certificates. There is one set
+// per installation. It always exists and starts as Pylon's defaults, so there
+// is nothing to create. ProtoJSON leaves out empty fields, so a missing field
+// means empty, false or zero.
+message CertificateSettings {
+  // Whether routes may get certificates from source "public". While false, a
+  // new use of that source gets name_not_allowed and nothing is ordered or
+  // renewed from the public CA; certificates already issued are served until
+  // they expire.
+  bool public_enabled = 1;
+  // How many new public certificate names each project may take in any seven
+  // days; one more gets name_quota_exceeded. Renewals and names the project
+  // already has never count. Zero means no new names.
+  uint32 public_names_per_week = 2;
+  // ACME directory URL of the public CA, an https:// URL without user
+  // information. Empty: no public certificates.
+  string public_directory_url = 3;
+  // ACME directory URL of the installation's own CA, in the same form. Empty:
+  // no internal certificates.
+  string internal_directory_url = 4;
+  // Key ID of the External Account Binding (RFC 8555, section 7.3.4) at the
+  // internal CA. An identifier, not a secret; see "Secrets" at the top of this
+  // file for its key. Empty: the CA needs no binding.
+  string internal_eab_key_id = 5;
+  // Starts at 1 and increases with every change, so it's never zero. A missing
+  // or zero UpdateCertificateSettingsRequest.base_revision therefore always
+  // gets stale_revision. Output only.
+  int64 revision = 6;
+  // When the settings last changed. Unset when Pylon has no record of a
+  // change, for example while they are its defaults. Output only.
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// GetCertificateSettingsRequest reads the settings. Operators only.
+message GetCertificateSettingsRequest {}
+
+// GetCertificateSettingsResponse is the current settings.
+message GetCertificateSettingsResponse {
+  CertificateSettings settings = 1;
+}
+
+// UpdateCertificateSettingsRequest changes only the settings it names; an
+// absent field is unchanged, and a field that is present but empty, false or
+// zero sets that value. If any value isn't valid, Pylon refuses the request
+// and changes nothing. Operators only.
+message UpdateCertificateSettingsRequest {
+  // Revision the change is based on. Required; a different current revision
+  // gets stale_revision. Revisions start at 1, so a missing or zero
+  // base_revision always gets stale_revision.
+  int64 base_revision = 1;
+  // See CertificateSettings.public_enabled.
+  optional bool public_enabled = 2;
+  // See CertificateSettings.public_names_per_week.
+  optional uint32 public_names_per_week = 3;
+  // See CertificateSettings.public_directory_url. "" removes it.
+  optional string public_directory_url = 4;
+  // See CertificateSettings.internal_directory_url. "" removes it.
+  optional string internal_directory_url = 5;
+  // See CertificateSettings.internal_eab_key_id. "" removes it.
+  optional string internal_eab_key_id = 6;
+}
+
+// UpdateCertificateSettingsResponse is the stored settings.
+message UpdateCertificateSettingsResponse {
+  CertificateSettings settings = 1;
+}

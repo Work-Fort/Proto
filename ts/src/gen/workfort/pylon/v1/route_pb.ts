@@ -720,7 +720,8 @@ export const DeleteRouteResponseSchema: GenMessage<DeleteRouteResponse> = /*@__P
   messageDesc(file_workfort_pylon_v1_route, 20);
 
 /**
- * RouteError is the body of a refused route request.
+ * RouteError is the body of a refused route request, and of a refused request
+ * in certificate_settings.proto, which lists the codes it uses.
  *
  * @generated from message workfort.pylon.v1.RouteError
  */
