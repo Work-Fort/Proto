@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Projects (source: Hive internal/daemon/rest_projects.go).
+//
+// REST (Hive); {id} is a project's ID or name:
+//   GET    /v1/projects       -> bare array of ProjectRecord
+//   POST   /v1/projects       CreateProjectRequest -> ProjectRecord
+//   GET    /v1/projects/{id}  -> ProjectRecord
+//   PATCH  /v1/projects/{id}  UpdateProjectRequest -> ProjectRecord
+//   DELETE /v1/projects/{id}  no bodies
+//
+// The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// ProjectRecord is a project.
+message ProjectRecord {
+  string id = 1 [json_name = "ID"];
+  // Unique: lowercase letters, digits and inner "-", at most 64.
+  string name = 2 [json_name = "Name"];
+  // Team that owns the project.
+  string team_id = 3 [json_name = "TeamID"];
+  // "enabled" or "disabled". Disabled gives the project's agents no memory at
+  // any level.
+  string memory = 4;
+  google.protobuf.Timestamp created_at = 5 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 6 [json_name = "UpdatedAt"];
+}
+
+// ListProjectsResponse is the wrapper that GET /v1/projects moves to.
+message ListProjectsResponse {
+  repeated ProjectRecord projects = 1;
+}
+
+// CreateProjectRequest is the body of POST /v1/projects (201).
+message CreateProjectRequest {
+  // See ProjectRecord.name. Required.
+  string name = 1;
+  // Required.
+  string team_id = 2;
+}
+
+// UpdateProjectRequest is the body of PATCH /v1/projects/{id}. Empty or missing
+// fields stay as they are.
+message UpdateProjectRequest {
+  // 409 while agents belong to the project.
+  string name = 1;
+  // Moves the project to this team.
+  string team_id = 2;
+  // See ProjectRecord.memory. Needs team:manage on the project's team.
+  string memory = 3;
+}

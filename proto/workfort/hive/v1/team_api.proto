@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Teams and their members (source: Hive internal/daemon/rest_teams.go). The
+// directory that other services read is in team_directory.proto.
+//
+// REST (Hive):
+//   GET    /v1/teams               -> bare array of TeamRecord
+//   POST   /v1/teams               CreateTeamRequest -> TeamRecord
+//   GET    /v1/teams/{id}          -> TeamRecord
+//   PUT    /v1/teams/{id}          UpdateTeamRequest -> TeamRecord
+//   PATCH  /v1/teams/{id}          PatchTeamRequest -> TeamRecord
+//   DELETE /v1/teams/{id}          no bodies
+//   GET    /v1/teams/{id}/members  -> bare array of TeamMember
+//   PUT    /v1/teams/{id}/members  PutTeamMemberRequest -> TeamMember
+//   DELETE /v1/teams/{id}/members/{kind}/{principal}  no bodies
+//
+// The bare arrays become ListTeamsResponse and ListTeamMembersResponse
+// (docs/service-calls.md, "Bare arrays").
+
+// TeamRecord is a team.
+message TeamRecord {
+  string id = 1 [json_name = "ID"];
+  string name = 2 [json_name = "Name"];
+  // Cross-service identifier. It never changes and is never used again.
+  string slug = 3 [json_name = "Slug"];
+  string display_name = 4 [json_name = "DisplayName"];
+  // Sharkfin mention handle without the "@"; empty for none.
+  string sharkfin_handle = 5 [json_name = "SharkfinHandle"];
+  // Writes to the team's roles need role:lock too.
+  bool roles_locked = 6;
+  // "enabled" or "disabled". Disabled gives the team's agents no memory at any
+  // level.
+  string memory = 7;
+  google.protobuf.Timestamp created_at = 8 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 9 [json_name = "UpdatedAt"];
+}
+
+// ListTeamsResponse is the wrapper that GET /v1/teams moves to.
+message ListTeamsResponse {
+  repeated TeamRecord teams = 1;
+}
+
+// CreateTeamRequest is the body of POST /v1/teams (201).
+message CreateTeamRequest {
+  // Required.
+  string name = 1;
+  // Lowercase letters, digits and "-", not starting with "-". Empty derives it
+  // from the name.
+  string slug = 2;
+  // Empty: the name.
+  string display_name = 3;
+  // See TeamRecord.sharkfin_handle.
+  string sharkfin_handle = 4;
+}
+
+// UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
+// stay as they are.
+message UpdateTeamRequest {
+  // Required.
+  string name = 1;
+  optional string display_name = 2;
+  // "" removes it.
+  optional string sharkfin_handle = 3;
+}
+
+// PatchTeamRequest is the body of PATCH /v1/teams/{id}. Missing fields stay as
+// they are.
+message PatchTeamRequest {
+  optional string name = 1;
+  optional string display_name = 2;
+  // "" removes it.
+  optional string sharkfin_handle = 3;
+  // Changing it needs role:lock for the team as well.
+  optional bool roles_locked = 4;
+  // See TeamRecord.memory.
+  optional string memory = 5;
+}
+
+// TeamMember is an effective member of a team.
+message TeamMember {
+  // "agent" or "user".
+  string kind = 1;
+  // Agent ID, or the user's OIDC sub.
+  string principal = 2;
+  // Exact Sharkfin username; the agent ID for agents.
+  string username = 3;
+  // May hold the team's Sharkfin handle.
+  bool can_hold_handle = 4;
+  // False when the agent is only a member because this is its primary team.
+  bool explicit = 5;
+}
+
+// ListTeamMembersResponse is the wrapper that GET /v1/teams/{id}/members moves
+// to.
+message ListTeamMembersResponse {
+  repeated TeamMember members = 1;
+}
+
+// PutTeamMemberRequest is the body of PUT /v1/teams/{id}/members: it adds one
+// explicit member or replaces it. The fields mean what they mean in TeamMember.
+message PutTeamMemberRequest {
+  // Required.
+  string kind = 1;
+  // Required.
+  string principal = 2;
+  // May be empty for an agent.
+  string username = 3;
+  bool can_hold_handle = 4;
+}

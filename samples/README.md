@@ -226,6 +226,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, which is usable and has a reason, one moved outside its list) |
 | `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
+| `hive/v1/update_agent_request.json` | `workfort.hive.v1.UpdateAgentRequest` (`PUT /v1/agents/{id}`: clears the lead, keeps the VM) |
+| `hive/v1/list_agent_replacements_response.json` | `workfort.hive.v1.ListAgentReplacementsResponse` (`GET /v1/agents/{id}/replacements`: one with a refused resize, a lock and the verified state) |
+| `hive/v1/agent_profile.json` | `workfort.hive.v1.AgentProfile` (`GET /v1/agents/{id}/profile`: own profile, team default and effective profile) |
+| `hive/v1/put_profile_request.json` | `workfort.hive.v1.PutProfileRequest` (`PUT /v1/agents/{id}/profile`: turns auto switch off) |
+| `hive/v1/team_record.json` | `workfort.hive.v1.TeamRecord` (`GET /v1/teams/{id}`) |
+| `hive/v1/project_record.json` | `workfort.hive.v1.ProjectRecord` (`GET /v1/projects/{id}`) |
+| `hive/v1/task_record.json` | `workfort.hive.v1.TaskRecord` (`GET /v1/tasks/{id}`) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |

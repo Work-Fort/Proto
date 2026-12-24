@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Tasks of a team (source: Hive internal/daemon/rest_types.go and
+// rest_huma.go). They are Hive's own, not Flow's work items.
+//
+// REST (Hive):
+//   GET    /v1/teams/{id}/tasks  -> bare array of TaskRecord
+//   POST   /v1/tasks             CreateTaskRequest -> TaskRecord
+//   GET    /v1/tasks/{id}        -> TaskRecord
+//   PUT    /v1/tasks/{id}        UpdateTaskRequest -> TaskRecord
+//   DELETE /v1/tasks/{id}        no bodies
+//
+// The bare array becomes ListTasksResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// TaskRecord is a task.
+message TaskRecord {
+  string id = 1 [json_name = "ID"];
+  string team_id = 2 [json_name = "TeamID"];
+  // Empty while nobody is assigned.
+  string agent_id = 3 [json_name = "AgentID"];
+  string title = 4 [json_name = "Title"];
+  string description = 5 [json_name = "Description"];
+  // "pending", "in_progress" or "completed".
+  string status = 6 [json_name = "Status"];
+  // Free-form reference to the Flow task it came from.
+  string flow_task_ref = 7 [json_name = "FlowTaskRef"];
+  google.protobuf.Timestamp created_at = 8 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 9 [json_name = "UpdatedAt"];
+}
+
+// ListTasksResponse is the wrapper that GET /v1/teams/{id}/tasks moves to.
+message ListTasksResponse {
+  repeated TaskRecord tasks = 1;
+}
+
+// CreateTaskRequest is the body of POST /v1/tasks (201).
+message CreateTaskRequest {
+  // Required.
+  string team_id = 1;
+  string agent_id = 2;
+  // Required.
+  string title = 3;
+  string description = 4;
+  // See TaskRecord.status. Empty: "pending".
+  string status = 5;
+  string flow_task_ref = 6;
+}
+
+// UpdateTaskRequest is the body of PUT /v1/tasks/{id}.
+message UpdateTaskRequest {
+  // Empty or missing title, description and status stay as they are.
+  string title = 1;
+  string description = 2;
+  string status = 3;
+  // "" unassigns the task. Always sent: absent is refused.
+  optional string agent_id = 4;
+  // Send the current value to keep it: empty or missing clears it.
+  string flow_task_ref = 5;
+}
