@@ -3,9 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
-  GetSettingsResponseSchema,
   PatchSettingsRequestSchema,
-  PatchSettingsResponseSchema,
+  SettingsSchema,
   toWireJson,
 } from "./index.js";
 
@@ -13,11 +12,10 @@ const sample = (name: string) =>
   readFileSync(new URL(`../../samples/pylon/v1/${name}`, import.meta.url), "utf8");
 
 const cases: [DescMessage, string][] = [
-  [GetSettingsResponseSchema, "get_settings_response.json"],
-  [GetSettingsResponseSchema, "get_settings_response_minimal.json"],
+  [SettingsSchema, "settings.json"],
+  [SettingsSchema, "settings_minimal.json"],
   [PatchSettingsRequestSchema, "patch_settings_request.json"],
   [PatchSettingsRequestSchema, "patch_settings_request_clear.json"],
-  [PatchSettingsResponseSchema, "patch_settings_response.json"],
 ];
 
 describe("pylon runtime settings (public entry)", () => {

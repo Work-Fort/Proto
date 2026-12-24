@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/settings.proto.
  */
 export const file_workfort_pylon_v1_settings: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9weWxvbi92MS9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEigAEKCFNldHRpbmdzEhEKCWZvcnRfbmFtZRgBIAEoCRIVCg1wb2xsX2ludGVydmFsGAIgASgJEhUKDXByb2JlX3RpbWVvdXQYAyABKAkSHwoXcm91dGVfcHJpdmF0ZV9hZGRyZXNzZXMYBCADKAkSEgoKYXBwX2RvbWFpbhgFIAEoCSJEChNHZXRTZXR0aW5nc1Jlc3BvbnNlEi0KCHNldHRpbmdzGAEgASgLMhsud29ya2ZvcnQucHlsb24udjEuU2V0dGluZ3MiiwIKFFBhdGNoU2V0dGluZ3NSZXF1ZXN0EhYKCWZvcnRfbmFtZRgBIAEoCUgAiAEBEhoKDXBvbGxfaW50ZXJ2YWwYAiABKAlIAYgBARIaCg1wcm9iZV90aW1lb3V0GAMgASgJSAKIAQESSQoXcm91dGVfcHJpdmF0ZV9hZGRyZXNzZXMYBCABKAsyKC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByaXZhdGVBZGRyZXNzZXMSFwoKYXBwX2RvbWFpbhgFIAEoCUgDiAEBQgwKCl9mb3J0X25hbWVCEAoOX3BvbGxfaW50ZXJ2YWxCEAoOX3Byb2JlX3RpbWVvdXRCDQoLX2FwcF9kb21haW4iKgoVUm91dGVQcml2YXRlQWRkcmVzc2VzEhEKCWFkZHJlc3NlcxgBIAMoCSJGChVQYXRjaFNldHRpbmdzUmVzcG9uc2USLQoIc2V0dGluZ3MYASABKAsyGy53b3JrZm9ydC5weWxvbi52MS5TZXR0aW5nc0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z");
+  fileDesc("CiB3b3JrZm9ydC9weWxvbi92MS9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEigAEKCFNldHRpbmdzEhEKCWZvcnRfbmFtZRgBIAEoCRIVCg1wb2xsX2ludGVydmFsGAIgASgJEhUKDXByb2JlX3RpbWVvdXQYAyABKAkSHwoXcm91dGVfcHJpdmF0ZV9hZGRyZXNzZXMYBCADKAkSEgoKYXBwX2RvbWFpbhgFIAEoCSKLAgoUUGF0Y2hTZXR0aW5nc1JlcXVlc3QSFgoJZm9ydF9uYW1lGAEgASgJSACIAQESGgoNcG9sbF9pbnRlcnZhbBgCIAEoCUgBiAEBEhoKDXByb2JlX3RpbWVvdXQYAyABKAlIAogBARJJChdyb3V0ZV9wcml2YXRlX2FkZHJlc3NlcxgEIAEoCzIoLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlUHJpdmF0ZUFkZHJlc3NlcxIXCgphcHBfZG9tYWluGAUgASgJSAOIAQFCDAoKX2ZvcnRfbmFtZUIQCg5fcG9sbF9pbnRlcnZhbEIQCg5fcHJvYmVfdGltZW91dEINCgtfYXBwX2RvbWFpbiIqChVSb3V0ZVByaXZhdGVBZGRyZXNzZXMSEQoJYWRkcmVzc2VzGAEgAygJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM");
 
 /**
  * Settings are all runtime settings, as they are now. ProtoJSON leaves out
@@ -73,25 +73,6 @@ export const SettingsSchema: GenMessage<Settings> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_settings, 0);
 
 /**
- * GetSettingsResponse is the answer of GET /api/admin/settings.
- *
- * @generated from message workfort.pylon.v1.GetSettingsResponse
- */
-export type GetSettingsResponse = Message<"workfort.pylon.v1.GetSettingsResponse"> & {
-  /**
-   * @generated from field: workfort.pylon.v1.Settings settings = 1;
-   */
-  settings?: Settings | undefined;
-};
-
-/**
- * Describes the message workfort.pylon.v1.GetSettingsResponse.
- * Use `create(GetSettingsResponseSchema)` to create a new message.
- */
-export const GetSettingsResponseSchema: GenMessage<GetSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_settings, 1);
-
-/**
  * PatchSettingsRequest changes only the settings it names; an absent field is
  * unchanged. A field that is present but empty sets the empty value, where
  * Settings allows one. If any value isn't valid, Pylon refuses the request and
@@ -143,7 +124,7 @@ export type PatchSettingsRequest = Message<"workfort.pylon.v1.PatchSettingsReque
  * Use `create(PatchSettingsRequestSchema)` to create a new message.
  */
 export const PatchSettingsRequestSchema: GenMessage<PatchSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_settings, 2);
+  messageDesc(file_workfort_pylon_v1_settings, 1);
 
 /**
  * RoutePrivateAddresses is a complete new list for
@@ -165,24 +146,5 @@ export type RoutePrivateAddresses = Message<"workfort.pylon.v1.RoutePrivateAddre
  * Use `create(RoutePrivateAddressesSchema)` to create a new message.
  */
 export const RoutePrivateAddressesSchema: GenMessage<RoutePrivateAddresses> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_settings, 3);
-
-/**
- * PatchSettingsResponse is all settings after the change.
- *
- * @generated from message workfort.pylon.v1.PatchSettingsResponse
- */
-export type PatchSettingsResponse = Message<"workfort.pylon.v1.PatchSettingsResponse"> & {
-  /**
-   * @generated from field: workfort.pylon.v1.Settings settings = 1;
-   */
-  settings?: Settings | undefined;
-};
-
-/**
- * Describes the message workfort.pylon.v1.PatchSettingsResponse.
- * Use `create(PatchSettingsResponseSchema)` to create a new message.
- */
-export const PatchSettingsResponseSchema: GenMessage<PatchSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_settings, 4);
+  messageDesc(file_workfort_pylon_v1_settings, 2);
 

@@ -18,13 +18,13 @@ where
 }
 
 #[test]
-fn get() {
-    let settings = sample::<GetSettingsResponse>("get_settings_response.json").settings.unwrap();
+fn settings() {
+    let settings = sample::<Settings>("settings.json");
     assert_eq!(settings.fort_name, "Example Fort");
     assert_eq!(settings.route_private_addresses, ["10.20.0.5", "fd00:20::5"]);
     assert_eq!(settings.app_domain, "apps.example");
 
-    let minimal = sample::<GetSettingsResponse>("get_settings_response_minimal.json").settings.unwrap();
+    let minimal = sample::<Settings>("settings_minimal.json");
     assert_eq!(minimal.poll_interval, "10s");
     assert!(minimal.route_private_addresses.is_empty());
     assert!(minimal.app_domain.is_empty());
@@ -42,7 +42,4 @@ fn patch() {
     assert_eq!(clear.app_domain.as_deref(), Some(""));
     assert!(clear.route_private_addresses.unwrap().addresses.is_empty());
     assert_eq!((clear.poll_interval, clear.probe_timeout), (None, None));
-
-    let resp: PatchSettingsResponse = sample("patch_settings_response.json");
-    assert_eq!(resp.settings.unwrap().poll_interval, "1m30s");
 }

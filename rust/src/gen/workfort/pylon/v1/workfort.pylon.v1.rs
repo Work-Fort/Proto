@@ -1919,11 +1919,8 @@ pub struct ServiceDisconnected {
 //
 // Endpoints (with the caller's sign-in or mTLS identity; operators only):
 //
-//    GET   /api/admin/settings  -> GetSettingsResponse
-//    PATCH /api/admin/settings  PatchSettingsRequest -> PatchSettingsResponse
-//
-// Before these types, both calls answered with the bare fields of Settings,
-// not under "settings". The PATCH body has the same form as before.
+//    GET   /api/admin/settings  -> Settings
+//    PATCH /api/admin/settings  PatchSettingsRequest -> Settings (after the change)
 //
 // Bootstrap settings aren't here: listen addresses, file paths, OIDC, and the
 // Hive URL and certificates. Pylon needs those to start, so they stay in its
@@ -1959,12 +1956,6 @@ pub struct Settings {
     #[prost(string, tag="5")]
     pub app_domain: ::prost::alloc::string::String,
 }
-/// GetSettingsResponse is the answer of GET /api/admin/settings.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetSettingsResponse {
-    #[prost(message, optional, tag="1")]
-    pub settings: ::core::option::Option<Settings>,
-}
 /// PatchSettingsRequest changes only the settings it names; an absent field is
 /// unchanged. A field that is present but empty sets the empty value, where
 /// Settings allows one. If any value isn't valid, Pylon refuses the request and
@@ -1996,12 +1987,6 @@ pub struct RoutePrivateAddresses {
     /// See Settings.route_private_addresses. Empty: loopback only.
     #[prost(string, repeated, tag="1")]
     pub addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-/// PatchSettingsResponse is all settings after the change.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct PatchSettingsResponse {
-    #[prost(message, optional, tag="1")]
-    pub settings: ::core::option::Option<Settings>,
 }
 /// ThemeUpdated is the `theme.updated` event.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -14,18 +14,14 @@ import (
 // everything that can be empty.
 func settingsSamples() map[string]proto.Message {
 	return map[string]proto.Message{
-		"pylon/v1/get_settings_response.json": &pylonv1.GetSettingsResponse{
-			Settings: &pylonv1.Settings{
-				FortName:              "Example Fort",
-				PollInterval:          "10s",
-				ProbeTimeout:          "5s",
-				RoutePrivateAddresses: []string{"10.20.0.5", "fd00:20::5"},
-				AppDomain:             "apps.example",
-			},
+		"pylon/v1/settings.json": &pylonv1.Settings{
+			FortName:              "Example Fort",
+			PollInterval:          "10s",
+			ProbeTimeout:          "5s",
+			RoutePrivateAddresses: []string{"10.20.0.5", "fd00:20::5"},
+			AppDomain:             "apps.example",
 		},
-		"pylon/v1/get_settings_response_minimal.json": &pylonv1.GetSettingsResponse{
-			Settings: &pylonv1.Settings{PollInterval: "10s", ProbeTimeout: "5s"},
-		},
+		"pylon/v1/settings_minimal.json": &pylonv1.Settings{PollInterval: "10s", ProbeTimeout: "5s"},
 		"pylon/v1/patch_settings_request.json": &pylonv1.PatchSettingsRequest{
 			PollInterval:          proto.String("1m30s"),
 			RoutePrivateAddresses: &pylonv1.RoutePrivateAddresses{Addresses: []string{"10.20.0.6"}},
@@ -34,15 +30,6 @@ func settingsSamples() map[string]proto.Message {
 			FortName:              proto.String(""),
 			RoutePrivateAddresses: &pylonv1.RoutePrivateAddresses{},
 			AppDomain:             proto.String(""),
-		},
-		"pylon/v1/patch_settings_response.json": &pylonv1.PatchSettingsResponse{
-			Settings: &pylonv1.Settings{
-				FortName:              "Example Fort",
-				PollInterval:          "1m30s",
-				ProbeTimeout:          "5s",
-				RoutePrivateAddresses: []string{"10.20.0.6"},
-				AppDomain:             "apps.example",
-			},
 		},
 	}
 }

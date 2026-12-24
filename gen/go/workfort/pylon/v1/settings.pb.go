@@ -114,51 +114,6 @@ func (x *Settings) GetAppDomain() string {
 	return ""
 }
 
-// GetSettingsResponse is the answer of GET /api/admin/settings.
-type GetSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Settings      *Settings              `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetSettingsResponse) Reset() {
-	*x = GetSettingsResponse{}
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSettingsResponse) ProtoMessage() {}
-
-func (x *GetSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSettingsResponse.ProtoReflect.Descriptor instead.
-func (*GetSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *GetSettingsResponse) GetSettings() *Settings {
-	if x != nil {
-		return x.Settings
-	}
-	return nil
-}
-
 // PatchSettingsRequest changes only the settings it names; an absent field is
 // unchanged. A field that is present but empty sets the empty value, where
 // Settings allows one. If any value isn't valid, Pylon refuses the request and
@@ -183,7 +138,7 @@ type PatchSettingsRequest struct {
 
 func (x *PatchSettingsRequest) Reset() {
 	*x = PatchSettingsRequest{}
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -195,7 +150,7 @@ func (x *PatchSettingsRequest) String() string {
 func (*PatchSettingsRequest) ProtoMessage() {}
 
 func (x *PatchSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -208,7 +163,7 @@ func (x *PatchSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchSettingsRequest.ProtoReflect.Descriptor instead.
 func (*PatchSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{2}
+	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *PatchSettingsRequest) GetFortName() string {
@@ -258,7 +213,7 @@ type RoutePrivateAddresses struct {
 
 func (x *RoutePrivateAddresses) Reset() {
 	*x = RoutePrivateAddresses{}
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -270,7 +225,7 @@ func (x *RoutePrivateAddresses) String() string {
 func (*RoutePrivateAddresses) ProtoMessage() {}
 
 func (x *RoutePrivateAddresses) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -283,57 +238,12 @@ func (x *RoutePrivateAddresses) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoutePrivateAddresses.ProtoReflect.Descriptor instead.
 func (*RoutePrivateAddresses) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{3}
+	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RoutePrivateAddresses) GetAddresses() []string {
 	if x != nil {
 		return x.Addresses
-	}
-	return nil
-}
-
-// PatchSettingsResponse is all settings after the change.
-type PatchSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Settings      *Settings              `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PatchSettingsResponse) Reset() {
-	*x = PatchSettingsResponse{}
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PatchSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PatchSettingsResponse) ProtoMessage() {}
-
-func (x *PatchSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_settings_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PatchSettingsResponse.ProtoReflect.Descriptor instead.
-func (*PatchSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_settings_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *PatchSettingsResponse) GetSettings() *Settings {
-	if x != nil {
-		return x.Settings
 	}
 	return nil
 }
@@ -349,9 +259,7 @@ const file_workfort_pylon_v1_settings_proto_rawDesc = "" +
 	"\rprobe_timeout\x18\x03 \x01(\tR\fprobeTimeout\x126\n" +
 	"\x17route_private_addresses\x18\x04 \x03(\tR\x15routePrivateAddresses\x12\x1d\n" +
 	"\n" +
-	"app_domain\x18\x05 \x01(\tR\tappDomain\"N\n" +
-	"\x13GetSettingsResponse\x127\n" +
-	"\bsettings\x18\x01 \x01(\v2\x1b.workfort.pylon.v1.SettingsR\bsettings\"\xd3\x02\n" +
+	"app_domain\x18\x05 \x01(\tR\tappDomain\"\xd3\x02\n" +
 	"\x14PatchSettingsRequest\x12 \n" +
 	"\tfort_name\x18\x01 \x01(\tH\x00R\bfortName\x88\x01\x01\x12(\n" +
 	"\rpoll_interval\x18\x02 \x01(\tH\x01R\fpollInterval\x88\x01\x01\x12(\n" +
@@ -365,9 +273,7 @@ const file_workfort_pylon_v1_settings_proto_rawDesc = "" +
 	"\x0e_probe_timeoutB\r\n" +
 	"\v_app_domain\"5\n" +
 	"\x15RoutePrivateAddresses\x12\x1c\n" +
-	"\taddresses\x18\x01 \x03(\tR\taddresses\"P\n" +
-	"\x15PatchSettingsResponse\x127\n" +
-	"\bsettings\x18\x01 \x01(\v2\x1b.workfort.pylon.v1.SettingsR\bsettingsB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
+	"\taddresses\x18\x01 \x03(\tR\taddressesB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 
 var (
 	file_workfort_pylon_v1_settings_proto_rawDescOnce sync.Once
@@ -381,23 +287,19 @@ func file_workfort_pylon_v1_settings_proto_rawDescGZIP() []byte {
 	return file_workfort_pylon_v1_settings_proto_rawDescData
 }
 
-var file_workfort_pylon_v1_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_pylon_v1_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_workfort_pylon_v1_settings_proto_goTypes = []any{
 	(*Settings)(nil),              // 0: workfort.pylon.v1.Settings
-	(*GetSettingsResponse)(nil),   // 1: workfort.pylon.v1.GetSettingsResponse
-	(*PatchSettingsRequest)(nil),  // 2: workfort.pylon.v1.PatchSettingsRequest
-	(*RoutePrivateAddresses)(nil), // 3: workfort.pylon.v1.RoutePrivateAddresses
-	(*PatchSettingsResponse)(nil), // 4: workfort.pylon.v1.PatchSettingsResponse
+	(*PatchSettingsRequest)(nil),  // 1: workfort.pylon.v1.PatchSettingsRequest
+	(*RoutePrivateAddresses)(nil), // 2: workfort.pylon.v1.RoutePrivateAddresses
 }
 var file_workfort_pylon_v1_settings_proto_depIdxs = []int32{
-	0, // 0: workfort.pylon.v1.GetSettingsResponse.settings:type_name -> workfort.pylon.v1.Settings
-	3, // 1: workfort.pylon.v1.PatchSettingsRequest.route_private_addresses:type_name -> workfort.pylon.v1.RoutePrivateAddresses
-	0, // 2: workfort.pylon.v1.PatchSettingsResponse.settings:type_name -> workfort.pylon.v1.Settings
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: workfort.pylon.v1.PatchSettingsRequest.route_private_addresses:type_name -> workfort.pylon.v1.RoutePrivateAddresses
+	1, // [1:1] is the sub-list for method output_type
+	1, // [1:1] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_settings_proto_init() }
@@ -405,14 +307,14 @@ func file_workfort_pylon_v1_settings_proto_init() {
 	if File_workfort_pylon_v1_settings_proto != nil {
 		return
 	}
-	file_workfort_pylon_v1_settings_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_pylon_v1_settings_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_settings_proto_rawDesc), len(file_workfort_pylon_v1_settings_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
