@@ -158,10 +158,14 @@ impl serde::Serialize for A2uiCardAction {
         }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.A2UICardAction", len)?;
         if self.action_id != 0 {
-            struct_ser.serialize_field("action_id", &self.action_id)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("action_id", ToString::to_string(&self.action_id).as_str())?;
         }
         if self.message_id != 0 {
-            struct_ser.serialize_field("message_id", &self.message_id)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("message_id", ToString::to_string(&self.message_id).as_str())?;
         }
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -170,7 +174,9 @@ impl serde::Serialize for A2uiCardAction {
             struct_ser.serialize_field("revision", &self.revision)?;
         }
         if self.seq != 0 {
-            struct_ser.serialize_field("seq", &self.seq)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("seq", ToString::to_string(&self.seq).as_str())?;
         }
         if !self.text.is_empty() {
             struct_ser.serialize_field("text", &self.text)?;
@@ -4279,13 +4285,17 @@ impl serde::Serialize for CardUpdated {
             struct_ser.serialize_field("closed", &self.closed)?;
         }
         if self.message_id != 0 {
-            struct_ser.serialize_field("message_id", &self.message_id)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("message_id", ToString::to_string(&self.message_id).as_str())?;
         }
         if self.revision != 0 {
             struct_ser.serialize_field("revision", &self.revision)?;
         }
         if self.seq != 0 {
-            struct_ser.serialize_field("seq", &self.seq)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("seq", ToString::to_string(&self.seq).as_str())?;
         }
         if !self.updated_at.is_empty() {
             struct_ser.serialize_field("updated_at", &self.updated_at)?;

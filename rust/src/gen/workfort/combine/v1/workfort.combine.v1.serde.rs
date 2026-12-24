@@ -27976,6 +27976,9 @@ impl serde::Serialize for SetWebBundleVisibilityRequest {
         if !self.app_id.is_empty() {
             len += 1;
         }
+        if self.kind != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.SetWebBundleVisibilityRequest", len)?;
         if !self.project_id.is_empty() {
             struct_ser.serialize_field("project_id", &self.project_id)?;
@@ -27991,6 +27994,11 @@ impl serde::Serialize for SetWebBundleVisibilityRequest {
         }
         if !self.app_id.is_empty() {
             struct_ser.serialize_field("app_id", &self.app_id)?;
+        }
+        if self.kind != 0 {
+            let v = WebBundleChannelKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
         }
         struct_ser.end()
     }
@@ -28010,6 +28018,7 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
             "visibility",
             "app_id",
             "appId",
+            "kind",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -28019,6 +28028,7 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
             Channel,
             Visibility,
             AppId,
+            Kind,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -28046,6 +28056,7 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
                             "channel" => Ok(GeneratedField::Channel),
                             "visibility" => Ok(GeneratedField::Visibility),
                             "appId" | "app_id" => Ok(GeneratedField::AppId),
+                            "kind" => Ok(GeneratedField::Kind),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -28070,6 +28081,7 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
                 let mut channel__ = None;
                 let mut visibility__ = None;
                 let mut app_id__ = None;
+                let mut kind__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ProjectId => {
@@ -28102,6 +28114,12 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
                             }
                             app_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<WebBundleChannelKind>()? as i32);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -28113,6 +28131,7 @@ impl<'de> serde::Deserialize<'de> for SetWebBundleVisibilityRequest {
                     channel: channel__.unwrap_or_default(),
                     visibility: visibility__.unwrap_or_default(),
                     app_id: app_id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
                 })
             }
         }
@@ -33517,6 +33536,80 @@ impl<'de> serde::Deserialize<'de> for WebBundleBuild {
         deserializer.deserialize_struct("workfort.combine.v1.WebBundleBuild", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for WebBundleChannelKind {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED",
+            Self::Release => "WEB_BUNDLE_CHANNEL_KIND_RELEASE",
+            Self::Test => "WEB_BUNDLE_CHANNEL_KIND_TEST",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for WebBundleChannelKind {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED",
+            "WEB_BUNDLE_CHANNEL_KIND_RELEASE",
+            "WEB_BUNDLE_CHANNEL_KIND_TEST",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WebBundleChannelKind;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED" => Ok(WebBundleChannelKind::Unspecified),
+                    "WEB_BUNDLE_CHANNEL_KIND_RELEASE" => Ok(WebBundleChannelKind::Release),
+                    "WEB_BUNDLE_CHANNEL_KIND_TEST" => Ok(WebBundleChannelKind::Test),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for WebBundleControl {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -34219,6 +34312,9 @@ impl serde::Serialize for WebBundlePromotion {
         if !self.app_id.is_empty() {
             len += 1;
         }
+        if self.kind != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.WebBundlePromotion", len)?;
         if !self.project_id.is_empty() {
             struct_ser.serialize_field("project_id", &self.project_id)?;
@@ -34246,6 +34342,11 @@ impl serde::Serialize for WebBundlePromotion {
         if !self.app_id.is_empty() {
             struct_ser.serialize_field("app_id", &self.app_id)?;
         }
+        if self.kind != 0 {
+            let v = WebBundleChannelKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
         struct_ser.end()
     }
 }
@@ -34269,6 +34370,7 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
             "promotedAt",
             "app_id",
             "appId",
+            "kind",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -34281,6 +34383,7 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
             SourceSha,
             PromotedAt,
             AppId,
+            Kind,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -34311,6 +34414,7 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
                             "sourceSha" | "source_sha" => Ok(GeneratedField::SourceSha),
                             "promotedAt" | "promoted_at" => Ok(GeneratedField::PromotedAt),
                             "appId" | "app_id" => Ok(GeneratedField::AppId),
+                            "kind" => Ok(GeneratedField::Kind),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -34338,6 +34442,7 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
                 let mut source_sha__ = None;
                 let mut promoted_at__ = None;
                 let mut app_id__ = None;
+                let mut kind__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ProjectId => {
@@ -34390,6 +34495,12 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
                             }
                             app_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<WebBundleChannelKind>()? as i32);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -34404,6 +34515,7 @@ impl<'de> serde::Deserialize<'de> for WebBundlePromotion {
                     source_sha: source_sha__.unwrap_or_default(),
                     promoted_at: promoted_at__,
                     app_id: app_id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
                 })
             }
         }
@@ -34851,6 +34963,9 @@ impl serde::Serialize for WebBundleVisibility {
         if !self.app_id.is_empty() {
             len += 1;
         }
+        if self.kind != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.WebBundleVisibility", len)?;
         if !self.project_id.is_empty() {
             struct_ser.serialize_field("project_id", &self.project_id)?;
@@ -34876,6 +34991,11 @@ impl serde::Serialize for WebBundleVisibility {
         if !self.app_id.is_empty() {
             struct_ser.serialize_field("app_id", &self.app_id)?;
         }
+        if self.kind != 0 {
+            let v = WebBundleChannelKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
         struct_ser.end()
     }
 }
@@ -34900,6 +35020,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
             "canChange",
             "app_id",
             "appId",
+            "kind",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -34912,6 +35033,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
             UpdatedAt,
             CanChange,
             AppId,
+            Kind,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -34942,6 +35064,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
                             "canChange" | "can_change" => Ok(GeneratedField::CanChange),
                             "appId" | "app_id" => Ok(GeneratedField::AppId),
+                            "kind" => Ok(GeneratedField::Kind),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -34969,6 +35092,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
                 let mut updated_at__ = None;
                 let mut can_change__ = None;
                 let mut app_id__ = None;
+                let mut kind__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ProjectId => {
@@ -35019,6 +35143,12 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
                             }
                             app_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<WebBundleChannelKind>()? as i32);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -35033,6 +35163,7 @@ impl<'de> serde::Deserialize<'de> for WebBundleVisibility {
                     updated_at: updated_at__,
                     can_change: can_change__.unwrap_or_default(),
                     app_id: app_id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
                 })
             }
         }

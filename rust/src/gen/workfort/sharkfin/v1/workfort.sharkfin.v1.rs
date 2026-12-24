@@ -349,16 +349,12 @@ pub struct CreateSharkfinApiKeyRequest {
 // Agent cards on Sharkfin's WebSocket and in message metadata (rules: Sharkfin
 // docs/a2ui-card-actions.md).
 //
-// The types write the JSON Sharkfin already sends, unchanged:
-//    - Message IDs, seqs and action IDs are JSON numbers there and clients
-//      compare them as numbers, so they are uint32. int64 would be written as a
-//      JSON string.
-//    - Fields are numbered in the alphabetical order of their JSON keys, which
-//      is the order Sharkfin writes. Add new fields at the end.
+// Message IDs, seqs and action IDs are int64, as in WakeEvent: ProtoJSON writes
+// a string and reads both a JSON number (what Sharkfin sends today) and a
+// string.
 //
-// Within the open `messages`, two spellings of the same value can differ from
-// Sharkfin's: the wire helpers write "<", ">" and "&" as they are where
-// Sharkfin writes \u003c, \u003e and \u0026, and Rust writes the number 2 as 2.0.
+// Fields are numbered in the alphabetical order of their JSON keys, which is
+// the order Sharkfin writes. Add new fields at the end.
 
 /// CardUpdated is the `card.updated` WebSocket event (the `d` of the frame),
 /// sent to clients that may read the channel when an agent updates or closes
@@ -379,15 +375,15 @@ pub struct CardUpdated {
     /// True when the agent closed the card; left out otherwise.
     #[prost(bool, tag="5")]
     pub closed: bool,
-    /// ID of the card's message. JSON number.
-    #[prost(uint32, tag="6")]
-    pub message_id: u32,
+    /// ID of the card's message. int64: a JSON string when written.
+    #[prost(int64, tag="6")]
+    pub message_id: i64,
     /// The card's new revision, from 1 (the sent card).
     #[prost(uint32, tag="7")]
     pub revision: u32,
-    /// Number of the card's message in the channel. JSON number.
-    #[prost(uint32, tag="8")]
-    pub seq: u32,
+    /// Number of the card's message in the channel. int64 for the same reason.
+    #[prost(int64, tag="8")]
+    pub seq: i64,
     /// Time of the revision: RFC 3339 text, UTC, whole seconds.
     #[prost(string, tag="9")]
     pub updated_at: ::prost::alloc::string::String,
@@ -413,22 +409,22 @@ pub struct A2uiCard {
 /// It is not the body of the WebSocket request of the same name.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct A2uiCardAction {
-    /// ID to read the stored action with (GET /api/v1/card-actions/{id}). JSON
-    /// number.
-    #[prost(uint32, tag="1")]
-    pub action_id: u32,
-    /// ID of the card's message. JSON number.
-    #[prost(uint32, tag="2")]
-    pub message_id: u32,
+    /// ID to read the stored action with (GET /api/v1/card-actions/{id}).
+    /// int64: a JSON string when written.
+    #[prost(int64, tag="1")]
+    pub action_id: i64,
+    /// ID of the card's message. int64: a JSON string when written.
+    #[prost(int64, tag="2")]
+    pub message_id: i64,
     /// Name of the card's action event (for example "approve").
     #[prost(string, tag="3")]
     pub name: ::prost::alloc::string::String,
     /// Revision of the card the person acted on.
     #[prost(uint32, tag="4")]
     pub revision: u32,
-    /// Number of the card's message in the channel. JSON number.
-    #[prost(uint32, tag="5")]
-    pub seq: u32,
+    /// Number of the card's message in the channel. int64 for the same reason.
+    #[prost(int64, tag="5")]
+    pub seq: i64,
     /// Open: "fixed" (the card wrote the reply's text) or "bound" (it came from
     /// the data model, where the person may have typed it). Missing on replies
     /// from before Sharkfin recorded it.
@@ -2671,8 +2667,8 @@ pub struct ListSharkfinPolicyRevisionsResponse {
 //
 //    message.new             PresenceMessageNotice
 //
-// IDs and seqs are int64, except in CardUpdated: ProtoJSON writes a string and
-// reads both the JSON number Sharkfin sends today and a string.
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string.
 
 /// SocketFrame is one frame, in either direction.
 #[derive(Clone, PartialEq, ::prost::Message)]

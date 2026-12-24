@@ -9,16 +9,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // Agent cards on Sharkfin's WebSocket and in message metadata (rules: Sharkfin
 // docs/a2ui-card-actions.md).
 //
-// The types write the JSON Sharkfin already sends, unchanged:
-//   - Message IDs, seqs and action IDs are JSON numbers there and clients
-//     compare them as numbers, so they are uint32. int64 would be written as a
-//     JSON string.
-//   - Fields are numbered in the alphabetical order of their JSON keys, which
-//     is the order Sharkfin writes. Add new fields at the end.
+// Message IDs, seqs and action IDs are int64, as in WakeEvent: ProtoJSON writes
+// a string and reads both a JSON number (what Sharkfin sends today) and a
+// string.
 //
-// Within the open `messages`, two spellings of the same value can differ from
-// Sharkfin's: the wire helpers write "<", ">" and "&" as they are where
-// Sharkfin writes \u003c, \u003e and \u0026, and Rust writes the number 2 as 2.0.
+// Fields are numbered in the alphabetical order of their JSON keys, which is
+// the order Sharkfin writes. Add new fields at the end.
 
 // CardUpdated is the `card.updated` WebSocket event (the `d` of the frame),
 // sent to clients that may read the channel when an agent updates or closes
@@ -33,12 +29,12 @@ message CardUpdated {
   string channel_uuid = 4;
   // True when the agent closed the card; left out otherwise.
   bool closed = 5;
-  // ID of the card's message. JSON number.
-  uint32 message_id = 6;
+  // ID of the card's message. int64: a JSON string when written.
+  int64 message_id = 6;
   // The card's new revision, from 1 (the sent card).
   uint32 revision = 7;
-  // Number of the card's message in the channel. JSON number.
-  uint32 seq = 8;
+  // Number of the card's message in the channel. int64 for the same reason.
+  int64 seq = 8;
   // Time of the revision: RFC 3339 text, UTC, whole seconds.
   string updated_at = 9;
 }
@@ -60,17 +56,17 @@ message A2UICard {
 // a person's action on a card posts. It never holds what the person entered.
 // It is not the body of the WebSocket request of the same name.
 message A2UICardAction {
-  // ID to read the stored action with (GET /api/v1/card-actions/{id}). JSON
-  // number.
-  uint32 action_id = 1;
-  // ID of the card's message. JSON number.
-  uint32 message_id = 2;
+  // ID to read the stored action with (GET /api/v1/card-actions/{id}).
+  // int64: a JSON string when written.
+  int64 action_id = 1;
+  // ID of the card's message. int64: a JSON string when written.
+  int64 message_id = 2;
   // Name of the card's action event (for example "approve").
   string name = 3;
   // Revision of the card the person acted on.
   uint32 revision = 4;
-  // Number of the card's message in the channel. JSON number.
-  uint32 seq = 5;
+  // Number of the card's message in the channel. int64 for the same reason.
+  int64 seq = 5;
   // Open: "fixed" (the card wrote the reply's text) or "bound" (it came from
   // the data model, where the person may have typed it). Missing on replies
   // from before Sharkfin recorded it.

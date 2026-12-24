@@ -127,6 +127,25 @@ func TestFixtures(t *testing.T) {
 			name:  "plain HTTP service route passes the Pylon route contract",
 			files: map[string]string{"workfort/pylon/v1/route.proto": "../../../proto/workfort/pylon/v1/route.proto"},
 		},
+		{
+			name:  "names that are proto keywords do not hide declarations",
+			files: map[string]string{"workfort/nexus/v1/keywords.proto": "keyword_names.proto"},
+			want: []string{
+				"decl workfort.nexus.v1.KeywordNames.player_id",
+				"decl workfort.nexus.v1.KeywordValues.KEYWORD_VALUES_GAME",
+			},
+		},
+		{
+			// Known limit, not a feature: gameid, savegame and Savegame are
+			// one word each and pass. Only the forms with word boundaries fail.
+			name:  "all-lowercase compounds are not caught",
+			files: map[string]string{"workfort/nexus/v1/compounds.proto": "lowercase_compounds.proto"},
+			want: []string{
+				"decl workfort.nexus.v1.LowercaseCompounds.game_id",
+				"decl workfort.nexus.v1.LowercaseCompounds.save_game",
+				"decl workfort.nexus.v1.SaveGame",
+			},
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -143,6 +162,55 @@ func TestFixtures(t *testing.T) {
 				t.Errorf("violations:\n%s\nwant:\n%s", got, want)
 			}
 		})
+	}
+}
+
+// TestParseKeywordNames checks that every declaration named like a proto
+// keyword is recorded, and that real statements are not taken for one.
+func TestParseKeywordNames(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("testdata", "keyword_names.proto"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := parse(string(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.pkg != "workfort.nexus.v1" {
+		t.Errorf("package = %q", f.pkg)
+	}
+	if len(f.imports) != 0 {
+		t.Errorf("imports = %q, want none", f.imports)
+	}
+	var got []string
+	for _, d := range f.decls {
+		got = append(got, d.kind+" "+d.fqn)
+	}
+	want := []string{
+		"message KeywordNames",
+		"field KeywordNames.option",
+		"field KeywordNames.reserved",
+		"field KeywordNames.syntax",
+		"field KeywordNames.edition",
+		"field KeywordNames.package",
+		"field KeywordNames.import",
+		"field KeywordNames.extensions",
+		"field KeywordNames.extend",
+		"field KeywordNames.message",
+		"field KeywordNames.rpc",
+		"oneof KeywordNames.choice",
+		"field KeywordNames.service",
+		"field KeywordNames.enum",
+		"field KeywordNames.player_id",
+		"enum KeywordValues",
+		"enum value KeywordValues.KEYWORD_VALUES_UNSPECIFIED",
+		"enum value KeywordValues.package",
+		"enum value KeywordValues.import",
+		"enum value KeywordValues.extend",
+		"enum value KeywordValues.KEYWORD_VALUES_GAME",
+	}
+	if g, w := strings.Join(got, "\n"), strings.Join(want, "\n"); g != w {
+		t.Errorf("declarations:\n%s\nwant:\n%s", g, w)
 	}
 }
 
