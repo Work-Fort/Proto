@@ -219,13 +219,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 160 | 133 | 27 | 0 |
+| Flow | 161 | 133 | 28 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 197 | 56 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 113 | 56 | 22 | 35 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 729 | 162 | 35 |
+| **All** | 927 | 729 | 163 | 35 |
 
 ### Flow
 
@@ -271,6 +271,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/instances/{id}/items` | bare array of `WorkItem` |
 | POST | `/v1/instances/{id}/items` | `CreateWorkItemRequest` → `WorkItem` |
 | GET | `/v1/instances/{id}/rule-runs` | bare array of `RuleRun` |
+| POST | `/v1/instances/{id}/rule-runs/{run_id}/retry` | None: no JSON body |
 | GET | `/v1/items` | `SearchWorkItemsResponse` |
 | GET | `/v1/items/{id}` | `WorkItem` |
 | PATCH | `/v1/items/{id}` | `UpdateWorkItemRequest` → `WorkItem` |

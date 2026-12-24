@@ -930,6 +930,18 @@ pub struct RuleRun {
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(message, optional, tag="10")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Stable ID ("run_..."), the run_id of
+    /// POST /v1/instances/{id}/rule-runs/{run_id}/retry. That call has no JSON
+    /// body and answers 202 without one.
+    #[prost(string, tag="11")]
+    pub id: ::prost::alloc::string::String,
+    /// Problems that did not fail the run, recorded when it succeeded. Empty when
+    /// the caller lacks work_item:read.
+    #[prost(string, repeated, tag="12")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// How many times someone retried the run by hand.
+    #[prost(int32, tag="13")]
+    pub retries: i32,
 }
 /// ListRuleRunsResponse is the wrapper that GET /v1/instances/{id}/rule-runs
 /// moves to.

@@ -19651,6 +19651,15 @@ impl serde::Serialize for RuleRun {
         if self.updated_at.is_some() {
             len += 1;
         }
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.warnings.is_empty() {
+            len += 1;
+        }
+        if self.retries != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RuleRun", len)?;
         if !self.rule_key.is_empty() {
             struct_ser.serialize_field("rule_key", &self.rule_key)?;
@@ -19682,6 +19691,15 @@ impl serde::Serialize for RuleRun {
         if let Some(v) = self.updated_at.as_ref() {
             struct_ser.serialize_field("updated_at", v)?;
         }
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.warnings.is_empty() {
+            struct_ser.serialize_field("warnings", &self.warnings)?;
+        }
+        if self.retries != 0 {
+            struct_ser.serialize_field("retries", &self.retries)?;
+        }
         struct_ser.end()
     }
 }
@@ -19707,6 +19725,9 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
             "createdAt",
             "updated_at",
             "updatedAt",
+            "id",
+            "warnings",
+            "retries",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -19721,6 +19742,9 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
             ItemIds,
             CreatedAt,
             UpdatedAt,
+            Id,
+            Warnings,
+            Retries,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -19753,6 +19777,9 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
                             "itemIds" | "item_ids" => Ok(GeneratedField::ItemIds),
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "id" => Ok(GeneratedField::Id),
+                            "warnings" => Ok(GeneratedField::Warnings),
+                            "retries" => Ok(GeneratedField::Retries),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -19782,6 +19809,9 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
                 let mut item_ids__ = None;
                 let mut created_at__ = None;
                 let mut updated_at__ = None;
+                let mut id__ = None;
+                let mut warnings__ = None;
+                let mut retries__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RuleKey => {
@@ -19848,6 +19878,26 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
                             }
                             updated_at__ = map_.next_value()?;
                         }
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Warnings => {
+                            if warnings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("warnings"));
+                            }
+                            warnings__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Retries => {
+                            if retries__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retries"));
+                            }
+                            retries__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -19864,6 +19914,9 @@ impl<'de> serde::Deserialize<'de> for RuleRun {
                     item_ids: item_ids__.unwrap_or_default(),
                     created_at: created_at__,
                     updated_at: updated_at__,
+                    id: id__.unwrap_or_default(),
+                    warnings: warnings__.unwrap_or_default(),
+                    retries: retries__.unwrap_or_default(),
                 })
             }
         }

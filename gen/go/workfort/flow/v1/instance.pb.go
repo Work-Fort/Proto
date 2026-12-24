@@ -1494,9 +1494,18 @@ type RuleRun struct {
 	// How many rule runs led to this one.
 	Depth int32 `protobuf:"varint,7,opt,name=depth,proto3" json:"depth,omitempty"`
 	// Items the run touched.
-	ItemIds       []string               `protobuf:"bytes,8,rep,name=item_ids,json=itemIds,proto3" json:"item_ids,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	ItemIds   []string               `protobuf:"bytes,8,rep,name=item_ids,json=itemIds,proto3" json:"item_ids,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Stable ID ("run_..."), the run_id of
+	// POST /v1/instances/{id}/rule-runs/{run_id}/retry. That call has no JSON
+	// body and answers 202 without one.
+	Id string `protobuf:"bytes,11,opt,name=id,proto3" json:"id,omitempty"`
+	// Problems that did not fail the run, recorded when it succeeded. Empty when
+	// the caller lacks work_item:read.
+	Warnings []string `protobuf:"bytes,12,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	// How many times someone retried the run by hand.
+	Retries       int32 `protobuf:"varint,13,opt,name=retries,proto3" json:"retries,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1599,6 +1608,27 @@ func (x *RuleRun) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *RuleRun) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RuleRun) GetWarnings() []string {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+func (x *RuleRun) GetRetries() int32 {
+	if x != nil {
+		return x.Retries
+	}
+	return 0
 }
 
 // ListRuleRunsResponse is the wrapper that GET /v1/instances/{id}/rule-runs
@@ -2448,7 +2478,7 @@ const file_workfort_flow_v1_instance_proto_rawDesc = "" +
 	"transition\x12#\n" +
 	"\rattachment_id\x18\x05 \x01(\tR\fattachmentId\"\x13\n" +
 	"\x11RuleRestartWorker\"\x12\n" +
-	"\x10RuleMemoryReview\"\xca\x02\n" +
+	"\x10RuleMemoryReview\"\x90\x03\n" +
 	"\aRuleRun\x12\x19\n" +
 	"\brule_key\x18\x01 \x01(\tR\aruleKey\x12\x19\n" +
 	"\bevent_id\x18\x02 \x01(\tR\aeventId\x12\x18\n" +
@@ -2462,7 +2492,10 @@ const file_workfort_flow_v1_instance_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"E\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x0e\n" +
+	"\x02id\x18\v \x01(\tR\x02id\x12\x1a\n" +
+	"\bwarnings\x18\f \x03(\tR\bwarnings\x12\x18\n" +
+	"\aretries\x18\r \x01(\x05R\aretries\"E\n" +
 	"\x14ListRuleRunsResponse\x12-\n" +
 	"\x04runs\x18\x01 \x03(\v2\x19.workfort.flow.v1.RuleRunR\x04runs\"\xcb\x03\n" +
 	"\x05Board\x12\x1f\n" +

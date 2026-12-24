@@ -158,6 +158,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/workflow_instance.json` | `workfort.flow.v1.WorkflowInstance` (`GET /v1/instances/{id}`) |
 | `flow/v1/update_workflow_instance_request.json` | `workfort.flow.v1.UpdateWorkflowInstanceRequest` (`PATCH /v1/instances/{id}`: lists that replace the old ones) |
 | `flow/v1/item_worker.json` | `workfort.flow.v1.ItemWorker` (`GET /v1/items/{id}/worker`) |
+| `flow/v1/rule_run.json` | `workfort.flow.v1.RuleRun` (one entry of `GET /v1/instances/{id}/rule-runs`: succeeded with a warning after a retry) |
 | `flow/v1/flow_policy_document.json` | `workfort.flow.v1.FlowPolicyDocument` (`GET /v1/policy`) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |

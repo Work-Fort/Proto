@@ -48,6 +48,11 @@ func flowClientSamples() map[string]proto.Message {
 			State: "stopped", LastExitCode: proto.Int32(0), OperatorStopped: true,
 			WipBranch: &flowv1.WorkerWipBranch{Repo: "app", Name: "wip/wi_1", Commit: "0123abcd"},
 		},
+		"flow/v1/rule_run.json": &flowv1.RuleRun{
+			Id: "run_1", RuleKey: "ask", EventId: "evt_1", Trigger: "item.entered_step", Status: "succeeded",
+			Attempts: 2, Depth: 1, ItemIds: []string{"wi_1"}, Warnings: []string{"optional action 2 failed"}, Retries: 1,
+			CreatedAt: timestamppb.New(firedAt), UpdatedAt: timestamppb.New(firedAt),
+		},
 		"flow/v1/flow_policy_document.json": &flowv1.FlowPolicyDocument{
 			Revision: 7, Source: "database",
 			Groups: map[string]*structpb.ListValue{"admins": stringList("alice", "bob"), "empty": {}},
