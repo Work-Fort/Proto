@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// How the machine's time was used (source: Nexus
+// scheduler/internal/service/usage_report.go, usage_export.go and
+// usage_backfill.go).
+// Usage of cloud pools is in cloud.proto. Suffixes: _s is seconds, wh is
+// watt-hours, approx is the part that rests on estimated intervals.
+//
+// REST (Nexus scheduler):
+//   GET  /v1/usage            -> MachineUsageReport, or CSV with format=csv
+//   GET  /v1/usage/intervals  -> ListUsageIntervalsResponse, or CSV
+//   POST /v1/usage/backfill   no request body -> BackfillUsageResponse
+
+// MachineUsageReport is the use of a range of days. Days end at midnight in
+// timezone.
+message MachineUsageReport {
+  string timezone = 1;
+  // The range and the time of the report, in timezone.
+  string from = 2;
+  string to = 3;
+  string now = 4;
+  repeated string machines = 5;
+  repeated UsagePeriod days = 6;
+  repeated UsagePeriod weeks = 7;
+  // Over the whole range, like energy, by_owner and by_kind.
+  repeated UsageLaneTotals total = 8;
+  repeated UsageEnergy energy = 9;
+  // Time without a job counts for "overhead" in both.
+  repeated UsageGroup by_owner = 10;
+  repeated UsageGroup by_kind = 11;
+}
+
+// UsagePeriod is one day or week.
+message UsagePeriod {
+  string start = 1;
+  string end = 2;
+  repeated UsageLaneTotals lanes = 3;
+  repeated UsageEnergy energy = 4;
+}
+
+// UsageLaneTotals is the time of one lane of a machine.
+message UsageLaneTotals {
+  string machine = 1;
+  // "main" or "background".
+  string lane = 2;
+  int32 slots = 3;
+  // Length of the period, for all slots.
+  double wall_s = 4;
+  double busy_s = 5;
+  // Part of busy_s: a paused job held the server.
+  double paused_hold_s = 6;
+  // Part of busy_s: a job waited for a resource.
+  double wait_resource_s = 7;
+  double idle_s = 8;
+  // Interval kind ("idle_empty", "idle_paused", ...) to seconds.
+  map<string, double> idle_by_reason = 9;
+  // The daemon did not run.
+  double down_s = 10;
+  double unrecorded_s = 11;
+  double approx_busy_s = 12;
+  double approx_idle_s = 13;
+  double approx_down_s = 14;
+  // Busy time over all time. Unset (null) when there is none.
+  optional double utilization = 15;
+  // Busy time over busy and idle time.
+  optional double utilization_active = 16;
+}
+
+// UsageEnergy is the energy that a machine used.
+message UsageEnergy {
+  string machine = 1;
+  // Unset (null) when not known.
+  optional double wh = 2;
+  // Some of the time has no reading.
+  bool partial = 3;
+}
+
+// UsageGroup is the busy time of one owner or one kind of job.
+message UsageGroup {
+  string name = 1;
+  double busy_s = 2;
+  // busy_s by lane.
+  double main_s = 3;
+  double background_s = 4;
+  double approx_s = 5;
+  // Unset (null) when not known.
+  optional double energy_wh = 6;
+  bool energy_partial = 7;
+  // Time without a reading.
+  double energy_unknown_s = 8;
+}
+
+// ListUsageIntervalsResponse is the record that the report is made from.
+message ListUsageIntervalsResponse {
+  string timezone = 1;
+  // Whole intervals, also when they start before or end after the range.
+  repeated UsageInterval intervals = 2;
+  // Unset on the last page.
+  optional int32 next_offset = 3;
+}
+
+// UsageInterval is what one lane did for a while.
+message UsageInterval {
+  int64 id = 1;
+  string machine = 2;
+  // "main" or "background".
+  string lane = 3;
+  // 0 for the main lane; background slots count from 1.
+  int32 slot = 4;
+  // "busy", "idle" or "down".
+  string class = 5;
+  // Open: "install", "step", "restore", "idle_empty", "daemon_down", ...
+  string kind = 6;
+  // Empty without a job, like owner, step, tool and job_kind.
+  string job_id = 7;
+  string owner = 8;
+  string step = 9;
+  string tool = 10;
+  string job_kind = 11;
+  // Where job_kind came from: "job", "tool" or "default".
+  string kind_source = 12;
+  string server_kind = 13;
+  string server_detail = 14;
+  // The same times in UTC and in the timezone of the answer.
+  string start_utc = 15;
+  string end_utc = 16;
+  string start_local = 17;
+  string end_local = 18;
+  // Unset (null) while the interval is open.
+  optional double seconds = 19;
+  // Only for the main lane. Unset (null) when not known.
+  optional double energy_wh = 20;
+  bool energy_partial = 21;
+  // The interval has not ended.
+  bool open = 22;
+  // "live", "recovered" or "backfill".
+  string source = 23;
+  bool approx = 24;
+  string approx_reason = 25;
+}
+
+// BackfillUsageResponse says what was rebuilt from the job records.
+message BackfillUsageResponse {
+  string machine = 1;
+  // Jobs with a recorded start.
+  int32 jobs = 2;
+  // Intervals written, all of them approximate.
+  int32 rows = 3;
+  repeated BackfilledUsageLane lanes = 4;
+  // What was left out, in words.
+  repeated string skipped = 5;
+}
+
+// BackfilledUsageLane is what was rebuilt for one lane.
+message BackfilledUsageLane {
+  string lane = 1;
+  int32 slot = 2;
+  int32 rows = 3;
+  int32 jobs = 4;
+  string from_utc = 5;
+  string to_utc = 6;
+  double busy_s = 7;
+  double idle_unknown_s = 8;
+}

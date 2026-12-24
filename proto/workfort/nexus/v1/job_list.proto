@@ -1,0 +1,414 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/job.proto";
+import "workfort/nexus/v1/job_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Lists of jobs, checks of a job before it is queued, changes to a queued job,
+// and a job's artifacts and files (source: Nexus
+// scheduler/internal/infra/httpapi/api.go, artifacts.go and outputs.go, and
+// scheduler/internal/service). Submit, get and cancel are in job_api.proto.
+// Errors are a workfort.common.v1.Problem. Times are RFC 3339 text.
+//
+// REST (Nexus scheduler):
+//   GET  /v1/jobs                 -> ListJobsResponse
+//   POST /v1/jobs?dry_run=true    SubmitJobRequest -> JobDryRun
+//   POST /v1/jobs/validate        SubmitJobRequest -> ValidateJobResponse
+//   POST /v1/jobs/render          SubmitJobRequest -> JobRender
+//   GET  /v1/jobs/{id}/render     -> JobRender
+//   POST /v1/jobs/{id}/pause      no request body -> PauseJobResponse
+//   POST /v1/jobs/{id}/resume     no request body -> ResumeJobResponse
+//   PUT  /v1/jobs/{id}/priority   SetJobPriorityRequest -> Job
+//   POST /v1/jobs/{id}/move       MoveJobRequest -> Job
+//   POST /v1/jobs/{id}/requeue    no request body -> Job (201): the new job
+//   GET  /v1/jobs/{id}/artifacts  -> ListJobArtifactsResponse
+//   GET  /v1/jobs/{id}/files      -> ListJobFilesResponse
+
+// ListJobsResponse is one page of jobs: active jobs first, then the queue in
+// run order, then the newest finished.
+message ListJobsResponse {
+  repeated JobSummary jobs = 1;
+  // Jobs that match the filter, on all pages.
+  int32 total = 2;
+  // As asked, or the default.
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+// JobSummary is a job in the job list and in the run order of the queue.
+message JobSummary {
+  string id = 1;
+  string owner = 2;
+  int32 priority = 3;
+  // 1, or more for a requeued job.
+  int32 attempt = 4;
+  // Job ID this job retries.
+  string retry_of = 5;
+  map<string, string> labels = 6;
+  // See Job.state.
+  string state = 7;
+  // Open error code, and its text when the code alone does not say why.
+  string error = 8;
+  string error_detail = 9;
+  // How the engine's container ended: "clean", "stopped", "forced" or "failed".
+  string engine_stop = 10;
+  // "baseline", "variant", "stopped", "any" or "engine".
+  string server = 11;
+  // See SubmitJobRequest.server.
+  google.protobuf.Value server_spec = 12;
+  // Equal for jobs that run on the same server settings.
+  string server_key = 13;
+  int32 steps = 14;
+  int32 steps_done = 15;
+  // Exit codes of the steps that ran.
+  repeated int32 exits = 16;
+  double seconds = 17;
+  string submitted_at = 18;
+  string started_at = 19;
+  string finished_at = 20;
+  // Models that the job's engine served.
+  repeated string served_models = 21;
+  // Empty for the main lane.
+  string lane = 22;
+  string kind = 23;
+  // Engine state that the job's server settings came from.
+  string engine_state = 24;
+  // See SubmitJobRequest.start_when.
+  string start_when = 25;
+  JobStartWait start_wait = 26;
+  // Why a pending job is held back.
+  string hold = 27;
+  // See SubmitJobRequest.start_after.
+  repeated string start_after = 28;
+  repeated JobDependency dependencies = 29;
+  // Sentence naming the jobs it still waits for.
+  string dependency_wait = 30;
+  // Resource the job waits for, and since when.
+  string waiting_for = 31;
+  string waiting_since = 32;
+  // For a lease that another machine holds here: "<machine>/<job>", and the same
+  // in two fields.
+  string lease = 33;
+  JobLeaseHolder lease_for = 34;
+  // For a job whose engine has a worker on another machine.
+  JobWorkerStatus worker = 35;
+  // A graceful pause that has not happened yet. Only in the job list.
+  JobPausePending pause_pending = 36;
+  // On a cluster's head: where its job runs, or why it waits.
+  JobPlacement cluster = 37;
+  // On a member: the job that a head placed here.
+  JobPlacedBy placed_by = 38;
+
+  // Only in the answer of GET /v1/queue/order.
+
+  // Place in the run order; 1 is next.
+  int32 index = 39;
+  // The model server restarts before this job.
+  bool restart_before = 40;
+  // Estimate. Unset when there is no basis for one.
+  optional double starts_in_seconds = 41;
+  // The job's locally built image does not exist yet. The job fails unless it
+  // does when its turn comes.
+  bool image_absent = 42;
+  // A paused job that waits for its turn to resume.
+  bool resumes = 43;
+}
+
+// JobStartWait is why start_when has not started a job.
+message JobStartWait {
+  string since = 1;
+  // Why the expression could not be evaluated.
+  string error = 2;
+}
+
+// JobLeaseHolder is the job on another machine that holds a lease here.
+message JobLeaseHolder {
+  string machine = 1;
+  string job = 2;
+}
+
+// JobWorkerStatus is the lease of a job's worker on another machine.
+message JobWorkerStatus {
+  string peer = 1;
+  // Lease ID on the peer.
+  string lease = 2;
+  string state = 3;
+  // Where the lease is in the peer's queue, in words.
+  string position = 4;
+  string error = 5;
+}
+
+// JobPausePending is a graceful pause that was asked for and has not happened
+// yet.
+message JobPausePending {
+  // "graceful".
+  string mode = 1;
+  // "hold" or "yield": see PauseJobResponse.server.
+  string server = 2;
+  string pause_requested_at = 3;
+  // What it waits for: "install", "unit", "step" or "tasks".
+  string wait = 4;
+  // Step that runs.
+  string step = 5;
+  // Unit of work in flight, or the step's name when the tool reports no
+  // progress.
+  string current_task = 6;
+  string current_task_started_at = 7;
+  // The tool's last progress report. total 0: none.
+  int32 done = 8;
+  int32 total = 9;
+  string unit = 10;
+  // Mean time of the units that finished. Unset when there is no basis for it.
+  optional double task_seconds_estimate = 11;
+  // For wait "tasks": the step is stopped this long after
+  // current_task_started_at.
+  int32 force_after_seconds = 12;
+}
+
+// JobPlacement is where a cluster's head placed a job.
+message JobPlacement {
+  // Lane on the member.
+  string lane = 1;
+  string selector = 2;
+  // Empty while the job waits.
+  string member = 3;
+  string member_job = 4;
+  // "unknown" while the member does not answer.
+  string member_state = 5;
+  // Why the job waits.
+  string waiting = 6;
+  // Times the job was placed.
+  int32 placements = 7;
+}
+
+// JobPlacedBy names the head and its job that placed a job here.
+message JobPlacedBy {
+  string head = 1;
+  string job = 2;
+}
+
+// JobProgress is how far a running job is.
+message JobProgress {
+  // Counts from 1; 0 between steps.
+  int32 step = 1;
+  string step_name = 2;
+  int32 steps = 3;
+  int32 steps_done = 4;
+  // 0 to 1. Unset when unknown, like the two estimates below.
+  optional double fraction = 5;
+  // What the current step reported itself.
+  JobStepProgress report = 6;
+  // Seconds left in the step and in the job.
+  optional double step_eta_seconds = 7;
+  optional double eta_seconds = 8;
+  // The step counts as stalled: its progress last moved at this time.
+  string stalled_since = 9;
+}
+
+// JobStepProgress is the progress that a step's tool reports.
+message JobStepProgress {
+  int32 done = 1;
+  int32 total = 2;
+  string unit = 3;
+  // Unit of work in flight.
+  string current = 4;
+  // done at the first reading, not 0 when the tool resumed finished work.
+  int32 base = 5;
+  string base_at = 6;
+  // When done last changed.
+  string at = 7;
+  // When done or current last changed.
+  string moved = 8;
+}
+
+// ValidateJobResponse is the answer for a valid job. An invalid one is a
+// workfort.common.v1.Problem.
+message ValidateJobResponse {
+  // Always true.
+  bool valid = 1;
+  // With the defaults filled in. See Job.spec.
+  SubmitJobRequest job = 2;
+  // What will make the job fail unless it changes before the job runs.
+  repeated string warnings = 3;
+}
+
+// JobDryRun is the answer (200) of a submit with dry_run=true, which stores
+// nothing.
+message JobDryRun {
+  // Always true.
+  bool valid = 1;
+  // With the defaults filled in. See Job.spec.
+  SubmitJobRequest job = 2;
+  // Unset when the baseline is not known right now; render_error says why.
+  JobRender render = 3;
+  string render_error = 4;
+  // Place the job would get in the run order; 1 is next.
+  int32 index = 5;
+  // Pending jobs now, without this one.
+  int32 pending = 6;
+  // IDs of the jobs before and behind it.
+  string after = 7;
+  string before = 8;
+  // The model server would restart before the job.
+  bool restart_before = 9;
+  // A job with this ID exists, so a real submit is refused.
+  bool id_taken = 10;
+  repeated string warnings = 11;
+  // The job's locally built image does not exist yet.
+  bool image_absent = 12;
+}
+
+// JobRender is what a job would run its server with.
+message JobRender {
+  // The service unit, and its diff against the baseline. Empty for an engine.
+  string unit = 1;
+  string diff = 2;
+  // Of the unit, or of an engine's image, command and config file.
+  string sha256 = 3;
+  string baseline_sha256 = 4;
+  // Units that are stopped while this one is installed.
+  repeated string stopped_companions = 5;
+
+  // Only for an engine, from here on.
+
+  string engine = 6;
+  string image = 7;
+  // The server's command line.
+  repeated string command = 8;
+  repeated EngineMount mounts = 9;
+  // The whole container command. Host paths are written as placeholders.
+  repeated string run_command = 10;
+  EngineConfigFile config_file = 11;
+  JobRenderWorker worker = 12;
+}
+
+// EngineMount is a mount of an engine's container.
+message EngineMount {
+  // Relative to the models directory; empty is that directory itself.
+  string source = 1;
+  string target = 2;
+  bool read_only = 3;
+}
+
+// EngineConfigFile is the config file rendered for an engine.
+message EngineConfigFile {
+  // In the container.
+  string path = 1;
+  string format = 2;
+  string sha256 = 3;
+  string text = 4;
+}
+
+// JobRenderWorker is what an engine runs on another machine.
+message JobRenderWorker {
+  // Give either the machine's name or a selector for its labels.
+  string peer = 1;
+  string peer_selector = 2;
+  string engine = 3;
+  string image_tag = 4;
+  map<string, string> flags = 5;
+}
+
+// PauseJobResponse says what a pause does.
+message PauseJobResponse {
+  // Job ID.
+  string job = 1;
+  // "graceful" or "now".
+  string mode = 2;
+  // As asked: "hold" (the job keeps its server) or "yield" (other jobs run
+  // meanwhile). No effect on a background job.
+  string server = 3;
+  string lane = 4;
+  // Step that runs.
+  string step = 5;
+  // What the pause does, in words.
+  string message = 6;
+  // What the pause waits for: "install", "unit" (the tool finishes its unit of
+  // work), "unit-or-step", "tasks" (the tool exits by itself) or empty.
+  string wait = 7;
+  // The unit in flight is lost and done again on resume.
+  bool loses_unit = 8;
+  // The tool can't resume, so the whole step starts again.
+  bool restarts_step = 9;
+  // The job was already paused and now gives up its server.
+  bool release = 10;
+  // The job was already paused like this; nothing changed.
+  bool already = 11;
+}
+
+// ResumeJobResponse says what a resume does.
+message ResumeJobResponse {
+  // Job ID.
+  string job = 1;
+  // The job was not paused yet; the pending pause was taken back.
+  bool withdrawn = 2;
+  // The job resumes when the queue does.
+  bool queue_paused = 3;
+  // Step that runs again, and whether it starts from its beginning.
+  string step = 4;
+  bool restarts_step = 5;
+  // The job had yielded its server, so it waits for its turn by priority.
+  bool in_turn = 6;
+  // Jobs before it now.
+  int32 ahead = 7;
+}
+
+// SetJobPriorityRequest changes the priority of a pending job, or of a paused
+// one that waits to resume.
+message SetJobPriorityRequest {
+  // -100 to 100. Always sent, also when 0: absent is refused.
+  optional int32 priority = 1;
+}
+
+// MoveJobRequest moves a pending job among the jobs of the same priority.
+message MoveJobRequest {
+  // "top", "bottom", "before" or "after".
+  string to = 1;
+  // The other job, for "before" and "after".
+  string ref = 2;
+}
+
+// ListJobArtifactsResponse lists the artifacts of a build.
+message ListJobArtifactsResponse {
+  // Job ID.
+  string job = 1;
+  // See Job.state.
+  string state = 2;
+  // Commit that was built.
+  string commit = 3;
+  // Without url. Download one by its name from
+  // GET /v1/jobs/{id}/artifacts/content.
+  repeated ArtifactRef artifacts = 4;
+  // Size of all together.
+  int64 bytes = 5;
+  // The files were removed because of their age; the list stays.
+  bool removed = 6;
+}
+
+// ListJobFilesResponse lists a directory of a job's results, or describes one
+// file.
+message ListJobFilesResponse {
+  string path = 1;
+  // "dir" or "file".
+  string kind = 2;
+  // Only for a file.
+  JobFileEntry entry = 3;
+  // Only for a directory.
+  repeated JobFileEntry entries = 4;
+  // There are more entries than listed.
+  bool truncated = 5;
+}
+
+// JobFileEntry is a file or directory in a job's results.
+message JobFileEntry {
+  string name = 1;
+  // "dir", "file", "link" (never followed) or "other".
+  string kind = 2;
+  // Bytes. Only for a file.
+  int64 size = 3;
+  string modified = 4;
+}

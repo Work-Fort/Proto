@@ -314,6 +314,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/job_remote_status.json` | `workfort.nexus.v1.JobRemoteStatus` (`run.build.remote` of a cloud job) |
 | `nexus/v1/job_started_cloud.json` | `workfort.nexus.v1.JobStarted` (cloud job) |
 | `nexus/v1/job_finished_cloud.json` | `workfort.nexus.v1.JobFinished` (cloud job) |
+| `nexus/v1/list_jobs_response.json` | `workfort.nexus.v1.ListJobsResponse` (`GET /v1/jobs`: a running job on an engine and a pending one that waits for it) |
+| `nexus/v1/queue_state.json` | `workfort.nexus.v1.QueueState` (`GET /v1/queue`: a running job, a build and a reservation) |
+| `nexus/v1/set_job_priority_request.json` | `workfort.nexus.v1.SetJobPriorityRequest` (`PUT /v1/jobs/{id}/priority`: priority 0 is still sent) |
+| `nexus/v1/reserve_queue_request.json` | `workfort.nexus.v1.ReserveQueueRequest` (`POST /v1/queue/reservation`: no grace period) |
+| `nexus/v1/import_server_states_request.json` | `workfort.nexus.v1.ImportServerStatesRequest` (`POST /v1/state/import`: the baseline becomes the default) |
+| `nexus/v1/machine_usage_report.json` | `workfort.nexus.v1.MachineUsageReport` (`GET /v1/usage`: one lane, energy not known) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

@@ -1,0 +1,594 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/job_api.proto";
+import "workfort/nexus/v1/job_list.proto";
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// The queue of a machine: its state, run order, reservation, resources and the
+// room for one more job (source: Nexus
+// scheduler/internal/infra/httpapi/api.go, scheduler/internal/domain/types.go,
+// claims.go and resource.go, and scheduler/internal/service). Times are
+// RFC 3339 text.
+//
+// REST (Nexus scheduler):
+//   GET    /v1/queue              -> QueueState
+//   POST   /v1/queue/pause, /v1/queue/resume, /v1/queue/unhalt
+//                                 no request body -> QueueState
+//   GET    /v1/queue/order        -> ListQueueOrderResponse
+//   GET    /v1/changes            -> WaitQueueChangeResponse
+//   GET    /v1/queue/reservation  -> QueueReservationResponse
+//   POST   /v1/queue/reservation  ReserveQueueRequest
+//                                 -> QueueReservationResponse
+//   DELETE /v1/queue/reservation  no request body -> QueueReservationResponse
+//   GET    /v1/claims             -> MachineClaims
+//   POST   /v1/claims             SubmitJobRequest -> MachineClaims
+//   GET    /v1/resources          -> bare array of MachineResource
+
+// QueueState is what the queue and its machine do now.
+message QueueState {
+  bool paused = 1;
+  // Open code of the error that halted the queue; empty when it is not halted.
+  string halted = 2;
+  string halted_detail = 3;
+  // Lanes that the halt stops.
+  repeated string held_lanes = 4;
+  // Containers without a job that the queue removed lately.
+  repeated SweptContainer engine_sweeps = 5;
+  // The machine's name and labels.
+  string machine = 6;
+  map<string, string> labels = 7;
+  // Device class ("gpu", "npu", "rdma") to an array of the devices found.
+  map<string, google.protobuf.ListValue> host_devices = 8;
+  repeated string host_capabilities = 9;
+  // Readings below that are old because the machine answers slowly.
+  repeated StaleMachineReading stale_reads = 10;
+  // The daemon serves job logs and files, and build artifacts.
+  bool outputs_enabled = 11;
+  bool artifacts_enabled = 12;
+  // Of the daemon.
+  string version = 13;
+  // Steps keep running while the daemon restarts.
+  bool steps_detached = 14;
+  // Build of the web page that the daemon serves.
+  string ui_build = 15;
+  // Change counter: see GET /v1/changes.
+  int64 seq = 16;
+
+  // What is installed. installed_server is like SubmitJobRequest.server.
+  google.protobuf.Value installed_server = 17;
+  // Image tag.
+  string installed_image = 18;
+  // "baseline", "variant" (by a job), "state" or "foreign" (by someone else).
+  string installed = 19;
+  // Only for "foreign": start of the unit's SHA-256, and when it was first seen.
+  string installed_sha = 20;
+  string installed_seen = 21;
+  // Job that installed it, and its JobSummary.server_key.
+  string installed_job = 22;
+  string installed_key = 23;
+
+  // The main lane's job.
+  string current_job = 24;
+  // Set when that job is another machine's lease.
+  CurrentLease lease = 25;
+  JobWorkerStatus current_worker = 26;
+  string current_state = 27;
+  string current_step = 28;
+  string current_since = 29;
+  double elapsed_seconds = 30;
+
+  // Background lane: running, number waiting, most at once, and waiting jobs in
+  // run order.
+  repeated LaneJob background = 31;
+  int32 background_pending = 32;
+  int32 background_slots = 33;
+  repeated LaneWaitingJob background_waiting = 34;
+  // Build lane, likewise.
+  repeated LaneJob builds = 35;
+  int32 builds_pending = 36;
+  int32 build_slots = 37;
+  repeated LaneWaitingJob builds_waiting = 38;
+  // Why no pending build starts, in words.
+  string builds_held = 39;
+
+  NodeMemoryClaims memory = 40;
+  // Only on a cluster's head.
+  QueueCluster cluster = 41;
+  // On a member: the cluster job that holds the machine, in words.
+  string held_for = 42;
+  bool no_model_server = 43;
+  // Latest reading while a step runs, and the job's guard. Unset: no reading.
+  optional double mem_available_gib = 44;
+  double min_mem_available_gib = 45;
+  // Job state to number of jobs.
+  map<string, int32> counts = 46;
+
+  // Units stopped for what is installed.
+  repeated string stopped_companions = 47;
+  // The model server is stopped for the running job.
+  bool server_stopped = 48;
+  // First 12 characters.
+  string installed_image_id = 49;
+  // Names of the configured engines, and the one that runs.
+  repeated string engines = 50;
+  RunningEngine engine = 51;
+  // First 12 characters of the SHA-256 of the installed unit.
+  string unit_sha = 52;
+  // Server states (see ServerState): installed, default, applied by hand, to be
+  // applied when the queue is empty, and failed to install with an open code.
+  // "-" is the baseline in state_wanted and state_when_idle.
+  string installed_state = 53;
+  string installed_state_since = 54;
+  string default_state = 55;
+  string state_wanted = 56;
+  string state_when_idle = 57;
+  string state_failed = 58;
+  string state_failed_code = 59;
+
+  // What a pending pause of the running job waits for: "unit", "step" or
+  // "tasks".
+  string pausing = 60;
+  JobPausePending pause_pending = 61;
+  // Paused jobs that wait for their turn to resume. Not in counts.
+  int32 resuming = 62;
+  // For "tasks": since when, and after how long the step is stopped.
+  string pausing_since = 63;
+  int32 pausing_limit_seconds = 64;
+  repeated PausedJob paused_jobs = 65;
+  // Paused job that keeps the server, so no other job runs.
+  string held_by = 66;
+
+  // Of the running job.
+  JobProgress progress = 67;
+  // Notifications not delivered yet, and an open code for why.
+  int32 notifications_waiting = 68;
+  string notifications_cause = 69;
+  QueueRunProgress run = 70;
+  // Unset without a GPU that Nexus controls.
+  GpuClockState gpu_clocks = 71;
+  QueueReservation reservation = 72;
+  repeated WatchedVolume disk = 73;
+  repeated MachineResource resources = 74;
+
+  // Only in the answer of unhalt: what happens first now, in words.
+  string message = 75;
+}
+
+// SweptContainer is a container that the queue removed because no job owned it.
+message SweptContainer {
+  string container = 1;
+  string engine = 2;
+  string job = 3;
+  // "stopped" or "forced".
+  string how = 4;
+  string at = 5;
+}
+
+// StaleMachineReading is a reading that is older than usual.
+message StaleMachineReading {
+  string name = 1;
+  int32 age_seconds = 2;
+}
+
+// CurrentLease is a lease that another machine's job holds on the main lane.
+message CurrentLease {
+  // Job ID on this machine.
+  string job = 1;
+  // "<machine>/<job>".
+  string holder = 2;
+  // "installing" while the worker starts, then "running".
+  string state = 3;
+  // The worker answered lately.
+  bool up = 4;
+  string since = 5;
+  string renewed_at = 6;
+  // The lease ends this long after renewed_at.
+  int32 duration_s = 7;
+  int32 transitions = 8;
+}
+
+// LaneJob is a running job of the background or build lane.
+message LaneJob {
+  string id = 1;
+  string owner = 2;
+  string state = 3;
+  string step = 4;
+  // When the job and its step began.
+  string since = 5;
+  string step_since = 6;
+  // "tasks" while a pause waits for the running tasks.
+  string pausing = 7;
+  JobProgress progress = 8;
+}
+
+// LaneWaitingJob is a pending job of the background or build lane.
+message LaneWaitingJob {
+  string id = 1;
+  string owner = 2;
+  int32 priority = 3;
+  // Place in the lane; 1 is next.
+  int32 index = 4;
+  int32 steps = 5;
+  // Why it is held back.
+  string hold = 6;
+}
+
+// RunningEngine is the engine that runs for a job.
+message RunningEngine {
+  string name = 1;
+  string job = 2;
+  string image_tag = 3;
+  // False while it loads.
+  bool healthy = 4;
+}
+
+// PausedJob is a paused job.
+message PausedJob {
+  string id = 1;
+  string lane = 2;
+  // "hold" or "yield": see PauseJobResponse.server.
+  string server = 3;
+  string at = 4;
+  string step = 5;
+  bool resume_requested = 6;
+  // The step's tool asked to run again later with this exit code. yields counts
+  // how often.
+  string yield_reason = 7;
+  int32 yield_exit = 8;
+  int32 yields = 9;
+  // Resource it waits for, since when, and why that wait failed.
+  string waiting_for = 10;
+  string waiting_since = 11;
+  string wait_failed = 12;
+}
+
+// QueueRunProgress is how far the queue is since it was last empty.
+message QueueRunProgress {
+  string since = 1;
+  int32 finished = 2;
+  int32 running = 3;
+  int32 pending = 4;
+  int32 total = 5;
+  // 0 to 1.
+  double fraction = 6;
+  // Unset when there is no basis for an estimate.
+  optional double eta_seconds = 7;
+}
+
+// GpuClockState is what the GPU's clocks are set to.
+message GpuClockState {
+  // The clocks can be set; reason says why not.
+  bool available = 1;
+  string reason = 2;
+  // Clock names, in the order to show them.
+  repeated string domains = 3;
+  // Performance level.
+  string level = 4;
+  // Clock name to MHz.
+  map<string, int32> clocks = 5;
+  // Clocks that a job can't set.
+  repeated string fixed = 6;
+  // A setting other than the baseline is applied.
+  bool pinned = 7;
+  // A step is being measured.
+  bool sampling = 8;
+  // Setting of the running step. See SubmitJobRequest.gpu_clocks.
+  google.protobuf.Value requested = 9;
+}
+
+// WatchedVolume is the free space of a volume.
+message WatchedVolume {
+  string name = 1;
+  int64 free_bytes = 2;
+  int64 min_free_bytes = 3;
+  // "ok", "low" or "unknown".
+  string status = 4;
+}
+
+// QueueCluster is what a head knows about its members and the jobs it places.
+message QueueCluster {
+  repeated QueueClusterMember members = 1;
+  // Jobs that wait for a member, in run order, and jobs on a member.
+  repeated QueueClusterJob unplaced = 2;
+  repeated QueueClusterJob placed = 3;
+  repeated MachineLinkPair links = 4;
+  // Job that needs whole members and drains or holds them now.
+  QueueClusterHoldingJob job = 5;
+}
+
+message QueueClusterMember {
+  string name = 1;
+  // It answered at the last look (at); error says why not.
+  bool up = 2;
+  string error = 3;
+  MachineClaims claims = 4;
+  string at = 5;
+}
+
+// QueueClusterJob is a job that a head places on a member.
+message QueueClusterJob {
+  string id = 1;
+  string owner = 2;
+  int32 priority = 3;
+  string lane = 4;
+  // Empty while the job waits. See JobPlacement.
+  string member = 5;
+  string member_job = 6;
+  string member_state = 7;
+  string member_step = 8;
+  string waiting = 9;
+  int32 placements = 10;
+}
+
+// QueueClusterHoldingJob is a job that runs on whole members.
+message QueueClusterHoldingJob {
+  string id = 1;
+  string owner = 2;
+  string state = 3;
+  MachineHold hold = 4;
+}
+
+// MachineHold is a cluster job's hold on its members.
+message MachineHold {
+  string phase = 1;
+  string requested_at = 2;
+  string acquired_at = 3;
+  string released_at = 4;
+  // Open error code and its text.
+  string error = 5;
+  string detail = 6;
+  // Why these members were chosen, or why none are yet, in words.
+  string reason = 7;
+  string waiting = 8;
+  repeated MachineHoldMember members = 9;
+}
+
+message MachineHoldMember {
+  string member = 1;
+  // Lease ID on the member.
+  string lease = 2;
+  string state = 3;
+  string waiting = 4;
+  // Address and link that the job uses for this member.
+  string address = 5;
+  string link = 6;
+  string renewed_at = 7;
+  // Since when it does not answer.
+  string unreachable = 8;
+  string error = 9;
+  string detail = 10;
+  EndedWorker final = 11;
+  // Workspaces that were removed for the hold, in words.
+  string evicted = 12;
+}
+
+// EndedWorker is how a lease's worker ended.
+message EndedWorker {
+  string state = 1;
+  string error = 2;
+  // See JobSummary.engine_stop.
+  string engine_stop = 3;
+  string container = 4;
+  int32 journal_lines = 5;
+  bool journal_saved = 6;
+  double held_seconds = 7;
+  // Watt-hours. Unset when not known; energy_note says why.
+  optional double energy_wh = 8;
+  string energy_note = 9;
+}
+
+// MachineLinkPair is the network between two machines.
+message MachineLinkPair {
+  // Two names. The arrays of MachineLink have the same order.
+  repeated string machines = 1;
+  repeated MachineLink links = 2;
+  MachineLinkRate total = 3;
+}
+
+// MachineLink is one connection of a pair. Arrays have one entry per machine.
+message MachineLink {
+  string name = 1;
+  repeated string addresses = 2;
+  string subnet = 3;
+  repeated string macs = 4;
+  repeated string rdma_pci_addrs = 5;
+  repeated string rdma_node_guids = 6;
+  // Health now, and as configured.
+  string health = 7;
+  int32 rails = 8;
+  // Measured rates. Unset: not measured.
+  optional double rdma_gbps = 9;
+  optional double ip_gbps = 10;
+  string measured_at = 11;
+  string configured_health = 12;
+  // Where health came from ("config" or "live"), and details in words.
+  string health_source = 13;
+  string health_detail = 14;
+}
+
+// MachineLinkRate is what the links of a pair carry together.
+message MachineLinkRate {
+  double gbps = 1;
+  // Rates that gbps adds up: "rdma", "ip" or "rdma+ip".
+  string kind = 2;
+  int32 links = 3;
+  int32 healthy_links = 4;
+  // Links with a measured rate.
+  int32 measured = 5;
+  bool degraded = 6;
+}
+
+// ListQueueOrderResponse is the pending jobs in the order they will run, with
+// index and the fields after it set.
+message ListQueueOrderResponse {
+  repeated JobSummary jobs = 1;
+}
+
+// WaitQueueChangeResponse ends a long poll.
+message WaitQueueChangeResponse {
+  // Counter to wait for next.
+  int64 seq = 1;
+  // False: the wait ended without a change.
+  bool changed = 2;
+}
+
+// ReserveQueueRequest keeps the main lane for one owner. Nexus refuses a key it
+// does not know.
+message ReserveQueueRequest {
+  // Required.
+  string owner = 1;
+  // 1 to 1440.
+  int32 minutes = 2;
+  // The reservation ends when the owner has had no job for this long, 0 to 120.
+  // Absent: 5.
+  optional int32 grace_minutes = 3;
+  // Background jobs of other owners wait too.
+  bool hold_background = 4;
+  // At most 200 bytes, on one line.
+  string note = 5;
+}
+
+// QueueReservationResponse is the answer of get, reserve and cancel.
+message QueueReservationResponse {
+  // Unset (null) when there is none.
+  QueueReservation reservation = 1;
+  // Only in the answer of cancel: the reservation that ended.
+  QueueReservation ended = 2;
+}
+
+// QueueReservation keeps the main lane for one owner.
+message QueueReservation {
+  string owner = 1;
+  string created = 2;
+  string ends_at = 3;
+  int32 grace_minutes = 4;
+  // grace_minutes counts from the owner's first job on.
+  bool first_job_started = 5;
+  // Set while the owner has no job.
+  string grace_ends_at = 6;
+  bool hold_background = 7;
+  string note = 8;
+}
+
+// MachineClaims is the room that a machine has for one more job.
+message MachineClaims {
+  string machine = 1;
+  map<string, string> labels = 2;
+  // Unset, like models and builds, when the machine does not count memory.
+  NodeMemoryClaims memory = 3;
+  // Room for a main-lane job, and for a build.
+  MachineRoom models = 4;
+  MachineRoom builds = 5;
+  // Held by kept workspaces. Counts as free in models and builds.
+  double evictable_gib = 6;
+  int32 builds_running = 7;
+  // 0: no builds on this machine.
+  int32 build_slots = 8;
+  // Why no build starts, and whether a quiet job is the reason.
+  string builds_held = 9;
+  bool quiet_hold = 10;
+  // Lane to number of pending jobs.
+  map<string, int32> pending = 11;
+  // What holds the main lane, in words.
+  string main_busy = 12;
+  // Cluster job that holds the machine, in words.
+  string held = 13;
+  bool paused = 14;
+  // See QueueState.halted.
+  string halted = 15;
+  MachineSchedule schedule = 16;
+  // Only for POST: what the job would claim here.
+  JobClaim job = 17;
+}
+
+// MachineRoom is the memory of one pool.
+message MachineRoom {
+  double limit_gib = 1;
+  double claimed_gib = 2;
+  double free_gib = 3;
+}
+
+// MachineSchedule says which jobs a machine takes.
+message MachineSchedule {
+  string name = 1;
+  bool cordoned = 2;
+  bool draining = 3;
+  bool ephemeral = 4;
+  repeated MachineTaint taints = 5;
+}
+
+// MachineTaint keeps jobs without a matching JobToleration away.
+message MachineTaint {
+  string key = 1;
+  string value = 2;
+  string effect = 3;
+}
+
+// JobClaim is what one job would claim on a machine.
+message JobClaim {
+  string lane = 1;
+  // "models", "builds" or empty (a background job claims nothing).
+  string pool = 2;
+  double gib = 3;
+  // The machine kept a workspace of the same build.
+  bool kept_workspace = 4;
+  // See JobBuildProfile.retries.
+  int32 retries = 5;
+  repeated JobToleration tolerations = 6;
+  // The job can't run where the host network is refused.
+  bool host_network = 7;
+  // The job runs in a cloud pool.
+  bool cloud = 8;
+}
+
+// ListMachineResourcesResponse is the wrapper that GET /v1/resources moves to.
+message ListMachineResourcesResponse {
+  repeated MachineResource resources = 1;
+}
+
+// MachineResource is something outside the machine that tools need, such as
+// another host.
+message MachineResource {
+  string name = 1;
+  // "ready", "not_ready", "waking" or "unknown".
+  string state = 2;
+  // Latest runs of the check, wake and keepalive commands.
+  MachineResourceRun last_check = 3;
+  MachineResourceRun last_wake = 4;
+  bool has_wake = 5;
+  MachineResourceRun last_keepalive = 6;
+  // A keepalive command is configured, and runs now.
+  bool keepalive = 7;
+  bool keepalive_active = 8;
+  // Since the daemon started.
+  int32 wakes = 9;
+  int32 keepalives = 10;
+  int32 ready_timeouts = 11;
+  int32 ready_timeout_min = 12;
+  int32 poll_seconds = 13;
+  // Tools that require it.
+  repeated string tools = 14;
+  repeated MachineResourceWaiter waiting = 15;
+}
+
+// MachineResourceRun is one run of a resource's command.
+message MachineResourceRun {
+  string at = 1;
+  // "ok", "exit" or "error".
+  string result = 2;
+  // Unset when the command did not exit by itself.
+  optional int32 exit = 3;
+}
+
+// MachineResourceWaiter is a job that waits for a resource.
+message MachineResourceWaiter {
+  string job = 1;
+  string since = 2;
+  // "starting", "yielded" or "paused".
+  string why = 3;
+}
