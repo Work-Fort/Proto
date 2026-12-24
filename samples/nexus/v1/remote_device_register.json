@@ -1,0 +1,1 @@
+{"type":"register","devices":[{"kind":"adb","serial":"s1","label":"Test phone","local_id":"usb:1","busy":true},{"kind":"adb","serial":"s2"}]}

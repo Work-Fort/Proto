@@ -139,6 +139,7 @@ export * from "./gen/workfort/nexus/v1/vm_snapshot_api_pb.js";
 export * from "./gen/workfort/nexus/v1/drive_snapshot_api_pb.js";
 export * from "./gen/workfort/nexus/v1/network_api_pb.js";
 export * from "./gen/workfort/nexus/v1/device_api_pb.js";
+export * from "./gen/workfort/nexus/v1/remote_device_tunnel_pb.js";
 export * from "./gen/workfort/nexus/v1/image_api_pb.js";
 export * from "./gen/workfort/nexus/v1/template_api_pb.js";
 export * from "./gen/workfort/adjutant/v1/events_pb.js";

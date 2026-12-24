@@ -341,6 +341,14 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/node_publish_settings.json` | `workfort.nexus.v1.NodePublishSettings` (`PUT /v1/node/publish`) |
 | `nexus/v1/preview_schedule_request.json` | `workfort.nexus.v1.PreviewScheduleRequest` (`POST /v1/cluster/schedule-preview`) |
 | `nexus/v1/import_nexus_config_request.json` | `workfort.nexus.v1.ImportNexusConfigRequest` (`POST /v1/config/import`; replaces everything) |
+| `nexus/v1/remote_device_register.json` | `workfort.nexus.v1.RegisterRemoteDevicesFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client; one busy device) |
+| `nexus/v1/remote_device_registered.json` | `workfort.nexus.v1.RemoteDevicesRegisteredFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
+| `nexus/v1/remote_device_lease_updated.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; granted) |
+| `nexus/v1/remote_device_lease_ended.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; ended, no `lease`) |
+| `nexus/v1/remote_device_stream_open.json` | `workfort.nexus.v1.RemoteDeviceStreamOpenFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
+| `nexus/v1/remote_device_stream_ready.json` | `workfort.nexus.v1.RemoteDeviceStreamReadyFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client) |
+| `nexus/v1/remote_device_stream_close.json` | `workfort.nexus.v1.RemoteDeviceStreamCloseFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by either side) |
+| `nexus/v1/remote_device_tunnel_error.json` | `workfort.nexus.v1.RemoteDeviceTunnelErrorFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

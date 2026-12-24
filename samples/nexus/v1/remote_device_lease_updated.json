@@ -1,0 +1,1 @@
+{"type":"lease_updated","device_id":"rdev_1","lease":{"lease_id":"l1","device_id":"rdev_1","lessee":"agent-1","vm_id":"vm-1","leased_at":"2026-12-24T04:10:00Z","expires_at":"2026-12-24T05:10:00Z","endpoint":"10.0.0.1:5555","lent_by":"u-1","last_stream_close":{"reason":"busy","side":"client","closed_at":"2026-12-24T04:30:00Z"}}}
