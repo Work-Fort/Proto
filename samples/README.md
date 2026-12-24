@@ -369,6 +369,19 @@ that have no generated bindings (Scope's Android parser tests,
 | `sharkfin/v1/new_message.json` | `workfort.sharkfin.v1.NewMessage` (`d` of the `message.new` WebSocket event) |
 | `sharkfin/v1/socket_frame_request.json` | `workfort.sharkfin.v1.SocketFrame` (a `channel_star` request) |
 | `sharkfin/v1/socket_frame_error.json` | `workfort.sharkfin.v1.SocketFrame` (an `error` answer: `ok` stays) |
+| `sharkfin/v1/list_chat_identities_response.json` | `workfort.sharkfin.v1.ListChatIdentitiesResponse` (`GET /api/v1/admin/identities`: an admin and a deactivated agent) |
+| `sharkfin/v1/message_seq_map.json` | `workfort.sharkfin.v1.MessageSeqMap` (`GET /api/v1/admin/seq-map`) |
+| `sharkfin/v1/rewrite_message_refs_request.json` | `workfort.sharkfin.v1.RewriteMessageRefsRequest` (`POST /api/v1/admin/rewrite-refs`: `false` stays, so it writes) |
+| `sharkfin/v1/get_sharkfin_policy_response.json` | `workfort.sharkfin.v1.GetSharkfinPolicyResponse` (`GET /api/v1/admin/policy`: a group without members stays) |
+| `sharkfin/v1/validate_sharkfin_policy_request.json` | `workfort.sharkfin.v1.ValidateSharkfinPolicyRequest` (`POST /api/v1/admin/policy/validate`, with a test) |
+| `sharkfin/v1/validate_sharkfin_policy_response.json` | `workfort.sharkfin.v1.ValidateSharkfinPolicyResponse` (its `400` answer: the test failed) |
+| `sharkfin/v1/create_sharkfin_api_key_request.json` | `workfort.sharkfin.v1.CreateSharkfinApiKeyRequest` (`POST /api/v1/api-keys`) |
+| `sharkfin/v1/release_message_sender_hold_request.json` | `workfort.sharkfin.v1.ReleaseMessageSenderHoldRequest` (`POST /api/v1/agent-holds/{id}/release`) |
+| `sharkfin/v1/user_presence.json` | `workfort.sharkfin.v1.UserPresence` (`GET /api/v1/presence/{target}` with a handle) |
+| `sharkfin/v1/my_metadata_response.json` | `workfort.sharkfin.v1.MyMetadataResponse` (`GET /api/v1/me/metadata`: an empty label stays) |
+| `sharkfin/v1/reaction_wake_modes.json` | `workfort.sharkfin.v1.ReactionWakeModes` (`GET /api/v1/me/reaction-wakes`) |
+| `sharkfin/v1/list_channel_watches_response.json` | `workfort.sharkfin.v1.ListChannelWatchesResponse` (the wrapper for `GET /api/v1/watches`: a level that ends, and one that doesn't) |
+| `sharkfin/v1/sharkfin_health.json` | `workfort.sharkfin.v1.SharkfinHealth` (`GET /v1/health`: degraded) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

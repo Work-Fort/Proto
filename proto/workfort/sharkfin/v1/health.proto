@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// REST (Sharkfin), without sign-in (source: Sharkfin pkg/daemon/health.go):
+//   GET /v1/health  -> SharkfinHealth, with status 200 when ok, 218 when
+//                   degraded and 503 when unhealthy
+
+// SharkfinHealth is the answer of GET /v1/health.
+message SharkfinHealth {
+  // "ok", "degraded" or "unhealthy": the worst of the checks.
+  string status = 1;
+  // Sharkfin's release. Empty when it isn't known.
+  string version = 2;
+  // By name of the check. Open, for example "database", "websocket".
+  map<string, SharkfinHealthCheck> checks = 3;
+}
+
+// SharkfinHealthCheck is the outcome of one check.
+message SharkfinHealthCheck {
+  // As in SharkfinHealth.
+  string status = 1;
+  // Unset: not measured.
+  optional double latency_ms = 2;
+  // For people.
+  string detail = 3;
+  // For people. Empty when ok.
+  string error = 4;
+}
