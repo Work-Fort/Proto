@@ -55,6 +55,9 @@ message CreateChannelRequest {
   repeated string members = 4;
   // Hive team ID or slug.
   string team = 5;
+  // Label people see for a top-level channel; name stays its address. Empty
+  // means none. Refused with a parent: a sub-channel's comes from its name.
+  string display_name = 6;
 }
 
 // CreateChannelResponse is its answer.

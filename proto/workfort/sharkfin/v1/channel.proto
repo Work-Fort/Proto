@@ -51,8 +51,8 @@ message SetChannelDefaultResponse {
 }
 
 // ChannelUpdated is the `channel.updated` WebSocket event, sent when a
-// channel's visibility, team or default flag changes. It carries the state of
-// all three.
+// channel's visibility, display name, team, default flag or parent changes. It
+// carries the state after the change, but not yet the parent.
 message ChannelUpdated {
   string uuid = 1;
   string name = 2;
@@ -62,6 +62,8 @@ message ChannelUpdated {
   ChannelTeam team = 4;
   // Whether new users join the channel. Absent from older senders.
   optional bool default = 5;
+  // Label people see instead of the name. Empty means none.
+  string display_name = 6;
 }
 
 // ClientCapabilities is the reply to the `capabilities` WebSocket request,

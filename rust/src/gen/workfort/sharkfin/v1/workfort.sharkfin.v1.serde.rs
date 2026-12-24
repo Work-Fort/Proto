@@ -2480,6 +2480,9 @@ impl serde::Serialize for ChannelUpdated {
         if self.default.is_some() {
             len += 1;
         }
+        if !self.display_name.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ChannelUpdated", len)?;
         if !self.uuid.is_empty() {
             struct_ser.serialize_field("uuid", &self.uuid)?;
@@ -2496,6 +2499,9 @@ impl serde::Serialize for ChannelUpdated {
         if let Some(v) = self.default.as_ref() {
             struct_ser.serialize_field("default", v)?;
         }
+        if !self.display_name.is_empty() {
+            struct_ser.serialize_field("display_name", &self.display_name)?;
+        }
         struct_ser.end()
     }
 }
@@ -2511,6 +2517,8 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
             "public",
             "team",
             "default",
+            "display_name",
+            "displayName",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2520,6 +2528,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
             Public,
             Team,
             Default,
+            DisplayName,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2547,6 +2556,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                             "public" => Ok(GeneratedField::Public),
                             "team" => Ok(GeneratedField::Team),
                             "default" => Ok(GeneratedField::Default),
+                            "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2571,6 +2581,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                 let mut public__ = None;
                 let mut team__ = None;
                 let mut default__ = None;
+                let mut display_name__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Uuid => {
@@ -2603,6 +2614,12 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                             }
                             default__ = map_.next_value()?;
                         }
+                        GeneratedField::DisplayName => {
+                            if display_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("displayName"));
+                            }
+                            display_name__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2614,6 +2631,7 @@ impl<'de> serde::Deserialize<'de> for ChannelUpdated {
                     public: public__,
                     team: team__,
                     default: default__,
+                    display_name: display_name__.unwrap_or_default(),
                 })
             }
         }
@@ -2981,6 +2999,9 @@ impl serde::Serialize for CreateChannelRequest {
         if !self.team.is_empty() {
             len += 1;
         }
+        if !self.display_name.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CreateChannelRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -2997,6 +3018,9 @@ impl serde::Serialize for CreateChannelRequest {
         if !self.team.is_empty() {
             struct_ser.serialize_field("team", &self.team)?;
         }
+        if !self.display_name.is_empty() {
+            struct_ser.serialize_field("display_name", &self.display_name)?;
+        }
         struct_ser.end()
     }
 }
@@ -3012,6 +3036,8 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
             "parent",
             "members",
             "team",
+            "display_name",
+            "displayName",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -3021,6 +3047,7 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
             Parent,
             Members,
             Team,
+            DisplayName,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -3048,6 +3075,7 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                             "parent" => Ok(GeneratedField::Parent),
                             "members" => Ok(GeneratedField::Members),
                             "team" => Ok(GeneratedField::Team),
+                            "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -3072,6 +3100,7 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                 let mut parent__ = None;
                 let mut members__ = None;
                 let mut team__ = None;
+                let mut display_name__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -3104,6 +3133,12 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                             }
                             team__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DisplayName => {
+                            if display_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("displayName"));
+                            }
+                            display_name__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -3115,6 +3150,7 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                     parent: parent__.unwrap_or_default(),
                     members: members__.unwrap_or_default(),
                     team: team__.unwrap_or_default(),
+                    display_name: display_name__.unwrap_or_default(),
                 })
             }
         }

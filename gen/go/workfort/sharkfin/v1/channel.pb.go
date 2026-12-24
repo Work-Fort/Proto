@@ -324,8 +324,8 @@ func (x *SetChannelDefaultResponse) GetDefault() bool {
 }
 
 // ChannelUpdated is the `channel.updated` WebSocket event, sent when a
-// channel's visibility, team or default flag changes. It carries the state of
-// all three.
+// channel's visibility, display name, team, default flag or parent changes. It
+// carries the state after the change, but not yet the parent.
 type ChannelUpdated struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Uuid  string                 `protobuf:"bytes,1,opt,name=uuid,proto3" json:"uuid,omitempty"`
@@ -335,7 +335,9 @@ type ChannelUpdated struct {
 	// Absent when the channel has no team or the receiver may not see it.
 	Team *ChannelTeam `protobuf:"bytes,4,opt,name=team,proto3" json:"team,omitempty"`
 	// Whether new users join the channel. Absent from older senders.
-	Default       *bool `protobuf:"varint,5,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	Default *bool `protobuf:"varint,5,opt,name=default,proto3,oneof" json:"default,omitempty"`
+	// Label people see instead of the name. Empty means none.
+	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -403,6 +405,13 @@ func (x *ChannelUpdated) GetDefault() bool {
 		return *x.Default
 	}
 	return false
+}
+
+func (x *ChannelUpdated) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // ClientCapabilities is the reply to the `capabilities` WebSocket request,
@@ -488,13 +497,14 @@ const file_workfort_sharkfin_v1_channel_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
 	"\adefault\x18\x03 \x01(\bH\x00R\adefault\x88\x01\x01B\n" +
 	"\n" +
-	"\b_default\"\xc2\x01\n" +
+	"\b_default\"\xe5\x01\n" +
 	"\x0eChannelUpdated\x12\x12\n" +
 	"\x04uuid\x18\x01 \x01(\tR\x04uuid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\x06public\x18\x03 \x01(\bH\x00R\x06public\x88\x01\x01\x125\n" +
 	"\x04team\x18\x04 \x01(\v2!.workfort.sharkfin.v1.ChannelTeamR\x04team\x12\x1d\n" +
-	"\adefault\x18\x05 \x01(\bH\x01R\adefault\x88\x01\x01B\t\n" +
+	"\adefault\x18\x05 \x01(\bH\x01R\adefault\x88\x01\x01\x12!\n" +
+	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayNameB\t\n" +
 	"\a_publicB\n" +
 	"\n" +
 	"\b_default\"o\n" +
