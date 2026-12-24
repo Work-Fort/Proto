@@ -36,8 +36,11 @@ type Notification struct {
 	FromType    string `protobuf:"bytes,6,opt,name=from_type,json=fromType,proto3" json:"from_type,omitempty"`
 	Title       string `protobuf:"bytes,7,opt,name=title,proto3" json:"title,omitempty"`
 	Body        string `protobuf:"bytes,8,opt,name=body,proto3" json:"body,omitempty"`
-	// "passive" or "active". A string, not an enum, so ProtoJSON emits the
-	// exact lowercase values.
+	// "passive", "active" or "critical". "critical" ranks above "active" and is
+	// for time-sensitive notifications that need a person's attention. An open
+	// lowercase string, not an enum, so ProtoJSON emits the exact values.
+	// Readers must treat an unknown value as "active", not drop the
+	// notification.
 	Urgency string                 `protobuf:"bytes,9,opt,name=urgency,proto3" json:"urgency,omitempty"`
 	Route   string                 `protobuf:"bytes,10,opt,name=route,proto3" json:"route,omitempty"`
 	SentAt  *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
@@ -47,8 +50,8 @@ type Notification struct {
 	// Optional sound key referencing the sending service's
 	// workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
 	// it with the fallback chain: explicit sound, then the urgency default
-	// ("active" -> "urgent", "passive" -> "default"), then "default", then the
-	// system default sound. Omitted when unset.
+	// ("critical" -> "critical", "active" -> "urgent", "passive" -> "default"),
+	// then "default", then the system default sound. Omitted when unset.
 	Sound         *string `protobuf:"bytes,13,opt,name=sound,proto3,oneof" json:"sound,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

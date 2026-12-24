@@ -24,6 +24,7 @@ import (
 func sampleMessages(t *testing.T) map[string]proto.Message {
 	t.Helper()
 	sound := "urgent"
+	criticalSound := "critical"
 	diagram := "graph TD; dev-->review"
 	meta, err := structpb.NewStruct(map[string]any{"seq": "1234"})
 	if err != nil {
@@ -52,6 +53,15 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 			Body:    "hello",
 			Urgency: "passive",
 			SentAt:  timestamppb.New(firedAt),
+		},
+		"common/v1/notification_critical.json": &commonv1.Notification{
+			Id:      "98767",
+			Channel: "general",
+			From:    "kaz",
+			Body:    "approval needed before the deadline",
+			Urgency: "critical",
+			SentAt:  timestamppb.New(firedAt),
+			Sound:   &criticalSound,
 		},
 		"common/v1/notification_dismissed.json": &commonv1.NotificationDismissed{
 			Type:    "dismiss",
