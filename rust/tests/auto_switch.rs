@@ -21,7 +21,8 @@ fn samples_round_trip() {
     };
     assert!(listed.switching && !listed.off_list);
     assert_eq!(listed.accounts[0].usable, Some(true));
-    assert!(listed.accounts[0].reason.is_empty());
+    // A usable account can have a reason too.
+    assert_eq!(listed.accounts[0].reason, "already on main with model-a");
     assert_eq!(listed.accounts[1].usable, Some(false));
     assert!(!listed.accounts[1].reason.is_empty());
     assert!(moved.off_list && !moved.switching);

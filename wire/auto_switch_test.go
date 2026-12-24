@@ -15,7 +15,7 @@ func autoSwitchSamples() map[string]proto.Message {
 			{
 				Id: "agt_1", Name: "docs-lead", Account: "main", Model: "model-a", Switching: true,
 				Accounts: []*hivev1.AutoSwitchTarget{
-					{Account: "main", Model: "model-a", Usable: proto.Bool(true)},
+					{Account: "main", Model: "model-a", Usable: proto.Bool(true), Reason: "already on main with model-a"},
 					{Account: "spare", Usable: proto.Bool(false), Reason: `unknown account "spare"`},
 				},
 			},
