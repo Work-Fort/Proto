@@ -37284,6 +37284,9 @@ impl serde::Serialize for WakeAgentResponse {
         if !self.hold_id.is_empty() {
             len += 1;
         }
+        if self.resize.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.WakeAgentResponse", len)?;
         if !self.status.is_empty() {
             struct_ser.serialize_field("status", &self.status)?;
@@ -37309,6 +37312,9 @@ impl serde::Serialize for WakeAgentResponse {
         if !self.hold_id.is_empty() {
             struct_ser.serialize_field("hold_id", &self.hold_id)?;
         }
+        if let Some(v) = self.resize.as_ref() {
+            struct_ser.serialize_field("resize", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -37332,6 +37338,7 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
             "holdCheck",
             "hold_id",
             "holdId",
+            "resize",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -37344,6 +37351,7 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
             Error,
             HoldCheck,
             HoldId,
+            Resize,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -37374,6 +37382,7 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
                             "error" => Ok(GeneratedField::Error),
                             "holdCheck" | "hold_check" => Ok(GeneratedField::HoldCheck),
                             "holdId" | "hold_id" => Ok(GeneratedField::HoldId),
+                            "resize" => Ok(GeneratedField::Resize),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -37401,6 +37410,7 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
                 let mut error__ = None;
                 let mut hold_check__ = None;
                 let mut hold_id__ = None;
+                let mut resize__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Status => {
@@ -37453,6 +37463,12 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
                             }
                             hold_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Resize => {
+                            if resize__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resize"));
+                            }
+                            resize__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -37467,6 +37483,7 @@ impl<'de> serde::Deserialize<'de> for WakeAgentResponse {
                     error: error__.unwrap_or_default(),
                     hold_check: hold_check__.unwrap_or_default(),
                     hold_id: hold_id__.unwrap_or_default(),
+                    resize: resize__,
                 })
             }
         }

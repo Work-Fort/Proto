@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.hive.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/hive/v1/agent_replacement.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
@@ -49,6 +50,9 @@ message WakeAgentResponse {
   string hold_check = 7;
   // With held: the hold's ID, when known.
   string hold_id = 8;
+  // Set when Hive resized the stopped VM to the wake spec's cores and
+  // memory_gib before starting it, or tried to.
+  VmResize resize = 9;
 }
 
 // WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
