@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// What a caller sets for itself: preferences by namespace, and who may use its
+// devices (source: Hive internal/daemon/rest_preferences.go and
+// rest_devices.go).
+//
+// REST (Hive):
+//   GET    /v1/me/preferences              -> ListPreferencesResponse
+//   GET    /v1/me/preferences/{namespace}  -> PreferenceDocument
+//   PUT    /v1/me/preferences/{namespace}  google.protobuf.Struct
+//                                          -> PreferenceDocument
+//   PATCH  /v1/me/preferences/{namespace}  google.protobuf.Struct
+//                                          -> PreferenceDocument
+//   DELETE /v1/me/preferences/{namespace}  no bodies
+//   GET    /v1/me/devices/{kind}/{serial}/grants
+//                                          -> DeviceGrants
+//   PUT    /v1/me/devices/{kind}/{serial}/grants
+//                                          PutDeviceGrantsRequest
+//                                          -> DeviceGrants
+//   DELETE /v1/me/devices/{kind}/{serial}/grants
+//                                          no bodies
+//
+// The body of PUT and PATCH preferences is the value itself, any JSON object,
+// with no message around it. PATCH is a JSON merge patch (RFC 7396): null
+// removes a key. The GETs answer 304 without a body when If-None-Match has the
+// current ETag.
+
+// PreferenceDocument is one namespace of the caller's preferences.
+message PreferenceDocument {
+  string namespace = 1;
+  // At most 16 KiB. Always set; empty when never written.
+  google.protobuf.Struct value = 2;
+  // Rises with every write; 0 when never written (JSON number in ProtoJSON).
+  // In quotes, it is the ETag.
+  uint32 revision = 3;
+  // Unset when never written.
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+// ListPreferencesResponse is the answer of GET /v1/me/preferences.
+message ListPreferencesResponse {
+  // By namespace: those that the caller has written.
+  map<string, PreferenceDocument> preferences = 1;
+}
+
+// DeviceGrants says who may use one of the caller's devices, besides the caller.
+message DeviceGrants {
+  // Subject of the owner, who is the caller.
+  string owner = 1;
+  // Kind of device (for example "android").
+  string kind = 2;
+  string serial = 3;
+  // Agents first.
+  repeated DeviceGrant grants = 4;
+}
+
+// DeviceGrant lets an agent, or every member of a team, use a device.
+message DeviceGrant {
+  // "agent" or "team".
+  string kind = 1;
+  // Agent or team ID.
+  string id = 2;
+  string created_by = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// PutDeviceGrantsRequest is the body of PUT
+// /v1/me/devices/{kind}/{serial}/grants.
+message PutDeviceGrantsRequest {
+  // Replaces all grants; an empty list removes them. At most 256.
+  repeated DeviceGrantee grants = 1;
+}
+
+// DeviceGrantee is an entry of PutDeviceGrantsRequest.
+message DeviceGrantee {
+  // "agent" or "team".
+  string kind = 1;
+  // Agent ID, or team ID or name.
+  string id = 2;
+}

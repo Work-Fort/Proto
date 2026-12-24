@@ -609,6 +609,152 @@ func (x *ListAgentPermissionsResponse) GetPermissions() []*AgentPermission {
 	return nil
 }
 
+// PermissionRecord is a permission that agents can get.
+type PermissionRecord struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,json=ID,proto3" json:"id,omitempty"`
+	// Unique. AgentPermissionGrant.permission names it.
+	Name          string `protobuf:"bytes,2,opt,name=name,json=Name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PermissionRecord) Reset() {
+	*x = PermissionRecord{}
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PermissionRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PermissionRecord) ProtoMessage() {}
+
+func (x *PermissionRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PermissionRecord.ProtoReflect.Descriptor instead.
+func (*PermissionRecord) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_admin_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PermissionRecord) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PermissionRecord) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// ListPermissionsResponse is the wrapper that GET /v1/permissions moves to.
+type ListPermissionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Permissions   []*PermissionRecord    `protobuf:"bytes,1,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPermissionsResponse) Reset() {
+	*x = ListPermissionsResponse{}
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPermissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPermissionsResponse) ProtoMessage() {}
+
+func (x *ListPermissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPermissionsResponse.ProtoReflect.Descriptor instead.
+func (*ListPermissionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_admin_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListPermissionsResponse) GetPermissions() []*PermissionRecord {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+// CreatePermissionRequest is the body of POST /v1/permissions. A name that
+// exists gets the existing permission.
+type CreatePermissionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePermissionRequest) Reset() {
+	*x = CreatePermissionRequest{}
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePermissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePermissionRequest) ProtoMessage() {}
+
+func (x *CreatePermissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_admin_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePermissionRequest.ProtoReflect.Descriptor instead.
+func (*CreatePermissionRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_admin_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CreatePermissionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 var File_workfort_hive_v1_agent_admin_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_agent_admin_proto_rawDesc = "" +
@@ -660,7 +806,14 @@ const file_workfort_hive_v1_agent_admin_proto_rawDesc = "" +
 	"\x1aSetAgentPermissionsRequest\x12H\n" +
 	"\vpermissions\x18\x01 \x03(\v2&.workfort.hive.v1.AgentPermissionGrantR\vpermissions\"c\n" +
 	"\x1cListAgentPermissionsResponse\x12C\n" +
-	"\vpermissions\x18\x01 \x03(\v2!.workfort.hive.v1.AgentPermissionR\vpermissionsB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\vpermissions\x18\x01 \x03(\v2!.workfort.hive.v1.AgentPermissionR\vpermissions\"6\n" +
+	"\x10PermissionRecord\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04Name\"_\n" +
+	"\x17ListPermissionsResponse\x12D\n" +
+	"\vpermissions\x18\x01 \x03(\v2\".workfort.hive.v1.PermissionRecordR\vpermissions\"-\n" +
+	"\x17CreatePermissionRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04nameB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_agent_admin_proto_rawDescOnce sync.Once
@@ -674,7 +827,7 @@ func file_workfort_hive_v1_agent_admin_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_agent_admin_proto_rawDescData
 }
 
-var file_workfort_hive_v1_agent_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_workfort_hive_v1_agent_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_workfort_hive_v1_agent_admin_proto_goTypes = []any{
 	(*CreateAgentRequest)(nil),           // 0: workfort.hive.v1.CreateAgentRequest
 	(*UpdateAgentRequest)(nil),           // 1: workfort.hive.v1.UpdateAgentRequest
@@ -685,18 +838,22 @@ var file_workfort_hive_v1_agent_admin_proto_goTypes = []any{
 	(*AgentPermissionGrant)(nil),         // 6: workfort.hive.v1.AgentPermissionGrant
 	(*SetAgentPermissionsRequest)(nil),   // 7: workfort.hive.v1.SetAgentPermissionsRequest
 	(*ListAgentPermissionsResponse)(nil), // 8: workfort.hive.v1.ListAgentPermissionsResponse
-	(*AgentRoleAssignment)(nil),          // 9: workfort.hive.v1.AgentRoleAssignment
+	(*PermissionRecord)(nil),             // 9: workfort.hive.v1.PermissionRecord
+	(*ListPermissionsResponse)(nil),      // 10: workfort.hive.v1.ListPermissionsResponse
+	(*CreatePermissionRequest)(nil),      // 11: workfort.hive.v1.CreatePermissionRequest
+	(*AgentRoleAssignment)(nil),          // 12: workfort.hive.v1.AgentRoleAssignment
 }
 var file_workfort_hive_v1_agent_admin_proto_depIdxs = []int32{
-	9, // 0: workfort.hive.v1.SetAgentRolesRequest.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
-	9, // 1: workfort.hive.v1.ListAgentRolesResponse.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
-	6, // 2: workfort.hive.v1.SetAgentPermissionsRequest.permissions:type_name -> workfort.hive.v1.AgentPermissionGrant
-	5, // 3: workfort.hive.v1.ListAgentPermissionsResponse.permissions:type_name -> workfort.hive.v1.AgentPermission
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	12, // 0: workfort.hive.v1.SetAgentRolesRequest.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
+	12, // 1: workfort.hive.v1.ListAgentRolesResponse.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
+	6,  // 2: workfort.hive.v1.SetAgentPermissionsRequest.permissions:type_name -> workfort.hive.v1.AgentPermissionGrant
+	5,  // 3: workfort.hive.v1.ListAgentPermissionsResponse.permissions:type_name -> workfort.hive.v1.AgentPermission
+	9,  // 4: workfort.hive.v1.ListPermissionsResponse.permissions:type_name -> workfort.hive.v1.PermissionRecord
+	5,  // [5:5] is the sub-list for method output_type
+	5,  // [5:5] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_agent_admin_proto_init() }
@@ -713,7 +870,7 @@ func file_workfort_hive_v1_agent_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_agent_admin_proto_rawDesc), len(file_workfort_hive_v1_agent_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
