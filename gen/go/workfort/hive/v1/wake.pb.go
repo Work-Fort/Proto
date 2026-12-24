@@ -246,8 +246,12 @@ type WakeSpec struct {
 	UpdatedBy          string                 `protobuf:"bytes,21,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,23,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The VM may run from a root (USER 0) image.
+	AllowRoot bool `protobuf:"varint,24,opt,name=allow_root,json=allowRoot,proto3" json:"allow_root,omitempty"`
+	// Why; set only with allow_root.
+	AllowRootReason string `protobuf:"bytes,25,opt,name=allow_root_reason,json=allowRootReason,proto3" json:"allow_root_reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WakeSpec) Reset() {
@@ -441,6 +445,20 @@ func (x *WakeSpec) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WakeSpec) GetAllowRoot() bool {
+	if x != nil {
+		return x.AllowRoot
+	}
+	return false
+}
+
+func (x *WakeSpec) GetAllowRootReason() string {
+	if x != nil {
+		return x.AllowRootReason
+	}
+	return ""
+}
+
 // WakeDrive is a persistent drive of a WakeSpec.
 type WakeDrive struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -523,8 +541,13 @@ type PutWakeSpecRequest struct {
 	MaxDurationMinutes int32             `protobuf:"varint,18,opt,name=max_duration_minutes,json=maxDurationMinutes,proto3" json:"max_duration_minutes,omitempty"`
 	// Default: 600.
 	StoppedTtlSec int32 `protobuf:"varint,19,opt,name=stopped_ttl_sec,json=stoppedTtlSec,proto3" json:"stopped_ttl_sec,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Absent: false. True needs allow_root_reason.
+	AllowRoot *bool `protobuf:"varint,20,opt,name=allow_root,json=allowRoot,proto3,oneof" json:"allow_root,omitempty"`
+	// One line, at most 512 bytes. Required when allow_root is true; refused
+	// otherwise.
+	AllowRootReason string `protobuf:"bytes,21,opt,name=allow_root_reason,json=allowRootReason,proto3" json:"allow_root_reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PutWakeSpecRequest) Reset() {
@@ -690,6 +713,20 @@ func (x *PutWakeSpecRequest) GetStoppedTtlSec() int32 {
 	return 0
 }
 
+func (x *PutWakeSpecRequest) GetAllowRoot() bool {
+	if x != nil && x.AllowRoot != nil {
+		return *x.AllowRoot
+	}
+	return false
+}
+
+func (x *PutWakeSpecRequest) GetAllowRootReason() string {
+	if x != nil {
+		return x.AllowRootReason
+	}
+	return ""
+}
+
 var File_workfort_hive_v1_wake_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_wake_proto_rawDesc = "" +
@@ -712,7 +749,7 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"hold_check\x18\a \x01(\tR\tholdCheck\x12\x17\n" +
 	"\ahold_id\x18\b \x01(\tR\x06holdIdB\f\n" +
 	"\n" +
-	"_recreated\"\x89\a\n" +
+	"_recreated\"\xd4\a\n" +
 	"\bWakeSpec\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x19\n" +
 	"\bnode_url\x18\x02 \x01(\tR\anodeUrl\x12\x17\n" +
@@ -743,13 +780,16 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a6\n" +
+	"updated_at\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"allow_root\x18\x18 \x01(\bR\tallowRoot\x12*\n" +
+	"\x11allow_root_reason\x18\x19 \x01(\tR\x0fallowRootReason\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +
 	"\tWakeDrive\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
-	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\x8e\x06\n" +
+	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\xed\x06\n" +
 	"\x12PutWakeSpecRequest\x12\x19\n" +
 	"\bnode_url\x18\x01 \x01(\tR\anodeUrl\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12\x17\n" +
@@ -773,11 +813,15 @@ const file_workfort_hive_v1_wake_proto_rawDesc = "" +
 	"\x0erestart_policy\x18\x10 \x01(\tR\rrestartPolicy\x12(\n" +
 	"\x10max_idle_minutes\x18\x11 \x01(\x05R\x0emaxIdleMinutes\x120\n" +
 	"\x14max_duration_minutes\x18\x12 \x01(\x05R\x12maxDurationMinutes\x12&\n" +
-	"\x0fstopped_ttl_sec\x18\x13 \x01(\x05R\rstoppedTtlSec\x1a6\n" +
+	"\x0fstopped_ttl_sec\x18\x13 \x01(\x05R\rstoppedTtlSec\x12\"\n" +
+	"\n" +
+	"allow_root\x18\x14 \x01(\bH\x01R\tallowRoot\x88\x01\x01\x12*\n" +
+	"\x11allow_root_reason\x18\x15 \x01(\tR\x0fallowRootReason\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x1a\n" +
-	"\x18_secrets_drive_read_onlyB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\x18_secrets_drive_read_onlyB\r\n" +
+	"\v_allow_rootB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_wake_proto_rawDescOnce sync.Once
