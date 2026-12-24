@@ -165,8 +165,11 @@ pub struct Notification {
     pub title: ::prost::alloc::string::String,
     #[prost(string, tag="8")]
     pub body: ::prost::alloc::string::String,
-    /// "passive" or "active". A string, not an enum, so ProtoJSON emits the
-    /// exact lowercase values.
+    /// "passive", "active" or "critical". "critical" ranks above "active" and is
+    /// for time-sensitive notifications that need a person's attention. An open
+    /// lowercase string, not an enum, so ProtoJSON emits the exact values.
+    /// Readers must treat an unknown value as "active", not drop the
+    /// notification.
     #[prost(string, tag="9")]
     pub urgency: ::prost::alloc::string::String,
     #[prost(string, tag="10")]
@@ -180,8 +183,8 @@ pub struct Notification {
     /// Optional sound key referencing the sending service's
     /// workfort.common.v1.ServiceManifest.notification_sounds. Consumers resolve
     /// it with the fallback chain: explicit sound, then the urgency default
-    /// ("active" -> "urgent", "passive" -> "default"), then "default", then the
-    /// system default sound. Omitted when unset.
+    /// ("critical" -> "critical", "active" -> "urgent", "passive" -> "default"),
+    /// then "default", then the system default sound. Omitted when unset.
     #[prost(string, optional, tag="13")]
     pub sound: ::core::option::Option<::prost::alloc::string::String>,
 }

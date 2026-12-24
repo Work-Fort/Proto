@@ -303,12 +303,14 @@ func TestManifestNotificationSounds(t *testing.T) {
 }
 
 func TestNotificationSound(t *testing.T) {
-	sound := "urgent"
+	sound, critical := "urgent", "critical"
 	for _, tc := range []struct {
 		msg  *commonv1.Notification
 		want string
 	}{
 		{&commonv1.Notification{Id: "n_1", Urgency: "active", Sound: &sound}, `{"id":"n_1","urgency":"active","sound":"urgent"}`},
+		{&commonv1.Notification{Id: "n_1", Urgency: "critical", Sound: &critical}, `{"id":"n_1","urgency":"critical","sound":"critical"}`},
+		{&commonv1.Notification{Id: "n_1", Urgency: "critical"}, `{"id":"n_1","urgency":"critical"}`},
 		{&commonv1.Notification{Id: "n_1", Urgency: "passive"}, `{"id":"n_1","urgency":"passive"}`},
 	} {
 		raw, err := wire.Marshal(tc.msg)
