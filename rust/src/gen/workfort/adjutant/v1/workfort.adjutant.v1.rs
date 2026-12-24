@@ -289,6 +289,86 @@ pub struct AgentStateChanged {
     #[prost(string, tag="20")]
     pub reason: ::prost::alloc::string::String,
 }
+// Output of Adjutant's `websearch` command, one JSON object on stdout and the
+// same for every search provider:
+//
+//    websearch <query>       -> WebSearchResponse
+//    websearch --providers   -> WebSearchProviders
+//
+// Fields marked optional are always written, also when "" or false, so
+// scripts can rely on the key. The wire helpers leave an empty list out:
+// readers must take a missing `results` or `providers` to mean none.
+
+/// WebSearchResponse is the answer to one search, or its failure.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WebSearchResponse {
+    /// The query as searched; "" when the command failed before reading it.
+    /// Always written.
+    #[prost(string, optional, tag="1")]
+    pub query: ::core::option::Option<::prost::alloc::string::String>,
+    /// The provider asked, an open string (for example "brave"). Always written.
+    #[prost(string, optional, tag="2")]
+    pub provider: ::core::option::Option<::prost::alloc::string::String>,
+    /// In the provider's order. Empty when nothing was found, which is not an
+    /// error, and on failure.
+    #[prost(message, repeated, tag="3")]
+    pub results: ::prost::alloc::vec::Vec<WebSearchResult>,
+    /// Set only on failure.
+    #[prost(message, optional, tag="4")]
+    pub error: ::core::option::Option<WebSearchError>,
+}
+/// WebSearchResult is one page found.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebSearchResult {
+    /// Position in the provider's order, from 1.
+    #[prost(int32, tag="1")]
+    pub rank: i32,
+    /// Plain text. Always written.
+    #[prost(string, optional, tag="2")]
+    pub title: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    /// Short plain-text extract; left out when the provider gives none.
+    #[prost(string, tag="4")]
+    pub snippet: ::prost::alloc::string::String,
+    /// The provider that returned this result.
+    #[prost(string, tag="5")]
+    pub provider: ::prost::alloc::string::String,
+}
+/// WebSearchError says why a search failed or a provider is not ready.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebSearchError {
+    /// Open: "usage", "key_missing", "key_rejected", "rate_limited",
+    /// "unreachable", "timeout", "tool_missing", "provider_error" or
+    /// "bad_response".
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Adjutant's own text for people; never provider output or a key.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+}
+/// WebSearchProviders lists the known providers and whether each is set up.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WebSearchProviders {
+    #[prost(message, repeated, tag="1")]
+    pub providers: ::prost::alloc::vec::Vec<WebSearchProvider>,
+}
+/// WebSearchProvider is the state of one provider, checked without searching.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WebSearchProvider {
+    /// As in WebSearchResponse.provider.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Used when the caller names no provider. Always written.
+    #[prost(bool, optional, tag="2")]
+    pub default: ::core::option::Option<bool>,
+    /// The key and the provider's tool are in place. Always written.
+    #[prost(bool, optional, tag="3")]
+    pub ready: ::core::option::Option<bool>,
+    /// Why it is not ready; absent when it is.
+    #[prost(message, optional, tag="4")]
+    pub error: ::core::option::Option<WebSearchError>,
+}
 // Worker trace v1: a bounded, sanitized record of one worker attempt, captured
 // by the Adjutant worker runner and stored by Flow for model research.
 //

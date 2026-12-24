@@ -91,6 +91,9 @@ Some hand-written readers would misread the generated form without an error:
   must adopt a new field before a caller sends it.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
+- **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
+  The wire helpers leave the empty list out, so a script with `jq '.results[]'`
+  would fail: change it to `.results[]?` first, also in Adjutant's web search skill.
 
 ## Inventory
 
@@ -118,6 +121,7 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Flow | runtime agent start, stop | `flow/v1/runtime_agent.proto` | Defined |
 | Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
 | Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | `DrainStatus` (`adjutant/v1/drain.proto`) | Defined |
+| Agents → Adjutant | `websearch` and `websearch --providers`, run as a command | `WebSearchResponse`, `WebSearchProviders` (`adjutant/v1/web_search.proto`) | Defined |
 | Nexus → Hive | permission check | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
 | Nexus → Pylon | VM lifecycle webhooks (`vm.created`, `vm.started`, `vm.stopped`, `vm.deleted`, `vm.moved`) | `VmEvent` with `VmEndpoint` (`nexus/v1/vm.proto`) | Defined; not sent yet |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
