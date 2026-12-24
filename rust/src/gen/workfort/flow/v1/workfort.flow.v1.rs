@@ -4163,6 +4163,96 @@ pub struct WorkerResourceUnchecked {
     #[prost(string, tag="2")]
     pub reason: ::prost::alloc::string::String,
 }
+// Jobs that a work item's worker runs through Flow, such as builds and tests.
+//
+// REST (Flow):
+//    POST /v1/items/{id}/jobs                    RunWorkerJobRequest
+//                                                -> WorkerJob (201)
+//    GET  /v1/items/{id}/jobs                    -> ListWorkerJobsResponse
+//    GET  /v1/items/{id}/jobs/{job_id}           -> WorkerJob
+//         ?wait_seconds=0..50
+//    GET  /v1/items/{id}/jobs/{job_id}/log       text, no type; header
+//         ?step=&tail=                           X-Output-Truncated
+//    GET  /v1/items/{id}/jobs/{job_id}/artifact  file bytes, no type; header
+//         ?name=                                 X-Flow-Artifact-Sha256
+
+/// RunWorkerJobRequest is the body of POST /v1/items/{id}/jobs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RunWorkerJobRequest {
+    /// 1 to 50 shell commands, run in order in one job. The script Flow builds
+    /// from commands and env must fit in 2,400 bytes, otherwise Flow returns 400.
+    /// Each command counts twice because the script also prints it; longer work
+    /// belongs in a script in the repository.
+    #[prost(string, repeated, tag="1")]
+    pub commands: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Full commit SHA; must be the branch's tip in Combine.
+    #[prost(string, tag="2")]
+    pub commit: ::prost::alloc::string::String,
+    /// Empty: the item's combine_branch.
+    #[prost(string, tag="3")]
+    pub branch: ::prost::alloc::string::String,
+    /// Not for secrets: Nexus stores and shows it with the job.
+    #[prost(map="string, string", tag="4")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// One of the instance's job_profiles; empty: the first.
+    #[prost(string, tag="5")]
+    pub profile: ::prost::alloc::string::String,
+    /// Use the profile's larger size.
+    #[prost(bool, tag="6")]
+    pub large: bool,
+    /// The worker's FLOW_SPAWN_ATTEMPT_ID: identifies which attempt is calling so
+    /// an old worker can't start jobs. Not a secret; access still depends on the
+    /// caller's identity.
+    #[prost(string, tag="7")]
+    pub spawn_attempt_id: ::prost::alloc::string::String,
+    /// Optional caller-generated key for safe retries of POST /v1/items/{id}/jobs.
+    /// Same key and same body on the same item returns the existing WorkerJob;
+    /// same key with a different body returns 409. Empty means no check.
+    #[prost(string, tag="8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// WorkerJob is a job that a work item's worker started, and its outcome.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WorkerJob {
+    #[prost(string, tag="1")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub work_item_id: ::prost::alloc::string::String,
+    /// Open string: Nexus's states, plus "submitting" and "submit_failed".
+    #[prost(string, tag="3")]
+    pub state: ::prost::alloc::string::String,
+    /// ProtoJSON omits false, so a missing value means false.
+    #[prost(bool, tag="4")]
+    pub ended: bool,
+    /// ProtoJSON omits false, so a missing value means false.
+    #[prost(bool, tag="5")]
+    pub succeeded: bool,
+    #[prost(string, tag="6")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub commit: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub web_url: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="9")]
+    pub artifacts: ::prost::alloc::vec::Vec<JobArtifact>,
+    #[prost(message, optional, tag="10")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Whether Flow has read the job's artifacts (as on WorkItemJob); a finished
+    /// job may show no artifacts while false.
+    #[prost(bool, tag="12")]
+    pub artifacts_known: bool,
+    /// The Nexus profile that actually ran (so the larger one when large was set).
+    #[prost(string, tag="13")]
+    pub profile: ::prost::alloc::string::String,
+}
+/// ListWorkerJobsResponse is the answer of GET /v1/items/{id}/jobs, oldest first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListWorkerJobsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub jobs: ::prost::alloc::vec::Vec<WorkerJob>,
+}
 // Worker trace v1 transport, owned by Flow. The event types are in
 // workfort/adjutant/v1/worker_trace.proto.
 //

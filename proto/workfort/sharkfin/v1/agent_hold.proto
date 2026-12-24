@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Holding the agent that sent a message (source: Sharkfin
+// pkg/daemon/agent_holds.go). Flow owns the holds (workfort.flow.v1 hold.proto):
+// Sharkfin finds the target in the message's metadata, asks Flow for the person
+// who is signed in, and answers with Flow's own types. Only people may call
+// these, and without a configured Flow they answer 404.
+//
+// REST (Sharkfin):
+//   GET  /api/v1/agent-holds?message_id=
+//                         -> workfort.flow.v1.ActiveHoldResponse
+//   POST /api/v1/agent-holds
+//                         HoldMessageSenderRequest -> workfort.flow.v1.Hold
+//                         (201, or 200 with the hold that was already open)
+//   POST /api/v1/agent-holds/{id}/release
+//                         ReleaseMessageSenderHoldRequest
+//                         -> workfort.flow.v1.Hold, or 409 with
+//                         workfort.flow.v1.HoldConflict
+//
+// The requests differ from Flow's: they name a message, never the target or the
+// person. Errors are plain text, a 409 of the second call too. Message IDs are
+// int64: ProtoJSON writes a string and reads both the JSON number clients send
+// today and a string.
+
+// HoldMessageSenderRequest is the body of POST /api/v1/agent-holds.
+message HoldMessageSenderRequest {
+  // A message of the agent that the caller can read. Required.
+  int64 message_id = 1;
+  // At most 500 characters.
+  string reason = 2;
+}
+
+// ReleaseMessageSenderHoldRequest is the body of POST
+// /api/v1/agent-holds/{id}/release.
+message ReleaseMessageSenderHoldRequest {
+  // A message of the held agent that the caller can read. Required.
+  int64 message_id = 1;
+  // The hold's current generation. Required.
+  uint32 generation = 2;
+}

@@ -125,6 +125,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range sharkfinClientSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range sharkfinAdminSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range pylonAdminSamples() {
 		samples[name] = msg
 	}
@@ -165,6 +168,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		samples[name] = msg
 	}
 	for name, msg := range itemAttachmentSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range workerJobSamples() {
 		samples[name] = msg
 	}
 	for name, msg := range itemSearchSamples() {

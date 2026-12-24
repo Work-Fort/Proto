@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Who is online, and what the caller publishes and wants to be told (source:
+// Sharkfin pkg/daemon/rest_presence.go, identity_metadata.go,
+// notification_preferences.go, reaction_wakes.go and watch_expiry.go). The level
+// of one channel is set in channel_api.proto.
+//
+// REST (Sharkfin):
+//   GET   /api/v1/presence[?online=][&type=]    -> ListUserPresenceResponse
+//   GET   /api/v1/presence/{target}             -> UserPresence
+//   PUT   /api/v1/me/state                      SetPresenceStateRequest
+//                                               (socket.proto) -> UserPresence
+//   GET   /api/v1/me/metadata                   -> MyMetadataResponse
+//   PUT   /api/v1/me/metadata                   PublishedMetadata
+//                                               -> MyMetadataResponse
+//   PATCH /api/v1/me/metadata                   google.protobuf.Struct
+//                                               -> MyMetadataResponse
+//   GET   /api/v1/me/notification-preferences   -> NotificationModes
+//   PUT   /api/v1/me/notification-preferences   NotificationModes
+//                                               -> NotificationModes
+//   GET   /api/v1/me/reaction-wakes             -> ReactionWakeModes
+//   PUT   /api/v1/me/reaction-wakes             SetReactionWakeModeRequest
+//                                               -> ReactionWakeModes
+//   GET   /api/v1/watches[?all=true]            -> bare array of ChannelWatch
+//
+// PATCH /api/v1/me/metadata is a JSON merge patch (RFC 7396) with the keys of
+// PublishedMetadata: null removes a key, which a message can't say. The bare
+// array becomes ListChannelWatchesResponse (docs/service-calls.md, "Bare
+// arrays"). Errors are plain text.
+
+// UserPresence is a user's live presence.
+message UserPresence {
+  string username = 1;
+  // Open: "user", "agent" or "service".
+  string type = 2;
+  bool online = 3;
+  // Open: see SetPresenceStateRequest. Empty when unknown.
+  string state = 4;
+  string work_item = 5;
+  // Unset when not known.
+  google.protobuf.Timestamp last_seen = 6;
+  PresenceConnections connections = 7;
+  // Handle that led to this user. Only for GET /api/v1/presence/{target} with a
+  // handle.
+  string resolved_handle = 8;
+}
+
+// PresenceConnections are a user's open connections.
+message PresenceConnections {
+  // Chat WebSockets.
+  int32 ws = 1;
+  // Notification streams.
+  int32 watch = 2;
+  // The /presence WebSocket is open.
+  bool presence = 3;
+}
+
+// ListUserPresenceResponse is the answer of GET /api/v1/presence.
+message ListUserPresenceResponse {
+  repeated UserPresence users = 1;
+}
+
+// PublishedMetadata is what a user publishes about themselves. Everyone who can
+// read a message can see its sender's. At most 1024 bytes, and 128 per value but
+// hold_target. An empty value is kept, so it differs from an unset one.
+message PublishedMetadata {
+  // As the session reports it; may be an alias.
+  optional string model = 1;
+  // Model the agent was started with.
+  optional string requested_model = 2;
+  // Model that the provider reported.
+  optional string resolved_model = 3;
+  optional string provider = 4;
+  // Name of the provider account. Never an email address, key or token.
+  optional string account = 5;
+  // Revision of the agent's profile, as decimal text.
+  optional string profile_revision = 6;
+  optional string harness = 7;
+  optional string harness_version = 8;
+  optional string runtime = 9;
+  optional string adjutant_version = 10;
+  // What to hold to pause the user: "agent:<id>" or "worker:<id>".
+  optional string hold_target = 11;
+  optional string label = 12;
+}
+
+// MyMetadataResponse is what the caller publishes, after a change too.
+message MyMetadataResponse {
+  string username = 1;
+  // Always set; empty for none.
+  PublishedMetadata metadata = 2;
+}
+
+// NotificationModes says which messages alert the caller. Each is "all",
+// "starred_mentions", "mentions" or "none". In a PUT an empty one stays as it
+// is.
+message NotificationModes {
+  string desktop_mode = 1;
+  string mobile_mode = 2;
+}
+
+// ReactionWakeModes says which reactions to the caller's messages wake them:
+// "opted_in" (only on messages that ask for it), "all" or "none".
+message ReactionWakeModes {
+  string mode = 1;
+  // Channels with a mode of their own, by name.
+  map<string, string> channels = 2;
+}
+
+// SetReactionWakeModeRequest is the body of PUT /api/v1/me/reaction-wakes.
+message SetReactionWakeModeRequest {
+  // As in ReactionWakeModes. With a channel also "default": the general mode.
+  string mode = 1;
+  // Name, alias or UUID. Empty sets the general mode.
+  string channel = 2;
+}
+
+// ChannelWatch is the caller's notification level for a channel.
+message ChannelWatch {
+  // Channel name.
+  string channel = 1;
+  string channel_uuid = 2;
+  // "all", "mentions" or "none". "none" is listed only with ?all=true.
+  string notify_level = 3;
+  bool notify_critical = 4;
+  // RFC 3339 text, UTC. Empty: the level doesn't end.
+  string expires_at = 5;
+  // Until expires_at, at least 1. An int64: ProtoJSON writes a string and reads
+  // both the JSON number Sharkfin sends today and a string.
+  int64 remaining_seconds = 6;
+}
+
+// ListChannelWatchesResponse is the wrapper for GET /api/v1/watches.
+message ListChannelWatchesResponse {
+  repeated ChannelWatch watches = 1;
+}

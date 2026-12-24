@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Administration of identities, roles, server settings and message references
+// (source: Sharkfin pkg/daemon/rest_handlers.go and seq_admin.go,
+// pkg/seqrewrite). Every call needs the manage_roles permission. The policy is
+// in policy_api.proto.
+//
+// REST (Sharkfin):
+//   GET    /api/v1/admin/identities  -> ListChatIdentitiesResponse
+//   PUT    /api/v1/admin/identities/{username}/role
+//                                    SetChatIdentityRoleRequest
+//                                    -> SetChatIdentityRoleResponse
+//   PUT    /api/v1/admin/identities/{username}/type
+//                                    SetChatIdentityTypeRequest
+//                                    -> SetChatIdentityTypeResponse
+//   POST   /api/v1/admin/identities/{username}/deactivate
+//                                    -> ChatIdentityActivation
+//   POST   /api/v1/admin/identities/{username}/reactivate
+//                                    -> ChatIdentityActivation
+//   DELETE /api/v1/admin/identities/{username}/sessions  no bodies
+//   GET    /api/v1/admin/roles       -> ListChatRolesResponse
+//   GET    /api/v1/admin/settings    -> GetServerSettingsResponse (socket.proto)
+//   PUT    /api/v1/admin/settings    SetServerSettingRequest (socket.proto)
+//                                    -> SetServerSettingResponse
+//   GET    /api/v1/admin/seq-map[?max_id=]  -> MessageSeqMap
+//   POST   /api/v1/admin/rewrite-refs       RewriteMessageRefsRequest
+//                                           -> RewriteMessageRefsResponse
+//
+// Errors are plain text. Message IDs are int64: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string.
+
+// ChatIdentity is a user, agent or service that Sharkfin knows.
+message ChatIdentity {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  // Open: "user", "agent" or "service".
+  string type = 4;
+  // Name of a ChatRole.
+  string role = 5;
+  bool deactivated = 6;
+  // RFC 3339 text, UTC. Empty when active.
+  string deactivated_at = 7;
+}
+
+// ListChatIdentitiesResponse is the answer of GET /api/v1/admin/identities.
+message ListChatIdentitiesResponse {
+  repeated ChatIdentity identities = 1;
+}
+
+// SetChatIdentityRoleRequest is the body of PUT
+// /api/v1/admin/identities/{username}/role.
+message SetChatIdentityRoleRequest {
+  // Name of a ChatRole.
+  string role = 1;
+}
+
+// SetChatIdentityRoleResponse is its answer.
+message SetChatIdentityRoleResponse {
+  string username = 1;
+  string role = 2;
+}
+
+// SetChatIdentityTypeRequest is the body of PUT
+// /api/v1/admin/identities/{username}/type.
+message SetChatIdentityTypeRequest {
+  // "user", "agent" or "service".
+  string type = 1;
+}
+
+// SetChatIdentityTypeResponse is its answer.
+message SetChatIdentityTypeResponse {
+  string username = 1;
+  string type = 2;
+}
+
+// ChatIdentityActivation is the identity after it was deactivated or
+// reactivated.
+message ChatIdentityActivation {
+  string username = 1;
+  bool deactivated = 2;
+  // RFC 3339 text, UTC. Empty when active.
+  string deactivated_at = 3;
+}
+
+// ChatRole is a role and what it allows.
+message ChatRole {
+  string name = 1;
+  bool built_in = 2;
+  // Open, for example "manage_roles".
+  repeated string permissions = 3;
+}
+
+// ListChatRolesResponse is the answer of GET /api/v1/admin/roles.
+message ListChatRolesResponse {
+  repeated ChatRole roles = 1;
+}
+
+// SetServerSettingResponse is the answer of PUT /api/v1/admin/settings.
+message SetServerSettingResponse {
+  string key = 1;
+  // As stored, which can differ from the request.
+  string value = 2;
+}
+
+// MessageSeqMap gives the seq of every message up to cutoff_max_id.
+message MessageSeqMap {
+  int64 cutoff_max_id = 1;
+  // By channel name: an object with the seq (a number) by message ID.
+  map<string, google.protobuf.Struct> channels = 2;
+}
+
+// RewriteMessageRefsRequest is the body of POST /api/v1/admin/rewrite-refs. It
+// changes references by message ID in message texts to references by seq.
+message RewriteMessageRefsRequest {
+  // Highest message ID to look at. Required.
+  int64 cutoff_max_id = 1;
+  // Unset or true changes nothing. Only false writes.
+  optional bool dry_run = 2;
+  // Write also when it was done before.
+  bool force = 3;
+}
+
+// RewriteMessageRefsResponse is its answer.
+message RewriteMessageRefsResponse {
+  int64 cutoff_max_id = 1;
+  bool dry_run = 2;
+  // The changes were written.
+  bool applied = 3;
+  // Messages looked at.
+  int32 scanned = 4;
+  int32 changed_messages = 5;
+  int32 replacements = 6;
+  // Some of the changed messages.
+  repeated RewrittenMessageSample samples = 7;
+  // cutoff_max_id of the run before, as text. Empty: there was none.
+  string previous_cutoff = 8;
+}
+
+// RewrittenMessageSample is the text of a message before and after.
+message RewrittenMessageSample {
+  int64 id = 1;
+  string before = 2;
+  string after = 3;
+}

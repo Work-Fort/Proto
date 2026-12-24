@@ -1,0 +1,1 @@
+{"policy":{"groups":{"human":["alice","bob"],"nobody":[]},"channels":[{"channel":"design*","read":["*"],"write":["group:human","team:design"]}],"wake":{"callers":["group:human"]}},"results":[{"name":"bob can't write","got":"allow","want":"deny"}],"tests_passed":false}
