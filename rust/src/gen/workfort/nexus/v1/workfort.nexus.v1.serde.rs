@@ -10358,9 +10358,21 @@ impl serde::Serialize for SetVmImageRequest {
         if !self.image.is_empty() {
             len += 1;
         }
+        if self.allow_root.is_some() {
+            len += 1;
+        }
+        if !self.allow_root_reason.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.SetVmImageRequest", len)?;
         if !self.image.is_empty() {
             struct_ser.serialize_field("image", &self.image)?;
+        }
+        if let Some(v) = self.allow_root.as_ref() {
+            struct_ser.serialize_field("allow_root", v)?;
+        }
+        if !self.allow_root_reason.is_empty() {
+            struct_ser.serialize_field("allow_root_reason", &self.allow_root_reason)?;
         }
         struct_ser.end()
     }
@@ -10373,11 +10385,17 @@ impl<'de> serde::Deserialize<'de> for SetVmImageRequest {
     {
         const FIELDS: &[&str] = &[
             "image",
+            "allow_root",
+            "allowRoot",
+            "allow_root_reason",
+            "allowRootReason",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Image,
+            AllowRoot,
+            AllowRootReason,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10401,6 +10419,8 @@ impl<'de> serde::Deserialize<'de> for SetVmImageRequest {
                     {
                         match value {
                             "image" => Ok(GeneratedField::Image),
+                            "allowRoot" | "allow_root" => Ok(GeneratedField::AllowRoot),
+                            "allowRootReason" | "allow_root_reason" => Ok(GeneratedField::AllowRootReason),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10421,6 +10441,8 @@ impl<'de> serde::Deserialize<'de> for SetVmImageRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut image__ = None;
+                let mut allow_root__ = None;
+                let mut allow_root_reason__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Image => {
@@ -10429,6 +10451,18 @@ impl<'de> serde::Deserialize<'de> for SetVmImageRequest {
                             }
                             image__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::AllowRoot => {
+                            if allow_root__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRoot"));
+                            }
+                            allow_root__ = map_.next_value()?;
+                        }
+                        GeneratedField::AllowRootReason => {
+                            if allow_root_reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowRootReason"));
+                            }
+                            allow_root_reason__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10436,6 +10470,8 @@ impl<'de> serde::Deserialize<'de> for SetVmImageRequest {
                 }
                 Ok(SetVmImageRequest {
                     image: image__.unwrap_or_default(),
+                    allow_root: allow_root__,
+                    allow_root_reason: allow_root_reason__.unwrap_or_default(),
                 })
             }
         }
