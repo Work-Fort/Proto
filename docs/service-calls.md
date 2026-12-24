@@ -150,6 +150,9 @@ Some hand-written readers would misread the generated form without an error:
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
   The wire helpers leave the empty list out, so a script with `jq '.results[]'`
   would fail: change it to `.results[]?` first, also in Adjutant's web search skill.
+- **Remote device tunnel.** Scope refuses a `registered` frame without `devices`, which
+  Nexus sends as `[]` when no device is left. The wire helpers leave the empty list
+  out, so Scope must accept a missing `devices` before Nexus switches.
 
 ## Inventory
 
@@ -195,6 +198,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
+| Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
@@ -780,7 +784,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/rdma/ports` | `ListRdmaPortsResponse` |
 | GET | `/v1/remote-devices` | `RemoteDeviceList` |
-| GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/remote-devices/connect` | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (WebSocket text frames; binary frames stay raw: a 4-byte big-endian `stream_id`, then at most 256 KiB of data) |
 | POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
 | DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
 | GET | `/v1/resources` | bare array of `MachineResource` |
