@@ -269,7 +269,8 @@ func (x *SearchWorkItemsRequest) GetInclude() []string {
 type SearchWorkItemsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The matching rows after limit and offset. Left out of ProtoJSON when
-	// empty: readers accept a missing list only when total is 0.
+	// empty: readers treat a missing list as an empty page, whatever total is
+	// (for example a page past the last match, offset >= total).
 	Items []*WorkItemRow `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	// Number of matching items before limit and offset. Optional so 0 is still
 	// sent.

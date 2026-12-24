@@ -204,7 +204,8 @@ export const SearchWorkItemsRequestSchema: GenMessage<SearchWorkItemsRequest> = 
 export type SearchWorkItemsResponse = Message<"workfort.flow.v1.SearchWorkItemsResponse"> & {
   /**
    * The matching rows after limit and offset. Left out of ProtoJSON when
-   * empty: readers accept a missing list only when total is 0.
+   * empty: readers treat a missing list as an empty page, whatever total is
+   * (for example a page past the last match, offset >= total).
    *
    * @generated from field: repeated workfort.flow.v1.WorkItemRow items = 1;
    */
