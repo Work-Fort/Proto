@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::flow::v1::{
-    FlowPolicyDocument, ItemWorker, UpdateWorkflowInstanceRequest, WorkflowInstance,
+    FlowPolicyDocument, ItemWorker, RuleRun, UpdateWorkflowInstanceRequest, WorkflowInstance,
 };
 
 macro_rules! round_trip {
@@ -27,6 +27,8 @@ fn samples_round_trip() {
     let (got, want) = round_trip!("workflow_instance", WorkflowInstance);
     assert_eq!(got, want);
     let (got, want) = round_trip!("item_worker", ItemWorker);
+    assert_eq!(got, want);
+    let (got, want) = round_trip!("rule_run", RuleRun);
     assert_eq!(got, want);
     let (got, want) = round_trip!("flow_policy_document", FlowPolicyDocument);
     assert_eq!(got, want);

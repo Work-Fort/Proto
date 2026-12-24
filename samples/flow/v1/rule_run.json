@@ -1,0 +1,1 @@
+{"rule_key":"ask","event_id":"evt_1","trigger":"item.entered_step","status":"succeeded","attempts":2,"depth":1,"item_ids":["wi_1"],"created_at":"2026-12-17T08:30:00Z","updated_at":"2026-12-17T08:30:00Z","id":"run_1","warnings":["optional action 2 failed"],"retries":1}

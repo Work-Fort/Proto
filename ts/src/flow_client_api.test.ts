@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   FlowPolicyDocumentSchema,
   ItemWorkerSchema,
+  RuleRunSchema,
   UpdateWorkflowInstanceRequestSchema,
   WorkflowInstanceSchema,
   fromWireJson,
@@ -19,6 +20,7 @@ describe("Flow endpoints of its web UI and CLI", () => {
     ["workflow_instance", WorkflowInstanceSchema],
     ["update_workflow_instance_request", UpdateWorkflowInstanceRequestSchema],
     ["item_worker", ItemWorkerSchema],
+    ["rule_run", RuleRunSchema],
     ["flow_policy_document", FlowPolicyDocumentSchema],
   ] as const)("round-trips %s", (name, schema) => {
     const raw = sample(name);

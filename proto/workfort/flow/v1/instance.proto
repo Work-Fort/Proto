@@ -291,6 +291,15 @@ message RuleRun {
   repeated string item_ids = 8;
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp updated_at = 10;
+  // Stable ID ("run_..."), the run_id of
+  // POST /v1/instances/{id}/rule-runs/{run_id}/retry. That call has no JSON
+  // body and answers 202 without one.
+  string id = 11;
+  // Problems that did not fail the run, recorded when it succeeded. Empty when
+  // the caller lacks work_item:read.
+  repeated string warnings = 12;
+  // How many times someone retried the run by hand.
+  int32 retries = 13;
 }
 
 // ListRuleRunsResponse is the wrapper that GET /v1/instances/{id}/rule-runs

@@ -214,7 +214,8 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes are newer: their types were added here first.
+`/v1/items/{id}/jobs` routes and its rule-run retry route are newer: their types were
+added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -224,13 +225,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 165 | 136 | 29 | 0 |
+| Flow | 166 | 136 | 30 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 92 | 26 | 4 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 940 | 769 | 167 | 4 |
+| **All** | 941 | 769 | 168 | 4 |
 
 ### Flow
 
@@ -276,6 +277,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/instances/{id}/items` | bare array of `WorkItem` |
 | POST | `/v1/instances/{id}/items` | `CreateWorkItemRequest` → `WorkItem` |
 | GET | `/v1/instances/{id}/rule-runs` | bare array of `RuleRun` |
+| POST | `/v1/instances/{id}/rule-runs/{run_id}/retry` | None: no JSON body |
 | GET | `/v1/items` | `SearchWorkItemsResponse` |
 | GET | `/v1/items/{id}` | `WorkItem` |
 | PATCH | `/v1/items/{id}` | `UpdateWorkItemRequest` → `WorkItem` |
