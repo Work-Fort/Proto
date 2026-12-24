@@ -129,9 +129,12 @@ Fields where `null` has its own meaning, such as `ui_config`, are
 
 Allot's `GET /v1/status` puts the state of each quota window under a key named
 after the window (`"weekly": {...}`), in the report and in each project. A message
-cannot describe such keys, and readers ignore them. Decode the value under each
-`windows[].id` with `WindowReport`, or `ProjectWindowUsage` in a project, until
-Allot sends the maps `window_reports` and `window_usage`.
+cannot describe such keys, and by default protojson fails on them. Until Allot sends
+the maps `window_reports` and `window_usage` (Allot wi_ea2a801e), readers must decode
+`AccountReport` and `ReportProject` with unknown fields discarded (Go
+`protojson.UnmarshalOptions{DiscardUnknown: true}`, TypeScript `ignoreUnknownFields`),
+and decode the value under each `windows[].id` with `WindowReport`, or
+`ProjectWindowUsage` in a project.
 
 Nexus's `GET` and `PUT /v1/config/cloud_pools` are an object with the pool names as
 keys. Decode each value with `CloudPoolConfig` until Nexus moves to `CloudPoolsConfig`.
@@ -141,7 +144,13 @@ keys. Decode each value with `CloudPoolConfig` until Nexus moves to `CloudPoolsC
 Some hand-written readers would misread the generated form without an error:
 
 - **Allot ingest.** The hub reads `int64` only from JSON numbers and only
-  `lowerCamelCase` keys. It would refuse every item, under HTTP 200.
+  `lowerCamelCase` keys. Anything else is refused or silently read as 0:
+  - A string `ts` reads as -1, and the item counts as `refused` under HTTP 200.
+  - A snake_case `resets_at` or `retry_at` is ignored and stored as 0.
+  - A string token count (`input`, `output`, `cw5m`, `cw1h`, `cr`) is stored as 0
+    when `ts` is a number.
+
+  The hub must accept both forms first (Allot wi_ea2a801e).
 - **Nexus jobs.** Nexus refuses a job with a top-level key it does not know, so it
   must adopt a new field before a caller sends it.
 - **Combine's policy, keys and network settings.** Combine refuses unknown fields in
