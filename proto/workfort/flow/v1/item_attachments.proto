@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Files attached to a work item (source: Flow internal/daemon/rest_media.go).
+//
+// REST (Flow):
+//   GET  /v1/items/{id}/attachments           ListWorkItemAttachmentsResponse
+//   POST /v1/items/{id}/attachments           -> WorkItemAttachment
+//   GET  /v1/items/{id}/attachments/{att_id}  -> WorkItemAttachment
+//
+// Before it adopted these types, Flow answered the list with a bare JSON array
+// of attachments. Readers that must work with an older Flow accept both.
+
+// WorkItemAttachment is a file attached to a work item: its metadata and, in
+// Flow's REST answers, short-lived signed URLs of its bytes.
+message WorkItemAttachment {
+  // Opaque attachment ID ("att_...").
+  string id = 1;
+  string work_item_id = 2;
+  string filename = 3;
+  // MIME type.
+  string content_type = 4;
+  // Size in bytes. A JSON string in ProtoJSON; readers accept a number.
+  int64 size_bytes = 5;
+  // Open origin of the file (for example "upload", "sharkfin", "nexus").
+  string source = 6;
+  // Sharkfin attachment the file was copied from; empty for other sources.
+  string sharkfin_attachment_id = 7;
+  // Who attached the file; empty when unknown.
+  string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // Signed URL that shows the file inline, relative to Flow's base URL. It
+  // needs no Authorization, so whoever has it can read the file until
+  // url_expires_at: don't log it or put it in prompts. Empty when not signed.
+  string url = 10;
+  // Like url, but downloads the file (Content-Disposition: attachment).
+  string download_url = 11;
+  // When url and download_url stop working; unset when they are empty.
+  google.protobuf.Timestamp url_expires_at = 12;
+}
+
+// ListWorkItemAttachmentsResponse is the answer of
+// GET /v1/items/{id}/attachments.
+message ListWorkItemAttachmentsResponse {
+  // Oldest first. Left out of ProtoJSON when the item has none.
+  repeated WorkItemAttachment attachments = 1;
+}

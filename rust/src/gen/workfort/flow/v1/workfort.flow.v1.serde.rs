@@ -2543,6 +2543,101 @@ impl<'de> serde::Deserialize<'de> for ListSchedulesResponse {
         deserializer.deserialize_struct("workfort.flow.v1.ListSchedulesResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ListWorkItemAttachmentsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.attachments.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ListWorkItemAttachmentsResponse", len)?;
+        if !self.attachments.is_empty() {
+            struct_ser.serialize_field("attachments", &self.attachments)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListWorkItemAttachmentsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "attachments",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Attachments,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "attachments" => Ok(GeneratedField::Attachments),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListWorkItemAttachmentsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ListWorkItemAttachmentsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListWorkItemAttachmentsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut attachments__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Attachments => {
+                            if attachments__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attachments"));
+                            }
+                            attachments__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListWorkItemAttachmentsResponse {
+                    attachments: attachments__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ListWorkItemAttachmentsResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ListWorkerTraceRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -6652,6 +6747,300 @@ impl<'de> serde::Deserialize<'de> for WorkItem {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.WorkItem", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkItemAttachment {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if !self.work_item_id.is_empty() {
+            len += 1;
+        }
+        if !self.filename.is_empty() {
+            len += 1;
+        }
+        if !self.content_type.is_empty() {
+            len += 1;
+        }
+        if self.size_bytes != 0 {
+            len += 1;
+        }
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.sharkfin_attachment_id.is_empty() {
+            len += 1;
+        }
+        if !self.created_by.is_empty() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if !self.url.is_empty() {
+            len += 1;
+        }
+        if !self.download_url.is_empty() {
+            len += 1;
+        }
+        if self.url_expires_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemAttachment", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if !self.work_item_id.is_empty() {
+            struct_ser.serialize_field("work_item_id", &self.work_item_id)?;
+        }
+        if !self.filename.is_empty() {
+            struct_ser.serialize_field("filename", &self.filename)?;
+        }
+        if !self.content_type.is_empty() {
+            struct_ser.serialize_field("content_type", &self.content_type)?;
+        }
+        if self.size_bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("size_bytes", ToString::to_string(&self.size_bytes).as_str())?;
+        }
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.sharkfin_attachment_id.is_empty() {
+            struct_ser.serialize_field("sharkfin_attachment_id", &self.sharkfin_attachment_id)?;
+        }
+        if !self.created_by.is_empty() {
+            struct_ser.serialize_field("created_by", &self.created_by)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if !self.url.is_empty() {
+            struct_ser.serialize_field("url", &self.url)?;
+        }
+        if !self.download_url.is_empty() {
+            struct_ser.serialize_field("download_url", &self.download_url)?;
+        }
+        if let Some(v) = self.url_expires_at.as_ref() {
+            struct_ser.serialize_field("url_expires_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkItemAttachment {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "work_item_id",
+            "workItemId",
+            "filename",
+            "content_type",
+            "contentType",
+            "size_bytes",
+            "sizeBytes",
+            "source",
+            "sharkfin_attachment_id",
+            "sharkfinAttachmentId",
+            "created_by",
+            "createdBy",
+            "created_at",
+            "createdAt",
+            "url",
+            "download_url",
+            "downloadUrl",
+            "url_expires_at",
+            "urlExpiresAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            WorkItemId,
+            Filename,
+            ContentType,
+            SizeBytes,
+            Source,
+            SharkfinAttachmentId,
+            CreatedBy,
+            CreatedAt,
+            Url,
+            DownloadUrl,
+            UrlExpiresAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "workItemId" | "work_item_id" => Ok(GeneratedField::WorkItemId),
+                            "filename" => Ok(GeneratedField::Filename),
+                            "contentType" | "content_type" => Ok(GeneratedField::ContentType),
+                            "sizeBytes" | "size_bytes" => Ok(GeneratedField::SizeBytes),
+                            "source" => Ok(GeneratedField::Source),
+                            "sharkfinAttachmentId" | "sharkfin_attachment_id" => Ok(GeneratedField::SharkfinAttachmentId),
+                            "createdBy" | "created_by" => Ok(GeneratedField::CreatedBy),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "url" => Ok(GeneratedField::Url),
+                            "downloadUrl" | "download_url" => Ok(GeneratedField::DownloadUrl),
+                            "urlExpiresAt" | "url_expires_at" => Ok(GeneratedField::UrlExpiresAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkItemAttachment;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkItemAttachment")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkItemAttachment, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut work_item_id__ = None;
+                let mut filename__ = None;
+                let mut content_type__ = None;
+                let mut size_bytes__ = None;
+                let mut source__ = None;
+                let mut sharkfin_attachment_id__ = None;
+                let mut created_by__ = None;
+                let mut created_at__ = None;
+                let mut url__ = None;
+                let mut download_url__ = None;
+                let mut url_expires_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WorkItemId => {
+                            if work_item_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("workItemId"));
+                            }
+                            work_item_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Filename => {
+                            if filename__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("filename"));
+                            }
+                            filename__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContentType => {
+                            if content_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contentType"));
+                            }
+                            content_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SizeBytes => {
+                            if size_bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sizeBytes"));
+                            }
+                            size_bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SharkfinAttachmentId => {
+                            if sharkfin_attachment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sharkfinAttachmentId"));
+                            }
+                            sharkfin_attachment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedBy => {
+                            if created_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdBy"));
+                            }
+                            created_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Url => {
+                            if url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("url"));
+                            }
+                            url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DownloadUrl => {
+                            if download_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("downloadUrl"));
+                            }
+                            download_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UrlExpiresAt => {
+                            if url_expires_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("urlExpiresAt"));
+                            }
+                            url_expires_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkItemAttachment {
+                    id: id__.unwrap_or_default(),
+                    work_item_id: work_item_id__.unwrap_or_default(),
+                    filename: filename__.unwrap_or_default(),
+                    content_type: content_type__.unwrap_or_default(),
+                    size_bytes: size_bytes__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                    sharkfin_attachment_id: sharkfin_attachment_id__.unwrap_or_default(),
+                    created_by: created_by__.unwrap_or_default(),
+                    created_at: created_at__,
+                    url: url__.unwrap_or_default(),
+                    download_url: download_url__.unwrap_or_default(),
+                    url_expires_at: url_expires_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkItemAttachment", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkItemExternalLink {

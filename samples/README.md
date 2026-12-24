@@ -111,6 +111,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/approve_work_item_request_subject.json` | `workfort.flow.v1.ApproveWorkItemRequest` (`POST /v1/items/{id}/approve`: the subject of `item_gate_container_image.json`; a `null` in `fields_patch` deletes the key) |
 | `flow/v1/approve_work_item_request_commit.json` | `workfort.flow.v1.ApproveWorkItemRequest` (a new head of the open pull request) |
 | `flow/v1/reject_work_item_request.json` | `workfort.flow.v1.RejectWorkItemRequest` (`POST /v1/items/{id}/reject`) |
+| `flow/v1/list_work_item_attachments_response.json` | `workfort.flow.v1.ListWorkItemAttachmentsResponse` (`GET /v1/items/{id}/attachments`: an upload with signed URLs, and a Sharkfin copy without them) |
 | `flow/v1/work_item.json` | `workfort.flow.v1.WorkItem` (`GET /v1/items/{id}`; approve and reject answer it without the GET-only fields) |
 | `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
 | `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |

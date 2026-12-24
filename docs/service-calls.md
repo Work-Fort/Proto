@@ -97,6 +97,7 @@ exists here and at least one side still uses a hand-written struct.
 | Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
+| Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |

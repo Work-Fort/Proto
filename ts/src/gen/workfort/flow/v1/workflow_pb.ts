@@ -193,6 +193,10 @@ export type WorkItemTransitioned = Message<"workfort.flow.v1.WorkItemTransitione
   payload?: JsonObject | undefined;
 
   /**
+   * Untyped, and not sent by Flow. It stays a ListValue because changing the
+   * type of a field is a breaking change; read a work item's files as
+   * WorkItemAttachment from GET /v1/items/{id}/attachments.
+   *
    * @generated from field: google.protobuf.ListValue attachments = 15;
    */
   attachments?: ListValue | undefined;
