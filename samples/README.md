@@ -372,6 +372,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `sharkfin/v1/update_channel_request.json` | `workfort.sharkfin.v1.UpdateChannelRequest` (`PATCH /api/v1/channels/{channel}`: `false` stays) |
 | `sharkfin/v1/update_channel_request_clear.json` | `workfort.sharkfin.v1.UpdateChannelRequest` (empty `parent`: moves the channel to the top level) |
 | `sharkfin/v1/set_channel_notify_request.json` | `workfort.sharkfin.v1.SetChannelNotifyRequest` (`PUT /api/v1/channels/{channel}/notify`: a level for two hours, not critical) |
+| `sharkfin/v1/update_webhook_request.json` | `workfort.sharkfin.v1.UpdateWebhookRequest` (`PATCH /api/v1/webhooks/{id}`: switches to the `proto` format) |
 | `sharkfin/v1/list_messages_response.json` | `workfort.sharkfin.v1.ListMessagesResponse` (WebSocket `history` reply: an answered question and a checklist) |
 | `sharkfin/v1/act_on_card_request.json` | `workfort.sharkfin.v1.ActOnCardRequest` (`POST .../card-actions`, with a data model and an agreed text) |
 | `sharkfin/v1/stale_card_error.json` | `workfort.sharkfin.v1.StaleCardError` (`409` of a card action or update, with the latest card) |

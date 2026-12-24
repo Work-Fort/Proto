@@ -659,7 +659,8 @@ pub struct RegisterWebhookRequest {
     #[prost(string, optional, tag="2")]
     pub format: ::core::option::Option<::prost::alloc::string::String>,
 }
-/// MessageWebhook is its answer.
+/// MessageWebhook is the answer of POST /api/v1/webhooks and PATCH
+/// /api/v1/webhooks/{id}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MessageWebhook {
     #[prost(string, tag="1")]
@@ -670,6 +671,14 @@ pub struct MessageWebhook {
     pub format: ::prost::alloc::string::String,
     #[prost(bool, tag="4")]
     pub active: bool,
+}
+/// UpdateWebhookRequest is the body of PATCH /api/v1/webhooks/{id}. The answer
+/// is the updated MessageWebhook.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateWebhookRequest {
+    /// Payload format, "legacy" or "proto". Required.
+    #[prost(string, tag="1")]
+    pub format: ::prost::alloc::string::String,
 }
 /// ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin
 /// sends a bare array today; see docs/service-calls.md, "Bare arrays".

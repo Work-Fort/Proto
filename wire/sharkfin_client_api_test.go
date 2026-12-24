@@ -52,6 +52,7 @@ func sharkfinClientSamples() map[string]proto.Message {
 		"sharkfin/v1/update_channel_request.json":       &sharkfinv1.UpdateChannelRequest{Public: proto.Bool(false)},
 		"sharkfin/v1/update_channel_request_clear.json": &sharkfinv1.UpdateChannelRequest{Parent: proto.String("")},
 		"sharkfin/v1/set_channel_notify_request.json":   &sharkfinv1.SetChannelNotifyRequest{Level: "all", NotifyCritical: proto.Bool(false), Duration: "2h"},
+		"sharkfin/v1/update_webhook_request.json":       &sharkfinv1.UpdateWebhookRequest{Format: "proto"},
 		"sharkfin/v1/list_messages_response.json": &sharkfinv1.ListMessagesResponse{Channel: "design", Messages: []*sharkfinv1.ChannelMessage{
 			{
 				Id: 4821, Seq: 12, From: "alice", FromType: "user", Body: "Which one, @bob?", Metadata: proto.String(`{"sender_metadata":{"team":"design"}}`),
@@ -144,6 +145,8 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{` + file + `,"status":"attached","channel":"c","channel_uuid":"u"}`, &sharkfinv1.AttachmentDetails{}, ""},
 		{`{"channel":"c","question":"q","options":[{"id":"A","label":"l","image":"i","media":"m"}],"multi":true,"checklist":true,"other":true,"for":["f"],"attachment_ids":["a"],"media":"m","other_label":"o","sender_metadata":{"a":"b"},"reply_to":["r"]}`, &sharkfinv1.AskQuestionRequest{}, ""},
 		{`{"id":1,"seq":2,"channel":"c","unreadable_mentions":["m"]}`, &sharkfinv1.SendMessageResponse{}, "sent_at body metadata attachments unresolved_mentions"},
+		{`{"format":"legacy"}`, &sharkfinv1.UpdateWebhookRequest{}, ""},
+		{`{"id":"w","url":"u","format":"proto","active":true}`, &sharkfinv1.MessageWebhook{}, ""},
 
 		// card_api.proto
 		{`{` + target + `,"revision":2,"click_id":"k","action":{"name":"n"},"dataModel":{"a":1.5},"confirmed_text":"","sender_metadata":{"a":"b"}}`, &sharkfinv1.ActOnCardRequest{}, ""},

@@ -89,12 +89,20 @@ message RegisterWebhookRequest {
   optional string format = 2;
 }
 
-// MessageWebhook is its answer.
+// MessageWebhook is the answer of POST /api/v1/webhooks and PATCH
+// /api/v1/webhooks/{id}.
 message MessageWebhook {
   string id = 1;
   string url = 2;
   string format = 3;
   bool active = 4;
+}
+
+// UpdateWebhookRequest is the body of PATCH /api/v1/webhooks/{id}. The answer
+// is the updated MessageWebhook.
+message UpdateWebhookRequest {
+  // Payload format, "legacy" or "proto". Required.
+  string format = 1;
 }
 
 // ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin

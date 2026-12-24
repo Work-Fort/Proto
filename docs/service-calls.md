@@ -1131,7 +1131,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/webhooks` | `RegisterWebhookRequest` |
 | POST | `/api/v1/webhooks/alertmanager` | None: Alertmanager's own format |
 | POST | `/api/v1/webhooks/flow` | `HoldEvent` (Standard Webhook) |
-| PATCH | `/api/v1/webhooks/{id}` | **Missing**: wi_a3404714 (answer `MessageWebhook`) |
+| PATCH | `/api/v1/webhooks/{id}` | `UpdateWebhookRequest` → `MessageWebhook` |
 | DELETE | `/api/v1/webhooks/{id}` | None: no JSON body |
 | GET | `/assets/` | None: web assets |
 | GET | `/auth/callback` | None: browser redirects of the OpenID Connect sign-in |
@@ -1222,7 +1222,7 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
   lists them all. Flow's, Hive's, Combine's and Pylon's have types. The work for the others:
   - Nexus: `wi_6bc36160` (device leases).
-  - Sharkfin: `wi_49c409c2` (file sharing, message statistics), `wi_a3404714` (webhook `PATCH`).
+  - Sharkfin: `wi_49c409c2` (file sharing, message statistics).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 
