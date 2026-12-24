@@ -26,10 +26,11 @@ export type ApiError = Message<"workfort.combine.v1.ApiError"> & {
   error: string;
 
   /**
-   * Upstream pull request calls only: "forbidden", "head_sha_mismatch",
+   * Open string. Upstream pull request calls: "forbidden", "head_sha_mismatch",
    * "already_merged", "not_mergeable", "merge_method_not_allowed",
    * "invalid_request", "not_found", "forge_access_denied", "rate_limited",
-   * "unsupported", "timeout" or "forge_error".
+   * "unsupported", "timeout" or "forge_error". Settings calls: the codes in
+   * settings.proto. Other calls send none.
    *
    * @generated from field: string code = 2;
    */

@@ -13,10 +13,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 // ApiError is the body of a refused call.
 message ApiError {
   string error = 1;
-  // Upstream pull request calls only: "forbidden", "head_sha_mismatch",
+  // Open string. Upstream pull request calls: "forbidden", "head_sha_mismatch",
   // "already_merged", "not_mergeable", "merge_method_not_allowed",
   // "invalid_request", "not_found", "forge_access_denied", "rate_limited",
-  // "unsupported", "timeout" or "forge_error".
+  // "unsupported", "timeout" or "forge_error". Settings calls: the codes in
+  // settings.proto. Other calls send none.
   string code = 2;
   // With head_sha_mismatch: the pull request's head now.
   string head_sha = 3;

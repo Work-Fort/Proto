@@ -1,0 +1,1 @@
+{"key":"upstream_token_files","value":"","source":"database","default":"","description":"Token files for upstream forges, as host=path pairs separated by commas.","value_type":"SETTING_VALUE_TYPE_TEXT"}

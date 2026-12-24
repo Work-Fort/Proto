@@ -58,6 +58,13 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/list_promoted_web_bundles_request_all_projects.json` | `workfort.combine.v1.ListPromotedWebBundlesRequest` (every project, two teams) |
 | `combine/v1/list_promoted_web_bundles_response.json` | `workfort.combine.v1.ListPromotedWebBundlesResponse` (with visibility, project name and owning team) |
 | `combine/v1/list_web_bundle_builds_response.json` | `workfort.combine.v1.ListWebBundleBuildsResponse` (two commits, one digest) |
+| `combine/v1/list_settings_response.json` | `workfort.combine.v1.ListSettingsResponse` (every value type, and an unusable value with its error) |
+| `combine/v1/setting_empty_value.json` | `workfort.combine.v1.Setting` (empty value and default: both keys stay) |
+| `combine/v1/update_setting_request.json` | `workfort.combine.v1.UpdateSettingRequest` (`PUT /api/v1/settings/{key}`) |
+| `combine/v1/update_setting_request_clear.json` | `workfort.combine.v1.UpdateSettingRequest` (empty value: clears a list) |
+| `combine/v1/setting_change.json` | `workfort.combine.v1.SettingChange` |
+| `combine/v1/list_setting_changes_response.json` | `workfort.combine.v1.ListSettingChangesResponse` (a change by a person, and a startup import) |
+| `combine/v1/setting_error_invalid.json` | `workfort.combine.v1.ApiError` (`400`, `invalid_setting`) |
 | `arcade/v1/list_save_slots_request.json` | `workfort.arcade.v1.ListSaveSlotsRequest` |
 | `arcade/v1/list_save_slots_response.json` | `workfort.arcade.v1.ListSaveSlotsResponse` (own, forked, shared and empty slots) |
 | `arcade/v1/list_save_snapshots_response.json` | `workfort.arcade.v1.ListSaveSnapshotsResponse` (a conflict and normal history) |

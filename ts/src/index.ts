@@ -41,6 +41,7 @@ export * from "./gen/workfort/arcade/v1/player_pb.js";
 export * from "./gen/workfort/arcade/v1/runtime_pb.js";
 export * from "./gen/workfort/combine/v1/upstream_pb.js";
 export * from "./gen/workfort/combine/v1/repo_api_pb.js";
+export * from "./gen/workfort/combine/v1/settings_pb.js";
 export * from "./gen/workfort/combine/v1/webhook_pb.js";
 export * from "./gen/workfort/combine/v1/web_bundle_pb.js";
 export * from "./gen/workfort/combine/v1/app_state_pb.js";
