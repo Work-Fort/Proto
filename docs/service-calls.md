@@ -139,6 +139,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
+| Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
@@ -161,11 +162,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 69 | 31 | 108 |
-| Nexus | 253 | 31 | 54 | 168 |
+| Nexus | 253 | 33 | 55 | 165 |
 | Combine | 138 | 56 | 17 | 65 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 349 | 163 | 414 |
+| **All** | 926 | 351 | 164 | 411 |
 
 ### Flow
 
@@ -723,10 +724,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/rdma/gangs` | None: between nodes of one Nexus cluster, so the same service |
 | DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/rdma/ports` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/remote-devices` | **Missing**: wi_6bc36160 |
+| GET | `/v1/remote-devices` | `RemoteDeviceList` |
 | GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
-| POST | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
-| DELETE | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
+| POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
+| DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
 | GET | `/v1/resources` | **Missing**: wi_6eb6cee3 |
 | GET | `/v1/sd/prometheus` | None: read by Prometheus service discovery |
 | POST | `/v1/state/apply` | **Missing**: wi_6eb6cee3 |

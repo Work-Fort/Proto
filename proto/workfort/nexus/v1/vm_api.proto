@@ -301,9 +301,18 @@ message RemoteDevice {
   string connected_at = 6;
   // Absent when it is free.
   RemoteDeviceLease lease = 7;
+  // Another process on the client's machine holds the device. Advisory: it can
+  // be stale, and a busy device can still be leased.
+  bool busy = 8;
 }
 
-// RemoteDeviceLease is the use of a device by one VM or job.
+// RemoteDeviceList is the answer of GET /v1/remote-devices.
+message RemoteDeviceList {
+  repeated RemoteDevice devices = 1;
+}
+
+// RemoteDeviceLease is the use of a device by one VM or job. It is the answer
+// of POST and PATCH /v1/remote-devices/{id}/lease.
 message RemoteDeviceLease {
   string lease_id = 1;
   string device_id = 2;
@@ -313,6 +322,44 @@ message RemoteDeviceLease {
   string leased_at = 6;
   string expires_at = 7;
   string endpoint = 8;
+  // The device's owner when the owner lent it; empty otherwise.
+  string lent_by = 9;
+  // Most recent stream close on this lease; absent again once a later stream
+  // is ready.
+  RemoteDeviceStreamClose last_stream_close = 10;
+}
+
+// RemoteDeviceStreamClose is why a connection to a leased device ended.
+message RemoteDeviceStreamClose {
+  // For example "busy", "connection closed" or "stream_ready timeout".
+  string reason = 1;
+  // Side that closed it: "client", "tcp" or "bridge".
+  string side = 2;
+  // RFC 3339, UTC.
+  string closed_at = 3;
+}
+
+// LeaseRemoteDeviceRequest is the body of POST /v1/remote-devices/{id}/lease.
+message LeaseRemoteDeviceRequest {
+  // The lease ends when this VM stops or is deleted.
+  string vm_id = 1;
+  // The lease ends when this job ends.
+  string job_id = 2;
+  // Give ttl_sec or expires_at, not both; at most 7 days.
+  int32 ttl_sec = 3;
+  // RFC 3339.
+  string expires_at = 4;
+}
+
+// ExtendRemoteDeviceLeaseRequest is the body of PATCH
+// /v1/remote-devices/{id}/lease. It sets a new expiry.
+message ExtendRemoteDeviceLeaseRequest {
+  // Optional; 409 when it no longer names the device's lease.
+  string lease_id = 1;
+  // Give ttl_sec or expires_at, not both; at most 7 days.
+  int32 ttl_sec = 2;
+  // RFC 3339.
+  string expires_at = 3;
 }
 
 // CreateDriveRequest is the body of POST /v1/drives.
