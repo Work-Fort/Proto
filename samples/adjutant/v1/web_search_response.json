@@ -1,0 +1,1 @@
+{"query":"net/http timeouts","provider":"brave","results":[{"rank":1,"title":"http package - net/http","url":"https://pkg.go.dev/net/http","snippet":"Package http provides HTTP client and server implementations.","provider":"brave"},{"rank":2,"title":"","url":"https://example.com/timeouts","provider":"brave"}]}

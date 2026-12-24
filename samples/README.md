@@ -203,6 +203,10 @@ that have no generated bindings (Scope's Android parser tests,
 | `adjutant/v1/runner_release.json` | `workfort.adjutant.v1.RunnerRelease` (Flow → runner, agent incarnation) |
 | `adjutant/v1/runner_control_status_quiesced.json` | `workfort.adjutant.v1.RunnerControlStatus` (quiesced) |
 | `adjutant/v1/runner_control_status_refused.json` | `workfort.adjutant.v1.RunnerControlStatus` (refused: stale generation) |
+| `adjutant/v1/web_search_response.json` | `workfort.adjutant.v1.WebSearchResponse` (`websearch <query>`; the second result has no title or snippet) |
+| `adjutant/v1/web_search_response_empty.json` | `workfort.adjutant.v1.WebSearchResponse` (nothing found: no `results` key) |
+| `adjutant/v1/web_search_response_error.json` | `workfort.adjutant.v1.WebSearchResponse` (usage error, empty query) |
+| `adjutant/v1/web_search_providers.json` | `workfort.adjutant.v1.WebSearchProviders` (`websearch --providers`; one ready, one without a key) |
 | `nexus/v1/hold_vm_request.json` | `workfort.nexus.v1.HoldVmRequest` (`POST /v1/vms/{id}/hold` or `/interrupt`) |
 | `nexus/v1/release_vm_request.json` | `workfort.nexus.v1.ReleaseVmRequest` (`DELETE /v1/vms/{id}/hold`) |
 | `nexus/v1/vm_event_held.json` | `workfort.nexus.v1.VmEvent` (`vm.held`; typed hold plus the legacy metadata copy) |

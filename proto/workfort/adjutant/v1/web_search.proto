@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package workfort.adjutant.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/adjutant/v1;adjutantv1";
+
+// Output of Adjutant's `websearch` command, one JSON object on stdout and the
+// same for every search provider:
+//
+//   websearch <query>       -> WebSearchResponse
+//   websearch --providers   -> WebSearchProviders
+//
+// Fields marked optional are always written, also when "" or false, so
+// scripts can rely on the key. The wire helpers leave an empty list out:
+// readers must take a missing `results` or `providers` to mean none.
+
+// WebSearchResponse is the answer to one search, or its failure.
+message WebSearchResponse {
+  // The query as searched; "" when the command failed before reading it.
+  // Always written.
+  optional string query = 1;
+  // The provider asked, an open string (for example "brave"). Always written.
+  optional string provider = 2;
+  // In the provider's order. Empty when nothing was found, which is not an
+  // error, and on failure.
+  repeated WebSearchResult results = 3;
+  // Set only on failure.
+  WebSearchError error = 4;
+}
+
+// WebSearchResult is one page found.
+message WebSearchResult {
+  // Position in the provider's order, from 1.
+  int32 rank = 1;
+  // Plain text. Always written.
+  optional string title = 2;
+  string url = 3;
+  // Short plain-text extract; left out when the provider gives none.
+  string snippet = 4;
+  // The provider that returned this result.
+  string provider = 5;
+}
+
+// WebSearchError says why a search failed or a provider is not ready.
+message WebSearchError {
+  // Open: "usage", "key_missing", "key_rejected", "rate_limited",
+  // "unreachable", "timeout", "tool_missing", "provider_error" or
+  // "bad_response".
+  string code = 1;
+  // Adjutant's own text for people; never provider output or a key.
+  string message = 2;
+}
+
+// WebSearchProviders lists the known providers and whether each is set up.
+message WebSearchProviders {
+  repeated WebSearchProvider providers = 1;
+}
+
+// WebSearchProvider is the state of one provider, checked without searching.
+message WebSearchProvider {
+  // As in WebSearchResponse.provider.
+  string name = 1;
+  // Used when the caller names no provider. Always written.
+  optional bool default = 2;
+  // The key and the provider's tool are in place. Always written.
+  optional bool ready = 3;
+  // Why it is not ready; absent when it is.
+  WebSearchError error = 4;
+}

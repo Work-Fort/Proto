@@ -151,6 +151,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range cardSamples(t) {
 		samples[name] = msg
 	}
+	for name, msg := range webSearchSamples() {
+		samples[name] = msg
+	}
 	return samples
 }
 

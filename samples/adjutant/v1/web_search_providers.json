@@ -1,0 +1,1 @@
+{"providers":[{"name":"brave","default":true,"ready":true},{"name":"gemini","default":false,"ready":false,"error":{"code":"key_missing","message":"no key is set up for this provider"}}]}
