@@ -6,6 +6,10 @@
 ///
 /// Pylon's sign-in errors (401) have this body on every path, also where other
 /// errors have their own type, such as RouteError or AppAccessError.
+///
+/// The 500 answers of the route, network policy, endpoint and certificate
+/// settings APIs under /v1 have this body too, not RouteError:
+/// {"error":"internal error"}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AdminError {
     /// Plain-language explanation, for people: the text may change. Never carries
@@ -528,7 +532,8 @@ impl BrowserCheckState {
 // snake_case ProtoJSON.
 //
 // Endpoints (all under Pylon's API, with the caller's sign-in or mTLS
-// identity; operators only):
+// identity; operators only, and some changes need a super admin, see "Who may
+// change what"):
 //
 //    GET    /v1/host-suffix-grants       ListHostSuffixGrantsRequest
 //                                          -> ListHostSuffixGrantsResponse
@@ -553,6 +558,24 @@ impl BrowserCheckState {
 //
 // The caller is always taken from the request's identity, never from a body.
 // Both PUTs can be repeated: they answer 200 whether or not the entry existed.
+//
+// Who may change what
+// -------------------
+// Operators may read everything here and make every change, except these, which
+// need a super admin:
+//
+//    - turning CertificateSettings.public_enabled on
+//    - raising CertificateSettings.public_names_per_week
+//    - changing CertificateSettings.public_directory_url,
+//      internal_directory_url, public_dns_provider or public_dns_zone_id, also
+//      to empty
+//    - turning CertificateSettings.check_http_names off
+//    - removing an internal suffix
+//    - giving a grant the source "public", in a new grant or an existing one
+//
+// Pylon compares a request with what is stored: repeating a stored value isn't
+// a change. An operator who asks for one of these changes gets forbidden, and
+// nothing in the request is applied.
 //
 // Suffixes
 // --------
@@ -581,7 +604,8 @@ impl BrowserCheckState {
 //
 //    code             HTTP  meaning
 //    not_found        404   no such grant or internal suffix to remove
-//    forbidden        403   the caller isn't an operator
+//    forbidden        403   the caller isn't an operator, or is one but the change
+//                           needs a super admin; see "Who may change what"
 //    invalid_route    422   a field is missing or not valid. RouteError.field
 //                           names it (for example "suffix", "sources\[1\]")
 //    stale_revision   409   UpdateCertificateSettingsRequest.base_revision isn't
@@ -628,7 +652,8 @@ pub struct ListHostSuffixGrantsResponse {
     pub next_page_token: ::prost::alloc::string::String,
 }
 /// GrantHostSuffixRequest adds a grant, or replaces the sources of the grant
-/// the project already has for this suffix. Operators only.
+/// the project already has for this suffix. Operators only; giving the grant the
+/// source "public" when it doesn't have it yet needs a super admin.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GrantHostSuffixRequest {
     /// Hive project ID (from the path). Required.
@@ -708,9 +733,12 @@ pub struct AddInternalSuffixResponse {
     #[prost(message, optional, tag="1")]
     pub suffix: ::core::option::Option<InternalSuffix>,
 }
-/// RemoveInternalSuffixRequest removes the mark. Operators only. From then on
-/// the names under the suffix can get public certificates where a grant allows
-/// it, unless another internal suffix covers them.
+/// RemoveInternalSuffixRequest removes the mark. Super admins only. Refused with
+/// invalid_route and RouteError.field "suffix" while a grant that lists "public"
+/// covers names under the suffix, unless another internal suffix still covers
+/// them. The grant's own suffix can be the same, below it or above it. After the
+/// removal, a grant with "public" lets names under the suffix get public
+/// certificates, unless another internal suffix covers them.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoveInternalSuffixRequest {
     /// Exact internal suffix (from the path). Required.
@@ -792,7 +820,8 @@ pub struct GetCertificateSettingsResponse {
 /// absent field is unchanged, and a field that is present but empty, false or
 /// zero sets that value. Pylon checks the settings as they would be after the
 /// update; if they aren't valid, it refuses the request with invalid_route and
-/// changes nothing. Operators only.
+/// changes nothing. Operators only; some changes need a super admin, see "Who
+/// may change what" at the top of this file.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateCertificateSettingsRequest {
     /// Revision the change is based on. Required; a different current revision

@@ -20,6 +20,10 @@ export const file_workfort_pylon_v1_admin_error: GenFile = /*@__PURE__*/
  * Pylon's sign-in errors (401) have this body on every path, also where other
  * errors have their own type, such as RouteError or AppAccessError.
  *
+ * The 500 answers of the route, network policy, endpoint and certificate
+ * settings APIs under /v1 have this body too, not RouteError:
+ * {"error":"internal error"}.
+ *
  * @generated from message workfort.pylon.v1.AdminError
  */
 export type AdminError = Message<"workfort.pylon.v1.AdminError"> & {

@@ -27,6 +27,10 @@ const (
 //
 // Pylon's sign-in errors (401) have this body on every path, also where other
 // errors have their own type, such as RouteError or AppAccessError.
+//
+// The 500 answers of the route, network policy, endpoint and certificate
+// settings APIs under /v1 have this body too, not RouteError:
+// {"error":"internal error"}.
 type AdminError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Plain-language explanation, for people: the text may change. Never carries
