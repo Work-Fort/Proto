@@ -36,12 +36,12 @@ type CardUpdated struct {
 	ChannelUuid string `protobuf:"bytes,4,opt,name=channel_uuid,json=channelUuid,proto3" json:"channel_uuid,omitempty"`
 	// True when the agent closed the card; left out otherwise.
 	Closed bool `protobuf:"varint,5,opt,name=closed,proto3" json:"closed,omitempty"`
-	// ID of the card's message. JSON number.
-	MessageId uint32 `protobuf:"varint,6,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// ID of the card's message. int64: a JSON string when written.
+	MessageId int64 `protobuf:"varint,6,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	// The card's new revision, from 1 (the sent card).
 	Revision uint32 `protobuf:"varint,7,opt,name=revision,proto3" json:"revision,omitempty"`
-	// Number of the card's message in the channel. JSON number.
-	Seq uint32 `protobuf:"varint,8,opt,name=seq,proto3" json:"seq,omitempty"`
+	// Number of the card's message in the channel. int64 for the same reason.
+	Seq int64 `protobuf:"varint,8,opt,name=seq,proto3" json:"seq,omitempty"`
 	// Time of the revision: RFC 3339 text, UTC, whole seconds.
 	UpdatedAt     string `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -113,7 +113,7 @@ func (x *CardUpdated) GetClosed() bool {
 	return false
 }
 
-func (x *CardUpdated) GetMessageId() uint32 {
+func (x *CardUpdated) GetMessageId() int64 {
 	if x != nil {
 		return x.MessageId
 	}
@@ -127,7 +127,7 @@ func (x *CardUpdated) GetRevision() uint32 {
 	return 0
 }
 
-func (x *CardUpdated) GetSeq() uint32 {
+func (x *CardUpdated) GetSeq() int64 {
 	if x != nil {
 		return x.Seq
 	}
@@ -213,17 +213,17 @@ func (x *A2UICard) GetSurfaceId() string {
 // It is not the body of the WebSocket request of the same name.
 type A2UICardAction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// ID to read the stored action with (GET /api/v1/card-actions/{id}). JSON
-	// number.
-	ActionId uint32 `protobuf:"varint,1,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"`
-	// ID of the card's message. JSON number.
-	MessageId uint32 `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// ID to read the stored action with (GET /api/v1/card-actions/{id}).
+	// int64: a JSON string when written.
+	ActionId int64 `protobuf:"varint,1,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"`
+	// ID of the card's message. int64: a JSON string when written.
+	MessageId int64 `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	// Name of the card's action event (for example "approve").
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// Revision of the card the person acted on.
 	Revision uint32 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
-	// Number of the card's message in the channel. JSON number.
-	Seq uint32 `protobuf:"varint,5,opt,name=seq,proto3" json:"seq,omitempty"`
+	// Number of the card's message in the channel. int64 for the same reason.
+	Seq int64 `protobuf:"varint,5,opt,name=seq,proto3" json:"seq,omitempty"`
 	// Open: "fixed" (the card wrote the reply's text) or "bound" (it came from
 	// the data model, where the person may have typed it). Missing on replies
 	// from before Sharkfin recorded it.
@@ -262,14 +262,14 @@ func (*A2UICardAction) Descriptor() ([]byte, []int) {
 	return file_workfort_sharkfin_v1_card_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *A2UICardAction) GetActionId() uint32 {
+func (x *A2UICardAction) GetActionId() int64 {
 	if x != nil {
 		return x.ActionId
 	}
 	return 0
 }
 
-func (x *A2UICardAction) GetMessageId() uint32 {
+func (x *A2UICardAction) GetMessageId() int64 {
 	if x != nil {
 		return x.MessageId
 	}
@@ -290,7 +290,7 @@ func (x *A2UICardAction) GetRevision() uint32 {
 	return 0
 }
 
-func (x *A2UICardAction) GetSeq() uint32 {
+func (x *A2UICardAction) GetSeq() int64 {
 	if x != nil {
 		return x.Seq
 	}
@@ -316,9 +316,9 @@ const file_workfort_sharkfin_v1_card_proto_rawDesc = "" +
 	"\fchannel_uuid\x18\x04 \x01(\tR\vchannelUuid\x12\x16\n" +
 	"\x06closed\x18\x05 \x01(\bR\x06closed\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x06 \x01(\rR\tmessageId\x12\x1a\n" +
+	"message_id\x18\x06 \x01(\x03R\tmessageId\x12\x1a\n" +
 	"\brevision\x18\a \x01(\rR\brevision\x12\x10\n" +
-	"\x03seq\x18\b \x01(\rR\x03seq\x12\x1d\n" +
+	"\x03seq\x18\b \x01(\x03R\x03seq\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\t \x01(\tR\tupdatedAt\"|\n" +
 	"\bA2UICard\x126\n" +
@@ -326,12 +326,12 @@ const file_workfort_sharkfin_v1_card_proto_rawDesc = "" +
 	"\brevision\x18\x02 \x01(\rR\brevision\x12\x1c\n" +
 	"\tsurfaceId\x18\x03 \x01(\tR\tsurfaceId\"\xa2\x01\n" +
 	"\x0eA2UICardAction\x12\x1b\n" +
-	"\taction_id\x18\x01 \x01(\rR\bactionId\x12\x1d\n" +
+	"\taction_id\x18\x01 \x01(\x03R\bactionId\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x02 \x01(\rR\tmessageId\x12\x12\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
 	"\brevision\x18\x04 \x01(\rR\brevision\x12\x10\n" +
-	"\x03seq\x18\x05 \x01(\rR\x03seq\x12\x12\n" +
+	"\x03seq\x18\x05 \x01(\x03R\x03seq\x12\x12\n" +
 	"\x04text\x18\x06 \x01(\tR\x04textBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
 
 var (

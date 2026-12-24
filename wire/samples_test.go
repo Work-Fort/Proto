@@ -215,9 +215,7 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range channelSamples() {
 		samples[name] = msg
 	}
-	for name, msg := range cardSamples(t) {
-		samples[name] = msg
-	}
+	// Not cardSamples: those files are what Sharkfin sends (card_test.go).
 	for name, msg := range webSearchSamples() {
 		samples[name] = msg
 	}

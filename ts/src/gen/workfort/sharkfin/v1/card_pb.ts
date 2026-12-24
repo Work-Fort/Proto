@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/card.proto.
  */
 export const file_workfort_sharkfin_v1_card: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9jYXJkLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSLPAQoLQ2FyZFVwZGF0ZWQSLAoEY2FyZBgBIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkEg8KB2NoYW5uZWwYAiABKAkSFAoMY2hhbm5lbF90eXBlGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRIOCgZjbG9zZWQYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoDRIQCghyZXZpc2lvbhgHIAEoDRILCgNzZXEYCCABKA0SEgoKdXBkYXRlZF9hdBgJIAEoCSJdCghBMlVJQ2FyZBIsCghtZXNzYWdlcxgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSEAoIcmV2aXNpb24YAiABKA0SEQoJc3VyZmFjZUlkGAMgASgJInIKDkEyVUlDYXJkQWN0aW9uEhEKCWFjdGlvbl9pZBgBIAEoDRISCgptZXNzYWdlX2lkGAIgASgNEgwKBG5hbWUYAyABKAkSEAoIcmV2aXNpb24YBCABKA0SCwoDc2VxGAUgASgNEgwKBHRleHQYBiABKAlCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct]);
+  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9jYXJkLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSLPAQoLQ2FyZFVwZGF0ZWQSLAoEY2FyZBgBIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkEg8KB2NoYW5uZWwYAiABKAkSFAoMY2hhbm5lbF90eXBlGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRIOCgZjbG9zZWQYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoAxIQCghyZXZpc2lvbhgHIAEoDRILCgNzZXEYCCABKAMSEgoKdXBkYXRlZF9hdBgJIAEoCSJdCghBMlVJQ2FyZBIsCghtZXNzYWdlcxgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSEAoIcmV2aXNpb24YAiABKA0SEQoJc3VyZmFjZUlkGAMgASgJInIKDkEyVUlDYXJkQWN0aW9uEhEKCWFjdGlvbl9pZBgBIAEoAxISCgptZXNzYWdlX2lkGAIgASgDEgwKBG5hbWUYAyABKAkSEAoIcmV2aXNpb24YBCABKA0SCwoDc2VxGAUgASgDEgwKBHRleHQYBiABKAlCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct]);
 
 /**
  * CardUpdated is the `card.updated` WebSocket event (the `d` of the frame),
@@ -56,11 +56,11 @@ export type CardUpdated = Message<"workfort.sharkfin.v1.CardUpdated"> & {
   closed: boolean;
 
   /**
-   * ID of the card's message. JSON number.
+   * ID of the card's message. int64: a JSON string when written.
    *
-   * @generated from field: uint32 message_id = 6;
+   * @generated from field: int64 message_id = 6;
    */
-  messageId: number;
+  messageId: bigint;
 
   /**
    * The card's new revision, from 1 (the sent card).
@@ -70,11 +70,11 @@ export type CardUpdated = Message<"workfort.sharkfin.v1.CardUpdated"> & {
   revision: number;
 
   /**
-   * Number of the card's message in the channel. JSON number.
+   * Number of the card's message in the channel. int64 for the same reason.
    *
-   * @generated from field: uint32 seq = 8;
+   * @generated from field: int64 seq = 8;
    */
-  seq: number;
+  seq: bigint;
 
   /**
    * Time of the revision: RFC 3339 text, UTC, whole seconds.
@@ -137,19 +137,19 @@ export const A2UICardSchema: GenMessage<A2UICard> = /*@__PURE__*/
  */
 export type A2UICardAction = Message<"workfort.sharkfin.v1.A2UICardAction"> & {
   /**
-   * ID to read the stored action with (GET /api/v1/card-actions/{id}). JSON
-   * number.
+   * ID to read the stored action with (GET /api/v1/card-actions/{id}).
+   * int64: a JSON string when written.
    *
-   * @generated from field: uint32 action_id = 1;
+   * @generated from field: int64 action_id = 1;
    */
-  actionId: number;
+  actionId: bigint;
 
   /**
-   * ID of the card's message. JSON number.
+   * ID of the card's message. int64: a JSON string when written.
    *
-   * @generated from field: uint32 message_id = 2;
+   * @generated from field: int64 message_id = 2;
    */
-  messageId: number;
+  messageId: bigint;
 
   /**
    * Name of the card's action event (for example "approve").
@@ -166,11 +166,11 @@ export type A2UICardAction = Message<"workfort.sharkfin.v1.A2UICardAction"> & {
   revision: number;
 
   /**
-   * Number of the card's message in the channel. JSON number.
+   * Number of the card's message in the channel. int64 for the same reason.
    *
-   * @generated from field: uint32 seq = 5;
+   * @generated from field: int64 seq = 5;
    */
-  seq: number;
+  seq: bigint;
 
   /**
    * Open: "fixed" (the card wrote the reply's text) or "bound" (it came from

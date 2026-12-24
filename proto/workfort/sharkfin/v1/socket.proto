@@ -101,8 +101,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //
 //   message.new             PresenceMessageNotice
 //
-// IDs and seqs are int64, except in CardUpdated: ProtoJSON writes a string and
-// reads both the JSON number Sharkfin sends today and a string.
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string.
 
 // SocketFrame is one frame, in either direction.
 message SocketFrame {
