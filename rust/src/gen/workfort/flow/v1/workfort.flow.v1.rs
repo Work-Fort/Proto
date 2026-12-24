@@ -4,8 +4,8 @@
 /// need the calling user's action.
 ///
 /// The action badge is due_soon_count when it is set, else total_count. The
-/// {"type": "badge", "count": <n>} frame on the /v1/notifications/subscribe
-/// WebSocket stream carries the same number. Flow sends the frame again when
+/// NotificationBadge frame on the /v1/notifications/subscribe WebSocket stream
+/// carries the same number. Flow sends the frame again when
 /// the number changes, also when only time has passed: an item that enters the
 /// window (now reaches due_at - badge_due_within) updates the badge without any
 /// change to the item. A change of the preference updates it too.
@@ -838,6 +838,45 @@ pub struct MilestoneCompleted {
     pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
     #[prost(message, optional, tag="10")]
     pub occurred_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+// The frames of the GET /v1/notifications/subscribe WebSocket stream. Each is
+// one JSON text message, a flat object without a oneof wrapper, because
+// existing readers tell frames apart by a top-level "type":
+//
+//    type        message
+//    (absent)    workfort.common.v1.Notification
+//    "dismiss"   workfort.common.v1.NotificationDismissed
+//    "badge"     NotificationBadge
+//    "ping"      NotificationKeepalive
+//    "pong"      NotificationKeepalive (client to Flow)
+//
+// Read "type" first, then decode the message. Ignore a frame with an unknown
+// type. A sender always sets "type" on the messages below.
+
+/// NotificationBadge is the frame with the number for the user's action badge:
+/// {"type": "badge", "count": 3}. Flow sends it after the replay on connect and
+/// again whenever the number changes. It is not a notification: it has no ID
+/// and does not move the position a client resumes from.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NotificationBadge {
+    /// Frame discriminator, always "badge".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// ActionSummary.due_soon_count when that is set, else
+    /// ActionSummary.total_count. Never negative. Optional so 0, which clears the
+    /// badge, is still sent; a frame without it is malformed.
+    #[prost(int32, optional, tag="2")]
+    pub count: ::core::option::Option<i32>,
+}
+/// NotificationKeepalive is the frame that keeps the stream open. Flow sends
+/// {"type": "ping"} every ping_interval and the client answers
+/// {"type": "pong"}. Flow closes a stream that is silent for pong_timeout; any
+/// message from the client counts.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NotificationKeepalive {
+    /// Frame discriminator, "ping" or "pong".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
 }
 // Per-user preferences: Flow stores them for the calling user, so every client
 // of that user gets the same behaviour.

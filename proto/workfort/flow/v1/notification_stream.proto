@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// The frames of the GET /v1/notifications/subscribe WebSocket stream. Each is
+// one JSON text message, a flat object without a oneof wrapper, because
+// existing readers tell frames apart by a top-level "type":
+//
+//   type        message
+//   (absent)    workfort.common.v1.Notification
+//   "dismiss"   workfort.common.v1.NotificationDismissed
+//   "badge"     NotificationBadge
+//   "ping"      NotificationKeepalive
+//   "pong"      NotificationKeepalive (client to Flow)
+//
+// Read "type" first, then decode the message. Ignore a frame with an unknown
+// type. A sender always sets "type" on the messages below.
+
+// NotificationBadge is the frame with the number for the user's action badge:
+// {"type": "badge", "count": 3}. Flow sends it after the replay on connect and
+// again whenever the number changes. It is not a notification: it has no ID
+// and does not move the position a client resumes from.
+message NotificationBadge {
+  // Frame discriminator, always "badge".
+  string type = 1;
+  // ActionSummary.due_soon_count when that is set, else
+  // ActionSummary.total_count. Never negative. Optional so 0, which clears the
+  // badge, is still sent; a frame without it is malformed.
+  optional int32 count = 2;
+}
+
+// NotificationKeepalive is the frame that keeps the stream open. Flow sends
+// {"type": "ping"} every ping_interval and the client answers
+// {"type": "pong"}. Flow closes a stream that is silent for pong_timeout; any
+// message from the client counts.
+message NotificationKeepalive {
+  // Frame discriminator, "ping" or "pong".
+  string type = 1;
+}
