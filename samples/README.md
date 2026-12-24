@@ -124,10 +124,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/create_app_launch_request_route.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by ticket route) |
 | `pylon/v1/create_app_launch_request_app.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (by project and app, with a digest) |
 | `pylon/v1/create_app_launch_request_test_build.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (a build that isn't live, for testing) |
+| `pylon/v1/create_app_launch_request_slot.json` | `workfort.pylon.v1.CreateAppLaunchRequest` (with an app state slot) |
 | `pylon/v1/create_app_launch_response.json` | `workfort.pylon.v1.CreateAppLaunchResponse` (made-up ticket) |
 | `pylon/v1/redeem_app_ticket_request.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (made-up ticket) |
 | `pylon/v1/redeem_app_ticket_request_reload.json` | `workfort.pylon.v1.RedeemAppTicketRequest` (reloaded launch page: empty ticket, session cookie) |
 | `pylon/v1/redeem_app_ticket_response.json` | `workfort.pylon.v1.RedeemAppTicketResponse` (static bundle metadata) |
+| `pylon/v1/redeem_app_ticket_response_slot.json` | `workfort.pylon.v1.RedeemAppTicketResponse` (session bound to an app state slot) |
 | `pylon/v1/redeem_app_ticket_response_service.json` | `workfort.pylon.v1.RedeemAppTicketResponse` (service endpoint: title only) |
 | `pylon/v1/app_access_error_ticket_invalid.json` | `workfort.pylon.v1.AppAccessError` (`403`) |
 | `pylon/v1/app_access_error_people_only.json` | `workfort.pylon.v1.AppAccessError` (`403`, not a person) |

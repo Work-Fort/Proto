@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/app_access.proto.
  */
 export const file_workfort_pylon_v1_app_access: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9weWxvbi92MS9hcHBfYWNjZXNzLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSJeChZDcmVhdGVBcHBMYXVuY2hSZXF1ZXN0EhAKCHJvdXRlX2lkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSDgoGYXBwX2lkGAMgASgJEg4KBmRpZ2VzdBgEIAEoCSJ4ChdDcmVhdGVBcHBMYXVuY2hSZXNwb25zZRISCgpsYXVuY2hfdXJsGAEgASgJEhIKCmFwcF9kb21haW4YAiABKAkSNQoRdGlja2V0X2V4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIigKFlJlZGVlbUFwcFRpY2tldFJlcXVlc3QSDgoGdGlja2V0GAEgASgJIm4KF1JlZGVlbUFwcFRpY2tldFJlc3BvbnNlEhMKC2VudHJ5X3BvaW50GAEgASgJEg0KBXRpdGxlGAIgASgJEi8KCGNvbnRyb2xzGAMgAygLMh0ud29ya2ZvcnQucHlsb24udjEuQXBwQ29udHJvbCIrCgpBcHBDb250cm9sEg0KBWlucHV0GAEgASgJEg4KBmFjdGlvbhgCIAEoCSIvCg5BcHBBY2Nlc3NFcnJvchIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3B5bG9uL3YxO3B5bG9udjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9weWxvbi92MS9hcHBfYWNjZXNzLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSJvChZDcmVhdGVBcHBMYXVuY2hSZXF1ZXN0EhAKCHJvdXRlX2lkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSDgoGYXBwX2lkGAMgASgJEg4KBmRpZ2VzdBgEIAEoCRIPCgdzbG90X2lkGAUgASgJIngKF0NyZWF0ZUFwcExhdW5jaFJlc3BvbnNlEhIKCmxhdW5jaF91cmwYASABKAkSEgoKYXBwX2RvbWFpbhgCIAEoCRI1ChF0aWNrZXRfZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKAoWUmVkZWVtQXBwVGlja2V0UmVxdWVzdBIOCgZ0aWNrZXQYASABKAkifwoXUmVkZWVtQXBwVGlja2V0UmVzcG9uc2USEwoLZW50cnlfcG9pbnQYASABKAkSDQoFdGl0bGUYAiABKAkSLwoIY29udHJvbHMYAyADKAsyHS53b3JrZm9ydC5weWxvbi52MS5BcHBDb250cm9sEg8KB3Nsb3RfaWQYBCABKAkiKwoKQXBwQ29udHJvbBINCgVpbnB1dBgBIAEoCRIOCgZhY3Rpb24YAiABKAkiLwoOQXBwQWNjZXNzRXJyb3ISDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * CreateAppLaunchRequest asks Pylon to open an app for the signed-in user.
@@ -70,6 +70,19 @@ export type CreateAppLaunchRequest = Message<"workfort.pylon.v1.CreateAppLaunchR
    * @generated from field: string digest = 4;
    */
   digest: string;
+
+  /**
+   * ID of the app state slot this launch reads and writes: AppStateSlot.id,
+   * under the same rules as AppStateGrant.slot_id in Combine's
+   * app_state_runtime.proto. Opaque: compare for equality only. Optional;
+   * empty means no app state, and the session's app state calls get not_found.
+   * Pylon stores it with the session when the ticket is redeemed. Naming a
+   * slot gives no access to it, and the user always comes from the sign-in.
+   * See "App state" at the top of this file.
+   *
+   * @generated from field: string slot_id = 5;
+   */
+  slotId: string;
 };
 
 /**
@@ -166,7 +179,8 @@ export const RedeemAppTicketRequestSchema: GenMessage<RedeemAppTicketRequest> = 
  * store recorded for the build the session is served from (the bundle's launch
  * metadata), covered by its digest. For a service endpoint, entry_point is
  * empty, title is the route's display name and controls are empty. An app's
- * team supplies these values: show them as plain text, never as HTML.
+ * team supplies these values: show them as plain text, never as HTML. slot_id
+ * is not app metadata: it comes from the launch.
  *
  * @generated from message workfort.pylon.v1.RedeemAppTicketResponse
  */
@@ -196,6 +210,19 @@ export type RedeemAppTicketResponse = Message<"workfort.pylon.v1.RedeemAppTicket
    * @generated from field: repeated workfort.pylon.v1.AppControl controls = 3;
    */
   controls: AppControl[];
+
+  /**
+   * ID of the app state slot the session is bound to, from
+   * CreateAppLaunchRequest.slot_id. Empty when the launch named none: the app
+   * has no app state then. The launch page sends the value it got here with
+   * every app state write, and Pylon refuses a write that names another slot
+   * than the session's. On a reload this is the slot of the origin's current
+   * session, which a later launch in another tab may have changed. See "App
+   * state" at the top of this file.
+   *
+   * @generated from field: string slot_id = 4;
+   */
+  slotId: string;
 };
 
 /**

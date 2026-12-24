@@ -55,7 +55,15 @@ type CreateAppLaunchRequest struct {
 	// "Test builds" at the top of this file. Must be empty for a route to a
 	// service endpoint, which has no build: a non-empty digest there gets
 	// invalid_request.
-	Digest        string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
+	Digest string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
+	// ID of the app state slot this launch reads and writes: AppStateSlot.id,
+	// under the same rules as AppStateGrant.slot_id in Combine's
+	// app_state_runtime.proto. Opaque: compare for equality only. Optional;
+	// empty means no app state, and the session's app state calls get not_found.
+	// Pylon stores it with the session when the ticket is redeemed. Naming a
+	// slot gives no access to it, and the user always comes from the sign-in.
+	// See "App state" at the top of this file.
+	SlotId        string `protobuf:"bytes,5,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -114,6 +122,13 @@ func (x *CreateAppLaunchRequest) GetAppId() string {
 func (x *CreateAppLaunchRequest) GetDigest() string {
 	if x != nil {
 		return x.Digest
+	}
+	return ""
+}
+
+func (x *CreateAppLaunchRequest) GetSlotId() string {
+	if x != nil {
+		return x.SlotId
 	}
 	return ""
 }
@@ -258,7 +273,8 @@ func (x *RedeemAppTicketRequest) GetTicket() string {
 // store recorded for the build the session is served from (the bundle's launch
 // metadata), covered by its digest. For a service endpoint, entry_point is
 // empty, title is the route's display name and controls are empty. An app's
-// team supplies these values: show them as plain text, never as HTML.
+// team supplies these values: show them as plain text, never as HTML. slot_id
+// is not app metadata: it comes from the launch.
 type RedeemAppTicketResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path in the bundle of the page to open (for example "index.html"),
@@ -271,7 +287,15 @@ type RedeemAppTicketResponse struct {
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
 	// Controls to show the user, in display order. Left out of ProtoJSON when
 	// empty.
-	Controls      []*AppControl `protobuf:"bytes,3,rep,name=controls,proto3" json:"controls,omitempty"`
+	Controls []*AppControl `protobuf:"bytes,3,rep,name=controls,proto3" json:"controls,omitempty"`
+	// ID of the app state slot the session is bound to, from
+	// CreateAppLaunchRequest.slot_id. Empty when the launch named none: the app
+	// has no app state then. The launch page sends the value it got here with
+	// every app state write, and Pylon refuses a write that names another slot
+	// than the session's. On a reload this is the slot of the origin's current
+	// session, which a later launch in another tab may have changed. See "App
+	// state" at the top of this file.
+	SlotId        string `protobuf:"bytes,4,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -325,6 +349,13 @@ func (x *RedeemAppTicketResponse) GetControls() []*AppControl {
 		return x.Controls
 	}
 	return nil
+}
+
+func (x *RedeemAppTicketResponse) GetSlotId() string {
+	if x != nil {
+		return x.SlotId
+	}
+	return ""
 }
 
 // AppControl describes one control in plain text.
@@ -442,13 +473,14 @@ var File_workfort_pylon_v1_app_access_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_app_access_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/pylon/v1/app_access.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x01\n" +
+	"\"workfort/pylon/v1/app_access.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x01\n" +
 	"\x16CreateAppLaunchRequest\x12\x19\n" +
 	"\broute_id\x18\x01 \x01(\tR\arouteId\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x02 \x01(\tR\tprojectId\x12\x15\n" +
 	"\x06app_id\x18\x03 \x01(\tR\x05appId\x12\x16\n" +
-	"\x06digest\x18\x04 \x01(\tR\x06digest\"\x9f\x01\n" +
+	"\x06digest\x18\x04 \x01(\tR\x06digest\x12\x17\n" +
+	"\aslot_id\x18\x05 \x01(\tR\x06slotId\"\x9f\x01\n" +
 	"\x17CreateAppLaunchResponse\x12\x1d\n" +
 	"\n" +
 	"launch_url\x18\x01 \x01(\tR\tlaunchUrl\x12\x1d\n" +
@@ -456,12 +488,13 @@ const file_workfort_pylon_v1_app_access_proto_rawDesc = "" +
 	"app_domain\x18\x02 \x01(\tR\tappDomain\x12F\n" +
 	"\x11ticket_expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0fticketExpiresAt\"0\n" +
 	"\x16RedeemAppTicketRequest\x12\x16\n" +
-	"\x06ticket\x18\x01 \x01(\tR\x06ticket\"\x8b\x01\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket\"\xa4\x01\n" +
 	"\x17RedeemAppTicketResponse\x12\x1f\n" +
 	"\ventry_point\x18\x01 \x01(\tR\n" +
 	"entryPoint\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x129\n" +
-	"\bcontrols\x18\x03 \x03(\v2\x1d.workfort.pylon.v1.AppControlR\bcontrols\":\n" +
+	"\bcontrols\x18\x03 \x03(\v2\x1d.workfort.pylon.v1.AppControlR\bcontrols\x12\x17\n" +
+	"\aslot_id\x18\x04 \x01(\tR\x06slotId\":\n" +
 	"\n" +
 	"AppControl\x12\x14\n" +
 	"\x05input\x18\x01 \x01(\tR\x05input\x12\x16\n" +

@@ -45,6 +45,32 @@
 // DNS or wildcard certificates needs fixed hosts. Per-user or per-build labels
 // could be added later as a new route field (additive).
 //
+// Two tabs: there is one session per origin per browser, and the latest
+// launch wins. All tabs on the origin share the session cookie, so redeeming a
+// second launch of the app moves every open tab to the new session, with its
+// user, build and app state slot. A tab opened by the earlier launch isn't
+// told. See "App state" below for how its writes are kept out of the new slot.
+//
+// App state
+// ---------
+// CreateAppLaunchRequest.slot_id names the one app state slot (AppStateSlot in
+// Combine's app_state.proto) the launched app reads and writes. Pylon keeps it
+// with the launch, stores it with the session when the ticket is redeemed, and
+// fills in AppStateGrant.slot_id from the session on every app state call. The
+// user in that grant comes from the sign-in the launch was made with.
+//
+//    - Access: naming a slot gives no access to it. Combine checks on every
+//      call that the slot is this user's and of the build the session is served
+//      from; any mismatch is not_found.
+//    - No slot: a session launched without slot_id has no app state, and its
+//      app state calls get not_found (AppStateError in app_state.proto).
+//    - Two tabs: RedeemAppTicketResponse.slot_id tells the launch page which
+//      slot the session is bound to. The page keeps that value and sends it
+//      with every write. Pylon refuses a write whose slot ID isn't the
+//      session's, so a tab left over from an earlier launch can't write into
+//      the slot of a later one. The value sent is only compared, never used to
+//      choose the slot.
+//
 // Test builds
 // -----------
 // The live build of an app is the digest of its ticket route's static bundle
@@ -186,6 +212,15 @@ pub struct CreateAppLaunchRequest {
     /// invalid_request.
     #[prost(string, tag="4")]
     pub digest: ::prost::alloc::string::String,
+    /// ID of the app state slot this launch reads and writes: AppStateSlot.id,
+    /// under the same rules as AppStateGrant.slot_id in Combine's
+    /// app_state_runtime.proto. Opaque: compare for equality only. Optional;
+    /// empty means no app state, and the session's app state calls get not_found.
+    /// Pylon stores it with the session when the ticket is redeemed. Naming a
+    /// slot gives no access to it, and the user always comes from the sign-in.
+    /// See "App state" at the top of this file.
+    #[prost(string, tag="5")]
+    pub slot_id: ::prost::alloc::string::String,
 }
 /// CreateAppLaunchResponse says where to open the app.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -237,7 +272,8 @@ pub struct RedeemAppTicketRequest {
 /// store recorded for the build the session is served from (the bundle's launch
 /// metadata), covered by its digest. For a service endpoint, entry_point is
 /// empty, title is the route's display name and controls are empty. An app's
-/// team supplies these values: show them as plain text, never as HTML.
+/// team supplies these values: show them as plain text, never as HTML. slot_id
+/// is not app metadata: it comes from the launch.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RedeemAppTicketResponse {
     /// Path in the bundle of the page to open (for example "index.html"),
@@ -254,6 +290,15 @@ pub struct RedeemAppTicketResponse {
     /// empty.
     #[prost(message, repeated, tag="3")]
     pub controls: ::prost::alloc::vec::Vec<AppControl>,
+    /// ID of the app state slot the session is bound to, from
+    /// CreateAppLaunchRequest.slot_id. Empty when the launch named none: the app
+    /// has no app state then. The launch page sends the value it got here with
+    /// every app state write, and Pylon refuses a write that names another slot
+    /// than the session's. On a reload this is the slot of the origin's current
+    /// session, which a later launch in another tab may have changed. See "App
+    /// state" at the top of this file.
+    #[prost(string, tag="4")]
+    pub slot_id: ::prost::alloc::string::String,
 }
 /// AppControl describes one control in plain text.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
