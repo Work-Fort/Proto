@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/job_list.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Named server settings (source: Nexus
+// scheduler/internal/infra/httpapi/states.go and engine_states.go, and
+// scheduler/internal/service/states.go and engine_states.go). A state is what
+// the model server runs while the queue is empty. An engine state is what a job
+// may name in its server block. Times are RFC 3339 text.
+//
+// REST (Nexus scheduler):
+//   GET    /v1/states                        -> ListServerStatesResponse
+//   GET    /v1/states/{name}                 -> ServerState
+//   PUT    /v1/states/{name}                 SetServerStateRequest
+//                                            -> SetServerStateResponse
+//   DELETE /v1/states/{name}                 -> RemoveServerStateResponse
+//   POST   /v1/state/apply                   no request body
+//                                            -> ApplyServerStateResponse
+//   POST   /v1/state/default                 no request body
+//                                            -> SetDefaultServerStateResponse
+//   POST   /v1/state/import                  ImportServerStatesRequest
+//                                            -> ImportServerStatesResponse
+//   GET    /v1/state/changes                 -> ListServerStateChangesResponse
+//   GET    /v1/engine-states                 -> ListEngineStatesResponse
+//   GET    /v1/engine-states/{name}          -> EngineState
+//   PUT    /v1/engine-states/{name}          SetEngineStateRequest
+//                                            -> SetEngineStateResponse
+//   DELETE /v1/engine-states/{name}          -> RemoveEngineStateResponse
+//   POST   /v1/engine-states/{name}/verify   no request body -> EngineState
+//   POST   /v1/engine-states/{name}/resolve  ResolveEngineStateRequest
+//                                            -> ResolveEngineStateResponse
+
+// ServerState is a named state of the model server.
+message ServerState {
+  string name = 1;
+  string description = 2;
+  // See SubmitJobRequest.server.
+  google.protobuf.Value server = 3;
+  string created_at = 4;
+  string updated_at = 5;
+  // Hash of the import that made the state, if one did.
+  string seed = 6;
+  // The state is the default, is installed, and is as its import made it.
+  bool default = 7;
+  bool installed = 8;
+  bool from_seed = 9;
+  // Of the unit, and what the unit asks for. Empty when render_error is set.
+  string sha256 = 10;
+  int32 slots = 11;
+  int32 context = 12;
+  string image = 13;
+  string render_error = 14;
+  // Open code of why the state could not be installed.
+  string failed_code = 15;
+
+  // Only in the answer of GET /v1/states/{name}: the unit, its diff against the
+  // baseline, and the baseline's hash.
+  string unit = 16;
+  string diff = 17;
+  string baseline_sha256 = 18;
+}
+
+// ListServerStatesResponse is one page of states, by name.
+message ListServerStatesResponse {
+  repeated ServerState states = 1;
+  // On all pages.
+  int32 total = 2;
+  // Names, as in QueueState: default_state, installed_state, state_wanted and
+  // state_when_idle.
+  string default = 3;
+  string installed = 4;
+  string wanted = 5;
+  string when_idle = 6;
+}
+
+// SetServerStateRequest creates or replaces a state. Nexus refuses a key it does
+// not know.
+message SetServerStateRequest {
+  // One line.
+  string description = 1;
+  // Required. "baseline", or an object as in SubmitJobRequest.server without an
+  // engine.
+  google.protobuf.Value server = 2;
+  // Only in an import, where it is required. PUT takes the name from the path.
+  string name = 3;
+}
+
+message SetServerStateResponse {
+  ServerState state = 1;
+  // False: replaced.
+  bool created = 2;
+  // The state is installed, so the server restarts now.
+  bool restarts_now = 3;
+}
+
+message RemoveServerStateResponse {
+  // Name of the state.
+  string removed = 1;
+}
+
+// ApplyServerStateResponse says what applying a state does.
+message ApplyServerStateResponse {
+  // Empty for the baseline.
+  string state = 1;
+  // It is installed now.
+  bool applying = 2;
+  // It is installed when the queue is next empty.
+  bool when_idle = 3;
+  // The server restarts for it.
+  bool restarts = 4;
+  // It is the default.
+  bool default = 5;
+}
+
+message SetDefaultServerStateResponse {
+  // Empty for the baseline.
+  string default = 1;
+  // The machine changes to it now, not after the queue's work.
+  bool restarts_now = 2;
+  // State that was applied by hand and stays until the next job; "-" is the
+  // baseline.
+  string applied = 3;
+}
+
+// ImportServerStatesRequest adds states without changing the ones that were
+// changed by hand, unless the query says replace.
+message ImportServerStatesRequest {
+  repeated SetServerStateRequest states = 1;
+  // Name of the default state; empty for the baseline. Absent: not changed.
+  optional string default = 2;
+}
+
+message ImportServerStatesResponse {
+  repeated ImportedServerState states = 1;
+  // "set", "kept", or empty when the request had no default.
+  string default = 2;
+}
+
+// ImportedServerState is what an import did with one state.
+message ImportedServerState {
+  string name = 1;
+  // "created", "updated", "replaced", "unchanged" or "skipped".
+  string outcome = 2;
+  // For "skipped": "exists", "changed" or "removed".
+  string why = 3;
+}
+
+// ListServerStateChangesResponse is the latest changes, newest first.
+message ListServerStateChangesResponse {
+  repeated ServerStateChange changes = 1;
+}
+
+message ServerStateChange {
+  string at = 1;
+  // "installed", "failed", "baseline", "job", "default", "created", "changed",
+  // "removed" or "queued".
+  string kind = 2;
+  // Names. Empty for the baseline and for a job's settings.
+  string from = 3;
+  string to = 4;
+  // Who asked; "queue" for Nexus itself.
+  string by = 5;
+  // Job that took the machine.
+  string job = 6;
+  // Open code of why a state could not be installed.
+  string code = 7;
+}
+
+// EngineState is a named setting of an engine.
+message EngineState {
+  string name = 1;
+  string description = 2;
+  // Object that names the engine. See SubmitJobRequest.server.
+  google.protobuf.Value server = 3;
+  // Of server.
+  string hash = 4;
+  string created_at = 5;
+  string updated_at = 6;
+  // Unset before the first check.
+  EngineStateCheck verify = 7;
+  // The machine has the engine.
+  bool engine_configured = 8;
+  string image = 9;
+  // Pending and paused jobs that use the state.
+  int32 pending_jobs = 10;
+}
+
+// EngineStateCheck is the last check of an engine state on the machine.
+message EngineStateCheck {
+  string at = 1;
+  bool ok = 2;
+  repeated string problems = 3;
+}
+
+// ListEngineStatesResponse is one page of engine states, by name.
+message ListEngineStatesResponse {
+  repeated EngineState states = 1;
+  // On all pages.
+  int32 total = 2;
+}
+
+// SetEngineStateRequest creates or replaces an engine state. Nexus refuses a key
+// it does not know.
+message SetEngineStateRequest {
+  // One line.
+  string description = 1;
+  // Required. Object that names the engine.
+  google.protobuf.Value server = 2;
+}
+
+message SetEngineStateResponse {
+  EngineState state = 1;
+  // False: replaced.
+  bool created = 2;
+}
+
+message RemoveEngineStateResponse {
+  // Name of the engine state.
+  string removed = 1;
+}
+
+// ResolveEngineStateRequest is what a job would change in the engine state. No
+// body: nothing. null in flags, env or config removes a setting.
+message ResolveEngineStateRequest {
+  string image_tag = 1;
+  google.protobuf.Struct flags = 2;
+  google.protobuf.Struct env = 3;
+  google.protobuf.Struct config = 4;
+  string models_dir = 5;
+  int32 memory_gib = 6;
+  // {image_tag, flags?}.
+  google.protobuf.Struct worker = 7;
+}
+
+// ResolveEngineStateResponse is what a job gets.
+message ResolveEngineStateResponse {
+  string name = 1;
+  // EngineState.hash.
+  string hash = 2;
+  // The changes, as Nexus understood them.
+  google.protobuf.Struct overrides = 3;
+  // Unset, like render, when there are problems.
+  google.protobuf.Value server = 4;
+  JobRender render = 5;
+  // Why a job would be refused.
+  repeated string problems = 6;
+  // What would make a job fail later.
+  repeated string warnings = 7;
+}

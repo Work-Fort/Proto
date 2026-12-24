@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Bundles: tools, scripts and inputs that are staged on a node for its jobs
+// (source: Nexus scheduler/internal/infra/httpapi/bundles.go,
+// scheduler/internal/infra/bundles and scheduler/internal/service/bundles.go).
+//
+// REST (Nexus scheduler):
+//   GET    /v1/bundles              -> ListStagedBundlesResponse
+//   GET    /v1/bundles/{name}       -> StagedBundle
+//   PUT    /v1/bundles/{name}       a file or an archive, not JSON
+//                                   -> StagedBundle
+//   DELETE /v1/bundles/{name}       no bodies
+//   POST   /v1/bundles/{name}/sync  SyncStagedBundleRequest, or no body
+//                                   -> SyncStagedBundleResponse
+
+message ListStagedBundlesResponse {
+  repeated StagedBundle bundles = 1;
+}
+
+// StagedBundle is a directory of files on a node.
+message StagedBundle {
+  string name = 1;
+  // On the node.
+  string path = 2;
+  // Relative to path.
+  repeated string files = 3;
+  int64 size_bytes = 4;
+  // Of the whole bundle.
+  string sha256 = 5;
+  // RFC 3339.
+  string updated_at = 6;
+}
+
+// SyncStagedBundleRequest copies a bundle to other nodes.
+message SyncStagedBundleRequest {
+  // Node names. Empty: every peer.
+  repeated string peers = 1;
+}
+
+message SyncStagedBundleResponse {
+  repeated StagedBundleSyncResult results = 1;
+}
+
+// StagedBundleSyncResult is the copy to one node.
+message StagedBundleSyncResult {
+  string peer = 1;
+  string url = 2;
+  bool ok = 3;
+  // The bundle on the peer, when ok.
+  StagedBundle bundle = 4;
+  // Why it failed.
+  string error = 5;
+}

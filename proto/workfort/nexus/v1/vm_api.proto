@@ -484,6 +484,9 @@ message NodeMemoryClaims {
   double kept_gib = 8;
   int32 workspaces = 9;
   double free_gib = 10;
+  // Most that main-lane jobs and builds may claim. 0: no such pool.
+  double models_pool_gib = 11;
+  double builds_pool_gib = 12;
 }
 
 // ReplayWebhookResponse is the answer (202) of POST
