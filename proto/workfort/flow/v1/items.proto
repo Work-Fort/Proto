@@ -135,6 +135,9 @@ message WorkItemRow {
   // include=subject, and missing when the item is not at a gate or the gate
   // has no subject.
   ApprovalSubject subject = 24;
+  // Tags of the item: at most 10 unique strings, sorted, each matching
+  // ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+  repeated string tags = 25;
 }
 
 // WorkItemPullRequest is the pull request and Combine branch of a work item.

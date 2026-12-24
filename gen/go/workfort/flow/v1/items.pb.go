@@ -367,7 +367,10 @@ type WorkItemRow struct {
 	// ItemGate.subject. Set only when the request asks for it with
 	// include=subject, and missing when the item is not at a gate or the gate
 	// has no subject.
-	Subject       *ApprovalSubject `protobuf:"bytes,24,opt,name=subject,proto3" json:"subject,omitempty"`
+	Subject *ApprovalSubject `protobuf:"bytes,24,opt,name=subject,proto3" json:"subject,omitempty"`
+	// Tags of the item: at most 10 unique strings, sorted, each matching
+	// ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+	Tags          []string `protobuf:"bytes,25,rep,name=tags,proto3" json:"tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -570,6 +573,13 @@ func (x *WorkItemRow) GetSubject() *ApprovalSubject {
 	return nil
 }
 
+func (x *WorkItemRow) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
 // WorkItemPullRequest is the pull request and Combine branch of a work item.
 type WorkItemPullRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -701,7 +711,7 @@ const file_workfort_flow_v1_items_proto_rawDesc = "" +
 	"\x17SearchWorkItemsResponse\x123\n" +
 	"\x05items\x18\x01 \x03(\v2\x1d.workfort.flow.v1.WorkItemRowR\x05items\x12\x19\n" +
 	"\x05total\x18\x02 \x01(\x05H\x00R\x05total\x88\x01\x01B\b\n" +
-	"\x06_total\"\xec\x06\n" +
+	"\x06_total\"\x80\a\n" +
 	"\vWorkItemRow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1f\n" +
@@ -734,7 +744,8 @@ const file_workfort_flow_v1_items_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x125\n" +
 	"\x02pr\x18\x17 \x01(\v2%.workfort.flow.v1.WorkItemPullRequestR\x02pr\x12;\n" +
-	"\asubject\x18\x18 \x01(\v2!.workfort.flow.v1.ApprovalSubjectR\asubjectB\x0e\n" +
+	"\asubject\x18\x18 \x01(\v2!.workfort.flow.v1.ApprovalSubjectR\asubject\x12\x12\n" +
+	"\x04tags\x18\x19 \x03(\tR\x04tagsB\x0e\n" +
 	"\f_is_terminal\"\xc9\x01\n" +
 	"\x13WorkItemPullRequest\x12\x14\n" +
 	"\x05forge\x18\x01 \x01(\tR\x05forge\x12\x12\n" +

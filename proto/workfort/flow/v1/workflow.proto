@@ -35,6 +35,9 @@ message WorkItemRef {
   // Sort rank within the milestone or bucket; lower sorts first. A JSON
   // string in ProtoJSON.
   int64 rank = 12;
+  // Tags of the item: at most 10 unique strings, sorted, each matching
+  // ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+  repeated string tags = 13;
 }
 
 // WorkItemTransitioned is the `work_item.transitioned` event.

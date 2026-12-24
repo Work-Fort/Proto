@@ -670,6 +670,10 @@ pub struct WorkItemRow {
     /// has no subject.
     #[prost(message, optional, tag="24")]
     pub subject: ::core::option::Option<ApprovalSubject>,
+    /// Tags of the item: at most 10 unique strings, sorted, each matching
+    /// ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+    #[prost(string, repeated, tag="25")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// WorkItemPullRequest is the pull request and Combine branch of a work item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1159,6 +1163,10 @@ pub struct WorkItemRef {
     /// string in ProtoJSON.
     #[prost(int64, tag="12")]
     pub rank: i64,
+    /// Tags of the item: at most 10 unique strings, sorted, each matching
+    /// ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+    #[prost(string, repeated, tag="13")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// WorkItemTransitioned is the `work_item.transitioned` event.
 #[derive(Clone, PartialEq, ::prost::Message)]

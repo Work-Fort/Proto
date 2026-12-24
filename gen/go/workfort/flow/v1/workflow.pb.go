@@ -45,7 +45,10 @@ type WorkItemRef struct {
 	Bucket string `protobuf:"bytes,11,opt,name=bucket,proto3" json:"bucket,omitempty"`
 	// Sort rank within the milestone or bucket; lower sorts first. A JSON
 	// string in ProtoJSON.
-	Rank          int64 `protobuf:"varint,12,opt,name=rank,proto3" json:"rank,omitempty"`
+	Rank int64 `protobuf:"varint,12,opt,name=rank,proto3" json:"rank,omitempty"`
+	// Tags of the item: at most 10 unique strings, sorted, each matching
+	// ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+	Tags          []string `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -162,6 +165,13 @@ func (x *WorkItemRef) GetRank() int64 {
 		return x.Rank
 	}
 	return 0
+}
+
+func (x *WorkItemRef) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
 }
 
 // WorkItemTransitioned is the `work_item.transitioned` event.
@@ -327,7 +337,7 @@ var File_workfort_flow_v1_workflow_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_workflow_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/flow/v1/workflow.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xeb\x03\n" +
+	"\x1fworkfort/flow/v1/workflow.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xff\x03\n" +
 	"\vWorkItemRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -343,7 +353,8 @@ const file_workfort_flow_v1_workflow_proto_rawDesc = "" +
 	"\fmilestone_id\x18\n" +
 	" \x01(\tR\vmilestoneId\x12\x16\n" +
 	"\x06bucket\x18\v \x01(\tR\x06bucket\x12\x12\n" +
-	"\x04rank\x18\f \x01(\x03R\x04rank\x1a9\n" +
+	"\x04rank\x18\f \x01(\x03R\x04rank\x12\x12\n" +
+	"\x04tags\x18\r \x03(\tR\x04tags\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x85\x06\n" +

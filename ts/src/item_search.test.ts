@@ -2,7 +2,13 @@ import { fromJsonString, type DescMessage } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { SearchWorkItemsRequestSchema, SearchWorkItemsResponseSchema, toWireJson } from "./index.js";
+import {
+  SearchWorkItemsRequestSchema,
+  SearchWorkItemsResponseSchema,
+  WorkItemRefSchema,
+  fromWireJson,
+  toWireJson,
+} from "./index.js";
 
 const sample = (name: string) =>
   readFileSync(new URL(`../../samples/${name}`, import.meta.url), "utf8");
@@ -31,5 +37,19 @@ describe("item search by gate subject", () => {
     expect(res.total).toBe(1);
     expect(res.items[0]?.subject?.kind).toBe("container-image-deploy");
     expect(res.items[0]?.subject?.digest).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe("work item tags", () => {
+  it("round-trips rows with and without tags", () => {
+    const res = read(SearchWorkItemsResponseSchema, "flow/v1/search_work_items_response_tags.json");
+    expect(res.items.map((row) => row.tags)).toEqual([["docs", "ga", "web-ui"], []]);
+  });
+
+  it("round-trips a WorkItemRef with and without tags", () => {
+    const tagged = { id: "wi_1", tags: ["docs", "ga"] };
+    expect(toWireJson(WorkItemRefSchema, fromWireJson(WorkItemRefSchema, tagged))).toEqual(tagged);
+    const bare = fromWireJson(WorkItemRefSchema, { id: "wi_1", tags: [] });
+    expect(toWireJson(WorkItemRefSchema, bare)).toEqual({ id: "wi_1" });
   });
 });
