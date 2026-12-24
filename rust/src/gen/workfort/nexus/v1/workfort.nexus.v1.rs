@@ -4133,7 +4133,8 @@ pub struct ResolveEngineStateResponse {
     pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 // How the machine's time was used (source: Nexus
-// scheduler/internal/service/usage.go, usage_summary.go and usage_backfill.go).
+// scheduler/internal/service/usage_report.go, usage_export.go and
+// usage_backfill.go).
 // Usage of cloud pools is in cloud.proto. Suffixes: _s is seconds, wh is
 // watt-hours, approx is the part that rests on estimated intervals.
 //
