@@ -29,6 +29,7 @@ export * from "./gen/workfort/flow/v1/project_pb.js";
 export * from "./gen/workfort/flow/v1/item_api_pb.js";
 export * from "./gen/workfort/flow/v1/item_comments_pb.js";
 export * from "./gen/workfort/flow/v1/worker_pb.js";
+export * from "./gen/workfort/flow/v1/worker_job_pb.js";
 export * from "./gen/workfort/flow/v1/agent_provider_pb.js";
 export * from "./gen/workfort/flow/v1/milestone_api_pb.js";
 export * from "./gen/workfort/flow/v1/schedule_api_pb.js";
