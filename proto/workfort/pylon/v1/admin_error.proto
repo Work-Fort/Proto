@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// AdminError is the JSON body of a refused or failed call under /api/admin/.
+// The HTTP status gives the kind of error; there is no code. An unknown path is
+// a plain-text 404, without this body.
+//
+// Pylon's sign-in errors (401) have this body on every path, also where other
+// errors have their own type, such as RouteError or AppAccessError.
+message AdminError {
+  // Plain-language explanation, for people: the text may change. Never carries
+  // secrets.
+  string error = 1;
+  // Path of Pylon's DiscoveryResponse, which says where to sign in. Only set
+  // with a 401 for a request without an Authorization header.
+  string discovery_url = 2;
+}

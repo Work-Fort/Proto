@@ -245,6 +245,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/create_admin_endpoint_request.json` | `workfort.pylon.v1.AdminEndpoint` (`POST /api/admin/endpoints`) |
 | `pylon/v1/admin_endpoint.json` | `workfort.pylon.v1.AdminEndpoint` (`201`) |
 | `pylon/v1/list_admin_endpoints_response.json` | `workfort.pylon.v1.ListAdminEndpointsResponse` (`GET /api/admin/endpoints`) |
+| `pylon/v1/admin_error.json` | `workfort.pylon.v1.AdminError` (`403` of a call under `/api/admin/`) |
+| `pylon/v1/admin_error_sign_in.json` | `workfort.pylon.v1.AdminError` (`401`, no `Authorization` header) |
 | `pylon/v1/pylon_health.json` | `workfort.pylon.v1.PylonHealth` (`GET /v1/health`, degraded, `218`) |
 | `pylon/v1/pylon_health_minimal.json` | `workfort.pylon.v1.PylonHealth` (healthy, without version or services) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |

@@ -210,8 +210,8 @@ services' calls and the calls of web UIs and CLIs are listed together.
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
 are not bodies and mostly have no type. "Missing" names the work item that adds the
-type; a few of these may turn out to have no JSON body. Error answers and the pages
-that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
+type; a few of these may turn out to have no JSON body. Error answers are not listed
+per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.json`).
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
@@ -1121,6 +1121,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/ws` | `SocketFrame`; [`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto) lists the type of each `d` (WebSocket frames) |
 
 ### Pylon
+
+Errors of the calls under `/api/admin/`, and sign-in errors (`401`) on every path, are
+`AdminError` ([`admin_error.proto`](../proto/workfort/pylon/v1/admin_error.proto)).
 
 | Method | Path | Type, or why none |
 | --- | --- | --- |

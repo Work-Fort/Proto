@@ -78,6 +78,10 @@ func pylonAdminSamples() map[string]proto.Message {
 		"pylon/v1/list_admin_endpoints_response.json": &pylonv1.ListAdminEndpointsResponse{
 			Endpoints: []*pylonv1.AdminEndpoint{endpoint},
 		},
+		"pylon/v1/admin_error.json": &pylonv1.AdminError{Error: "forbidden"},
+		"pylon/v1/admin_error_sign_in.json": &pylonv1.AdminError{
+			Error: "authentication required", DiscoveryUrl: "/api/discovery",
+		},
 		"pylon/v1/pylon_health.json": &pylonv1.PylonHealth{
 			Status: "degraded", Version: proto.String("v1.2.3"),
 			Checks: []*pylonv1.PylonHealthCheck{
@@ -128,6 +132,9 @@ func TestPylonAdminReadsTodaysBodies(t *testing.T) {
 		{`{"grants":[],"bootstrap_admins":[]}`, &pylonv1.ListPolicyGrantsResponse{}, `{}`},
 		{`{"members":[]}`, &pylonv1.ListPolicyGroupMembersResponse{}, `{}`},
 		{`{"endpoints":[]}`, &pylonv1.ListAdminEndpointsResponse{}, `{}`},
+		{`{"error":"forbidden"}`, &pylonv1.AdminError{}, `{"error":"forbidden"}`},
+		{`{"discovery_url":"/api/discovery","error":"authentication required"}`,
+			&pylonv1.AdminError{}, `{"error":"authentication required","discovery_url":"/api/discovery"}`},
 		{`{"status":"healthy","checks":[],"services":{"total":0,"connected":0}}`,
 			&pylonv1.PylonHealth{}, `{"status":"healthy","services":{}}`},
 	} {
