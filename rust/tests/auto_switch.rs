@@ -20,11 +20,26 @@ fn samples_round_trip() {
         panic!("want two agents, got {list:?}");
     };
     assert!(listed.switching && !listed.off_list);
-    assert!(listed.accounts[0].usable && listed.accounts[0].reason.is_empty());
-    assert!(!listed.accounts[1].usable && !listed.accounts[1].reason.is_empty());
+    assert_eq!(listed.accounts[0].usable, Some(true));
+    assert!(listed.accounts[0].reason.is_empty());
+    assert_eq!(listed.accounts[1].usable, Some(false));
+    assert!(!listed.accounts[1].reason.is_empty());
     assert!(moved.off_list && !moved.switching);
 
     assert!(sample("list_auto_switch_agents_response_empty.json")
         .agents
         .is_empty());
+}
+
+#[test]
+fn usable_false_is_written_and_missing_stays_unset() {
+    let list = sample("list_auto_switch_agents_response.json");
+    let json = to_wire_json(&list).unwrap();
+    assert!(json.contains(r#""usable":false"#), "{json}");
+
+    // An older Hive.
+    let old: ListAutoSwitchAgentsResponse =
+        from_wire_json(r#"{"agents":[{"id":"agt_1","accounts":[{"account":"main"}]}]}"#).unwrap();
+    assert_eq!(old.agents[0].accounts[0].usable, None);
+    assert!(!to_wire_json(&old).unwrap().contains("usable"));
 }

@@ -17,8 +17,9 @@ message AutoSwitchTarget {
   string account = 1;
   // The model listed for the account. Empty: none is listed.
   string model = 2;
-  // A switch to this account can work now.
-  bool usable = 3;
+  // A switch to this account can work now. Hive always sends it, false
+  // included. A missing value comes from an older Hive: treat it as usable.
+  optional bool usable = 3;
   // Why the account isn't usable, as text for people. Empty when it is.
   string reason = 4;
 }

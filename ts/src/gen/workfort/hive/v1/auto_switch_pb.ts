@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/auto_switch.proto.
  */
 export const file_workfort_hive_v1_auto_switch: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL2F1dG9fc3dpdGNoLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIlIKEEF1dG9Td2l0Y2hUYXJnZXQSDwoHYWNjb3VudBgBIAEoCRINCgVtb2RlbBgCIAEoCRIOCgZ1c2FibGUYAyABKAgSDgoGcmVhc29uGAQgASgJIqYBCg9BdXRvU3dpdGNoQWdlbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhY2NvdW50GAMgASgJEg0KBW1vZGVsGAQgASgJEhEKCXN3aXRjaGluZxgFIAEoCBIQCghvZmZfbGlzdBgGIAEoCBI0CghhY2NvdW50cxgHIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuQXV0b1N3aXRjaFRhcmdldCJRChxMaXN0QXV0b1N3aXRjaEFnZW50c1Jlc3BvbnNlEjEKBmFnZW50cxgBIAMoCzIhLndvcmtmb3J0LmhpdmUudjEuQXV0b1N3aXRjaEFnZW50QjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
+  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL2F1dG9fc3dpdGNoLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxImIKEEF1dG9Td2l0Y2hUYXJnZXQSDwoHYWNjb3VudBgBIAEoCRINCgVtb2RlbBgCIAEoCRITCgZ1c2FibGUYAyABKAhIAIgBARIOCgZyZWFzb24YBCABKAlCCQoHX3VzYWJsZSKmAQoPQXV0b1N3aXRjaEFnZW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHYWNjb3VudBgDIAEoCRINCgVtb2RlbBgEIAEoCRIRCglzd2l0Y2hpbmcYBSABKAgSEAoIb2ZmX2xpc3QYBiABKAgSNAoIYWNjb3VudHMYByADKAsyIi53b3JrZm9ydC5oaXZlLnYxLkF1dG9Td2l0Y2hUYXJnZXQiUQocTGlzdEF1dG9Td2l0Y2hBZ2VudHNSZXNwb25zZRIxCgZhZ2VudHMYASADKAsyIS53b3JrZm9ydC5oaXZlLnYxLkF1dG9Td2l0Y2hBZ2VudEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw");
 
 /**
  * AutoSwitchTarget is one account in an agent's auto switch list.
@@ -31,11 +31,12 @@ export type AutoSwitchTarget = Message<"workfort.hive.v1.AutoSwitchTarget"> & {
   model: string;
 
   /**
-   * A switch to this account can work now.
+   * A switch to this account can work now. Hive always sends it, false
+   * included. A missing value comes from an older Hive: treat it as usable.
    *
-   * @generated from field: bool usable = 3;
+   * @generated from field: optional bool usable = 3;
    */
-  usable: boolean;
+  usable?: boolean | undefined;
 
   /**
    * Why the account isn't usable, as text for people. Empty when it is.

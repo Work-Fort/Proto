@@ -3025,7 +3025,7 @@ impl serde::Serialize for AutoSwitchTarget {
         if !self.model.is_empty() {
             len += 1;
         }
-        if self.usable {
+        if self.usable.is_some() {
             len += 1;
         }
         if !self.reason.is_empty() {
@@ -3038,8 +3038,8 @@ impl serde::Serialize for AutoSwitchTarget {
         if !self.model.is_empty() {
             struct_ser.serialize_field("model", &self.model)?;
         }
-        if self.usable {
-            struct_ser.serialize_field("usable", &self.usable)?;
+        if let Some(v) = self.usable.as_ref() {
+            struct_ser.serialize_field("usable", v)?;
         }
         if !self.reason.is_empty() {
             struct_ser.serialize_field("reason", &self.reason)?;
@@ -3133,7 +3133,7 @@ impl<'de> serde::Deserialize<'de> for AutoSwitchTarget {
                             if usable__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("usable"));
                             }
-                            usable__ = Some(map_.next_value()?);
+                            usable__ = map_.next_value()?;
                         }
                         GeneratedField::Reason => {
                             if reason__.is_some() {
@@ -3149,7 +3149,7 @@ impl<'de> serde::Deserialize<'de> for AutoSwitchTarget {
                 Ok(AutoSwitchTarget {
                     account: account__.unwrap_or_default(),
                     model: model__.unwrap_or_default(),
-                    usable: usable__.unwrap_or_default(),
+                    usable: usable__,
                     reason: reason__.unwrap_or_default(),
                 })
             }

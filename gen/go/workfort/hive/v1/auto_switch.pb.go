@@ -27,8 +27,9 @@ type AutoSwitchTarget struct {
 	Account string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
 	// The model listed for the account. Empty: none is listed.
 	Model string `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`
-	// A switch to this account can work now.
-	Usable bool `protobuf:"varint,3,opt,name=usable,proto3" json:"usable,omitempty"`
+	// A switch to this account can work now. Hive always sends it, false
+	// included. A missing value comes from an older Hive: treat it as usable.
+	Usable *bool `protobuf:"varint,3,opt,name=usable,proto3,oneof" json:"usable,omitempty"`
 	// Why the account isn't usable, as text for people. Empty when it is.
 	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -80,8 +81,8 @@ func (x *AutoSwitchTarget) GetModel() string {
 }
 
 func (x *AutoSwitchTarget) GetUsable() bool {
-	if x != nil {
-		return x.Usable
+	if x != nil && x.Usable != nil {
+		return *x.Usable
 	}
 	return false
 }
@@ -244,12 +245,13 @@ var File_workfort_hive_v1_auto_switch_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_auto_switch_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/hive/v1/auto_switch.proto\x12\x10workfort.hive.v1\"r\n" +
+	"\"workfort/hive/v1/auto_switch.proto\x12\x10workfort.hive.v1\"\x82\x01\n" +
 	"\x10AutoSwitchTarget\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x14\n" +
-	"\x05model\x18\x02 \x01(\tR\x05model\x12\x16\n" +
-	"\x06usable\x18\x03 \x01(\bR\x06usable\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xde\x01\n" +
+	"\x05model\x18\x02 \x01(\tR\x05model\x12\x1b\n" +
+	"\x06usable\x18\x03 \x01(\bH\x00R\x06usable\x88\x01\x01\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reasonB\t\n" +
+	"\a_usable\"\xde\x01\n" +
 	"\x0fAutoSwitchAgent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -294,6 +296,7 @@ func file_workfort_hive_v1_auto_switch_proto_init() {
 	if File_workfort_hive_v1_auto_switch_proto != nil {
 		return
 	}
+	file_workfort_hive_v1_auto_switch_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -20,6 +20,22 @@ describe("auto switch agents", () => {
     }
   });
 
+  it("keeps usable false, and tells it from a missing value", () => {
+    const usable = (json: string) => {
+      const list = fromJsonString(ListAutoSwitchAgentsResponseSchema, json);
+      const again = fromJsonString(
+        ListAutoSwitchAgentsResponseSchema,
+        JSON.stringify(toWireJson(ListAutoSwitchAgentsResponseSchema, list)),
+      );
+      return again.agents[0]?.accounts.map((a) => a.usable);
+    };
+    expect(usable(sample("list_auto_switch_agents_response.json"))).toEqual([true, false]);
+    // An older Hive.
+    expect(usable('{"agents":[{"id":"agt_1","accounts":[{"account":"main"}]}]}')).toEqual([
+      undefined,
+    ]);
+  });
+
   it("reads a missing off_list as false", () => {
     const { agents } = fromJsonString(
       ListAutoSwitchAgentsResponseSchema,

@@ -821,9 +821,10 @@ pub struct AutoSwitchTarget {
     /// The model listed for the account. Empty: none is listed.
     #[prost(string, tag="2")]
     pub model: ::prost::alloc::string::String,
-    /// A switch to this account can work now.
-    #[prost(bool, tag="3")]
-    pub usable: bool,
+    /// A switch to this account can work now. Hive always sends it, false
+    /// included. A missing value comes from an older Hive: treat it as usable.
+    #[prost(bool, optional, tag="3")]
+    pub usable: ::core::option::Option<bool>,
     /// Why the account isn't usable, as text for people. Empty when it is.
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,

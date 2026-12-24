@@ -15,13 +15,13 @@ func autoSwitchSamples() map[string]proto.Message {
 			{
 				Id: "agt_1", Name: "docs-lead", Account: "main", Model: "model-a", Switching: true,
 				Accounts: []*hivev1.AutoSwitchTarget{
-					{Account: "main", Model: "model-a", Usable: true},
-					{Account: "spare", Reason: `unknown account "spare"`},
+					{Account: "main", Model: "model-a", Usable: proto.Bool(true)},
+					{Account: "spare", Usable: proto.Bool(false), Reason: `unknown account "spare"`},
 				},
 			},
 			{
 				Id: "agt_2", Name: "web-lead", Account: "by-hand", Model: "model-b", OffList: true,
-				Accounts: []*hivev1.AutoSwitchTarget{{Account: "main", Model: "model-a", Usable: true}},
+				Accounts: []*hivev1.AutoSwitchTarget{{Account: "main", Model: "model-a", Usable: proto.Bool(true)}},
 			},
 		}},
 		"hive/v1/list_auto_switch_agents_response_empty.json": &hivev1.ListAutoSwitchAgentsResponse{},
@@ -38,7 +38,7 @@ func TestHiveAutoSwitchAgentsReadsHiveBodies(t *testing.T) {
 			`{"id":"agt_2","name":"web-lead","account":"main","model":"model-a","switching":false,"off_list":false,"accounts":[]}]}`,
 		&list,
 		`{"agents":[`+
-			`{"id":"agt_1","name":"docs-lead","account":"by-hand","model":"model-b","switching":true,"off_list":true,"accounts":[{"account":"main","model":"model-a","usable":true},{"account":"spare","reason":"not mounted"}]},`+
+			`{"id":"agt_1","name":"docs-lead","account":"by-hand","model":"model-b","switching":true,"off_list":true,"accounts":[{"account":"main","model":"model-a","usable":true},{"account":"spare","usable":false,"reason":"not mounted"}]},`+
 			`{"id":"agt_2","name":"web-lead","account":"main","model":"model-a"}]}`)
 
 	// A Hive from before off_list.
@@ -46,6 +46,14 @@ func TestHiveAutoSwitchAgentsReadsHiveBodies(t *testing.T) {
 	decodeReencode(t, `{"agents":[{"id":"agt_1","switching":false}]}`, &old, `{"agents":[{"id":"agt_1"}]}`)
 	if old.GetAgents()[0].GetOffList() {
 		t.Error("a missing off_list must mean false")
+	}
+
+	// An older Hive that doesn't send usable: unset, not false.
+	var noUsable hivev1.ListAutoSwitchAgentsResponse
+	decodeReencode(t, `{"agents":[{"id":"agt_1","accounts":[{"account":"main"}]}]}`, &noUsable,
+		`{"agents":[{"id":"agt_1","accounts":[{"account":"main"}]}]}`)
+	if noUsable.GetAgents()[0].GetAccounts()[0].Usable != nil {
+		t.Error("a missing usable must stay unset")
 	}
 
 	var none hivev1.ListAutoSwitchAgentsResponse
