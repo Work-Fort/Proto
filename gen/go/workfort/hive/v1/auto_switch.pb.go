@@ -30,7 +30,10 @@ type AutoSwitchTarget struct {
 	// A switch to this account can work now. Hive always sends it, false
 	// included. A missing value comes from an older Hive: treat it as usable.
 	Usable *bool `protobuf:"varint,3,opt,name=usable,proto3,oneof" json:"usable,omitempty"`
-	// Why the account isn't usable, as text for people. Empty when it is.
+	// A note for people. When usable is false, it says why. When usable is true,
+	// it may say something about the account, for example that the agent is
+	// already on it. A non-empty reason doesn't mean the account is unusable:
+	// read usable for that.
 	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

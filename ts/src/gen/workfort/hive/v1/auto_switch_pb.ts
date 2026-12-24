@@ -39,7 +39,10 @@ export type AutoSwitchTarget = Message<"workfort.hive.v1.AutoSwitchTarget"> & {
   usable?: boolean | undefined;
 
   /**
-   * Why the account isn't usable, as text for people. Empty when it is.
+   * A note for people. When usable is false, it says why. When usable is true,
+   * it may say something about the account, for example that the agent is
+   * already on it. A non-empty reason doesn't mean the account is unusable:
+   * read usable for that.
    *
    * @generated from field: string reason = 4;
    */
