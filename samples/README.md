@@ -156,13 +156,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/notification_keepalive_ping.json` | `workfort.flow.v1.NotificationKeepalive` (Flow → client) |
 | `flow/v1/notification_keepalive_pong.json` | `workfort.flow.v1.NotificationKeepalive` (client → Flow) |
 | `flow/v1/workflow_instance.json` | `workfort.flow.v1.WorkflowInstance` (`GET /v1/instances/{id}`) |
-| `flow/v1/update_workflow_instance_request.json` | `workfort.flow.v1.UpdateWorkflowInstanceRequest` (`PATCH /v1/instances/{id}`: lists that replace the old ones) |
+| `flow/v1/update_workflow_instance_request.json` | `workfort.flow.v1.UpdateWorkflowInstanceRequest` (`PATCH /v1/instances/{id}`: lists that replace the old ones, a move to another team and out of the project) |
 | `flow/v1/item_worker.json` | `workfort.flow.v1.ItemWorker` (`GET /v1/items/{id}/worker`) |
 | `flow/v1/rule_run.json` | `workfort.flow.v1.RuleRun` (one entry of `GET /v1/instances/{id}/rule-runs`: succeeded with a warning after a retry) |
 | `flow/v1/run_worker_job_request.json` | `workfort.flow.v1.RunWorkerJobRequest` (`POST /v1/items/{id}/jobs`: every field set) |
 | `flow/v1/run_worker_job_request_minimal.json` | `workfort.flow.v1.RunWorkerJobRequest` (the item's branch and the first profile) |
 | `flow/v1/worker_job.json` | `workfort.flow.v1.WorkerJob` (`GET /v1/items/{id}/jobs/{job_id}`: succeeded, with an artifact) |
 | `flow/v1/list_worker_jobs_response.json` | `workfort.flow.v1.ListWorkerJobsResponse` (`GET /v1/items/{id}/jobs`: a finished job, one that Nexus refused and one being submitted) |
+| `flow/v1/runtime_agent_started.json` | `workfort.flow.v1.RuntimeAgentResponse` (`POST /v1/runtime/agents/{id}/start`: no `was_running`) |
+| `flow/v1/runtime_agent_stopped.json` | `workfort.flow.v1.RuntimeAgentResponse` (`POST /v1/runtime/agents/{id}/stop`: the container was running) |
+| `flow/v1/runtime_agent_stopped_not_running.json` | `workfort.flow.v1.RuntimeAgentResponse` (stop of a container that wasn't running: `false` is sent) |
 | `flow/v1/flow_policy_document.json` | `workfort.flow.v1.FlowPolicyDocument` (`GET /v1/policy`) |
 | `nexus/v1/job_finished_sink_receipt.json` | `workfort.nexus.v1.JobFinished` (with an output sink receipt) |
 | `nexus/v1/job_output_sink.json` | `workfort.nexus.v1.JobOutputSink` |

@@ -705,6 +705,14 @@ pub struct UpdateWorkflowInstanceRequest {
     /// Replaces all. Elements are strings.
     #[prost(message, optional, tag="8")]
     pub accepts_items_from: ::core::option::Option<::pbjson_types::ListValue>,
+    /// Team ID to move the instance to. Unset leaves it unchanged; "" is rejected
+    /// with 400.
+    #[prost(string, optional, tag="9")]
+    pub team_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Project ID or key to move the instance to. Unset leaves it unchanged; ""
+    /// takes the instance out of its project.
+    #[prost(string, optional, tag="10")]
+    pub project_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// InstanceRule runs actions when a trigger happens and its filter passes, once
 /// per trigger event, as the instance's service identity.
@@ -3289,6 +3297,10 @@ pub struct RuntimeAgentResponse {
     /// Readable error, safe to show.
     #[prost(string, tag="5")]
     pub error: ::prost::alloc::string::String,
+    /// Set by stop only: whether the container was running when the stop was
+    /// requested. Absent from a Flow that doesn't report it.
+    #[prost(bool, optional, tag="6")]
+    pub was_running: ::core::option::Option<bool>,
 }
 /// Schedule is a centrally managed heartbeat. Exactly one of cron_expr,
 /// interval or run_at is normally set.

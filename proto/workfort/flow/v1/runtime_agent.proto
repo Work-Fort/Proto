@@ -69,4 +69,7 @@ message RuntimeAgentResponse {
   int32 retry_after_seconds = 4;
   // Readable error, safe to show.
   string error = 5;
+  // Set by stop only: whether the container was running when the stop was
+  // requested. Absent from a Flow that doesn't report it.
+  optional bool was_running = 6;
 }

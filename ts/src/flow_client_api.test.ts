@@ -36,6 +36,16 @@ describe("Flow endpoints of its web UI and CLI", () => {
     expect(toWireJson(UpdateWorkflowInstanceRequestSchema, cleared)).toEqual({ rules: [], ui_config: null });
   });
 
+  it("tells a missing team_id or project_id from an empty one", () => {
+    const missing = fromWireJson(UpdateWorkflowInstanceRequestSchema, {});
+    expect(missing.teamId).toBeUndefined();
+    expect(missing.projectId).toBeUndefined();
+    const empty = fromWireJson(UpdateWorkflowInstanceRequestSchema, { team_id: "", project_id: "" });
+    expect(empty.teamId).toBe("");
+    expect(empty.projectId).toBe("");
+    expect(toWireJson(UpdateWorkflowInstanceRequestSchema, empty)).toEqual({ team_id: "", project_id: "" });
+  });
+
   it("reads today's work_save key", () => {
     const w = fromWireJson(ItemWorkerSchema, { work_save: { stop_id: "stop_1", pushed: true } });
     expect(w.workPush?.pushed).toBe(true);
