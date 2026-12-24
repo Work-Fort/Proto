@@ -18,7 +18,9 @@ import {
   PromoteWebBundleResponseSchema,
   SetWebBundleVisibilityRequestSchema,
   SetWebBundleVisibilityResponseSchema,
+  WebBundleChannelKind,
   WebBundleErrorSchema,
+  WebBundlePromotionSchema,
   WebBundleReleaseTargetSchema,
   WorkItemGateSchema,
   fromWireJson,
@@ -74,6 +76,7 @@ describe("web bundles", () => {
       [PromoteWebBundleResponseSchema, "combine/v1/promote_web_bundle_response.json"],
       [WebBundleErrorSchema, "combine/v1/web_bundle_error_stale_revision.json"],
       [WebBundleErrorSchema, "combine/v1/web_bundle_error_job_conflict.json"],
+      [WebBundleErrorSchema, "combine/v1/web_bundle_error_test_channel.json"],
       [GetWebBundleVisibilityRequestSchema, "combine/v1/get_web_bundle_visibility_request.json"],
       [GetWebBundleVisibilityResponseSchema, "combine/v1/get_web_bundle_visibility_response.json"],
       [
@@ -81,6 +84,10 @@ describe("web bundles", () => {
         "combine/v1/get_web_bundle_visibility_response_default.json",
       ],
       [SetWebBundleVisibilityRequestSchema, "combine/v1/set_web_bundle_visibility_request.json"],
+      [
+        SetWebBundleVisibilityRequestSchema,
+        "combine/v1/set_web_bundle_visibility_request_kind.json",
+      ],
       [SetWebBundleVisibilityResponseSchema, "combine/v1/set_web_bundle_visibility_response.json"],
       [ListPromotedWebBundlesRequestSchema, "combine/v1/list_promoted_web_bundles_request.json"],
       [
@@ -165,6 +172,36 @@ describe("web bundles", () => {
     expect(all.projectIds).toEqual([]);
     expect(all.teamIds).toEqual(["team_moose", "team_elk"]);
     expect(fromWireJson(ListPromotedWebBundlesRequestSchema, {}).allProjects).toBe(false);
+  });
+
+  it("carries the kind of a channel", () => {
+    const [entry] = read(
+      ListPromotedWebBundlesResponseSchema,
+      "combine/v1/list_promoted_web_bundles_response.json",
+    ).bundles;
+    expect(entry?.promotion?.kind).toBe(WebBundleChannelKind.RELEASE);
+    const setting = read(
+      GetWebBundleVisibilityResponseSchema,
+      "combine/v1/get_web_bundle_visibility_response_default.json",
+    ).visibility;
+    expect(setting?.kind).toBe(WebBundleChannelKind.TEST);
+    const change = read(
+      SetWebBundleVisibilityRequestSchema,
+      "combine/v1/set_web_bundle_visibility_request_kind.json",
+    );
+    expect(change.kind).toBe(WebBundleChannelKind.TEST);
+
+    // Missing, or added later: unspecified, never release.
+    const older = read(
+      SetWebBundleVisibilityRequestSchema,
+      "combine/v1/set_web_bundle_visibility_request.json",
+    );
+    expect(older.kind).toBe(WebBundleChannelKind.UNSPECIFIED);
+    const later = fromWireJson(WebBundlePromotionSchema, { kind: "WEB_BUNDLE_CHANNEL_KIND_LATER" });
+    expect(later.kind).toBe(WebBundleChannelKind.UNSPECIFIED);
+
+    const refused = read(WebBundleErrorSchema, "combine/v1/web_bundle_error_test_channel.json");
+    expect(refused.code).toBe("test_channel");
   });
 
   it("returns the existing receipt with job_conflict", () => {

@@ -3192,6 +3192,8 @@ pub struct CurrentUser {
 //    no_receipt      422   promotion target without a receipt for the same
 //                          project, app, source SHA and digest
 //    stale_revision  409   expected_prior_revision isn't the current revision
+//    test_channel    409   the change would leave a channel both a test channel
+//                          and signed_in; nothing is changed
 //
 // A caller without access to a project gets the service's usual permission
 // error, not one of these codes. For an upload that is 403 forbidden, and an
@@ -3429,10 +3431,6 @@ pub struct WebBundleReceipt {
     #[prost(string, tag="7")]
     pub app_id: ::prost::alloc::string::String,
 }
-// ---------------------------------------------------------------------------
-// Promotion: which build of an app is live on a channel. Flow decides,
-// Combine stores.
-
 /// WebBundleReleaseTarget is everything a promotion is approved for. Flow
 /// saves it when a work item enters the gate (workfort.flow.v1.WorkItemGate)
 /// and sends exactly the same target to Combine after approval.
@@ -3499,6 +3497,10 @@ pub struct WebBundlePromotion {
     /// renamed. See "App ID and the deprecated game_id" above.
     #[prost(string, tag="8")]
     pub app_id: ::prost::alloc::string::String,
+    /// Kind of the channel. Combine always fills it in. Read unspecified or
+    /// unknown as test, never as release.
+    #[prost(enumeration="WebBundleChannelKind", tag="9")]
+    pub kind: i32,
 }
 /// PromoteWebBundleRequest makes a build live on a channel. Rollback is the
 /// same request with an older build. Repeating the request that made the
@@ -3529,6 +3531,8 @@ pub struct PromoteWebBundleResponse {
 // Each channel has its own setting, so opening one channel never opens
 // another. It covers the builds that are or were promoted on that channel;
 // builds that were never promoted on it stay with the owning team.
+//
+// Only a release channel can be signed_in; see WebBundleChannelKind.
 
 /// WebBundleVisibility is the setting for one project, app and channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3563,6 +3567,10 @@ pub struct WebBundleVisibility {
     /// renamed. See "App ID and the deprecated game_id" above.
     #[prost(string, tag="8")]
     pub app_id: ::prost::alloc::string::String,
+    /// Kind of the channel. Combine always fills it in, also when nobody ever set
+    /// it. Read unspecified or unknown as test, never as release.
+    #[prost(enumeration="WebBundleChannelKind", tag="9")]
+    pub kind: i32,
 }
 /// GetWebBundleVisibilityRequest reads the setting of one channel of an app.
 /// app_id (or, during the migration, game_id), project_id
@@ -3593,7 +3601,7 @@ pub struct GetWebBundleVisibilityResponse {
 }
 /// SetWebBundleVisibilityRequest changes the setting of one channel of an app.
 /// Other channels keep theirs. app_id (or, during the migration,
-/// game_id), project_id, channel and visibility are required.
+/// game_id), project_id, channel and visibility are required; kind is not.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetWebBundleVisibilityRequest {
     /// Hive project ID.
@@ -3615,6 +3623,12 @@ pub struct SetWebBundleVisibilityRequest {
     /// renamed. See "App ID and the deprecated game_id" above.
     #[prost(string, tag="5")]
     pub app_id: ::prost::alloc::string::String,
+    /// New kind of the channel. Unspecified means leave the kind as it is, so an
+    /// older client that doesn't send it never changes a channel. A request that
+    /// would leave the channel both test and "signed_in" is refused with 409
+    /// test_channel and changes nothing.
+    #[prost(enumeration="WebBundleChannelKind", tag="6")]
+    pub kind: i32,
 }
 /// SetWebBundleVisibilityResponse carries the setting after the change.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3679,6 +3693,8 @@ pub struct ListPromotedWebBundlesResponse {
 /// outside the owning team, so a launcher needs no access to Hive.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PromotedWebBundle {
+    /// Also says whether the channel is a release or a test channel
+    /// (WebBundlePromotion.kind).
     #[prost(message, optional, tag="1")]
     pub promotion: ::core::option::Option<WebBundlePromotion>,
     #[prost(message, optional, tag="2")]
@@ -3798,6 +3814,53 @@ pub struct WebBundleError {
     /// SHA is the job's own. Unset with every other code.
     #[prost(message, optional, tag="4")]
     pub existing_receipt: ::core::option::Option<WebBundleReceipt>,
+}
+// ---------------------------------------------------------------------------
+// Promotion: which build of an app is live on a channel. Flow decides,
+// Combine stores.
+
+/// WebBundleChannelKind says what a channel is for. Each channel of an app has
+/// its own kind. The channel "live" is a release channel and any other channel
+/// is a test channel, until the owning team changes it with
+/// SetWebBundleVisibilityRequest. Never guess the kind from the channel's name:
+/// read it from the answer.
+///
+/// A test channel can't be "signed_in". A change that would leave a channel
+/// both test and signed_in is refused with 409 test_channel and changes
+/// nothing, whichever of the two is being changed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum WebBundleChannelKind {
+    /// In answers: read this, and any unknown value, as a test channel, never as
+    /// a release channel. In SetWebBundleVisibilityRequest: leave the kind as it
+    /// is.
+    Unspecified = 0,
+    /// Builds for the app's users.
+    Release = 1,
+    /// Builds for trying out, seen by the owning team only.
+    Test = 2,
+}
+impl WebBundleChannelKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED",
+            Self::Release => "WEB_BUNDLE_CHANNEL_KIND_RELEASE",
+            Self::Test => "WEB_BUNDLE_CHANNEL_KIND_TEST",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "WEB_BUNDLE_CHANNEL_KIND_RELEASE" => Some(Self::Release),
+            "WEB_BUNDLE_CHANNEL_KIND_TEST" => Some(Self::Test),
+            _ => None,
+        }
+    }
 }
 // Native Combine repository Standard Webhooks payloads. Each event message is
 // the envelope `data` for the event types named in its comment and carries an

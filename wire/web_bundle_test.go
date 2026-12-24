@@ -120,12 +120,14 @@ func webBundleSamples() map[string]proto.Message {
 	promotion := &combinev1.WebBundlePromotion{
 		ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "live", Digest: webBundleDigest,
 		Revision: 1, SourceSha: bundleSHA, PromotedAt: timestamppb.New(firedAt.Add(2 * time.Hour)),
+		Kind: combinev1.WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_RELEASE,
 	}
 	manifest := sampleManifest()
 	visibility := &combinev1.WebBundleVisibility{
 		ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "live", Visibility: "signed_in",
 		UpdatedBy: &commonv1.ActorRef{Id: "u_1", Username: "kaz", Kind: "user"},
 		UpdatedAt: timestamppb.New(firedAt.Add(3 * time.Hour)), CanChange: true,
+		Kind: combinev1.WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_RELEASE,
 	}
 	return map[string]proto.Message{
 		"combine/v1/begin_web_bundle_upload_request.json": &combinev1.BeginWebBundleUploadRequest{
@@ -151,8 +153,17 @@ func webBundleSamples() map[string]proto.Message {
 		"combine/v1/get_web_bundle_visibility_response_default.json": &combinev1.GetWebBundleVisibilityResponse{
 			Visibility: &combinev1.WebBundleVisibility{
 				ProjectId: bundleProject, AppId: bundleApp, GameId: bundleApp, Channel: "preview", Visibility: "team",
+				Kind: combinev1.WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_TEST,
 			},
 		},
+		"combine/v1/web_bundle_error_test_channel.json": &combinev1.WebBundleError{
+			Code: "test_channel", Message: "preview is a test channel and can't be signed_in",
+		},
+		"combine/v1/set_web_bundle_visibility_request_kind.json": &combinev1.SetWebBundleVisibilityRequest{
+			ProjectId: bundleProject, AppId: bundleApp, Channel: "beta", Visibility: "team",
+			Kind: combinev1.WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_TEST,
+		},
+		// From an older client: no kind, so the channel keeps the one it has.
 		"combine/v1/set_web_bundle_visibility_request.json": &combinev1.SetWebBundleVisibilityRequest{
 			ProjectId: bundleProject, AppId: bundleApp, Channel: "live", Visibility: "signed_in",
 		},
@@ -319,6 +330,35 @@ func TestWebBundleVisibilityAndListDefaults(t *testing.T) {
 	}
 	if refused.ExistingReceipt != nil {
 		t.Error("a missing receipt must stay unset")
+	}
+}
+
+func TestWebBundleChannelKind(t *testing.T) {
+	const unspecified = combinev1.WebBundleChannelKind_WEB_BUNDLE_CHANNEL_KIND_UNSPECIFIED
+
+	// A missing kind and a kind added later both read as unspecified, which
+	// readers take as test and Combine takes as "leave it as it is".
+	for _, body := range []string{`{"channel":"live"}`, `{"channel":"live","kind":"WEB_BUNDLE_CHANNEL_KIND_LATER"}`} {
+		var promotion combinev1.WebBundlePromotion
+		var setting combinev1.WebBundleVisibility
+		var set combinev1.SetWebBundleVisibilityRequest
+		for _, msg := range []proto.Message{&promotion, &setting, &set} {
+			if err := wire.Unmarshal([]byte(body), msg); err != nil {
+				t.Fatalf("%s: %v", body, err)
+			}
+		}
+		if promotion.Kind != unspecified || setting.Kind != unspecified || set.Kind != unspecified {
+			t.Errorf("%s: kinds %v, %v, %v", body, promotion.Kind, setting.Kind, set.Kind)
+		}
+	}
+
+	// An unspecified kind isn't sent.
+	raw, err := wire.Marshal(&combinev1.SetWebBundleVisibilityRequest{Channel: "live", Visibility: "team"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "kind") {
+		t.Errorf("unspecified kind is sent: %s", raw)
 	}
 }
 
