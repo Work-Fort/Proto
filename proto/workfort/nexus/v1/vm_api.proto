@@ -248,6 +248,11 @@ message ExecVmResponse {
 // SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
 message SetVmImageRequest {
   string image = 1;
+  // Omitted keeps the VM's allow_root and allow_root_reason; true needs
+  // allow_root_reason; false clears both.
+  optional bool allow_root = 2;
+  // Required when allow_root is true; refused otherwise.
+  string allow_root_reason = 3;
 }
 
 // PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are

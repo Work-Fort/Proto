@@ -1653,10 +1653,15 @@ func (x *ExecVmResponse) GetStderr() string {
 
 // SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
 type SetVmImageRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Image         string                 `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Image string                 `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
+	// Omitted keeps the VM's allow_root and allow_root_reason; true needs
+	// allow_root_reason; false clears both.
+	AllowRoot *bool `protobuf:"varint,2,opt,name=allow_root,json=allowRoot,proto3,oneof" json:"allow_root,omitempty"`
+	// Required when allow_root is true; refused otherwise.
+	AllowRootReason string `protobuf:"bytes,3,opt,name=allow_root_reason,json=allowRootReason,proto3" json:"allow_root_reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *SetVmImageRequest) Reset() {
@@ -1692,6 +1697,20 @@ func (*SetVmImageRequest) Descriptor() ([]byte, []int) {
 func (x *SetVmImageRequest) GetImage() string {
 	if x != nil {
 		return x.Image
+	}
+	return ""
+}
+
+func (x *SetVmImageRequest) GetAllowRoot() bool {
+	if x != nil && x.AllowRoot != nil {
+		return *x.AllowRoot
+	}
+	return false
+}
+
+func (x *SetVmImageRequest) GetAllowRootReason() string {
+	if x != nil {
+		return x.AllowRootReason
 	}
 	return ""
 }
@@ -3321,9 +3340,13 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x06stdout\x18\x02 \x01(\tR\x06stdout\x12\x16\n" +
 	"\x06stderr\x18\x03 \x01(\tR\x06stderrB\f\n" +
 	"\n" +
-	"_exit_code\")\n" +
+	"_exit_code\"\x88\x01\n" +
 	"\x11SetVmImageRequest\x12\x14\n" +
-	"\x05image\x18\x01 \x01(\tR\x05image\"\xa2\x01\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12\"\n" +
+	"\n" +
+	"allow_root\x18\x02 \x01(\bH\x00R\tallowRoot\x88\x01\x01\x12*\n" +
+	"\x11allow_root_reason\x18\x03 \x01(\tR\x0fallowRootReasonB\r\n" +
+	"\v_allow_root\"\xa2\x01\n" +
 	"\x11PatchVmEnvRequest\x12?\n" +
 	"\x03set\x18\x01 \x03(\v2-.workfort.nexus.v1.PatchVmEnvRequest.SetEntryR\x03set\x12\x14\n" +
 	"\x05unset\x18\x02 \x03(\tR\x05unset\x1a6\n" +
@@ -3556,6 +3579,7 @@ func file_workfort_nexus_v1_vm_api_proto_init() {
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[10].OneofWrappers = []any{}
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[12].OneofWrappers = []any{}
+	file_workfort_nexus_v1_vm_api_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -1177,6 +1177,13 @@ pub struct ExecVmResponse {
 pub struct SetVmImageRequest {
     #[prost(string, tag="1")]
     pub image: ::prost::alloc::string::String,
+    /// Omitted keeps the VM's allow_root and allow_root_reason; true needs
+    /// allow_root_reason; false clears both.
+    #[prost(bool, optional, tag="2")]
+    pub allow_root: ::core::option::Option<bool>,
+    /// Required when allow_root is true; refused otherwise.
+    #[prost(string, tag="3")]
+    pub allow_root_reason: ::prost::alloc::string::String,
 }
 /// PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are
 /// kept.
