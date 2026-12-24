@@ -13,6 +13,7 @@ import {
   SocketFrameSchema,
   StaleCardErrorSchema,
   UpdateChannelRequestSchema,
+  UpdateWebhookRequestSchema,
   fromWireJson,
   toWireJson,
 } from "./index.js";
@@ -26,6 +27,7 @@ describe("Sharkfin's channel, message and card endpoints and its WebSocket", () 
     ["update_channel_request", UpdateChannelRequestSchema],
     ["update_channel_request_clear", UpdateChannelRequestSchema],
     ["set_channel_notify_request", SetChannelNotifyRequestSchema],
+    ["update_webhook_request", UpdateWebhookRequestSchema],
     ["list_messages_response", ListMessagesResponseSchema],
     ["act_on_card_request", ActOnCardRequestSchema],
     ["stale_card_error", StaleCardErrorSchema],

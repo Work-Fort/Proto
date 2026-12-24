@@ -571,7 +571,8 @@ func (x *RegisterWebhookRequest) GetFormat() string {
 	return ""
 }
 
-// MessageWebhook is its answer.
+// MessageWebhook is the answer of POST /api/v1/webhooks and PATCH
+// /api/v1/webhooks/{id}.
 type MessageWebhook struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -640,6 +641,53 @@ func (x *MessageWebhook) GetActive() bool {
 	return false
 }
 
+// UpdateWebhookRequest is the body of PATCH /api/v1/webhooks/{id}. The answer
+// is the updated MessageWebhook.
+type UpdateWebhookRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Payload format, "legacy" or "proto". Required.
+	Format        string `protobuf:"bytes,1,opt,name=format,proto3" json:"format,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateWebhookRequest) Reset() {
+	*x = UpdateWebhookRequest{}
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateWebhookRequest) ProtoMessage() {}
+
+func (x *UpdateWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateWebhookRequest.ProtoReflect.Descriptor instead.
+func (*UpdateWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateWebhookRequest) GetFormat() string {
+	if x != nil {
+		return x.Format
+	}
+	return ""
+}
+
 // ListWebhooksResponse is the typed answer of GET /api/v1/webhooks. Sharkfin
 // sends a bare array today; see docs/service-calls.md, "Bare arrays".
 type ListWebhooksResponse struct {
@@ -651,7 +699,7 @@ type ListWebhooksResponse struct {
 
 func (x *ListWebhooksResponse) Reset() {
 	*x = ListWebhooksResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -663,7 +711,7 @@ func (x *ListWebhooksResponse) String() string {
 func (*ListWebhooksResponse) ProtoMessage() {}
 
 func (x *ListWebhooksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -676,7 +724,7 @@ func (x *ListWebhooksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWebhooksResponse.ProtoReflect.Descriptor instead.
 func (*ListWebhooksResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListWebhooksResponse) GetWebhooks() []*MessageWebhook {
@@ -699,7 +747,7 @@ type AddReactionRequest struct {
 
 func (x *AddReactionRequest) Reset() {
 	*x = AddReactionRequest{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -711,7 +759,7 @@ func (x *AddReactionRequest) String() string {
 func (*AddReactionRequest) ProtoMessage() {}
 
 func (x *AddReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -724,7 +772,7 @@ func (x *AddReactionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddReactionRequest.ProtoReflect.Descriptor instead.
 func (*AddReactionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AddReactionRequest) GetEmoji() string {
@@ -758,7 +806,7 @@ type AddReactionResponse struct {
 
 func (x *AddReactionResponse) Reset() {
 	*x = AddReactionResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -770,7 +818,7 @@ func (x *AddReactionResponse) String() string {
 func (*AddReactionResponse) ProtoMessage() {}
 
 func (x *AddReactionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -783,7 +831,7 @@ func (x *AddReactionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddReactionResponse.ProtoReflect.Descriptor instead.
 func (*AddReactionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AddReactionResponse) GetMessageId() int64 {
@@ -854,7 +902,7 @@ type ReactionGroup struct {
 
 func (x *ReactionGroup) Reset() {
 	*x = ReactionGroup{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -866,7 +914,7 @@ func (x *ReactionGroup) String() string {
 func (*ReactionGroup) ProtoMessage() {}
 
 func (x *ReactionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -879,7 +927,7 @@ func (x *ReactionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionGroup.ProtoReflect.Descriptor instead.
 func (*ReactionGroup) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ReactionGroup) GetEmoji() string {
@@ -934,7 +982,7 @@ type AskQuestionRequest struct {
 
 func (x *AskQuestionRequest) Reset() {
 	*x = AskQuestionRequest{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -946,7 +994,7 @@ func (x *AskQuestionRequest) String() string {
 func (*AskQuestionRequest) ProtoMessage() {}
 
 func (x *AskQuestionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -959,7 +1007,7 @@ func (x *AskQuestionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskQuestionRequest.ProtoReflect.Descriptor instead.
 func (*AskQuestionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AskQuestionRequest) GetQuestion() string {
@@ -1061,7 +1109,7 @@ type QuestionOption struct {
 
 func (x *QuestionOption) Reset() {
 	*x = QuestionOption{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1073,7 +1121,7 @@ func (x *QuestionOption) String() string {
 func (*QuestionOption) ProtoMessage() {}
 
 func (x *QuestionOption) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1086,7 +1134,7 @@ func (x *QuestionOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionOption.ProtoReflect.Descriptor instead.
 func (*QuestionOption) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *QuestionOption) GetId() string {
@@ -1134,7 +1182,7 @@ type QuestionPrompt struct {
 
 func (x *QuestionPrompt) Reset() {
 	*x = QuestionPrompt{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1194,7 @@ func (x *QuestionPrompt) String() string {
 func (*QuestionPrompt) ProtoMessage() {}
 
 func (x *QuestionPrompt) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +1207,7 @@ func (x *QuestionPrompt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionPrompt.ProtoReflect.Descriptor instead.
 func (*QuestionPrompt) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *QuestionPrompt) GetKind() string {
@@ -1233,7 +1281,7 @@ type AskQuestionResponse struct {
 
 func (x *AskQuestionResponse) Reset() {
 	*x = AskQuestionResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[14]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1293,7 @@ func (x *AskQuestionResponse) String() string {
 func (*AskQuestionResponse) ProtoMessage() {}
 
 func (x *AskQuestionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[14]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1306,7 @@ func (x *AskQuestionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskQuestionResponse.ProtoReflect.Descriptor instead.
 func (*AskQuestionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{14}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AskQuestionResponse) GetId() int64 {
@@ -1325,7 +1373,7 @@ type ResolveQuestionRequest struct {
 
 func (x *ResolveQuestionRequest) Reset() {
 	*x = ResolveQuestionRequest{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[15]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1337,7 +1385,7 @@ func (x *ResolveQuestionRequest) String() string {
 func (*ResolveQuestionRequest) ProtoMessage() {}
 
 func (x *ResolveQuestionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[15]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1350,7 +1398,7 @@ func (x *ResolveQuestionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveQuestionRequest.ProtoReflect.Descriptor instead.
 func (*ResolveQuestionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{15}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ResolveQuestionRequest) GetSummary() string {
@@ -1413,7 +1461,7 @@ type ResolveQuestionResponse struct {
 
 func (x *ResolveQuestionResponse) Reset() {
 	*x = ResolveQuestionResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[16]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1425,7 +1473,7 @@ func (x *ResolveQuestionResponse) String() string {
 func (*ResolveQuestionResponse) ProtoMessage() {}
 
 func (x *ResolveQuestionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[16]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1438,7 +1486,7 @@ func (x *ResolveQuestionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveQuestionResponse.ProtoReflect.Descriptor instead.
 func (*ResolveQuestionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{16}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ResolveQuestionResponse) GetMessageId() int64 {
@@ -1522,7 +1570,7 @@ type QuestionAnswer struct {
 
 func (x *QuestionAnswer) Reset() {
 	*x = QuestionAnswer{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[17]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1534,7 +1582,7 @@ func (x *QuestionAnswer) String() string {
 func (*QuestionAnswer) ProtoMessage() {}
 
 func (x *QuestionAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[17]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1547,7 +1595,7 @@ func (x *QuestionAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionAnswer.ProtoReflect.Descriptor instead.
 func (*QuestionAnswer) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{17}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *QuestionAnswer) GetMessageId() int64 {
@@ -1632,7 +1680,7 @@ type MediaConfig struct {
 
 func (x *MediaConfig) Reset() {
 	*x = MediaConfig{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[18]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1644,7 +1692,7 @@ func (x *MediaConfig) String() string {
 func (*MediaConfig) ProtoMessage() {}
 
 func (x *MediaConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[18]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1657,7 +1705,7 @@ func (x *MediaConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaConfig.ProtoReflect.Descriptor instead.
 func (*MediaConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{18}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *MediaConfig) GetEnabled() bool {
@@ -1734,7 +1782,7 @@ type UploadAttachmentResponse struct {
 
 func (x *UploadAttachmentResponse) Reset() {
 	*x = UploadAttachmentResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[19]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1746,7 +1794,7 @@ func (x *UploadAttachmentResponse) String() string {
 func (*UploadAttachmentResponse) ProtoMessage() {}
 
 func (x *UploadAttachmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[19]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1759,7 +1807,7 @@ func (x *UploadAttachmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadAttachmentResponse.ProtoReflect.Descriptor instead.
 func (*UploadAttachmentResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{19}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UploadAttachmentResponse) GetAttachment() *Attachment {
@@ -1790,7 +1838,7 @@ type Attachment struct {
 
 func (x *Attachment) Reset() {
 	*x = Attachment{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[20]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1802,7 +1850,7 @@ func (x *Attachment) String() string {
 func (*Attachment) ProtoMessage() {}
 
 func (x *Attachment) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[20]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1815,7 +1863,7 @@ func (x *Attachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attachment.ProtoReflect.Descriptor instead.
 func (*Attachment) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{20}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Attachment) GetId() string {
@@ -1902,7 +1950,7 @@ type CreateAttachmentUrlsRequest struct {
 
 func (x *CreateAttachmentUrlsRequest) Reset() {
 	*x = CreateAttachmentUrlsRequest{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[21]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1914,7 +1962,7 @@ func (x *CreateAttachmentUrlsRequest) String() string {
 func (*CreateAttachmentUrlsRequest) ProtoMessage() {}
 
 func (x *CreateAttachmentUrlsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[21]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1927,7 +1975,7 @@ func (x *CreateAttachmentUrlsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAttachmentUrlsRequest.ProtoReflect.Descriptor instead.
 func (*CreateAttachmentUrlsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{21}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CreateAttachmentUrlsRequest) GetIds() []string {
@@ -1962,7 +2010,7 @@ type CreateAttachmentUrlsResponse struct {
 
 func (x *CreateAttachmentUrlsResponse) Reset() {
 	*x = CreateAttachmentUrlsResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[22]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1974,7 +2022,7 @@ func (x *CreateAttachmentUrlsResponse) String() string {
 func (*CreateAttachmentUrlsResponse) ProtoMessage() {}
 
 func (x *CreateAttachmentUrlsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[22]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1987,7 +2035,7 @@ func (x *CreateAttachmentUrlsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAttachmentUrlsResponse.ProtoReflect.Descriptor instead.
 func (*CreateAttachmentUrlsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{22}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CreateAttachmentUrlsResponse) GetUrls() map[string]*AttachmentUrl {
@@ -2008,7 +2056,7 @@ type AttachmentUrl struct {
 
 func (x *AttachmentUrl) Reset() {
 	*x = AttachmentUrl{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[23]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2020,7 +2068,7 @@ func (x *AttachmentUrl) String() string {
 func (*AttachmentUrl) ProtoMessage() {}
 
 func (x *AttachmentUrl) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[23]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2033,7 +2081,7 @@ func (x *AttachmentUrl) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachmentUrl.ProtoReflect.Descriptor instead.
 func (*AttachmentUrl) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{23}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AttachmentUrl) GetUrl() string {
@@ -2067,7 +2115,7 @@ type SessionIdentity struct {
 
 func (x *SessionIdentity) Reset() {
 	*x = SessionIdentity{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2079,7 +2127,7 @@ func (x *SessionIdentity) String() string {
 func (*SessionIdentity) ProtoMessage() {}
 
 func (x *SessionIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[24]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2092,7 +2140,7 @@ func (x *SessionIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionIdentity.ProtoReflect.Descriptor instead.
 func (*SessionIdentity) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{24}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SessionIdentity) GetId() string {
@@ -2151,7 +2199,7 @@ type CreateSessionResponse struct {
 
 func (x *CreateSessionResponse) Reset() {
 	*x = CreateSessionResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2163,7 +2211,7 @@ func (x *CreateSessionResponse) String() string {
 func (*CreateSessionResponse) ProtoMessage() {}
 
 func (x *CreateSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[25]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2176,7 +2224,7 @@ func (x *CreateSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSessionResponse.ProtoReflect.Descriptor instead.
 func (*CreateSessionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{25}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateSessionResponse) GetToken() string {
@@ -2214,7 +2262,7 @@ type GetSessionResponse struct {
 
 func (x *GetSessionResponse) Reset() {
 	*x = GetSessionResponse{}
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2226,7 +2274,7 @@ func (x *GetSessionResponse) String() string {
 func (*GetSessionResponse) ProtoMessage() {}
 
 func (x *GetSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[26]
+	mi := &file_workfort_sharkfin_v1_rest_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2239,7 +2287,7 @@ func (x *GetSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionResponse.ProtoReflect.Descriptor instead.
 func (*GetSessionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{26}
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetSessionResponse) GetAuthMethod() string {
@@ -2326,7 +2374,9 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
 	"\x06format\x18\x03 \x01(\tR\x06format\x12\x16\n" +
-	"\x06active\x18\x04 \x01(\bR\x06active\"X\n" +
+	"\x06active\x18\x04 \x01(\bR\x06active\".\n" +
+	"\x14UpdateWebhookRequest\x12\x16\n" +
+	"\x06format\x18\x01 \x01(\tR\x06format\"X\n" +
 	"\x14ListWebhooksResponse\x12@\n" +
 	"\bwebhooks\x18\x01 \x03(\v2$.workfort.sharkfin.v1.MessageWebhookR\bwebhooks\"B\n" +
 	"\x12AddReactionRequest\x12\x14\n" +
@@ -2496,7 +2546,7 @@ func file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_rest_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_rest_api_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_workfort_sharkfin_v1_rest_api_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*SendMessageRequest)(nil),           // 0: workfort.sharkfin.v1.SendMessageRequest
 	(*SendMessageResponse)(nil),          // 1: workfort.sharkfin.v1.SendMessageResponse
@@ -2505,53 +2555,54 @@ var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*RegisteredIdentity)(nil),           // 4: workfort.sharkfin.v1.RegisteredIdentity
 	(*RegisterWebhookRequest)(nil),       // 5: workfort.sharkfin.v1.RegisterWebhookRequest
 	(*MessageWebhook)(nil),               // 6: workfort.sharkfin.v1.MessageWebhook
-	(*ListWebhooksResponse)(nil),         // 7: workfort.sharkfin.v1.ListWebhooksResponse
-	(*AddReactionRequest)(nil),           // 8: workfort.sharkfin.v1.AddReactionRequest
-	(*AddReactionResponse)(nil),          // 9: workfort.sharkfin.v1.AddReactionResponse
-	(*ReactionGroup)(nil),                // 10: workfort.sharkfin.v1.ReactionGroup
-	(*AskQuestionRequest)(nil),           // 11: workfort.sharkfin.v1.AskQuestionRequest
-	(*QuestionOption)(nil),               // 12: workfort.sharkfin.v1.QuestionOption
-	(*QuestionPrompt)(nil),               // 13: workfort.sharkfin.v1.QuestionPrompt
-	(*AskQuestionResponse)(nil),          // 14: workfort.sharkfin.v1.AskQuestionResponse
-	(*ResolveQuestionRequest)(nil),       // 15: workfort.sharkfin.v1.ResolveQuestionRequest
-	(*ResolveQuestionResponse)(nil),      // 16: workfort.sharkfin.v1.ResolveQuestionResponse
-	(*QuestionAnswer)(nil),               // 17: workfort.sharkfin.v1.QuestionAnswer
-	(*MediaConfig)(nil),                  // 18: workfort.sharkfin.v1.MediaConfig
-	(*UploadAttachmentResponse)(nil),     // 19: workfort.sharkfin.v1.UploadAttachmentResponse
-	(*Attachment)(nil),                   // 20: workfort.sharkfin.v1.Attachment
-	(*CreateAttachmentUrlsRequest)(nil),  // 21: workfort.sharkfin.v1.CreateAttachmentUrlsRequest
-	(*CreateAttachmentUrlsResponse)(nil), // 22: workfort.sharkfin.v1.CreateAttachmentUrlsResponse
-	(*AttachmentUrl)(nil),                // 23: workfort.sharkfin.v1.AttachmentUrl
-	(*SessionIdentity)(nil),              // 24: workfort.sharkfin.v1.SessionIdentity
-	(*CreateSessionResponse)(nil),        // 25: workfort.sharkfin.v1.CreateSessionResponse
-	(*GetSessionResponse)(nil),           // 26: workfort.sharkfin.v1.GetSessionResponse
-	nil,                                  // 27: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	(*structpb.Struct)(nil),              // 28: google.protobuf.Struct
-	(*structpb.ListValue)(nil),           // 29: google.protobuf.ListValue
-	(*structpb.Value)(nil),               // 30: google.protobuf.Value
-	(*ChannelTeam)(nil),                  // 31: workfort.sharkfin.v1.ChannelTeam
-	(*timestamppb.Timestamp)(nil),        // 32: google.protobuf.Timestamp
+	(*UpdateWebhookRequest)(nil),         // 7: workfort.sharkfin.v1.UpdateWebhookRequest
+	(*ListWebhooksResponse)(nil),         // 8: workfort.sharkfin.v1.ListWebhooksResponse
+	(*AddReactionRequest)(nil),           // 9: workfort.sharkfin.v1.AddReactionRequest
+	(*AddReactionResponse)(nil),          // 10: workfort.sharkfin.v1.AddReactionResponse
+	(*ReactionGroup)(nil),                // 11: workfort.sharkfin.v1.ReactionGroup
+	(*AskQuestionRequest)(nil),           // 12: workfort.sharkfin.v1.AskQuestionRequest
+	(*QuestionOption)(nil),               // 13: workfort.sharkfin.v1.QuestionOption
+	(*QuestionPrompt)(nil),               // 14: workfort.sharkfin.v1.QuestionPrompt
+	(*AskQuestionResponse)(nil),          // 15: workfort.sharkfin.v1.AskQuestionResponse
+	(*ResolveQuestionRequest)(nil),       // 16: workfort.sharkfin.v1.ResolveQuestionRequest
+	(*ResolveQuestionResponse)(nil),      // 17: workfort.sharkfin.v1.ResolveQuestionResponse
+	(*QuestionAnswer)(nil),               // 18: workfort.sharkfin.v1.QuestionAnswer
+	(*MediaConfig)(nil),                  // 19: workfort.sharkfin.v1.MediaConfig
+	(*UploadAttachmentResponse)(nil),     // 20: workfort.sharkfin.v1.UploadAttachmentResponse
+	(*Attachment)(nil),                   // 21: workfort.sharkfin.v1.Attachment
+	(*CreateAttachmentUrlsRequest)(nil),  // 22: workfort.sharkfin.v1.CreateAttachmentUrlsRequest
+	(*CreateAttachmentUrlsResponse)(nil), // 23: workfort.sharkfin.v1.CreateAttachmentUrlsResponse
+	(*AttachmentUrl)(nil),                // 24: workfort.sharkfin.v1.AttachmentUrl
+	(*SessionIdentity)(nil),              // 25: workfort.sharkfin.v1.SessionIdentity
+	(*CreateSessionResponse)(nil),        // 26: workfort.sharkfin.v1.CreateSessionResponse
+	(*GetSessionResponse)(nil),           // 27: workfort.sharkfin.v1.GetSessionResponse
+	nil,                                  // 28: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	(*structpb.Struct)(nil),              // 29: google.protobuf.Struct
+	(*structpb.ListValue)(nil),           // 30: google.protobuf.ListValue
+	(*structpb.Value)(nil),               // 31: google.protobuf.Value
+	(*ChannelTeam)(nil),                  // 32: workfort.sharkfin.v1.ChannelTeam
+	(*timestamppb.Timestamp)(nil),        // 33: google.protobuf.Timestamp
 }
 var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
-	28, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
-	29, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
-	30, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
-	28, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
-	20, // 4: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	31, // 5: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
+	29, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
+	30, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
+	31, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
+	29, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
+	21, // 4: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	32, // 5: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
 	6,  // 6: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
-	10, // 7: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	12, // 8: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	28, // 9: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
-	12, // 10: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	13, // 11: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
-	17, // 12: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	32, // 13: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
-	20, // 14: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
-	27, // 15: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	24, // 16: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	24, // 17: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	23, // 18: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
+	11, // 7: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	13, // 8: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	29, // 9: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
+	13, // 10: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	14, // 11: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
+	18, // 12: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	33, // 13: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
+	21, // 14: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
+	28, // 15: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	25, // 16: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	25, // 17: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	24, // 18: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
 	19, // [19:19] is the sub-list for method output_type
 	19, // [19:19] is the sub-list for method input_type
 	19, // [19:19] is the sub-list for extension type_name
@@ -2569,16 +2620,16 @@ func file_workfort_sharkfin_v1_rest_api_proto_init() {
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[5].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[15].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[17].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[20].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[16].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[18].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_rest_api_proto_rawDesc), len(file_workfort_sharkfin_v1_rest_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
