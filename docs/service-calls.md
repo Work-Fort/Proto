@@ -1145,7 +1145,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 ### Pylon
 
-Errors of the calls under `/api/admin/`, and sign-in errors (`401`) on every path, are
+Errors of the calls under `/api/admin/`, sign-in errors (`401`) on every path, and the `500`
+answers of the route, network policy, endpoint and certificate settings APIs under `/v1` are
 `AdminError` ([`admin_error.proto`](../proto/workfort/pylon/v1/admin_error.proto)).
 
 | Method | Path | Type, or why none |
