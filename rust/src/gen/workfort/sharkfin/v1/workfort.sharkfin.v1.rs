@@ -346,6 +346,85 @@ pub struct CreateSharkfinApiKeyRequest {
     #[prost(message, optional, tag="4")]
     pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
+// Public links to the files of messages (source: Sharkfin
+// pkg/daemon/media_share.go). Anyone with a link can open the file without
+// signing in, until the link expires or is revoked. A file has at most one
+// active link.
+//
+// REST (Sharkfin):
+//    GET    /api/v1/attachments/{id}/share  -> GetAttachmentShareResponse
+//    POST   /api/v1/attachments/{id}/share  CreateAttachmentShareRequest
+//                                           -> AttachmentShareLink (201), or
+//                                           409 with AttachmentShareExistsError
+//    DELETE /api/v1/attachments/{id}/share  no bodies; revokes the link
+//
+// Other errors are plain text. The link itself, GET /s/{token}, answers with
+// the file.
+
+/// AttachmentShareLink is a new public link.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachmentShareLink {
+    /// Secret: whoever has it can open the file. The last part of url.
+    #[prost(string, tag="1")]
+    pub token: ::prost::alloc::string::String,
+    /// Address to give to people. Secret like the token.
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
+    /// RFC 3339 text, UTC, whole seconds.
+    #[prost(string, tag="3")]
+    pub expires_at: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// GetAttachmentShareResponse is the active link of a file, if there is one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAttachmentShareResponse {
+    /// There is an active link. Fields 2 to 5 are those of AttachmentShareLink and
+    /// are empty otherwise.
+    #[prost(bool, tag="1")]
+    pub active: bool,
+    #[prost(string, tag="2")]
+    pub token: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub expires_at: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub created_at: ::prost::alloc::string::String,
+    /// The caller may make and revoke links to this file.
+    #[prost(bool, tag="6")]
+    pub can_share: bool,
+}
+/// CreateAttachmentShareRequest is the body of POST
+/// /api/v1/attachments/{id}/share.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateAttachmentShareRequest {
+    /// How long the link works: 300 (5 minutes) to 7776000 (90 days). Required.
+    #[prost(int32, tag="1")]
+    pub ttl_seconds: i32,
+    /// Revoke an active link and make a new one. Without it, an active link is
+    /// answered with AttachmentShareExistsError.
+    #[prost(bool, tag="2")]
+    pub replace: bool,
+}
+/// AttachmentShareExistsError refuses a new link because the file has an active
+/// one, which it describes. Fields 3 to 6 are those of AttachmentShareLink.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttachmentShareExistsError {
+    #[prost(string, tag="1")]
+    pub error: ::prost::alloc::string::String,
+    /// Always true.
+    #[prost(bool, tag="2")]
+    pub active: bool,
+    #[prost(string, tag="3")]
+    pub token: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub expires_at: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub created_at: ::prost::alloc::string::String,
+}
 // Agent cards on Sharkfin's WebSocket and in message metadata (rules: Sharkfin
 // docs/a2ui-card-actions.md).
 //
@@ -2282,6 +2361,98 @@ pub struct AttachmentDetails {
     pub channel: ::prost::alloc::string::String,
     #[prost(string, tag="13")]
     pub channel_uuid: ::prost::alloc::string::String,
+}
+// Message counts of the whole server (source: Sharkfin
+// pkg/daemon/message_stats.go).
+//
+// REST (Sharkfin):
+//    GET /api/v1/stats/messages[?days=7|30|90][&tz=]  -> GetMessageStatsResponse
+//
+// days is 30 by default. tz is an IANA time zone name, UTC by default. Errors
+// are plain text. Counts are int64: ProtoJSON writes a string and reads both
+// the JSON number Sharkfin sends today and a string. The wire helpers leave out
+// a count of 0, but not in hourly.
+
+/// GetMessageStatsResponse counts messages. Everything but channels includes
+/// private channels and direct messages, and is the same for every caller.
+/// Sharkfin may reuse counts for a minute.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetMessageStatsResponse {
+    /// Length of the range in days, today included. daily, hourly, channels and
+    /// senders cover the range.
+    #[prost(int32, tag="1")]
+    pub days: i32,
+    /// Time zone of the days and hours.
+    #[prost(string, tag="2")]
+    pub time_zone: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub totals: ::core::option::Option<MessageStatsTotals>,
+    /// One entry per day, also for days without messages. Oldest first, ending
+    /// today.
+    #[prost(message, repeated, tag="4")]
+    pub daily: ::prost::alloc::vec::Vec<MessageStatsDay>,
+    /// 24 counts by hour of the day, from 0 to 23.
+    #[prost(int64, repeated, tag="5")]
+    pub hourly: ::prost::alloc::vec::Vec<i64>,
+    /// The 10 channels with the most messages that the caller may read, most
+    /// first. No direct messages, archived channels or channels without messages.
+    #[prost(message, repeated, tag="6")]
+    pub channels: ::prost::alloc::vec::Vec<MessageStatsChannel>,
+    #[prost(message, optional, tag="7")]
+    pub senders: ::core::option::Option<MessageStatsSenders>,
+}
+/// MessageStatsTotals are counts with something to compare them with.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageStatsTotals {
+    /// previous: yesterday up to the same time of day.
+    #[prost(message, optional, tag="1")]
+    pub today: ::core::option::Option<MessageStatsTotal>,
+    /// Since Monday. previous: last week up to the same day and time.
+    #[prost(message, optional, tag="2")]
+    pub week: ::core::option::Option<MessageStatsTotal>,
+    /// previous: the total when the range began.
+    #[prost(message, optional, tag="3")]
+    pub all_time: ::core::option::Option<MessageStatsTotal>,
+}
+/// MessageStatsTotal is a count and the one before it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageStatsTotal {
+    #[prost(int64, tag="1")]
+    pub count: i64,
+    #[prost(int64, tag="2")]
+    pub previous: i64,
+}
+/// MessageStatsDay is one day of the range.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageStatsDay {
+    /// YYYY-MM-DD in the time zone.
+    #[prost(string, tag="1")]
+    pub date: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub count: i64,
+    /// All messages up to the end of the day, also those before the range.
+    #[prost(int64, tag="3")]
+    pub total: i64,
+}
+/// MessageStatsChannel is a channel's count.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageStatsChannel {
+    #[prost(string, tag="1")]
+    pub uuid: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(int64, tag="3")]
+    pub count: i64,
+}
+/// MessageStatsSenders are counts by type of sender.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MessageStatsSenders {
+    #[prost(int64, tag="1")]
+    pub people: i64,
+    #[prost(int64, tag="2")]
+    pub agents: i64,
+    #[prost(int64, tag="3")]
+    pub services: i64,
 }
 // The access policy document of the chat server (source: Sharkfin
 // pkg/daemon/policy_handlers.go and pkg/policy). Every call needs the

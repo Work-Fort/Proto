@@ -238,9 +238,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
-| Sharkfin | 122 | 92 | 26 | 4 |
+| Sharkfin | 122 | 96 | 26 | 0 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 941 | 769 | 168 | 4 |
+| **All** | 941 | 773 | 168 | 0 |
 
 ### Flow
 
@@ -1057,8 +1057,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | POST | `/api/v1/attachments/urls` | `CreateAttachmentUrlsRequest` |
 | GET | `/api/v1/attachments/{id}` | `AttachmentDetails` |
-| GET | `/api/v1/attachments/{id}/share` | **Missing**: wi_49c409c2 |
-| POST | `/api/v1/attachments/{id}/share` | **Missing**: wi_49c409c2 |
+| GET | `/api/v1/attachments/{id}/share` | `GetAttachmentShareResponse` |
+| POST | `/api/v1/attachments/{id}/share` | `CreateAttachmentShareRequest` → `AttachmentShareLink`, or `409` with `AttachmentShareExistsError` |
 | DELETE | `/api/v1/attachments/{id}/share` | None: no JSON body |
 | POST | `/api/v1/auth/register` | `RegisteredIdentity` |
 | GET | `/api/v1/auth/session` | `GetSessionResponse` |
@@ -1124,7 +1124,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
 | GET | `/api/v1/presence` | `ListUserPresenceResponse` |
 | GET | `/api/v1/presence/{target}` | `UserPresence` |
-| GET | `/api/v1/stats/messages` | **Missing**: wi_49c409c2 |
+| GET | `/api/v1/stats/messages` | `GetMessageStatsResponse` |
 | GET | `/api/v1/wake/events` | `WakeEvent` |
 | GET | `/api/v1/watches` | bare array of `ChannelWatch` |
 | GET | `/api/v1/webhooks` | bare array of `MessageWebhook` |
@@ -1220,9 +1220,9 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 ## Still to do
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
-  lists them all. Flow's, Hive's, Combine's and Pylon's have types. The work for the others:
+  lists them all. Flow's, Hive's, Combine's, Sharkfin's and
+  Pylon's have types. The work for the other:
   - Nexus: `wi_6bc36160` (device leases).
-  - Sharkfin: `wi_49c409c2` (file sharing, message statistics).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

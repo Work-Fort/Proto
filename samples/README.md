@@ -393,6 +393,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `sharkfin/v1/reaction_wake_modes.json` | `workfort.sharkfin.v1.ReactionWakeModes` (`GET /api/v1/me/reaction-wakes`) |
 | `sharkfin/v1/list_channel_watches_response.json` | `workfort.sharkfin.v1.ListChannelWatchesResponse` (the wrapper for `GET /api/v1/watches`: a level that ends, and one that doesn't) |
 | `sharkfin/v1/sharkfin_health.json` | `workfort.sharkfin.v1.SharkfinHealth` (`GET /v1/health`: degraded) |
+| `sharkfin/v1/get_attachment_share_response.json` | `workfort.sharkfin.v1.GetAttachmentShareResponse` (`GET /api/v1/attachments/{id}/share`: an active link) |
+| `sharkfin/v1/create_attachment_share_request.json` | `workfort.sharkfin.v1.CreateAttachmentShareRequest` (`POST /api/v1/attachments/{id}/share`: replaces the link) |
+| `sharkfin/v1/attachment_share_link.json` | `workfort.sharkfin.v1.AttachmentShareLink` (its answer) |
+| `sharkfin/v1/attachment_share_exists_error.json` | `workfort.sharkfin.v1.AttachmentShareExistsError` (its `409` answer: the file has a link) |
+| `sharkfin/v1/get_message_stats_response.json` | `workfort.sharkfin.v1.GetMessageStatsResponse` (`GET /api/v1/stats/messages?days=7`: hours without messages stay) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is
