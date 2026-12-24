@@ -1,0 +1,258 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Workers of work items and the shares and drives they may use (source: Flow
+// internal/daemon/rest_workers.go, rest_worker_resources.go and
+// internal/workflow/worker_ops.go).
+//
+// REST (Flow):
+//   GET  /v1/workers                    -> bare array of ItemWorker
+//   GET  /v1/items/{id}/worker          -> ItemWorker
+//   POST /v1/items/{id}/worker/restart  -> WorkerActionResponse
+//   POST /v1/items/{id}/worker/stop     -> WorkerActionResponse
+//   GET  /v1/items/{id}/worker/logs     text, no type
+//   GET  /v1/worker-resources           -> bare array of WorkerResource
+//   PUT  /v1/worker-resources           SetWorkerResourceRequest
+//                                       -> WorkerResource
+//   GET  /v1/worker-resources/check     -> CheckWorkerResourcesResponse
+//
+// The bare arrays become ListItemWorkersResponse and ListWorkerResourcesResponse
+// (docs/service-calls.md, "Bare arrays").
+
+// ItemWorker is Flow's view of one work item's worker: its live state merged with
+// what Flow recorded, so that ended workers can still be diagnosed.
+message ItemWorker {
+  string work_item_id = 1;
+  string instance_id = 2;
+  // Title of the work item.
+  string title = 3;
+  string step_id = 4;
+  string step_key = 5;
+  // The item is at a step that has a worker.
+  bool in_worker_steps = 6;
+  // Open state: the live one while the worker exists, else for example
+  // "not_spawned", "waiting_for_slot", "waiting_for_provider",
+  // "waiting_for_sign_in", "waiting_for_budget", "waiting_for_image",
+  // "spawn_failed", "start_pending", "exited", "reaped", "stopped",
+  // "torn_down", "missing" or "unknown" (Flow can't reach the runtime).
+  string state = 7;
+  // Unset when the worker doesn't exist.
+  WorkerRuntimeStatus live = 8;
+  // Why Flow couldn't read the live state.
+  string inspect_error = 9;
+  string last_event = 10;
+  google.protobuf.Timestamp last_event_at = 11;
+  google.protobuf.Timestamp spawned_at = 12;
+  // The worker of spawned_at may use root.
+  bool allow_root = 13;
+  string allow_root_reason = 14;
+  string last_spawn_error = 15;
+  google.protobuf.Timestamp last_spawn_error_at = 16;
+  // Set while the start waits.
+  WorkerQueueEntry spawn_queue = 17;
+  // Provider of the running worker, else the one the next worker would use.
+  WorkerProvider agent_provider = 18;
+  // Log Flow kept of the latest worker. Unset while that worker runs.
+  WorkerSavedLog saved_log = 19;
+  // Unset when unknown, so 0 is a clean exit.
+  optional int32 last_exit_code = 20;
+  string exit_reason = 21;
+  google.protobuf.Timestamp exited_at = 22;
+  // The crash_log fields are about the latest crash, even if another worker
+  // ended normally since.
+  bool crash_log_available = 23;
+  google.protobuf.Timestamp crash_log_saved_at = 24;
+  // Why there is no crash log.
+  string crash_log_error = 25;
+  // IDs of the open items that block the start. Only from
+  // GET /v1/items/{id}/worker.
+  repeated string waiting_for_blockers = 26;
+  // Whether the worker of the latest operator stop or restart pushed its
+  // unpushed work. Today's JSON key is "work_save", which readers accept.
+  WorkerWorkPush work_push = 27 [json_name = "work_save"];
+  // Branch with an earlier worker's unfinished work, if it exists now. Only
+  // from GET /v1/items/{id}/worker.
+  WorkerWipBranch wip_branch = 28;
+  // An operator stopped the worker, so Flow doesn't start it by itself.
+  bool operator_stopped = 29;
+  bool pending_teardown = 30;
+  // Tearing the worker down keeps failing.
+  bool teardown_wedged = 31;
+  string teardown_error = 32;
+}
+
+// ListItemWorkersResponse is the wrapper that GET /v1/workers moves to.
+message ListItemWorkersResponse {
+  repeated ItemWorker workers = 1;
+}
+
+// WorkerRuntimeStatus is the live state of a worker.
+message WorkerRuntimeStatus {
+  string work_item_id = 1;
+  string vm_name = 2;
+  string vm_id = 3;
+  string node = 4;
+  // Open runtime state (for example "running", "stopped").
+  string state = 5;
+  string work_drive = 6;
+  string secrets_drive = 7;
+  google.protobuf.Timestamp started_at = 8;
+  google.protobuf.Timestamp stopped_at = 9;
+  // Unset when unknown, so 0 is a clean exit.
+  optional int32 last_exit_code = 10;
+  string exit_reason = 11;
+}
+
+// WorkerQueueEntry is a worker start that waits for a free slot or an agent
+// provider.
+message WorkerQueueEntry {
+  google.protobuf.Timestamp queued_at = 1;
+  int32 attempts = 2;
+  // Next timed retry; a freed slot is used sooner. Unset when the item waits
+  // behind others.
+  google.protobuf.Timestamp next_retry_at = 3;
+  string last_error = 4;
+  // Place (from 1) among all starts that wait for a slot. 0 when the item
+  // waits for something else.
+  int32 position = 5;
+  // Number of starts that wait for a slot.
+  int32 waiting = 6;
+  // Why it waits.
+  string reason = 7;
+  // Runtime setting of the instance.
+  int32 slot_priority = 8;
+  // Runtime setting of the instance.
+  int32 slot_share = 9;
+}
+
+// WorkerProvider is the agent provider of a worker.
+message WorkerProvider {
+  string id = 1;
+  string name = 2;
+  // See AgentProvider.status (agent_provider.proto).
+  string status = 3;
+  google.protobuf.Timestamp status_changed_at = 4;
+}
+
+// WorkerSavedLog describes the log Flow kept of a worker.
+message WorkerSavedLog {
+  bool available = 1;
+  // "crashed" or "normal".
+  string worker_ended = 2;
+  google.protobuf.Timestamp saved_at = 3;
+  // Why there is no log.
+  string error = 4;
+}
+
+// WorkerWorkPush is what Flow saw of an item's wip branch around an operator's
+// stop.
+message WorkerWorkPush {
+  // WorkerActionResponse.stop_id of the stop.
+  string stop_id = 1;
+  string branch = 2;
+  // The branch was created or moved while the worker was stopping.
+  bool pushed = 3;
+  // Tip of the branch after the stop, also if it is older.
+  string commit = 4;
+  // Why Flow can't tell, or that the stop itself failed.
+  string error = 5;
+  google.protobuf.Timestamp at = 6;
+}
+
+// WorkerWipBranch is the branch with a worker's unfinished work.
+message WorkerWipBranch {
+  string repo = 1;
+  string name = 2;
+  string commit = 3;
+  // Why Flow couldn't look for the branch.
+  string error = 4;
+}
+
+// WorkerActionResponse acknowledges a restart or stop, which runs later.
+message WorkerActionResponse {
+  string work_item_id = 1;
+  // "restart" or "stop".
+  string action = 2;
+  bool queued = 3;
+  // Identifies the stop in ItemWorker.work_push. Empty if no worker is stopped.
+  string stop_id = 4;
+  // Branch the worker may push its unpushed work to.
+  string wip_branch = 5;
+  // Seconds the worker gets for that.
+  int32 stop_grace_sec = 6;
+}
+
+// WorkerResource is a share or drive and who may use it.
+message WorkerResource {
+  // "share" or "drive".
+  string kind = 1;
+  string name = 2;
+  // Empty: imported and not assigned yet, so no worker in scope may use it.
+  repeated WorkerResourceOwner owners = 3;
+  string updated_by = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// WorkerResourceOwner may use a resource, in requests and answers.
+message WorkerResourceOwner {
+  // "instance", or "project" for all instances of a project.
+  string kind = 1;
+  // ID; requests may use the key.
+  string id = 2;
+}
+
+// ListWorkerResourcesResponse is the wrapper that GET /v1/worker-resources
+// moves to.
+message ListWorkerResourcesResponse {
+  repeated WorkerResource resources = 1;
+}
+
+// SetWorkerResourceRequest is the body of PUT /v1/worker-resources.
+message SetWorkerResourceRequest {
+  // See WorkerResource.kind.
+  string kind = 1;
+  string name = 2;
+  // All owners; the ones left out lose access.
+  repeated WorkerResourceOwner owners = 3;
+}
+
+// CheckWorkerResourcesResponse compares what workers would use with what they
+// may use.
+message CheckWorkerResourcesResponse {
+  // What workers would use and may not.
+  repeated WorkerResourceUse refused = 1;
+  // Credential shares without an owner that workers may use, because Hive
+  // names them for a routing candidate and the routing agent is in the team
+  // that owns the instance's project.
+  repeated WorkerResourceUse implicit = 2;
+  // Resources with several owners.
+  repeated WorkerResource shared = 3;
+  // Imported resources that nobody owns yet.
+  repeated WorkerResource unowned = 4;
+  // What could not be checked.
+  repeated WorkerResourceUnchecked unchecked = 5;
+}
+
+// WorkerResourceUse is a share or drive that an instance's workers would use.
+message WorkerResourceUse {
+  string instance_id = 1;
+  string instance_name = 2;
+  // See WorkerResource.kind.
+  string kind = 3;
+  string name = 4;
+  // Where the name comes from: "config", "item <ID>" or "candidate <ID>".
+  string source = 5;
+  // Why a credential share without an owner is refused.
+  string reason = 6;
+}
+
+// WorkerResourceUnchecked is an instance that could not be checked.
+message WorkerResourceUnchecked {
+  string instance_id = 1;
+  string reason = 2;
+}

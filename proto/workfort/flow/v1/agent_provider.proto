@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Agent providers: the model services workers use, and the network settings
+// workers reach them with (source: Flow internal/daemon/rest_agent_providers.go
+// and rest_agent_network.go).
+//
+// REST (Flow):
+//   GET    /v1/agent-providers                 -> bare array of AgentProvider
+//   POST   /v1/agent-providers                 AgentProviderRequest
+//                                              -> AgentProvider
+//   GET    /v1/agent-providers/{id}            -> AgentProvider
+//   PATCH  /v1/agent-providers/{id}            AgentProviderRequest
+//                                              -> AgentProvider
+//   DELETE /v1/agent-providers/{id}            no bodies
+//   PUT    /v1/agent-providers/default         SetDefaultAgentProviderRequest
+//                                              -> AgentProvider
+//   POST   /v1/agent-providers/{id}/signed-in  -> AgentProvider
+//   POST   /v1/agent-providers/{id}/test       TestAgentProviderRequest
+//                                              -> TestAgentProviderResponse
+//   GET    /v1/agent-network                   -> AgentNetwork
+//   PUT    /v1/agent-network                   AgentNetwork -> AgentNetwork
+//
+// The bare array becomes ListAgentProvidersResponse (docs/service-calls.md,
+// "Bare arrays").
+
+// AgentProvider is a model service. It never carries the secret.
+message AgentProvider {
+  string id = 1;
+  // Unique; work items and instances refer to it.
+  string name = 2;
+  // Open kind. With an API key: "anthropic", "openai_compatible". With a
+  // sign-in: "claude", "antigravity", "github_copilot".
+  string kind = 3;
+  string model = 4;
+  string base_url = 5;
+  // How workers send the key, for kind "anthropic": "api_key" or "bearer".
+  // Empty for other kinds.
+  string auth = 6;
+  bool is_default = 7;
+  bool has_secret = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  // Open status: "ready" (set up, which doesn't mean that the provider accepts
+  // the key or sign-in), "key_rejected" or "sign_in_required". Work that uses
+  // a provider in one of the last two waits.
+  string status = 10;
+  google.protobuf.Timestamp status_changed_at = 11;
+  // Container volume that holds the sign-in, for sign-in kinds.
+  string volume_name = 12;
+}
+
+// ListAgentProvidersResponse is the wrapper that GET /v1/agent-providers moves
+// to.
+message ListAgentProvidersResponse {
+  repeated AgentProvider providers = 1;
+}
+
+// AgentProviderRequest is the body of POST /v1/agent-providers and
+// PATCH /v1/agent-providers/{id}. On update, missing fields stay as they are.
+message AgentProviderRequest {
+  optional string name = 1;
+  // See AgentProvider.kind. Can't be changed.
+  optional string kind = 2;
+  // API key: never log it, and Flow never returns it. Refused for sign-in
+  // kinds.
+  optional string secret = 3;
+  optional string model = 4;
+  // Required for "openai_compatible".
+  optional string base_url = 5;
+  // See AgentProvider.auth.
+  optional string auth = 6;
+  // PEM certificates to trust in addition to the system's.
+  optional string ca_cert = 7;
+}
+
+// SetDefaultAgentProviderRequest is the body of PUT /v1/agent-providers/default.
+message SetDefaultAgentProviderRequest {
+  string id = 1;
+}
+
+// TestAgentProviderRequest is the body of POST /v1/agent-providers/{id}/test.
+message TestAgentProviderRequest {
+  // Empty is the provider's model.
+  string model = 1;
+}
+
+// TestAgentProviderResponse is the outcome of a test. It never carries anything
+// the provider answered.
+message TestAgentProviderResponse {
+  // Open result: "ok", "failed", "sign_in_rejected", "model_not_found",
+  // "unreachable", "limit_reached", "tool_missing" or "timeout".
+  string result = 1;
+  // The model that was tested.
+  string model = 2;
+  // When the test began.
+  google.protobuf.Timestamp tested_at = 3;
+  // A JSON string in ProtoJSON.
+  int64 duration_ms = 4;
+}
+
+// AgentNetwork is how workers reach the network, in requests and answers. A PUT
+// replaces all of it.
+message AgentNetwork {
+  // http:// or https:// URL. In a request it may hold a URL-encoded user name
+  // and password (then never log it); answers leave them out.
+  string http_proxy = 1;
+  // Only in answers.
+  bool http_proxy_has_credentials = 2;
+  // Like http_proxy, for https addresses.
+  string https_proxy = 3;
+  // Only in answers.
+  bool https_proxy_has_credentials = 4;
+  // Comma-separated hosts to reach without the proxy.
+  string no_proxy = 5;
+  // PEM certificates to trust in addition to the normal ones.
+  string ca_bundle = 6;
+}

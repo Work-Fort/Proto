@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// API keys, the people and agents Flow knows from Hive, and Flow's health
+// (source: Flow internal/daemon/rest_keys.go, rest_principals.go,
+// rest_agents.go and health.go).
+//
+// REST (Flow):
+//   GET    /v1/keys        -> bare array of FlowApiKey
+//   POST   /v1/keys        CreateFlowApiKeyRequest -> CreateFlowApiKeyResponse
+//   DELETE /v1/keys/{id}   no bodies
+//   GET    /v1/principals  -> ListFlowPrincipalsResponse
+//   GET    /v1/agents      -> ListPoolAgentsResponse
+//   GET    /v1/health      -> FlowHealth
+//
+// The bare array becomes ListFlowApiKeysResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// FlowApiKey is a Flow API key without its secret.
+message FlowApiKey {
+  string id = 1;
+  string name = 2;
+  // Principal the key signs in as.
+  string principal = 3;
+  // Name of the project the key is limited to. Empty: all.
+  string project = 4;
+  // Policy groups of the key.
+  repeated string groups = 5;
+  // Unset when the key doesn't expire.
+  google.protobuf.Timestamp expires_at = 6;
+  // Unset when the key isn't revoked.
+  google.protobuf.Timestamp revoked_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// ListFlowApiKeysResponse is the wrapper that GET /v1/keys moves to.
+message ListFlowApiKeysResponse {
+  repeated FlowApiKey keys = 1;
+}
+
+// CreateFlowApiKeyRequest is the body of POST /v1/keys.
+message CreateFlowApiKeyRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  string principal = 2;
+  // Project ID or name.
+  string project = 3;
+  repeated string groups = 4;
+  // 0: the key doesn't expire.
+  int32 ttl_hours = 5;
+}
+
+// CreateFlowApiKeyResponse is the answer of POST /v1/keys.
+message CreateFlowApiKeyResponse {
+  FlowApiKey key = 1;
+  // Secret: never log it. No other answer has it.
+  string plaintext_api_key = 2;
+}
+
+// FlowPrincipal is a person or agent of Hive's principal directory.
+message FlowPrincipal {
+  // "user" or "agent".
+  string kind = 1;
+  // OIDC sub of a user, or agent ID of an agent. Work items hold it as
+  // assigned_agent_id.
+  string principal = 2;
+  string username = 3;
+  string display_name = 4;
+  repeated string teams = 5;
+  string team_id = 6;
+  bool is_lead = 7;
+  bool enabled = 8;
+}
+
+// ListFlowPrincipalsResponse is the answer of GET /v1/principals.
+message ListFlowPrincipalsResponse {
+  repeated FlowPrincipal principals = 1;
+  // False when Flow has no principal directory or can't reach it; principals
+  // is then empty. Optional so false is still sent.
+  optional bool available = 2;
+}
+
+// PoolAgent is an agent of Hive's pool, as Flow passes it on.
+message PoolAgent {
+  string id = 1;
+  string name = 2;
+  string team_id = 3;
+  string model = 4;
+  string runtime = 5;
+  // The current_ fields are empty while nobody claims the agent.
+  string current_role = 6;
+  string current_project = 7;
+  string current_workflow_id = 8;
+  // Unset while nobody claims the agent.
+  google.protobuf.Timestamp lease_expires_at = 9;
+}
+
+// ListPoolAgentsResponse is the answer of GET /v1/agents.
+message ListPoolAgentsResponse {
+  repeated PoolAgent agents = 1;
+}
+
+// FlowHealth is the body of GET /v1/health. It needs no sign-in, so it carries
+// no addresses, credentials or error texts of other systems.
+message FlowHealth {
+  // "healthy", "degraded" or "unhealthy".
+  string status = 1;
+  repeated FlowHealthCheck checks = 2;
+}
+
+// FlowHealthCheck is the outcome of one check.
+message FlowHealthCheck {
+  string name = 1;
+  // "ok", "warning" or "error".
+  string severity = 2;
+  string message = 3;
+  // Seconds since a periodic check ran. Unset for other checks and before the
+  // first run.
+  optional int32 age_seconds = 4;
+}

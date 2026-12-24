@@ -36,6 +36,26 @@ A message cannot describe a JSON array at the root. These answers have one:
 
 | Endpoint | Element | Wrapper to move to |
 | --- | --- | --- |
+| Flow `GET /v1/agent-providers` | `AgentProvider` | `ListAgentProvidersResponse` |
+| Flow `GET /v1/boards` | `Board` | `ListBoardsResponse` |
+| Flow `GET /v1/instances`, `/v1/projects/{id}/instances` | `WorkflowInstance` | `ListWorkflowInstancesResponse` |
+| Flow `GET /v1/instances/{id}/items`, `/v1/projects/{id}/work-items`, `/v1/milestones/{id}/items` | `WorkItem` | `ListWorkItemsResponse` |
+| Flow `GET /v1/instances/{id}/rule-runs` | `RuleRun` | `ListRuleRunsResponse` |
+| Flow `GET /v1/items/{id}/approvals` | `WorkItemApproval` | `ListWorkItemApprovalsResponse` |
+| Flow `GET /v1/items/{id}/comments` | `WorkItemComment` | `ListWorkItemCommentsResponse` |
+| Flow `GET /v1/items/{id}/gate-cards` | `GateCard` | `ListGateCardsResponse` |
+| Flow `GET /v1/items/{id}/history` | `WorkItemHistoryEntry` | `ListWorkItemHistoryResponse` |
+| Flow `GET /v1/items/{id}/links` | `WorkItemExternalLink` | `ListWorkItemLinksResponse` |
+| Flow `GET /v1/keys` | `FlowApiKey` | `ListFlowApiKeysResponse` |
+| Flow `GET /v1/milestones`, `POST /v1/milestones/reorder` | `Milestone` | `ListMilestonesResponse` |
+| Flow `GET /v1/policy/groups` | `FlowPolicyGroup` | `ListFlowPolicyGroupsResponse` |
+| Flow `GET /v1/policy/revisions` | `FlowPolicyDocumentRevision` | `ListFlowPolicyDocumentRevisionsResponse` |
+| Flow `GET /v1/policy/rules` | `FlowPolicyRule` | `ListFlowPolicyRulesResponse` |
+| Flow `GET /v1/projects` | `FlowProject` | `ListFlowProjectsResponse` |
+| Flow `GET /v1/templates`, `POST /v1/templates/seed` | `WorkflowTemplate` | `ListWorkflowTemplatesResponse` |
+| Flow `GET /v1/vocabularies` | `Vocabulary` | `ListVocabulariesResponse` |
+| Flow `GET /v1/worker-resources` | `WorkerResource` | `ListWorkerResourcesResponse` |
+| Flow `GET /v1/workers` | `ItemWorker` | `ListItemWorkersResponse` |
 | Hive `GET /v1/agents` | `AgentRecord` | `ListAgentsResponse` |
 | Hive `GET /v1/api-keys` | `ApiKey` | `ListApiKeysResponse` |
 | Hive `GET /v1/catalog/accounts` | `ProviderAccount` | `ListProviderAccountsResponse` |
@@ -44,6 +64,14 @@ A message cannot describe a JSON array at the root. These answers have one:
 
 Until the server sends the wrapper, decode each element with the element type.
 Moving to the wrapper breaks old readers, so readers must accept both first.
+
+### Lists that replace the old one
+
+In Flow's `PATCH` bodies, a list that is left out stays as it is, and an empty
+list clears it. A repeated field cannot tell these apart, so such lists are
+`google.protobuf.ListValue` fields; the comment names the message of the entries.
+Fields where `null` has its own meaning, such as `ui_config`, are
+`google.protobuf.Value`. The Rust types read a `null` there as a missing field.
 
 ### Keys named after data
 
@@ -111,13 +139,997 @@ exists here and at least one side still uses a hand-written struct.
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
 
+## Endpoints per service
+
+Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
+b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin f927a9a. Other
+services' calls and the calls of web UIs and CLIs are listed together.
+
+`A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
+only means that the type exists here, not that the service uses it. Query parameters
+are not bodies and mostly have no type. "Missing" names the work item that adds the
+type; a few of these may turn out to have no JSON body. Error answers and the pages
+that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
+
+| Service | Routes | Typed | No type needed | Missing |
+| --- | --- | --- | --- | --- |
+| Flow | 160 | 133 | 27 | 0 |
+| Hive | 208 | 69 | 31 | 108 |
+| Nexus | 253 | 31 | 54 | 168 |
+| Combine | 138 | 52 | 17 | 69 |
+| Sharkfin | 113 | 19 | 21 | 73 |
+| Pylon | 54 | 26 | 13 | 15 |
+| **All** | 926 | 330 | 163 | 433 |
+
+### Flow
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| any | `/mcp` | None: MCP protocol |
+| GET | `/media/{att_id}` | None: file bytes |
+| HEAD | `/media/{att_id}` | None: file bytes |
+| any | `/ui/` | None: web assets |
+| GET | `/ui/health` | `ServiceManifest` |
+| POST | `/v1/_e2e/items/{id}/trace-capability` | None: only for Flow's own end-to-end tests |
+| POST | `/v1/_e2e/prune-traces` | None: only for Flow's own end-to-end tests |
+| PUT | `/v1/_e2e/trace-policy/{instance}` | None: only for Flow's own end-to-end tests |
+| GET | `/v1/agent-network` | `AgentNetwork` |
+| PUT | `/v1/agent-network` | `AgentNetwork` → `AgentNetwork` |
+| GET | `/v1/agent-providers` | bare array of `AgentProvider` |
+| POST | `/v1/agent-providers` | `AgentProviderRequest` → `AgentProvider` |
+| PUT | `/v1/agent-providers/default` | `SetDefaultAgentProviderRequest` → `AgentProvider` |
+| GET | `/v1/agent-providers/{id}` | `AgentProvider` |
+| PATCH | `/v1/agent-providers/{id}` | `AgentProviderRequest` → `AgentProvider` |
+| DELETE | `/v1/agent-providers/{id}` | None: no JSON body |
+| POST | `/v1/agent-providers/{id}/signed-in` | `AgentProvider` |
+| POST | `/v1/agent-providers/{id}/test` | `TestAgentProviderRequest` → `TestAgentProviderResponse` |
+| GET | `/v1/agents` | `ListPoolAgentsResponse` |
+| GET | `/v1/agents/me/wakes/stream` | `AgentWake` (server-sent events) |
+| GET | `/v1/agents/{agent_id}/wakes/stream` | `AgentWake` (server-sent events) |
+| GET | `/v1/audit` | `ListFlowAuditEventsResponse` |
+| GET | `/v1/audit/_diag/by-workflow/{id}` | None: only for Flow's own end-to-end tests |
+| GET | `/v1/boards` | bare array of `Board` |
+| POST | `/v1/config/deployed` | `MarkConfigDeployedRequest` → `MarkConfigDeployedResponse` |
+| GET | `/v1/health` | `FlowHealth` |
+| GET | `/v1/holds` | `ActiveHoldResponse` |
+| POST | `/v1/holds` | `CreateHoldRequest` → `Hold` |
+| GET | `/v1/holds/{id}` | `Hold` |
+| POST | `/v1/holds/{id}/release` | `ReleaseHoldRequest` → `Hold`, or `HoldConflict` (409) |
+| POST | `/v1/holds/{id}/runner-status` | `RunnerControlStatus` |
+| GET | `/v1/instances` | bare array of `WorkflowInstance` |
+| POST | `/v1/instances` | `CreateWorkflowInstanceRequest` → `WorkflowInstance` |
+| GET | `/v1/instances/{id}` | `WorkflowInstance` |
+| PATCH | `/v1/instances/{id}` | `UpdateWorkflowInstanceRequest` → `WorkflowInstance` |
+| DELETE | `/v1/instances/{id}` | None: no JSON body |
+| POST | `/v1/instances/{id}/adopt-pr` | `AdoptPullRequestRequest` → `AdoptPullRequestResponse` |
+| GET | `/v1/instances/{id}/items` | bare array of `WorkItem` |
+| POST | `/v1/instances/{id}/items` | `CreateWorkItemRequest` → `WorkItem` |
+| GET | `/v1/instances/{id}/rule-runs` | bare array of `RuleRun` |
+| GET | `/v1/items` | `SearchWorkItemsResponse` |
+| GET | `/v1/items/{id}` | `WorkItem` |
+| PATCH | `/v1/items/{id}` | `UpdateWorkItemRequest` → `WorkItem` |
+| GET | `/v1/items/{id}/approvals` | bare array of `WorkItemApproval` |
+| POST | `/v1/items/{id}/approve` | `ApproveWorkItemRequest` → `WorkItem` |
+| GET | `/v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` |
+| POST | `/v1/items/{id}/attachments` | file bytes → `WorkItemAttachment` |
+| POST | `/v1/items/{id}/attachments/urls` | `MintAttachmentUrlsRequest` → `MintAttachmentUrlsResponse` |
+| GET | `/v1/items/{id}/attachments/{att_id}` | `WorkItemAttachment` |
+| DELETE | `/v1/items/{id}/attachments/{att_id}` | None: no JSON body |
+| GET | `/v1/items/{id}/attachments/{att_id}/url` | `WorkItemAttachmentUrl` |
+| POST | `/v1/items/{id}/close-pr` | `CloseWorkItemPullRequestRequest` → `CloseWorkItemPullRequestResponse` |
+| GET | `/v1/items/{id}/comments` | bare array of `WorkItemComment` |
+| POST | `/v1/items/{id}/comments` | `CreateWorkItemCommentRequest` → `WorkItemComment` |
+| PATCH | `/v1/items/{id}/comments/{cmt_id}` | `UpdateWorkItemCommentRequest` → `WorkItemComment` |
+| DELETE | `/v1/items/{id}/comments/{cmt_id}` | `WorkItemComment` |
+| GET | `/v1/items/{id}/gate` | `ItemGate` |
+| POST | `/v1/items/{id}/gate-card` | `CreateGateCardRequest` → `GateCard` |
+| GET | `/v1/items/{id}/gate-cards` | bare array of `GateCard` |
+| GET | `/v1/items/{id}/history` | bare array of `WorkItemHistoryEntry` |
+| GET | `/v1/items/{id}/links` | bare array of `WorkItemExternalLink` |
+| POST | `/v1/items/{id}/links` | `UpsertWorkItemLinkRequest` → `WorkItemExternalLink` |
+| DELETE | `/v1/items/{id}/links` | None: no JSON body |
+| POST | `/v1/items/{id}/reject` | `RejectWorkItemRequest` → `WorkItem` |
+| POST | `/v1/items/{id}/sync` | `SyncWorkItemResponse` |
+| GET | `/v1/items/{id}/traces` | `ListWorkerTraceResponse` |
+| POST | `/v1/items/{id}/traces` | `AppendWorkerTraceRequest` → `AppendWorkerTraceResponse` |
+| POST | `/v1/items/{id}/transition` | `TransitionWorkItemRequest` → `WorkItem` |
+| POST | `/v1/items/{id}/update-pr` | `UpdateWorkItemPullRequestRequest` → `UpdateWorkItemPullRequestResponse` |
+| GET | `/v1/items/{id}/worker` | `ItemWorker` |
+| GET | `/v1/items/{id}/worker/logs` | None: log text |
+| POST | `/v1/items/{id}/worker/restart` | `WorkerActionResponse` |
+| POST | `/v1/items/{id}/worker/stop` | `WorkerActionResponse` |
+| GET | `/v1/keys` | bare array of `FlowApiKey` |
+| POST | `/v1/keys` | `CreateFlowApiKeyRequest` → `CreateFlowApiKeyResponse` |
+| DELETE | `/v1/keys/{id}` | None: no JSON body |
+| GET | `/v1/me/action-summary` | `ActionSummary` |
+| GET | `/v1/me/preferences` | `GetMyPreferencesResponse` |
+| PATCH | `/v1/me/preferences` | `UpdateMyPreferencesRequest` → `UpdateMyPreferencesResponse` |
+| GET | `/v1/milestones` | bare array of `Milestone` |
+| POST | `/v1/milestones` | `CreateMilestoneRequest` → `Milestone` |
+| POST | `/v1/milestones/reorder` | `ReorderMilestonesRequest` → bare array of `Milestone` |
+| GET | `/v1/milestones/{id}` | `Milestone` |
+| PATCH | `/v1/milestones/{id}` | `UpdateMilestoneRequest` → `Milestone` |
+| DELETE | `/v1/milestones/{id}` | None: no JSON body |
+| POST | `/v1/milestones/{id}/activate` | `ActivateMilestoneRequest` → `Milestone` |
+| POST | `/v1/milestones/{id}/complete` | `CompleteMilestoneRequest` → `CompleteMilestoneResponse` |
+| GET | `/v1/milestones/{id}/items` | bare array of `WorkItem` |
+| GET | `/v1/milestones/{id}/links` | `MilestoneLinks` |
+| POST | `/v1/milestones/{id}/links` | `LinkMilestoneRequest` → `MilestoneLinks` |
+| DELETE | `/v1/milestones/{id}/links/{child_id}` | None: no JSON body |
+| GET | `/v1/notifications/subscribe` | `Notification`, `NotificationDismissed`, `NotificationBadge`, `NotificationKeepalive` (WebSocket frames) |
+| GET | `/v1/policy` | `FlowPolicyDocument` |
+| PUT | `/v1/policy` | `ReplaceFlowPolicyDocumentRequest` → `FlowPolicyDocumentRevision` |
+| POST | `/v1/policy/check` | `CheckFlowPolicyRequest` → `CheckFlowPolicyResponse` |
+| GET | `/v1/policy/groups` | bare array of `FlowPolicyGroup` |
+| POST | `/v1/policy/groups/{group}/members` | `AddFlowPolicyGroupMembersRequest` → `FlowPolicyDocumentRevision` |
+| DELETE | `/v1/policy/groups/{group}/members/{principal}` | `FlowPolicyDocumentRevision` |
+| POST | `/v1/policy/import` | HuJSON text → `FlowPolicyDocumentRevision` |
+| GET | `/v1/policy/revisions` | bare array of `FlowPolicyDocumentRevision` |
+| GET | `/v1/policy/revisions/{revision}` | `FlowPolicyDocumentRevisionDetail` |
+| POST | `/v1/policy/rollback` | `RollbackFlowPolicyDocumentRequest` → `FlowPolicyDocumentRevision` |
+| GET | `/v1/policy/rules` | bare array of `FlowPolicyRule` |
+| POST | `/v1/policy/rules` | `CreateFlowPolicyRuleRequest` → `FlowPolicyRuleResponse` |
+| PATCH | `/v1/policy/rules/{id}` | `UpdateFlowPolicyRuleRequest` → `FlowPolicyRuleResponse` |
+| DELETE | `/v1/policy/rules/{id}` | `FlowPolicyDocumentRevision` |
+| GET | `/v1/policy/shared` | `GetPolicyResponse` |
+| PUT | `/v1/policy/shared` | `ReplacePolicyRequest` → `ReplacePolicyResponse` |
+| GET | `/v1/policy/shared/capabilities` | `ListCapabilitiesResponse` |
+| GET | `/v1/policy/shared/revisions` | `ListPolicyRevisionsResponse` |
+| GET | `/v1/policy/shared/revisions/{revision}` | `GetPolicyRevisionResponse` |
+| POST | `/v1/policy/shared/rollback` | `RollbackPolicyRequest` → `RollbackPolicyResponse` |
+| POST | `/v1/policy/shared/validate` | `ValidatePolicyRequest` → `ValidatePolicyResponse` |
+| GET | `/v1/principals` | `ListFlowPrincipalsResponse` |
+| GET | `/v1/projects` | bare array of `FlowProject` |
+| POST | `/v1/projects` | `CreateFlowProjectRequest` → `FlowProject` |
+| GET | `/v1/projects/{id}` | `FlowProject` |
+| PATCH | `/v1/projects/{id}` | `UpdateFlowProjectRequest` → `FlowProject` |
+| DELETE | `/v1/projects/{id}` | None: no JSON body |
+| GET | `/v1/projects/{id}/audit` | `ListFlowAuditEventsResponse` |
+| GET | `/v1/projects/{id}/bot` | `ProjectBot` |
+| POST | `/v1/projects/{id}/bot` | `CreateProjectBotRequest` → `ProjectBotKeyResponse` |
+| DELETE | `/v1/projects/{id}/bot` | None: no JSON body |
+| POST | `/v1/projects/{id}/bot/rotate-key` | `ProjectBotKeyResponse` |
+| GET | `/v1/projects/{id}/instances` | bare array of `WorkflowInstance` |
+| GET | `/v1/projects/{id}/work-items` | bare array of `WorkItem` |
+| POST | `/v1/refs` | `ResolveRefsRequest` → `ResolveRefsResponse` |
+| POST | `/v1/runtime/_diag/start` | None: only for Flow's own end-to-end tests |
+| POST | `/v1/runtime/_diag/stop` | None: only for Flow's own end-to-end tests |
+| POST | `/v1/runtime/agents/{id}/start` | `StartRuntimeAgentRequest` → `RuntimeAgentResponse` |
+| POST | `/v1/runtime/agents/{id}/stop` | `StopRuntimeAgentRequest` → `RuntimeAgentResponse` |
+| POST | `/v1/scheduler/_diag/claim` | None: only for Flow's own end-to-end tests |
+| POST | `/v1/scheduler/_diag/release` | None: only for Flow's own end-to-end tests |
+| GET | `/v1/schedules` | `ListSchedulesResponse` |
+| POST | `/v1/schedules` | `ScheduleRequest` → `Schedule` |
+| GET | `/v1/schedules/{id}` | `Schedule` |
+| PATCH | `/v1/schedules/{id}` | `ScheduleRequest` → `Schedule` |
+| DELETE | `/v1/schedules/{id}` | None: no JSON body |
+| GET | `/v1/templates` | bare array of `WorkflowTemplate` |
+| POST | `/v1/templates` | `CreateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
+| POST | `/v1/templates/seed` | bare array of `WorkflowTemplate` |
+| GET | `/v1/templates/{id}` | `WorkflowTemplateDetail` |
+| PATCH | `/v1/templates/{id}` | `UpdateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
+| DELETE | `/v1/templates/{id}` | None: no JSON body |
+| GET | `/v1/vocabularies` | bare array of `Vocabulary` |
+| POST | `/v1/vocabularies` | `CreateVocabularyRequest` → `Vocabulary` |
+| GET | `/v1/vocabularies/{id}` | `Vocabulary` |
+| PATCH | `/v1/vocabularies/{id}` | `UpdateVocabularyRequest` → `Vocabulary` |
+| DELETE | `/v1/vocabularies/{id}` | None: no JSON body |
+| POST | `/v1/wakes` | `CreateWakeRequest` → `Wake` |
+| GET | `/v1/wakes/stream` | `AgentWake` (server-sent events) |
+| POST | `/v1/wakes/{wake_id}/ack` | None: no JSON body |
+| POST | `/v1/webhooks/combine` | payloads of `workfort.combine.v1` (Standard Webhooks) |
+| POST | `/v1/webhooks/github` | None: GitHub's own format |
+| POST | `/v1/webhooks/nexus` | payloads of `workfort.nexus.v1`, such as JobFinished (Standard Webhooks) |
+| POST | `/v1/webhooks/sharkfin` | `WakeEvent` (Standard Webhook) |
+| GET | `/v1/worker-resources` | bare array of `WorkerResource` |
+| PUT | `/v1/worker-resources` | `SetWorkerResourceRequest` → `WorkerResource` |
+| GET | `/v1/worker-resources/check` | `CheckWorkerResourcesResponse` |
+| GET | `/v1/workers` | bare array of `ItemWorker` |
+
+### Hive
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| any | `/mcp` | None: MCP protocol |
+| GET | `/ui/` | None: web assets |
+| GET | `/ui/health` | `ServiceManifest` |
+| GET | `/v1/account-rollouts` | bare array of `AccountRollout` |
+| POST | `/v1/account-rollouts` | **Missing**: wi_93363c63 |
+| GET | `/v1/account-rollouts/{id}` | `AccountRollout` |
+| POST | `/v1/account-rollouts/{id}/cancel` | `AccountRollout` |
+| POST | `/v1/account-rollouts/{id}/pause` | `AccountRollout` |
+| POST | `/v1/account-rollouts/{id}/resume` | `AccountRollout` |
+| POST | `/v1/account-rollouts/{id}/skip/{agent}` | `AccountRollout` |
+| GET | `/v1/agent-profiles` | **Missing**: wi_76096399 |
+| GET | `/v1/agents` | bare array of `AgentRecord` |
+| POST | `/v1/agents` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
+| GET | `/v1/agents/by-identity/{handle}/card` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/claim` | `ClaimAgentRequest` → `AgentRecord` |
+| GET | `/v1/agents/me` | `AgentRecord` |
+| PUT | `/v1/agents/me/applied-profile` | `ReportAppliedProfileRequest` → `AppliedProfileStatus` |
+| GET | `/v1/agents/me/handoff` | `AgentHandoff` |
+| PUT | `/v1/agents/me/handoff` | `PutHandoffRequest` → `AgentHandoff` |
+| DELETE | `/v1/agents/me/handoff` | None: no JSON body |
+| GET | `/v1/agents/me/provisioning` | `ProvisioningResponse` |
+| GET | `/v1/agents/me/tool-bindings` | `ListToolBindingsResponse` |
+| GET | `/v1/agents/{id}` | `AgentRecord` |
+| PUT | `/v1/agents/{id}` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
+| DELETE | `/v1/agents/{id}` | None: no JSON body |
+| GET | `/v1/agents/{id}/handoff` | `AgentHandoff` |
+| PUT | `/v1/agents/{id}/handoff` | `PutHandoffRequest` → `AgentHandoff` |
+| DELETE | `/v1/agents/{id}/handoff` | None: no JSON body |
+| GET | `/v1/agents/{id}/loaded-documents` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
+| PUT | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
+| GET | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
+| PUT | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
+| DELETE | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
+| GET | `/v1/agents/{id}/provisioning` | `ProvisioningResponse` |
+| POST | `/v1/agents/{id}/recover` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/{id}/release` | `ReleaseAgentRequest` |
+| POST | `/v1/agents/{id}/renew` | `RenewAgentLeaseRequest` |
+| POST | `/v1/agents/{id}/replace` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/{id}/replacement-lock` | **Missing**: wi_76096399 |
+| DELETE | `/v1/agents/{id}/replacement-lock` | None: no JSON body |
+| GET | `/v1/agents/{id}/replacements` | **Missing**: wi_76096399 |
+| PUT | `/v1/agents/{id}/roles` | **Missing**: wi_76096399 |
+| PUT | `/v1/agents/{id}/switch` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
+| GET | `/v1/agents/{id}/tool-bindings` | `ListToolBindingsResponse` |
+| GET | `/v1/agents/{id}/verified-state` | **Missing**: wi_76096399 |
+| PUT | `/v1/agents/{id}/verified-state` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/{id}/wake` | `WakeAgentRequest` → `WakeAgentResponse` |
+| GET | `/v1/agents/{id}/wake-spec` | `WakeSpec` |
+| PUT | `/v1/agents/{id}/wake-spec` | `PutWakeSpecRequest` → `WakeSpec` |
+| DELETE | `/v1/agents/{id}/wake-spec` | None: no JSON body |
+| GET | `/v1/api-keys` | bare array of `ApiKey` |
+| POST | `/v1/api-keys` | `CreateApiKeyRequest` → `CreateApiKeyResponse` |
+| GET | `/v1/api-keys/{id}` | `ApiKey` |
+| DELETE | `/v1/api-keys/{id}` | None: no JSON body |
+| POST | `/v1/authz/check` | `CheckAuthzRequest` → `CheckAuthzResponse` |
+| POST | `/v1/auto-switch` | `StartAutoSwitchRequest` → `StartAutoSwitchResponse` |
+| GET | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` |
+| GET | `/v1/base-prompts` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/base-prompts` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/base-prompts/{id}` | **Missing**: wi_3c31ac13 |
+| PATCH | `/v1/base-prompts/{id}` | **Missing**: wi_3c31ac13 |
+| DELETE | `/v1/base-prompts/{id}` | None: no JSON body |
+| GET | `/v1/catalog/accounts` | bare array of `ProviderAccount` |
+| POST | `/v1/catalog/accounts` | **Missing**: wi_93363c63 (request missing, answer `ProviderAccount`) |
+| GET | `/v1/catalog/accounts/{account}` | `ProviderAccount` |
+| PATCH | `/v1/catalog/accounts/{account}` | **Missing**: wi_93363c63 (request missing, answer `ProviderAccount`) |
+| DELETE | `/v1/catalog/accounts/{account}` | None: no JSON body |
+| GET | `/v1/catalog/accounts/{account}/models` | `CatalogModelsResponse` |
+| PUT | `/v1/catalog/accounts/{account}/models` | `PutCatalogModelsRequest` → `CatalogModelsResponse` |
+| GET | `/v1/catalog/accounts/{account}/sign-in` | `SignInStatus` |
+| PUT | `/v1/catalog/accounts/{account}/sign-in/request` | `SignInRequest` → `SignInStatus` |
+| GET | `/v1/catalog/accounts/{account}/sign-in/sealed` | `SealedSignIn` |
+| POST | `/v1/catalog/accounts/{account}/sign-in/sealed` | `SealedSignIn` → `SignInStatus` |
+| POST | `/v1/catalog/accounts/{account}/sign-in/start` | `SignInStatus` |
+| PUT | `/v1/catalog/accounts/{account}/sign-in/state` | `ReportSignInStateRequest` → `SignInStatus` |
+| GET | `/v1/catalog/credentials` | **Missing**: wi_93363c63 |
+| PUT | `/v1/catalog/credentials` | **Missing**: wi_93363c63 |
+| GET | `/v1/catalog/presets` | **Missing**: wi_93363c63 |
+| POST | `/v1/catalog/presets` | **Missing**: wi_93363c63 |
+| GET | `/v1/catalog/presets/{name}` | **Missing**: wi_93363c63 |
+| PATCH | `/v1/catalog/presets/{name}` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/catalog/presets/{name}` | None: no JSON body |
+| GET | `/v1/catalog/sign-in-settings` | **Missing**: wi_93363c63 |
+| GET | `/v1/catalog/sign-ins` | bare array of `KeptSignIn` |
+| GET | `/v1/commands` | `SlashCommandManifest` |
+| GET | `/v1/commands/roster` | `SlashCommandAnswer` |
+| GET | `/v1/directory/principals` | `PrincipalDirectory` |
+| GET | `/v1/directory/teams` | `TeamDirectory` |
+| POST | `/v1/document-revisions/purge` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/documents` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/documents/deleted` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/documents/{id}` | **Missing**: wi_3c31ac13 |
+| PUT | `/v1/documents/{id}` | **Missing**: wi_3c31ac13 |
+| DELETE | `/v1/documents/{id}` | None: no JSON body |
+| GET | `/v1/documents/{id}/revisions` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/documents/{id}/revisions/{number}` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/documents/{id}/revisions/{number}/restore` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/health` | **Missing**: wi_93363c63 |
+| GET | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
+| PUT | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/me/devices/{kind}/{serial}/grants` | None: no JSON body |
+| GET | `/v1/me/preferences` | **Missing**: wi_93363c63 |
+| GET | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
+| PUT | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
+| PATCH | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/me/preferences/{namespace}` | None: no JSON body |
+| GET | `/v1/memory/counts` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/memory/review` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/memory/search` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/memory/{id}` | **Missing**: wi_3c31ac13 |
+| PATCH | `/v1/memory/{id}/marks` | **Missing**: wi_3c31ac13 |
+| GET | `/v1/model-issues` | `ListModelIssuesResponse` |
+| GET | `/v1/org/memory` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/org/memory` | **Missing**: wi_3c31ac13 |
+| PUT | `/v1/org/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| DELETE | `/v1/org/memory/{doc_id}` | None: no JSON body |
+| GET | `/v1/permissions` | **Missing**: wi_93363c63 |
+| POST | `/v1/permissions` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/assignments` | `ListBundleAssignmentsResponse` |
+| POST | `/v1/policy/assignments` | `CreateBundleAssignmentRequest` → `CreateBundleAssignmentResponse` |
+| GET | `/v1/policy/assignments/{id}` | `GetBundleAssignmentResponse` |
+| PUT | `/v1/policy/assignments/{id}` | `UpdateBundleAssignmentRequest` → `UpdateBundleAssignmentResponse` |
+| DELETE | `/v1/policy/assignments/{id}` | None: no JSON body |
+| GET | `/v1/policy/bundles` | `ListBundlesResponse` |
+| POST | `/v1/policy/bundles` | `CreateBundleRequest` → `CreateBundleResponse` |
+| GET | `/v1/policy/bundles/revisions` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/bundles/revisions/{revision}` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/bundles/rollback` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/bundles/{name}` | `GetBundleResponse` |
+| PUT | `/v1/policy/bundles/{name}` | `UpdateBundleRequest` → `UpdateBundleResponse` |
+| DELETE | `/v1/policy/bundles/{name}` | None: no JSON body |
+| POST | `/v1/policy/evaluate` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/groups` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/groups` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/groups/{name}` | **Missing**: wi_93363c63 |
+| PUT | `/v1/policy/groups/{name}` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/policy/groups/{name}` | None: no JSON body |
+| POST | `/v1/policy/groups/{name}/members` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/policy/groups/{name}/members/{principal}` | None: no JSON body |
+| POST | `/v1/policy/import` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/rules` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/rules` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/rules/{id}` | **Missing**: wi_93363c63 |
+| PUT | `/v1/policy/rules/{id}` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/policy/rules/{id}` | None: no JSON body |
+| GET | `/v1/policy/shared/bundles` | `ListBundlesResponse` |
+| POST | `/v1/profiles/resolve-candidates` | `ResolveCandidatesRequest` → `ResolveCandidatesResponse` |
+| GET | `/v1/projects` | **Missing**: wi_76096399 |
+| POST | `/v1/projects` | **Missing**: wi_76096399 |
+| GET | `/v1/projects/{id}` | **Missing**: wi_76096399 |
+| PATCH | `/v1/projects/{id}` | **Missing**: wi_76096399 |
+| DELETE | `/v1/projects/{id}` | None: no JSON body |
+| GET | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
+| PUT | `/v1/projects/{id}/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| DELETE | `/v1/projects/{id}/memory/{doc_id}` | None: no JSON body |
+| POST | `/v1/refs` | `ResolveRefsRequest` → `ResolveRefsResponse` |
+| GET | `/v1/roles` | bare array of `RoleRecord` |
+| POST | `/v1/roles` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| GET | `/v1/roles/{id}` | `RoleRecord` |
+| PUT | `/v1/roles/{id}` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| DELETE | `/v1/roles/{id}` | None: no JSON body |
+| GET | `/v1/roles/{id}/documents` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/roles/{id}/documents` | **Missing**: wi_3c31ac13 |
+| PUT | `/v1/roles/{id}/lock` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| PUT | `/v1/roles/{id}/owner` | **Missing**: wi_3c31ac13 (request missing, answer `RoleRecord`) |
+| GET | `/v1/runtime-images` | `ListRuntimeImagesResponse` |
+| GET | `/v1/runtime-images/resolve` | `RuntimeImage` |
+| PUT | `/v1/runtime-images/{runtime}/{tool_set}` | `RuntimeImage` → `RuntimeImage` |
+| DELETE | `/v1/runtime-images/{runtime}/{tool_set}` | None: no JSON body |
+| POST | `/v1/tasks` | **Missing**: wi_76096399 |
+| GET | `/v1/tasks/{id}` | **Missing**: wi_76096399 |
+| PUT | `/v1/tasks/{id}` | **Missing**: wi_76096399 |
+| DELETE | `/v1/tasks/{id}` | None: no JSON body |
+| GET | `/v1/teams` | **Missing**: wi_76096399 |
+| POST | `/v1/teams` | **Missing**: wi_76096399 |
+| GET | `/v1/teams/{id}` | **Missing**: wi_76096399 |
+| PUT | `/v1/teams/{id}` | **Missing**: wi_76096399 |
+| PATCH | `/v1/teams/{id}` | **Missing**: wi_76096399 |
+| DELETE | `/v1/teams/{id}` | None: no JSON body |
+| GET | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
+| PUT | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
+| DELETE | `/v1/teams/{id}/members/{kind}/{principal}` | None: no JSON body |
+| GET | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
+| POST | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
+| PUT | `/v1/teams/{id}/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
+| DELETE | `/v1/teams/{id}/memory/{doc_id}` | None: no JSON body |
+| GET | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
+| PUT | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
+| DELETE | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
+| GET | `/v1/teams/{id}/tasks` | **Missing**: wi_76096399 |
+| GET | `/v1/tool-accounts` | bare array of `ToolAccount` |
+| POST | `/v1/tool-accounts` | `ToolAccount` → `ToolAccount` |
+| GET | `/v1/tool-accounts/{id}` | `ToolAccount` |
+| PATCH | `/v1/tool-accounts/{id}` | `ToolAccount` → `ToolAccount` |
+| DELETE | `/v1/tool-accounts/{id}` | None: no JSON body |
+| GET | `/v1/tool-accounts/{id}/grants` | bare array of `ToolGrant` |
+| PUT | `/v1/tool-accounts/{id}/grants/{agent_id}` | `ToolGrant` |
+| DELETE | `/v1/tool-accounts/{id}/grants/{agent_id}` | None: no JSON body |
+| GET | `/v1/tool-sets` | **Missing**: wi_93363c63 |
+| GET | `/v1/tool-sets/{name}` | **Missing**: wi_93363c63 |
+| PUT | `/v1/tool-sets/{name}` | **Missing**: wi_93363c63 |
+| DELETE | `/v1/tool-sets/{name}` | None: no JSON body |
+| POST | `/v1/tool-sets/{name}/images` | **Missing**: wi_93363c63 |
+
+### Nexus
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| GET | `/health` | **Missing**: wi_c9cbdc3e |
+| GET | `/ui/` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/ui/health` | `ServiceManifest` |
+| GET | `/v1/admin/keys` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/keys` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/keys/register` | **Missing**: wi_c9cbdc3e |
+| DELETE | `/v1/admin/keys/{id}` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/policy` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/admin/policy` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/policy/revisions` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/policy/revisions/{revision}` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/policy/rollback` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/reload` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/webhooks` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/webhooks` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/webhooks/{id}` | **Missing**: wi_c9cbdc3e |
+| DELETE | `/v1/admin/webhooks/{id}` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/admin/webhooks/{id}/deliveries` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/admin/webhooks/{id}/replay` | `ReplayWebhookResponse` |
+| POST | `/v1/artifacts/oci/pull` | **Missing**: wi_62b0194b |
+| POST | `/v1/artifacts/oci/push` | **Missing**: wi_62b0194b |
+| GET | `/v1/auth/me` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/build-groups/plan` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/build-groups/{id}` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/bundles` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/bundles/{name}` | **Missing**: wi_6eb6cee3 |
+| PUT | `/v1/bundles/{name}` | **Missing**: wi_6eb6cee3 |
+| DELETE | `/v1/bundles/{name}` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/bundles/{name}/sync` | **Missing**: wi_6eb6cee3 |
+| any | `/v1/cache/` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/changes` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/claims` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/claims` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/cluster/consensus` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/cluster/links` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/cluster/members` | None: between nodes of one Nexus cluster, so the same service |
+| DELETE | `/v1/cluster/members/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/cluster/placed` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/cluster/placed/{id}/cancel` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/cluster/placements` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/cluster/schedule-preview` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/cluster/state` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/cluster/sync` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/commands` | `SlashCommandManifest` |
+| GET | `/v1/commands/cluster` | `SlashCommandAnswer` |
+| GET | `/v1/config` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/baseline` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/baseline` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/builds` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/builds` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/cloud_pools` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/cloud_pools` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/cluster` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/cluster` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/cluster-links` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/cluster-links` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/engines` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/engines/{name}` | **Missing**: wi_c9cbdc3e |
+| DELETE | `/v1/config/engines/{name}` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/gpu-clocks` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/gpu-clocks` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/config/import` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/listen` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/listen` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/memory` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/memory` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/peers` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/peers` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/config/tools` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/config/tools/{name}` | **Missing**: wi_c9cbdc3e |
+| DELETE | `/v1/config/tools/{name}` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/daemon/restart` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/daemon/stop` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/devices` | **Missing**: wi_62b0194b |
+| POST | `/v1/devices` | **Missing**: wi_62b0194b |
+| GET | `/v1/devices/{id}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/devices/{id}` | None: no JSON body |
+| POST | `/v1/devices/{id}/attach` | **Missing**: wi_62b0194b |
+| POST | `/v1/devices/{id}/detach` | **Missing**: wi_62b0194b |
+| GET | `/v1/disk` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/disk/scan` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/drive-snapshot-schedules` | **Missing**: wi_62b0194b |
+| POST | `/v1/drive-snapshot-schedules` | **Missing**: wi_62b0194b |
+| GET | `/v1/drive-snapshot-schedules/{id}` | **Missing**: wi_62b0194b |
+| PATCH | `/v1/drive-snapshot-schedules/{id}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/drive-snapshot-schedules/{id}` | None: no JSON body |
+| GET | `/v1/drive-snapshots` | **Missing**: wi_62b0194b |
+| POST | `/v1/drive-snapshots` | **Missing**: wi_62b0194b |
+| GET | `/v1/drive-snapshots/{id}` | **Missing**: wi_62b0194b |
+| PATCH | `/v1/drive-snapshots/{id}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/drive-snapshots/{id}` | None: no JSON body |
+| POST | `/v1/drive-snapshots/{id}/restore` | **Missing**: wi_62b0194b |
+| POST | `/v1/drive-snapshots/{id}/rollback` | **Missing**: wi_62b0194b |
+| GET | `/v1/drives` | bare array of `Drive` |
+| POST | `/v1/drives` | `CreateDriveRequest` → `Drive` |
+| POST | `/v1/drives/clone` | `CloneDriveRequest` → `Drive` |
+| GET | `/v1/drives/{id}` | `Drive` |
+| DELETE | `/v1/drives/{id}` | None: no JSON body |
+| POST | `/v1/drives/{id}/attach` | `AttachDriveRequest` → `VmOperationStatus` |
+| POST | `/v1/drives/{id}/detach` | `VmOperationStatus` |
+| PUT | `/v1/drives/{id}/owner` | **Missing**: wi_62b0194b |
+| PUT | `/v1/drives/{id}/pin-hot` | **Missing**: wi_62b0194b |
+| PUT | `/v1/drives/{id}/snapshot-space` | **Missing**: wi_62b0194b |
+| POST | `/v1/drives/{id}/stage-hot` | **Missing**: wi_62b0194b |
+| GET | `/v1/engine-states` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/engine-states/{name}` | **Missing**: wi_6eb6cee3 |
+| PUT | `/v1/engine-states/{name}` | **Missing**: wi_6eb6cee3 |
+| DELETE | `/v1/engine-states/{name}` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/engine-states/{name}/resolve` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/engine-states/{name}/verify` | **Missing**: wi_6eb6cee3 |
+| any | `/v1/gossip/` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/health` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/health/leader` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/images` | `ListImagesResponse` |
+| GET | `/v1/images/export` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/images/import` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/images/pull` | **Missing**: wi_62b0194b |
+| POST | `/v1/images/sync` | **Missing**: wi_62b0194b |
+| GET | `/v1/images/tasks` | **Missing**: wi_62b0194b |
+| GET | `/v1/images/tasks/{id}` | **Missing**: wi_62b0194b |
+| GET | `/v1/job-format` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/jobs` | `SubmitJobRequest` → `Job` |
+| POST | `/v1/jobs/render` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/jobs/validate` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs/{id}` | `Job` |
+| GET | `/v1/jobs/{id}/artifacts` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs/{id}/artifacts/content` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/jobs/{id}/cancel` | `Job` |
+| GET | `/v1/jobs/{id}/engine-log` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/jobs/{id}/files` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs/{id}/files/content` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/jobs/{id}/move` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/jobs/{id}/pause` | **Missing**: wi_6eb6cee3 |
+| PUT | `/v1/jobs/{id}/priority` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs/{id}/render` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/jobs/{id}/requeue` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/jobs/{id}/resume` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/jobs/{id}/steps/{step}/log` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/network/reset` | **Missing**: wi_62b0194b |
+| GET | `/v1/networks` | **Missing**: wi_62b0194b |
+| POST | `/v1/networks` | **Missing**: wi_62b0194b |
+| GET | `/v1/networks/{id}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/networks/{id}` | None: no JSON body |
+| PUT | `/v1/networks/{id}/policy` | **Missing**: wi_62b0194b |
+| POST | `/v1/node/cordon` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/drain` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/evacuate` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/lend` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/link-mode` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/node/logs` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/node/publish` | **Missing**: wi_c9cbdc3e |
+| PUT | `/v1/node/publish` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/reclaim` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/reconcile` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/node/status` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/node/taints` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/node/telemetry` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/notify/test` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/peers` | `ListPeersResponse` |
+| any | `/v1/peers/{name}/{rest...}` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/prometheus/targets` | None: read by Prometheus service discovery |
+| GET | `/v1/queue` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/queue/order` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/queue/pause` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/queue/reservation` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/queue/reservation` | **Missing**: wi_6eb6cee3 |
+| DELETE | `/v1/queue/reservation` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/queue/resume` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/queue/unhalt` | **Missing**: wi_6eb6cee3 |
+| any | `/v1/raft/msg` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/rdma/gangs` | None: between nodes of one Nexus cluster, so the same service |
+| DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/rdma/ports` | **Missing**: wi_c9cbdc3e |
+| GET | `/v1/remote-devices` | **Missing**: wi_6bc36160 |
+| GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
+| DELETE | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
+| GET | `/v1/resources` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/sd/prometheus` | None: read by Prometheus service discovery |
+| POST | `/v1/state/apply` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/state/changes` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/state/default` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/state/import` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/states` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/states/{name}` | **Missing**: wi_6eb6cee3 |
+| PUT | `/v1/states/{name}` | **Missing**: wi_6eb6cee3 |
+| DELETE | `/v1/states/{name}` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/storage/nfs` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/storage/nfs/mount` | **Missing**: wi_c9cbdc3e |
+| POST | `/v1/storage/nfs/unmount` | **Missing**: wi_c9cbdc3e |
+| any | `/v1/storage/receive` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/templates` | **Missing**: wi_62b0194b |
+| POST | `/v1/templates` | **Missing**: wi_62b0194b |
+| GET | `/v1/templates/{ref}` | **Missing**: wi_62b0194b |
+| PUT | `/v1/templates/{ref}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/templates/{ref}` | None: no JSON body |
+| POST | `/v1/tier/holds` | None: between nodes of one Nexus cluster, so the same service |
+| DELETE | `/v1/tier/holds/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/tier/holds/{id}/heartbeat` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/tier/intakes` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/tier/intakes/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| DELETE | `/v1/tier/intakes/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/tier/manifest` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/tier/sums` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/tier/units` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/usage` | **Missing**: wi_6eb6cee3 |
+| POST | `/v1/usage/backfill` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/usage/intervals` | **Missing**: wi_6eb6cee3 |
+| GET | `/v1/vms` | bare array of `Vm` |
+| POST | `/v1/vms` | `CreateVmRequest` → `Vm` |
+| GET | `/v1/vms/events` | `VmEvent` |
+| POST | `/v1/vms/import` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/vms/{id}` | `Vm` |
+| PATCH | `/v1/vms/{id}` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/vms/{id}` | None: no JSON body |
+| GET | `/v1/vms/{id}/console` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/vms/{id}/endpoints/{name}/metrics` | None: not JSON: logs, files, archives, streams, web assets |
+| PUT | `/v1/vms/{id}/env` | **Missing**: wi_62b0194b |
+| PATCH | `/v1/vms/{id}/env` | `PatchVmEnvRequest` → `Vm` |
+| POST | `/v1/vms/{id}/exec` | `ExecVmRequest` → `ExecVmResponse` |
+| POST | `/v1/vms/{id}/exec/stream` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/vms/{id}/export` | None: not JSON: logs, files, archives, streams, web assets |
+| PUT | `/v1/vms/{id}/health-check` | **Missing**: wi_62b0194b |
+| POST | `/v1/vms/{id}/heartbeat` | `VmHeartbeat` |
+| POST | `/v1/vms/{id}/hold` | `HoldVmRequest` → `Vm` |
+| DELETE | `/v1/vms/{id}/hold` | `ReleaseVmRequest` → `Vm` |
+| PUT | `/v1/vms/{id}/image` | `SetVmImageRequest` → `Vm` |
+| POST | `/v1/vms/{id}/interrupt` | `HoldVmRequest` → `Vm` |
+| GET | `/v1/vms/{id}/logs` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/vms/{id}/migrate` | **Missing**: wi_62b0194b |
+| POST | `/v1/vms/{id}/pause` | `Vm` |
+| PUT | `/v1/vms/{id}/resources` | **Missing**: wi_62b0194b |
+| PUT | `/v1/vms/{id}/restart-policy` | **Missing**: wi_62b0194b |
+| POST | `/v1/vms/{id}/resume` | `Vm` |
+| PUT | `/v1/vms/{id}/shares` | **Missing**: wi_62b0194b |
+| PATCH | `/v1/vms/{id}/shares` | `PatchVmSharesRequest` → `Vm` |
+| GET | `/v1/vms/{id}/snapshots` | **Missing**: wi_62b0194b |
+| POST | `/v1/vms/{id}/snapshots` | **Missing**: wi_62b0194b |
+| DELETE | `/v1/vms/{id}/snapshots/{snap}` | None: no JSON body |
+| POST | `/v1/vms/{id}/snapshots/{snap}/clone` | **Missing**: wi_62b0194b |
+| POST | `/v1/vms/{id}/snapshots/{snap}/restore` | None: no JSON body |
+| POST | `/v1/vms/{id}/start` | `StartVmRequest` |
+| POST | `/v1/vms/{id}/stop` | `StopVmRequest` |
+| POST | `/v1/vms/{id}/sync-shell` | **Missing**: wi_62b0194b |
+| PUT | `/v1/vms/{id}/tags` | **Missing**: wi_62b0194b |
+| GET | `/v1/vpn/status` | **Missing**: wi_62b0194b |
+| POST | `/v1/worker/leases` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/worker/leases/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| DELETE | `/v1/worker/leases/{id}` | None: between nodes of one Nexus cluster, so the same service |
+| POST | `/v1/worker/leases/{id}/heartbeat` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/worker/leases/{id}/journal` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/{$}` | None: not JSON: logs, files, archives, streams, web assets |
+
+### Combine
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| GET | `/api/v1/api-keys` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/api-keys` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
+| GET | `/api/v1/bundles/builds/{project}/{app}` | `ListWebBundleBuildsResponse` |
+| GET | `/api/v1/bundles/cleanup` | **Missing**: wi_8634111b |
+| POST | `/api/v1/bundles/cleanup` | **Missing**: wi_8634111b |
+| GET | `/api/v1/bundles/covers/{project}/{app}/{digest}` | None: file bytes |
+| HEAD | `/api/v1/bundles/covers/{project}/{app}/{digest}` | None: no body |
+| GET | `/api/v1/bundles/files/{project}/{app}/{digest}/{path}` | None: file bytes |
+| HEAD | `/api/v1/bundles/files/{project}/{app}/{digest}/{path}` | None: no body |
+| GET | `/api/v1/bundles/manifests/{project}/{app}/{digest}` | `WebBundleManifest` |
+| HEAD | `/api/v1/bundles/manifests/{project}/{app}/{digest}` | None: no body |
+| POST | `/api/v1/bundles/promoted` | `ListPromotedWebBundlesRequest` → `ListPromotedWebBundlesResponse` |
+| POST | `/api/v1/bundles/promotions` | `PromoteWebBundleRequest` → `PromoteWebBundleResponse` |
+| GET | `/api/v1/bundles/promotions/{project}/{app}/{channel}` | `WebBundlePromotion` |
+| POST | `/api/v1/bundles/uploads` | `BeginWebBundleUploadRequest` → `BeginWebBundleUploadResponse` |
+| POST | `/api/v1/bundles/uploads/{upload}/complete` | `CompleteWebBundleUploadResponse` |
+| PUT | `/api/v1/bundles/uploads/{upload}/files/{sha256}` | `UploadWebBundleFileResponse` |
+| POST | `/api/v1/bundles/visibility` | `SetWebBundleVisibilityRequest` → `SetWebBundleVisibilityResponse` |
+| GET | `/api/v1/bundles/visibility/{project}/{app}/{channel}` | `GetWebBundleVisibilityResponse` |
+| GET | `/api/v1/network` | **Missing**: wi_bb1a4dbe |
+| PUT | `/api/v1/network` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy` | **Missing**: wi_bb1a4dbe |
+| PUT | `/api/v1/policy` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy/audit` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/policy/check` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy/groups` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/policy/groups` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/policy/groups/{group}` | None: no JSON body |
+| PUT | `/api/v1/policy/groups/{group}/members/{principal}` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/policy/groups/{group}/members/{principal}` | None: no JSON body |
+| GET | `/api/v1/policy/revisions` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy/revisions/{rev}` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/policy/rollback` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/policy/rules` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/policy/rules` | **Missing**: wi_bb1a4dbe |
+| PUT | `/api/v1/policy/rules/{index}` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/policy/rules/{index}` | None: no JSON body |
+| GET | `/api/v1/policy/shared` | `GetPolicyResponse` |
+| PUT | `/api/v1/policy/shared` | `ReplacePolicyRequest` → `ReplacePolicyResponse` |
+| GET | `/api/v1/policy/shared/capabilities` | `ListCapabilitiesResponse` |
+| POST | `/api/v1/policy/shared/eval` | `EvalPolicyRequest` → `EvalPolicyResponse` |
+| GET | `/api/v1/policy/shared/revisions` | `ListPolicyRevisionsResponse` |
+| GET | `/api/v1/policy/shared/revisions/{rev}` | `GetPolicyRevisionResponse` |
+| POST | `/api/v1/policy/shared/rollback` | `RollbackPolicyRequest` → `RollbackPolicyResponse` |
+| POST | `/api/v1/policy/shared/validate` | `ValidatePolicyRequest` → `ValidatePolicyResponse` |
+| GET | `/api/v1/policy/teams` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/pulls` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/import` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}` | **Missing**: wi_8634111b |
+| PATCH | `/api/v1/repos/{repo}` | **Missing**: wi_8634111b |
+| DELETE | `/api/v1/repos/{repo}` | None: no JSON body |
+| GET | `/api/v1/repos/{repo}/blobs/lines` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/branches` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/ci/checks` | `ListCiChecksResponse` |
+| GET | `/api/v1/repos/{repo}/ci/jobs/{job_id}/log` | `CiJobLog` |
+| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/cancel` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/ci/runs/{run_id}/rerun-failed` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/ci/workflows/{workflow}/dispatch` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/commits` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/commits/{sha}` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/compare` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/forge` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/forge/desired` | **Missing**: wi_8634111b |
+| PUT | `/api/v1/repos/{repo}/forge/desired` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/forge/diff` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/forge/history` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/issues` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/issues` | `CreateIssueRequest` → `Issue` |
+| GET | `/api/v1/repos/{repo}/issues/{number}` | `Issue` |
+| PATCH | `/api/v1/repos/{repo}/issues/{number}` | `UpdateIssueRequest` → `Issue` |
+| GET | `/api/v1/repos/{repo}/issues/{number}/comments` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/issues/{number}/comments` | `CreateCommentRequest` → `IssueComment` |
+| GET | `/api/v1/repos/{repo}/pulls` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/pulls` | `CreatePullRequestRequest` → `PullRequest` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}` | `PullRequest` |
+| PATCH | `/api/v1/repos/{repo}/pulls/{number}` | `UpdatePullRequestRequest` → `PullRequest` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/commits` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/diff` | None: diff as text |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/files` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/pulls/{number}/merge` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/reviews` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/sync` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/tags` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/upstream` | **Missing**: wi_8634111b |
+| PATCH | `/api/v1/repos/{repo}/upstream` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/upstream/events` | `UpstreamEventPage` |
+| GET | `/api/v1/repos/{repo}/upstream/prs` | `ListUpstreamPullRequestsResponse` |
+| GET | `/api/v1/repos/{repo}/upstream/prs/{number}` | `UpstreamPullRequest` |
+| POST | `/api/v1/repos/{repo}/upstream/prs/{number}/close` | `CloseUpstreamPullRequestRequest` → `UpstreamPullRequest` |
+| GET | `/api/v1/repos/{repo}/upstream/prs/{number}/diff` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/upstream/prs/{number}/merge` | `MergeUpstreamPullRequestRequest` → `MergeUpstreamPullRequestResponse` |
+| POST | `/api/v1/repos/{repo}/upstream/prs/{number}/review` | `ReviewUpstreamPullRequestRequest` → `ReviewUpstreamPullRequestResponse` |
+| POST | `/api/v1/repos/{repo}/upstream/publish` | `PublishBranchRequest` → `PublishBranchResponse` |
+| POST | `/api/v1/repos/{repo}/upstream/unpublish` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/webhooks` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/webhooks` | **Missing**: wi_8634111b |
+| GET | `/api/v1/repos/{repo}/webhooks/{id}` | **Missing**: wi_8634111b |
+| PATCH | `/api/v1/repos/{repo}/webhooks/{id}` | **Missing**: wi_8634111b |
+| DELETE | `/api/v1/repos/{repo}/webhooks/{id}` | None: no JSON body |
+| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/redeliver` | **Missing**: wi_8634111b |
+| POST | `/api/v1/repos/{repo}/webhooks/{id}/deliveries/{delivery_id}/redeliver` | **Missing**: wi_8634111b |
+| GET | `/api/v1/settings` | **Missing**: wi_72ce53ba |
+| GET | `/api/v1/settings/changes` | **Missing**: wi_72ce53ba |
+| GET | `/api/v1/settings/{key}` | **Missing**: wi_72ce53ba |
+| PUT | `/api/v1/settings/{key}` | **Missing**: wi_72ce53ba |
+| GET | `/api/v1/user` | **Missing**: wi_bb1a4dbe |
+| GET | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/user/keys` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/user/keys/{id}` | None: no JSON body |
+| GET | `/api/v1/user/tokens` | **Missing**: wi_bb1a4dbe |
+| POST | `/api/v1/user/tokens` | **Missing**: wi_bb1a4dbe |
+| DELETE | `/api/v1/user/tokens/{id}` | None: no JSON body |
+| POST | `/combine/v1/app-state/runtime/load` | `LoadAppStateRequest` → `LoadAppStateResponse` |
+| GET | `/combine/v1/app-state/runtime/snapshots/{snapshot_id}/files/{sha256}` | None: file bytes |
+| POST | `/combine/v1/app-state/runtime/writes` | `BeginAppStateWriteRequest` → `BeginAppStateWriteResponse` |
+| POST | `/combine/v1/app-state/runtime/writes/{write_id}/complete` | `CompleteAppStateWriteRequest` → `CompleteAppStateWriteResponse` |
+| PUT | `/combine/v1/app-state/runtime/writes/{write_id}/files/{sha256}` | `UploadAppStateFileRequest` → `UploadAppStateFileResponse` |
+| DELETE | `/combine/v1/app-state/user/conflicts/{snapshot_id}` | `DiscardAppStateConflictResponse` |
+| POST | `/combine/v1/app-state/user/delete-all` | `DeleteAllAppStateRequest` → `DeleteAllAppStateResponse` |
+| GET | `/combine/v1/app-state/user/invitations` | `ListAppStateInvitationsResponse` |
+| POST | `/combine/v1/app-state/user/invitations/{invitation_id}/accept` | `AcceptAppStateInvitationRequest` → `AcceptAppStateInvitationResponse` |
+| POST | `/combine/v1/app-state/user/invitations/{invitation_id}/decline` | `DeclineAppStateInvitationRequest` → `DeclineAppStateInvitationResponse` |
+| POST | `/combine/v1/app-state/user/invitations/{invitation_id}/withdraw` | `WithdrawAppStateInvitationRequest` → `WithdrawAppStateInvitationResponse` |
+| GET | `/combine/v1/app-state/user/slots` | `ListAppStateSlotsResponse` |
+| POST | `/combine/v1/app-state/user/slots` | `CreateAppStateSlotRequest` → `CreateAppStateSlotResponse` |
+| PATCH | `/combine/v1/app-state/user/slots/{slot_id}` | `RenameAppStateSlotRequest` → `RenameAppStateSlotResponse` |
+| DELETE | `/combine/v1/app-state/user/slots/{slot_id}` | `DeleteAppStateSlotResponse` |
+| GET | `/combine/v1/app-state/user/slots/{slot_id}/snapshots` | `ListAppStateSnapshotsResponse` |
+| POST | `/combine/v1/app-state/user/snapshots/{snapshot_id}/fork` | `ForkAppStateSnapshotRequest` → `ForkAppStateSnapshotResponse` |
+| POST | `/combine/v1/app-state/user/snapshots/{snapshot_id}/share` | `ShareAppStateSnapshotRequest` → `ShareAppStateSnapshotResponse` |
+| GET | `/ui/` | None: web assets |
+| GET | `/ui/health` | `ServiceManifest` |
+| GET | `/v1/health` | **Missing**: wi_bb1a4dbe |
+| any | `/{repo}/...` | None: git and Git LFS protocols |
+
+### Sharkfin
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| GET | `/` | None: web page |
+| GET | `/api/v1/a2ui/capabilities` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/admin/identities` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/admin/identities/{username}/deactivate` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/admin/identities/{username}/reactivate` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/admin/identities/{username}/role` | **Missing**: wi_04b21dac |
+| DELETE | `/api/v1/admin/identities/{username}/sessions` | None: no JSON body |
+| PUT | `/api/v1/admin/identities/{username}/type` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/policy` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/admin/policy` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/admin/policy/import` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/policy/revisions` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/admin/policy/validate` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/admin/rewrite-refs` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/roles` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/seq-map` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/settings` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/admin/settings` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/agent-holds` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/agent-holds` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/agent-holds/{id}/release` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/api-keys` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/api-keys` | **Missing**: wi_04b21dac |
+| DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
+| POST | `/api/v1/attachments/urls` | `CreateAttachmentUrlsRequest` |
+| GET | `/api/v1/attachments/{id}` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/auth/register` | `RegisteredIdentity` |
+| GET | `/api/v1/auth/session` | `GetSessionResponse` |
+| POST | `/api/v1/auth/session` | `CreateSessionResponse` |
+| DELETE | `/api/v1/auth/session` | None: no JSON body |
+| GET | `/api/v1/card-actions/{id}` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channel-aliases` | **Missing**: wi_f4002fcc |
+| DELETE | `/api/v1/channel-aliases/{alias}` | None: no JSON body |
+| GET | `/api/v1/channels` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels` | `CreateChannelRequest` |
+| GET | `/api/v1/channels/{channel}` | **Missing**: wi_f4002fcc |
+| PATCH | `/api/v1/channels/{channel}` | **Missing**: wi_f4002fcc (team: `SetChannelTeamRequest`, default: `SetChannelDefaultRequest`; the rest is missing) |
+| POST | `/api/v1/channels/{channel}/aliases` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/archive` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/ask` | `AskQuestionRequest` |
+| POST | `/api/v1/channels/{channel}/attachments` | `UploadAttachmentResponse` |
+| DELETE | `/api/v1/channels/{channel}/attachments/{id}` | None: no JSON body |
+| POST | `/api/v1/channels/{channel}/join` | None: no JSON body |
+| GET | `/api/v1/channels/{channel}/messages` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages` | `SendMessageRequest` |
+| GET | `/api/v1/channels/{channel}/messages/{seq}` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-checklist` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-resolve` | `ResolveQuestionRequest` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/a2ui-respond` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-actions` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/card-revisions/{revision}` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-updates` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/reactions` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/reactions` | `AddReactionRequest` |
+| PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
+| DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
+| PUT | `/api/v1/channels/{channel}/notify` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/read` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/channels/{channel}/read-cursors` | **Missing**: wi_f4002fcc |
+| PUT | `/api/v1/channels/{channel}/star` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/channels/{channel}/unarchive` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/handles` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/handles/{slug}` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/handles/{slug}/claim` | **Missing**: wi_04b21dac |
+| POST | `/api/v1/handles/{slug}/release` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
+| PATCH | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/me/notification-preferences` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/me/notification-preferences` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/me/state` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/media/config` | `MediaConfig` |
+| POST | `/api/v1/messages/{id}/a2ui-checklist` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
+| POST | `/api/v1/messages/{id}/a2ui-respond` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/card-actions` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/messages/{id}/card-errors` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/card-errors` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/messages/{id}/card-revisions/{revision}` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/card-updates` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/messages/{id}/reactions` | **Missing**: wi_f4002fcc |
+| POST | `/api/v1/messages/{id}/reactions` | `AddReactionRequest` |
+| PUT | `/api/v1/messages/{id}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
+| DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | **Missing**: wi_f4002fcc |
+| GET | `/api/v1/presence` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/presence/{target}` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/wake/events` | `WakeEvent` |
+| GET | `/api/v1/watches` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/webhooks` | bare array of `MessageWebhook` |
+| POST | `/api/v1/webhooks` | `RegisterWebhookRequest` |
+| POST | `/api/v1/webhooks/alertmanager` | None: Alertmanager's own format |
+| POST | `/api/v1/webhooks/flow` | `HoldEvent` (Standard Webhook) |
+| PATCH | `/api/v1/webhooks/{id}` | **Missing**: wi_a3404714 (answer `MessageWebhook`) |
+| DELETE | `/api/v1/webhooks/{id}` | None: no JSON body |
+| GET | `/assets/` | None: web assets |
+| GET | `/auth/callback` | None: browser redirects of the OpenID Connect sign-in |
+| GET | `/auth/login` | None: browser redirects of the OpenID Connect sign-in |
+| GET | `/auth/logout` | None: browser redirects of the OpenID Connect sign-in |
+| POST | `/auth/logout` | None: browser redirects of the OpenID Connect sign-in |
+| GET | `/auth/logout/callback` | None: browser redirects of the OpenID Connect sign-in |
+| GET | `/c/{channel}` | None: web page |
+| GET | `/c/{channel}/{seq}` | None: web page |
+| any | `/mcp` | None: MCP protocol |
+| GET | `/media/{id}` | None: file bytes |
+| GET | `/metrics` | None: Prometheus text |
+| GET | `/notifications/subscribe` | `Notification`, `NotificationDismissed` (WebSocket frames) |
+| GET | `/presence` | **Missing**: wi_f4002fcc (WebSocket frames) |
+| any | `/ui/` | None: web assets |
+| GET | `/ui/health` | `ServiceManifest` |
+| GET | `/v1/health` | **Missing**: wi_04b21dac |
+| GET | `/ws` | **Missing**: wi_f4002fcc (WebSocket frames) |
+
+### Pylon
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| any | `/.well-known/jwks.json` | None: defined by OAuth 2.0 and OpenID Connect |
+| any | `/.well-known/openid-configuration` | None: defined by OAuth 2.0 and OpenID Connect |
+| GET | `/.well-known/workfort/browser-check/` | None: web page or no body |
+| POST | `/.well-known/workfort/browser-check/start` | None: web page or no body |
+| GET | `/api/admin/endpoints` | **Missing**: wi_6b89a908 |
+| POST | `/api/admin/endpoints` | **Missing**: wi_6b89a908 |
+| DELETE | `/api/admin/endpoints/{id}` | None: no JSON body |
+| any | `/api/admin/policy/` | None: answers 404 for unknown policy paths |
+| GET | `/api/admin/policy/grants` | **Missing**: wi_6b89a908 |
+| POST | `/api/admin/policy/grants` | **Missing**: wi_6b89a908 |
+| DELETE | `/api/admin/policy/grants/{id}` | None: no JSON body |
+| GET | `/api/admin/policy/groups` | **Missing**: wi_6b89a908 |
+| POST | `/api/admin/policy/groups/{group}/members` | **Missing**: wi_6b89a908 |
+| DELETE | `/api/admin/policy/groups/{group}/members/{principal}` | None: no JSON body |
+| GET | `/api/admin/services` | **Missing**: wi_6b89a908 |
+| POST | `/api/admin/services` | **Missing**: wi_6b89a908 |
+| POST | `/api/admin/services/probe` | **Missing**: wi_6b89a908 |
+| GET | `/api/admin/services/{id}` | **Missing**: wi_6b89a908 |
+| PUT | `/api/admin/services/{id}` | **Missing**: wi_6b89a908 |
+| DELETE | `/api/admin/services/{id}` | None: no JSON body |
+| GET | `/api/admin/settings` | `Settings` |
+| PATCH | `/api/admin/settings` | `PatchSettingsRequest` → `Settings` |
+| GET | `/api/admin/theme` | **Missing**: wi_6b89a908 |
+| PUT | `/api/admin/theme` | **Missing**: wi_6b89a908 |
+| DELETE | `/api/admin/theme` | None: no JSON body |
+| POST | `/api/apps/launch` | `CreateAppLaunchRequest` → `CreateAppLaunchResponse` |
+| POST | `/api/arcade/launch` | `CreateGameLaunchRequest` → `CreateGameLaunchResponse` |
+| GET | `/api/discovery` | `DiscoveryResponse` |
+| GET | `/api/services` | `ServiceList` |
+| GET | `/api/theme` | **Missing**: wi_6b89a908 |
+| GET | `/metrics` | None: Prometheus text |
+| any | `/oauth2/authorize` | None: defined by OAuth 2.0 and OpenID Connect |
+| any | `/oauth2/token` | None: defined by OAuth 2.0 and OpenID Connect |
+| GET | `/ui/health` | `ServiceManifest` |
+| POST | `/v1/browser-checks` | `CreateBrowserCheckRequest` → `CreateBrowserCheckResponse` |
+| GET | `/v1/browser-checks/{id}` | `GetBrowserCheckResponse` |
+| GET | `/v1/endpoints` | `ListEndpointsResponse` |
+| POST | `/v1/endpoints` | `CreateEndpointRequest` → `CreateEndpointResponse` |
+| GET | `/v1/endpoints/{id}` | `GetEndpointResponse` |
+| PATCH | `/v1/endpoints/{id}` | `UpdateEndpointRequest` → `UpdateEndpointResponse` |
+| DELETE | `/v1/endpoints/{id}` | `DeleteEndpointResponse` |
+| PUT | `/v1/endpoints/{id}/disabled` | `SetEndpointDisabledRequest` → `SetEndpointDisabledResponse` |
+| GET | `/v1/health` | **Missing**: wi_6b89a908 |
+| GET | `/v1/network-policies` | `ListNetworkPoliciesResponse` |
+| POST | `/v1/network-policies` | `CreateNetworkPolicyRequest` → `CreateNetworkPolicyResponse` |
+| GET | `/v1/network-policies/{name}` | `GetNetworkPolicyResponse` |
+| PATCH | `/v1/network-policies/{name}` | `UpdateNetworkPolicyRequest` → `UpdateNetworkPolicyResponse` |
+| DELETE | `/v1/network-policies/{name}` | `DeleteNetworkPolicyResponse` |
+| GET | `/v1/routes` | `ListRoutesResponse` |
+| POST | `/v1/routes` | `CreateRouteRequest` → `CreateRouteResponse` |
+| GET | `/v1/routes/{id}` | `GetRouteResponse` |
+| PATCH | `/v1/routes/{id}` | `UpdateRouteRequest` → `UpdateRouteResponse` |
+| DELETE | `/v1/routes/{id}` | `DeleteRouteResponse` |
+| POST | `/v1/webhooks/nexus` | `VmEvent` (Standard Webhook) |
+
 ## Still to do
 
-- **Client and CLI endpoints.** The endpoints used only by web UIs and CLIs are
-  not listed one by one and mostly have no type. A rough count of registered
-  routes: Nexus 320, Hive 200, Combine 200, Sharkfin 180, Flow 130, Pylon 60
-  (including its admin API).
-- **Missing types**: Pylon settings (`wi_4856e5bd`).
+- **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
+  lists them all. Flow's have types. The work for the others:
+  - Hive: `wi_76096399` (agents, teams, projects, tasks), `wi_3c31ac13` (documents,
+    memory, roles, base prompts), `wi_93363c63` (catalog, policy, settings).
+  - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
+    `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
+  - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`
+    (policy, keys, user), `wi_72ce53ba` (settings).
+  - Sharkfin: `wi_f4002fcc` (channels, messages, cards), `wi_04b21dac` (admin,
+    handles, preferences), `wi_a3404714` (webhook `PATCH`).
+  - Pylon: `wi_6b89a908` (admin, policy, health, theme).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

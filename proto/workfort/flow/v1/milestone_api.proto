@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/milestone.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Planning with milestones (source: Flow internal/daemon/rest_milestones.go).
+// Milestone is in milestone.proto.
+//
+// REST (Flow):
+//   GET    /v1/milestones                       -> bare array of Milestone
+//   POST   /v1/milestones                       CreateMilestoneRequest
+//                                               -> Milestone
+//   POST   /v1/milestones/reorder               ReorderMilestonesRequest
+//                                               -> bare array of Milestone
+//   GET    /v1/milestones/{id}                  -> Milestone
+//   PATCH  /v1/milestones/{id}                  UpdateMilestoneRequest
+//                                               -> Milestone
+//   DELETE /v1/milestones/{id}                  no bodies
+//   POST   /v1/milestones/{id}/activate         ActivateMilestoneRequest
+//                                               -> Milestone
+//   POST   /v1/milestones/{id}/complete         CompleteMilestoneRequest
+//                                               -> CompleteMilestoneResponse
+//   GET    /v1/milestones/{id}/items            see item_api.proto
+//   GET    /v1/milestones/{id}/links            -> MilestoneLinks
+//   POST   /v1/milestones/{id}/links            LinkMilestoneRequest
+//                                               -> MilestoneLinks
+//   DELETE /v1/milestones/{id}/links/{child_id} no bodies
+//
+// The bare arrays become ListMilestonesResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// ListMilestonesResponse is the wrapper that GET /v1/milestones and
+// POST /v1/milestones/reorder move to.
+message ListMilestonesResponse {
+  repeated Milestone milestones = 1;
+}
+
+// CreateMilestoneRequest is the body of POST /v1/milestones.
+message CreateMilestoneRequest {
+  // Unique in the scope: lowercase letters, digits, ".", "_" or "-". Required.
+  string key = 1;
+  // Required.
+  string name = 2;
+  string description = 3;
+  // "project", "team" or "org". Required.
+  string scope_type = 4;
+  // Project ID or key, or team ID. Milestones of an org always use "default".
+  string scope_id = 5;
+  // "planned" (default) or "active". Either way the milestone goes last.
+  string status = 6;
+  google.protobuf.Timestamp target_date = 7;
+}
+
+// UpdateMilestoneRequest is the body of PATCH /v1/milestones/{id}. Missing
+// fields stay as they are.
+message UpdateMilestoneRequest {
+  optional string key = 1;
+  optional string name = 2;
+  optional string description = 3;
+  google.protobuf.Timestamp target_date = 4;
+  bool clear_target_date = 5;
+}
+
+// ReorderMilestonesRequest is the body of POST /v1/milestones/reorder.
+message ReorderMilestonesRequest {
+  // See CreateMilestoneRequest.scope_type.
+  string scope_type = 1;
+  // See CreateMilestoneRequest.scope_id.
+  string scope_id = 2;
+  // "active" or "planned". Empty is the status of the first milestone.
+  string status = 3;
+  // Every milestone of that status in the scope, in the new order.
+  repeated string milestone_ids = 4;
+}
+
+// ActivateMilestoneRequest is the body of POST /v1/milestones/{id}/activate,
+// which may also have no body.
+message ActivateMilestoneRequest {
+  // Rank from 1 among the active milestones of the scope. Unset is the last.
+  optional int32 position = 1;
+}
+
+// CompleteMilestoneRequest is the body of POST /v1/milestones/{id}/complete,
+// which may also have no body.
+message CompleteMilestoneRequest {
+  // Milestone that gets the open items. Empty is the next active one of the
+  // scope, else the first planned one, else none.
+  string carry_over_milestone_id = 1;
+  // Activate the first planned milestone of the scope. Unset does so only when
+  // no active milestone is left.
+  optional bool promote_next = 2;
+}
+
+// CompleteMilestoneResponse is the outcome of completing a milestone.
+message CompleteMilestoneResponse {
+  Milestone milestone = 1;
+  // Empty when the open items have no milestone now.
+  string carry_over_milestone_id = 2;
+  int32 carried_items = 3;
+  // Empty when none was activated.
+  string promoted_milestone_id = 4;
+}
+
+// LinkMilestoneRequest is the body of POST /v1/milestones/{id}/links.
+message LinkMilestoneRequest {
+  // Milestone to link below this one, of any scope.
+  string child_milestone_id = 1;
+}
+
+// MilestoneLinks are the milestones directly below and above a milestone.
+message MilestoneLinks {
+  repeated Milestone children = 1;
+  repeated Milestone parents = 2;
+}

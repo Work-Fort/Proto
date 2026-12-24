@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/schedule.proto.
  */
 export const file_workfort_flow_v1_schedule: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9mbG93L3YxL3NjaGVkdWxlLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIpwECghTY2hlZHVsZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGFnZW50X2lkGAMgASgJEhIKCnByb2plY3RfaWQYBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSEQoJY3Jvbl9leHByGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKBnJ1bl9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGcHJvbXB0GAkgASgJEg4KBnRhcmdldBgKIAEoCRIPCgdlbmFibGVkGAsgASgIEi8KC25leHRfcnVuX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCg1sYXN0X2ZpcmVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgZsYWJlbHMYDiADKAsyJi53b3JrZm9ydC5mbG93LnYxLlNjaGVkdWxlLkxhYmVsc0VudHJ5EigKB3BheWxvYWQYDyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EikKCG1ldGFkYXRhGBAgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIv8CCg1TY2hlZHVsZUZpcmVkEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEhMKC3NjaGVkdWxlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIYWdlbnRfaWQYBCABKAkSEgoKcHJvamVjdF9pZBgFIAEoCRITCgtpbnN0YW5jZV9pZBgGIAEoCRIOCgZwcm9tcHQYByABKAkSLAoIZmlyZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2F0dGVtcHQYCSABKA0SOwoGbGFiZWxzGAogAygLMisud29ya2ZvcnQuZmxvdy52MS5TY2hlZHVsZUZpcmVkLkxhYmVsc0VudHJ5EigKB3BheWxvYWQYCyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi3gIKCUFnZW50V2FrZRIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIPCgd3YWtlX2lkGAIgASgJEhAKCGFnZW50X2lkGAMgASgJEhMKC3NjaGVkdWxlX2lkGAQgASgJEgwKBG5hbWUYBSABKAkSDgoGcmVhc29uGAYgASgJEg4KBnByb21wdBgHIAEoCRIsCghmaXJlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoGbGFiZWxzGAkgAygLMicud29ya2ZvcnQuZmxvdy52MS5BZ2VudFdha2UuTGFiZWxzRW50cnkSKAoHY29udGV4dBgKIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJGChVMaXN0U2NoZWR1bGVzUmVzcG9uc2USLQoJc2NoZWR1bGVzGAEgAygLMhoud29ya2ZvcnQuZmxvdy52MS5TY2hlZHVsZUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
+  fileDesc("Ch93b3JrZm9ydC9mbG93L3YxL3NjaGVkdWxlLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIvYFCghTY2hlZHVsZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGFnZW50X2lkGAMgASgJEhIKCnByb2plY3RfaWQYBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSEQoJY3Jvbl9leHByGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKBnJ1bl9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGcHJvbXB0GAkgASgJEg4KBnRhcmdldBgKIAEoCRIPCgdlbmFibGVkGAsgASgIEi8KC25leHRfcnVuX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCg1sYXN0X2ZpcmVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgZsYWJlbHMYDiADKAsyJi53b3JrZm9ydC5mbG93LnYxLlNjaGVkdWxlLkxhYmVsc0VudHJ5EigKB3BheWxvYWQYDyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EikKCG1ldGFkYXRhGBAgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBI1Cgl3b3JrX2l0ZW0YESABKAsyIi53b3JrZm9ydC5mbG93LnYxLlNjaGVkdWxlV29ya0l0ZW0SFAoMd29ya19pdGVtX2lkGBIgASgJEhcKD29ubHlfaW5fc3RlcF9pZBgTIAEoCRISCgpjcmVhdGVkX2J5GBQgASgJEi4KCmNyZWF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEisQEKEFNjaGVkdWxlV29ya0l0ZW0SEwoLaW5zdGFuY2VfaWQYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIcHJpb3JpdHkYBCABKAkSEwoLYXNzaWduZWRfdG8YBSABKAkSJwoGZmllbGRzGAYgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIUCgxza2lwX2lmX29wZW4YByABKAgi/wIKDVNjaGVkdWxlRmlyZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESEwoLc2NoZWR1bGVfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghhZ2VudF9pZBgEIAEoCRISCgpwcm9qZWN0X2lkGAUgASgJEhMKC2luc3RhbmNlX2lkGAYgASgJEg4KBnByb21wdBgHIAEoCRIsCghmaXJlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHYXR0ZW1wdBgJIAEoDRI7CgZsYWJlbHMYCiADKAsyKy53b3JrZm9ydC5mbG93LnYxLlNjaGVkdWxlRmlyZWQuTGFiZWxzRW50cnkSKAoHcGF5bG9hZBgLIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLeAgoJQWdlbnRXYWtlEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEg8KB3dha2VfaWQYAiABKAkSEAoIYWdlbnRfaWQYAyABKAkSEwoLc2NoZWR1bGVfaWQYBCABKAkSDAoEbmFtZRgFIAEoCRIOCgZyZWFzb24YBiABKAkSDgoGcHJvbXB0GAcgASgJEiwKCGZpcmVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI3CgZsYWJlbHMYCSADKAsyJy53b3JrZm9ydC5mbG93LnYxLkFnZW50V2FrZS5MYWJlbHNFbnRyeRIoCgdjb250ZXh0GAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkYKFUxpc3RTY2hlZHVsZXNSZXNwb25zZRItCglzY2hlZHVsZXMYASADKAsyGi53b3JrZm9ydC5mbG93LnYxLlNjaGVkdWxlQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
 
 /**
  * Schedule is a centrally managed heartbeat. Exactly one of cron_expr,
@@ -108,6 +108,43 @@ export type Schedule = Message<"workfort.flow.v1.Schedule"> & {
    * @generated from field: google.protobuf.Struct metadata = 16;
    */
   metadata?: JsonObject | undefined;
+
+  /**
+   * Work item every run creates, before the agent is woken. Unset: none.
+   *
+   * @generated from field: workfort.flow.v1.ScheduleWorkItem work_item = 17;
+   */
+  workItem?: ScheduleWorkItem | undefined;
+
+  /**
+   * Work item the schedule is bound to: it is cancelled when the item is done.
+   *
+   * @generated from field: string work_item_id = 18;
+   */
+  workItemId: string;
+
+  /**
+   * With work_item_id: the schedule is cancelled when the item leaves this
+   * step.
+   *
+   * @generated from field: string only_in_step_id = 19;
+   */
+  onlyInStepId: string;
+
+  /**
+   * @generated from field: string created_by = 20;
+   */
+  createdBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 21;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 22;
+   */
+  updatedAt?: Timestamp | undefined;
 };
 
 /**
@@ -116,6 +153,65 @@ export type Schedule = Message<"workfort.flow.v1.Schedule"> & {
  */
 export const ScheduleSchema: GenMessage<Schedule> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_schedule, 0);
+
+/**
+ * ScheduleWorkItem is the work item a schedule creates on every run. title and
+ * description may use {{schedule.name}}, {{date}} (YYYY-MM-DD), {{time}}
+ * (HH:MM) and {{fired_at}} (RFC 3339), all in UTC.
+ *
+ * @generated from message workfort.flow.v1.ScheduleWorkItem
+ */
+export type ScheduleWorkItem = Message<"workfort.flow.v1.ScheduleWorkItem"> & {
+  /**
+   * Empty is the schedule's instance.
+   *
+   * @generated from field: string instance_id = 1;
+   */
+  instanceId: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * Empty is "normal".
+   *
+   * @generated from field: string priority = 4;
+   */
+  priority: string;
+
+  /**
+   * Empty is the schedule's agent.
+   *
+   * @generated from field: string assigned_to = 5;
+   */
+  assignedTo: string;
+
+  /**
+   * @generated from field: google.protobuf.Struct fields = 6;
+   */
+  fields?: JsonObject | undefined;
+
+  /**
+   * Skip a run (no item, no wake) while an item of this schedule is open.
+   *
+   * @generated from field: bool skip_if_open = 7;
+   */
+  skipIfOpen: boolean;
+};
+
+/**
+ * Describes the message workfort.flow.v1.ScheduleWorkItem.
+ * Use `create(ScheduleWorkItemSchema)` to create a new message.
+ */
+export const ScheduleWorkItemSchema: GenMessage<ScheduleWorkItem> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_schedule, 1);
 
 /**
  * ScheduleFired is the `schedule.fired` event.
@@ -186,7 +282,7 @@ export type ScheduleFired = Message<"workfort.flow.v1.ScheduleFired"> & {
  * Use `create(ScheduleFiredSchema)` to create a new message.
  */
 export const ScheduleFiredSchema: GenMessage<ScheduleFired> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_schedule, 1);
+  messageDesc(file_workfort_flow_v1_schedule, 2);
 
 /**
  * AgentWake is the `agent.wake` event: a request to wake an agent.
@@ -252,7 +348,7 @@ export type AgentWake = Message<"workfort.flow.v1.AgentWake"> & {
  * Use `create(AgentWakeSchema)` to create a new message.
  */
 export const AgentWakeSchema: GenMessage<AgentWake> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_schedule, 2);
+  messageDesc(file_workfort_flow_v1_schedule, 3);
 
 /**
  * ListSchedulesResponse is the answer of GET /v1/schedules.
@@ -271,5 +367,5 @@ export type ListSchedulesResponse = Message<"workfort.flow.v1.ListSchedulesRespo
  * Use `create(ListSchedulesResponseSchema)` to create a new message.
  */
 export const ListSchedulesResponseSchema: GenMessage<ListSchedulesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_schedule, 3);
+  messageDesc(file_workfort_flow_v1_schedule, 4);
 

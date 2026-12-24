@@ -1,0 +1,205 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Projects with their bot, vocabularies and audit events (source: Flow
+// internal/daemon/rest_types.go, rest_projects.go, rest_bots.go,
+// rest_vocabularies.go and rest_audit.go).
+//
+// REST (Flow):
+//   GET    /v1/projects                      -> bare array of FlowProject
+//   POST   /v1/projects                      CreateFlowProjectRequest -> FlowProject
+//   GET    /v1/projects/{id}                 -> FlowProject
+//   PATCH  /v1/projects/{id}                 UpdateFlowProjectRequest -> FlowProject
+//   DELETE /v1/projects/{id}                 no bodies
+//   GET    /v1/projects/{id}/audit           -> ListFlowAuditEventsResponse
+//   GET    /v1/audit                         -> ListFlowAuditEventsResponse
+//   GET    /v1/projects/{id}/bot             -> ProjectBot
+//   POST   /v1/projects/{id}/bot             CreateProjectBotRequest
+//                                            -> ProjectBotKeyResponse
+//   POST   /v1/projects/{id}/bot/rotate-key  -> ProjectBotKeyResponse
+//   DELETE /v1/projects/{id}/bot             no bodies
+//   GET    /v1/vocabularies                  -> bare array of Vocabulary
+//   POST   /v1/vocabularies                  CreateVocabularyRequest
+//                                            -> Vocabulary
+//   GET    /v1/vocabularies/{id}             -> Vocabulary
+//   PATCH  /v1/vocabularies/{id}             UpdateVocabularyRequest
+//                                            -> Vocabulary
+//   DELETE /v1/vocabularies/{id}             no bodies
+//
+// The bare arrays become ListFlowProjectsResponse and ListVocabulariesResponse
+// (docs/service-calls.md, "Bare arrays").
+
+// FlowProject is a Flow project.
+message FlowProject {
+  string id = 1;
+  // Stable key, unique among projects: lowercase letters, digits, "-" and "_".
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  // Default template; empty when there is none.
+  string template_id = 5;
+  // Chat channel of the project.
+  string channel_name = 6;
+  string vocabulary_id = 7;
+  // Days audit events are kept. Unset: forever.
+  optional int32 retention_days = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// ListFlowProjectsResponse is the wrapper that GET /v1/projects moves to.
+message ListFlowProjectsResponse {
+  repeated FlowProject projects = 1;
+}
+
+// CreateFlowProjectRequest is the body of POST /v1/projects.
+message CreateFlowProjectRequest {
+  // Required.
+  string name = 1;
+  // See FlowProject.key. Empty derives it from the name.
+  string key = 2;
+  string description = 3;
+  // Template ID or key.
+  string template_id = 4;
+  // Required.
+  string channel_name = 5;
+  // Vocabulary ID or key. Empty is Flow's default vocabulary.
+  string vocabulary_id = 6;
+  // See FlowProject.retention_days.
+  optional int32 retention_days = 7;
+  // The channel exists, so don't create it.
+  bool channel_already_exists = 8;
+}
+
+// UpdateFlowProjectRequest is the body of PATCH /v1/projects/{id}. Empty or
+// missing fields stay as they are; the clear_ fields remove a value.
+message UpdateFlowProjectRequest {
+  string name = 1;
+  string key = 2;
+  string description = 3;
+  // Template ID or key.
+  string template_id = 4;
+  string channel_name = 5;
+  // Vocabulary ID or key.
+  string vocabulary_id = 6;
+  optional int32 retention_days = 7;
+  // Keep audit events forever.
+  bool clear_retention_days = 8;
+  bool clear_description = 9;
+  bool clear_template_id = 10;
+}
+
+// ProjectBot is the bot that acts for a project.
+message ProjectBot {
+  string id = 1;
+  string project_id = 2;
+  string api_key_id = 3;
+  // IDs of the Hive roles the bot may claim agents for.
+  repeated string hive_role_assignments = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// CreateProjectBotRequest is the body of POST /v1/projects/{id}/bot.
+message CreateProjectBotRequest {
+  // Secret: never log it. Only with bring_your_own_key.
+  string api_key = 1;
+  // Only with bring_your_own_key. Optional.
+  string api_key_id = 2;
+  // See ProjectBot.hive_role_assignments.
+  repeated string hive_role_assignments = 3;
+  // Use api_key instead of making a key.
+  bool bring_your_own_key = 4;
+}
+
+// ProjectBotKeyResponse answers creating a bot and rotating its key.
+message ProjectBotKeyResponse {
+  ProjectBot bot = 1;
+  // Secret: never log it. The new key, which no other answer has. Empty when
+  // the caller brought its own.
+  string plaintext_api_key = 2;
+}
+
+// FlowAuditEvent is one entry of Flow's audit log.
+message FlowAuditEvent {
+  string id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  // Open type (for example "agent_claimed").
+  string type = 3;
+  string agent_id = 4;
+  string agent_name = 5;
+  string workflow_id = 6;
+  string role = 7;
+  string project = 8;
+}
+
+// ListFlowAuditEventsResponse is the answer of GET /v1/audit and
+// GET /v1/projects/{id}/audit.
+message ListFlowAuditEventsResponse {
+  repeated FlowAuditEvent events = 1;
+}
+
+// Vocabulary is the set of events a project posts to chat, with their texts.
+message Vocabulary {
+  string id = 1;
+  // Stable key, unique among vocabularies: lowercase letters, digits, "-" and
+  // "_".
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  // Type of the event that marks a release. Empty: none.
+  string release_event = 5;
+  repeated VocabularyEvent events = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// ListVocabulariesResponse is the wrapper that GET /v1/vocabularies moves to.
+message ListVocabulariesResponse {
+  repeated Vocabulary vocabularies = 1;
+}
+
+// VocabularyEvent is one event of a vocabulary, in requests and answers.
+message VocabularyEvent {
+  // Only in answers.
+  string id = 1;
+  // Only in answers.
+  string vocabulary_id = 2;
+  // Unique within the vocabulary.
+  string event_type = 3;
+  // Go text/template of the chat message.
+  string message_template = 4;
+  // Metadata keys the template may use.
+  repeated string metadata_keys = 5;
+}
+
+// CreateVocabularyRequest is the body of POST /v1/vocabularies.
+message CreateVocabularyRequest {
+  // Unique. Required.
+  string name = 1;
+  // See Vocabulary.key. Empty derives it from the name.
+  string key = 2;
+  string description = 3;
+  string release_event = 4;
+  repeated VocabularyEvent events = 5;
+}
+
+// UpdateVocabularyRequest is the body of PATCH /v1/vocabularies/{id}. Missing
+// fields stay as they are.
+message UpdateVocabularyRequest {
+  optional string name = 1;
+  optional string key = 2;
+  // "" removes it.
+  optional string description = 3;
+  // "" removes it.
+  optional string release_event = 4;
+  // Replaces all. Elements are VocabularyEvent. See template.proto for why it
+  // is a ListValue.
+  google.protobuf.ListValue events = 5;
+}

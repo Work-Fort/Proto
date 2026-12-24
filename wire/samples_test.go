@@ -112,6 +112,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range itemDecisionSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range flowClientSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range itemAttachmentSamples() {
 		samples[name] = msg
 	}

@@ -1,0 +1,193 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/item_attachments.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Comments of a work item, signed URLs of its files and its gate cards
+// (source: Flow internal/daemon/rest_media.go and rest_types.go). The files
+// themselves are in item_attachments.proto.
+//
+// REST (Flow):
+//   GET    /v1/items/{id}/comments                  -> bare array of
+//                                                   WorkItemComment
+//   POST   /v1/items/{id}/comments                  CreateWorkItemCommentRequest
+//                                                   -> WorkItemComment
+//   PATCH  /v1/items/{id}/comments/{cmt_id}         UpdateWorkItemCommentRequest
+//                                                   -> WorkItemComment
+//   DELETE /v1/items/{id}/comments/{cmt_id}         -> WorkItemComment
+//   POST   /v1/items/{id}/attachments/urls          MintAttachmentUrlsRequest
+//                                                   -> MintAttachmentUrlsResponse
+//   GET    /v1/items/{id}/attachments/{att_id}/url  -> WorkItemAttachmentUrl
+//   DELETE /v1/items/{id}/attachments/{att_id}      no bodies
+//   GET    /v1/items/{id}/gate-cards                -> bare array of GateCard
+//   POST   /v1/items/{id}/gate-card                 CreateGateCardRequest
+//                                                   -> GateCard
+//
+// The bare arrays become ListWorkItemCommentsResponse and
+// ListGateCardsResponse (docs/service-calls.md, "Bare arrays").
+
+// WorkItemComment is a comment on a work item.
+message WorkItemComment {
+  string id = 1;
+  string work_item_id = 2;
+  string author_principal = 3;
+  string author_display_name = 4;
+  // Markdown. Empty when deleted.
+  string body = 5;
+  repeated string attachment_ids = 6;
+  // The files of attachment_ids, with signed URLs.
+  repeated WorkItemAttachment attachments = 7;
+  // "comment", "review" or "system".
+  string kind = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // Unset when never edited.
+  google.protobuf.Timestamp edited_at = 10;
+  // Unset when not deleted.
+  google.protobuf.Timestamp deleted_at = 11;
+  bool deleted = 12;
+  // Where the chat notice went. Only in the answer to creating a comment that
+  // asked for one.
+  CommentNotice sharkfin_notice = 13;
+}
+
+// CommentNotice is the chat notice of a new comment.
+message CommentNotice {
+  string channel = 1;
+  // A JSON string in ProtoJSON.
+  int64 message_id = 2;
+  // Handles the notice pinged.
+  repeated string mentions = 3;
+  // Why there is no notice. The comment exists all the same.
+  string error = 4;
+}
+
+// ListWorkItemCommentsResponse is the wrapper that GET /v1/items/{id}/comments
+// moves to.
+message ListWorkItemCommentsResponse {
+  repeated WorkItemComment comments = 1;
+}
+
+// CreateWorkItemCommentRequest is the body of POST /v1/items/{id}/comments.
+message CreateWorkItemCommentRequest {
+  // Markdown. Handles in it (at sign and name) are pinged in the chat notice.
+  string body = 1;
+  // Attachments of the item to show with the comment.
+  repeated string attachment_ids = 2;
+  // "comment" (default) or "review".
+  string kind = 3;
+  string author_display_name = 4;
+  // Post a notice to the item's chat channel. Unset means true.
+  optional bool notify_sharkfin = 5;
+}
+
+// UpdateWorkItemCommentRequest is the body of
+// PATCH /v1/items/{id}/comments/{cmt_id}. Missing fields stay as they are.
+message UpdateWorkItemCommentRequest {
+  optional string body = 1;
+  // Replaces all. Elements are strings. See template.proto for why it is a
+  // ListValue.
+  google.protobuf.ListValue attachment_ids = 2;
+}
+
+// WorkItemAttachmentUrl is a URL that needs no Authorization, so whoever has it can read
+// the file until it expires: don't log it or put it in prompts.
+message WorkItemAttachmentUrl {
+  // Relative to Flow's base URL.
+  string url = 1;
+  google.protobuf.Timestamp url_expires_at = 2;
+}
+
+// MintAttachmentUrlsRequest is the body of POST /v1/items/{id}/attachments/urls.
+message MintAttachmentUrlsRequest {
+  // Empty is all attachments of the item.
+  repeated string ids = 1;
+  // "inline" (default) or "attachment", which makes download URLs.
+  string disposition = 2;
+  // Lifetime, at most 86400. 0 is Flow's default.
+  int32 ttl_seconds = 3;
+}
+
+// MintAttachmentUrlsResponse holds the new URLs.
+message MintAttachmentUrlsResponse {
+  // By attachment ID. Unknown IDs are left out.
+  map<string, WorkItemAttachmentUrl> urls = 1;
+}
+
+// GateCard is a chat question card whose answer approves or rejects a work item
+// at a gate.
+message GateCard {
+  string id = 1;
+  string work_item_id = 2;
+  string instance_id = 3;
+  string step_id = 4;
+  // Channel the card is in.
+  string channel = 5;
+  // A JSON string in ProtoJSON.
+  int64 question_message_id = 6;
+  // Number of the message in the channel. A JSON string in ProtoJSON.
+  int64 question_seq = 7;
+  string question = 8;
+  repeated GateCardOption options = 9;
+  // The card takes a free-text answer.
+  bool allow_other = 10;
+  // What a free-text answer does: "approve", "reject" or empty (ignored).
+  string other_action = 11;
+  // Handles whose answers count. Empty is anyone.
+  repeated string allowed_responders = 12;
+  // Open status (for example "open", "resolved").
+  string status = 13;
+  // Message of the answer; 0 without one. A JSON string in ProtoJSON.
+  int64 resolved_reply_message_id = 14;
+  string resolved_by = 15;
+  // Unset while the card is open.
+  google.protobuf.Timestamp resolved_at = 16;
+  google.protobuf.Timestamp created_at = 17;
+}
+
+// GateCardOption is one choice of a gate card, in requests and answers.
+message GateCardOption {
+  // Empty in a request is the option's letter ("A", "B", ...).
+  string id = 1;
+  string label = 2;
+  // "approve" or "reject".
+  string action = 3;
+  // Approval transition out of the gate step (in a request: ID or key). Only
+  // for "approve".
+  string transition_id = 4;
+  // Chat attachment shown with the option. Flow uploads a copy that it owns.
+  string attachment_id = 5;
+}
+
+// ListGateCardsResponse is the wrapper that GET /v1/items/{id}/gate-cards moves
+// to.
+message ListGateCardsResponse {
+  repeated GateCard cards = 1;
+}
+
+// CreateGateCardRequest is the body of POST /v1/items/{id}/gate-card.
+message CreateGateCardRequest {
+  // Empty is the instance's notify channel.
+  string channel = 1;
+  // Empty is one that names the item and its step.
+  string question = 2;
+  // At most 10. Empty is one Approve option, with a free-text answer that
+  // rejects.
+  repeated GateCardOption options = 3;
+  // Take a free-text answer, applied as other_action with the text as comment.
+  optional bool allow_other = 4;
+  // See GateCard.other_action.
+  string other_action = 5;
+  // See GateCard.allowed_responders.
+  repeated string for = 6;
+  // Chat attachments shown with the question. Flow uploads copies that it
+  // owns.
+  repeated string attachment_ids = 7;
+  // Attachments of the work item shown with the question, or "latest_video"
+  // for its newest video. At most 10 together with attachment_ids.
+  repeated string item_attachment_ids = 8;
+}

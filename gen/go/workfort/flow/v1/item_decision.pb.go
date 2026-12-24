@@ -229,9 +229,12 @@ type WorkItem struct {
 	BlockedBy []string `protobuf:"bytes,18,rep,name=blocked_by,json=blockedBy,proto3" json:"blocked_by,omitempty"`
 	// On create and update only: parts of the request that Flow stored but
 	// ignores.
-	Warnings      []string               `protobuf:"bytes,19,rep,name=warnings,proto3" json:"warnings,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Warnings  []string               `protobuf:"bytes,19,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Tags of the item: at most 10 unique strings, sorted, each matching
+	// ^[a-z0-9][a-z0-9-]{0,31}$. Left out of ProtoJSON when the item has none.
+	Tags          []string `protobuf:"bytes,22,rep,name=tags,proto3" json:"tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -409,6 +412,13 @@ func (x *WorkItem) GetCreatedAt() *timestamppb.Timestamp {
 func (x *WorkItem) GetUpdatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *WorkItem) GetTags() []string {
+	if x != nil {
+		return x.Tags
 	}
 	return nil
 }
@@ -603,7 +613,7 @@ const file_workfort_flow_v1_item_decision_proto_rawDesc = "" +
 	"\a_commit\"L\n" +
 	"\x15RejectWorkItemRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x18\n" +
-	"\acomment\x18\x02 \x01(\tR\acomment\"\xd0\x06\n" +
+	"\acomment\x18\x02 \x01(\tR\acomment\"\xe4\x06\n" +
 	"\bWorkItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -631,7 +641,8 @@ const file_workfort_flow_v1_item_decision_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\f\n" +
+	"updated_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x12\n" +
+	"\x04tags\x18\x16 \x03(\tR\x04tagsB\f\n" +
 	"\n" +
 	"_can_writeB\x0e\n" +
 	"\f_can_comment\"\xb8\x01\n" +

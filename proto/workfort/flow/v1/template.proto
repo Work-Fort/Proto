@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Workflow templates (source: Flow internal/daemon/rest_types.go and
+// rest_huma.go).
+//
+// REST (Flow):
+//   GET    /v1/templates       -> bare array of WorkflowTemplate
+//   POST   /v1/templates       CreateWorkflowTemplateRequest -> WorkflowTemplateDetail
+//   POST   /v1/templates/seed  -> bare array of WorkflowTemplate
+//   GET    /v1/templates/{id}  -> WorkflowTemplateDetail
+//   PATCH  /v1/templates/{id}  UpdateWorkflowTemplateRequest -> WorkflowTemplateDetail
+//   DELETE /v1/templates/{id}  no bodies
+//
+// The bare arrays become ListWorkflowTemplatesResponse (docs/service-calls.md, "Bare
+// arrays").
+//
+// Lists in the update requests of this package: a missing list stays as it is
+// and an empty one ([]) empties it. A repeated field can't tell the two apart,
+// so such a field is a google.protobuf.ListValue, and its comment names the
+// type of its elements. The JSON is the same as with a repeated field.
+
+// WorkflowTemplate is a workflow template without its steps.
+message WorkflowTemplate {
+  string id = 1;
+  // Stable key, unique among templates: lowercase letters, digits, "-" and
+  // "_".
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  // Counts up with every change.
+  int32 version = 5;
+  // Owned by the client; Flow doesn't read it. Unset when there is none (Flow
+  // sends null).
+  google.protobuf.Struct ui_config = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// ListWorkflowTemplatesResponse is the wrapper that GET /v1/templates and
+// POST /v1/templates/seed move to.
+message ListWorkflowTemplatesResponse {
+  repeated WorkflowTemplate templates = 1;
+}
+
+// WorkflowTemplateDetail is a workflow template with its steps, transitions and hooks.
+message WorkflowTemplateDetail {
+  string id = 1;
+  // See WorkflowTemplate.key.
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  // See WorkflowTemplate.version.
+  int32 version = 5;
+  repeated TemplateStep steps = 6;
+  repeated TemplateTransition transitions = 7;
+  repeated IntegrationHook integration_hooks = 8;
+  // See WorkflowTemplate.ui_config.
+  google.protobuf.Struct ui_config = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// TemplateStep is one step of a template, in requests and answers.
+message TemplateStep {
+  // Chosen by the client.
+  string id = 1;
+  // Only in answers.
+  string template_id = 2;
+  // Unique within the template.
+  string key = 3;
+  string name = 4;
+  // "task" or "gate".
+  string type = 5;
+  // Display order.
+  int32 position = 6;
+  // How a gate step is approved. Unset for a task step.
+  StepApproval approval = 7;
+  // Wakes an agent once while an item is at the step. Unset: no wake.
+  StepTimedWake timed_wake = 8;
+}
+
+// StepApproval says how a gate step is approved.
+message StepApproval {
+  // "any" or "unanimous".
+  string mode = 1;
+  int32 required_approvers = 2;
+  string approver_role_id = 3;
+  // Step a rejected item goes to.
+  string rejection_step_id = 4;
+  bool no_self_approval = 5;
+  // Ties approvals to one exact action, frozen when an item enters the gate
+  // (then ApprovalSubject in item_gate.proto).
+  StepApprovalSubject subject = 6;
+}
+
+// StepApprovalSubject is how a gate step gets its approval subject. String
+// values may hold {{item.id}}, {{item.instance_id}} and {{field.NAME}}. It has
+// either params, which a resolver of kind turns into the action (and checks),
+// or ref and details, which are the action as they are.
+message StepApprovalSubject {
+  // Open lowercase name of the action.
+  string kind = 1;
+  map<string, string> params = 2;
+  string ref = 3;
+  repeated StepApprovalSubjectDetail details = 4;
+}
+
+// StepApprovalSubjectDetail is one line an approver sees before approving.
+message StepApprovalSubjectDetail {
+  string key = 1;
+  string label = 2;
+  string value = 3;
+}
+
+// StepTimedWake arms a one-shot wake of an agent about a work item, at the time
+// held in one of the item's fields.
+message StepTimedWake {
+  // Work item field with the wake time: RFC 3339, or a date (YYYY-MM-DD) when
+  // default_time_utc is set.
+  string at_field = 1;
+  // Time of day (HH:MM, UTC) for a bare date. Without it bare dates are
+  // refused.
+  string default_time_utc = 2;
+  // Agent to wake; empty is the item's assignee.
+  string agent_id = 3;
+  // May use {{work_item_id}} and {{item.title}}. Empty is a default prompt.
+  string prompt = 4;
+  // Cancel the wake when the item leaves the step. Unset means true.
+  optional bool only_in_step = 5;
+}
+
+// TemplateTransition is one transition of a template, in requests and answers.
+message TemplateTransition {
+  // Chosen by the client.
+  string id = 1;
+  // Only in answers.
+  string template_id = 2;
+  string key = 3;
+  string name = 4;
+  string from_step_id = 5;
+  string to_step_id = 6;
+  // CEL expression that must be true; empty has no guard.
+  string guard = 7;
+  string required_role_id = 8;
+}
+
+// IntegrationHook runs an adapter's action on a transition, in requests and
+// answers.
+message IntegrationHook {
+  string id = 1;
+  // Only in answers.
+  string template_id = 2;
+  string transition_id = 3;
+  string event = 4;
+  // Open adapter name (for example "sharkfin", "nexus").
+  string adapter_type = 5;
+  // Open action of the adapter.
+  string action = 6;
+  // Defined by the adapter and action.
+  google.protobuf.Struct config = 7;
+}
+
+// CreateWorkflowTemplateRequest is the body of POST /v1/templates.
+message CreateWorkflowTemplateRequest {
+  // Required.
+  string name = 1;
+  // See WorkflowTemplate.key. Empty derives it from the name.
+  string key = 2;
+  string description = 3;
+  google.protobuf.Struct ui_config = 4;
+}
+
+// UpdateWorkflowTemplateRequest is the body of PATCH /v1/templates/{id}. Empty or
+// missing fields stay as they are.
+message UpdateWorkflowTemplateRequest {
+  string name = 1;
+  string key = 2;
+  string description = 3;
+  // Empties the description, which an empty description doesn't.
+  bool clear_description = 4;
+  // Replaces all steps. Elements are TemplateStep.
+  google.protobuf.ListValue steps = 5;
+  // Replaces all transitions. Elements are TemplateTransition.
+  google.protobuf.ListValue transitions = 6;
+  // Replaces all hooks. Elements are IntegrationHook.
+  google.protobuf.ListValue integration_hooks = 7;
+  // An object replaces it and null removes it. A Value and not a Struct,
+  // because a null Struct reads as missing. The Rust bindings read null as
+  // missing for a Value too.
+  google.protobuf.Value ui_config = 8;
+}

@@ -1,0 +1,217 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Flow's own policy API (source: Flow internal/daemon/rest_policy.go). The
+// shared contract that every service serves, in Flow under /v1/policy/shared,
+// is workfort.policy.v1; new clients use that one.
+//
+// REST (Flow):
+//   GET    /v1/policy                        -> FlowPolicyDocument
+//   PUT    /v1/policy                        ReplaceFlowPolicyDocumentRequest
+//                                            -> FlowPolicyDocumentRevision
+//   POST   /v1/policy/import                 HuJSON document, no type
+//                                            -> FlowPolicyDocumentRevision
+//   POST   /v1/policy/check                  CheckFlowPolicyRequest
+//                                            -> CheckFlowPolicyResponse
+//   POST   /v1/policy/rollback               RollbackFlowPolicyDocumentRequest
+//                                            -> FlowPolicyDocumentRevision
+//   GET    /v1/policy/revisions              -> bare array of
+//                                            FlowPolicyDocumentRevision
+//   GET    /v1/policy/revisions/{revision}   -> FlowPolicyDocumentRevisionDetail
+//   GET    /v1/policy/groups                 -> bare array of FlowPolicyGroup
+//   POST   /v1/policy/groups/{group}/members AddFlowPolicyGroupMembersRequest
+//                                            -> FlowPolicyDocumentRevision
+//   DELETE /v1/policy/groups/{group}/members/{principal}
+//                                            -> FlowPolicyDocumentRevision
+//   GET    /v1/policy/rules                  -> bare array of FlowPolicyRule
+//   POST   /v1/policy/rules                  CreateFlowPolicyRuleRequest
+//                                            -> FlowPolicyRuleResponse
+//   PATCH  /v1/policy/rules/{id}             UpdateFlowPolicyRuleRequest
+//                                            -> FlowPolicyRuleResponse
+//   DELETE /v1/policy/rules/{id}             -> FlowPolicyDocumentRevision
+//
+// The bare arrays become ListFlowPolicyDocumentRevisionsResponse,
+// ListFlowPolicyGroupsResponse and ListFlowPolicyRulesResponse (docs/service-calls.md,
+// "Bare arrays").
+//
+// Revisions are JSON strings in ProtoJSON; readers accept numbers. Every
+// expected_revision is the revision the caller read: if it isn't the latest,
+// the answer is 409 and nothing changes.
+//
+// groups maps a group name to a JSON array of principals, so its values are
+// google.protobuf.ListValue with string elements.
+
+// FlowPolicyDocument is the active policy.
+message FlowPolicyDocument {
+  // 0 when there is none.
+  int64 revision = 1;
+  // "database", "file" or empty.
+  string source = 2;
+  string sha256 = 3;
+  map<string, google.protobuf.ListValue> groups = 4;
+  repeated FlowPolicyRule flow = 5;
+  // Names of the groups only a super admin may change.
+  repeated string protected_groups = 6;
+}
+
+// FlowPolicyRule grants capabilities on matching projects to matching principals.
+message FlowPolicyRule {
+  string id = 1;
+  string description = 2;
+  // "*", "self", a project ID (exact), or a project name, which may be a glob.
+  string project = 3;
+  // IDs or keys of the instances the rule is limited to. Empty is all.
+  repeated string instances = 4;
+  // Each a subject or username, "group:<name>", "*" for every caller, or
+  // "<prefix>*" for every subject that starts with the prefix.
+  repeated string principals = 5;
+  // "*" is all of them; privileged ones only if project is "*".
+  repeated string capabilities = 6;
+  // Only a super admin may change the rule. Only in the list of rules.
+  bool protected = 7;
+}
+
+// FlowPolicyDocumentRevision describes one saved revision.
+message FlowPolicyDocumentRevision {
+  int64 revision = 1;
+  // Open origin of the revision (for example "api", "import", "rollback").
+  string source = 2;
+  string actor = 3;
+  string comment = 4;
+  string sha256 = 5;
+  google.protobuf.Timestamp created_at = 6;
+  // Rules that grant nothing, because no project or instance they name exists,
+  // and rules that grant to everyone. Only in answers to writes.
+  repeated string warnings = 7;
+}
+
+// FlowPolicyDocumentRevisionDetail is a revision with its content.
+message FlowPolicyDocumentRevisionDetail {
+  int64 revision = 1;
+  // See FlowPolicyDocumentRevision.source.
+  string source = 2;
+  string actor = 3;
+  string comment = 4;
+  string sha256 = 5;
+  google.protobuf.Timestamp created_at = 6;
+  map<string, google.protobuf.ListValue> groups = 7;
+  repeated FlowPolicyRule flow = 8;
+}
+
+// ListFlowPolicyDocumentRevisionsResponse is the wrapper that
+// GET /v1/policy/revisions moves to.
+message ListFlowPolicyDocumentRevisionsResponse {
+  // Newest first.
+  repeated FlowPolicyDocumentRevision revisions = 1;
+}
+
+// ReplaceFlowPolicyDocumentRequest is the body of PUT /v1/policy.
+message ReplaceFlowPolicyDocumentRequest {
+  // 0, and left out, when there is no policy yet. Flow requires the key today,
+  // so it must read this type before a client leaves the key out.
+  int64 expected_revision = 1;
+  string comment = 2;
+  map<string, google.protobuf.ListValue> groups = 3;
+  repeated FlowPolicyRule flow = 4;
+}
+
+// CheckFlowPolicyRequest is the body of POST /v1/policy/check: may this caller do
+// this?
+message CheckFlowPolicyRequest {
+  string subject = 1;
+  string username = 2;
+  repeated string groups = 3;
+  // Required.
+  string capability = 4;
+  // Project ID or name. An unknown one is an error.
+  string target_project = 5;
+  // Instance ID or key; its project is the target. An unknown one is an error.
+  string target_instance = 6;
+  // ID or name of the caller's own project.
+  string caller_project = 7;
+}
+
+// CheckFlowPolicyResponse is the answer of POST /v1/policy/check.
+message CheckFlowPolicyResponse {
+  // Optional so false is still sent.
+  optional bool allowed = 1;
+  // The caller's groups, with those the policy adds.
+  repeated string effective_groups = 2;
+}
+
+// RollbackFlowPolicyDocumentRequest is the body of POST /v1/policy/rollback.
+message RollbackFlowPolicyDocumentRequest {
+  // Revision to save again as a new one.
+  int64 revision = 1;
+  optional int64 expected_revision = 2;
+  string comment = 3;
+}
+
+// FlowPolicyGroup is one group of the policy.
+message FlowPolicyGroup {
+  string name = 1;
+  repeated string members = 2;
+  // Only a super admin may change the group.
+  bool protected = 3;
+}
+
+// ListFlowPolicyGroupsResponse is the wrapper that GET /v1/policy/groups moves to.
+message ListFlowPolicyGroupsResponse {
+  repeated FlowPolicyGroup groups = 1;
+}
+
+// AddFlowPolicyGroupMembersRequest is the body of
+// POST /v1/policy/groups/{group}/members. It creates the group if needed.
+message AddFlowPolicyGroupMembersRequest {
+  // At least one.
+  repeated string principals = 1;
+  optional int64 expected_revision = 2;
+  string comment = 3;
+}
+
+// ListFlowPolicyRulesResponse is the wrapper that GET /v1/policy/rules moves to.
+message ListFlowPolicyRulesResponse {
+  repeated FlowPolicyRule rules = 1;
+}
+
+// CreateFlowPolicyRuleRequest is the body of POST /v1/policy/rules. See FlowPolicyRule
+// for the fields; project, principals and capabilities are required.
+message CreateFlowPolicyRuleRequest {
+  // Empty makes one.
+  string id = 1;
+  string description = 2;
+  string project = 3;
+  repeated string instances = 4;
+  repeated string principals = 5;
+  repeated string capabilities = 6;
+  optional int64 expected_revision = 7;
+  string comment = 8;
+}
+
+// UpdateFlowPolicyRuleRequest is the body of PATCH /v1/policy/rules/{id}. Missing
+// fields stay as they are.
+message UpdateFlowPolicyRuleRequest {
+  optional string description = 1;
+  optional string project = 2;
+  // Replaces all; [] removes the limit. Elements are strings. See
+  // template.proto for why it is a ListValue.
+  google.protobuf.ListValue instances = 3;
+  // Replaces all when not empty.
+  repeated string principals = 4;
+  // Replaces all when not empty.
+  repeated string capabilities = 5;
+  optional int64 expected_revision = 6;
+  string comment = 7;
+}
+
+// FlowPolicyRuleResponse is the answer to creating or updating a rule.
+message FlowPolicyRuleResponse {
+  FlowPolicyDocumentRevision revision = 1;
+  string rule_id = 2;
+}
