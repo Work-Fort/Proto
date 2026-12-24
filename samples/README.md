@@ -395,6 +395,9 @@ For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is
 Hive's `/v1/policy`.
 
+The `card_updated*.json` and `a2ui_card_action.json` samples are what Sharkfin
+sends, so their `int64` IDs are JSON numbers. Don't regenerate them.
+
 `wire/samples_test.go` fails when a sample is out of date. Regenerate with:
 
 ```sh

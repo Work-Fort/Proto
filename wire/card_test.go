@@ -1,7 +1,6 @@
 package wire_test
 
 import (
-	"bytes"
 	"os"
 	"testing"
 
@@ -14,8 +13,9 @@ import (
 
 // cardSamples are Sharkfin's card.updated events and the mark of a reply
 // posted from a card. The files are frames captured from Sharkfin v0.135.0
-// with the channel, IDs and times replaced. If one no longer matches, the type
-// changed the released wire format: fix the type, don't regenerate the file.
+// with the channel, IDs and times replaced, so their IDs are JSON numbers. If one
+// no longer decodes, the type can't read what Sharkfin sends: fix the type,
+// don't regenerate the file.
 func cardSamples(t *testing.T) map[string]proto.Message {
 	t.Helper()
 	updated := func(revision uint32, closed bool) *sharkfinv1.CardUpdated {
@@ -51,25 +51,44 @@ func cardSamples(t *testing.T) map[string]proto.Message {
 	}
 }
 
-// Reading what Sharkfin sends today and writing it again gives the same bytes.
-func TestCardSamplesKeepTheirBytes(t *testing.T) {
-	for name, msg := range cardSamples(t) {
+// What Sharkfin sends today decodes to the expected message.
+func TestCardSamplesDecode(t *testing.T) {
+	for name, want := range cardSamples(t) {
 		t.Run(name, func(t *testing.T) {
 			raw, err := os.ReadFile("../samples/" + name)
 			if err != nil {
 				t.Fatal(err)
 			}
-			raw = bytes.TrimSuffix(raw, []byte("\n"))
-			back := msg.ProtoReflect().New().Interface()
-			if err := wire.Unmarshal(raw, back); err != nil {
+			got := want.ProtoReflect().New().Interface()
+			if err := wire.Unmarshal(raw, got); err != nil {
 				t.Fatal(err)
 			}
-			got, err := wire.Marshal(back)
+			if !proto.Equal(got, want) {
+				t.Errorf("decoded:\n got %v\nwant %v", got, want)
+			}
+		})
+	}
+}
+
+// Encoding and decoding again gives an equal message. The IDs are above 2^53
+// to show that they keep all 64 bits.
+func TestCardsRoundTrip(t *testing.T) {
+	const big = int64(1)<<53 + 1
+	msgs := cardSamples(t)
+	msgs["big CardUpdated"] = &sharkfinv1.CardUpdated{MessageId: big, Seq: big + 1}
+	msgs["big A2UICardAction"] = &sharkfinv1.A2UICardAction{ActionId: big, MessageId: big + 1, Seq: big + 2}
+	for name, want := range msgs {
+		t.Run(name, func(t *testing.T) {
+			raw, err := wire.Marshal(want)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !bytes.Equal(got, raw) {
-				t.Errorf("bytes changed:\n got %s\nwant %s", got, raw)
+			got := want.ProtoReflect().New().Interface()
+			if err := wire.Unmarshal(raw, got); err != nil {
+				t.Fatal(err)
+			}
+			if !proto.Equal(got, want) {
+				t.Errorf("round trip through %s:\n got %v\nwant %v", raw, got, want)
 			}
 		})
 	}
