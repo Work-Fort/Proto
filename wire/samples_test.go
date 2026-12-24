@@ -134,6 +134,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range hiveDocumentSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range hiveClientSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range itemAttachmentSamples() {
 		samples[name] = msg
 	}
