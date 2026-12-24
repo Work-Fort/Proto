@@ -1180,6 +1180,612 @@ pub struct ForgeDriftReport {
     #[prost(string, tag="5")]
     pub error: ::prost::alloc::string::String,
 }
+/// CombineHealth is the body of `GET /v1/health`, Combine's own health (source:
+/// Combine internal/infra/health/health.go). It needs no sign-in. The HTTP status
+/// is 200 when healthy, 218 when degraded and 503 when unhealthy, with this body
+/// each time.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombineHealth {
+    /// "healthy", "degraded" (a check has a warning) or "unhealthy" (a check has
+    /// an error).
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    /// By name.
+    #[prost(message, repeated, tag="2")]
+    pub checks: ::prost::alloc::vec::Vec<CombineHealthCheck>,
+}
+/// CombineHealthCheck is the outcome of one check.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CombineHealthCheck {
+    /// Open name (for example "db", "upstream-poller", "hive-sync").
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// "ok", "warning" or "error".
+    #[prost(string, tag="2")]
+    pub severity: ::prost::alloc::string::String,
+    /// For people. Carries no addresses or secrets.
+    #[prost(string, tag="3")]
+    pub message: ::prost::alloc::string::String,
+}
+// Keys: the admin API for the keys of agents, and the caller's own SSH keys and
+// API tokens (source: Combine internal/infra/httpapi/api_admin_keys.go,
+// api_keys.go and api_tokens.go).
+//
+// REST (Combine):
+//    GET    /api/v1/api-keys?principal=<name>
+//                                    -> bare array of CombineApiKey
+//    POST   /api/v1/api-keys         CreateCombineApiKeyRequest
+//                                    -> CreateCombineApiKeyResponse (201)
+//    DELETE /api/v1/api-keys/{id}    no bodies
+//    GET    /api/v1/user/keys        -> bare array of UserSshKey
+//    POST   /api/v1/user/keys        AddUserSshKeyRequest -> UserSshKey (201)
+//    DELETE /api/v1/user/keys/{id}   no bodies
+//    GET    /api/v1/user/tokens      -> bare array of UserToken
+//    POST   /api/v1/user/tokens      CreateUserTokenRequest
+//                                    -> CreateUserTokenResponse (201)
+//    DELETE /api/v1/user/tokens/{id} no bodies
+//
+// The bare arrays become ListCombineApiKeysResponse, ListUserSshKeysResponse and
+// ListUserTokensResponse (docs/service-calls.md, "Bare arrays").
+
+/// CombineApiKey describes a key of an agent. It never holds the key itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CombineApiKey {
+    /// A decimal number, as text.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Username the key acts as.
+    #[prost(string, tag="3")]
+    pub principal: ::prost::alloc::string::String,
+    /// Non-secret start of the key, for display.
+    #[prost(string, tag="4")]
+    pub key_prefix: ::prost::alloc::string::String,
+    /// Capabilities that limit the key. Empty: no limit, which only keys made
+    /// elsewhere can have.
+    #[prost(string, repeated, tag="5")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Unset when the key doesn't expire.
+    #[prost(message, optional, tag="6")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset when the key isn't revoked.
+    #[prost(message, optional, tag="8")]
+    pub revoked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListCombineApiKeysResponse is the wrapper that GET /api/v1/api-keys moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCombineApiKeysResponse {
+    /// Empty for an unknown principal.
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<CombineApiKey>,
+}
+/// CreateCombineApiKeyRequest is the body of POST /api/v1/api-keys. Combine
+/// refuses unknown fields, and must keep doing so when it adopts this type: a
+/// misspelled expires_at would make a key that never expires.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCombineApiKeyRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Name of an agent. A new name makes the agent. Required.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// At least one capability; "*" is refused.
+    #[prost(string, repeated, tag="3")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// In the future. Unset: the key doesn't expire.
+    #[prost(message, optional, tag="4")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CreateCombineApiKeyResponse is a CombineApiKey (same field numbers) with the
+/// key itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCombineApiKeyResponse {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub principal: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub key_prefix: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="5")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="6")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="8")]
+    pub revoked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// SECRET: the key, sent only this once. Never log it.
+    #[prost(string, tag="9")]
+    pub key: ::prost::alloc::string::String,
+}
+/// UserSshKey is an SSH public key of the caller.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UserSshKey {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    /// As in an authorized_keys file, without the comment.
+    #[prost(string, tag="2")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListUserSshKeysResponse is the wrapper that GET /api/v1/user/keys moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUserSshKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<UserSshKey>,
+}
+/// AddUserSshKeyRequest is the body of POST /api/v1/user/keys. The answer is the
+/// UserSshKey. If Combine saved the key but can't read it back, it answers
+/// {"status":"created"} instead, which reads as a UserSshKey without an id.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddUserSshKeyRequest {
+    /// Public key, as in an authorized_keys file. Required.
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+}
+/// UserToken describes an API token of the caller. It never holds the token
+/// itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UserToken {
+    /// The same number as CombineApiKey.id, which is text.
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Non-secret start of the token, for display.
+    #[prost(string, tag="3")]
+    pub key_prefix: ::prost::alloc::string::String,
+    /// Capabilities that limit the token. Empty: no limit.
+    #[prost(string, repeated, tag="4")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Unset when the token doesn't expire.
+    #[prost(message, optional, tag="5")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset when the token was never used.
+    #[prost(message, optional, tag="6")]
+    pub last_used_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset when the token isn't revoked.
+    #[prost(message, optional, tag="7")]
+    pub revoked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListUserTokensResponse is the wrapper that GET /api/v1/user/tokens moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUserTokensResponse {
+    #[prost(message, repeated, tag="1")]
+    pub tokens: ::prost::alloc::vec::Vec<UserToken>,
+}
+/// CreateUserTokenRequest is the body of POST /api/v1/user/tokens.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateUserTokenRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Empty: no limit. Refused if the token could then manage the policy or keys,
+    /// or act for others, and the caller's own credential can't.
+    #[prost(string, repeated, tag="2")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// At least 1. Unset: the token doesn't expire. 0 is refused.
+    #[prost(int32, optional, tag="3")]
+    pub expires_in_days: ::core::option::Option<i32>,
+}
+/// CreateUserTokenResponse is a UserToken (same field numbers) with the token
+/// itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateUserTokenResponse {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub key_prefix: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="5")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub last_used_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="7")]
+    pub revoked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// SECRET: the token, sent only this once. Never log it.
+    #[prost(string, tag="9")]
+    pub token: ::prost::alloc::string::String,
+}
+/// UpstreamNetworkSettings is how Combine reaches its upstream forges (source:
+/// Combine internal/infra/httpapi/api_network.go).
+///
+///    GET /api/v1/network -> UpstreamNetworkSettings
+///    PUT /api/v1/network UpstreamNetworkSettings -> UpstreamNetworkSettings
+///
+/// Both need policy:admin and answer 404 outside local mode. A PUT replaces all
+/// settings: an empty or missing one is cleared. Combine refuses unknown fields,
+/// and must keep doing so when it adopts this type, or a misspelled setting would
+/// be cleared.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpstreamNetworkSettings {
+    /// http:// or https:// URL with a host. SECRET in a request, where it may hold
+    /// a user name and password: never log it. Answers leave those out, so sending
+    /// an answer back removes them.
+    #[prost(string, tag="1")]
+    pub http_proxy: ::prost::alloc::string::String,
+    /// Whether the saved URL has a user name or password. Ignored in a request.
+    #[prost(bool, tag="2")]
+    pub http_proxy_has_credentials: bool,
+    /// As http_proxy.
+    #[prost(string, tag="3")]
+    pub https_proxy: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub https_proxy_has_credentials: bool,
+    /// Hosts, domains, IP addresses and CIDR ranges to reach directly, separated by
+    /// commas.
+    #[prost(string, tag="5")]
+    pub no_proxy: ::prost::alloc::string::String,
+    /// PEM certificates to trust in addition to the system's.
+    #[prost(string, tag="6")]
+    pub ca_bundle: ::prost::alloc::string::String,
+}
+// Combine's own policy API (source: Combine internal/infra/httpapi/api_policy.go
+// and internal/infra/policy). The shared contract that every service serves, in
+// Combine under /api/v1/policy/shared, is workfort.policy.v1; new clients use
+// that one.
+//
+// REST (Combine), under /api/v1/policy:
+//    GET    ...                   -> CombinePolicy
+//    PUT    ...                   CombinePolicyDocument, also as HuJSON
+//                                 -> CombinePolicyRevision
+//    GET    .../revisions         -> bare array of CombinePolicyRevision
+//    GET    .../revisions/{rev}   -> CombinePolicyRevision
+//    POST   .../rollback          RollbackCombinePolicyRequest
+//                                 -> CombinePolicyRevision
+//    GET    .../audit             -> bare array of CombinePolicyAuditRecord
+//    POST   .../check             CheckCombinePolicyRequest
+//                                 -> CheckCombinePolicyResponse
+//    GET    .../teams             -> CombinePolicyTeamSync
+//    GET    .../groups            -> ListCombinePolicyGroupsResponse
+//    POST   .../groups            CreateCombinePolicyGroupRequest
+//                                 -> CombinePolicyRevision (201)
+//    DELETE .../groups/{group}    -> CombinePolicyRevision
+//    PUT    .../groups/{group}/members/{principal}
+//                                 no request body -> CombinePolicyRevision
+//    DELETE .../groups/{group}/members/{principal}
+//                                 -> CombinePolicyRevision
+//    GET    .../rules             -> ListCombinePolicyRulesResponse
+//    POST   .../rules             CombinePolicyRule
+//                                 -> CombinePolicyRevision (201)
+//    PUT    .../rules/{index}     CombinePolicyRule -> CombinePolicyRevision
+//    DELETE .../rules/{index}     -> CombinePolicyRevision
+//
+// The bare arrays become ListCombinePolicyRevisionsResponse and
+// ListCombinePolicyAuditRecordsResponse (docs/service-calls.md, "Bare arrays").
+//
+// Every write takes the query parameters note (up to 1024 bytes, kept with the
+// revision) and expected_revision: if that isn't the active revision, the answer
+// is 409 and nothing changes. It is required to update or delete a rule, because
+// an index is only valid for one revision.
+//
+// Combine refuses unknown fields in rules, groups, bundle assignments and tests.
+// The wire helpers ignore them, so it must keep that check when it adopts these
+// types: a misspelled "branches" would widen a rule.
+//
+// groups maps a group name to a JSON array of principals, so its values are
+// google.protobuf.ListValue with string elements. Write an empty group as \[\],
+// never as null.
+
+/// CombinePolicyDocument is the part of a permissions document that Combine
+/// owns. A PUT ignores other top-level keys, so one document can serve several
+/// services, and doesn't store them.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicyDocument {
+    /// Rules name a group as "group:<name>". The members of "super_admin" are the
+    /// super admins.
+    #[prost(map="string, message", tag="1")]
+    pub groups: ::std::collections::HashMap<::prost::alloc::string::String, ::pbjson_types::ListValue>,
+    #[prost(message, repeated, tag="2")]
+    pub combine: ::prost::alloc::vec::Vec<CombinePolicyRule>,
+    /// Shared bundles from Hive, given to principals.
+    #[prost(message, repeated, tag="3")]
+    pub bundle_assignments: ::prost::alloc::vec::Vec<super::super::policy::v1::BundleAssignment>,
+    /// Run before every save.
+    #[prost(message, repeated, tag="4")]
+    pub tests: ::prost::alloc::vec::Vec<super::super::policy::v1::AssertionTest>,
+}
+/// CombinePolicyRule gives permissions to principals, in one of two forms: repo,
+/// capabilities and branches, or grants. A rule with both is refused.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicyRule {
+    /// Optional, unique, and doesn't start with "rules[".
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub description: ::prost::alloc::string::String,
+    /// "*" or a glob of repository names. Required without grants.
+    #[prost(string, tag="3")]
+    pub repo: ::prost::alloc::string::String,
+    /// At least one: names or IDs, name patterns ("worker-*"), "group:<name>",
+    /// "team:<slug>" or "*".
+    #[prost(string, repeated, tag="4")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Such as "repo:write", or the bare "*" (see workfort/policy/v1/policy.proto).
+    /// Required without grants.
+    #[prost(string, repeated, tag="5")]
+    pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Globs. Empty: every branch.
+    #[prost(string, repeated, tag="6")]
+    pub branches: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Each with its own scope.
+    #[prost(message, repeated, tag="7")]
+    pub grants: ::prost::alloc::vec::Vec<super::super::policy::v1::Grant>,
+}
+/// CombinePolicyRuleEntry is a CombinePolicyRule with its place in the policy.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicyRuleEntry {
+    /// From 0, for the routes of one rule. Valid only for the revision it was read
+    /// from. Optional so 0 is still sent.
+    #[prost(int32, optional, tag="1")]
+    pub index: ::core::option::Option<i32>,
+    /// As in CombinePolicyRule.
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="5")]
+    pub principals: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="6")]
+    pub capabilities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="7")]
+    pub branches: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="8")]
+    pub grants: ::prost::alloc::vec::Vec<super::super::policy::v1::Grant>,
+}
+/// CombinePolicy is the active policy.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicy {
+    /// "database", "file" or "bootstrap" (only the principals from Combine's start
+    /// options). Open string.
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// 0 unless source is "database".
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    /// Without the principals from Combine's start options.
+    #[prost(message, optional, tag="3")]
+    pub policy: ::core::option::Option<CombinePolicyDocument>,
+    /// For people: entries that grant nothing.
+    #[prost(string, repeated, tag="4")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CombinePolicyRevision is one saved revision.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicyRevision {
+    #[prost(int64, tag="1")]
+    pub revision: i64,
+    /// Of the stored document, with its comments.
+    #[prost(string, tag="2")]
+    pub sha256: ::prost::alloc::string::String,
+    /// Username, or the subject of a caller without one.
+    #[prost(string, tag="3")]
+    pub created_by: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset in the list of revisions. If the stored document is no longer valid,
+    /// Combine sends all of it, which may not fit this type.
+    #[prost(message, optional, tag="6")]
+    pub policy: ::core::option::Option<CombinePolicyDocument>,
+    /// For people: entries that grant nothing. Only in answers to writes.
+    #[prost(string, repeated, tag="7")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListCombinePolicyRevisionsResponse is the wrapper that GET .../revisions moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCombinePolicyRevisionsResponse {
+    /// Newest first.
+    #[prost(message, repeated, tag="1")]
+    pub revisions: ::prost::alloc::vec::Vec<CombinePolicyRevision>,
+}
+/// RollbackCombinePolicyRequest is the body of POST .../rollback.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RollbackCombinePolicyRequest {
+    /// Revision to save again as a new one. Required.
+    #[prost(int64, tag="1")]
+    pub revision: i64,
+}
+/// CombinePolicyAuditRecord is one change of the super admins, or one refused
+/// change of the policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CombinePolicyAuditRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Subject and name of the caller.
+    #[prost(string, tag="2")]
+    pub actor_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub actor_name: ::prost::alloc::string::String,
+    /// See CurrentUser.auth_method; "offline" for a change made on the server.
+    #[prost(string, tag="4")]
+    pub auth_method: ::prost::alloc::string::String,
+    /// The request, such as "PUT /api/v1/policy".
+    #[prost(string, tag="5")]
+    pub action: ::prost::alloc::string::String,
+    /// "applied" or "refused".
+    #[prost(string, tag="6")]
+    pub result: ::prost::alloc::string::String,
+    /// For people: what changed, or why it was refused.
+    #[prost(string, tag="7")]
+    pub detail: ::prost::alloc::string::String,
+    /// The revision an applied change made, or the active one at a refusal.
+    #[prost(int64, tag="8")]
+    pub policy_revision: i64,
+    #[prost(message, optional, tag="9")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListCombinePolicyAuditRecordsResponse is the wrapper that GET .../audit moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCombinePolicyAuditRecordsResponse {
+    /// The latest 500, newest first.
+    #[prost(message, repeated, tag="1")]
+    pub records: ::prost::alloc::vec::Vec<CombinePolicyAuditRecord>,
+}
+/// CheckCombinePolicyRequest is the body of POST .../check: may this caller do
+/// this?
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CheckCombinePolicyRequest {
+    #[prost(string, tag="1")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+    /// Groups and scopes of the caller's credential.
+    #[prost(string, repeated, tag="3")]
+    pub groups: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="4")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Check as a person signed in through OIDC, which being a super admin needs.
+    #[prost(bool, tag="5")]
+    pub human: bool,
+    /// What subject is, to find the caller's teams: "agent" (a certificate name) or
+    /// "user" (an OIDC subject). Empty: "user" with human, else no teams count.
+    #[prost(string, tag="6")]
+    pub kind: ::prost::alloc::string::String,
+    /// One that Combine knows. Required.
+    #[prost(string, tag="7")]
+    pub capability: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub repo: ::prost::alloc::string::String,
+    /// Empty: any branch.
+    #[prost(string, tag="9")]
+    pub branch: ::prost::alloc::string::String,
+}
+/// CheckCombinePolicyResponse is the answer of POST .../check.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CheckCombinePolicyResponse {
+    /// Optional so false is still sent.
+    #[prost(bool, optional, tag="1")]
+    pub allowed: ::core::option::Option<bool>,
+    #[prost(bool, tag="2")]
+    pub super_admin: bool,
+    /// Slugs of the Hive teams that count for the caller.
+    #[prost(string, repeated, tag="3")]
+    pub teams: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The caller as Combine resolved it.
+    #[prost(string, tag="4")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub username: ::prost::alloc::string::String,
+    /// As in CombinePolicy.
+    #[prost(string, tag="6")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(int64, tag="7")]
+    pub revision: i64,
+    /// For people: what else to know about the answer.
+    #[prost(string, tag="8")]
+    pub note: ::prost::alloc::string::String,
+    /// Only for callers with policy:admin, unset for others: whether the checked
+    /// caller is an admin from Combine's start options, and the answer of the rules
+    /// alone.
+    #[prost(bool, optional, tag="9")]
+    pub bootstrap_admin: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag="10")]
+    pub allowed_by_rules: ::core::option::Option<bool>,
+}
+/// CombinePolicyTeamSync is the answer of GET .../teams: Combine's copy of Hive's
+/// teams.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CombinePolicyTeamSync {
+    /// "not_configured", "never_synced", "active" or "stale".
+    #[prost(string, tag="1")]
+    pub state: ::prost::alloc::string::String,
+    /// Whether rules for teams grant anything now.
+    #[prost(bool, tag="2")]
+    pub grants_active: bool,
+    /// Version of the copy; only compare it for equality.
+    #[prost(string, tag="3")]
+    pub etag: ::prost::alloc::string::String,
+    /// When Hive last confirmed the copy. Unset if it never did.
+    #[prost(message, optional, tag="4")]
+    pub last_success: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Seconds since last_success, unset without it.
+    #[prost(int32, optional, tag="5")]
+    pub age_seconds: ::core::option::Option<i32>,
+    #[prost(message, optional, tag="6")]
+    pub last_attempt: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Empty if the last attempt succeeded.
+    #[prost(string, tag="7")]
+    pub last_error: ::prost::alloc::string::String,
+    /// Go durations, such as "5m0s": time between syncs, and the age at which the
+    /// grants stop.
+    #[prost(string, tag="8")]
+    pub interval: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub stale_after: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="10")]
+    pub teams: ::prost::alloc::vec::Vec<CombinePolicyTeam>,
+    /// For people: entries of the policy for teams that grant nothing.
+    #[prost(string, repeated, tag="11")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CombinePolicyTeam is one of Hive's teams.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CombinePolicyTeam {
+    /// Rules name it as "team:<slug>".
+    #[prost(string, tag="1")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Number of members.
+    #[prost(int32, tag="3")]
+    pub members: i32,
+}
+/// ListCombinePolicyGroupsResponse is the answer of GET .../groups.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCombinePolicyGroupsResponse {
+    /// As in CombinePolicy.
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    /// As in CombinePolicyDocument.
+    #[prost(map="string, message", tag="3")]
+    pub groups: ::std::collections::HashMap<::prost::alloc::string::String, ::pbjson_types::ListValue>,
+}
+/// CreateCombinePolicyGroupRequest is the body of POST .../groups.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCombinePolicyGroupRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ListCombinePolicyRulesResponse is the answer of GET .../rules.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCombinePolicyRulesResponse {
+    /// As in CombinePolicy.
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    /// In the order of the policy.
+    #[prost(message, repeated, tag="3")]
+    pub rules: ::prost::alloc::vec::Vec<CombinePolicyRuleEntry>,
+    /// For people: entries of the policy that grant nothing.
+    #[prost(string, repeated, tag="4")]
+    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 // The upstream of a repository: settings, sync and published branches (source:
 // Combine internal/infra/httpapi/api_repos.go and internal/app/backend). The
 // event feed is in upstream.proto, publishing and upstream pull requests in
@@ -2452,6 +3058,37 @@ pub struct UpstreamEventPage {
     pub latest_seq: i64,
     #[prost(bool, tag="6")]
     pub has_more: bool,
+}
+/// CurrentUser is the answer of GET /api/v1/user: who Combine says is calling
+/// (source: Combine internal/infra/httpapi/api_user.go). Every signed-in caller
+/// may ask.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CurrentUser {
+    #[prost(string, tag="1")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub username: ::prost::alloc::string::String,
+    /// "user", "agent" or "service". Empty when the credential doesn't say.
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    /// How the caller signed in: "oidc", "mtls" or "apikey". Open string.
+    #[prost(string, tag="4")]
+    pub auth_method: ::prost::alloc::string::String,
+    /// Capabilities that limit the credential. Empty: no limit.
+    #[prost(string, repeated, tag="5")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag="6")]
+    pub super_admin: bool,
+    /// Whether the caller may manage the policy and the settings.
+    #[prost(bool, tag="7")]
+    pub policy_admin: bool,
+    /// Slugs of the Hive teams that count for this credential.
+    #[prost(string, repeated, tag="8")]
+    pub teams: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// For people: why a caller that the policy names as a super admin isn't one
+    /// with this credential.
+    #[prost(string, tag="9")]
+    pub super_admin_note: ::prost::alloc::string::String,
 }
 // Private web bundles: immutable static web builds of a web app (for example
 // a Redot web export or a single-page app) that Combine stores file by file,

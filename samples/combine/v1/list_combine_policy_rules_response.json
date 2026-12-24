@@ -1,0 +1,1 @@
+{"source":"database","revision":"4","rules":[{"index":0,"id":"leads","repo":"*","principals":["group:leads"],"capabilities":["repo:write"]},{"index":1,"principals":["team:docs"],"grants":[{"permission":"combine:repo:write","scope":{"repo":"docs"}}]}]}

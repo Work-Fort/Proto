@@ -1,0 +1,1 @@
+{"http_proxy":"http://proxy.example:3128","http_proxy_has_credentials":true,"no_proxy":"corp.example,10.0.0.0/8"}

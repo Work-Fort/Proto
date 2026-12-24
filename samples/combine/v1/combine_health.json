@@ -1,0 +1,1 @@
+{"status":"degraded","checks":[{"name":"db","severity":"ok"},{"name":"hive-sync","severity":"warning","message":"no successful run in 10m0s"}]}

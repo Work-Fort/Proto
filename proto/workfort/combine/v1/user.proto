@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// CurrentUser is the answer of GET /api/v1/user: who Combine says is calling
+// (source: Combine internal/infra/httpapi/api_user.go). Every signed-in caller
+// may ask.
+message CurrentUser {
+  string subject = 1;
+  string username = 2;
+  // "user", "agent" or "service". Empty when the credential doesn't say.
+  string type = 3;
+  // How the caller signed in: "oidc", "mtls" or "apikey". Open string.
+  string auth_method = 4;
+  // Capabilities that limit the credential. Empty: no limit.
+  repeated string scopes = 5;
+  bool super_admin = 6;
+  // Whether the caller may manage the policy and the settings.
+  bool policy_admin = 7;
+  // Slugs of the Hive teams that count for this credential.
+  repeated string teams = 8;
+  // For people: why a caller that the policy names as a super admin isn't one
+  // with this credential.
+  string super_admin_note = 9;
+}
