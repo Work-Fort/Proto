@@ -1,0 +1,1 @@
+{"levels":[{"level":"org","access":"all","always":2,"reference":1},{"level":"team","access":"some","always":1,"owners":[{"id":"tm_1","always":1}]},{"level":"project","access":"none"}]}

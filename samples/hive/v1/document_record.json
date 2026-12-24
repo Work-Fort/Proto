@@ -1,0 +1,1 @@
+{"id":"doc_1","kind":"team_memory","title":"Bounded execution","content":"Never poll in a loop.","team_id":"tm_1","author_id":"sample-lead","updated_by":"sample-dev","load":"always","given_by":"alice","promoted_from":[{"document_id":"doc_2","level":"agent","owner_id":"agt_1"}],"created_at":"2026-12-17T08:30:00Z","updated_at":"2026-12-17T08:30:00Z"}

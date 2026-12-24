@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Tool sets: the tools that images for agents are built from, and the reports of
+// those images (source: Hive internal/daemon/rest_tool_sets.go and
+// internal/domain/toolsets.go). Hive stores a set and builds nothing. An agent
+// gets its set as ToolSetRef (refs.proto); runtime_image.proto finds an image.
+//
+// REST (Hive):
+//   GET    /v1/tool-sets                -> bare array of ToolSet
+//   GET    /v1/tool-sets/{name}         -> ToolSet
+//   PUT    /v1/tool-sets/{name}         PutToolSetRequest -> ToolSet
+//   DELETE /v1/tool-sets/{name}         no bodies
+//   POST   /v1/tool-sets/{name}/images  ReportToolSetImageRequest
+//                                       -> ReportToolSetImageResponse
+//
+// The bare array becomes ListToolSetsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+// ToolSet is a tool set with its current images.
+message ToolSet {
+  string name = 1;
+  string description = 2;
+  repeated ToolPackage packages = 3;
+  repeated ToolBinary binaries = 4;
+  // Environment variables of the image. Never secrets.
+  map<string, string> env = 5;
+  repeated ToolCheck checks = 6;
+  // Counts from 1 and rises when the content changes (JSON number in
+  // ProtoJSON).
+  uint32 revision = 7;
+  // For each runtime and node, the newest image that didn't fail.
+  repeated ToolSetImage images = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// ListToolSetsResponse is the wrapper that GET /v1/tool-sets moves to.
+message ListToolSetsResponse {
+  repeated ToolSet tool_sets = 1;
+}
+
+// PutToolSetRequest is the body of PUT /v1/tool-sets/{name}. It replaces the
+// whole set. See ToolSet for the fields.
+message PutToolSetRequest {
+  string description = 1;
+  repeated ToolPackage packages = 2;
+  repeated ToolBinary binaries = 3;
+  map<string, string> env = 4;
+  repeated ToolCheck checks = 5;
+}
+
+// ToolPackage is an RPM package.
+message ToolPackage {
+  string name = 1;
+  // A package source that the build knows. Empty: its default.
+  string source = 2;
+}
+
+// ToolBinary is a program that is downloaded.
+message ToolBinary {
+  string name = 1;
+  // For people.
+  string version = 2;
+  // By architecture: "amd64" or "arm64".
+  map<string, ToolDownload> arch = 3;
+}
+
+// ToolDownload is where a program for one architecture comes from.
+message ToolDownload {
+  // https.
+  string url = 1;
+  // Checksum of the download.
+  string sha256 = 2;
+  // The program inside a downloaded archive. Empty when the download is the
+  // program.
+  string path = 3;
+}
+
+// ToolCheck is a script that tests a built image.
+message ToolCheck {
+  string name = 1;
+  // Shell script; may have several lines.
+  string script = 2;
+}
+
+// ToolSetImage is an image that was built from a tool set.
+message ToolSetImage {
+  // As in RuntimeImage.
+  string runtime = 1;
+  // Node that has the image.
+  string node_id = 2;
+  string image = 3;
+  // Revision of the set that the build read.
+  uint32 set_revision = 4;
+  string reported_by = 5;
+  google.protobuf.Timestamp reported_at = 6;
+}
+
+// ReportToolSetImageRequest is the body of POST /v1/tool-sets/{name}/images.
+// Every field is required.
+message ReportToolSetImageRequest {
+  string runtime = 1;
+  string node_id = 2;
+  // As Nexus lists it.
+  string image = 3;
+  // At least 1.
+  uint32 set_revision = 4;
+}
+
+// ReportToolSetImageResponse is the answer of POST /v1/tool-sets/{name}/images.
+message ReportToolSetImageResponse {
+  ToolSetImage image = 1;
+  // Agents that get the image.
+  repeated ToolSetQueuedAgent queued = 2;
+  // The other agents of the set.
+  repeated ToolSetSkippedAgent skipped = 3;
+}
+
+// ToolSetQueuedAgent is an agent that gets a reported image.
+message ToolSetQueuedAgent {
+  string agent_id = 1;
+  // See AgentReplacement.
+  string replacement_id = 2;
+}
+
+// ToolSetSkippedAgent is an agent that doesn't get a reported image now.
+message ToolSetSkippedAgent {
+  string agent_id = 1;
+  string reason = 2;
+}

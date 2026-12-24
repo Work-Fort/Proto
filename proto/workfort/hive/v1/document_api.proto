@@ -1,0 +1,282 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Documents, their versions and the memory of agents, teams, projects and the
+// organization (source: Hive internal/daemon/rest_types.go, rest_huma.go,
+// rest_refs.go, rest_revisions.go, rest_deleted_documents.go,
+// rest_loaded_documents.go, rest_team_memory.go and rest_projects.go). Memory
+// search, counts and reviews are in memory_api.proto.
+//
+// REST (Hive):
+//   GET    /v1/documents                         -> SearchDocumentsResponse
+//   GET    /v1/documents/deleted                 -> ListDeletedDocumentsResponse
+//   GET    /v1/documents/{id}                    -> DocumentRecord
+//   PUT    /v1/documents/{id}                    WriteDocumentRequest
+//                                                -> DocumentRecord
+//   DELETE /v1/documents/{id}                    no bodies
+//   GET    /v1/documents/{id}/revisions          -> ListDocumentRevisionsResponse
+//   GET    /v1/documents/{id}/revisions/{number} -> DocumentRevision
+//   POST   /v1/documents/{id}/revisions/{number}/restore
+//                                                no request body
+//                                                -> DocumentRecord
+//   POST   /v1/document-revisions/purge          PurgeDocumentRevisionsRequest
+//                                                -> PurgeDocumentRevisionsResponse
+//   GET    /v1/memory/{id}                       -> DocumentRecord
+//   GET    /v1/agents/{id}/loaded-documents      -> AgentLoadedDocuments
+//
+//   GET    /v1/agents/{id}/memory, /v1/teams/{id}/memory,
+//          /v1/projects/{id}/memory, /v1/org/memory, /v1/roles/{id}/documents
+//                                                -> bare array of DocumentRecord
+//   POST   on the same paths                     WriteDocumentRequest
+//                                                -> DocumentRecord (201)
+//   PUT    /v1/teams/{id}/memory/{doc_id}, /v1/projects/{id}/memory/{doc_id},
+//          /v1/org/memory/{doc_id}               WriteDocumentRequest
+//                                                -> DocumentRecord
+//   DELETE on the same paths                     no bodies
+//
+// The bare arrays become ListDocumentsResponse (docs/service-calls.md, "Bare
+// arrays"). Most answers use PascalCase keys ("RoleID"), carried as json_name.
+// Requests and the entries of SearchDocumentsResponse use snake_case.
+
+// DocumentRecord is a role document or a memory document.
+message DocumentRecord {
+  string id = 1 [json_name = "ID"];
+  // "role", "memory" (of an agent), "team_memory", "project_memory" or
+  // "org_memory". It decides which one of the owner IDs below is set;
+  // "org_memory" has none.
+  string kind = 2 [json_name = "Kind"];
+  string title = 3 [json_name = "Title"];
+  // Markdown.
+  string content = 4 [json_name = "Content"];
+  string role_id = 5 [json_name = "RoleID"];
+  string agent_id = 6 [json_name = "AgentID"];
+  string team_id = 7 [json_name = "TeamID"];
+  string project_id = 8 [json_name = "ProjectID"];
+  // Who created it and who last changed it. Only for team, project and
+  // organization memory.
+  string author_id = 9 [json_name = "AuthorID"];
+  string updated_by = 10 [json_name = "UpdatedBy"];
+  // When agents get it: see WriteDocumentRequest.load.
+  string load = 11 [json_name = "Load"];
+  // Person who gave the rule that this memory document holds. Memory reviews
+  // never delete such a rule on their own judgment.
+  string given_by = 12 [json_name = "GivenBy"];
+  // Lower-level documents that this promoted rule was made from.
+  repeated MemorySource promoted_from = 13 [json_name = "PromotedFrom"];
+  google.protobuf.Timestamp created_at = 14 [json_name = "CreatedAt"];
+  google.protobuf.Timestamp updated_at = 15 [json_name = "UpdatedAt"];
+}
+
+// MemorySource is a memory document that a promoted rule was made from. Its
+// keys are snake_case everywhere.
+message MemorySource {
+  string document_id = 1;
+  // Level it was at: "agent", "team" or "project".
+  string level = 2;
+  // Agent, team or project that held it.
+  string owner_id = 3;
+}
+
+// ListDocumentsResponse is the wrapper that the lists of role documents and of
+// agent, team, project and organization memory move to. GET /v1/documents
+// answers SearchDocumentsResponse instead.
+message ListDocumentsResponse {
+  repeated DocumentRecord documents = 1;
+}
+
+// WriteDocumentRequest is the body that creates or updates a document of any
+// kind.
+message WriteDocumentRequest {
+  // Not empty.
+  string title = 1;
+  // Markdown. Always sent, also when empty: absent is refused.
+  optional string content = 2;
+  // When agents get the document: "always" (at start, the default),
+  // "reference" (only counted; fetched on demand) or "scaffold" (reference for
+  // frontier models, at start for the others). Empty in an update keeps it.
+  // Only for memory: leave it out for role documents.
+  string load = 3;
+}
+
+// SearchDocumentsResponse is the answer of GET /v1/documents: the documents
+// that the caller may read, best match first.
+message SearchDocumentsResponse {
+  repeated DocumentSearchResult items = 1;
+}
+
+// DocumentSearchResult is a workfort.common.v1.EntityRef (same field numbers)
+// with the time of the last update.
+message DocumentSearchResult {
+  string id = 1;
+  // "memory_doc" or "role_doc".
+  string kind = 2;
+  string title = 3;
+  // Service-rooted deep link.
+  string url = 4;
+  // "org", "team", "project", "agent" or "role".
+  string status = 5;
+  // The owner, for display (for example "Team: flow").
+  string subtitle = 6;
+  // "neutral".
+  string tone = 7;
+  // 8 is EntityRef.diagram, which documents don't have.
+  reserved 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// DocumentRevisionSummary is a version of a document without its content.
+message DocumentRevisionSummary {
+  string document_id = 1 [json_name = "DocumentID"];
+  // Counts from 1 for each document.
+  int32 number = 2 [json_name = "Number"];
+  // See DocumentRecord.kind.
+  string kind = 3 [json_name = "Kind"];
+  // Role, agent, team or project, depending on kind. Empty for "org_memory".
+  string owner_id = 4 [json_name = "OwnerID"];
+  string title = 5 [json_name = "Title"];
+  string load = 6 [json_name = "Load"];
+  // What made the version: "create", "update", "delete" (holds the last title
+  // and content), "restore", "import" (directly into the database) or
+  // "baseline" (the content when Hive started to keep versions).
+  string action = 7 [json_name = "Action"];
+  // Name of the caller, "system" (Hive itself), "import" or "unknown".
+  string actor = 8 [json_name = "Actor"];
+  google.protobuf.Timestamp created_at = 9 [json_name = "CreatedAt"];
+  // Title and content were removed for good, so it can't be restored.
+  bool purged = 10 [json_name = "Purged"];
+  // Unset when not purged.
+  google.protobuf.Timestamp purged_at = 11 [json_name = "PurgedAt"];
+  string purged_by = 12 [json_name = "PurgedBy"];
+}
+
+// DocumentRevision is a DocumentRevisionSummary (same field numbers) with the
+// content.
+message DocumentRevision {
+  string document_id = 1 [json_name = "DocumentID"];
+  int32 number = 2 [json_name = "Number"];
+  string kind = 3 [json_name = "Kind"];
+  string owner_id = 4 [json_name = "OwnerID"];
+  string title = 5 [json_name = "Title"];
+  string load = 6 [json_name = "Load"];
+  string action = 7 [json_name = "Action"];
+  string actor = 8 [json_name = "Actor"];
+  google.protobuf.Timestamp created_at = 9 [json_name = "CreatedAt"];
+  bool purged = 10 [json_name = "Purged"];
+  google.protobuf.Timestamp purged_at = 11 [json_name = "PurgedAt"];
+  string purged_by = 12 [json_name = "PurgedBy"];
+  // Markdown. Empty when purged.
+  string content = 13 [json_name = "Content"];
+}
+
+// ListDocumentRevisionsResponse is the answer of GET
+// /v1/documents/{id}/revisions.
+message ListDocumentRevisionsResponse {
+  // Newest first.
+  repeated DocumentRevisionSummary revisions = 1 [json_name = "Revisions"];
+  // Pass as `before` to get the next page; 0 on the last page.
+  int32 next_before = 2 [json_name = "NextBefore"];
+}
+
+// PurgeDocumentRevisionsRequest is the body of POST
+// /v1/document-revisions/purge. It removes the title and content of old
+// versions for good. Set exactly one rule: before, keep_last or revisions.
+message PurgeDocumentRevisionsRequest {
+  DocumentPurgeTarget target = 1;
+  // Rule: versions made before this time.
+  google.protobuf.Timestamp before = 2;
+  // Rule: all but this many of the newest versions of each document. At least
+  // 1; an explicit 0 is refused.
+  optional int32 keep_last = 3;
+  // Rule: these versions of the target document. The current version of an
+  // existing document is refused.
+  repeated int32 revisions = 4;
+  // For the audit log, at most 500 characters.
+  string reason = 5;
+  // Only count.
+  bool dry_run = 6;
+}
+
+// DocumentPurgeTarget says whose versions to purge. Set exactly one field; all
+// but org are IDs.
+message DocumentPurgeTarget {
+  string document = 1;
+  // All memory documents of the agent, team or project, also deleted ones.
+  string agent = 2;
+  string team = 3;
+  string project = 4;
+  // All documents of the role.
+  string role = 5;
+  // All organization memory.
+  bool org = 6;
+}
+
+// PurgeDocumentRevisionsResponse says what was purged, or would be.
+message PurgeDocumentRevisionsResponse {
+  // Documents that lose at least one version.
+  int32 documents = 1 [json_name = "Documents"];
+  // Versions that lose their title and content.
+  int32 revisions = 2 [json_name = "Revisions"];
+  // Nothing was changed.
+  bool dry_run = 3 [json_name = "DryRun"];
+}
+
+// ListDeletedDocumentsResponse is the answer of GET /v1/documents/deleted.
+message ListDeletedDocumentsResponse {
+  // Newest deletion first. A page can hold fewer than the limit and still have
+  // a next page.
+  repeated DeletedDocument documents = 1 [json_name = "Documents"];
+  // Pass as `cursor` to get the next page; 0 on the last page.
+  int32 next_cursor = 2 [json_name = "NextCursor"];
+}
+
+// DeletedDocument is a deleted document, as its last version says.
+message DeletedDocument {
+  // Restore any version of it under this ID.
+  string document_id = 1 [json_name = "DocumentID"];
+  // See DocumentRecord.kind.
+  string kind = 2 [json_name = "Kind"];
+  // See DocumentRevisionSummary.owner_id.
+  string owner_id = 3 [json_name = "OwnerID"];
+  // False when the owner is gone too: the document can't be restored.
+  bool owner_exists = 4 [json_name = "OwnerExists"];
+  // Empty when purged.
+  string title = 5 [json_name = "Title"];
+  string load = 6 [json_name = "Load"];
+  // Number of the deleting version.
+  int32 number = 7 [json_name = "Number"];
+  google.protobuf.Timestamp deleted_at = 8 [json_name = "DeletedAt"];
+  string deleted_by = 9 [json_name = "DeletedBy"];
+  // The deleting version was purged.
+  bool purged = 10 [json_name = "Purged"];
+}
+
+// AgentLoadedDocuments is the answer of GET /v1/agents/{id}/loaded-documents:
+// the document versions that provisioning served to an agent at a time.
+message AgentLoadedDocuments {
+  string agent_id = 1 [json_name = "AgentID"];
+  // The time asked for.
+  google.protobuf.Timestamp at = 2 [json_name = "At"];
+  // When this set was first served. It held until the next one.
+  google.protobuf.Timestamp recorded_at = 3 [json_name = "RecordedAt"];
+  // Those that the caller may read.
+  repeated LoadedDocument documents = 4 [json_name = "Documents"];
+  // Number of versions left out because the caller may not read them.
+  int32 hidden = 5 [json_name = "Hidden"];
+}
+
+// LoadedDocument is one served version.
+message LoadedDocument {
+  string document_id = 1 [json_name = "DocumentID"];
+  int32 number = 2 [json_name = "Number"];
+  // See DocumentRecord.kind.
+  string kind = 3 [json_name = "Kind"];
+  // Empty when purged.
+  string title = 4 [json_name = "Title"];
+  // False when the version was purged, so it can't be read or restored.
+  bool has_content = 5 [json_name = "HasContent"];
+}
