@@ -37,6 +37,10 @@ fn launch() {
     assert_eq!(test_build.app_id, by_app.app_id);
     assert_eq!(test_build.digest.len(), 64);
     assert_ne!(test_build.digest, by_app.digest);
+    // The app reads and writes the named app state slot; empty means none.
+    let with_slot: CreateAppLaunchRequest = sample("pylon/v1/create_app_launch_request_slot.json");
+    assert_eq!(with_slot.slot_id, "slot_1");
+    assert!(by_route.slot_id.is_empty() && by_app.slot_id.is_empty());
     // A user named in the body is dropped.
     let req: CreateAppLaunchRequest =
         from_wire_json(r#"{"route_id":"r","user_id":"sub-2"}"#).unwrap();
@@ -62,6 +66,9 @@ fn redeem_and_errors() {
     let resp: RedeemAppTicketResponse = sample("pylon/v1/redeem_app_ticket_response.json");
     assert_eq!(resp.entry_point, "index.html");
     assert_eq!(resp.controls[1].action, "Jump");
+    assert!(resp.slot_id.is_empty());
+    let with_slot: RedeemAppTicketResponse = sample("pylon/v1/redeem_app_ticket_response_slot.json");
+    assert_eq!(with_slot.slot_id, "slot_1");
     let service: RedeemAppTicketResponse =
         sample("pylon/v1/redeem_app_ticket_response_service.json");
     assert!(service.entry_point.is_empty() && service.controls.is_empty());

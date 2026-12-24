@@ -848,6 +848,9 @@ impl serde::Serialize for CreateAppLaunchRequest {
         if !self.digest.is_empty() {
             len += 1;
         }
+        if !self.slot_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.CreateAppLaunchRequest", len)?;
         if !self.route_id.is_empty() {
             struct_ser.serialize_field("route_id", &self.route_id)?;
@@ -860,6 +863,9 @@ impl serde::Serialize for CreateAppLaunchRequest {
         }
         if !self.digest.is_empty() {
             struct_ser.serialize_field("digest", &self.digest)?;
+        }
+        if !self.slot_id.is_empty() {
+            struct_ser.serialize_field("slot_id", &self.slot_id)?;
         }
         struct_ser.end()
     }
@@ -878,6 +884,8 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
             "app_id",
             "appId",
             "digest",
+            "slot_id",
+            "slotId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -886,6 +894,7 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
             ProjectId,
             AppId,
             Digest,
+            SlotId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -912,6 +921,7 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
                             "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
                             "appId" | "app_id" => Ok(GeneratedField::AppId),
                             "digest" => Ok(GeneratedField::Digest),
+                            "slotId" | "slot_id" => Ok(GeneratedField::SlotId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -935,6 +945,7 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
                 let mut project_id__ = None;
                 let mut app_id__ = None;
                 let mut digest__ = None;
+                let mut slot_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RouteId => {
@@ -961,6 +972,12 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
                             }
                             digest__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::SlotId => {
+                            if slot_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("slotId"));
+                            }
+                            slot_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -971,6 +988,7 @@ impl<'de> serde::Deserialize<'de> for CreateAppLaunchRequest {
                     project_id: project_id__.unwrap_or_default(),
                     app_id: app_id__.unwrap_or_default(),
                     digest: digest__.unwrap_or_default(),
+                    slot_id: slot_id__.unwrap_or_default(),
                 })
             }
         }
@@ -6333,6 +6351,9 @@ impl serde::Serialize for RedeemAppTicketResponse {
         if !self.controls.is_empty() {
             len += 1;
         }
+        if !self.slot_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.RedeemAppTicketResponse", len)?;
         if !self.entry_point.is_empty() {
             struct_ser.serialize_field("entry_point", &self.entry_point)?;
@@ -6342,6 +6363,9 @@ impl serde::Serialize for RedeemAppTicketResponse {
         }
         if !self.controls.is_empty() {
             struct_ser.serialize_field("controls", &self.controls)?;
+        }
+        if !self.slot_id.is_empty() {
+            struct_ser.serialize_field("slot_id", &self.slot_id)?;
         }
         struct_ser.end()
     }
@@ -6357,6 +6381,8 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
             "entryPoint",
             "title",
             "controls",
+            "slot_id",
+            "slotId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6364,6 +6390,7 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
             EntryPoint,
             Title,
             Controls,
+            SlotId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -6389,6 +6416,7 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
                             "entryPoint" | "entry_point" => Ok(GeneratedField::EntryPoint),
                             "title" => Ok(GeneratedField::Title),
                             "controls" => Ok(GeneratedField::Controls),
+                            "slotId" | "slot_id" => Ok(GeneratedField::SlotId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -6411,6 +6439,7 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
                 let mut entry_point__ = None;
                 let mut title__ = None;
                 let mut controls__ = None;
+                let mut slot_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::EntryPoint => {
@@ -6431,6 +6460,12 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
                             }
                             controls__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::SlotId => {
+                            if slot_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("slotId"));
+                            }
+                            slot_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -6440,6 +6475,7 @@ impl<'de> serde::Deserialize<'de> for RedeemAppTicketResponse {
                     entry_point: entry_point__.unwrap_or_default(),
                     title: title__.unwrap_or_default(),
                     controls: controls__.unwrap_or_default(),
+                    slot_id: slot_id__.unwrap_or_default(),
                 })
             }
         }

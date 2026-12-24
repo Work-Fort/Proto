@@ -24,6 +24,10 @@ func appAccessSamples() map[string]proto.Message {
 		"pylon/v1/create_app_launch_request_test_build.json": &pylonv1.CreateAppLaunchRequest{
 			ProjectId: bundleProject, AppId: bundleApp, Digest: testBuildDigest,
 		},
+		// The app reads and writes this app state slot.
+		"pylon/v1/create_app_launch_request_slot.json": &pylonv1.CreateAppLaunchRequest{
+			ProjectId: bundleProject, AppId: bundleApp, SlotId: "slot_1",
+		},
 		"pylon/v1/create_app_launch_response.json": &pylonv1.CreateAppLaunchResponse{
 			LaunchUrl:       "https://k7q2m9.apps.example/.well-known/workfort/app-launch/#" + sampleTicket,
 			AppDomain:       "apps.example",
@@ -40,6 +44,9 @@ func appAccessSamples() map[string]proto.Message {
 				{Input: "Arrow keys", Action: "Move"},
 				{Input: "Space", Action: "Jump"},
 			},
+		},
+		"pylon/v1/redeem_app_ticket_response_slot.json": &pylonv1.RedeemAppTicketResponse{
+			EntryPoint: "index.html", Title: "Antler Dash", SlotId: "slot_1",
 		},
 		"pylon/v1/redeem_app_ticket_response_service.json": &pylonv1.RedeemAppTicketResponse{Title: "Team wiki"},
 		"pylon/v1/app_access_error_ticket_invalid.json": &pylonv1.AppAccessError{
@@ -89,6 +96,18 @@ func TestAppAccessRoundTrip(t *testing.T) {
 	if u.Fragment != sampleTicket || u.RawQuery != "" || strings.Contains(u.Path, sampleTicket) {
 		t.Errorf("the ticket must be in the fragment only: %s", u)
 	}
+
+	// The launch page learns the slot the launch named. Without one, both
+	// bodies leave the field out.
+	launch := appAccessSamples()["pylon/v1/create_app_launch_request_slot.json"].(*pylonv1.CreateAppLaunchRequest)
+	redeemed := appAccessSamples()["pylon/v1/redeem_app_ticket_response_slot.json"].(*pylonv1.RedeemAppTicketResponse)
+	if launch.GetSlotId() == "" || redeemed.GetSlotId() != launch.GetSlotId() {
+		t.Errorf("redeemed slot %q, launched with %q", redeemed.GetSlotId(), launch.GetSlotId())
+	}
+	var noSlot pylonv1.CreateAppLaunchRequest
+	decodeReencode(t, `{"route_id":"r","slot_id":""}`, &noSlot, `{"route_id":"r"}`)
+	var noSlotResp pylonv1.RedeemAppTicketResponse
+	decodeReencode(t, `{"title":"T","slot_id":""}`, &noSlotResp, `{"title":"T"}`)
 
 	var noControls pylonv1.RedeemAppTicketResponse
 	decodeReencode(t, `{"entry_point":"index.html","title":"T","controls":[]}`, &noControls,

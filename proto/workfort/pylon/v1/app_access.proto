@@ -51,6 +51,40 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // DNS or wildcard certificates needs fixed hosts. Per-user or per-build labels
 // could be added later as a new route field (additive).
 //
+// Two tabs: there is one session per origin per browser, and the latest
+// launch wins. All tabs on the origin share the session cookie, so redeeming a
+// second launch of the app moves every open tab to the new session, with its
+// user, build and app state slot. A tab opened by the earlier launch isn't
+// told. See "App state" below for how its writes are kept out of the new slot.
+//
+// App state
+// ---------
+// CreateAppLaunchRequest.slot_id names the one app state slot (AppStateSlot in
+// Combine's app_state.proto) the launched app reads and writes. Pylon keeps it
+// with the launch, stores it with the session when the ticket is redeemed, and
+// fills in AppStateGrant.slot_id from the session on every app state call. The
+// user in that grant comes from the sign-in the launch was made with.
+//
+//   - Access: naming a slot gives no access to it. Combine checks on every
+//     call that the slot is this user's and of the build the session is served
+//     from; any mismatch is not_found.
+//   - No slot: a session launched without slot_id has no app state, and its
+//     app state calls get not_found (AppStateError in app_state.proto).
+//   - Two tabs: RedeemAppTicketResponse.slot_id tells the launch page which
+//     slot the session is bound to. The page keeps that value and sends it as
+//     grant.slot_id in the body of its app state requests
+//     (app_state_runtime.proto), so a tab left over from an earlier launch
+//     can't write into the slot of a later one. Pylon only compares the value
+//     with the session's slot and never uses it to choose the slot:
+//       - BeginAppStateWriteRequest and CompleteAppStateWriteRequest must
+//         carry grant.slot_id equal to the session's slot when the session has
+//         one. Missing or different is not_found (AppStateError), like any
+//         other grant mismatch, so the answer reveals nothing.
+//       - File uploads carry no slot ID of their own: they belong to a write
+//         ID that was started with that grant, which covers them.
+//       - LoadAppStateRequest may leave grant.slot_id out: a read can't damage
+//         another slot.
+//
 // Test builds
 // -----------
 // The live build of an app is the digest of its ticket route's static bundle
@@ -116,8 +150,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                                of route_id and (project_id, app_id), missing
 //                                or too long IDs, a digest that isn't 64
 //                                lowercase hex characters, a non-empty digest
-//                                for a route to a service endpoint, or not
-//                                valid JSON.
+//                                or slot_id for a route to a service endpoint,
+//                                or not valid JSON.
 //                                413 instead when the body is too large. Also
 //                                a route the user may see whose protocol isn't
 //                                http or https, or whose access mode isn't
@@ -187,6 +221,16 @@ message CreateAppLaunchRequest {
   // service endpoint, which has no build: a non-empty digest there gets
   // invalid_request.
   string digest = 4;
+  // ID of the app state slot this launch reads and writes: AppStateSlot.id,
+  // under the same rules as AppStateGrant.slot_id in Combine's
+  // app_state_runtime.proto. Opaque: compare for equality only. Optional;
+  // empty means no app state, and the session's app state calls get not_found.
+  // Pylon stores it with the session when the ticket is redeemed. Naming a
+  // slot gives no access to it, and the user always comes from the sign-in.
+  // See "App state" at the top of this file. Like digest, must be empty for a
+  // route to a service endpoint, which has no build and so no app state: a
+  // non-empty slot_id there gets invalid_request.
+  string slot_id = 5;
 }
 
 // CreateAppLaunchResponse says where to open the app.
@@ -235,7 +279,8 @@ message RedeemAppTicketRequest {
 // store recorded for the build the session is served from (the bundle's launch
 // metadata), covered by its digest. For a service endpoint, entry_point is
 // empty, title is the route's display name and controls are empty. An app's
-// team supplies these values: show them as plain text, never as HTML.
+// team supplies these values: show them as plain text, never as HTML. slot_id
+// is not app metadata: it comes from the launch.
 message RedeemAppTicketResponse {
   // Path in the bundle of the page to open (for example "index.html"),
   // relative and without a leading "/". It is literal text, not a URL:
@@ -248,6 +293,18 @@ message RedeemAppTicketResponse {
   // Controls to show the user, in display order. Left out of ProtoJSON when
   // empty.
   repeated AppControl controls = 3;
+  // ID of the app state slot the session is bound to, from
+  // CreateAppLaunchRequest.slot_id. Empty when the launch named none: the app
+  // has no app state then. The launch page sends the value it got here as
+  // grant.slot_id in the body of BeginAppStateWriteRequest and
+  // CompleteAppStateWriteRequest (Combine's app_state_runtime.proto). When the
+  // session has a slot, a missing or different value there is not_found
+  // (AppStateError), like any other grant mismatch. File uploads are covered
+  // by their write ID and carry no slot ID of their own, and
+  // LoadAppStateRequest may leave it out. On a reload this is the slot of the
+  // origin's current session, which a later launch in another tab may have
+  // changed. See "App state" at the top of this file.
+  string slot_id = 4;
 }
 
 // AppControl describes one control in plain text.
