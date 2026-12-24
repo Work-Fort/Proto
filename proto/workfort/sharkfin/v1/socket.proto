@@ -1,0 +1,514 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/message_api.proto";
+import "workfort/sharkfin/v1/rest_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// The frames of Sharkfin's WebSockets (source: Sharkfin
+// pkg/daemon/ws_handler.go, hub.go, presence_handler.go and
+// presence_notifier.go). Each frame is one JSON text message with the shape of
+// SocketFrame; its `type` says which message `d` is. Decode `d` with that
+// message. Ignore an event with an unknown type.
+//
+// GET /ws. The client sends requests. Sharkfin answers each with one frame that
+// repeats its ref: "reply" (or "pong"), or "error" with SocketError. "-" means
+// no `d`:
+//
+//   type                         request                      reply
+//   ping                         -                            - ("pong")
+//   version                      -                            SocketVersion
+//   capabilities                 -                            ClientCapabilities
+//   set_state                    SetPresenceStateRequest      -
+//   user_list                    -                            ListChatUsersResponse
+//   channel_list                 ListChannelsRequest          ListChannelsResponse
+//   channel_create               CreateChannelRequest         CreateChannelResponse
+//   channel_rename               RenameChannelRequest         RenameChannelResponse or
+//                                                             SetChannelDisplayNameResponse
+//   channel_set_visibility       SetChannelVisibilityRequest  SetChannelVisibilityResponse
+//   channel_set_team             SetChannelTeamRequest        SetChannelTeamResponse
+//   channel_set_default          SetChannelDefaultRequest     SetChannelDefaultResponse
+//   channel_move                 MoveChannelRequest           MoveChannelResponse
+//   channel_archive              ArchiveChannelRequest        ArchiveChannelResponse
+//   channel_unarchive            ArchiveChannelRequest        ArchiveChannelResponse
+//   channel_invite               InviteToChannelRequest       -
+//   channel_join                 JoinChannelRequest           -
+//   channel_notify               SetChannelNotifyRequest      SetChannelNotifyResponse
+//   channel_star                 SetChannelStarRequest        ChannelStar
+//   send_message                 SocketSendMessageRequest     SendMessageResponse
+//   attachment_urls              CreateAttachmentUrlsRequest  CreateAttachmentUrlsResponse
+//   history                      ListMessagesRequest          ListMessagesResponse
+//   feed                         ListFeedRequest              ListFeedResponse
+//   unread_messages              ListUnreadMessagesRequest    ListUnreadMessagesResponse
+//   unread_counts                -                            ListUnreadCountsResponse
+//   dm_list                      -                            ListDirectMessagesResponse
+//   dm_open                      OpenDirectMessageRequest     OpenDirectMessageResponse
+//   mark_read                    MarkReadRequest              -
+//   read_cursors                 ListReadCursorsRequest       ListReadCursorsResponse
+//   set_setting                  SetServerSettingRequest      -
+//   get_settings                 -                            GetServerSettingsResponse
+//   mention_group_create         MentionGroupRequest          CreateMentionGroupResponse
+//   mention_group_delete         MentionGroupRequest          -
+//   mention_group_get            MentionGroupRequest          MentionGroup
+//   mention_group_list           -                            ListMentionGroupsResponse
+//   mention_group_add_member     MentionGroupMemberRequest    -
+//   mention_group_remove_member  MentionGroupMemberRequest    -
+//   handle_claim                 ChangeHandleHolderRequest    HandleHolderChange
+//   handle_release               ChangeHandleHolderRequest    HandleHolderChange
+//   handle_list                  ListHandlesRequest           ListHandlesResponse
+//   ask                          AskQuestionRequest           AskQuestionResponse
+//   a2ui_respond                 AnswerQuestionRequest        AnswerQuestionResponse
+//   a2ui_checklist_toggle        ToggleChecklistItemRequest   ToggleChecklistItemResponse
+//   a2ui_card_action             ActOnCardRequest             ActOnCardResponse
+//   a2ui_card_update             UpdateCardRequest            UpdateCardResponse
+//   a2ui_card_error              ReportCardErrorRequest       ReportCardErrorResponse
+//   reaction_add                 ReactToMessageRequest        AddReactionResponse
+//   reaction_remove              ReactToMessageRequest        AddReactionResponse
+//   reaction_toggle              ReactToMessageRequest        AddReactionResponse
+//   reaction_list                ListReactionsRequest         ListReactionsResponse
+//
+// A refused a2ui_card_* request can also get a "reply" with ok false and
+// StaleCardError or CardConfirmationRequired. With ?notifications_only=true only
+// ping, version, capabilities, set_state and unread_counts are allowed.
+//
+// Sharkfin also sends events, without ref and ok:
+//
+//   message.new             NewMessage
+//   presence                PresenceChanged
+//   capabilities            ClientCapabilities, only permissions: the role changed
+//   user.updated            UserUpdated
+//   channel.updated         ChannelUpdated
+//   channel.renamed         ChannelRenamed
+//   channel.aliases         ChannelAliasesChanged
+//   channel.archived        ChannelArchived
+//   channel.starred         ChannelStar
+//   read_cursor.updated     ReadCursorMoved
+//   reaction.added          ReactionChanged
+//   reaction.removed        ReactionChanged
+//   a2ui.responded          QuestionClosed
+//   a2ui.withdrawn          QuestionClosed
+//   a2ui.checklist_updated  ChecklistUpdated
+//   card.updated            CardUpdated
+//   handle.changed          HandleHolderChange (the webhook has HandleChanged)
+//   hold.changed            workfort.flow.v1.Hold, as Flow sent it
+//
+// GET /presence. The client sends nothing; the connection shows that the user is
+// online. Sharkfin sends one event, without ref and ok:
+//
+//   message.new             PresenceMessageNotice
+//
+// IDs and seqs are int64, except in CardUpdated: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string.
+
+// SocketFrame is one frame, in either direction.
+message SocketFrame {
+  string type = 1;
+  // Absent when the type has no data. Numbers in here are doubles, so decode
+  // the data from the frame's JSON text, not from this field, where the
+  // difference matters.
+  google.protobuf.Struct d = 2;
+  // Chosen by the client for a request and repeated in the answer.
+  string ref = 3;
+  // Only in answers. Always set there, also when false.
+  optional bool ok = 4;
+}
+
+// SocketError is the data of an "error" frame.
+message SocketError {
+  string message = 1;
+}
+
+// SocketVersion is the reply to `version`.
+message SocketVersion {
+  string version = 1;
+}
+
+// SetPresenceStateRequest is the `set_state` request.
+message SetPresenceStateRequest {
+  // "active", "idle", "waking" or "working".
+  string state = 1;
+  // What the user works on, at most 128 bytes.
+  string work_item = 2;
+}
+
+// ListChatUsersResponse is the reply to `user_list`: the users the caller may
+// see.
+message ListChatUsersResponse {
+  repeated ChatUser users = 1;
+}
+
+// ChatUser is a user and their live presence.
+message ChatUser {
+  string username = 1;
+  bool online = 2;
+  // Open: "user", "agent" or "service".
+  string type = 3;
+  // Open: see SetPresenceStateRequest. Empty when unknown.
+  string state = 4;
+  string work_item = 5;
+  google.protobuf.Timestamp last_seen = 6;
+  // What the user published about themselves.
+  google.protobuf.Struct metadata = 7;
+  // Leave the user out of @-mention suggestions.
+  bool autocomplete_hidden = 8;
+}
+
+// SocketSendMessageRequest is the `send_message` request. Unlike
+// SendMessageRequest its metadata is text, and it has no mentions and no
+// idempotency key. Of SendMessageResponse the reply has id, seq, channel and
+// unreadable_mentions.
+message SocketSendMessageRequest {
+  string channel = 1;
+  // GFM Markdown. Required unless there are attachments.
+  string body = 2;
+  optional int64 thread_id = 3;
+  // A JSON object as text.
+  optional string metadata = 4;
+  repeated string attachment_ids = 5;
+  // Who answers mention instead of the sender.
+  repeated string reply_to = 6;
+  // Agent card: an array of A2UI messages, or JSON text holding it.
+  google.protobuf.Value a2ui = 7;
+  // Who may use the card.
+  repeated string for = 8;
+}
+
+// ListFeedRequest is the `feed` request: the latest messages of all channels
+// the caller joined, without direct messages.
+message ListFeedRequest {
+  // Global message ID.
+  optional int64 before_id = 1;
+  // Default 50, at most 200.
+  int32 limit = 2;
+  bool mentions_only = 3;
+}
+
+// ListFeedResponse is its reply, oldest first.
+message ListFeedResponse {
+  repeated ChannelMessage messages = 1;
+  bool has_more = 2;
+}
+
+// ListUnreadMessagesRequest is the `unread_messages` request.
+message ListUnreadMessagesRequest {
+  // Empty: every channel.
+  string channel = 1;
+  bool mentions_only = 2;
+  optional int64 thread_id = 3;
+}
+
+// ListUnreadMessagesResponse is its reply.
+message ListUnreadMessagesResponse {
+  repeated ChannelMessage messages = 1;
+}
+
+// ListUnreadCountsResponse is the reply to `unread_counts`.
+message ListUnreadCountsResponse {
+  repeated UnreadCount counts = 1;
+}
+
+// UnreadCount is what the caller has not read in one channel.
+message UnreadCount {
+  string channel = 1;
+  // "channel" or "dm".
+  string type = 2;
+  int32 unread_count = 3;
+  int32 mention_count = 4;
+}
+
+// ListDirectMessagesResponse is the reply to `dm_list`.
+message ListDirectMessagesResponse {
+  repeated DirectMessage dms = 1;
+}
+
+// DirectMessage is a conversation of the caller with one other user.
+message DirectMessage {
+  // Name of its channel.
+  string channel = 1;
+  // The other user.
+  string participant = 2;
+  bool starred = 3;
+  // "all", "mentions" or "none".
+  string notify_level = 4;
+  bool notify_critical = 5;
+}
+
+// OpenDirectMessageRequest is the `dm_open` request.
+message OpenDirectMessageRequest {
+  string username = 1;
+}
+
+// OpenDirectMessageResponse is its reply.
+message OpenDirectMessageResponse {
+  string channel = 1;
+  string participant = 2;
+  // False when the conversation was there already.
+  bool created = 3;
+}
+
+// ListReadCursorsRequest is the `read_cursors` request.
+message ListReadCursorsRequest {
+  string channel = 1;
+}
+
+// SetServerSettingRequest is the `set_setting` request.
+message SetServerSettingRequest {
+  string key = 1;
+  string value = 2;
+}
+
+// GetServerSettingsResponse is the reply to `get_settings`, without secret
+// settings.
+message GetServerSettingsResponse {
+  map<string, string> settings = 1;
+}
+
+// MentionGroupRequest is the `mention_group_create`, `mention_group_delete` and
+// `mention_group_get` request.
+message MentionGroupRequest {
+  // Name without the "@".
+  string slug = 1;
+}
+
+// CreateMentionGroupResponse is the reply to `mention_group_create`.
+message CreateMentionGroupResponse {
+  int64 id = 1;
+  string slug = 2;
+}
+
+// MentionGroup is a name that mentions several users, or a handle that one user
+// holds.
+message MentionGroup {
+  int64 id = 1;
+  string slug = 2;
+  // Open: "broadcast" or "exclusive".
+  string mode = 3;
+  string created_by = 4;
+  // Usernames the caller may see.
+  repeated string members = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// ListMentionGroupsResponse is the reply to `mention_group_list`.
+message ListMentionGroupsResponse {
+  repeated MentionGroup groups = 1;
+}
+
+// MentionGroupMemberRequest is the `mention_group_add_member` and
+// `mention_group_remove_member` request.
+message MentionGroupMemberRequest {
+  string slug = 1;
+  string username = 2;
+}
+
+// ChangeHandleHolderRequest is the `handle_claim` and `handle_release` request.
+message ChangeHandleHolderRequest {
+  string handle = 1;
+}
+
+// HandleHolderChange is the reply to both and the `handle.changed` event.
+message HandleHolderChange {
+  string slug = 1;
+  // Empty: nobody holds it.
+  string holder = 2;
+  string previous_holder = 3;
+  bool changed = 4;
+}
+
+// ListHandlesRequest is the `handle_list` request.
+message ListHandlesRequest {
+  // Also list groups that are not handles.
+  bool all = 1;
+}
+
+// ListHandlesResponse is its reply.
+message ListHandlesResponse {
+  repeated Handle handles = 1;
+}
+
+// Handle is a handle, or a mention group, and who has it.
+message Handle {
+  string slug = 1;
+  // Open: "broadcast" or "exclusive".
+  string mode = 2;
+  // Empty: nobody holds it.
+  string holder = 3;
+  bool holder_online = 4;
+  repeated string members = 5;
+  string created_by = 6;
+}
+
+// ReactToMessageRequest is the `reaction_add`, `reaction_remove` and
+// `reaction_toggle` request. Set message_id, or channel and seq.
+message ReactToMessageRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  string emoji = 4;
+}
+
+// ListReactionsRequest is the `reaction_list` request. Set message_id, or
+// channel and seq.
+message ListReactionsRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+}
+
+// NewMessage is the `message.new` event of /ws, sent to the channel's members
+// and, in a public channel, to mentioned users.
+message NewMessage {
+  int64 id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  // "channel" or "dm".
+  string channel_type = 5;
+  string from = 6;
+  // Open: "user", "agent" or "service".
+  string from_type = 7;
+  string body = 8;
+  // RFC 3339 text, UTC, whole seconds.
+  string sent_at = 9;
+  optional int64 thread_id = 10;
+  // Usernames.
+  repeated string mentions = 11;
+  // The sender gave the mentions, so names in the body are only text.
+  bool mentions_explicit = 12;
+  // The metadata object as JSON text, not as an object.
+  optional string metadata = 13;
+  repeated Attachment attachments = 14;
+  // Whether the receiver's desktop should alert them: "none", or the urgency of
+  // the notification.
+  string notify = 15;
+}
+
+// PresenceChanged is the `presence` event. The user it is about doesn't get it.
+message PresenceChanged {
+  string username = 1;
+  // "online" or "offline".
+  string status = 2;
+  // Open: see SetPresenceStateRequest. Offline users have it only while
+  // "waking".
+  string state = 3;
+  string work_item = 4;
+  // The user's type, only when it was changed.
+  string type = 5;
+}
+
+// UserUpdated is the `user.updated` event: a user published other metadata.
+message UserUpdated {
+  string username = 1;
+  // Sharkfin sends null for none; the wire helpers leave it out.
+  google.protobuf.Struct metadata = 2;
+}
+
+// ChannelRenamed is the `channel.renamed` event.
+message ChannelRenamed {
+  int64 id = 1;
+  string uuid = 2;
+  string old_name = 3;
+  string new_name = 4;
+  // Every alias the channel has now.
+  repeated string aliases = 5;
+}
+
+// ChannelAliasesChanged is the `channel.aliases` event.
+message ChannelAliasesChanged {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  // Every alias the channel has now.
+  repeated string aliases = 4;
+}
+
+// ChannelArchived is the `channel.archived` event, also sent when a channel is
+// no longer archived.
+message ChannelArchived {
+  int64 id = 1;
+  string uuid = 2;
+  string name = 3;
+  // Always set by the sender, also when false.
+  optional bool archived = 4;
+  string archived_by = 5;
+  // RFC 3339 text, UTC. Empty when not archived.
+  string archived_at = 6;
+}
+
+// ReadCursorMoved is the `read_cursor.updated` event: a member read further.
+message ReadCursorMoved {
+  string channel = 1;
+  string channel_uuid = 2;
+  string username = 3;
+  // Open: "user", "agent" or "service".
+  string type = 4;
+  // Global message ID.
+  int64 last_read_message_id = 5;
+  // RFC 3339 text, UTC.
+  string updated_at = 6;
+}
+
+// ReactionChanged is the `reaction.added` and `reaction.removed` event.
+message ReactionChanged {
+  string channel = 1;
+  string channel_uuid = 2;
+  // "channel" or "dm".
+  string channel_type = 3;
+  int64 message_id = 4;
+  int64 seq = 5;
+  string emoji = 6;
+  // Who added or removed it.
+  string username = 7;
+  // All reactions the message has now.
+  repeated ReactionGroup reactions = 8;
+}
+
+// QuestionClosed is the `a2ui.responded` and `a2ui.withdrawn` event: a question
+// card was answered, or closed without an answer. The webhook has
+// A2UIResponded.
+message QuestionClosed {
+  string channel = 1;
+  string channel_uuid = 2;
+  // "channel" or "dm".
+  string channel_type = 3;
+  int64 message_id = 4;
+  int64 seq = 5;
+  QuestionAnswer response = 6;
+  // System that resolved it (for example "flow"). Empty: answered in Sharkfin.
+  string source = 7;
+}
+
+// ChecklistUpdated is the `a2ui.checklist_updated` event: an item was ticked or
+// unticked.
+message ChecklistUpdated {
+  string channel = 1;
+  string channel_uuid = 2;
+  // "channel" or "dm".
+  string channel_type = 3;
+  int64 message_id = 4;
+  int64 seq = 5;
+  string item_id = 6;
+  bool checked = 7;
+  // Username of who did it.
+  string by = 8;
+  int32 done = 9;
+  int32 total = 10;
+  // Every item is ticked, which locks the checklist.
+  bool completed = 11;
+  repeated ChecklistItemState checklist_state = 12;
+}
+
+// PresenceMessageNotice is the `message.new` event of /presence: a new message
+// for the user, without its text.
+message PresenceMessageNotice {
+  string channel = 1;
+  // "channel" or "dm".
+  string channel_type = 2;
+  // Sender's username.
+  string from = 3;
+  int64 message_id = 4;
+}

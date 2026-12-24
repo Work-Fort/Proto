@@ -1,0 +1,1 @@
+{"id":"net_1","node_id":"node-a","name":"lab","cidr":"10.89.1.0/24","gateway":"10.89.1.1","bridge_name":"nxlab0","isolation":"strict","vpn_expose":true,"firewall_rules":[{"id":"fw_1","direction":"egress","action":"allow","protocol":"tcp","port":8000,"port_end":8010,"cidr":"192.0.2.0/24","priority":10,"description":"Sample range"}],"created_at":"2026-12-17T08:30:00.000Z"}

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/channel.proto.
  */
 export const file_workfort_sharkfin_v1_channel: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtImUKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbSJNChhTZXRDaGFubmVsRGVmYXVsdFJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRIUCgdkZWZhdWx0GAIgASgISACIAQFCCgoIX2RlZmF1bHQiWQoZU2V0Q2hhbm5lbERlZmF1bHRSZXNwb25zZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoHZGVmYXVsdBgDIAEoCEgAiAEBQgoKCF9kZWZhdWx0IrUBCg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtEhQKB2RlZmF1bHQYBSABKAhIAYgBARIUCgxkaXNwbGF5X25hbWUYBiABKAlCCQoHX3B1YmxpY0IKCghfZGVmYXVsdCJbChJDbGllbnRDYXBhYmlsaXRpZXMSEwoLcGVybWlzc2lvbnMYASADKAkSMAoFdGVhbXMYAiADKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z");
+  fileDesc("CiJ3b3JrZm9ydC9zaGFya2Zpbi92MS9jaGFubmVsLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSI1CgtDaGFubmVsVGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiRAoVU2V0Q2hhbm5lbFRlYW1SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEQoEdGVhbRgCIAEoCUgAiAEBQgcKBV90ZWFtInEKFlNldENoYW5uZWxUZWFtUmVzcG9uc2USDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEi8KBHRlYW0YAyABKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsVGVhbRIKCgJpZBgEIAEoAyJNChhTZXRDaGFubmVsRGVmYXVsdFJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRIUCgdkZWZhdWx0GAIgASgISACIAQFCCgoIX2RlZmF1bHQiZQoZU2V0Q2hhbm5lbERlZmF1bHRSZXNwb25zZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoHZGVmYXVsdBgDIAEoCEgAiAEBEgoKAmlkGAQgASgDQgoKCF9kZWZhdWx0IpECCg5DaGFubmVsVXBkYXRlZBIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoGcHVibGljGAMgASgISACIAQESLwoEdGVhbRgEIAEoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtEhQKB2RlZmF1bHQYBSABKAhIAYgBARIUCgxkaXNwbGF5X25hbWUYBiABKAkSCgoCaWQYByABKAMSFgoJcGFyZW50X2lkGAggASgDSAKIAQESEwoLcGFyZW50X3V1aWQYCSABKAkSEwoLcGFyZW50X25hbWUYCiABKAlCCQoHX3B1YmxpY0IKCghfZGVmYXVsdEIMCgpfcGFyZW50X2lkIlsKEkNsaWVudENhcGFiaWxpdGllcxITCgtwZXJtaXNzaW9ucxgBIAMoCRIwCgV0ZWFtcxgCIAMoCzIhLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxUZWFtQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
 
 /**
  * ChannelTeam is the team a channel is grouped under. It is for grouping only
@@ -99,6 +99,13 @@ export type SetChannelTeamResponse = Message<"workfort.sharkfin.v1.SetChannelTea
    * @generated from field: workfort.sharkfin.v1.ChannelTeam team = 3;
    */
   team?: ChannelTeam | undefined;
+
+  /**
+   * JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 id = 4;
+   */
+  id: bigint;
 };
 
 /**
@@ -160,6 +167,13 @@ export type SetChannelDefaultResponse = Message<"workfort.sharkfin.v1.SetChannel
    * @generated from field: optional bool default = 3;
    */
   default?: boolean | undefined;
+
+  /**
+   * JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 id = 4;
+   */
+  id: bigint;
 };
 
 /**
@@ -172,7 +186,7 @@ export const SetChannelDefaultResponseSchema: GenMessage<SetChannelDefaultRespon
 /**
  * ChannelUpdated is the `channel.updated` WebSocket event, sent when a
  * channel's visibility, display name, team, default flag or parent changes. It
- * carries the state after the change, but not yet the parent.
+ * carries the state after the change.
  *
  * @generated from message workfort.sharkfin.v1.ChannelUpdated
  */
@@ -214,6 +228,30 @@ export type ChannelUpdated = Message<"workfort.sharkfin.v1.ChannelUpdated"> & {
    * @generated from field: string display_name = 6;
    */
   displayName: string;
+
+  /**
+   * JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 id = 7;
+   */
+  id: bigint;
+
+  /**
+   * Unset for a top-level channel. JSON string in ProtoJSON.
+   *
+   * @generated from field: optional int64 parent_id = 8;
+   */
+  parentId?: bigint | undefined;
+
+  /**
+   * @generated from field: string parent_uuid = 9;
+   */
+  parentUuid: string;
+
+  /**
+   * @generated from field: string parent_name = 10;
+   */
+  parentName: string;
 };
 
 /**

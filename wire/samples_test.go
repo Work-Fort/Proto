@@ -122,6 +122,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range combinePolicySamples() {
 		samples[name] = msg
 	}
+	for name, msg := range sharkfinClientSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range pylonAdminSamples() {
 		samples[name] = msg
 	}
@@ -147,6 +150,15 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		samples[name] = msg
 	}
 	for name, msg := range hiveClientSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range nexusAdminSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range nexusVmDaemonSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range nexusSchedulerSamples() {
 		samples[name] = msg
 	}
 	for name, msg := range itemAttachmentSamples() {

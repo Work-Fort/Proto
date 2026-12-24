@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/nexus/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Nexus's admin endpoints: API keys, the authorization policy, webhook
+// subscriptions, config reload, the caller's own rights, and the daemon itself
+// (source: Nexus scheduler/internal/infra/httpapi/api_keys.go, admin_policy.go,
+// webhooks.go, admin_reload.go, auth_info.go and api.go). Errors are a
+// workfort.common.v1.Problem.
+//
+// REST:
+//   GET    /v1/admin/keys                        -> ListNexusApiKeysResponse
+//   POST   /v1/admin/keys           CreateNexusApiKeyRequest -> CreateNexusApiKeyResponse (201)
+//   POST   /v1/admin/keys/register  RegisterNexusApiKeyRequest -> NexusApiKey (201)
+//   DELETE /v1/admin/keys/{id}                   -> RevokeNexusApiKeyResponse
+//   GET    /v1/admin/policy                      -> NexusPolicyRevision
+//   PUT    /v1/admin/policy         SetNexusPolicyRequest -> SetNexusPolicyResponse (201; 200 for a dry run)
+//   GET    /v1/admin/policy/revisions?include_raw=true
+//                                                -> ListNexusPolicyRevisionsResponse
+//   GET    /v1/admin/policy/revisions/{revision} -> NexusPolicyRevision
+//   POST   /v1/admin/policy/rollback
+//          RollbackNexusPolicyRequest -> SetNexusPolicyResponse (201; 200 for a dry run)
+//   POST   /v1/admin/reload                      -> ReloadNexusConfigResponse
+//   GET    /v1/admin/webhooks                    -> ListWebhookSubscriptionsResponse
+//   POST   /v1/admin/webhooks
+//          CreateWebhookSubscriptionRequest -> CreateWebhookSubscriptionResponse (201)
+//   GET    /v1/admin/webhooks/{id}               -> WebhookSubscription
+//   DELETE /v1/admin/webhooks/{id}               -> DeleteWebhookSubscriptionResponse
+//   GET    /v1/admin/webhooks/{id}/deliveries?limit=50
+//                                                -> ListWebhookDeliveriesResponse
+//   GET    /v1/auth/me                           -> NexusCaller
+//   POST   /v1/daemon/stop?with_job=true         -> StopNexusDaemonResponse
+//   POST   /v1/daemon/restart?with_job=true      -> RestartNexusDaemonResponse
+//   POST   /v1/notify/test                       -> TestNotificationResponse
+//
+// PUT /v1/admin/policy also takes the bare policy document, with any content type
+// but application/json; comment, expected_revision and dry_run are then query
+// parameters.
+
+// NexusApiKey describes an API key, without the key.
+message NexusApiKey {
+  string id = 1;
+  // Who the key signs in as.
+  string identity = 2;
+  // Start of every Nexus key; it does not tell keys apart.
+  string prefix = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  // Unset: not revoked.
+  google.protobuf.Timestamp revoked_at = 6;
+}
+
+// ListNexusApiKeysResponse is the answer of GET /v1/admin/keys.
+message ListNexusApiKeysResponse {
+  repeated NexusApiKey keys = 1;
+}
+
+// CreateNexusApiKeyRequest is the body of POST /v1/admin/keys.
+message CreateNexusApiKeyRequest {
+  // Letters, digits, ".", "_" and "-", at most 64.
+  string identity = 1;
+  // Go duration, for example "720h". Empty: Nexus's default.
+  string ttl = 2;
+}
+
+// CreateNexusApiKeyResponse is the only answer that has the key.
+message CreateNexusApiKeyResponse {
+  string id = 1;
+  string identity = 2;
+  // SECRET: the key. Never log it.
+  string token = 3;
+  string prefix = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// RegisterNexusApiKeyRequest registers a key that the client made, so that Nexus
+// never sees it.
+message RegisterNexusApiKeyRequest {
+  string identity = 1;
+  // SHA-256 of the key, in hex.
+  string sha256 = 2;
+  // Older names of sha256; Nexus reads the first that is set.
+  string hash = 3;
+  string token_hash = 4;
+  // As in CreateNexusApiKeyRequest.
+  string ttl = 5;
+}
+
+// RevokeNexusApiKeyResponse is the answer of DELETE /v1/admin/keys/{id}.
+message RevokeNexusApiKeyResponse {
+  // ID of the key.
+  string revoked = 1;
+}
+
+// NexusPolicyRevision is one revision of the authorization policy. The highest
+// one is in force.
+message NexusPolicyRevision {
+  int64 revision = 1;
+  // The policy as HuJSON. A list has it only with include_raw=true.
+  string raw_policy = 2;
+  string sha256 = 3;
+  string updated_by = 4;
+  string comment = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// ListNexusPolicyRevisionsResponse is the answer of GET
+// /v1/admin/policy/revisions.
+message ListNexusPolicyRevisionsResponse {
+  repeated NexusPolicyRevision revisions = 1;
+}
+
+// SetNexusPolicyRequest is the body of PUT /v1/admin/policy.
+message SetNexusPolicyRequest {
+  // The policy as HuJSON.
+  string raw_policy = 1;
+  string comment = 2;
+  // Refuse (409) unless this revision is in force. Unset: no check; 0 is a check.
+  optional int64 expected_revision = 3;
+  // Validate without storing.
+  bool dry_run = 4;
+}
+
+// RollbackNexusPolicyRequest stores an old revision as a new one.
+message RollbackNexusPolicyRequest {
+  int64 revision = 1;
+  string comment = 2;
+  // As in SetNexusPolicyRequest.
+  optional int64 expected_revision = 3;
+  bool dry_run = 4;
+}
+
+// SetNexusPolicyResponse is the stored revision, or with dry_run the validated
+// one.
+message SetNexusPolicyResponse {
+  bool dry_run = 1;
+  int64 revision = 2;
+  string raw_policy = 3;
+  string sha256 = 4;
+  string updated_by = 5;
+  string comment = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// ReloadNexusConfigResponse counts what the reloaded config holds.
+message ReloadNexusConfigResponse {
+  int32 engines = 1;
+  int32 tools = 2;
+  // Entries of peers.accept_workers_from.
+  int32 accept_workers_from = 3;
+  // Changed settings that need a restart.
+  repeated string restart_required_changes = 4;
+}
+
+// ListWebhookSubscriptionsResponse is the answer of GET /v1/admin/webhooks.
+message ListWebhookSubscriptionsResponse {
+  repeated WebhookSubscription webhooks = 1;
+}
+
+// CreateWebhookSubscriptionRequest is the body of POST /v1/admin/webhooks. Nexus
+// refuses unknown keys.
+message CreateWebhookSubscriptionRequest {
+  string url = 1;
+  // SECRET: signs the deliveries. Never log it. Empty: Nexus makes one.
+  string secret = 2;
+  // "<key>" or "<key>=<value>"; the answer has them as LabelSelector.
+  repeated string label_filter = 3;
+  // Empty: all.
+  repeated string events = 4;
+  // May replay the subscription and read its deliveries.
+  string owner = 5;
+}
+
+// CreateWebhookSubscriptionResponse is a WebhookSubscription with its secret,
+// which no other answer has.
+message CreateWebhookSubscriptionResponse {
+  string id = 1;
+  string url = 2;
+  repeated LabelSelector label_filter = 3;
+  repeated string events = 4;
+  google.protobuf.Timestamp created_at = 5;
+  bool disabled = 6;
+  string disabled_reason = 7;
+  string owner = 8;
+  // SECRET: signs the deliveries. Never log it.
+  string secret = 9;
+}
+
+// DeleteWebhookSubscriptionResponse is the answer of DELETE
+// /v1/admin/webhooks/{id}.
+message DeleteWebhookSubscriptionResponse {
+  // ID of the subscription.
+  string deleted = 1;
+}
+
+// ListWebhookDeliveriesResponse is the answer of GET
+// /v1/admin/webhooks/{id}/deliveries.
+message ListWebhookDeliveriesResponse {
+  repeated WebhookDelivery deliveries = 1;
+}
+
+// NexusCaller says who the caller is and what a UI may offer them. Nexus still
+// checks every call.
+message NexusCaller {
+  bool authenticated = 1;
+  string subject = 2;
+  string email = 3;
+  // May open VM consoles.
+  bool can_console = 4;
+  bool is_admin = 5;
+  // May change the snapshots of some drives.
+  bool can_snapshot_admin = 6;
+}
+
+// StopNexusDaemonResponse is the answer of POST /v1/daemon/stop.
+message StopNexusDaemonResponse {
+  bool stopping = 1;
+  // The running step is stopped too, not left for the next daemon.
+  bool with_job = 2;
+}
+
+// RestartNexusDaemonResponse is the answer of POST /v1/daemon/restart.
+message RestartNexusDaemonResponse {
+  bool restarting = 1;
+  // As in StopNexusDaemonResponse.
+  bool with_job = 2;
+}
+
+// TestNotificationResponse is the answer of POST /v1/notify/test.
+message TestNotificationResponse {
+  bool delivered = 1;
+  // Kind of failure; never a URL.
+  string cause = 2;
+  string topic = 3;
+  // Notifications queued and not yet delivered.
+  int32 waiting = 4;
+}

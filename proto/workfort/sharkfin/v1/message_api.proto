@@ -1,0 +1,230 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/rest_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Reading messages, reactions, read cursors, answers to question cards and
+// attachments (source: Sharkfin pkg/daemon/rest_handlers.go, ws_handler.go,
+// reactions.go, read_cursors.go, prompts.go, checklist.go and media.go).
+// Sending a message, asking and resolving a question, adding a reaction with
+// POST, and uploads are in rest_api.proto.
+//
+// REST (Sharkfin). Each path below that starts with M is served as
+// /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
+//   GET    /api/v1/channels/{channel}/messages        -> bare array of
+//                                                     ChannelMessage
+//   GET    /api/v1/channels/{channel}/messages/{seq}  -> ChannelMessage
+//   GET    M/reactions          -> ListReactionsResponse
+//   PUT    M/reactions/{emoji}  -> AddReactionResponse, no request body
+//   DELETE M/reactions/{emoji}  -> AddReactionResponse, no request body
+//   POST   M/a2ui-respond       AnswerQuestionRequest -> AnswerQuestionResponse
+//   POST   M/a2ui-checklist     ToggleChecklistItemRequest
+//                               -> ToggleChecklistItemResponse
+//   GET    /api/v1/channels/{channel}/read-cursors  -> ListReadCursorsResponse
+//   POST   /api/v1/channels/{channel}/read          MarkReadRequest, may be
+//                                                   empty -> no body
+//   GET    /api/v1/attachments/{id}                 -> AttachmentDetails
+//
+// The bare array becomes ListMessagesResponse (docs/service-calls.md, "Bare
+// arrays"). Errors are plain text. The same types are used on the WebSocket
+// (socket.proto). There a request names a message with message_id, or with
+// channel and seq, not both; over REST the path does and these are ignored.
+// IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
+// number Sharkfin sends today and a string.
+
+// ChannelMessage is a stored message. The `message.new` event is NewMessage.
+message ChannelMessage {
+  // Global ID, as in read cursors.
+  int64 id = 1;
+  // Number in the channel, from 1: the N of #channel#N.
+  int64 seq = 2;
+  // Channel name. Not sent by the WebSocket's history, which names the channel
+  // once.
+  string channel = 3;
+  // "channel" or "dm". Only over REST.
+  string channel_type = 4;
+  // Sender's username.
+  string from = 5;
+  // Open: "user", "agent" or "service".
+  string from_type = 6;
+  // GFM Markdown.
+  string body = 7;
+  // The metadata object as JSON text, not as an object.
+  optional string metadata = 8;
+  optional int64 thread_id = 9;
+  repeated ReactionGroup reactions = 10;
+  // Answers to a question card.
+  repeated QuestionAnswer prompt_responses = 11;
+  // Items of a checklist card that were ticked or unticked.
+  repeated ChecklistItemState checklist_state = 12;
+  repeated Attachment attachments = 13;
+  // RFC 3339 text, UTC, whole seconds.
+  string sent_at = 14;
+  // Usernames. Only over the WebSocket.
+  repeated string mentions = 15;
+  // The sender gave the mentions, so names in the body are only text. Only over
+  // the WebSocket.
+  bool mentions_explicit = 16;
+}
+
+// ListMessagesRequest is the `history` WebSocket request. Over REST the same
+// names, without thread_id, are query parameters.
+message ListMessagesRequest {
+  string channel = 1;
+  // Global message IDs. Not with before_seq or after_seq.
+  optional int64 before = 2;
+  optional int64 after = 3;
+  optional int64 before_seq = 4;
+  optional int64 after_seq = 5;
+  // Default 50.
+  int32 limit = 6;
+  optional int64 thread_id = 7;
+}
+
+// ListMessagesResponse is the answer to `history` and the wrapper for GET
+// /api/v1/channels/{channel}/messages.
+message ListMessagesResponse {
+  // Channel name.
+  string channel = 1;
+  repeated ChannelMessage messages = 2;
+}
+
+// ListReactionsResponse is everyone's reactions to a message.
+message ListReactionsResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  repeated ReactionGroup reactions = 5;
+}
+
+// MarkReadRequest moves the caller's read cursor forward. It is the body of
+// POST /api/v1/channels/{channel}/read and the `mark_read` WebSocket request,
+// whose reply has no data.
+message MarkReadRequest {
+  string channel = 1;
+  // Global ID of the last message read. Unset: the latest.
+  optional int64 message_id = 2;
+}
+
+// ListReadCursorsResponse is how far each member has read.
+message ListReadCursorsResponse {
+  string channel = 1;
+  string channel_uuid = 2;
+  // 0 when the channel has no messages.
+  int64 latest_message_id = 3;
+  repeated ReadCursor cursors = 4;
+}
+
+// ReadCursor is how far one member has read.
+message ReadCursor {
+  string username = 1;
+  string display_name = 2;
+  // Open: "user", "agent" or "service".
+  string type = 3;
+  // Global message ID.
+  int64 last_read_message_id = 4;
+  // RFC 3339 text, UTC.
+  string updated_at = 5;
+}
+
+// AnswerQuestionRequest answers a question card, or posts a note on an open
+// checklist. It is also the `a2ui_respond` WebSocket request.
+message AnswerQuestionRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  // Option IDs.
+  repeated string choices = 4;
+  // Free text, where the question allows it.
+  optional string other_text = 5;
+  // Replaces the caller's own metadata in the posted answer.
+  google.protobuf.Struct sender_metadata = 6;
+}
+
+// AnswerQuestionResponse is its answer.
+message AnswerQuestionResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  string summary = 5;
+  // Absent for a note on an open checklist, which locks nothing.
+  QuestionAnswer response = 6;
+  // The message a note posted. 0 for an answer.
+  int64 note_message_id = 7;
+  int64 note_seq = 8;
+}
+
+// ChecklistItemState is a checklist item that someone ticked or unticked.
+message ChecklistItemState {
+  string item_id = 1;
+  bool checked = 2;
+  // Username of who changed it last.
+  string checked_by = 3;
+  google.protobuf.Timestamp checked_at = 4;
+}
+
+// ToggleChecklistItemRequest ticks or unticks one item. It is also the
+// `a2ui_checklist_toggle` WebSocket request.
+message ToggleChecklistItemRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  string item_id = 4;
+  // Required: a request without it is refused.
+  optional bool checked = 5;
+  // Replaces the caller's own metadata in the posted message.
+  google.protobuf.Struct sender_metadata = 6;
+}
+
+// ToggleChecklistItemResponse is the checklist after the change.
+message ToggleChecklistItemResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  string item_id = 5;
+  bool checked = 6;
+  // False when the item already was in that state. Nothing is posted then.
+  bool changed = 7;
+  int32 done = 8;
+  int32 total = 9;
+  // Every item is ticked, which locks the checklist.
+  bool completed = 10;
+  repeated ChecklistItemState checklist_state = 11;
+  // The message that tells the asker. 0 when nothing changed.
+  int64 reply_id = 12;
+  int64 reply_seq = 13;
+  // Set when this tick completed the checklist.
+  QuestionAnswer response = 14;
+}
+
+// AttachmentDetails is the answer of GET /api/v1/attachments/{id}. Fields 1 to
+// 10 are those of Attachment.
+message AttachmentDetails {
+  string id = 1;
+  string filename = 2;
+  string content_type = 3;
+  int64 size_bytes = 4;
+  optional int32 width = 5;
+  optional int32 height = 6;
+  optional int64 duration_ms = 7;
+  // Shown in the message.
+  bool inline = 8;
+  // Signed and short-lived.
+  string url = 9;
+  // RFC 3339 text, UTC.
+  string url_expires_at = 10;
+  // "pending" (uploaded, on no message yet; only its uploader may read it) or
+  // "attached".
+  string status = 11;
+  // Name and UUID of the channel. Empty while pending.
+  string channel = 12;
+  string channel_uuid = 13;
+}

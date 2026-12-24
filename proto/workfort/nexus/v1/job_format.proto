@@ -1,0 +1,225 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/job_api.proto";
+import "workfort/nexus/v1/job_list.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// What a job may contain on this machine (source: Nexus
+// scheduler/internal/domain/job.go).
+//
+// REST (Nexus scheduler):
+//   GET /v1/job-format -> JobFormat
+
+// JobFormat describes the job document: its fields, and the tools, engines and
+// build profiles that this machine is configured for.
+message JobFormat {
+  // Field to its description.
+  map<string, string> fields = 1;
+  // A valid job document.
+  google.protobuf.Struct example = 2;
+  // By tool name.
+  map<string, JobTool> tools = 3;
+  // Key of the server block to its rule, in words.
+  map<string, string> server_rules = 4;
+  // Flags of the model server that a job may not change.
+  repeated string protected_flags = 5;
+  // Where a mounted host path may start.
+  repeated string volume_host_prefixes = 6;
+  repeated string service_settings = 7;
+  repeated string environment_names = 8;
+  // Tags and name of the images that are built on the machine.
+  repeated string local_image_tags = 9;
+  string local_image_name = 10;
+  // Units that a job may stop while it runs.
+  repeated string companions = 11;
+  // Kind of CEL expression ("skip_when", ...) to an array of its variables,
+  // each {name, doc}.
+  map<string, google.protobuf.ListValue> expressions = 12;
+  JobGuards guard_defaults = 13;
+  // Default for JobNotify.topic.
+  string default_topic = 14;
+  // Two numbers: lowest and highest.
+  repeated int32 priority_range = 15;
+  // Every job state.
+  repeated string states = 16;
+  // Where results are kept, in words.
+  string results = 17;
+  // Tools that may run in the background lane, and how many at once.
+  repeated string background_tools = 18;
+  int32 background_slots = 19;
+  // Values for SubmitJobRequest.kind.
+  repeated string kinds = 20;
+  repeated JobEngine engines = 21;
+  // Engine states that a job's server block may name.
+  repeated JobEngineState engine_states = 22;
+  repeated JobResource resources = 23;
+  // Empty: no builds on this machine.
+  repeated JobBuildProfile builds = 24;
+}
+
+// JobTool is a tool that a step may run.
+message JobTool {
+  // Command that the step's arguments are added to.
+  repeated string argv = 1;
+  string cwd = 2;
+  map<string, string> env = 3;
+  repeated string subcommands = 4;
+  // Flag that Nexus sets itself to the kind of value it gets.
+  map<string, string> inject = 5;
+  // Flags that a job may not pass.
+  repeated string forbid = 6;
+  // Flag to an array of the only values allowed.
+  map<string, google.protobuf.ListValue> restrict = 7;
+  // Restricted flags may be left out.
+  bool restrict_optional = 8;
+  // Every flag of the tool. Empty: not known.
+  repeated string flags = 9;
+  // Flags allowed by exact name although they look like a reserved flag.
+  repeated string allow = 10;
+  // How a graceful pause reaches the tool: "progress" (default) or "file".
+  string pause = 11;
+  int32 pause_wait_seconds = 12;
+  // The tool does not use the model server.
+  bool no_server = 13;
+  // The tool builds model server images.
+  bool builds_images = 14;
+  // The tool continues where it stopped.
+  bool resumable = 15;
+  // The tool can be stopped at any time without losing work.
+  bool reentrant = 16;
+  // 0: never counts as stalled. Unset: the daemon's setting.
+  optional double stall_minutes = 17;
+  // Exit codes that park the job, to be resumed, instead of failing it.
+  repeated int32 yield_exits = 18;
+  // Resources that must be ready before a step starts.
+  repeated string requires = 19;
+}
+
+// JobEngine is an engine that a job may run instead of the model server.
+message JobEngine {
+  string name = 1;
+  string image_name = 2;
+  repeated string allowed_flags = 3;
+  // Flags whose value is a model.
+  repeated string model_flags = 4;
+  // "host:port" values allowed for remote workers.
+  repeated string allowed_rpc_peers = 5;
+  // How the engine gets its settings: "flags", "env" or "config_file".
+  string params = 6;
+  // Variable to its rule, in words.
+  map<string, string> allowed_env = 7;
+  repeated string forbidden_env = 8;
+  // Variables whose value is a path.
+  repeated string env_path_vars = 9;
+  // "root" (all models) or "job_dir" (the job's models_dir).
+  string models_mount = 10;
+  repeated EngineMount extra_mounts = 11;
+  // Only for params "config_file".
+  JobEngineConfigFile config_file = 12;
+  // Flag to an array of the lowest and highest number allowed.
+  map<string, google.protobuf.ListValue> flag_ranges = 13;
+  // "worker": only another machine's lease starts it, never a job.
+  string role = 14;
+  // For an engine that needs a worker on another machine.
+  JobEngineWorker worker = 15;
+}
+
+// JobEngineConfigFile says what a job may set in an engine's config file.
+message JobEngineConfigFile {
+  string container_path = 1;
+  string format = 2;
+  // Dotted path pattern to its rule, in words.
+  map<string, string> allowed_config = 3;
+  // Paths whose value is a path in the job's models_dir.
+  repeated string config_path_keys = 4;
+}
+
+// JobEngineWorker says where an engine's worker runs.
+message JobEngineWorker {
+  string peer = 1;
+  string peer_selector = 2;
+  // Engine that runs on the peer.
+  string engine = 3;
+  int32 port = 4;
+  // Flag that gets the worker's address.
+  string flag = 5;
+}
+
+// JobEngineState is an engine state that a job may name.
+message JobEngineState {
+  string name = 1;
+  string description = 2;
+  string engine = 3;
+  string image_tag = 4;
+}
+
+// JobResource is a resource that tools may require.
+message JobResource {
+  string name = 1;
+  int32 ready_timeout_min = 2;
+  // Tools that require it.
+  repeated string tools = 3;
+  repeated int32 yield_exits = 4;
+}
+
+// JobBuildProfile is a build that a job may name in JobBuild.profile. Commands,
+// environment and secrets are never sent.
+message JobBuildProfile {
+  string name = 1;
+  // Name to URL.
+  map<string, string> repos = 2;
+  // Regular expressions for a URL that a job gives itself.
+  repeated string repo_patterns = 3;
+  repeated string refs = 4;
+  map<string, JobBuildParam> params = 5;
+  repeated JobBuildStep steps = 6;
+  string image = 7;
+  // Container runtime, or "cloud:<pool>".
+  string runtime = 8;
+  repeated string volumes = 9;
+  string isolation = 10;
+  repeated string allow = 11;
+  // "gpu", "npu" or "rdma".
+  repeated string devices = 12;
+  // What the machine must have.
+  repeated string capabilities = 13;
+  // Empty (the runtime's default) or "none".
+  string network = 14;
+  // Patterns of the files to keep.
+  repeated string artifacts = 15;
+  // For one file, and for all of a job.
+  int32 max_artifact_mib = 16;
+  int32 max_job_artifacts_mib = 17;
+  int32 memory_gib = 18;
+  int32 timeout_min = 19;
+  // Times a build is placed again after its machine failed.
+  int32 retries = 20;
+  // A cluster job may pause the build.
+  bool preemptible = 21;
+  // "idle", or 1 to 10000 as text.
+  string cpu_weight = 22;
+  int32 io_weight = 23;
+  // Only for runtime "cloud:<pool>", from here on.
+  int32 cpus = 24;
+  int32 disk_gib = 25;
+  int32 gpus = 26;
+  string arch = 27;
+}
+
+// JobBuildParam is a parameter of a build profile.
+message JobBuildParam {
+  // Regular expression, or the values allowed.
+  string pattern = 1;
+  repeated string values = 2;
+  // Unset: the job must give the parameter.
+  optional string default = 3;
+}
+
+// JobBuildStep is a step of a build profile.
+message JobBuildStep {
+  string name = 1;
+}
