@@ -98,9 +98,12 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Nexus `GET /v1/resources` | `MachineResource` | `ListMachineResourcesResponse` |
 | Nexus `GET /v1/templates` | `ProvisioningTemplate` | `ListProvisioningTemplatesResponse` |
 | Nexus `GET /v1/vms/{id}/snapshots` | `VmSnapshot` | `ListVmSnapshotsResponse` |
+| Sharkfin `GET /api/v1/api-keys` | `SharkfinApiKey` | `ListSharkfinApiKeysResponse` |
 | Sharkfin `GET /api/v1/channel-aliases` | `ChannelAlias` | `ListChannelAliasesResponse` |
 | Sharkfin `GET /api/v1/channels` | `ChannelRecord` | `ListChannelsResponse` |
 | Sharkfin `GET /api/v1/channels/{channel}/messages` | `ChannelMessage` | `ListMessagesResponse` |
+| Sharkfin `GET /api/v1/handles` | `Handle` | `ListHandlesResponse` |
+| Sharkfin `GET /api/v1/watches` | `ChannelWatch` | `ListChannelWatchesResponse` |
 | Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
 
 Until the server sends the wrapper, decode each element with the element type.
@@ -194,7 +197,7 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
 ## Endpoints per service
 
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
-b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin f927a9a. Other
+b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -209,9 +212,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 197 | 56 | 0 |
 | Combine | 138 | 98 | 16 | 24 |
-| Sharkfin | 113 | 56 | 22 | 35 |
+| Sharkfin | 122 | 92 | 26 | 4 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 702 | 165 | 59 |
+| **All** | 935 | 738 | 169 | 28 |
 
 ### Flow
 
@@ -998,30 +1001,33 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | --- | --- | --- |
 | GET | `/` | None: web page |
 | GET | `/api/v1/a2ui/capabilities` | None: an A2UI document with the version (`1.0`) as its key |
-| GET | `/api/v1/admin/identities` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/admin/identities/{username}/deactivate` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/admin/identities/{username}/reactivate` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/admin/identities/{username}/role` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/admin/identities` | `ListChatIdentitiesResponse` |
+| POST | `/api/v1/admin/identities/{username}/deactivate` | `ChatIdentityActivation` |
+| POST | `/api/v1/admin/identities/{username}/reactivate` | `ChatIdentityActivation` |
+| PUT | `/api/v1/admin/identities/{username}/role` | `SetChatIdentityRoleRequest` → `SetChatIdentityRoleResponse` |
 | DELETE | `/api/v1/admin/identities/{username}/sessions` | None: no JSON body |
-| PUT | `/api/v1/admin/identities/{username}/type` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/admin/policy` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/admin/policy` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/admin/policy/import` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/admin/policy/revisions` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/admin/policy/validate` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/admin/rewrite-refs` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/admin/roles` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/admin/seq-map` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/admin/settings` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/admin/settings` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/agent-holds` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/agent-holds` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/agent-holds/{id}/release` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/api-keys` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/api-keys` | **Missing**: wi_04b21dac |
+| PUT | `/api/v1/admin/identities/{username}/type` | `SetChatIdentityTypeRequest` → `SetChatIdentityTypeResponse` |
+| GET | `/api/v1/admin/policy` | `GetSharkfinPolicyResponse` |
+| PUT | `/api/v1/admin/policy` | `SetSharkfinPolicyRequest` → `SetSharkfinPolicyResponse` |
+| POST | `/api/v1/admin/policy/import` | `ImportSharkfinPolicyRequest` → `ImportSharkfinPolicyResponse` |
+| GET | `/api/v1/admin/policy/revisions` | `ListSharkfinPolicyRevisionsResponse` |
+| POST | `/api/v1/admin/policy/validate` | `ValidateSharkfinPolicyRequest` → `ValidateSharkfinPolicyResponse` |
+| POST | `/api/v1/admin/rewrite-refs` | `RewriteMessageRefsRequest` → `RewriteMessageRefsResponse` |
+| GET | `/api/v1/admin/roles` | `ListChatRolesResponse` |
+| GET | `/api/v1/admin/seq-map` | `MessageSeqMap` |
+| GET | `/api/v1/admin/settings` | `GetServerSettingsResponse` |
+| PUT | `/api/v1/admin/settings` | `SetServerSettingRequest` → `SetServerSettingResponse` |
+| GET | `/api/v1/agent-holds` | `ActiveHoldResponse` (Flow's type) |
+| POST | `/api/v1/agent-holds` | `HoldMessageSenderRequest` → `Hold` (Flow's type) |
+| POST | `/api/v1/agent-holds/{id}/release` | `ReleaseMessageSenderHoldRequest` → `Hold`, or `409` with `HoldConflict` (Flow's types) |
+| GET | `/api/v1/api-keys` | bare array of `SharkfinApiKey` |
+| POST | `/api/v1/api-keys` | `CreateSharkfinApiKeyRequest` → `SharkfinApiKey` |
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | POST | `/api/v1/attachments/urls` | `CreateAttachmentUrlsRequest` |
 | GET | `/api/v1/attachments/{id}` | `AttachmentDetails` |
+| GET | `/api/v1/attachments/{id}/share` | **Missing**: wi_49c409c2 |
+| POST | `/api/v1/attachments/{id}/share` | **Missing**: wi_49c409c2 |
+| DELETE | `/api/v1/attachments/{id}/share` | None: no JSON body |
 | POST | `/api/v1/auth/register` | `RegisteredIdentity` |
 | GET | `/api/v1/auth/session` | `GetSessionResponse` |
 | POST | `/api/v1/auth/session` | `CreateSessionResponse` |
@@ -1059,16 +1065,18 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/api/v1/channels/{channel}/read-cursors` | `ListReadCursorsResponse` |
 | PUT | `/api/v1/channels/{channel}/star` | `SetChannelStarRequest` → `ChannelStar` |
 | POST | `/api/v1/channels/{channel}/unarchive` | `ArchiveChannelResponse` |
-| GET | `/api/v1/handles` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/handles/{slug}` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/handles/{slug}/claim` | **Missing**: wi_04b21dac |
-| POST | `/api/v1/handles/{slug}/release` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
-| PATCH | `/api/v1/me/metadata` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/me/notification-preferences` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/me/notification-preferences` | **Missing**: wi_04b21dac |
-| PUT | `/api/v1/me/state` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/handles` | bare array of `Handle` |
+| GET | `/api/v1/handles/{slug}` | `Handle` |
+| POST | `/api/v1/handles/{slug}/claim` | `HandleHolderChange` |
+| POST | `/api/v1/handles/{slug}/release` | `HandleHolderChange` |
+| GET | `/api/v1/me/metadata` | `MyMetadataResponse` |
+| PUT | `/api/v1/me/metadata` | `PublishedMetadata` → `MyMetadataResponse` |
+| PATCH | `/api/v1/me/metadata` | `google.protobuf.Struct` (a merge patch of `PublishedMetadata`: null removes a key) → `MyMetadataResponse` |
+| GET | `/api/v1/me/notification-preferences` | `NotificationModes` |
+| PUT | `/api/v1/me/notification-preferences` | `NotificationModes` → `NotificationModes` |
+| GET | `/api/v1/me/reaction-wakes` | `ReactionWakeModes` |
+| PUT | `/api/v1/me/reaction-wakes` | `SetReactionWakeModeRequest` → `ReactionWakeModes` |
+| PUT | `/api/v1/me/state` | `SetPresenceStateRequest` → `UserPresence` |
 | GET | `/api/v1/media/config` | `MediaConfig` |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
@@ -1082,10 +1090,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/api/v1/messages/{id}/reactions` | `AddReactionRequest` |
 | PUT | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
 | DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
-| GET | `/api/v1/presence` | **Missing**: wi_04b21dac |
-| GET | `/api/v1/presence/{target}` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/presence` | `ListUserPresenceResponse` |
+| GET | `/api/v1/presence/{target}` | `UserPresence` |
+| GET | `/api/v1/stats/messages` | **Missing**: wi_49c409c2 |
 | GET | `/api/v1/wake/events` | `WakeEvent` |
-| GET | `/api/v1/watches` | **Missing**: wi_04b21dac |
+| GET | `/api/v1/watches` | bare array of `ChannelWatch` |
 | GET | `/api/v1/webhooks` | bare array of `MessageWebhook` |
 | POST | `/api/v1/webhooks` | `RegisterWebhookRequest` |
 | POST | `/api/v1/webhooks/alertmanager` | None: Alertmanager's own format |
@@ -1100,14 +1109,17 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/auth/logout/callback` | None: browser redirects of the OpenID Connect sign-in |
 | GET | `/c/{channel}` | None: web page |
 | GET | `/c/{channel}/{seq}` | None: web page |
+| GET | `/channels/{channel}` | None: web page |
 | any | `/mcp` | None: MCP protocol |
 | GET | `/media/{id}` | None: file bytes |
 | GET | `/metrics` | None: Prometheus text |
 | GET | `/notifications/subscribe` | `Notification`, `NotificationDismissed` (WebSocket frames) |
 | GET | `/presence` | `SocketFrame` with `PresenceMessageNotice` (WebSocket frames) |
+| GET | `/s/{token}` | None: file bytes |
+| GET | `/stats` | None: web page |
 | any | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
-| GET | `/v1/health` | **Missing**: wi_04b21dac |
+| GET | `/v1/health` | `SharkfinHealth` |
 | GET | `/ws` | `SocketFrame`; [`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto) lists the type of each `d` (WebSocket frames) |
 
 ### Pylon
@@ -1175,7 +1187,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
   lists them all. Flow's, Hive's and Pylon's have types. The work for the others:
   - Nexus: `wi_6bc36160` (device leases).
   - Combine: `wi_bb1a4dbe` (policy, keys, user).
-  - Sharkfin: `wi_04b21dac` (admin, handles, preferences), `wi_a3404714` (webhook `PATCH`).
+  - Sharkfin: `wi_49c409c2` (file sharing, message statistics), `wi_a3404714` (webhook `PATCH`).
 - **Adoption** in each service, in the order described above.
 - **A CI check in each service** that fails on a new endpoint without a type.
 

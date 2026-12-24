@@ -1,0 +1,1 @@
+{"identities":[{"id":"idn_1","username":"alice","display_name":"Alice","type":"user","role":"admin"},{"id":"idn_2","username":"helper","type":"agent","role":"agent","deactivated":true,"deactivated_at":"2026-12-20T15:21:58Z"}]}

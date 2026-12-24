@@ -127,7 +127,8 @@ message SocketVersion {
   string version = 1;
 }
 
-// SetPresenceStateRequest is the `set_state` request.
+// SetPresenceStateRequest is the `set_state` request and the body of PUT
+// /api/v1/me/state.
 message SetPresenceStateRequest {
   // "active", "idle", "waking" or "working".
   string state = 1;
@@ -255,14 +256,15 @@ message ListReadCursorsRequest {
   string channel = 1;
 }
 
-// SetServerSettingRequest is the `set_setting` request.
+// SetServerSettingRequest is the `set_setting` request and the body of PUT
+// /api/v1/admin/settings.
 message SetServerSettingRequest {
   string key = 1;
   string value = 2;
 }
 
-// GetServerSettingsResponse is the reply to `get_settings`, without secret
-// settings.
+// GetServerSettingsResponse is the reply to `get_settings` and the answer of GET
+// /api/v1/admin/settings, without secret settings.
 message GetServerSettingsResponse {
   map<string, string> settings = 1;
 }
@@ -310,7 +312,9 @@ message ChangeHandleHolderRequest {
   string handle = 1;
 }
 
-// HandleHolderChange is the reply to both and the `handle.changed` event.
+// HandleHolderChange is the reply to both, the `handle.changed` event and the
+// answer of POST /api/v1/handles/{slug}/claim and /api/v1/handles/{slug}/release,
+// which have no request body.
 message HandleHolderChange {
   string slug = 1;
   // Empty: nobody holds it.
@@ -325,12 +329,15 @@ message ListHandlesRequest {
   bool all = 1;
 }
 
-// ListHandlesResponse is its reply.
+// ListHandlesResponse is its reply and the wrapper for GET
+// /api/v1/handles[?all=true], which sends a bare array of Handle
+// (docs/service-calls.md, "Bare arrays").
 message ListHandlesResponse {
   repeated Handle handles = 1;
 }
 
-// Handle is a handle, or a mention group, and who has it.
+// Handle is a handle, or a mention group, and who has it. It is also the answer
+// of GET /api/v1/handles/{slug}.
 message Handle {
   string slug = 1;
   // Open: "broadcast" or "exclusive".

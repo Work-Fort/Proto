@@ -187,7 +187,8 @@ func (x *SocketVersion) GetVersion() string {
 	return ""
 }
 
-// SetPresenceStateRequest is the `set_state` request.
+// SetPresenceStateRequest is the `set_state` request and the body of PUT
+// /api/v1/me/state.
 type SetPresenceStateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "active", "idle", "waking" or "working".
@@ -1118,7 +1119,8 @@ func (x *ListReadCursorsRequest) GetChannel() string {
 	return ""
 }
 
-// SetServerSettingRequest is the `set_setting` request.
+// SetServerSettingRequest is the `set_setting` request and the body of PUT
+// /api/v1/admin/settings.
 type SetServerSettingRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -1171,8 +1173,8 @@ func (x *SetServerSettingRequest) GetValue() string {
 	return ""
 }
 
-// GetServerSettingsResponse is the reply to `get_settings`, without secret
-// settings.
+// GetServerSettingsResponse is the reply to `get_settings` and the answer of GET
+// /api/v1/admin/settings, without secret settings.
 type GetServerSettingsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Settings      map[string]string      `protobuf:"bytes,1,rep,name=settings,proto3" json:"settings,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -1549,7 +1551,9 @@ func (x *ChangeHandleHolderRequest) GetHandle() string {
 	return ""
 }
 
-// HandleHolderChange is the reply to both and the `handle.changed` event.
+// HandleHolderChange is the reply to both, the `handle.changed` event and the
+// answer of POST /api/v1/handles/{slug}/claim and /api/v1/handles/{slug}/release,
+// which have no request body.
 type HandleHolderChange struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Slug  string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`
@@ -1665,7 +1669,9 @@ func (x *ListHandlesRequest) GetAll() bool {
 	return false
 }
 
-// ListHandlesResponse is its reply.
+// ListHandlesResponse is its reply and the wrapper for GET
+// /api/v1/handles[?all=true], which sends a bare array of Handle
+// (docs/service-calls.md, "Bare arrays").
 type ListHandlesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Handles       []*Handle              `protobuf:"bytes,1,rep,name=handles,proto3" json:"handles,omitempty"`
@@ -1710,7 +1716,8 @@ func (x *ListHandlesResponse) GetHandles() []*Handle {
 	return nil
 }
 
-// Handle is a handle, or a mention group, and who has it.
+// Handle is a handle, or a mention group, and who has it. It is also the answer
+// of GET /api/v1/handles/{slug}.
 type Handle struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Slug  string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`

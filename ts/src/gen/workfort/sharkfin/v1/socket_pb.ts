@@ -99,7 +99,8 @@ export const SocketVersionSchema: GenMessage<SocketVersion> = /*@__PURE__*/
   messageDesc(file_workfort_sharkfin_v1_socket, 2);
 
 /**
- * SetPresenceStateRequest is the `set_state` request.
+ * SetPresenceStateRequest is the `set_state` request and the body of PUT
+ * /api/v1/me/state.
  *
  * @generated from message workfort.sharkfin.v1.SetPresenceStateRequest
  */
@@ -572,7 +573,8 @@ export const ListReadCursorsRequestSchema: GenMessage<ListReadCursorsRequest> = 
   messageDesc(file_workfort_sharkfin_v1_socket, 17);
 
 /**
- * SetServerSettingRequest is the `set_setting` request.
+ * SetServerSettingRequest is the `set_setting` request and the body of PUT
+ * /api/v1/admin/settings.
  *
  * @generated from message workfort.sharkfin.v1.SetServerSettingRequest
  */
@@ -596,8 +598,8 @@ export const SetServerSettingRequestSchema: GenMessage<SetServerSettingRequest> 
   messageDesc(file_workfort_sharkfin_v1_socket, 18);
 
 /**
- * GetServerSettingsResponse is the reply to `get_settings`, without secret
- * settings.
+ * GetServerSettingsResponse is the reply to `get_settings` and the answer of GET
+ * /api/v1/admin/settings, without secret settings.
  *
  * @generated from message workfort.sharkfin.v1.GetServerSettingsResponse
  */
@@ -774,7 +776,9 @@ export const ChangeHandleHolderRequestSchema: GenMessage<ChangeHandleHolderReque
   messageDesc(file_workfort_sharkfin_v1_socket, 25);
 
 /**
- * HandleHolderChange is the reply to both and the `handle.changed` event.
+ * HandleHolderChange is the reply to both, the `handle.changed` event and the
+ * answer of POST /api/v1/handles/{slug}/claim and /api/v1/handles/{slug}/release,
+ * which have no request body.
  *
  * @generated from message workfort.sharkfin.v1.HandleHolderChange
  */
@@ -831,7 +835,9 @@ export const ListHandlesRequestSchema: GenMessage<ListHandlesRequest> = /*@__PUR
   messageDesc(file_workfort_sharkfin_v1_socket, 27);
 
 /**
- * ListHandlesResponse is its reply.
+ * ListHandlesResponse is its reply and the wrapper for GET
+ * /api/v1/handles[?all=true], which sends a bare array of Handle
+ * (docs/service-calls.md, "Bare arrays").
  *
  * @generated from message workfort.sharkfin.v1.ListHandlesResponse
  */
@@ -850,7 +856,8 @@ export const ListHandlesResponseSchema: GenMessage<ListHandlesResponse> = /*@__P
   messageDesc(file_workfort_sharkfin_v1_socket, 28);
 
 /**
- * Handle is a handle, or a mention group, and who has it.
+ * Handle is a handle, or a mention group, and who has it. It is also the answer
+ * of GET /api/v1/handles/{slug}.
  *
  * @generated from message workfort.sharkfin.v1.Handle
  */

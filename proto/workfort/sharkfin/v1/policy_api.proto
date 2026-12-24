@@ -1,0 +1,232 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// The access policy document of the chat server (source: Sharkfin
+// pkg/daemon/policy_handlers.go and pkg/policy). Every call needs the
+// manage_roles permission. This is not the shared contract of
+// workfort.policy.v1.
+//
+// REST (Sharkfin):
+//   GET  /api/v1/admin/policy            -> GetSharkfinPolicyResponse
+//   PUT  /api/v1/admin/policy            SetSharkfinPolicyRequest
+//                                        -> SetSharkfinPolicyResponse
+//   POST /api/v1/admin/policy/validate   ValidateSharkfinPolicyRequest
+//                                        -> ValidateSharkfinPolicyResponse
+//                                        (200, or 400 when not valid)
+//   POST /api/v1/admin/policy/import     ImportSharkfinPolicyRequest
+//                                        -> ImportSharkfinPolicyResponse (201)
+//   GET  /api/v1/admin/policy/revisions[?limit=]
+//                                        -> ListSharkfinPolicyRevisionsResponse
+//
+// Other errors are plain text. Versions are int64: ProtoJSON writes a string and
+// reads both the JSON number Sharkfin sends today and a string. Times are RFC
+// 3339 text, UTC.
+
+// SharkfinPolicy is a parsed policy. A principal is a subject, a username, a
+// name prefix ("worker-*"), "group:<name>", "team:<slug>" or "*" (everyone);
+// some sections take only some of these.
+message SharkfinPolicy {
+  // Members by group name: arrays of strings.
+  map<string, google.protobuf.ListValue> groups = 1;
+  repeated SharkfinPolicyChannelRule channels = 2;
+  // Public channels that no channel rule but "*" matches. Unset: the server's
+  // default.
+  SharkfinPolicyPublicChannels public_channels = 3;
+  repeated SharkfinPolicyHandleRule handles = 4;
+  SharkfinPolicyAutocomplete autocomplete = 5;
+  SharkfinPolicyWake wake = 6;
+  SharkfinPolicyPrompts prompts = 7;
+  // Who may message whom. Sharkfin leaves out an empty list as well, though in
+  // the document it differs from none: only teammates may message each other.
+  // policy_raw tells them apart.
+  repeated SharkfinPolicyDirectMessageRule dms = 8;
+  SharkfinPolicyDirectory directory = 9;
+}
+
+// SharkfinPolicyChannelRule gives principals access to channels.
+message SharkfinPolicyChannelRule {
+  // Glob of channel names.
+  string channel = 1;
+  repeated string read = 2;
+  repeated string write = 3;
+  // May make public links to files. manage includes it.
+  repeated string share = 4;
+  repeated string manage = 5;
+}
+
+// SharkfinPolicyPublicChannels gives principals access to public channels.
+message SharkfinPolicyPublicChannels {
+  repeated string read = 1;
+  repeated string write = 2;
+}
+
+// SharkfinPolicyHandleRule says who may claim handles.
+message SharkfinPolicyHandleRule {
+  // Glob of handles.
+  string handle = 1;
+  // Globs of usernames, or principals.
+  repeated string claim = 2;
+}
+
+// SharkfinPolicyAutocomplete leaves users out of @-mention suggestions.
+message SharkfinPolicyAutocomplete {
+  // Leave out whoever holds an exclusive handle.
+  bool hide_handle_holders = 1;
+  // Usernames, "group:<name>" or "type:<identity type>".
+  repeated string hide = 2;
+}
+
+// SharkfinPolicyWake says which messages wake offline users.
+message SharkfinPolicyWake {
+  // May read the wake stream.
+  repeated string subscribers = 1;
+  // Whose messages wake. Empty: nobody's.
+  repeated string callers = 2;
+  // Who may be woken. Empty: everyone.
+  repeated string targets = 3;
+}
+
+// SharkfinPolicyPrompts says who may resolve the questions of others.
+message SharkfinPolicyPrompts {
+  repeated string resolvers = 1;
+}
+
+// SharkfinPolicyDirectMessageRule lets principals message others.
+message SharkfinPolicyDirectMessageRule {
+  repeated string from = 1;
+  repeated string to = 2;
+}
+
+// SharkfinPolicyDirectory says who may see every user, handle and group.
+message SharkfinPolicyDirectory {
+  repeated string read = 1;
+}
+
+// GetSharkfinPolicyResponse is the answer of GET /api/v1/admin/policy.
+message GetSharkfinPolicyResponse {
+  // "db", "file" (read-only) or "none".
+  string source = 1;
+  // Path of the file. Only for "file".
+  string path = 2;
+  // 0 unless source is "db".
+  int64 version = 3;
+  // The document as it was written: JSON with comments.
+  string policy_raw = 4;
+  // Unset (null today) when there is none.
+  SharkfinPolicy policy = 5;
+  // Username. This and the next two only for "db".
+  string updated_by = 6;
+  string note = 7;
+  string created_at = 8;
+}
+
+// SetSharkfinPolicyRequest is the body of PUT /api/v1/admin/policy.
+message SetSharkfinPolicyRequest {
+  // The document: JSON, also with comments. Required.
+  string policy = 1;
+  // Why, for the list of revisions.
+  string note = 2;
+}
+
+// SetSharkfinPolicyResponse is the new revision.
+message SetSharkfinPolicyResponse {
+  // "db".
+  string source = 1;
+  int64 version = 2;
+  string updated_by = 3;
+  string note = 4;
+  string created_at = 5;
+}
+
+// ValidateSharkfinPolicyRequest is the body of POST
+// /api/v1/admin/policy/validate. Nothing is stored.
+message ValidateSharkfinPolicyRequest {
+  // The document: JSON, also with comments. Required.
+  string policy = 1;
+  // Checks to run against it. Sharkfin also reads an object with this list as
+  // its "tests"; this type has only the list.
+  repeated SharkfinPolicyTest tests = 2;
+}
+
+// SharkfinPolicyTest asks whether a caller may do something.
+message SharkfinPolicyTest {
+  string name = 1;
+  // The caller: a subject, a username or both, and the groups of the sign-in.
+  string subject = 2;
+  string username = 3;
+  repeated string groups = 4;
+  string channel_uuid = 5;
+  string channel = 6;
+  // The channel is public.
+  bool public = 7;
+  // "read", "write", "share", "manage", "wake_subscribe", "wake_trigger",
+  // "resolve_prompt", "dm" or "directory".
+  string action = 8;
+  // Username that gets the message. Only for "dm".
+  string target = 9;
+  // "allow" or "deny".
+  string expect = 10;
+}
+
+// ValidateSharkfinPolicyResponse is the answer, also with status 400.
+message ValidateSharkfinPolicyResponse {
+  // The document is valid and every test passed.
+  bool valid = 1;
+  // Why the document or the tests can't be read.
+  string error = 2;
+  // Unset with an error.
+  SharkfinPolicy policy = 3;
+  repeated SharkfinPolicyTestResult results = 4;
+  // Unset when no tests ran.
+  optional bool tests_passed = 5;
+}
+
+// SharkfinPolicyTestResult is the outcome of one test. Sharkfin writes the keys
+// as Go field names, which readers accept as json_name.
+message SharkfinPolicyTestResult {
+  string name = 1 [json_name = "Name"];
+  bool passed = 2 [json_name = "Passed"];
+  // "allow" or "deny", as is want.
+  string got = 3 [json_name = "Got"];
+  string want = 4 [json_name = "Want"];
+}
+
+// ImportSharkfinPolicyRequest is the body of POST /api/v1/admin/policy/import,
+// which stores a revision also while the policy comes from a file. The body may
+// be left out.
+message ImportSharkfinPolicyRequest {
+  // Empty: the policy in use.
+  string policy = 1;
+  string note = 2;
+}
+
+// ImportSharkfinPolicyResponse is the stored revision.
+message ImportSharkfinPolicyResponse {
+  // Where the policy in use comes from: "db" or "file".
+  string source = 1;
+  // The revision is in use. False while the policy comes from a file.
+  bool active_in_memory = 2;
+  int64 version = 3;
+  string updated_by = 4;
+  string note = 5;
+  string created_at = 6;
+}
+
+// SharkfinPolicyRevision is a stored revision, without its document.
+message SharkfinPolicyRevision {
+  int64 version = 1;
+  string updated_by = 2;
+  string note = 3;
+  string created_at = 4;
+}
+
+// ListSharkfinPolicyRevisionsResponse is the answer of GET
+// /api/v1/admin/policy/revisions.
+message ListSharkfinPolicyRevisionsResponse {
+  repeated SharkfinPolicyRevision revisions = 1;
+}
