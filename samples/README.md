@@ -184,6 +184,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/tool_grant.json` | `workfort.hive.v1.ToolGrant` (`PUT /v1/tool-accounts/{id}/grants/{agent_id}`, the answer) |
 | `hive/v1/list_tool_bindings_response.json` | `workfort.hive.v1.ListToolBindingsResponse` (`GET /v1/agents/me/tool-bindings`: two tools) |
 | `hive/v1/list_tool_bindings_response_empty.json` | `workfort.hive.v1.ListToolBindingsResponse` (no grant) |
+| `hive/v1/list_auto_switch_agents_response.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (`GET /v1/auto-switch/agents`: one agent on a listed account, one moved outside its list) |
+| `hive/v1/list_auto_switch_agents_response_empty.json` | `workfort.hive.v1.ListAutoSwitchAgentsResponse` (no agent has auto switch on) |
 | `hive/v1/resolve_candidates_response.json` | `workfort.hive.v1.ResolveCandidatesResponse` (`POST /v1/profiles/resolve-candidates`: one account with a credential share, one with a secret) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
 | `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |

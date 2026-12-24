@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// The agents Hive may switch between model accounts by itself:
+//
+//   GET /v1/auto-switch/agents  -> ListAutoSwitchAgentsResponse
+//
+// It needs agent:auto-switch or agent:manage, and lists only agents of teams
+// the caller holds it for. POST /v1/auto-switch, which starts a switch, is in
+// operations.proto (StartAutoSwitchRequest).
+
+// AutoSwitchTarget is one account in an agent's auto switch list.
+message AutoSwitchTarget {
+  string account = 1;
+  // The model listed for the account. Empty: none is listed.
+  string model = 2;
+  // A switch to this account can work now. Hive always sends it, false
+  // included. A missing value comes from an older Hive: treat it as usable.
+  optional bool usable = 3;
+  // Why the account isn't usable, as text for people. Empty when it is.
+  string reason = 4;
+}
+
+// AutoSwitchAgent is an agent with auto switch on.
+message AutoSwitchAgent {
+  // Agent ID.
+  string id = 1;
+  string name = 2;
+  // Current account and model.
+  string account = 3;
+  string model = 4;
+  // An unfinished account rollout includes this agent.
+  bool switching = 5;
+  // The current account is not in the agent's own auto switch list (it was
+  // moved outside the list by hand): leave the agent where it is. A missing
+  // value means false.
+  bool off_list = 6;
+  // The agent's auto switch list, best first.
+  repeated AutoSwitchTarget accounts = 7;
+}
+
+// ListAutoSwitchAgentsResponse is the body of GET /v1/auto-switch/agents.
+message ListAutoSwitchAgentsResponse {
+  // Left out of ProtoJSON when empty: no agent the caller may switch has auto
+  // switch on.
+  repeated AutoSwitchAgent agents = 1;
+}

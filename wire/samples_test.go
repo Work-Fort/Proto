@@ -136,6 +136,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range toolAccountSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range autoSwitchSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range routingSamples() {
 		samples[name] = msg
 	}
