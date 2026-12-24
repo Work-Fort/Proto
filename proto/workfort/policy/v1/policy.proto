@@ -821,11 +821,20 @@ message EvalPolicyRequest {
   //
   // When a bundle grant's own scope and its assignment's scope both name a
   // key, the grant counts only when one pattern matches everything the other
-  // does: the two are equal, or one of them is "*". Otherwise it doesn't
-  // count, even if some value matches both ("flow*" and "*-api" both match
-  // "flow-api"). So the answer can sometimes be "not allowed", or leave a
-  // principal out of "who may do X", when a matching resource exists. It is
-  // never "allowed" wrongly. To be sure, ask about the specific resource.
+  // does:
+  //   - the two are equal;
+  //   - one of them is "*"; or
+  //   - one is a literal value and the other matches it, as "flow*" matches
+  //     "flow-api". A literal value has nothing special in the service's own
+  //     pattern syntax: where "{a,b}" is a pattern, "{flow,hive}" is not a
+  //     literal. "self" isn't one either: it stands for the caller's own
+  //     resource. The match uses the same rules the service enforces with.
+  //
+  // Otherwise it doesn't count, even if some value matches both ("flow*" and
+  // "*-api" both match "flow-api"). So the answer can sometimes be "not
+  // allowed", or leave a principal out of "who may do X", when a matching
+  // resource exists. It is never "allowed" wrongly. To be sure, ask about the
+  // specific resource.
   bool anywhere = 8;
 }
 

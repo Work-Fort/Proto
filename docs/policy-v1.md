@@ -291,13 +291,21 @@ in canonical form.
   every grant that counts, with its scope. It works with each question above.
 - **`anywhere` with two patterns on the same key.** When a grant's own scope and
   its assignment's scope both name a key, the grant counts only when one pattern
-  matches everything the other does: the two are equal, or one of them is `*`.
-  Otherwise it doesn't count.
-  - **Limit:** `anywhere` can sometimes say "not allowed", or leave a principal
-    out of "who may do X", when a value matching both patterns exists. For
-    example, `flow*` and `*-api` both match `flow-api`, but the grant doesn't
-    count. It never says "allowed" wrongly. To be sure, ask about the specific
-    `resource`.
+  matches everything the other does. That is so in three cases; otherwise it
+  doesn't count:
+  - the two are equal;
+  - one of them is `*`;
+  - one is a literal value and the other matches it, as `flow*` matches
+    `flow-api`. A literal value has nothing special in the service's own pattern
+    syntax: where `{a,b}` is a pattern, `{flow,hive}` is not a literal. `self`
+    isn't one either: it stands for the caller's own resource, so `s*` doesn't
+    match it here. The match uses the same rules the service enforces with.
+
+  **Limit:** `anywhere` can sometimes say "not allowed", or leave a principal
+  out of "who may do X", when a value matching both patterns exists. For
+  example, `flow*` and `*-api` both match `flow-api`, but the grant doesn't
+  count. It never says "allowed" wrongly. To be sure, ask about the specific
+  `resource`.
 - **Explicit-only permissions.** "Who may do X" lists only principals of rules
   that name the permission. Every `GrantSource` for it is such a rule
   (`kind: "rule"`), never a wildcard rule, a bundle or the super-admin group. A
