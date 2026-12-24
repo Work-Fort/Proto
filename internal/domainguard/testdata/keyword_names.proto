@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+// Fixture: names that are also proto keywords. The parser must treat them as
+// names and still skip the real statements, even when those use product words.
+package workfort.nexus.v1;
+
+option go_package = "example.com/game";
+
+message KeywordNames {
+  option deprecated = true;
+  reserved 20 to 29;
+  reserved "game_id", "save_id";
+
+  string option = 1;
+  string reserved = 2;
+  string syntax = 3;
+  string edition = 4;
+  string package = 5;
+  string import = 6;
+  string extensions = 7;
+  string extend = 8;
+  map<string, string> message = 9;
+  repeated string rpc = 10 [deprecated = true];
+  oneof choice {
+    string service = 11;
+    string enum = 12;
+  }
+  // Declared last: a keyword name above must not hide it.
+  string player_id = 13;
+}
+
+enum KeywordValues {
+  option allow_alias = false;
+  reserved "GAME";
+
+  KEYWORD_VALUES_UNSPECIFIED = 0;
+  package = 1;
+  import = 2;
+  extend = 3;
+  KEYWORD_VALUES_GAME = 4;
+}

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+// Fixture: a known limit. An all-lowercase compound is one word, so the guard
+// does not see the product term in it. Only names that buf lint accepts are
+// split into words: lower_snake_case fields and CamelCase types.
+package workfort.nexus.v1;
+
+message LowercaseCompounds {
+  // Not caught.
+  string gameid = 1;
+  string savegame = 2;
+  // Caught: the same names, with word boundaries.
+  string game_id = 3;
+  string save_game = 4;
+}
+
+// Not caught.
+message Savegame {}
+
+// Caught.
+message SaveGame {}

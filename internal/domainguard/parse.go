@@ -104,9 +104,20 @@ func parse(src string) (*file, error) {
 		}
 		return i
 	}
+	// startsStatement reports whether the token at i opens a statement and is
+	// not itself a name there. Keywords are valid names in proto3: in
+	// "string option = 1;" the word follows a type, and in an enum's
+	// "package = 1;" it is followed by '='.
+	startsStatement := func(i int) bool {
+		if i > 0 && toks[i-1] != ";" && toks[i-1] != "{" && toks[i-1] != "}" {
+			return false
+		}
+		return len(stack) == 0 || i+1 >= len(toks) || toks[i+1] != "="
+	}
 	for i := 0; i < len(toks); i++ {
 		t := toks[i]
 		s := cur()
+		start := startsStatement(i)
 		switch {
 		case t == "}":
 			if len(stack) == 0 {
@@ -114,14 +125,15 @@ func parse(src string) (*file, error) {
 			}
 			stack = stack[:len(stack)-1]
 		case t == ";":
-		case t == "syntax" || t == "edition" || t == "option" || t == "reserved" || t == "extensions":
+		case start && (t == "option" || t == "reserved" || t == "extensions"),
+			start && s.kind == "file" && (t == "syntax" || t == "edition"):
 			i = skipStatement(i)
-		case t == "package":
+		case start && s.kind == "file" && t == "package":
 			if i+1 < len(toks) {
 				f.pkg = toks[i+1]
 			}
 			i = skipStatement(i)
-		case t == "import":
+		case start && s.kind == "file" && t == "import":
 			j := i + 1
 			if j < len(toks) && (toks[j] == "public" || toks[j] == "weak") {
 				j++
@@ -140,12 +152,12 @@ func parse(src string) (*file, error) {
 				stack = append(stack, scope{kind: t, path: p})
 			}
 			i += 2
-		case t == "extend":
+		case start && t == "extend":
 			for i < len(toks) && toks[i] != "{" {
 				i++
 			}
 			stack = append(stack, scope{kind: "other"})
-		case t == "rpc" && s.kind == "service" && i+1 < len(toks):
+		case start && t == "rpc" && s.kind == "service" && i+1 < len(toks):
 			name := toks[i+1]
 			f.decls = append(f.decls, decl{kind: "rpc", name: name, fqn: join(s.path, name)})
 			// Skip the signature, then either ';' or an option body.
