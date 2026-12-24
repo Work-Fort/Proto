@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Virtual networks and VPN status (source: Nexus
+// internal/infra/httpapi/networks.go and internal/domain/network.go). {id} is
+// an ID or a name.
+//
+// REST (Nexus):
+//   GET    /v1/networks              -> bare array of VirtualNetwork
+//   POST   /v1/networks              CreateVirtualNetworkRequest
+//                                    -> VirtualNetwork (201)
+//   GET    /v1/networks/{id}         -> VirtualNetwork
+//   PUT    /v1/networks/{id}/policy  SetVirtualNetworkPolicyRequest
+//                                    -> VirtualNetwork
+//   DELETE /v1/networks/{id}         no bodies
+//   POST   /v1/network/reset         no body -> VmOperationStatus (vm_api.proto)
+//   GET    /v1/vpn/status            -> VpnStatus
+//
+// The bare array becomes ListVirtualNetworksResponse (docs/service-calls.md,
+// "Bare arrays").
+
+// VirtualNetwork is an isolated network for VMs on one node.
+message VirtualNetwork {
+  string id = 1;
+  string node_id = 2;
+  string name = 3;
+  // IPv4 block, for example "10.89.1.0/24".
+  string cidr = 4;
+  string gateway = 5;
+  // Linux bridge on the node.
+  string bridge_name = 6;
+  // "none"; "vpc", closed to other networks but with outbound internet;
+  // "strict", only traffic inside the network and what the rules allow; or
+  // "sandbox", outbound public internet only.
+  string isolation = 7;
+  // The block is reachable over the node's VPN.
+  bool vpn_expose = 8;
+  repeated FirewallRule firewall_rules = 9;
+  // RFC 3339.
+  string created_at = 10;
+}
+
+// FirewallRule allows or denies traffic of a virtual network.
+message FirewallRule {
+  // Nexus sets it when it is empty.
+  string id = 1;
+  // Required: "ingress" or "egress".
+  string direction = 2;
+  // Required: "allow" or "deny".
+  string action = 3;
+  // Required key: "any", "tcp", "udp" or "icmp". Empty and "all" mean "any".
+  optional string protocol = 4;
+  // Only with tcp or udp; 0 for all ports.
+  int32 port = 5;
+  // Last port of a range that starts at port.
+  int32 port_end = 6;
+  // IPv4 block of the other side.
+  string cidr = 7;
+  // Virtual network of the other side.
+  string target_net_id = 8;
+  int32 priority = 9;
+  string description = 10;
+}
+
+// ListVirtualNetworksResponse is the wrapper that GET /v1/networks moves to.
+message ListVirtualNetworksResponse {
+  repeated VirtualNetwork networks = 1;
+}
+
+// CreateVirtualNetworkRequest is the body of POST /v1/networks. See
+// VirtualNetwork for the fields.
+message CreateVirtualNetworkRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  string cidr = 2;
+  // At most 15 characters.
+  string bridge_name = 3;
+  // Default "vpc".
+  string isolation = 4;
+  bool vpn_expose = 5;
+  repeated FirewallRule firewall_rules = 6;
+}
+
+// SetVirtualNetworkPolicyRequest is the body of PUT /v1/networks/{id}/policy.
+message SetVirtualNetworkPolicyRequest {
+  // Empty leaves it unchanged.
+  string isolation = 1;
+  // Replaced also when it is left out: that turns it off.
+  bool vpn_expose = 2;
+  // Replaced also when it is left out: that removes every rule.
+  repeated FirewallRule firewall_rules = 3;
+}
+
+// VpnStatus is the answer of GET /v1/vpn/status.
+message VpnStatus {
+  // "none" without a VPN.
+  string provider = 1;
+  bool connected = 2;
+  // Network interface on the node.
+  string interface = 3;
+  string node_ip = 4;
+  // IPv4 blocks that the node offers over the VPN.
+  repeated string advertised_routes = 5;
+  // Human-readable.
+  string detail = 6;
+}

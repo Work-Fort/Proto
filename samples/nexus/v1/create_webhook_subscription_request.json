@@ -1,0 +1,1 @@
+{"url":"https://example.com/hook","label_filter":["team","app=demo"],"events":["job.finished"],"owner":"alice"}

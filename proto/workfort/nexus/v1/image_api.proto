@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Container images of a node, and files kept as OCI artifacts (source: Nexus
+// scheduler/internal/infra/httpapi/images.go and cluster_control.go). The image
+// list, GET /v1/images, is ListImagesResponse in vm_api.proto. Times are RFC
+// 3339 text.
+//
+// REST (Nexus):
+//   POST /v1/images/pull         PullImageRequest -> ImagePullResult, or with
+//                                async ImageTask (202)
+//   POST /v1/images/sync         SyncImageRequest -> ImagePullResult, or with
+//                                async ImageTask (202)
+//   GET  /v1/images/tasks        -> ListImageTasksResponse
+//   GET  /v1/images/tasks/{id}   -> ImageTask
+//   POST /v1/artifacts/oci/push  PushOciArtifactRequest
+//                                -> PushOciArtifactResponse (201)
+//   POST /v1/artifacts/oci/pull  PullOciArtifactRequest
+//                                -> PullOciArtifactResponse
+
+// PullImageRequest is the body of POST /v1/images/pull.
+message PullImageRequest {
+  // Required: image reference.
+  string ref = 1;
+  // Answer 202 with a task instead of waiting.
+  bool async = 2;
+}
+
+// SyncImageRequest is the body of POST /v1/images/sync, which copies an image
+// from another node.
+message SyncImageRequest {
+  // Required: image reference.
+  string ref = 1;
+  // Required: name of the node to copy from.
+  string peer = 2;
+  // Cluster link to use. Empty lets Nexus choose.
+  string link = 3;
+  // Answer 202 with a task instead of waiting.
+  bool async = 4;
+}
+
+// ImagePullResult is an image that a node got.
+message ImagePullResult {
+  string ref = 1;
+  string id = 2;
+  // Where it came from: "registry", "import" or "peer:<node>".
+  string source = 3;
+  string pulled_at = 4;
+}
+
+// ImageTask is a pull or sync that runs in the background.
+message ImageTask {
+  string id = 1;
+  // "pull" or "sync".
+  string op = 2;
+  string ref = 3;
+  // Only for "sync".
+  string peer = 4;
+  string link = 5;
+  // "running", "done" or "failed".
+  string status = 6;
+  // Once it is done.
+  ImagePullResult result = 7;
+  // Why it failed.
+  string error = 8;
+  string started_at = 9;
+  // Empty while it runs.
+  string finished_at = 10;
+}
+
+// ListImageTasksResponse is the answer of GET /v1/images/tasks.
+message ListImageTasksResponse {
+  repeated ImageTask tasks = 1;
+}
+
+// PushOciArtifactRequest is the body of POST /v1/artifacts/oci/push. At most 16
+// MiB.
+message PushOciArtifactRequest {
+  string repo = 1;
+  string tag = 2;
+  repeated OciArtifactUpload files = 3;
+}
+
+// OciArtifactUpload is a file to push.
+message OciArtifactUpload {
+  string name = 1;
+  // Default "application/octet-stream".
+  string media_type = 2;
+  // Standard base64. Used instead of data when it is not empty.
+  string data_base64 = 3;
+  // The content as text.
+  string data = 4;
+}
+
+// PushOciArtifactResponse is the answer of POST /v1/artifacts/oci/push.
+message PushOciArtifactResponse {
+  // Digest of the manifest.
+  string digest = 1;
+}
+
+// PullOciArtifactRequest is the body of POST /v1/artifacts/oci/pull.
+message PullOciArtifactRequest {
+  string repo = 1;
+  // Tag or digest.
+  string ref = 2;
+}
+
+// PullOciArtifactResponse is the answer of POST /v1/artifacts/oci/pull.
+message PullOciArtifactResponse {
+  repeated OciArtifactFile files = 1;
+}
+
+// OciArtifactFile is a file of a pulled artifact.
+message OciArtifactFile {
+  string name = 1;
+  string media_type = 2;
+  // Bytes before base64. A JSON string in ProtoJSON.
+  int64 size = 3;
+  // Standard base64.
+  string data_base64 = 4;
+}

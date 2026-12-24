@@ -1,0 +1,632 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/nexus/v1/cloud.proto";
+import "workfort/nexus/v1/job_format.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// The settings that Nexus keeps in its database (source: Nexus
+// scheduler/internal/infra/httpapi/config_store.go, and the structs of
+// scheduler/internal/config and scheduler/internal/domain/cloud_pools.go). Every
+// change answers restart_required, although cloud_pools applies at once. Errors
+// are a workfort.common.v1.Problem.
+//
+// REST, under /v1/config:
+//   GET    ...                 -> NexusConfig
+//   POST   .../import          ImportNexusConfigRequest -> ImportNexusConfigResponse
+//   GET    .../tools           -> ListToolConfigsResponse
+//   PUT    .../tools/{name}    ToolConfig -> PutNamedConfigResponse
+//   DELETE .../tools/{name}    -> DeleteNamedConfigResponse
+//   GET    .../engines         -> ListEngineConfigsResponse
+//   PUT    .../engines/{name}  EngineConfig -> PutNamedConfigResponse
+//   DELETE .../engines/{name}  -> DeleteNamedConfigResponse
+//   GET    .../<section>       -> the section
+//   PUT    .../<section>       the section -> PutConfigSectionResponse
+//
+// Sections: baseline (BaselineConfig), builds (BuildsConfig), cloud_pools (object
+// of pool name to CloudPoolConfig), cluster (ClusterConfig), cluster-links (bare
+// array of ClusterLinkPairConfig), gpu-clocks (GpuClocksConfig), listen (bare array
+// of strings), memory (MemoryConfig) and peers (PeersConfig). A PUT replaces the
+// whole section. A section that is not set is an empty object or array, or
+// {"driver":"none"} for gpu-clocks.
+//
+// The three sections whose JSON root is not a fixed object become CloudPoolsConfig,
+// ClusterLinksConfig and ListenConfig (docs/service-calls.md, "Bare arrays" and
+// "Keys named after data").
+//
+// Nexus stores a body as it came, so an answer may have keys that are not here, and
+// numbers written by hand. Durations and int64 fields that are written with these
+// types are JSON strings: Nexus must read with them before a client writes with
+// them.
+
+// NexusConfig is every setting in the database.
+message NexusConfig {
+  map<string, ToolConfig> tools = 1;
+  map<string, EngineConfig> engines = 2;
+  // List of ClusterLinkPairConfig. Empty: no links, whatever the config file says.
+  // Unset: the config file's.
+  google.protobuf.ListValue cluster_links = 3;
+  BaselineConfig baseline = 4;
+  GpuClocksConfig gpu_clocks = 5;
+  ClusterConfig cluster = 6;
+  PeersConfig peers = 7;
+  // Addresses, as in ListenConfig.
+  repeated string listen = 8;
+  BuildsConfig builds = 9;
+  MemoryConfig memory = 10;
+  // By pool name.
+  map<string, CloudPoolConfig> cloud_pools = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+// ImportNexusConfigRequest is the body of POST /v1/config/import: the fields of
+// NexusConfig without updated_at.
+message ImportNexusConfigRequest {
+  map<string, ToolConfig> tools = 1;
+  map<string, EngineConfig> engines = 2;
+  // As in NexusConfig.
+  google.protobuf.ListValue cluster_links = 3;
+  BaselineConfig baseline = 4;
+  GpuClocksConfig gpu_clocks = 5;
+  ClusterConfig cluster = 6;
+  PeersConfig peers = 7;
+  repeated string listen = 8;
+  BuildsConfig builds = 9;
+  MemoryConfig memory = 10;
+  map<string, CloudPoolConfig> cloud_pools = 11;
+  // Replace everything: what is not in the request is removed. False: only add,
+  // and refuse what is set already.
+  bool overwrite = 12;
+}
+
+// ImportNexusConfigResponse is the answer of POST /v1/config/import.
+message ImportNexusConfigResponse {
+  NexusConfig config = 1;
+  bool restart_required = 2;
+}
+
+// ListToolConfigsResponse is the answer of GET /v1/config/tools.
+message ListToolConfigsResponse {
+  // By name.
+  map<string, ToolConfig> tools = 1;
+}
+
+// ListEngineConfigsResponse is the answer of GET /v1/config/engines.
+message ListEngineConfigsResponse {
+  // By name.
+  map<string, EngineConfig> engines = 1;
+}
+
+// PutNamedConfigResponse is the answer of PUT /v1/config/tools/{name} and
+// /v1/config/engines/{name}.
+message PutNamedConfigResponse {
+  string name = 1;
+  bool restart_required = 2;
+}
+
+// DeleteNamedConfigResponse is the answer of DELETE /v1/config/tools/{name} and
+// /v1/config/engines/{name}.
+message DeleteNamedConfigResponse {
+  // Name of the tool or engine.
+  string deleted = 1;
+  bool restart_required = 2;
+}
+
+// PutConfigSectionResponse is the answer of PUT /v1/config/<section>.
+message PutConfigSectionResponse {
+  // With underscores, for example "gpu_clocks".
+  string section = 1;
+  bool restart_required = 2;
+}
+
+// ClusterLinksConfig wraps the cluster-links section.
+message ClusterLinksConfig {
+  repeated ClusterLinkPairConfig links = 1;
+}
+
+// ListenConfig wraps the listen section.
+message ListenConfig {
+  // "host:port". The first is the main one. Empty: the config file's.
+  repeated string addresses = 1;
+}
+
+// CloudPoolsConfig wraps the cloud_pools section.
+message CloudPoolsConfig {
+  // By pool name.
+  map<string, CloudPoolConfig> pools = 1;
+}
+
+// ToolConfig is a tool that jobs may run. JobTool shows it to clients.
+message ToolConfig {
+  // Command that a step's arguments are added to.
+  repeated string argv = 1;
+  string cwd = 2;
+  map<string, string> env = 3;
+  repeated string subcommands = 4;
+  // Flag that Nexus sets itself to the kind of value it gets.
+  map<string, string> inject = 5;
+  // Flags that a job may not pass.
+  repeated string forbid = 6;
+  // Flag to an array of the only values (strings) allowed.
+  map<string, google.protobuf.ListValue> restrict = 7;
+  // Restricted flags may be left out.
+  bool restrict_optional = 8;
+  // Every flag of the tool. Empty: not known.
+  repeated string flags = 9;
+  // Flags allowed by exact name although they look like a reserved flag.
+  repeated string allow = 10;
+  // The tool uses the model server. Unset: true.
+  optional bool needs_server = 11;
+  // How a graceful pause reaches the tool: "progress" (default) or "file".
+  string pause = 12;
+  // How long to wait for a pause by file: a Go duration as text ("30s"), or a
+  // number of nanoseconds.
+  google.protobuf.Value pause_wait = 13;
+  bool builds_images = 14;
+  // The tool continues where it stopped.
+  bool resumable = 15;
+  // The tool can be stopped at any time without losing work. Unset: Nexus decides
+  // by the tool.
+  optional bool reentrant = 16;
+  // 0: never counts as stalled. Unset: the daemon's setting.
+  optional double stall_minutes = 17;
+  // Exit codes that park the job instead of failing it.
+  repeated int32 yield_exits = 18;
+  // Resources that must be ready before a step starts.
+  repeated string requires = 19;
+}
+
+// EngineConfig is an engine that jobs may run instead of the model server.
+// JobEngine shows it to clients.
+message EngineConfig {
+  // Empty: the name in the path, with "-" for "_".
+  string name = 1;
+  // How a job's settings reach the engine: "flags" (default), "env" or
+  // "config_file".
+  string params = 2;
+  // Command in the container; "{port}" is container_port.
+  repeated string command = 3;
+  // Name of the systemd unit it runs as.
+  string unit = 4;
+  // Local repository of the image; a job names the tag.
+  string image_name = 5;
+  // Directory with the models on the host and in the container.
+  string models_root_host = 6;
+  string container_models = 7;
+  int32 container_port = 8;
+  string network = 9;
+  // Arguments for the container: ports, devices and others.
+  repeated string publish = 10;
+  repeated string devices = 11;
+  repeated string extra_run_args = 12;
+  // "tcp": a connection is enough. Empty: HTTP on health_path.
+  string health_check = 13;
+  // Unset: "/health". Empty: health_check is "tcp".
+  optional string health_path = 14;
+  // 1 to 120. Unset: 20.
+  optional double health_timeout_min = 15;
+  // 1 to 600 seconds. Unset: 30.
+  optional int32 stop_timeout_s = 16;
+  string container_prefix = 17;
+  repeated string allowed_flags = 18;
+  // Flags whose value is a model path.
+  repeated string model_flags = 19;
+  // "host:port" values that a job may pick for remote workers.
+  repeated string allowed_rpc_peers = 20;
+  // Flag to an array of the lowest and highest integer allowed.
+  map<string, google.protobuf.ListValue> flag_ranges = 21;
+  // For params "env": variable to the rule for its value.
+  map<string, EngineValueRule> allowed_env = 22;
+  // Names never allowed; "*" at the end is a prefix.
+  repeated string forbidden_env = 23;
+  // Variables whose value is a path in the job's models directory.
+  repeated string env_path_vars = 24;
+  // For params "config_file", up to config_path_keys.
+  EngineConfigFileConfig config_file = 25;
+  // Defaults, with any keys.
+  google.protobuf.Struct config_base = 26;
+  // Dotted path, where "*" is any one part, to the rule for its value.
+  map<string, EngineValueRule> allowed_config = 27;
+  // Paths whose value is a path in the job's models directory.
+  repeated string config_path_keys = 28;
+  // "root" (all models, the default) or "job_dir" (the job's models_dir).
+  string models_mount = 29;
+  // Only for "job_dir".
+  repeated EngineMountConfig extra_mounts = 30;
+  // "worker": only another machine's lease starts it, never a job.
+  string role = 31;
+  // Of a worker. 0: container_port.
+  int32 health_port = 32;
+  // For an engine that needs a worker on another machine.
+  EngineWorkerConfig worker = 33;
+}
+
+// EngineConfigFileConfig is the file that the engine reads its settings from.
+message EngineConfigFileConfig {
+  // In the container.
+  string container_path = 1;
+  string format = 2;
+}
+
+// EngineValueRule is the rule for a value that a job sets. Set exactly one.
+message EngineValueRule {
+  // Regular expression for the whole value, from "^" to "$".
+  string pattern = 1;
+  // Lowest and highest integer.
+  repeated int64 range = 2;
+  bool positive_number = 3;
+  // Strings, numbers or booleans.
+  google.protobuf.ListValue enum = 4;
+}
+
+// EngineMountConfig is one more read-only mount.
+message EngineMountConfig {
+  // Relative to the job's models directory.
+  string from = 1;
+  // In the container.
+  string to = 2;
+}
+
+// EngineWorkerConfig says where an engine's worker runs.
+message EngineWorkerConfig {
+  // Name of a peer, or a label selector that matches exactly one.
+  string peer = 1;
+  string peer_selector = 2;
+  // Engine that runs on the peer.
+  string engine = 3;
+  int32 port = 4;
+  // Flag that gets the worker's address.
+  string flag = 5;
+  EngineAttachCheck attached_when = 6;
+}
+
+// EngineAttachCheck checks in the logs that the engine uses its worker.
+message EngineAttachCheck {
+  // Regular expressions.
+  string head_log_not_matches = 1;
+  string worker_log_matches = 2;
+  int32 within_s = 3;
+}
+
+// BaselineConfig is the model server that runs when no job does. 0 or empty:
+// Nexus's default.
+message BaselineConfig {
+  // SHA-256 of the unit file.
+  string unit_sha256 = 1;
+  // Whether Nexus runs a model server at all. Unset: Nexus decides by the other
+  // settings.
+  optional bool manage = 2;
+  int32 total_slots = 3;
+  int32 n_ctx = 4;
+  // As in EngineConfig.
+  string models_root_host = 5;
+  string container_models = 6;
+}
+
+// GpuClocksConfig lets jobs set the GPU's clocks.
+message GpuClocksConfig {
+  // "none" (default), "external" or, for tests, "fake".
+  string driver = 1;
+  // Seconds to wait after the clocks are set. Unset: 2.
+  optional int32 settle_seconds = 2;
+  // Unset: 10.
+  optional int32 verify_seconds = 3;
+  GpuClocksHelperConfig external = 4;
+}
+
+// GpuClocksHelperConfig is the program that sets the clocks.
+message GpuClocksHelperConfig {
+  string helper = 1;
+  string device = 2;
+  // "sudo" (default) or "none".
+  string sudo = 3;
+  // Clock domains that jobs may not set.
+  repeated string fixed_domains = 4;
+}
+
+// ClusterConfig is the node's part in a cluster.
+message ClusterConfig {
+  // "head" or "member".
+  string role = 1;
+  // Peers that the head places jobs on.
+  repeated string members = 2;
+  // Seconds between two looks at the members. 0: 5.
+  int32 poll_s = 3;
+  // All builds go to the cluster's queue.
+  bool place_builds = 4;
+  // Minutes after which a job may wait in a member's lane. 0: never. Unset: 10.
+  optional int32 aged_min = 5;
+  // Minutes that a cluster job waits for running jobs. 0: 120.
+  int32 drain_max_min = 6;
+  // A cluster job pauses preemptible builds.
+  bool preempt_builds = 7;
+  // Empty: the cluster-links section, or else the config file's.
+  repeated ClusterLinkPairConfig links = 8;
+  ConsensusConfig consensus = 9;
+  // Taints that the node starts with.
+  repeated NodeTaintConfig taints = 10;
+  // The node comes and goes: it never votes or leads.
+  bool ephemeral = 11;
+  // A drain also moves containers.
+  bool evict_containers = 12;
+  LinkFailoverConfig link_failover = 13;
+}
+
+// ClusterLinkPairConfig is the network between two machines.
+message ClusterLinkPairConfig {
+  // Two names. The arrays of ClusterLinkConfig have the same order.
+  repeated string machines = 1;
+  repeated ClusterLinkConfig links = 2;
+}
+
+// ClusterLinkConfig is one connection of a pair. MachineLink shows it with its
+// health now.
+message ClusterLinkConfig {
+  string name = 1;
+  repeated string addresses = 2;
+  string subnet = 3;
+  repeated string macs = 4;
+  repeated string rdma_pci_addrs = 5;
+  repeated string rdma_node_guids = 6;
+  // "healthy" (default), "degraded" or "down".
+  string health = 7;
+  // 0: 1.
+  int32 rails = 8;
+  // Measured rates. Unset: not measured.
+  optional double rdma_gbps = 9;
+  optional double ip_gbps = 10;
+  // Date or time.
+  string measured_at = 11;
+}
+
+// ConsensusConfig is the election of the cluster's leader.
+message ConsensusConfig {
+  bool enabled = 1;
+  string node_id = 2;
+  // "voter", "witness" or "non_voter".
+  string role = 3;
+  string state_dir = 4;
+  int32 tick_ms = 5;
+  repeated ConsensusPeerConfig peers = 6;
+  ClusterVipConfig vip = 7;
+  // Join a cluster that exists instead of starting one from peers.
+  bool join = 8;
+}
+
+// ConsensusPeerConfig is a node that takes part.
+message ConsensusPeerConfig {
+  string id = 1;
+  // As in ConsensusConfig.
+  string role = 2;
+  string address = 3;
+  repeated string fallback_addresses = 4;
+  // 0: Nexus finds it.
+  uint64 raft_id = 5;
+}
+
+// ClusterVipConfig is the shared address that the leader takes.
+message ClusterVipConfig {
+  bool enabled = 1;
+  string cidr = 2;
+  string interface = 3;
+}
+
+// NodeTaintConfig is a MachineTaint in the config.
+message NodeTaintConfig {
+  string key = 1;
+  string value = 2;
+  // "NoSchedule", "PreferNoSchedule" or "NoExecute".
+  string effect = 3;
+}
+
+// LinkFailoverConfig moves the traffic to a fallback link when the main one fails.
+message LinkFailoverConfig {
+  bool enabled = 1;
+  string primary_interface = 2;
+  int32 poll_ms = 3;
+  int32 probe_timeout_ms = 4;
+  // What happens when a node that comes and goes leaves or returns. Unset: Nexus's
+  // default.
+  optional bool evacuate_on_undock = 5;
+  optional bool uncordon_on_redock = 6;
+}
+
+// PeersConfig is the other Nexus daemons that this one knows. What is unset stays
+// as in the config file, so the lists are ListValue: an empty one clears.
+message PeersConfig {
+  optional bool allow_write = 1;
+  // List of strings: addresses whose requests for workers are accepted.
+  google.protobuf.ListValue accept_workers_from = 2;
+  WorkerLeaseConfig lease = 3;
+  // List of PeerConfig.
+  google.protobuf.ListValue list = 4;
+}
+
+// WorkerLeaseConfig is the timing of a lease on a peer. 0: the default. Unset:
+// as in the config file.
+message WorkerLeaseConfig {
+  optional int32 ttl_s = 1;
+  optional int32 heartbeat_s = 2;
+  optional double grant_wait_min = 3;
+  optional double retry_window_min = 4;
+  optional int32 link_timeout_s = 5;
+}
+
+// PeerConfig is another Nexus daemon.
+message PeerConfig {
+  string name = 1;
+  string url = 2;
+  repeated string fallback_urls = 3;
+  // Its address on the private link, without a port.
+  string link = 4;
+  // As in ConsensusConfig.
+  string role = 5;
+  int32 worker_port = 6;
+  map<string, string> labels = 7;
+}
+
+// BuildsConfig is how the node runs builds. 0: Nexus's default.
+message BuildsConfig {
+  string workspace_root = 1;
+  // Builds that may run at once.
+  int32 slots = 2;
+  optional bool keep_workspaces = 3;
+  int32 retention_days = 4;
+  double max_artifacts_gib = 5;
+  // Clients may download artifacts.
+  bool serve_artifacts = 6;
+  // "main" or "background": their jobs are quiet unless they say otherwise.
+  repeated string quiet_lanes = 7;
+  // API root and client certificate for uploads of web bundles. Unset
+  // certificate: the daemon's own.
+  string combine_bundle_url = 8;
+  ClientCertificateFiles combine_bundle_tls = 9;
+  // By name.
+  map<string, BuildProfileConfig> profiles = 10;
+}
+
+// ClientCertificateFiles are paths on the node, never the contents.
+message ClientCertificateFiles {
+  string cert_file = 1;
+  string key_file = 2;
+  // Checks the server's certificate.
+  string ca_file = 3;
+}
+
+// BuildProfileConfig is a build that jobs may run. JobBuildProfile shows it to
+// clients, without commands, environment and secrets.
+message BuildProfileConfig {
+  // Name to URL.
+  map<string, string> repos = 1;
+  // Regular expressions for a URL that a job gives itself.
+  repeated string repo_patterns = 2;
+  repeated string refs = 3;
+  map<string, JobBuildParam> params = 4;
+  repeated BuildStepConfig steps = 5;
+  string image = 6;
+  // Container runtime, or "cloud:<pool>".
+  string runtime = 7;
+  repeated string volumes = 8;
+  string isolation = 9;
+  repeated string allow = 10;
+  // "gpu", "npu" or "rdma".
+  repeated string devices = 11;
+  // What the machine must have.
+  repeated string capabilities = 12;
+  // Empty (the runtime's default) or "none".
+  string network = 13;
+  map<string, string> env = 14;
+  // Command that every step's command is added to.
+  repeated string wrapper = 15;
+  // Patterns of the files to keep.
+  repeated string artifacts = 16;
+  // For one file, and for all of a job.
+  int32 max_artifact_mib = 17;
+  int32 max_job_artifacts_mib = 18;
+  int32 memory_gib = 19;
+  int32 timeout_min = 20;
+  // Times a build is placed again after its machine failed. Unset: 1.
+  optional int32 retries = 21;
+  // A cluster job may pause the build.
+  bool preemptible = 22;
+  // "idle", or 1 to 10000 as text.
+  string cpu_weight = 23;
+  int32 io_weight = 24;
+  // Only for runtime "cloud:<pool>", from here on.
+  int32 cpus = 25;
+  int32 disk_gib = 26;
+  int32 gpus = 27;
+  string arch = 28;
+  // Variable to the name of a secret at the provider, never the secret.
+  map<string, string> secrets = 29;
+}
+
+// BuildStepConfig is a command of a build.
+message BuildStepConfig {
+  string name = 1;
+  repeated string argv = 2;
+}
+
+// MemoryConfig is the node's memory that jobs and builds claim.
+message MemoryConfig {
+  double capacity_gib = 1;
+  // Never claimed.
+  double reserved_gib = 2;
+  // Claimed by the baseline model server.
+  double baseline_gib = 3;
+  MemoryPoolsConfig pools = 4;
+}
+
+// MemoryPoolsConfig is the most that each kind may claim. 0: no limit of its own.
+message MemoryPoolsConfig {
+  double models = 1;
+  double builds = 2;
+}
+
+// CloudPoolConfig is a cloud pool. Nexus refuses unknown keys. It has no
+// credentials: account names an account in the node's config file. CloudPool shows
+// it to clients.
+message CloudPoolConfig {
+  string account = 1;
+  // "aws-batch".
+  string provider = 2;
+  int32 max_concurrent = 3;
+  int32 max_job_minutes = 4;
+  // 0: 30.
+  int32 max_queue_minutes = 5;
+  // For one job.
+  CloudPoolLimits limits = 6;
+  repeated string device_classes = 7;
+  // "amd64" or "arm64". Empty: "amd64".
+  repeated string architectures = 8;
+  // Images that jobs may use.
+  repeated string image_prefixes = 9;
+  // Secrets that build profiles may name.
+  repeated string secret_ref_prefixes = 10;
+  // Image that copies the sources and results, pinned by digest.
+  string stager_image = 11;
+  CloudPoolStagingConfig staging = 12;
+  // Seconds. 0: 10, and 180.
+  int32 poll_seconds = 13;
+  int32 adopt_wait_seconds = 14;
+  // Needed for daily_budget.
+  CloudPoolPrice price = 15;
+  // On the estimated cost. 0: none.
+  double daily_budget = 16;
+  CloudPoolAwsBatchConfig aws_batch = 17;
+}
+
+// CloudPoolStagingConfig is where tasks get their sources and put their results.
+message CloudPoolStagingConfig {
+  // "s3".
+  string kind = 1;
+  string bucket = 2;
+  string prefix = 3;
+  // Minutes that a signed URL is valid. 0: 240.
+  int32 url_ttl_min = 4;
+}
+
+// CloudPoolPrice is only used for estimates.
+message CloudPoolPrice {
+  // ISO 4217.
+  string currency = 1;
+  double vcpu_hour = 2;
+  double gib_hour = 3;
+  double gpu_hour = 4;
+}
+
+// CloudPoolAwsBatchConfig is for provider "aws-batch".
+message CloudPoolAwsBatchConfig {
+  string job_queue = 1;
+  // "fargate" or "ec2".
+  string platform = 2;
+  string execution_role_arn = 3;
+  string job_role_arn = 4;
+  string log_group = 5;
+  bool assign_public_ip = 6;
+  map<string, string> tags = 7;
+}

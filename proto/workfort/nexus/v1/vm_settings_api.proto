@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Changing a VM's settings and moving it to another node (source: Nexus
+// internal/infra/httpapi/handler.go). Vm and the other VM bodies are in
+// vm_api.proto. {id} is an ID or a name.
+//
+// REST (Nexus):
+//   PATCH /v1/vms/{id}                 UpdateVmRequest -> Vm
+//   PUT   /v1/vms/{id}/env             ReplaceVmEnvRequest -> Vm
+//   PUT   /v1/vms/{id}/health-check    SetVmHealthCheckRequest -> Vm
+//   PUT   /v1/vms/{id}/resources       SetVmResourcesRequest -> Vm
+//   PUT   /v1/vms/{id}/restart-policy  SetVmRestartPolicyRequest -> Vm
+//   PUT   /v1/vms/{id}/shares          ReplaceVmSharesRequest -> Vm
+//   PUT   /v1/vms/{id}/tags            ReplaceVmTagsRequest -> Vm
+//   POST  /v1/vms/{id}/sync-shell      no body -> Vm
+//   POST  /v1/vms/{id}/migrate         MigrateVmRequest -> MigratedWorkload
+
+// UpdateVmRequest is the body of PATCH /v1/vms/{id}. Missing fields stay as
+// they are.
+message UpdateVmRequest {
+  // For example "20G". Must be larger than the current size.
+  string root_size = 1;
+  // Default shell for console sessions.
+  optional string shell = 2;
+  // At most 3600; 0 means 10.
+  optional int32 stop_grace_sec = 3;
+  // Identity that runs inside the VM, which then may not stop, change or
+  // delete it. Empty clears it.
+  optional string runs_as = 4;
+}
+
+// ReplaceVmEnvRequest is the body of PUT /v1/vms/{id}/env.
+message ReplaceVmEnvRequest {
+  // Required: the whole environment, names to strings. An empty object removes
+  // every variable. A Struct, because an empty map would not be sent. May
+  // contain secrets: never log it.
+  google.protobuf.Struct env = 1;
+}
+
+// SetVmHealthCheckRequest is the body of PUT /v1/vms/{id}/health-check. It
+// replaces the whole check. Fields 1 to 9 are those of VmHealthCheck.
+message SetVmHealthCheckRequest {
+  // Set http or command.
+  VmHttpHealthCheck http = 1;
+  repeated string command = 2;
+  // Exit codes of command that count as failures; empty: all but 126 and 127.
+  repeated int32 failure_exit_codes = 3;
+  int32 interval_sec = 4;
+  int32 timeout_sec = 5;
+  int32 start_period_sec = 6;
+  int32 failure_threshold = 7;
+  int32 timeout_threshold_sec = 8;
+  int32 max_restarts = 9;
+  // Removes the check. Refused together with any other field.
+  bool disabled = 10;
+}
+
+// SetVmResourcesRequest is the body of PUT /v1/vms/{id}/resources. The VM must
+// be stopped. Missing fields stay as they are; 0 means no limit.
+message SetVmResourcesRequest {
+  optional int32 cores = 1;
+  // Give memory_mib or memory_gib; with both they must agree.
+  optional int32 memory_mib = 2;
+  optional int32 memory_gib = 3;
+}
+
+// SetVmRestartPolicyRequest is the body of PUT /v1/vms/{id}/restart-policy.
+message SetVmRestartPolicyRequest {
+  // Required: "none", "on-boot" or "always".
+  string restart_policy = 1;
+  // Required: "immediate", "backoff" or "fixed".
+  string restart_strategy = 2;
+  // Tries in a row before giving up, under "always"; 0 for no limit. Setting it
+  // forgets the tries so far. Unset leaves it unchanged.
+  optional int32 restart_max_tries = 3;
+}
+
+// ReplaceVmSharesRequest is the body of PUT /v1/vms/{id}/shares. The VM must be
+// stopped.
+message ReplaceVmSharesRequest {
+  // Required: all host shares as strings, <share> or <share>/<subpath>. An empty
+  // list detaches all but the shares that Nexus attaches to every VM. A
+  // ListValue, because an empty repeated field would not be sent.
+  google.protobuf.ListValue shares = 1;
+}
+
+// ReplaceVmTagsRequest is the body of PUT /v1/vms/{id}/tags.
+message ReplaceVmTagsRequest {
+  // Required: all tags as strings, at most 20. An empty list removes them. A
+  // ListValue, because an empty repeated field would not be sent.
+  google.protobuf.ListValue tags = 1;
+}
+
+// MigrateVmRequest is the body of POST /v1/vms/{id}/migrate. The answer comes
+// when the move is done, which takes as long as sending the VM's data.
+message MigrateVmRequest {
+  // Name of a configured cluster peer.
+  string target_node = 1;
+  // Base URL of the destination, instead of a configured peer's.
+  string target_url = 2;
+  // Start the VM on the destination if it was running. Unset means true.
+  optional bool start = 3;
+}
+
+// MigratedWorkload is a VM that was moved to another node.
+message MigratedWorkload {
+  // ID on the source node.
+  string id = 1;
+  string name = 2;
+  string from_node = 3;
+  string to_node = 4;
+  bool was_running = 5;
+  // ID on the destination.
+  string new_id = 6;
+  // Why the move failed.
+  string error = 7;
+  // The VM moved, but removing the source's copy of it or its drives failed.
+  string cleanup_error = 8;
+}

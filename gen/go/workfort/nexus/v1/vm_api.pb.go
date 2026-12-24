@@ -3260,9 +3260,12 @@ type NodeMemoryClaims struct {
 	Builds    int32   `protobuf:"varint,6,opt,name=builds,proto3" json:"builds,omitempty"`
 	BuildsGib float64 `protobuf:"fixed64,7,opt,name=builds_gib,json=buildsGib,proto3" json:"builds_gib,omitempty"`
 	// Held by kept workspaces.
-	KeptGib       float64 `protobuf:"fixed64,8,opt,name=kept_gib,json=keptGib,proto3" json:"kept_gib,omitempty"`
-	Workspaces    int32   `protobuf:"varint,9,opt,name=workspaces,proto3" json:"workspaces,omitempty"`
-	FreeGib       float64 `protobuf:"fixed64,10,opt,name=free_gib,json=freeGib,proto3" json:"free_gib,omitempty"`
+	KeptGib    float64 `protobuf:"fixed64,8,opt,name=kept_gib,json=keptGib,proto3" json:"kept_gib,omitempty"`
+	Workspaces int32   `protobuf:"varint,9,opt,name=workspaces,proto3" json:"workspaces,omitempty"`
+	FreeGib    float64 `protobuf:"fixed64,10,opt,name=free_gib,json=freeGib,proto3" json:"free_gib,omitempty"`
+	// Most that main-lane jobs and builds may claim. 0: no such pool.
+	ModelsPoolGib float64 `protobuf:"fixed64,11,opt,name=models_pool_gib,json=modelsPoolGib,proto3" json:"models_pool_gib,omitempty"`
+	BuildsPoolGib float64 `protobuf:"fixed64,12,opt,name=builds_pool_gib,json=buildsPoolGib,proto3" json:"builds_pool_gib,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3363,6 +3366,20 @@ func (x *NodeMemoryClaims) GetWorkspaces() int32 {
 func (x *NodeMemoryClaims) GetFreeGib() float64 {
 	if x != nil {
 		return x.FreeGib
+	}
+	return 0
+}
+
+func (x *NodeMemoryClaims) GetModelsPoolGib() float64 {
+	if x != nil {
+		return x.ModelsPoolGib
+	}
+	return 0
+}
+
+func (x *NodeMemoryClaims) GetBuildsPoolGib() float64 {
+	if x != nil {
+		return x.BuildsPoolGib
 	}
 	return 0
 }
@@ -3758,7 +3775,7 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x06memory\x18\r \x01(\v2#.workfort.nexus.v1.NodeMemoryClaimsR\x06memory\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb3\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x83\x03\n" +
 	"\x10NodeMemoryClaims\x12!\n" +
 	"\fcapacity_gib\x18\x01 \x01(\x01R\vcapacityGib\x12!\n" +
 	"\freserved_gib\x18\x02 \x01(\x01R\vreservedGib\x12\x1d\n" +
@@ -3774,7 +3791,9 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"workspaces\x18\t \x01(\x05R\n" +
 	"workspaces\x12\x19\n" +
 	"\bfree_gib\x18\n" +
-	" \x01(\x01R\afreeGib\"I\n" +
+	" \x01(\x01R\afreeGib\x12&\n" +
+	"\x0fmodels_pool_gib\x18\v \x01(\x01R\rmodelsPoolGib\x12&\n" +
+	"\x0fbuilds_pool_gib\x18\f \x01(\x01R\rbuildsPoolGib\"I\n" +
 	"\x15ReplayWebhookResponse\x12\x18\n" +
 	"\awebhook\x18\x01 \x01(\tR\awebhook\x12\x16\n" +
 	"\x06queued\x18\x02 \x01(\x05R\x06queuedB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"

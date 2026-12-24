@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Build groups: the tasks of a repository as jobs that run on several machines
+// (source: Nexus scheduler/internal/infra/httpapi/cluster_control.go and
+// scheduler/internal/domain/job_group.go).
+//
+// REST (Nexus scheduler):
+//   POST /v1/build-groups/plan  PlanBuildGroupRequest
+//                               -> PlanBuildGroupResponse (201)
+//   GET  /v1/build-groups/{id}  -> BuildGroupSummary
+
+// PlanBuildGroupRequest asks for the jobs of a group.
+message PlanBuildGroupRequest {
+  // Required, like repo_url and commit.
+  string group_id = 1;
+  string owner = 2;
+  string repo_url = 3;
+  string commit = 4;
+  string toolchain_image = 5;
+  // Directory on the node to read the tasks from. Only used without tasks.
+  string dir = 6;
+  repeated BuildGroupTask tasks = 7;
+  // Only these tasks and the ones they depend on. Empty: all.
+  repeated string target_tasks = 8;
+}
+
+// BuildGroupTask is a task as its repository defines it.
+message BuildGroupTask {
+  string name = 1;
+  string description = 2;
+  string file = 3;
+  // Tasks to run before it, after it, and before it only if they run anyway.
+  repeated string depends = 4;
+  repeated string depends_post = 5;
+  repeated string wait_for = 6;
+  BuildGroupTaskOptions nexus = 7;
+}
+
+// BuildGroupTaskOptions says how Nexus runs a task.
+message BuildGroupTaskOptions {
+  int32 memory_gib = 1;
+  int64 workspace_mib = 2;
+  // Patterns of the files to keep, and paths to cache.
+  repeated string artifacts = 3;
+  repeated string cache = 4;
+  // "gpu", "npu" or "rdma".
+  repeated string devices = 5;
+  repeated string capabilities = 6;
+  int32 timeout_min = 7;
+  // Each is "key[=value][:Effect]" or "*".
+  repeated string tolerations = 8;
+  bool preemptible = 9;
+  // Jobs that share the task's work.
+  int32 shards = 10;
+  // Name to an array of texts. One job runs for each combination.
+  map<string, google.protobuf.ListValue> matrix = 11;
+}
+
+// PlanBuildGroupResponse is the planned group.
+message PlanBuildGroupResponse {
+  BuildGroupPlan plan = 1;
+  BuildGroupSummary summary = 2;
+}
+
+// BuildGroupPlan is a group with one job for each shard and matrix combination.
+message BuildGroupPlan {
+  string group_id = 1;
+  string owner = 2;
+  string repo_url = 3;
+  string commit = 4;
+  string toolchain_image = 5;
+  // In an order that respects depends_on.
+  repeated BuildGroupJob jobs = 6;
+  // The same jobs by ID.
+  map<string, BuildGroupJob> by_id = 7;
+}
+
+// BuildGroupJob is one job of a group.
+message BuildGroupJob {
+  string id = 1;
+  string group_id = 2;
+  string task_name = 3;
+  // IDs of jobs in the same group.
+  repeated string depends_on = 4;
+  map<string, string> matrix_values = 5;
+  // Counts from 0. Both are left out when 0.
+  int32 shard_index = 6;
+  int32 shard_total = 7;
+  BuildGroupTaskOptions nexus = 8;
+}
+
+// BuildGroupSummary counts the jobs of a group by state.
+message BuildGroupSummary {
+  string group_id = 1;
+  string state = 2;
+  int32 total = 3;
+  int32 done = 4;
+  int32 failed = 5;
+  int32 cancelled = 6;
+  int32 running = 7;
+  int32 pending = 8;
+}
