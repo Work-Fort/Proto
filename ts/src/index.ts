@@ -108,6 +108,8 @@ export * from "./gen/workfort/sharkfin/v1/api_key_pb.js";
 export * from "./gen/workfort/sharkfin/v1/agent_hold_pb.js";
 export * from "./gen/workfort/sharkfin/v1/me_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/health_pb.js";
+export * from "./gen/workfort/sharkfin/v1/attachment_share_pb.js";
+export * from "./gen/workfort/sharkfin/v1/message_stats_pb.js";
 export * from "./gen/workfort/pylon/v1/service_pb.js";
 export * from "./gen/workfort/pylon/v1/theme_pb.js";
 export * from "./gen/workfort/pylon/v1/app_access_pb.js";

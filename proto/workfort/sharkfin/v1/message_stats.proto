@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Message counts of the whole server (source: Sharkfin
+// pkg/daemon/message_stats.go).
+//
+// REST (Sharkfin):
+//   GET /api/v1/stats/messages[?days=7|30|90][&tz=]  -> GetMessageStatsResponse
+//
+// days is 30 by default. tz is an IANA time zone name, UTC by default. Errors
+// are plain text. Counts are int64: ProtoJSON writes a string and reads both
+// the JSON number Sharkfin sends today and a string. The wire helpers leave out
+// a count of 0, but not in hourly.
+
+// GetMessageStatsResponse counts messages. Everything but channels includes
+// private channels and direct messages, and is the same for every caller.
+// Sharkfin may reuse counts for a minute.
+message GetMessageStatsResponse {
+  // Length of the range in days, today included. daily, hourly, channels and
+  // senders cover the range.
+  int32 days = 1;
+  // Time zone of the days and hours.
+  string time_zone = 2;
+  MessageStatsTotals totals = 3;
+  // One entry per day, also for days without messages. Oldest first, ending
+  // today.
+  repeated MessageStatsDay daily = 4;
+  // 24 counts by hour of the day, from 0 to 23.
+  repeated int64 hourly = 5;
+  // The 10 channels with the most messages that the caller may read, most
+  // first. No direct messages, archived channels or channels without messages.
+  repeated MessageStatsChannel channels = 6;
+  MessageStatsSenders senders = 7;
+}
+
+// MessageStatsTotals are counts with something to compare them with.
+message MessageStatsTotals {
+  // previous: yesterday up to the same time of day.
+  MessageStatsTotal today = 1;
+  // Since Monday. previous: last week up to the same day and time.
+  MessageStatsTotal week = 2;
+  // previous: the total when the range began.
+  MessageStatsTotal all_time = 3;
+}
+
+// MessageStatsTotal is a count and the one before it.
+message MessageStatsTotal {
+  int64 count = 1;
+  int64 previous = 2;
+}
+
+// MessageStatsDay is one day of the range.
+message MessageStatsDay {
+  // YYYY-MM-DD in the time zone.
+  string date = 1;
+  int64 count = 2;
+  // All messages up to the end of the day, also those before the range.
+  int64 total = 3;
+}
+
+// MessageStatsChannel is a channel's count.
+message MessageStatsChannel {
+  string uuid = 1;
+  string name = 2;
+  int64 count = 3;
+}
+
+// MessageStatsSenders are counts by type of sender.
+message MessageStatsSenders {
+  int64 people = 1;
+  int64 agents = 2;
+  int64 services = 3;
+}

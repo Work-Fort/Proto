@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Public links to the files of messages (source: Sharkfin
+// pkg/daemon/media_share.go). Anyone with a link can open the file without
+// signing in, until the link expires or is revoked. A file has at most one
+// active link.
+//
+// REST (Sharkfin):
+//   GET    /api/v1/attachments/{id}/share  -> GetAttachmentShareResponse
+//   POST   /api/v1/attachments/{id}/share  CreateAttachmentShareRequest
+//                                          -> AttachmentShareLink (201), or
+//                                          409 with AttachmentShareExistsError
+//   DELETE /api/v1/attachments/{id}/share  no bodies; revokes the link
+//
+// Other errors are plain text. The link itself, GET /s/{token}, answers with
+// the file.
+
+// AttachmentShareLink is a new public link.
+message AttachmentShareLink {
+  // Secret: whoever has it can open the file. The last part of url.
+  string token = 1;
+  // Address to give to people. Secret like the token.
+  string url = 2;
+  // RFC 3339 text, UTC, whole seconds.
+  string expires_at = 3;
+  string created_at = 4;
+}
+
+// GetAttachmentShareResponse is the active link of a file, if there is one.
+message GetAttachmentShareResponse {
+  // There is an active link. Fields 2 to 5 are those of AttachmentShareLink and
+  // are empty otherwise.
+  bool active = 1;
+  string token = 2;
+  string url = 3;
+  string expires_at = 4;
+  string created_at = 5;
+  // The caller may make and revoke links to this file.
+  bool can_share = 6;
+}
+
+// CreateAttachmentShareRequest is the body of POST
+// /api/v1/attachments/{id}/share.
+message CreateAttachmentShareRequest {
+  // How long the link works: 300 (5 minutes) to 7776000 (90 days). Required.
+  int32 ttl_seconds = 1;
+  // Revoke an active link and make a new one. Without it, an active link is
+  // answered with AttachmentShareExistsError.
+  bool replace = 2;
+}
+
+// AttachmentShareExistsError refuses a new link because the file has an active
+// one, which it describes. Fields 3 to 6 are those of AttachmentShareLink.
+message AttachmentShareExistsError {
+  string error = 1;
+  // Always true.
+  bool active = 2;
+  string token = 3;
+  string url = 4;
+  string expires_at = 5;
+  string created_at = 6;
+}
