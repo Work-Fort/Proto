@@ -3277,6 +3277,10 @@ pub struct RuntimeAgentResponse {
     /// Readable error, safe to show.
     #[prost(string, tag="5")]
     pub error: ::prost::alloc::string::String,
+    /// Set by stop only: whether the container was running when the stop was
+    /// requested. Absent from a Flow that doesn't report it.
+    #[prost(bool, optional, tag="6")]
+    pub was_running: ::core::option::Option<bool>,
 }
 /// Schedule is a centrally managed heartbeat. Exactly one of cron_expr,
 /// interval or run_at is normally set.
