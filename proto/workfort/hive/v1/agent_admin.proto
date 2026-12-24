@@ -7,7 +7,7 @@ import "workfort/hive/v1/agent_api.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
 // Creating and changing agents, switching them on and off, and their roles and
-// permissions (source: Hive internal/daemon/rest_types.go, rest_huma.go and
+// permissions, and the list of permissions (source: Hive internal/daemon/rest_types.go, rest_huma.go and
 // rest_replacements.go). AgentRecord is in agent_api.proto.
 //
 // REST (Hive):
@@ -19,9 +19,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   GET  /v1/agents/{id}/permissions  -> bare array of AgentPermission
 //   PUT  /v1/agents/{id}/permissions  SetAgentPermissionsRequest
 //                                     -> bare array of AgentPermission
+//   GET  /v1/permissions              -> bare array of PermissionRecord
+//   POST /v1/permissions              CreatePermissionRequest
+//                                     -> PermissionRecord (201)
 //
-// The bare arrays become ListAgentRolesResponse and
-// ListAgentPermissionsResponse (docs/service-calls.md, "Bare arrays").
+// The bare arrays become ListAgentRolesResponse, ListAgentPermissionsResponse
+// and ListPermissionsResponse (docs/service-calls.md, "Bare arrays").
 
 // CreateAgentRequest is the body of POST /v1/agents (201).
 message CreateAgentRequest {
@@ -116,4 +119,23 @@ message SetAgentPermissionsRequest {
 // /v1/agents/{id}/permissions move to.
 message ListAgentPermissionsResponse {
   repeated AgentPermission permissions = 1;
+}
+
+// PermissionRecord is a permission that agents can get.
+message PermissionRecord {
+  string id = 1 [json_name = "ID"];
+  // Unique. AgentPermissionGrant.permission names it.
+  string name = 2 [json_name = "Name"];
+}
+
+// ListPermissionsResponse is the wrapper that GET /v1/permissions moves to.
+message ListPermissionsResponse {
+  repeated PermissionRecord permissions = 1;
+}
+
+// CreatePermissionRequest is the body of POST /v1/permissions. A name that
+// exists gets the existing permission.
+message CreatePermissionRequest {
+  // Required.
+  string name = 1;
 }

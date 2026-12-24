@@ -53,7 +53,8 @@ message RolloutAgentEntry {
   // Open action (for example "switch", "update", "skip").
   string action = 4;
   // Open status (for example "waiting", "draining", "restarting",
-  // "switched", "updated", "failed", "skipped", "cancelled").
+  // "switched", "updated", "pending", "failed", "skipped", "cancelled").
+  // "pending": an agent without a VM applies the profile at its next turn.
   string status = 5;
   string reason = 6;
   string from_account = 7;
@@ -67,6 +68,11 @@ message RolloutAgentEntry {
   string hold_check = 12;
   // The hold's ID, when known.
   string hold_id = 13;
+  // Profile revision that a pending agent must report (JSON number in
+  // ProtoJSON).
+  uint32 to_revision = 14;
+  // When it started to wait for its next turn. Unset when it never did.
+  google.protobuf.Timestamp pending_since = 15;
 }
 
 // RolloutStatus is the `rollout.progress`, `rollout.paused`,

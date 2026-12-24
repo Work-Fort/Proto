@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/agent_admin.proto.
  */
 export const file_workfort_hive_v1_agent_admin: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL2FnZW50X2FkbWluLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIqgBChJDcmVhdGVBZ2VudFJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd0ZWFtX2lkGAMgASgJEg0KBW1vZGVsGAQgASgJEg8KB3J1bnRpbWUYBSABKAkSDwoHbGVhZF9pZBgGIAEoCRITCgtuZXh1c192bV9pZBgHIAEoCRIQCgh0b29sX3NldBgIIAEoCRIPCgdwcm9qZWN0GAkgASgJIuUBChJVcGRhdGVBZ2VudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJEg0KBW1vZGVsGAMgASgJEg8KB3J1bnRpbWUYBCABKAkSFAoHbGVhZF9pZBgFIAEoCUgAiAEBEhgKC25leHVzX3ZtX2lkGAYgASgJSAGIAQESFQoIdG9vbF9zZXQYByABKAlIAogBARIUCgdwcm9qZWN0GAggASgJSAOIAQFCCgoIX2xlYWRfaWRCDgoMX25leHVzX3ZtX2lkQgsKCV90b29sX3NldEIKCghfcHJvamVjdCJDChJTd2l0Y2hBZ2VudFJlcXVlc3QSFAoHZW5hYmxlZBgBIAEoCEgAiAEBEgsKA25vdxgCIAEoCEIKCghfZW5hYmxlZCJMChRTZXRBZ2VudFJvbGVzUmVxdWVzdBI0CgVyb2xlcxgBIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuQWdlbnRSb2xlQXNzaWdubWVudCJOChZMaXN0QWdlbnRSb2xlc1Jlc3BvbnNlEjQKBXJvbGVzGAEgAygLMiUud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFJvbGVBc3NpZ25tZW50InUKD0FnZW50UGVybWlzc2lvbhIZCghhZ2VudF9pZBgBIAEoCVIHQWdlbnRJRBIjCg1wZXJtaXNzaW9uX2lkGAIgASgJUgxQZXJtaXNzaW9uSUQSIgoNc2NvcGVfdGVhbV9pZBgDIAEoCVILU2NvcGVUZWFtSUQiQQoUQWdlbnRQZXJtaXNzaW9uR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIVCg1zY29wZV90ZWFtX2lkGAIgASgJIlkKGlNldEFnZW50UGVybWlzc2lvbnNSZXF1ZXN0EjsKC3Blcm1pc3Npb25zGAEgAygLMiYud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFBlcm1pc3Npb25HcmFudCJWChxMaXN0QWdlbnRQZXJtaXNzaW9uc1Jlc3BvbnNlEjYKC3Blcm1pc3Npb25zGAEgAygLMiEud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFBlcm1pc3Npb25CO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_workfort_hive_v1_agent_api]);
+  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL2FnZW50X2FkbWluLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIqgBChJDcmVhdGVBZ2VudFJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd0ZWFtX2lkGAMgASgJEg0KBW1vZGVsGAQgASgJEg8KB3J1bnRpbWUYBSABKAkSDwoHbGVhZF9pZBgGIAEoCRITCgtuZXh1c192bV9pZBgHIAEoCRIQCgh0b29sX3NldBgIIAEoCRIPCgdwcm9qZWN0GAkgASgJIuUBChJVcGRhdGVBZ2VudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJEg0KBW1vZGVsGAMgASgJEg8KB3J1bnRpbWUYBCABKAkSFAoHbGVhZF9pZBgFIAEoCUgAiAEBEhgKC25leHVzX3ZtX2lkGAYgASgJSAGIAQESFQoIdG9vbF9zZXQYByABKAlIAogBARIUCgdwcm9qZWN0GAggASgJSAOIAQFCCgoIX2xlYWRfaWRCDgoMX25leHVzX3ZtX2lkQgsKCV90b29sX3NldEIKCghfcHJvamVjdCJDChJTd2l0Y2hBZ2VudFJlcXVlc3QSFAoHZW5hYmxlZBgBIAEoCEgAiAEBEgsKA25vdxgCIAEoCEIKCghfZW5hYmxlZCJMChRTZXRBZ2VudFJvbGVzUmVxdWVzdBI0CgVyb2xlcxgBIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuQWdlbnRSb2xlQXNzaWdubWVudCJOChZMaXN0QWdlbnRSb2xlc1Jlc3BvbnNlEjQKBXJvbGVzGAEgAygLMiUud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFJvbGVBc3NpZ25tZW50InUKD0FnZW50UGVybWlzc2lvbhIZCghhZ2VudF9pZBgBIAEoCVIHQWdlbnRJRBIjCg1wZXJtaXNzaW9uX2lkGAIgASgJUgxQZXJtaXNzaW9uSUQSIgoNc2NvcGVfdGVhbV9pZBgDIAEoCVILU2NvcGVUZWFtSUQiQQoUQWdlbnRQZXJtaXNzaW9uR3JhbnQSEgoKcGVybWlzc2lvbhgBIAEoCRIVCg1zY29wZV90ZWFtX2lkGAIgASgJIlkKGlNldEFnZW50UGVybWlzc2lvbnNSZXF1ZXN0EjsKC3Blcm1pc3Npb25zGAEgAygLMiYud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFBlcm1pc3Npb25HcmFudCJWChxMaXN0QWdlbnRQZXJtaXNzaW9uc1Jlc3BvbnNlEjYKC3Blcm1pc3Npb25zGAEgAygLMiEud29ya2ZvcnQuaGl2ZS52MS5BZ2VudFBlcm1pc3Npb24iNgoQUGVybWlzc2lvblJlY29yZBIOCgJpZBgBIAEoCVICSUQSEgoEbmFtZRgCIAEoCVIETmFtZSJSChdMaXN0UGVybWlzc2lvbnNSZXNwb25zZRI3CgtwZXJtaXNzaW9ucxgBIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuUGVybWlzc2lvblJlY29yZCInChdDcmVhdGVQZXJtaXNzaW9uUmVxdWVzdBIMCgRuYW1lGAEgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_workfort_hive_v1_agent_api]);
 
 /**
  * CreateAgentRequest is the body of POST /v1/agents (201).
@@ -331,4 +331,71 @@ export type ListAgentPermissionsResponse = Message<"workfort.hive.v1.ListAgentPe
  */
 export const ListAgentPermissionsResponseSchema: GenMessage<ListAgentPermissionsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_agent_admin, 8);
+
+/**
+ * PermissionRecord is a permission that agents can get.
+ *
+ * @generated from message workfort.hive.v1.PermissionRecord
+ */
+export type PermissionRecord = Message<"workfort.hive.v1.PermissionRecord"> & {
+  /**
+   * @generated from field: string id = 1 [json_name = "ID"];
+   */
+  id: string;
+
+  /**
+   * Unique. AgentPermissionGrant.permission names it.
+   *
+   * @generated from field: string name = 2 [json_name = "Name"];
+   */
+  name: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.PermissionRecord.
+ * Use `create(PermissionRecordSchema)` to create a new message.
+ */
+export const PermissionRecordSchema: GenMessage<PermissionRecord> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_agent_admin, 9);
+
+/**
+ * ListPermissionsResponse is the wrapper that GET /v1/permissions moves to.
+ *
+ * @generated from message workfort.hive.v1.ListPermissionsResponse
+ */
+export type ListPermissionsResponse = Message<"workfort.hive.v1.ListPermissionsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.hive.v1.PermissionRecord permissions = 1;
+   */
+  permissions: PermissionRecord[];
+};
+
+/**
+ * Describes the message workfort.hive.v1.ListPermissionsResponse.
+ * Use `create(ListPermissionsResponseSchema)` to create a new message.
+ */
+export const ListPermissionsResponseSchema: GenMessage<ListPermissionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_agent_admin, 10);
+
+/**
+ * CreatePermissionRequest is the body of POST /v1/permissions. A name that
+ * exists gets the existing permission.
+ *
+ * @generated from message workfort.hive.v1.CreatePermissionRequest
+ */
+export type CreatePermissionRequest = Message<"workfort.hive.v1.CreatePermissionRequest"> & {
+  /**
+   * Required.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.CreatePermissionRequest.
+ * Use `create(CreatePermissionRequestSchema)` to create a new message.
+ */
+export const CreatePermissionRequestSchema: GenMessage<CreatePermissionRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_agent_admin, 11);
 

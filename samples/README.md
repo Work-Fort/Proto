@@ -232,6 +232,16 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/memory_counts.json` | `workfort.hive.v1.MemoryCounts` (`GET /v1/memory/counts`) |
 | `hive/v1/set_memory_marks_request.json` | `workfort.hive.v1.SetMemoryMarksRequest` (`PATCH /v1/memory/{id}/marks`: clears `given_by`, replaces `promoted_from`) |
 | `hive/v1/update_base_prompt_request.json` | `workfort.hive.v1.UpdateBasePromptRequest` (`PATCH /v1/base-prompts/{id}`: priority 0, off, no team) |
+| `hive/v1/update_provider_account_request.json` | `workfort.hive.v1.UpdateProviderAccountRequest` (`PATCH /v1/catalog/accounts/{account}`: clears the keeper, stops routing to it) |
+| `hive/v1/put_credential_refs_request.json` | `workfort.hive.v1.PutCredentialRefsRequest` (`PUT /v1/catalog/credentials`: two names, no secrets) |
+| `hive/v1/model_preset.json` | `workfort.hive.v1.ModelPreset` (`GET /v1/catalog/presets/{name}`) |
+| `hive/v1/create_account_rollout_response.json` | `workfort.hive.v1.CreateAccountRolloutResponse` (`POST /v1/account-rollouts`: the preview and the started rollout, with a pending agent) |
+| `hive/v1/tool_set.json` | `workfort.hive.v1.ToolSet` (`GET /v1/tool-sets/{name}`: one image) |
+| `hive/v1/hive_policy.json` | `workfort.hive.v1.HivePolicy` (`GET /v1/policy`: a group and a rule) |
+| `hive/v1/evaluate_hive_policy_request.json` | `workfort.hive.v1.EvaluateHivePolicyRequest` (`POST /v1/policy/evaluate`: an empty username is still sent) |
+| `hive/v1/policy_bundles_snapshot.json` | `workfort.hive.v1.PolicyBundlesSnapshot` (`GET /v1/policy/bundles/revisions/{revision}`: saved by a rollback) |
+| `hive/v1/list_preferences_response.json` | `workfort.hive.v1.ListPreferencesResponse` (`GET /v1/me/preferences`: one namespace with settings, one reset to empty) |
+| `hive/v1/device_grants.json` | `workfort.hive.v1.DeviceGrants` (`GET /v1/me/devices/{kind}/{serial}/grants`: an agent and a team) |
 | `hive/v1/update_agent_request.json` | `workfort.hive.v1.UpdateAgentRequest` (`PUT /v1/agents/{id}`: clears the lead, keeps the VM) |
 | `hive/v1/list_agent_replacements_response.json` | `workfort.hive.v1.ListAgentReplacementsResponse` (`GET /v1/agents/{id}/replacements`: one with a refused resize, a lock and the verified state) |
 | `hive/v1/agent_profile.json` | `workfort.hive.v1.AgentProfile` (`GET /v1/agents/{id}/profile`: own profile, team default and effective profile) |

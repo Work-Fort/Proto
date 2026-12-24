@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// HiveHealth is the body of `GET /v1/health`, Hive's own health (source: Hive
+// internal/daemon/health.go). It needs no sign-in. The HTTP status is 200 when
+// healthy, 218 when degraded and 503 when unhealthy, with this body each time.
+message HiveHealth {
+  // "healthy", "degraded" (a check has a warning) or "unhealthy" (a check has
+  // an error).
+  string status = 1;
+  // By name.
+  repeated HiveHealthCheck checks = 2;
+}
+
+// HiveHealthCheck is the outcome of one check.
+message HiveHealthCheck {
+  // Open name.
+  string name = 1;
+  // "ok", "warning" or "error".
+  string severity = 2;
+  // For people.
+  string message = 3;
+}

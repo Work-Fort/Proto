@@ -58,6 +58,7 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Flow `GET /v1/vocabularies` | `Vocabulary` | `ListVocabulariesResponse` |
 | Flow `GET /v1/worker-resources` | `WorkerResource` | `ListWorkerResourcesResponse` |
 | Flow `GET /v1/workers` | `ItemWorker` | `ListItemWorkersResponse` |
+| Hive `GET /v1/account-rollouts` | `AccountRollout` | `ListAccountRolloutsResponse` |
 | Hive `GET /v1/agents` | `AgentRecord` | `ListAgentsResponse` |
 | Hive `GET /v1/agent-profiles` | `AgentProfile` | `ListAgentProfilesResponse` |
 | Hive `GET` and `PUT /v1/agents/{id}/permissions` | `AgentPermission` | `ListAgentPermissionsResponse` |
@@ -65,14 +66,19 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Hive `GET /v1/api-keys` | `ApiKey` | `ListApiKeysResponse` |
 | Hive `GET /v1/base-prompts` | `BasePrompt` | `ListBasePromptsResponse` |
 | Hive `GET /v1/catalog/accounts` | `ProviderAccount` | `ListProviderAccountsResponse` |
+| Hive `GET /v1/catalog/presets` | `ModelPreset` | `ListModelPresetsResponse` |
 | Hive `GET /v1/catalog/sign-ins` | `KeptSignIn` | `ListSignInsResponse` |
 | Hive `GET /v1/memory/search` | `MemorySearchResult` | `SearchMemoryResponse` |
+| Hive `GET /v1/permissions` | `PermissionRecord` | `ListPermissionsResponse` |
+| Hive `GET /v1/policy/groups` | `HivePolicyGroup` | `ListHivePolicyGroupsResponse` |
+| Hive `GET /v1/policy/rules` | `HivePolicyRule` | `ListHivePolicyRulesResponse` |
 | Hive `GET /v1/roles` | `RoleRecord` | `ListRolesResponse` |
 | Hive `GET /v1/roles/{id}/documents`, `/v1/agents/{id}/memory`, `/v1/teams/{id}/memory`, `/v1/projects/{id}/memory`, `/v1/org/memory` | `DocumentRecord` | `ListDocumentsResponse` |
 | Hive `GET /v1/projects` | `ProjectRecord` | `ListProjectsResponse` |
 | Hive `GET /v1/teams` | `TeamRecord` | `ListTeamsResponse` |
 | Hive `GET /v1/teams/{id}/members` | `TeamMember` | `ListTeamMembersResponse` |
 | Hive `GET /v1/teams/{id}/tasks` | `TaskRecord` | `ListTasksResponse` |
+| Hive `GET /v1/tool-sets` | `ToolSet` | `ListToolSetsResponse` |
 | Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
 
 Until the server sends the wrapper, decode each element with the element type.
@@ -173,12 +179,12 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
-| Hive | 208 | 139 | 31 | 38 |
+| Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 33 | 55 | 165 |
 | Combine | 138 | 56 | 17 | 65 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 421 | 164 | 341 |
+| **All** | 926 | 459 | 164 | 303 |
 
 ### Flow
 
@@ -353,7 +359,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/account-rollouts` | bare array of `AccountRollout` |
-| POST | `/v1/account-rollouts` | **Missing**: wi_93363c63 |
+| POST | `/v1/account-rollouts` | `CreateAccountRolloutRequest` → `CreateAccountRolloutResponse` |
 | GET | `/v1/account-rollouts/{id}` | `AccountRollout` |
 | POST | `/v1/account-rollouts/{id}/cancel` | `AccountRollout` |
 | POST | `/v1/account-rollouts/{id}/pause` | `AccountRollout` |
@@ -415,9 +421,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | PATCH | `/v1/base-prompts/{id}` | `UpdateBasePromptRequest` → `BasePrompt` |
 | DELETE | `/v1/base-prompts/{id}` | None: no JSON body |
 | GET | `/v1/catalog/accounts` | bare array of `ProviderAccount` |
-| POST | `/v1/catalog/accounts` | **Missing**: wi_93363c63 (request missing, answer `ProviderAccount`) |
+| POST | `/v1/catalog/accounts` | `CreateProviderAccountRequest` → `ProviderAccount` |
 | GET | `/v1/catalog/accounts/{account}` | `ProviderAccount` |
-| PATCH | `/v1/catalog/accounts/{account}` | **Missing**: wi_93363c63 (request missing, answer `ProviderAccount`) |
+| PATCH | `/v1/catalog/accounts/{account}` | `UpdateProviderAccountRequest` → `ProviderAccount` |
 | DELETE | `/v1/catalog/accounts/{account}` | None: no JSON body |
 | GET | `/v1/catalog/accounts/{account}/models` | `CatalogModelsResponse` |
 | PUT | `/v1/catalog/accounts/{account}/models` | `PutCatalogModelsRequest` → `CatalogModelsResponse` |
@@ -427,14 +433,14 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/catalog/accounts/{account}/sign-in/sealed` | `SealedSignIn` → `SignInStatus` |
 | POST | `/v1/catalog/accounts/{account}/sign-in/start` | `SignInStatus` |
 | PUT | `/v1/catalog/accounts/{account}/sign-in/state` | `ReportSignInStateRequest` → `SignInStatus` |
-| GET | `/v1/catalog/credentials` | **Missing**: wi_93363c63 |
-| PUT | `/v1/catalog/credentials` | **Missing**: wi_93363c63 |
-| GET | `/v1/catalog/presets` | **Missing**: wi_93363c63 |
-| POST | `/v1/catalog/presets` | **Missing**: wi_93363c63 |
-| GET | `/v1/catalog/presets/{name}` | **Missing**: wi_93363c63 |
-| PATCH | `/v1/catalog/presets/{name}` | **Missing**: wi_93363c63 |
+| GET | `/v1/catalog/credentials` | `ListCredentialRefsResponse` |
+| PUT | `/v1/catalog/credentials` | `PutCredentialRefsRequest` → `PutCredentialRefsResponse` |
+| GET | `/v1/catalog/presets` | bare array of `ModelPreset` |
+| POST | `/v1/catalog/presets` | `CreateModelPresetRequest` → `ModelPreset` |
+| GET | `/v1/catalog/presets/{name}` | `ModelPreset` |
+| PATCH | `/v1/catalog/presets/{name}` | `UpdateModelPresetRequest` → `ModelPreset` |
 | DELETE | `/v1/catalog/presets/{name}` | None: no JSON body |
-| GET | `/v1/catalog/sign-in-settings` | **Missing**: wi_93363c63 |
+| GET | `/v1/catalog/sign-in-settings` | `SignInSettings` |
 | GET | `/v1/catalog/sign-ins` | bare array of `KeptSignIn` |
 | GET | `/v1/commands` | `SlashCommandManifest` |
 | GET | `/v1/commands/roster` | `SlashCommandAnswer` |
@@ -449,14 +455,14 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |
 | GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
 | POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |
-| GET | `/v1/health` | **Missing**: wi_93363c63 |
-| GET | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
-| PUT | `/v1/me/devices/{kind}/{serial}/grants` | **Missing**: wi_93363c63 |
+| GET | `/v1/health` | `HiveHealth` |
+| GET | `/v1/me/devices/{kind}/{serial}/grants` | `DeviceGrants` |
+| PUT | `/v1/me/devices/{kind}/{serial}/grants` | `PutDeviceGrantsRequest` → `DeviceGrants` |
 | DELETE | `/v1/me/devices/{kind}/{serial}/grants` | None: no JSON body |
-| GET | `/v1/me/preferences` | **Missing**: wi_93363c63 |
-| GET | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
-| PUT | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
-| PATCH | `/v1/me/preferences/{namespace}` | **Missing**: wi_93363c63 |
+| GET | `/v1/me/preferences` | `ListPreferencesResponse` |
+| GET | `/v1/me/preferences/{namespace}` | `PreferenceDocument` |
+| PUT | `/v1/me/preferences/{namespace}` | `google.protobuf.Struct` (the value itself, any JSON object) → `PreferenceDocument` |
+| PATCH | `/v1/me/preferences/{namespace}` | `google.protobuf.Struct` (the value itself, any JSON object) → `PreferenceDocument` |
 | DELETE | `/v1/me/preferences/{namespace}` | None: no JSON body |
 | GET | `/v1/memory/counts` | `MemoryCounts` |
 | GET | `/v1/memory/review` | `MemoryReview` |
@@ -468,9 +474,9 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/org/memory` | `WriteDocumentRequest` → `DocumentRecord` |
 | PUT | `/v1/org/memory/{doc_id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/org/memory/{doc_id}` | None: no JSON body |
-| GET | `/v1/permissions` | **Missing**: wi_93363c63 |
-| POST | `/v1/permissions` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy` | **Missing**: wi_93363c63 |
+| GET | `/v1/permissions` | bare array of `PermissionRecord` |
+| POST | `/v1/permissions` | `CreatePermissionRequest` → `PermissionRecord` |
+| GET | `/v1/policy` | `HivePolicy` |
 | GET | `/v1/policy/assignments` | `ListBundleAssignmentsResponse` |
 | POST | `/v1/policy/assignments` | `CreateBundleAssignmentRequest` → `CreateBundleAssignmentResponse` |
 | GET | `/v1/policy/assignments/{id}` | `GetBundleAssignmentResponse` |
@@ -478,25 +484,25 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | DELETE | `/v1/policy/assignments/{id}` | None: no JSON body |
 | GET | `/v1/policy/bundles` | `ListBundlesResponse` |
 | POST | `/v1/policy/bundles` | `CreateBundleRequest` → `CreateBundleResponse` |
-| GET | `/v1/policy/bundles/revisions` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy/bundles/revisions/{revision}` | **Missing**: wi_93363c63 |
-| POST | `/v1/policy/bundles/rollback` | **Missing**: wi_93363c63 |
+| GET | `/v1/policy/bundles/revisions` | `ListPolicyRevisionsResponse` |
+| GET | `/v1/policy/bundles/revisions/{revision}` | `PolicyBundlesSnapshot` |
+| POST | `/v1/policy/bundles/rollback` | `RollbackPolicyRequest` → `RollbackPolicyResponse` |
 | GET | `/v1/policy/bundles/{name}` | `GetBundleResponse` |
 | PUT | `/v1/policy/bundles/{name}` | `UpdateBundleRequest` → `UpdateBundleResponse` |
 | DELETE | `/v1/policy/bundles/{name}` | None: no JSON body |
-| POST | `/v1/policy/evaluate` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy/groups` | **Missing**: wi_93363c63 |
-| POST | `/v1/policy/groups` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy/groups/{name}` | **Missing**: wi_93363c63 |
-| PUT | `/v1/policy/groups/{name}` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/evaluate` | `EvaluateHivePolicyRequest` → `EvaluateHivePolicyResponse` |
+| GET | `/v1/policy/groups` | bare array of `HivePolicyGroup` |
+| POST | `/v1/policy/groups` | `CreateHivePolicyGroupRequest` → `HivePolicyGroup` |
+| GET | `/v1/policy/groups/{name}` | `HivePolicyGroup` |
+| PUT | `/v1/policy/groups/{name}` | `UpdateHivePolicyGroupRequest` → `HivePolicyGroup` |
 | DELETE | `/v1/policy/groups/{name}` | None: no JSON body |
-| POST | `/v1/policy/groups/{name}/members` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/groups/{name}/members` | `AddHivePolicyGroupMemberRequest` → `HivePolicyGroup` |
 | DELETE | `/v1/policy/groups/{name}/members/{principal}` | None: no JSON body |
-| POST | `/v1/policy/import` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy/rules` | **Missing**: wi_93363c63 |
-| POST | `/v1/policy/rules` | **Missing**: wi_93363c63 |
-| GET | `/v1/policy/rules/{id}` | **Missing**: wi_93363c63 |
-| PUT | `/v1/policy/rules/{id}` | **Missing**: wi_93363c63 |
+| POST | `/v1/policy/import` | `ImportHivePolicyRequest` → `ImportHivePolicyResponse` |
+| GET | `/v1/policy/rules` | bare array of `HivePolicyRule` |
+| POST | `/v1/policy/rules` | `WriteHivePolicyRuleRequest` → `HivePolicyRule` |
+| GET | `/v1/policy/rules/{id}` | `HivePolicyRule` |
+| PUT | `/v1/policy/rules/{id}` | `WriteHivePolicyRuleRequest` → `HivePolicyRule` |
 | DELETE | `/v1/policy/rules/{id}` | None: no JSON body |
 | GET | `/v1/policy/shared/bundles` | `ListBundlesResponse` |
 | POST | `/v1/profiles/resolve-candidates` | `ResolveCandidatesRequest` → `ResolveCandidatesResponse` |
@@ -552,11 +558,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/tool-accounts/{id}/grants` | bare array of `ToolGrant` |
 | PUT | `/v1/tool-accounts/{id}/grants/{agent_id}` | `ToolGrant` |
 | DELETE | `/v1/tool-accounts/{id}/grants/{agent_id}` | None: no JSON body |
-| GET | `/v1/tool-sets` | **Missing**: wi_93363c63 |
-| GET | `/v1/tool-sets/{name}` | **Missing**: wi_93363c63 |
-| PUT | `/v1/tool-sets/{name}` | **Missing**: wi_93363c63 |
+| GET | `/v1/tool-sets` | bare array of `ToolSet` |
+| GET | `/v1/tool-sets/{name}` | `ToolSet` |
+| PUT | `/v1/tool-sets/{name}` | `PutToolSetRequest` → `ToolSet` |
 | DELETE | `/v1/tool-sets/{name}` | None: no JSON body |
-| POST | `/v1/tool-sets/{name}/images` | **Missing**: wi_93363c63 |
+| POST | `/v1/tool-sets/{name}/images` | `ReportToolSetImageRequest` → `ReportToolSetImageResponse` |
 
 ### Nexus
 
@@ -1139,8 +1145,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 ## Still to do
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
-  lists them all. Flow's and Pylon's have types. The work for the others:
-  - Hive: `wi_93363c63` (catalog, policy, settings).
+  lists them all. Flow's, Hive's and Pylon's have types. The work for the others:
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
   - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`

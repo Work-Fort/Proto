@@ -232,7 +232,8 @@ type RolloutAgentEntry struct {
 	// Open action (for example "switch", "update", "skip").
 	Action string `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
 	// Open status (for example "waiting", "draining", "restarting",
-	// "switched", "updated", "failed", "skipped", "cancelled").
+	// "switched", "updated", "pending", "failed", "skipped", "cancelled").
+	// "pending": an agent without a VM applies the profile at its next turn.
 	Status      string `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
 	Reason      string `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
 	FromAccount string `protobuf:"bytes,7,opt,name=from_account,json=fromAccount,proto3" json:"from_account,omitempty"`
@@ -245,7 +246,12 @@ type RolloutAgentEntry struct {
 	// "unavailable".
 	HoldCheck string `protobuf:"bytes,12,opt,name=hold_check,json=holdCheck,proto3" json:"hold_check,omitempty"`
 	// The hold's ID, when known.
-	HoldId        string `protobuf:"bytes,13,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	HoldId string `protobuf:"bytes,13,opt,name=hold_id,json=holdId,proto3" json:"hold_id,omitempty"`
+	// Profile revision that a pending agent must report (JSON number in
+	// ProtoJSON).
+	ToRevision uint32 `protobuf:"varint,14,opt,name=to_revision,json=toRevision,proto3" json:"to_revision,omitempty"`
+	// When it started to wait for its next turn. Unset when it never did.
+	PendingSince  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=pending_since,json=pendingSince,proto3" json:"pending_since,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -369,6 +375,20 @@ func (x *RolloutAgentEntry) GetHoldId() string {
 		return x.HoldId
 	}
 	return ""
+}
+
+func (x *RolloutAgentEntry) GetToRevision() uint32 {
+	if x != nil {
+		return x.ToRevision
+	}
+	return 0
+}
+
+func (x *RolloutAgentEntry) GetPendingSince() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PendingSince
+	}
+	return nil
 }
 
 // RolloutStatus is the `rollout.progress`, `rollout.paused`,
@@ -879,7 +899,7 @@ const file_workfort_hive_v1_operations_proto_rawDesc = "" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x123\n" +
-	"\bmetadata\x18\x13 \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\xa5\x03\n" +
+	"\bmetadata\x18\x13 \x01(\v2\x17.google.protobuf.StructR\bmetadata\"\x87\x04\n" +
 	"\x11RolloutAgentEntry\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x1d\n" +
 	"\n" +
@@ -898,7 +918,10 @@ const file_workfort_hive_v1_operations_proto_rawDesc = "" +
 	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
 	"hold_check\x18\f \x01(\tR\tholdCheck\x12\x17\n" +
-	"\ahold_id\x18\r \x01(\tR\x06holdId\"\xc5\x05\n" +
+	"\ahold_id\x18\r \x01(\tR\x06holdId\x12\x1f\n" +
+	"\vto_revision\x18\x0e \x01(\rR\n" +
+	"toRevision\x12?\n" +
+	"\rpending_since\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\fpendingSince\"\xc5\x05\n" +
 	"\rRolloutStatus\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x1d\n" +
 	"\n" +
@@ -985,22 +1008,23 @@ var file_workfort_hive_v1_operations_proto_depIdxs = []int32{
 	8,  // 5: workfort.hive.v1.ReplacementStatus.updated_at:type_name -> google.protobuf.Timestamp
 	9,  // 6: workfort.hive.v1.ReplacementStatus.metadata:type_name -> google.protobuf.Struct
 	8,  // 7: workfort.hive.v1.RolloutAgentEntry.updated_at:type_name -> google.protobuf.Timestamp
-	6,  // 8: workfort.hive.v1.RolloutStatus.meta:type_name -> workfort.common.v1.EventMeta
-	7,  // 9: workfort.hive.v1.RolloutStatus.actor:type_name -> workfort.common.v1.ActorRef
-	1,  // 10: workfort.hive.v1.RolloutStatus.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
-	8,  // 11: workfort.hive.v1.RolloutStatus.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 12: workfort.hive.v1.RolloutStatus.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 13: workfort.hive.v1.RolloutStatus.finished_at:type_name -> google.protobuf.Timestamp
-	9,  // 14: workfort.hive.v1.RolloutStatus.metadata:type_name -> google.protobuf.Struct
-	1,  // 15: workfort.hive.v1.AccountRollout.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
-	8,  // 16: workfort.hive.v1.AccountRollout.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 17: workfort.hive.v1.AccountRollout.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 18: workfort.hive.v1.AccountRollout.finished_at:type_name -> google.protobuf.Timestamp
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	8,  // 8: workfort.hive.v1.RolloutAgentEntry.pending_since:type_name -> google.protobuf.Timestamp
+	6,  // 9: workfort.hive.v1.RolloutStatus.meta:type_name -> workfort.common.v1.EventMeta
+	7,  // 10: workfort.hive.v1.RolloutStatus.actor:type_name -> workfort.common.v1.ActorRef
+	1,  // 11: workfort.hive.v1.RolloutStatus.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
+	8,  // 12: workfort.hive.v1.RolloutStatus.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 13: workfort.hive.v1.RolloutStatus.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 14: workfort.hive.v1.RolloutStatus.finished_at:type_name -> google.protobuf.Timestamp
+	9,  // 15: workfort.hive.v1.RolloutStatus.metadata:type_name -> google.protobuf.Struct
+	1,  // 16: workfort.hive.v1.AccountRollout.agents:type_name -> workfort.hive.v1.RolloutAgentEntry
+	8,  // 17: workfort.hive.v1.AccountRollout.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 18: workfort.hive.v1.AccountRollout.updated_at:type_name -> google.protobuf.Timestamp
+	8,  // 19: workfort.hive.v1.AccountRollout.finished_at:type_name -> google.protobuf.Timestamp
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_operations_proto_init() }
