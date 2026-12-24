@@ -143,7 +143,7 @@ rollback need policy-admin.
 
 | Route | Request | Response | Notes |
 | --- | --- | --- | --- |
-| `GET <base>/capabilities` | — | `ListCapabilitiesResponse` | Every permission with a plain-language label and description, plus scope keys. This is what makes the editor readable. |
+| `GET <base>/capabilities` | — | `ListCapabilitiesResponse` | Every permission with a plain-language label and description, plus scope keys. This is what makes the editor readable. `bundles_supported` says whether the service accepts shared bundles; see [Bundle support](#bundle-support). |
 | `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save. |
 | `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
 | `POST <base>/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks and `comments_dropped`, never saves. Always `200` for a well-formed request; read `report.valid`. |
@@ -154,6 +154,17 @@ rollback need policy-admin.
 | `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version`, `max_age` and the bundles `revision`. `can_replace` on each bundle and `can_create` on the response say what the caller may do; see [Managing bundles](#managing-bundles). |
 
 Error bodies other than `422` keep each service's existing error format.
+
+### Bundle support
+
+`ListCapabilitiesResponse.bundles_supported` says whether a service accepts
+shared bundles, so an editor doesn't have to probe `validate` to find out:
+
+- **`true`:** it accepts `bundle_assignments` in its own policy and applies
+  Hive's central bundle assignments when it authorizes.
+- **`false`:** it refuses `bundle_assignments` (`unknown_bundle`) and ignores the
+  central assignments. `false` is sent, not left out.
+- **Absent:** an older service, so unknown. Clients may fall back to probing.
 
 ### Managing bundles
 
@@ -329,7 +340,7 @@ Surveyed from each service's `master` on 2026-12-21.
 ### Gaps to close in each adoption item
 
 - **All:** serve `GET <base>/capabilities` with labels, descriptions, aliases,
-  `privileged`, `explicit_only` and scope keys (Combine, Flow and Hive can build it from their
+  `privileged`, `explicit_only`, scope keys and `bundles_supported` (Combine, Flow and Hive can build it from their
   `KnownCapabilities` maps). Add `capabilities` and
   `capability_base_paths` to `/ui/health`. Serve the routes under
   `<api root>/policy/shared`, next to the existing policy routes. Accept

@@ -57,6 +57,19 @@ fn bundle_caller_rights() {
 }
 
 #[test]
+fn bundles_supported() {
+    let no: ListCapabilitiesResponse = sample("capabilities_bundles_unsupported.json");
+    assert_eq!(no.bundles_supported, Some(false));
+    let raw = r#"{"bundles_supported":true,"service":"combine"}"#;
+    let yes: ListCapabilitiesResponse = from_wire_json(raw).unwrap();
+    assert_eq!(yes.bundles_supported, Some(true));
+    assert_eq!(to_wire_json(&yes).unwrap(), raw);
+    // An older service doesn't say: absent, not false.
+    let older: ListCapabilitiesResponse = sample("capabilities.json");
+    assert_eq!(older.bundles_supported, None);
+}
+
+#[test]
 fn who_may_page() {
     let req: EvalPolicyRequest = sample("eval_request_who_may_page.json");
     assert_eq!(req.principal, None);

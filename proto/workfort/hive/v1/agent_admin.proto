@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "workfort/hive/v1/agent_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Creating and changing agents, switching them on and off, and their roles and
+// permissions (source: Hive internal/daemon/rest_types.go, rest_huma.go and
+// rest_replacements.go). AgentRecord is in agent_api.proto.
+//
+// REST (Hive):
+//   POST /v1/agents                   CreateAgentRequest -> AgentRecord
+//   PUT  /v1/agents/{id}              UpdateAgentRequest -> AgentRecord
+//   PUT  /v1/agents/{id}/switch       SwitchAgentRequest -> AgentRecord
+//   PUT  /v1/agents/{id}/roles        SetAgentRolesRequest
+//                                     -> bare array of AgentRoleAssignment
+//   GET  /v1/agents/{id}/permissions  -> bare array of AgentPermission
+//   PUT  /v1/agents/{id}/permissions  SetAgentPermissionsRequest
+//                                     -> bare array of AgentPermission
+//
+// The bare arrays become ListAgentRolesResponse and
+// ListAgentPermissionsResponse (docs/service-calls.md, "Bare arrays").
+
+// CreateAgentRequest is the body of POST /v1/agents (201).
+message CreateAgentRequest {
+  // The agent's permanent ID, chosen by the caller. Required.
+  string id = 1;
+  // Required.
+  string name = 2;
+  // Primary team. Required.
+  string team_id = 3;
+  string model = 4;
+  string runtime = 5;
+  // Agent this agent reports to.
+  string lead_id = 6;
+  // Needs org-wide agent:manage.
+  string nexus_vm_id = 7;
+  // Tool set whose images the agent runs on. Needs org-wide agent:manage.
+  string tool_set = 8;
+  // Name of the project the agent works on. Needs agent:manage on the
+  // project's team.
+  string project = 9;
+}
+
+// UpdateAgentRequest is the body of PUT /v1/agents/{id}. Optional fields stay
+// as they are when missing and are cleared by "".
+message UpdateAgentRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  string team_id = 2;
+  // Send the current model and runtime to keep them: empty or missing clears
+  // them.
+  string model = 3;
+  string runtime = 4;
+  optional string lead_id = 5;
+  // Changing it needs org-wide agent:manage. 409 while the agent is being
+  // switched on or off.
+  optional string nexus_vm_id = 6;
+  // Used from the agent's next replacement. Changing it needs org-wide
+  // agent:manage.
+  optional string tool_set = 7;
+  // Project name. Setting it needs agent:manage on the project's team.
+  optional string project = 8;
+}
+
+// SwitchAgentRequest is the body of PUT /v1/agents/{id}/switch. The answer
+// (202) comes at once; follow AgentRecord.switch.
+message SwitchAgentRequest {
+  // True brings the agent back, false takes it offline. Always sent: absent is
+  // refused.
+  optional bool enabled = 1;
+  // Only with enabled false: stop at once instead of after the current turn.
+  bool now = 2;
+}
+
+// SetAgentRolesRequest is the body of PUT /v1/agents/{id}/roles.
+message SetAgentRolesRequest {
+  // Replaces all roles; an empty list removes them. Leave agent_id empty: it is
+  // in the path. A lower priority number comes first.
+  repeated AgentRoleAssignment roles = 1;
+}
+
+// ListAgentRolesResponse is the wrapper that the answer of PUT
+// /v1/agents/{id}/roles moves to.
+message ListAgentRolesResponse {
+  repeated AgentRoleAssignment roles = 1;
+}
+
+// AgentPermission is a permission an agent has.
+message AgentPermission {
+  string agent_id = 1 [json_name = "AgentID"];
+  // Permission name.
+  string permission_id = 2 [json_name = "PermissionID"];
+  // Empty: every team.
+  string scope_team_id = 3 [json_name = "ScopeTeamID"];
+}
+
+// AgentPermissionGrant is an entry of SetAgentPermissionsRequest.
+message AgentPermissionGrant {
+  // Permission name. Required.
+  string permission = 1;
+  // Empty: every team.
+  string scope_team_id = 2;
+}
+
+// SetAgentPermissionsRequest is the body of PUT /v1/agents/{id}/permissions.
+message SetAgentPermissionsRequest {
+  // Replaces all permissions; an empty list removes them.
+  repeated AgentPermissionGrant permissions = 1;
+}
+
+// ListAgentPermissionsResponse is the wrapper that GET and PUT
+// /v1/agents/{id}/permissions move to.
+message ListAgentPermissionsResponse {
+  repeated AgentPermission permissions = 1;
+}

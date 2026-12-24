@@ -1,0 +1,192 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Replacing an agent's VM, the lock around it, and recovery to the last state
+// the agent was verified in (source: Hive internal/daemon/rest_replacements.go
+// and rest_recovery.go). The webhook about a replacement is ReplacementStatus
+// in operations.proto.
+//
+// REST (Hive):
+//   POST   /v1/agents/{id}/replace           -> AgentReplacement (202)
+//   GET    /v1/agents/{id}/replacements      -> ListAgentReplacementsResponse
+//   POST   /v1/agents/{id}/replacement-lock  AcquireReplacementLockRequest
+//                                            -> ReplacementLock, or 409 with
+//                                               ReplacementLockConflict
+//   DELETE /v1/agents/{id}/replacement-lock  no bodies
+//   POST   /v1/agents/{id}/recover           -> RecoverAgentResponse
+//   GET    /v1/agents/{id}/verified-state    -> AgentVerifiedState
+//   PUT    /v1/agents/{id}/verified-state    PutVerifiedStateRequest
+//                                            -> AgentVerifiedState
+//
+// The POSTs of replace and recover have no request body.
+
+// AgentReplacement is one replacement of an agent's VM image or environment.
+message AgentReplacement {
+  string id = 1;
+  string agent_id = 2;
+  string nexus_vm_id = 3;
+  // Profile revision the restarted agent must report; 0 for no profile.
+  uint32 target_revision = 4;
+  // Open state: "applied" and "failed" are final; "pending", "draining",
+  // "stopping", "updating", "starting", "verifying", "rolling_back".
+  string state = 5;
+  string prev_image = 6;
+  // Empty when the image does not change.
+  string target_image = 7;
+  // Why it failed or is being rolled back; safe to show.
+  string error = 8;
+  // Set when a hold ended it: "held" (a Flow hold), "nexus_held" (a direct
+  // Nexus hold of the VM) or "unavailable" (Flow could not say).
+  string hold_check = 9;
+  // The hold's ID, when known.
+  string hold_id = 10;
+  // Set when it resized the stopped VM to the agent's wake spec, or tried to.
+  VmResize resize = 11;
+  // Name of who asked for it.
+  string actor = 12;
+  // Open source: "profile", "manual", "tool_set" or "recovery".
+  string source = 13;
+  google.protobuf.Timestamp drain_started_at = 14;
+  google.protobuf.Timestamp drained_at = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+}
+
+// VmResize is a resize of a stopped VM to the size in its wake spec.
+message VmResize {
+  // The size before.
+  VmSize from = 1;
+  // The wake spec's size.
+  VmSize to = 2;
+  // Why Nexus refused it; the VM then started at its old size. Empty when the
+  // resize worked.
+  string resize_failed = 3;
+}
+
+// VmSize is a VM's size. 0 means no limit.
+message VmSize {
+  int32 cores = 1;
+  int32 memory_gib = 2;
+}
+
+// ListAgentReplacementsResponse is the answer of GET
+// /v1/agents/{id}/replacements.
+message ListAgentReplacementsResponse {
+  // Hive can replace this agent: it has a VM, and Nexus is configured.
+  bool available = 1;
+  // The current lock; absent when nobody holds it.
+  ReplacementLock lock = 2;
+  // Newest first.
+  repeated AgentReplacement replacements = 3;
+  // Absent while none was recorded.
+  AgentVerifiedState verified_state = 4;
+}
+
+// ReplacementLock is the expiring lock that whoever drains, stops or updates an
+// agent's VM must hold.
+message ReplacementLock {
+  string agent_id = 1;
+  // "<caller>" or "<caller>/<holder of the request>".
+  string holder = 2;
+  string reason = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// AcquireReplacementLockRequest is the body of POST
+// /v1/agents/{id}/replacement-lock. The same holder renews the lock by sending
+// it again.
+message AcquireReplacementLockRequest {
+  // Tells apart several runs of one caller. At most 128 characters.
+  string holder = 1;
+  // Shown to others who want the lock. At most 256 characters.
+  string reason = 2;
+  // 30 to 7200. Missing: 600.
+  int32 ttl_seconds = 3;
+}
+
+// ReplacementLockConflict is the 409 answer while someone else holds the lock:
+// a workfort.common.v1.Problem (same field numbers) that names the holder.
+message ReplacementLockConflict {
+  string type = 1;
+  string title = 2;
+  // HTTP status (JSON number).
+  int32 status = 3;
+  string detail = 4;
+  string instance = 5;
+  // As in ReplacementLock.
+  string holder = 9;
+  google.protobuf.Timestamp expires_at = 10;
+}
+
+// RecoverAgentResponse is the answer of POST /v1/agents/{id}/recover: 202 when a
+// recovery was queued, otherwise 200 with the reason.
+message RecoverAgentResponse {
+  // "queued", "skipped" or "noop".
+  string action = 1;
+  // Open reason why nothing was queued: "disabled", "locked",
+  // "replacement_in_progress", "no_verified_state", "not_gave_up",
+  // "ineligible_reason", "unmanaged_image", "already_on_verified_state",
+  // "already_attempted" or "image_missing".
+  string reason = 2;
+  // With "locked".
+  string lock_holder = 3;
+  // What the agent's runner reported.
+  string unhealthy_reason = 4;
+  string last_recovery_replacement_id = 5;
+  // What the recovery takes back to the verified state.
+  bool revert_image = 6;
+  bool revert_profile = 7;
+  string target_image = 8;
+  // The queued recovery, or the open replacement that made Hive skip it.
+  AgentReplacement replacement = 9;
+}
+
+// AgentVerifiedState is the last state an agent was verified to run in. It never
+// holds secrets or environment values. 404 while none was recorded.
+message AgentVerifiedState {
+  string agent_id = 1;
+  string verified_image = 2;
+  // Last image Hive placed on the VM or accepted as verified. A VM on another
+  // image was changed from outside, and recovery leaves its image alone.
+  string last_managed_image = 3;
+  // The agent's own profile then; absent when it had none.
+  VerifiedProfile verified_profile = 4;
+  // The own profile was recorded. Recovery restores it only then.
+  bool verified_profile_saved = 5;
+  uint32 verified_profile_revision = 6;
+  string verified_profile_hash = 7;
+  google.protobuf.Timestamp verified_at = 8;
+  string verified_actor = 9;
+  // "replacement", "switch_on", "recovery", "external" or another label sent
+  // with PUT.
+  string verified_source = 10;
+  // Image and profile the last recovery was queued for. Opaque.
+  string last_recovery_key = 11;
+  google.protobuf.Timestamp last_recovery_at = 12;
+  string last_recovery_replacement_id = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+// VerifiedProfile is the profile of an AgentVerifiedState, without settings.
+message VerifiedProfile {
+  string account = 1;
+  string preset = 2;
+  string model = 3;
+}
+
+// PutVerifiedStateRequest is the body of PUT /v1/agents/{id}/verified-state, for
+// tools that change an agent's image themselves.
+message PutVerifiedStateRequest {
+  // At most 512 characters. Empty: the image Nexus reports for the VM.
+  string image = 1;
+  // Label of who verified it: lowercase letters, digits, "_", "." and "-", at
+  // most 64. Empty: "external".
+  string source = 2;
+}

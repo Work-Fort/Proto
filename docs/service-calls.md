@@ -23,9 +23,9 @@ decode only with the `wire` helpers.
 
 ### PascalCase and camelCase bodies
 
-Hive's agent, role and document bodies use Go field names (`TeamID`). The types
-carry these as `json_name`, so generated readers accept today's bodies. Allot
-writes `lowerCamelCase`, which readers accept as well. Allot is C++ and has no
+Hive's agent, role, document, team, project and task bodies use Go field names
+(`TeamID`). The types carry these as `json_name`, so generated readers accept
+today's bodies. Allot writes `lowerCamelCase`, which readers accept as well. Allot is C++ and has no
 generated bindings here: check its bodies against the schema. Its hub reads only
 the snake_case key of `SelectAccountRequest.avoid_cold_start`, so that field has
 `json_name = "avoid_cold_start"`: writers without the `wire` helpers send it too.
@@ -59,9 +59,16 @@ A message cannot describe a JSON array at the root. These answers have one:
 | Flow `GET /v1/worker-resources` | `WorkerResource` | `ListWorkerResourcesResponse` |
 | Flow `GET /v1/workers` | `ItemWorker` | `ListItemWorkersResponse` |
 | Hive `GET /v1/agents` | `AgentRecord` | `ListAgentsResponse` |
+| Hive `GET /v1/agent-profiles` | `AgentProfile` | `ListAgentProfilesResponse` |
+| Hive `GET` and `PUT /v1/agents/{id}/permissions` | `AgentPermission` | `ListAgentPermissionsResponse` |
+| Hive `PUT /v1/agents/{id}/roles` | `AgentRoleAssignment` | `ListAgentRolesResponse` |
 | Hive `GET /v1/api-keys` | `ApiKey` | `ListApiKeysResponse` |
 | Hive `GET /v1/catalog/accounts` | `ProviderAccount` | `ListProviderAccountsResponse` |
 | Hive `GET /v1/catalog/sign-ins` | `KeptSignIn` | `ListSignInsResponse` |
+| Hive `GET /v1/projects` | `ProjectRecord` | `ListProjectsResponse` |
+| Hive `GET /v1/teams` | `TeamRecord` | `ListTeamsResponse` |
+| Hive `GET /v1/teams/{id}/members` | `TeamMember` | `ListTeamMembersResponse` |
+| Hive `GET /v1/teams/{id}/tasks` | `TaskRecord` | `ListTasksResponse` |
 | Sharkfin `GET /api/v1/webhooks` | `MessageWebhook` | `ListWebhooksResponse` |
 
 Until the server sends the wrapper, decode each element with the element type.
@@ -139,6 +146,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
+| Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
@@ -161,11 +169,11 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | --- | --- | --- | --- | --- |
 | Flow | 160 | 133 | 27 | 0 |
 | Hive | 208 | 69 | 31 | 108 |
-| Nexus | 253 | 31 | 54 | 168 |
+| Nexus | 253 | 33 | 55 | 165 |
 | Combine | 138 | 56 | 17 | 65 |
 | Sharkfin | 113 | 19 | 21 | 73 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 926 | 349 | 163 | 414 |
+| **All** | 926 | 351 | 164 | 411 |
 
 ### Flow
 
@@ -346,10 +354,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/account-rollouts/{id}/pause` | `AccountRollout` |
 | POST | `/v1/account-rollouts/{id}/resume` | `AccountRollout` |
 | POST | `/v1/account-rollouts/{id}/skip/{agent}` | `AccountRollout` |
-| GET | `/v1/agent-profiles` | **Missing**: wi_76096399 |
+| GET | `/v1/agent-profiles` | bare array of `AgentProfile` |
 | GET | `/v1/agents` | bare array of `AgentRecord` |
-| POST | `/v1/agents` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
-| GET | `/v1/agents/by-identity/{handle}/card` | **Missing**: wi_76096399 |
+| POST | `/v1/agents` | `CreateAgentRequest` → `AgentRecord` |
+| GET | `/v1/agents/by-identity/{handle}/card` | `AgentCard` |
 | POST | `/v1/agents/claim` | `ClaimAgentRequest` → `AgentRecord` |
 | GET | `/v1/agents/me` | `AgentRecord` |
 | PUT | `/v1/agents/me/applied-profile` | `ReportAppliedProfileRequest` → `AppliedProfileStatus` |
@@ -359,7 +367,7 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/agents/me/provisioning` | `ProvisioningResponse` |
 | GET | `/v1/agents/me/tool-bindings` | `ListToolBindingsResponse` |
 | GET | `/v1/agents/{id}` | `AgentRecord` |
-| PUT | `/v1/agents/{id}` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
+| PUT | `/v1/agents/{id}` | `UpdateAgentRequest` → `AgentRecord` |
 | DELETE | `/v1/agents/{id}` | None: no JSON body |
 | GET | `/v1/agents/{id}/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/{id}/handoff` | `PutHandoffRequest` → `AgentHandoff` |
@@ -367,24 +375,24 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/agents/{id}/loaded-documents` | **Missing**: wi_3c31ac13 |
 | GET | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
 | POST | `/v1/agents/{id}/memory` | **Missing**: wi_3c31ac13 |
-| GET | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
-| PUT | `/v1/agents/{id}/permissions` | **Missing**: wi_76096399 |
-| GET | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
-| PUT | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
-| DELETE | `/v1/agents/{id}/profile` | **Missing**: wi_76096399 |
+| GET | `/v1/agents/{id}/permissions` | bare array of `AgentPermission` |
+| PUT | `/v1/agents/{id}/permissions` | `SetAgentPermissionsRequest` → bare array of `AgentPermission` |
+| GET | `/v1/agents/{id}/profile` | `AgentProfile` |
+| PUT | `/v1/agents/{id}/profile` | `PutProfileRequest` → `AgentProfile` |
+| DELETE | `/v1/agents/{id}/profile` | `AgentProfile` |
 | GET | `/v1/agents/{id}/provisioning` | `ProvisioningResponse` |
-| POST | `/v1/agents/{id}/recover` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/{id}/recover` | `RecoverAgentResponse` |
 | POST | `/v1/agents/{id}/release` | `ReleaseAgentRequest` |
 | POST | `/v1/agents/{id}/renew` | `RenewAgentLeaseRequest` |
-| POST | `/v1/agents/{id}/replace` | **Missing**: wi_76096399 |
-| POST | `/v1/agents/{id}/replacement-lock` | **Missing**: wi_76096399 |
+| POST | `/v1/agents/{id}/replace` | `AgentReplacement` |
+| POST | `/v1/agents/{id}/replacement-lock` | `AcquireReplacementLockRequest` → `ReplacementLock`, or `ReplacementLockConflict` (409) |
 | DELETE | `/v1/agents/{id}/replacement-lock` | None: no JSON body |
-| GET | `/v1/agents/{id}/replacements` | **Missing**: wi_76096399 |
-| PUT | `/v1/agents/{id}/roles` | **Missing**: wi_76096399 |
-| PUT | `/v1/agents/{id}/switch` | **Missing**: wi_76096399 (request missing, answer `AgentRecord`) |
+| GET | `/v1/agents/{id}/replacements` | `ListAgentReplacementsResponse` |
+| PUT | `/v1/agents/{id}/roles` | `SetAgentRolesRequest` → bare array of `AgentRoleAssignment` |
+| PUT | `/v1/agents/{id}/switch` | `SwitchAgentRequest` → `AgentRecord` |
 | GET | `/v1/agents/{id}/tool-bindings` | `ListToolBindingsResponse` |
-| GET | `/v1/agents/{id}/verified-state` | **Missing**: wi_76096399 |
-| PUT | `/v1/agents/{id}/verified-state` | **Missing**: wi_76096399 |
+| GET | `/v1/agents/{id}/verified-state` | `AgentVerifiedState` |
+| PUT | `/v1/agents/{id}/verified-state` | `PutVerifiedStateRequest` → `AgentVerifiedState` |
 | POST | `/v1/agents/{id}/wake` | `WakeAgentRequest` → `WakeAgentResponse` |
 | GET | `/v1/agents/{id}/wake-spec` | `WakeSpec` |
 | PUT | `/v1/agents/{id}/wake-spec` | `PutWakeSpecRequest` → `WakeSpec` |
@@ -487,10 +495,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | DELETE | `/v1/policy/rules/{id}` | None: no JSON body |
 | GET | `/v1/policy/shared/bundles` | `ListBundlesResponse` |
 | POST | `/v1/profiles/resolve-candidates` | `ResolveCandidatesRequest` → `ResolveCandidatesResponse` |
-| GET | `/v1/projects` | **Missing**: wi_76096399 |
-| POST | `/v1/projects` | **Missing**: wi_76096399 |
-| GET | `/v1/projects/{id}` | **Missing**: wi_76096399 |
-| PATCH | `/v1/projects/{id}` | **Missing**: wi_76096399 |
+| GET | `/v1/projects` | bare array of `ProjectRecord` |
+| POST | `/v1/projects` | `CreateProjectRequest` → `ProjectRecord` |
+| GET | `/v1/projects/{id}` | `ProjectRecord` |
+| PATCH | `/v1/projects/{id}` | `UpdateProjectRequest` → `ProjectRecord` |
 | DELETE | `/v1/projects/{id}` | None: no JSON body |
 | GET | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
 | POST | `/v1/projects/{id}/memory` | **Missing**: wi_3c31ac13 |
@@ -510,27 +518,27 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | GET | `/v1/runtime-images/resolve` | `RuntimeImage` |
 | PUT | `/v1/runtime-images/{runtime}/{tool_set}` | `RuntimeImage` → `RuntimeImage` |
 | DELETE | `/v1/runtime-images/{runtime}/{tool_set}` | None: no JSON body |
-| POST | `/v1/tasks` | **Missing**: wi_76096399 |
-| GET | `/v1/tasks/{id}` | **Missing**: wi_76096399 |
-| PUT | `/v1/tasks/{id}` | **Missing**: wi_76096399 |
+| POST | `/v1/tasks` | `CreateTaskRequest` → `TaskRecord` |
+| GET | `/v1/tasks/{id}` | `TaskRecord` |
+| PUT | `/v1/tasks/{id}` | `UpdateTaskRequest` → `TaskRecord` |
 | DELETE | `/v1/tasks/{id}` | None: no JSON body |
-| GET | `/v1/teams` | **Missing**: wi_76096399 |
-| POST | `/v1/teams` | **Missing**: wi_76096399 |
-| GET | `/v1/teams/{id}` | **Missing**: wi_76096399 |
-| PUT | `/v1/teams/{id}` | **Missing**: wi_76096399 |
-| PATCH | `/v1/teams/{id}` | **Missing**: wi_76096399 |
+| GET | `/v1/teams` | bare array of `TeamRecord` |
+| POST | `/v1/teams` | `CreateTeamRequest` → `TeamRecord` |
+| GET | `/v1/teams/{id}` | `TeamRecord` |
+| PUT | `/v1/teams/{id}` | `UpdateTeamRequest` → `TeamRecord` |
+| PATCH | `/v1/teams/{id}` | `PatchTeamRequest` → `TeamRecord` |
 | DELETE | `/v1/teams/{id}` | None: no JSON body |
-| GET | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
-| PUT | `/v1/teams/{id}/members` | **Missing**: wi_76096399 |
+| GET | `/v1/teams/{id}/members` | bare array of `TeamMember` |
+| PUT | `/v1/teams/{id}/members` | `PutTeamMemberRequest` → `TeamMember` |
 | DELETE | `/v1/teams/{id}/members/{kind}/{principal}` | None: no JSON body |
 | GET | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
 | POST | `/v1/teams/{id}/memory` | **Missing**: wi_3c31ac13 |
 | PUT | `/v1/teams/{id}/memory/{doc_id}` | **Missing**: wi_3c31ac13 |
 | DELETE | `/v1/teams/{id}/memory/{doc_id}` | None: no JSON body |
-| GET | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
-| PUT | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
-| DELETE | `/v1/teams/{id}/profile` | **Missing**: wi_76096399 |
-| GET | `/v1/teams/{id}/tasks` | **Missing**: wi_76096399 |
+| GET | `/v1/teams/{id}/profile` | `TeamProfile` |
+| PUT | `/v1/teams/{id}/profile` | `PutProfileRequest` → `TeamProfile` |
+| DELETE | `/v1/teams/{id}/profile` | `TeamProfile` |
+| GET | `/v1/teams/{id}/tasks` | bare array of `TaskRecord` |
 | GET | `/v1/tool-accounts` | bare array of `ToolAccount` |
 | POST | `/v1/tool-accounts` | `ToolAccount` → `ToolAccount` |
 | GET | `/v1/tool-accounts/{id}` | `ToolAccount` |
@@ -723,10 +731,10 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 | POST | `/v1/rdma/gangs` | None: between nodes of one Nexus cluster, so the same service |
 | DELETE | `/v1/rdma/gangs/{id}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/rdma/ports` | **Missing**: wi_c9cbdc3e |
-| GET | `/v1/remote-devices` | **Missing**: wi_6bc36160 |
+| GET | `/v1/remote-devices` | `RemoteDeviceList` |
 | GET | `/v1/remote-devices/connect` | None: not JSON: logs, files, archives, streams, web assets |
-| POST | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
-| DELETE | `/v1/remote-devices/{id}/lease` | **Missing**: wi_6bc36160 |
+| POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
+| DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
 | GET | `/v1/resources` | **Missing**: wi_6eb6cee3 |
 | GET | `/v1/sd/prometheus` | None: read by Prometheus service discovery |
 | POST | `/v1/state/apply` | **Missing**: wi_6eb6cee3 |
@@ -1127,8 +1135,8 @@ that the web frameworks add (`/docs`, `/openapi.json`) are not listed.
 
 - **Client and CLI endpoints.** [Endpoints per service](#endpoints-per-service)
   lists them all. Flow's and Pylon's have types. The work for the others:
-  - Hive: `wi_76096399` (agents, teams, projects, tasks), `wi_3c31ac13` (documents,
-    memory, roles, base prompts), `wi_93363c63` (catalog, policy, settings).
+  - Hive: `wi_3c31ac13` (documents, memory, roles, base prompts), `wi_93363c63`
+    (catalog, policy, settings).
   - Nexus: `wi_62b0194b` (VM daemon), `wi_6eb6cee3` (jobs, queue, usage),
     `wi_c9cbdc3e` (admin, config, cluster, nodes), `wi_6bc36160` (device leases).
   - Combine: `wi_8634111b` (repos, pull requests, webhooks), `wi_bb1a4dbe`
