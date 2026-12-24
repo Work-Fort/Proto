@@ -1,0 +1,1 @@
+{"service":"allot","capabilities":[{"name":"allot:usage:read","label":"Read usage","description":"See token usage and remaining quota.","aliases":["usage:read"],"category":"Usage"}],"bundles_supported":false}

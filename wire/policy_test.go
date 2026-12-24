@@ -314,6 +314,25 @@ func readSample(t *testing.T, name string, msg proto.Message) {
 	}
 }
 
+func TestPolicyBundlesSupported(t *testing.T) {
+	var no policyv1.ListCapabilitiesResponse
+	readSample(t, "policy/v1/capabilities_bundles_unsupported.json", &no)
+	if no.BundlesSupported == nil || no.GetBundlesSupported() {
+		t.Fatalf("want an explicit false: %v", no.BundlesSupported)
+	}
+	var yes policyv1.ListCapabilitiesResponse
+	decodeReencode(t, `{"service":"combine","bundlesSupported":true}`, &yes, `{"service":"combine","bundles_supported":true}`)
+	if !yes.GetBundlesSupported() {
+		t.Fatal("want true")
+	}
+	// An older service doesn't say: absent, not false.
+	var older policyv1.ListCapabilitiesResponse
+	readSample(t, "policy/v1/capabilities.json", &older)
+	if older.BundlesSupported != nil {
+		t.Fatalf("want absent: %v", older.GetBundlesSupported())
+	}
+}
+
 func TestManifestCapabilities(t *testing.T) {
 	// A service advertises the policy contract in GET /ui/health; Pylon copies
 	// it into its service list, with the contract's base path. Absent when

@@ -23,6 +23,17 @@ pub struct ListCapabilitiesResponse {
     /// sends none.
     #[prost(message, repeated, tag="3")]
     pub scope_keys: ::prost::alloc::vec::Vec<ScopeKey>,
+    /// Whether the service accepts shared bundles. Optional, so that false is
+    /// sent.
+    ///    - true: it accepts BundleAssignment in its own Policy and applies Hive's
+    ///      central bundle assignments (ListBundlesResponse.assignments) when it
+    ///      authorizes.
+    ///    - false: it refuses Policy.bundle_assignments (issue code
+    ///      "unknown_bundle") and ignores the central assignments.
+    ///    - absent: an older service that doesn't say, so unknown. Clients may
+    ///      fall back to probing validate.
+    #[prost(bool, optional, tag="4")]
+    pub bundles_supported: ::core::option::Option<bool>,
 }
 /// Capability is one permission a service checks.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

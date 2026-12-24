@@ -24,6 +24,7 @@ const read = <D extends DescMessage>(schema: D, name: string) =>
 describe("policy", () => {
   it("round-trips the JSON samples", () => {
     const samples: [DescMessage, string][] = [
+      [ListCapabilitiesResponseSchema, "capabilities_bundles_unsupported.json"],
       [GetPolicyResponseSchema, "get_policy_response_bare_wildcard.json"],
       [ListBundlesResponseSchema, "list_bundles_response.json"],
       [ListBundlesResponseSchema, "list_bundles_response_editor.json"],
@@ -66,6 +67,16 @@ describe("policy", () => {
     const reader = read(ListBundlesResponseSchema, "list_bundles_response.json");
     expect(reader.canCreate).toBe(false);
     expect(reader.bundles.some((b) => b.canReplace)).toBe(false);
+  });
+
+  it("tells an explicit false for bundle support from an older service", () => {
+    const no = read(ListCapabilitiesResponseSchema, "capabilities_bundles_unsupported.json");
+    expect(no.bundlesSupported).toBe(false);
+    const yes = fromWireJson(ListCapabilitiesResponseSchema, { bundles_supported: true });
+    expect(yes.bundlesSupported).toBe(true);
+    expect(toWireJson(ListCapabilitiesResponseSchema, yes)).toEqual({ bundles_supported: true });
+    const older = read(ListCapabilitiesResponseSchema, "capabilities.json");
+    expect(older.bundlesSupported).toBeUndefined();
   });
 
   it("reads one page of who may do something", () => {

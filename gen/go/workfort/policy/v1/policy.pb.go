@@ -73,9 +73,19 @@ type ListCapabilitiesResponse struct {
 	Capabilities []*Capability `protobuf:"bytes,2,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
 	// Every scope key the service's grants may use. A service without scopes
 	// sends none.
-	ScopeKeys     []*ScopeKey `protobuf:"bytes,3,rep,name=scope_keys,json=scopeKeys,proto3" json:"scope_keys,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ScopeKeys []*ScopeKey `protobuf:"bytes,3,rep,name=scope_keys,json=scopeKeys,proto3" json:"scope_keys,omitempty"`
+	// Whether the service accepts shared bundles. Optional, so that false is
+	// sent.
+	//   - true: it accepts BundleAssignment in its own Policy and applies Hive's
+	//     central bundle assignments (ListBundlesResponse.assignments) when it
+	//     authorizes.
+	//   - false: it refuses Policy.bundle_assignments (issue code
+	//     "unknown_bundle") and ignores the central assignments.
+	//   - absent: an older service that doesn't say, so unknown. Clients may
+	//     fall back to probing validate.
+	BundlesSupported *bool `protobuf:"varint,4,opt,name=bundles_supported,json=bundlesSupported,proto3,oneof" json:"bundles_supported,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListCapabilitiesResponse) Reset() {
@@ -127,6 +137,13 @@ func (x *ListCapabilitiesResponse) GetScopeKeys() []*ScopeKey {
 		return x.ScopeKeys
 	}
 	return nil
+}
+
+func (x *ListCapabilitiesResponse) GetBundlesSupported() bool {
+	if x != nil && x.BundlesSupported != nil {
+		return *x.BundlesSupported
+	}
+	return false
 }
 
 // Capability is one permission a service checks.
@@ -3956,12 +3973,14 @@ var File_workfort_policy_v1_policy_proto protoreflect.FileDescriptor
 const file_workfort_policy_v1_policy_proto_rawDesc = "" +
 	"\n" +
 	"\x1fworkfort/policy/v1/policy.proto\x12\x12workfort.policy.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x19\n" +
-	"\x17ListCapabilitiesRequest\"\xb5\x01\n" +
+	"\x17ListCapabilitiesRequest\"\xfd\x01\n" +
 	"\x18ListCapabilitiesResponse\x12\x18\n" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12B\n" +
 	"\fcapabilities\x18\x02 \x03(\v2\x1e.workfort.policy.v1.CapabilityR\fcapabilities\x12;\n" +
 	"\n" +
-	"scope_keys\x18\x03 \x03(\v2\x1c.workfort.policy.v1.ScopeKeyR\tscopeKeys\"\xf2\x01\n" +
+	"scope_keys\x18\x03 \x03(\v2\x1c.workfort.policy.v1.ScopeKeyR\tscopeKeys\x120\n" +
+	"\x11bundles_supported\x18\x04 \x01(\bH\x00R\x10bundlesSupported\x88\x01\x01B\x14\n" +
+	"\x12_bundles_supported\"\xf2\x01\n" +
 	"\n" +
 	"Capability\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
@@ -4526,6 +4545,7 @@ func file_workfort_policy_v1_policy_proto_init() {
 	if File_workfort_policy_v1_policy_proto != nil {
 		return
 	}
+	file_workfort_policy_v1_policy_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_policy_v1_policy_proto_msgTypes[15].OneofWrappers = []any{}
 	file_workfort_policy_v1_policy_proto_msgTypes[17].OneofWrappers = []any{}
 	file_workfort_policy_v1_policy_proto_msgTypes[19].OneofWrappers = []any{}
