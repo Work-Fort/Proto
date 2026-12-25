@@ -1089,6 +1089,25 @@ pub struct MarkConfigDeployedResponse {
     #[prost(string, tag="2")]
     pub id: ::prost::alloc::string::String,
 }
+// REST (Flow):
+//    GET /v1/instances/{id}/events  server-sent events, each an InstanceItemEvent
+//
+// The caller opens the stream, so it needs no address that Flow can reach. The
+// SSE framing itself (event/id lines) is not modelled.
+
+/// InstanceItemEvent is a hint that something happened to a work item of the
+/// instance. It carries no state, and a hint can be lost: read the item for what
+/// is true now, and read the open items again after every (re)connect.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InstanceItemEvent {
+    /// Work item ID ("wi_...").
+    #[prost(string, tag="1")]
+    pub item_id: ::prost::alloc::string::String,
+    /// Open name of what happened (for example "gate.approved", "gate.rejected",
+    /// "item.entered_step"). Read the item on an unknown value too.
+    #[prost(string, tag="2")]
+    pub event: ::prost::alloc::string::String,
+}
 // Approving and rejecting a work item, and the work item both answer (source:
 // Flow internal/daemon/rest_types.go and rest_huma.go).
 //
@@ -1109,8 +1128,9 @@ pub struct MarkConfigDeployedResponse {
 //         gate without a subject; or commit is not the pull request's current
 //         head, or the item is not at a step with an open pull request
 //    422  the item is not at a gate step, the gate has no saved subject to
-//         approve, a guard refused, transition_id is not usable here, or commit
-//         came with fields_patch or transition_id
+//         approve, a guard refused, transition_id is not usable here, commit
+//         came with fields_patch or transition_id, or the gate requires a
+//         signature (StepApproval.require_signature) and none came
 //    502  a blocking hook of the transition failed
 
 /// ApproveWorkItemRequest is the body of POST /v1/items/{id}/approve. Without
@@ -1147,6 +1167,10 @@ pub struct ApproveWorkItemRequest {
     /// 409. Has no effect with commit.
     #[prost(string, tag="6")]
     pub subject_digest: ::prost::alloc::string::String,
+    /// The approver's signature. Unset when there is none; a gate with
+    /// StepApproval.require_signature refuses that.
+    #[prost(message, optional, tag="7")]
+    pub signature: ::core::option::Option<ApprovalSignature>,
 }
 /// RejectWorkItemRequest is the body of POST /v1/items/{id}/reject.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1158,6 +1182,33 @@ pub struct RejectWorkItemRequest {
     /// Rejection comment.
     #[prost(string, tag="2")]
     pub comment: ::prost::alloc::string::String,
+    /// The approver's signature. Unset when there is none; a gate with
+    /// StepApproval.require_signature refuses that.
+    #[prost(message, optional, tag="3")]
+    pub signature: ::core::option::Option<ApprovalSignature>,
+}
+/// ApprovalSignature is a signature that the approver's device made over a
+/// decision, for whoever acts on that decision to verify. It is opaque to Flow,
+/// which stores it and returns it unchanged (WorkItemApproval.signature). Flow
+/// never verifies it and never says that it is valid, also not at a gate with
+/// StepApproval.require_signature: such a gate only checks that there is one.
+/// All four fields are set.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApprovalSignature {
+    /// Names the signing key to the verifier.
+    #[prost(string, tag="1")]
+    pub key_id: ::prost::alloc::string::String,
+    /// Open name of the signature algorithm. A verifier accepts only the
+    /// algorithm it has stored for the key, never one because it is named here.
+    #[prost(string, tag="2")]
+    pub algorithm: ::prost::alloc::string::String,
+    /// The exact bytes that were signed, base64 in ProtoJSON. What they say is
+    /// between signer and verifier. Verify these bytes; never encode them again.
+    #[prost(bytes="vec", tag="3")]
+    pub statement: ::prost::alloc::vec::Vec<u8>,
+    /// The signature over statement, base64 in ProtoJSON.
+    #[prost(bytes="vec", tag="4")]
+    pub signature: ::prost::alloc::vec::Vec<u8>,
 }
 /// WorkItem is one work item as Flow's REST API sends it: the body of
 /// GET /v1/items/{id} and the answer to approve and reject. Fields marked "GET
@@ -1516,6 +1567,10 @@ pub struct WorkItemApproval {
     /// Digest of the approval subject decided on (ApprovalSubject.digest).
     #[prost(string, tag="11")]
     pub subject_digest: ::prost::alloc::string::String,
+    /// The signature sent with the decision, unchanged and not verified by Flow.
+    /// Unset when there was none.
+    #[prost(message, optional, tag="12")]
+    pub signature: ::core::option::Option<ApprovalSignature>,
 }
 /// ListWorkItemApprovalsResponse is the wrapper that
 /// GET /v1/items/{id}/approvals moves to.
@@ -3691,6 +3746,11 @@ pub struct StepApproval {
     /// (then ApprovalSubject in item_gate.proto).
     #[prost(message, optional, tag="6")]
     pub subject: ::core::option::Option<StepApprovalSubject>,
+    /// Refuse to approve or reject without an ApprovalSignature
+    /// (item_decision.proto). Flow checks only that there is one, not that it is
+    /// valid. False, also when absent, means that a signature is optional.
+    #[prost(bool, tag="7")]
+    pub require_signature: bool,
 }
 /// StepApprovalSubject is how a gate step gets its approval subject. String
 /// values may hold {{item.id}}, {{item.instance_id}} and {{field.NAME}}. It has

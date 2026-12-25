@@ -423,9 +423,13 @@ type StepApproval struct {
 	NoSelfApproval  bool   `protobuf:"varint,5,opt,name=no_self_approval,json=noSelfApproval,proto3" json:"no_self_approval,omitempty"`
 	// Ties approvals to one exact action, frozen when an item enters the gate
 	// (then ApprovalSubject in item_gate.proto).
-	Subject       *StepApprovalSubject `protobuf:"bytes,6,opt,name=subject,proto3" json:"subject,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Subject *StepApprovalSubject `protobuf:"bytes,6,opt,name=subject,proto3" json:"subject,omitempty"`
+	// Refuse to approve or reject without an ApprovalSignature
+	// (item_decision.proto). Flow checks only that there is one, not that it is
+	// valid. False, also when absent, means that a signature is optional.
+	RequireSignature bool `protobuf:"varint,7,opt,name=require_signature,json=requireSignature,proto3" json:"require_signature,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *StepApproval) Reset() {
@@ -498,6 +502,13 @@ func (x *StepApproval) GetSubject() *StepApprovalSubject {
 		return x.Subject
 	}
 	return nil
+}
+
+func (x *StepApproval) GetRequireSignature() bool {
+	if x != nil {
+		return x.RequireSignature
+	}
+	return false
 }
 
 // StepApprovalSubject is how a gate step gets its approval subject. String
@@ -1144,14 +1155,15 @@ const file_workfort_flow_v1_template_proto_rawDesc = "" +
 	"\bposition\x18\x06 \x01(\x05R\bposition\x12:\n" +
 	"\bapproval\x18\a \x01(\v2\x1e.workfort.flow.v1.StepApprovalR\bapproval\x12>\n" +
 	"\n" +
-	"timed_wake\x18\b \x01(\v2\x1f.workfort.flow.v1.StepTimedWakeR\ttimedWake\"\x92\x02\n" +
+	"timed_wake\x18\b \x01(\v2\x1f.workfort.flow.v1.StepTimedWakeR\ttimedWake\"\xbf\x02\n" +
 	"\fStepApproval\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12-\n" +
 	"\x12required_approvers\x18\x02 \x01(\x05R\x11requiredApprovers\x12(\n" +
 	"\x10approver_role_id\x18\x03 \x01(\tR\x0eapproverRoleId\x12*\n" +
 	"\x11rejection_step_id\x18\x04 \x01(\tR\x0frejectionStepId\x12(\n" +
 	"\x10no_self_approval\x18\x05 \x01(\bR\x0enoSelfApproval\x12?\n" +
-	"\asubject\x18\x06 \x01(\v2%.workfort.flow.v1.StepApprovalSubjectR\asubject\"\x88\x02\n" +
+	"\asubject\x18\x06 \x01(\v2%.workfort.flow.v1.StepApprovalSubjectR\asubject\x12+\n" +
+	"\x11require_signature\x18\a \x01(\bR\x10requireSignature\"\x88\x02\n" +
 	"\x13StepApprovalSubject\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12I\n" +
 	"\x06params\x18\x02 \x03(\v21.workfort.flow.v1.StepApprovalSubject.ParamsEntryR\x06params\x12\x10\n" +

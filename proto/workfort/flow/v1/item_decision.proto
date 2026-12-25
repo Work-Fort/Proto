@@ -27,8 +27,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //        gate without a subject; or commit is not the pull request's current
 //        head, or the item is not at a step with an open pull request
 //   422  the item is not at a gate step, the gate has no saved subject to
-//        approve, a guard refused, transition_id is not usable here, or commit
-//        came with fields_patch or transition_id
+//        approve, a guard refused, transition_id is not usable here, commit
+//        came with fields_patch or transition_id, or the gate requires a
+//        signature (StepApproval.require_signature) and none came
 //   502  a blocking hook of the transition failed
 
 // ApproveWorkItemRequest is the body of POST /v1/items/{id}/approve. Without
@@ -58,6 +59,9 @@ message ApproveWorkItemRequest {
   // Required at a gate with an approval subject; another one is refused with
   // 409. Has no effect with commit.
   string subject_digest = 6;
+  // The approver's signature. Unset when there is none; a gate with
+  // StepApproval.require_signature refuses that.
+  ApprovalSignature signature = 7;
 }
 
 // RejectWorkItemRequest is the body of POST /v1/items/{id}/reject.
@@ -67,6 +71,28 @@ message RejectWorkItemRequest {
   string agent_id = 1;
   // Rejection comment.
   string comment = 2;
+  // The approver's signature. Unset when there is none; a gate with
+  // StepApproval.require_signature refuses that.
+  ApprovalSignature signature = 3;
+}
+
+// ApprovalSignature is a signature that the approver's device made over a
+// decision, for whoever acts on that decision to verify. It is opaque to Flow,
+// which stores it and returns it unchanged (WorkItemApproval.signature). Flow
+// never verifies it and never says that it is valid, also not at a gate with
+// StepApproval.require_signature: such a gate only checks that there is one.
+// All four fields are set.
+message ApprovalSignature {
+  // Names the signing key to the verifier.
+  string key_id = 1;
+  // Open name of the signature algorithm. A verifier accepts only the
+  // algorithm it has stored for the key, never one because it is named here.
+  string algorithm = 2;
+  // The exact bytes that were signed, base64 in ProtoJSON. What they say is
+  // between signer and verifier. Verify these bytes; never encode them again.
+  bytes statement = 3;
+  // The signature over statement, base64 in ProtoJSON.
+  bytes signature = 4;
 }
 
 // WorkItem is one work item as Flow's REST API sends it: the body of

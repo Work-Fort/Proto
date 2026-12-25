@@ -98,6 +98,10 @@ message StepApproval {
   // Ties approvals to one exact action, frozen when an item enters the gate
   // (then ApprovalSubject in item_gate.proto).
   StepApprovalSubject subject = 6;
+  // Refuse to approve or reject without an ApprovalSignature
+  // (item_decision.proto). Flow checks only that there is one, not that it is
+  // valid. False, also when absent, means that a signature is optional.
+  bool require_signature = 7;
 }
 
 // StepApprovalSubject is how a gate step gets its approval subject. String

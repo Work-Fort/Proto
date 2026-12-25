@@ -144,6 +144,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/approve_work_item_request_subject.json` | `workfort.flow.v1.ApproveWorkItemRequest` (`POST /v1/items/{id}/approve`: the subject of `item_gate_container_image.json`; a `null` in `fields_patch` deletes the key) |
 | `flow/v1/approve_work_item_request_commit.json` | `workfort.flow.v1.ApproveWorkItemRequest` (a new head of the open pull request) |
 | `flow/v1/reject_work_item_request.json` | `workfort.flow.v1.RejectWorkItemRequest` (`POST /v1/items/{id}/reject`) |
+| `flow/v1/approve_work_item_request_signed.json` | `workfort.flow.v1.ApproveWorkItemRequest` (with a `signature`; `statement` and `signature` are base64) |
+| `flow/v1/reject_work_item_request_signed.json` | `workfort.flow.v1.RejectWorkItemRequest` (with a `signature`) |
+| `flow/v1/list_work_item_approvals_response.json` | `workfort.flow.v1.ListWorkItemApprovalsResponse` (`GET /v1/items/{id}/approvals`, wrapped: a signed approval and an unsigned rejection) |
+| `flow/v1/template_step_signed_gate.json` | `workfort.flow.v1.TemplateStep` (a gate with `require_signature`) |
+| `flow/v1/instance_item_event.json` | `workfort.flow.v1.InstanceItemEvent` (`GET /v1/instances/{id}/events`) |
 | `flow/v1/list_work_item_attachments_response.json` | `workfort.flow.v1.ListWorkItemAttachmentsResponse` (`GET /v1/items/{id}/attachments`: an upload with signed URLs, and a Sharkfin copy without them) |
 | `flow/v1/work_item.json` | `workfort.flow.v1.WorkItem` (`GET /v1/items/{id}`; approve and reject answer it without the GET-only fields) |
 | `flow/v1/get_my_preferences_response.json` | `workfort.flow.v1.GetMyPreferencesResponse` (`GET /v1/me/preferences`: a 24-hour badge window) |
@@ -407,6 +412,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `scope/v1/sudo_approval_finished_not_run.json` | `workfort.scope.v1.SudoApprovalFinishedFrame` (a line of the local sudo approval socket, sent by the root service; approved but not run, no `exit_code`) |
 | `scope/v1/sudo_approval_finished_ack.json` | `workfort.scope.v1.SudoApprovalFinishedAckFrame` (a line of the local sudo approval socket, sent by WorkFort) |
 | `scope/v1/sudo_approval_error.json` | `workfort.scope.v1.SudoApprovalErrorFrame` (a line of the local sudo approval socket, sent by the root service; a late answer) |
+| `scope/v1/sudo_approval_error_unparsed.json` | `workfort.scope.v1.SudoApprovalErrorFrame` (a line of the local sudo approval socket, sent by the root service; the request bytes of a `sign` couldn't be parsed, no `id`) |
+| `scope/v1/sudo_approval_device_key.json` | `workfort.scope.v1.SudoApprovalDeviceKeyFrame` (a line of the local sudo approval socket, sent by the root service on connect) |
+| `scope/v1/sudo_approval_sign.json` | `workfort.scope.v1.SudoApprovalSignFrame` (a line of the local sudo approval socket, sent by WorkFort; `request` is `remote_approval_request.json` in base64, without the file's final line break) |
+| `scope/v1/sudo_approval_signed.json` | `workfort.scope.v1.SudoApprovalSignedFrame` (a line of the local sudo approval socket, sent by the root service; `statement` is `remote_approval_statement.json` in base64, without the file's final line break, and `signature` is valid for the key of `sudo_approval_device_key.json`) |
+| `scope/v1/remote_approval_request.json` | `workfort.scope.v1.RemoteApprovalRequest` (what an approver on another device decides on) |
+| `scope/v1/remote_approval_statement.json` | `workfort.scope.v1.RemoteApprovalStatement` (what the approver's device signs) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

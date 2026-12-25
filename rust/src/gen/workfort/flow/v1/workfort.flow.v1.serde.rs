@@ -1903,6 +1903,161 @@ impl<'de> serde::Deserialize<'de> for AppendWorkerTraceResponse {
         deserializer.deserialize_struct("workfort.flow.v1.AppendWorkerTraceResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ApprovalSignature {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.key_id.is_empty() {
+            len += 1;
+        }
+        if !self.algorithm.is_empty() {
+            len += 1;
+        }
+        if !self.statement.is_empty() {
+            len += 1;
+        }
+        if !self.signature.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ApprovalSignature", len)?;
+        if !self.key_id.is_empty() {
+            struct_ser.serialize_field("key_id", &self.key_id)?;
+        }
+        if !self.algorithm.is_empty() {
+            struct_ser.serialize_field("algorithm", &self.algorithm)?;
+        }
+        if !self.statement.is_empty() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("statement", pbjson::private::base64::encode(&self.statement).as_str())?;
+        }
+        if !self.signature.is_empty() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("signature", pbjson::private::base64::encode(&self.signature).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ApprovalSignature {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "key_id",
+            "keyId",
+            "algorithm",
+            "statement",
+            "signature",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            KeyId,
+            Algorithm,
+            Statement,
+            Signature,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "keyId" | "key_id" => Ok(GeneratedField::KeyId),
+                            "algorithm" => Ok(GeneratedField::Algorithm),
+                            "statement" => Ok(GeneratedField::Statement),
+                            "signature" => Ok(GeneratedField::Signature),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ApprovalSignature;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ApprovalSignature")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ApprovalSignature, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut key_id__ = None;
+                let mut algorithm__ = None;
+                let mut statement__ = None;
+                let mut signature__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::KeyId => {
+                            if key_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("keyId"));
+                            }
+                            key_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Algorithm => {
+                            if algorithm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("algorithm"));
+                            }
+                            algorithm__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Statement => {
+                            if statement__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("statement"));
+                            }
+                            statement__ = 
+                                Some(map_.next_value::<::pbjson::private::BytesDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Signature => {
+                            if signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signature"));
+                            }
+                            signature__ = 
+                                Some(map_.next_value::<::pbjson::private::BytesDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ApprovalSignature {
+                    key_id: key_id__.unwrap_or_default(),
+                    algorithm: algorithm__.unwrap_or_default(),
+                    statement: statement__.unwrap_or_default(),
+                    signature: signature__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ApprovalSignature", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ApprovalSubject {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -2204,6 +2359,9 @@ impl serde::Serialize for ApproveWorkItemRequest {
         if !self.subject_digest.is_empty() {
             len += 1;
         }
+        if self.signature.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ApproveWorkItemRequest", len)?;
         if !self.agent_id.is_empty() {
             struct_ser.serialize_field("agent_id", &self.agent_id)?;
@@ -2222,6 +2380,9 @@ impl serde::Serialize for ApproveWorkItemRequest {
         }
         if !self.subject_digest.is_empty() {
             struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        if let Some(v) = self.signature.as_ref() {
+            struct_ser.serialize_field("signature", v)?;
         }
         struct_ser.end()
     }
@@ -2243,6 +2404,7 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
             "transitionId",
             "subject_digest",
             "subjectDigest",
+            "signature",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2253,6 +2415,7 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
             FieldsPatch,
             TransitionId,
             SubjectDigest,
+            Signature,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2281,6 +2444,7 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
                             "fieldsPatch" | "fields_patch" => Ok(GeneratedField::FieldsPatch),
                             "transitionId" | "transition_id" => Ok(GeneratedField::TransitionId),
                             "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "signature" => Ok(GeneratedField::Signature),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2306,6 +2470,7 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
                 let mut fields_patch__ = None;
                 let mut transition_id__ = None;
                 let mut subject_digest__ = None;
+                let mut signature__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AgentId => {
@@ -2344,6 +2509,12 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
                             }
                             subject_digest__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Signature => {
+                            if signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signature"));
+                            }
+                            signature__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2356,6 +2527,7 @@ impl<'de> serde::Deserialize<'de> for ApproveWorkItemRequest {
                     fields_patch: fields_patch__,
                     transition_id: transition_id__.unwrap_or_default(),
                     subject_digest: subject_digest__.unwrap_or_default(),
+                    signature: signature__,
                 })
             }
         }
@@ -10970,6 +11142,119 @@ impl<'de> serde::Deserialize<'de> for HoldTarget {
         deserializer.deserialize_struct("workfort.flow.v1.HoldTarget", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for InstanceItemEvent {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.item_id.is_empty() {
+            len += 1;
+        }
+        if !self.event.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.InstanceItemEvent", len)?;
+        if !self.item_id.is_empty() {
+            struct_ser.serialize_field("item_id", &self.item_id)?;
+        }
+        if !self.event.is_empty() {
+            struct_ser.serialize_field("event", &self.event)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for InstanceItemEvent {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "item_id",
+            "itemId",
+            "event",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ItemId,
+            Event,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "itemId" | "item_id" => Ok(GeneratedField::ItemId),
+                            "event" => Ok(GeneratedField::Event),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = InstanceItemEvent;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.InstanceItemEvent")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<InstanceItemEvent, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut item_id__ = None;
+                let mut event__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ItemId => {
+                            if item_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("itemId"));
+                            }
+                            item_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Event => {
+                            if event__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("event"));
+                            }
+                            event__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(InstanceItemEvent {
+                    item_id: item_id__.unwrap_or_default(),
+                    event: event__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.InstanceItemEvent", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for InstanceRule {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -17853,12 +18138,18 @@ impl serde::Serialize for RejectWorkItemRequest {
         if !self.comment.is_empty() {
             len += 1;
         }
+        if self.signature.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RejectWorkItemRequest", len)?;
         if !self.agent_id.is_empty() {
             struct_ser.serialize_field("agent_id", &self.agent_id)?;
         }
         if !self.comment.is_empty() {
             struct_ser.serialize_field("comment", &self.comment)?;
+        }
+        if let Some(v) = self.signature.as_ref() {
+            struct_ser.serialize_field("signature", v)?;
         }
         struct_ser.end()
     }
@@ -17873,12 +18164,14 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
             "agent_id",
             "agentId",
             "comment",
+            "signature",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             AgentId,
             Comment,
+            Signature,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -17903,6 +18196,7 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
                         match value {
                             "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
                             "comment" => Ok(GeneratedField::Comment),
+                            "signature" => Ok(GeneratedField::Signature),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -17924,6 +18218,7 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
             {
                 let mut agent_id__ = None;
                 let mut comment__ = None;
+                let mut signature__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AgentId => {
@@ -17938,6 +18233,12 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
                             }
                             comment__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Signature => {
+                            if signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signature"));
+                            }
+                            signature__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -17946,6 +18247,7 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
                 Ok(RejectWorkItemRequest {
                     agent_id: agent_id__.unwrap_or_default(),
                     comment: comment__.unwrap_or_default(),
+                    signature: signature__,
                 })
             }
         }
@@ -23453,6 +23755,9 @@ impl serde::Serialize for StepApproval {
         if self.subject.is_some() {
             len += 1;
         }
+        if self.require_signature {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.StepApproval", len)?;
         if !self.mode.is_empty() {
             struct_ser.serialize_field("mode", &self.mode)?;
@@ -23471,6 +23776,9 @@ impl serde::Serialize for StepApproval {
         }
         if let Some(v) = self.subject.as_ref() {
             struct_ser.serialize_field("subject", v)?;
+        }
+        if self.require_signature {
+            struct_ser.serialize_field("require_signature", &self.require_signature)?;
         }
         struct_ser.end()
     }
@@ -23492,6 +23800,8 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
             "no_self_approval",
             "noSelfApproval",
             "subject",
+            "require_signature",
+            "requireSignature",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -23502,6 +23812,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
             RejectionStepId,
             NoSelfApproval,
             Subject,
+            RequireSignature,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -23530,6 +23841,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                             "rejectionStepId" | "rejection_step_id" => Ok(GeneratedField::RejectionStepId),
                             "noSelfApproval" | "no_self_approval" => Ok(GeneratedField::NoSelfApproval),
                             "subject" => Ok(GeneratedField::Subject),
+                            "requireSignature" | "require_signature" => Ok(GeneratedField::RequireSignature),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -23555,6 +23867,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                 let mut rejection_step_id__ = None;
                 let mut no_self_approval__ = None;
                 let mut subject__ = None;
+                let mut require_signature__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mode => {
@@ -23595,6 +23908,12 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                             }
                             subject__ = map_.next_value()?;
                         }
+                        GeneratedField::RequireSignature => {
+                            if require_signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requireSignature"));
+                            }
+                            require_signature__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -23607,6 +23926,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                     rejection_step_id: rejection_step_id__.unwrap_or_default(),
                     no_self_approval: no_self_approval__.unwrap_or_default(),
                     subject: subject__,
+                    require_signature: require_signature__.unwrap_or_default(),
                 })
             }
         }
@@ -28984,6 +29304,9 @@ impl serde::Serialize for WorkItemApproval {
         if !self.subject_digest.is_empty() {
             len += 1;
         }
+        if self.signature.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkItemApproval", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -29018,6 +29341,9 @@ impl serde::Serialize for WorkItemApproval {
         if !self.subject_digest.is_empty() {
             struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
         }
+        if let Some(v) = self.signature.as_ref() {
+            struct_ser.serialize_field("signature", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -29046,6 +29372,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
             "approverPrincipal",
             "subject_digest",
             "subjectDigest",
+            "signature",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -29061,6 +29388,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
             ApproverKind,
             ApproverPrincipal,
             SubjectDigest,
+            Signature,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -29094,6 +29422,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
                             "approverKind" | "approver_kind" => Ok(GeneratedField::ApproverKind),
                             "approverPrincipal" | "approver_principal" => Ok(GeneratedField::ApproverPrincipal),
                             "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "signature" => Ok(GeneratedField::Signature),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -29124,6 +29453,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
                 let mut approver_kind__ = None;
                 let mut approver_principal__ = None;
                 let mut subject_digest__ = None;
+                let mut signature__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -29192,6 +29522,12 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
                             }
                             subject_digest__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Signature => {
+                            if signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signature"));
+                            }
+                            signature__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -29209,6 +29545,7 @@ impl<'de> serde::Deserialize<'de> for WorkItemApproval {
                     approver_kind: approver_kind__.unwrap_or_default(),
                     approver_principal: approver_principal__.unwrap_or_default(),
                     subject_digest: subject_digest__.unwrap_or_default(),
+                    signature: signature__,
                 })
             }
         }

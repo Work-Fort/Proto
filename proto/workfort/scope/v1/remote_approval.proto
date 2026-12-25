@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package workfort.scope.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
+
+// Approving a sudo command of one machine from an approver's device elsewhere:
+// a desktop or a phone. The machine's root service writes a
+// RemoteApprovalRequest; the approver's device signs a RemoteApprovalStatement
+// about it; the root service verifies that before it runs anything. Whatever
+// carries the two in between is not trusted.
+//
+// Serialized form: both are UTF-8 ProtoJSON with snake_case names, as the wire
+// helpers write it. Whoever makes one serializes it once. From then on only
+// those exact bytes are stored, passed on, hashed and signed or verified: nobody
+// encodes them again, because another encoder may write the same message
+// differently.
+//
+// Signatures:
+//   algorithm   "ecdsa-p256-sha256": ECDSA on P-256 with SHA-256 over the
+//               statement bytes; the signature is ASN.1 DER
+//   public key  SubjectPublicKeyInfo (SPKI) in DER
+//   key_id      lowercase hex SHA-256 of those public key bytes
+// A verifier accepts only the algorithm it has stored for the key.
+
+// RemoteApprovalRequest asks an approver to decide on one command of a machine.
+// Show the approver only what these bytes say, never a title or description that
+// came with them. It has the fields of SudoApprovalRequestFrame, without the
+// frame's "type".
+message RemoteApprovalRequest {
+  // Version of this format, 1. Don't show or sign a request with another one.
+  // Readers ignore unknown fields, so any field that an approver must see comes
+  // with a new version.
+  int32 version = 1;
+  // Identifies the machine that would run the command, to approvers and to the
+  // machine itself. host is only its name for people.
+  string machine_id = 2;
+  // Random, single use.
+  string id = 3;
+  // The machine that would run the command.
+  string host = 4;
+  // The Linux account that ran the wrapper.
+  string requester = 5;
+  // The directory the command would run in.
+  string cwd = 6;
+  // The program as a resolved absolute path. This is what actually runs, whatever
+  // the first entry of argv says. WorkFort's Review window shows both.
+  string executable = 7;
+  // The command's argument vector, in order, with the program name as its first
+  // entry (as the caller gave it); empty arguments stay. The program that
+  // actually runs is executable, and WorkFort's Review window shows both. The
+  // root service refuses arguments that aren't valid UTF-8.
+  repeated string argv = 8;
+  // The full text of the script, as in SudoApprovalRequestFrame.script. Absent
+  // when the command runs no script; an empty script is present and "".
+  optional string script = 9;
+  // What to look out for, for people. Show all of them.
+  repeated string warnings = 10;
+  // True only when the root service allows Approve directly on the notification.
+  // False, also when absent, means that approving requires Review.
+  bool inline_approve = 11;
+  // When the request expires. Absent means that it doesn't expire, so never read
+  // absent as expired. The root service enforces the time itself.
+  google.protobuf.Timestamp expires_at = 12;
+  // When the request was made.
+  google.protobuf.Timestamp created_at = 13;
+  // The Hive agent to wake when the request is finished. Only a claim by the
+  // requester. Absent means none.
+  optional string notify_agent_id = 14;
+}
+
+// RemoteApprovalStatement is what the approver's device signs. The root service
+// acts on it only when the signature is valid for an enrolled key and every
+// field matches a request that is still open there. That holds for "deny" too.
+message RemoteApprovalStatement {
+  // Version of this format, 1. Refuse any other.
+  int32 version = 1;
+  // Always "workfort-remote-approval", so that a signature made for something
+  // else can't pass as an approval. Refuse any other value.
+  string purpose = 2;
+  // RemoteApprovalRequest.machine_id.
+  string machine_id = 3;
+  // RemoteApprovalRequest.id.
+  string request_id = 4;
+  // Lowercase hex SHA-256 of the serialized RemoteApprovalRequest, exactly as
+  // received.
+  string request_sha256 = 5;
+  // "approve" or "deny". Only exactly "approve" approves: an empty or unknown
+  // value never does.
+  string decision = 6;
+}
