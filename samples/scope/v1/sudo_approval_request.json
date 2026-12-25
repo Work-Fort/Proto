@@ -1,0 +1,1 @@
+{"type":"request","id":"req-1","host":"workstation","requester":"agent","cwd":"/home/agent","executable":"/usr/bin/systemctl","argv":["systemctl","restart","nginx"],"inline_approve":true,"expires_at":"2026-12-25T04:10:00Z"}

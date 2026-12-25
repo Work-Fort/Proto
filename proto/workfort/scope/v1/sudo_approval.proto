@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package workfort.scope.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
+
+// The messages of the local Unix socket between the root service that runs
+// approved sudo commands on a Linux machine and WorkFort on the desktop of that
+// machine's admins. Each is one JSON object on a line of its own (NDJSON), a
+// flat object without a oneof wrapper, told apart by a top-level "type":
+//
+//   type        sender        message
+//   "request"   root service  SudoApprovalRequestFrame
+//   "answer"    WorkFort      SudoApprovalAnswerFrame
+//   "resolved"  root service  SudoApprovalResolvedFrame
+//   "error"     root service  SudoApprovalErrorFrame
+//
+// Read "type" first, then decode the message. A sender always sets "type".
+//
+// The root service decides and runs the command; WorkFort only shows the
+// request and passes on the answer. On connect, WorkFort receives only the
+// requests that are still open. The first valid answer to a request wins.
+
+// SudoApprovalRequestFrame asks the machine's admins to approve one command.
+message SudoApprovalRequestFrame {
+  // Frame discriminator, always "request".
+  string type = 1;
+  // Random, single use.
+  string id = 2;
+  // The machine that would run the command.
+  string host = 3;
+  // The Linux account that ran the wrapper.
+  string requester = 4;
+  // The directory the command would run in.
+  string cwd = 5;
+  // The program that would run.
+  string executable = 6;
+  // The command's argument vector, in order; empty arguments stay. The root
+  // service refuses arguments that aren't valid UTF-8.
+  repeated string argv = 7;
+  // The full text of the root service's own copy of the script, which is the
+  // copy it runs. Absent when the command runs no script; an empty script is
+  // present and "". The root service refuses a script that isn't valid UTF-8.
+  optional string script = 8;
+  // What to look out for, for people: for example that the command is a shell or
+  // an editor, or that the requester can change the script. Show all of them.
+  repeated string warnings = 9;
+  // True only when the root service allows Approve directly on the notification.
+  // False, also when absent, means that approving requires Review: the full
+  // command and script in a WorkFort window.
+  bool inline_approve = 10;
+  // The root service doesn't run the command after this time and enforces it
+  // itself. WorkFort doesn't show an expired request.
+  google.protobuf.Timestamp expires_at = 11;
+}
+
+// SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:
+// the root service takes the Linux user from the socket's peer credentials.
+message SudoApprovalAnswerFrame {
+  // Frame discriminator, always "answer".
+  string type = 1;
+  // SudoApprovalRequestFrame.id.
+  string id = 2;
+  // "approve" or "deny". Only exactly "approve" approves: an empty or unknown
+  // value, or an answer that can't be parsed, never does.
+  string decision = 3;
+}
+
+// SudoApprovalResolvedFrame says that a request is no longer open. WorkFort
+// closes its notification and Review window.
+message SudoApprovalResolvedFrame {
+  // Frame discriminator, always "resolved".
+  string type = 1;
+  // SudoApprovalRequestFrame.id.
+  string id = 2;
+  // "approved", "denied", "expired" or "cancelled". Close the request on an
+  // unknown value too, and don't show it as approved.
+  string outcome = 3;
+  // The Linux user who answered. Absent when nobody did.
+  string resolved_by = 4;
+}
+
+// SudoApprovalErrorFrame reports a message that the root service refused, such
+// as a late answer.
+message SudoApprovalErrorFrame {
+  // Frame discriminator, always "error".
+  string type = 1;
+  // The request it is about. Absent when there is none, for example when the
+  // message couldn't be parsed.
+  string id = 2;
+  // Open string, for programs.
+  string code = 3;
+  // For people.
+  string message = 4;
+}
