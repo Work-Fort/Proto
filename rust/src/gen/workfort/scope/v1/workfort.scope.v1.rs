@@ -115,6 +115,131 @@ pub struct RemoteApprovalStatement {
     #[prost(string, tag="6")]
     pub decision: ::prost::alloc::string::String,
 }
+// The fixed jobs of a machine, seen and switched off from elsewhere. A fixed
+// job is a command that the machine's root service runs without asking each
+// time, as a root-owned file on that machine defines it. Whatever carries these
+// messages between the machine and WorkFort is not trusted.
+
+/// RemoteJobDisableStatement is what an admin's device signs to switch one job
+/// off. Its serialized form and signature follow remote_approval.proto: the
+/// exact bytes first written are signed, passed on and verified, never encoded
+/// again.
+///
+/// The root service acts on it only when the signature is valid for an enrolled
+/// key and every field matches: this machine, a job it has, and that job's
+/// current nonce. Switching a job off stops new starts; a run in progress
+/// finishes. There is no statement that switches a job on: that is a normal root
+/// request with Review.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteJobDisableStatement {
+    /// Version of this format, 1. Refuse any other.
+    #[prost(int32, tag="1")]
+    pub version: i32,
+    /// Always "workfort-remote-job-disable". Refuse any other value, so that a
+    /// signature for a command (RemoteApprovalStatement.purpose) never counts as
+    /// one for a job, or the other way round.
+    #[prost(string, tag="2")]
+    pub purpose: ::prost::alloc::string::String,
+    /// The machine that has the job, as in RemoteApprovalRequest.machine_id.
+    #[prost(string, tag="3")]
+    pub machine_id: ::prost::alloc::string::String,
+    /// The job's name on that machine.
+    #[prost(string, tag="4")]
+    pub job_name: ::prost::alloc::string::String,
+    /// The job's current random value (FixedJobState.nonce). The machine replaces it
+    /// every time the job is switched, off or on, and when the job is installed
+    /// again or its definition changes. So an old statement can't be used again,
+    /// also not on a new job with the same name. Refuse an empty value.
+    #[prost(string, tag="5")]
+    pub nonce: ::prost::alloc::string::String,
+}
+/// FixedJobState is what a machine last reported about one of its fixed jobs, for
+/// the switch in WorkFort. It isn't signed: show it as the machine's last report,
+/// but decide nothing else by it. A wrong nonce only makes the machine refuse the
+/// statement.
+///
+/// A job is off only once the machine reports it, not when the statement was
+/// sent: until a newer state has enabled false, show that WorkFort is waiting for
+/// the machine. Ignore a state with an older updated_at than the one already
+/// shown.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FixedJobState {
+    /// The machine that has the job, as in RemoteApprovalRequest.machine_id.
+    #[prost(string, tag="1")]
+    pub machine_id: ::prost::alloc::string::String,
+    /// The job's name on that machine.
+    #[prost(string, tag="2")]
+    pub job_name: ::prost::alloc::string::String,
+    /// Whether the job can be started. ProtoJSON leaves out false, so a received
+    /// state without it means off. Without any state, show "unknown", not "off".
+    #[prost(bool, tag="3")]
+    pub enabled: bool,
+    /// The job's current random value, for RemoteJobDisableStatement.nonce, which
+    /// says when the machine replaces it.
+    #[prost(string, tag="4")]
+    pub nonce: ::prost::alloc::string::String,
+    /// When the machine wrote this state.
+    #[prost(message, optional, tag="5")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// What the job does, from its definition. Absent when the definition doesn't
+    /// say. Show it as plain text and always with job_name beside it, because only
+    /// the name is in the statement that gets signed.
+    #[prost(string, tag="6")]
+    pub description: ::prost::alloc::string::String,
+}
+/// FixedJobRun is one run of a fixed job, for the list of recent runs. The
+/// machine publishes it when the run starts and again, with the same id, when it
+/// ends. It never has the command's output. It isn't signed: show it, but decide
+/// nothing by it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FixedJobRun {
+    /// Random, chosen by the root service for this run. It links the start and the
+    /// end of a run, because one job can start twice at the same moment.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+    #[prost(string, tag="2")]
+    pub machine_id: ::prost::alloc::string::String,
+    /// The job's name on that machine.
+    #[prost(string, tag="3")]
+    pub job_name: ::prost::alloc::string::String,
+    /// The Linux account that started the job.
+    #[prost(string, tag="4")]
+    pub requester: ::prost::alloc::string::String,
+    /// The inputs of this run, in the order of the job's definition. Never secrets.
+    #[prost(message, repeated, tag="5")]
+    pub inputs: ::prost::alloc::vec::Vec<FixedJobInput>,
+    /// When the run started.
+    #[prost(message, optional, tag="6")]
+    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When the run ended. With the result "unknown" it is absent, or the time when
+    /// the root service noticed. Don't tell by it whether the run is still running;
+    /// result says that.
+    #[prost(message, optional, tag="7")]
+    pub finished_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// How the run ended: "completed" (the command ran and ended, whatever its exit
+    /// code), "timed_out" (stopped at the job's time limit) or "unknown" (the root
+    /// service didn't see the end). The run is still running exactly when this is
+    /// absent. Don't show a value you don't know as completed.
+    #[prost(string, tag="8")]
+    pub result: ::prost::alloc::string::String,
+    /// The command's exit code; 0 is present. Absent when there is none. Only
+    /// "completed" with 0 is a success.
+    #[prost(int32, optional, tag="9")]
+    pub exit_code: ::core::option::Option<i32>,
+}
+/// FixedJobInput is one input that the requester gave to a run.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FixedJobInput {
+    /// The input's name in the job's definition.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// The value, as the root service accepted it. Show it as plain text. Never a
+    /// secret, because it leaves the machine: a job's definition must not take
+    /// secrets as inputs.
+    #[prost(string, tag="2")]
+    pub value: ::prost::alloc::string::String,
+}
 // The messages of the local Unix socket between the root service that runs
 // approved sudo commands on a Linux machine and WorkFort on the desktop of that
 // machine's admins. Each is one JSON object on a line of its own (NDJSON), a
@@ -128,6 +253,7 @@ pub struct RemoteApprovalStatement {
 //    "finished_ack"  WorkFort      SudoApprovalFinishedAckFrame
 //    "device_key"    root service  SudoApprovalDeviceKeyFrame
 //    "sign"          WorkFort      SudoApprovalSignFrame
+//    "sign_job_off"  WorkFort      SudoApprovalSignJobOffFrame
 //    "signed"        root service  SudoApprovalSignedFrame
 //    "error"         root service  SudoApprovalErrorFrame
 //
@@ -139,9 +265,10 @@ pub struct RemoteApprovalStatement {
 // "resolved" says that a request is no longer open; "finished" comes later,
 // once an approved command has ended, and only when an agent is to be woken.
 //
-// "device_key", "sign" and "signed" are for requests of other machines
-// (remote_approval.proto): the root service holds a signing key for each admin
-// of this desktop and signs the admin's decision, which WorkFort then passes on.
+// "device_key", "sign", "sign_job_off" and "signed" are for other machines: the
+// root service holds a signing key for each admin of this desktop. It signs the
+// admin's decision on a request (remote_approval.proto) or that a fixed job is
+// to be switched off (remote_job.proto), which WorkFort then passes on.
 // It uses only the key of the admin at the other end of the socket, whom it
 // takes from the socket's peer credentials.
 
@@ -316,17 +443,40 @@ pub struct SudoApprovalSignFrame {
     #[prost(string, tag="3")]
     pub decision: ::prost::alloc::string::String,
 }
-/// SudoApprovalSignedFrame answers SudoApprovalSignFrame.
+/// SudoApprovalSignJobOffFrame asks the root service to sign that a fixed job of
+/// another machine is to be switched off. WorkFort sends it only after the admin
+/// switched the job off there. The root service builds the
+/// RemoteJobDisableStatement itself from these fields, and refuses an empty one.
+/// It answers with SudoApprovalSignedFrame or SudoApprovalErrorFrame.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SudoApprovalSignJobOffFrame {
+    /// Frame discriminator, always "sign_job_off".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// RemoteJobDisableStatement.machine_id.
+    #[prost(string, tag="2")]
+    pub machine_id: ::prost::alloc::string::String,
+    /// RemoteJobDisableStatement.job_name.
+    #[prost(string, tag="3")]
+    pub job_name: ::prost::alloc::string::String,
+    /// RemoteJobDisableStatement.nonce, the job's current one.
+    #[prost(string, tag="4")]
+    pub nonce: ::prost::alloc::string::String,
+}
+/// SudoApprovalSignedFrame answers SudoApprovalSignFrame and
+/// SudoApprovalSignJobOffFrame.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SudoApprovalSignedFrame {
     /// Frame discriminator, always "signed".
     #[prost(string, tag="1")]
     pub r#type: ::prost::alloc::string::String,
-    /// RemoteApprovalRequest.id, read from the request bytes.
+    /// For SudoApprovalSignFrame, RemoteApprovalRequest.id, read from the request
+    /// bytes; for SudoApprovalSignJobOffFrame, its nonce.
     #[prost(string, tag="2")]
     pub id: ::prost::alloc::string::String,
-    /// The serialized RemoteApprovalStatement, base64 in ProtoJSON. Pass on these
-    /// exact bytes; never encode them again.
+    /// The serialized RemoteApprovalStatement or, for SudoApprovalSignJobOffFrame,
+    /// RemoteJobDisableStatement, base64 in ProtoJSON. Pass on these exact bytes;
+    /// never encode them again.
     #[prost(bytes="vec", tag="3")]
     pub statement: ::prost::alloc::vec::Vec<u8>,
     /// The signature over statement (remote_approval.proto), base64 in ProtoJSON.
@@ -340,15 +490,16 @@ pub struct SudoApprovalSignedFrame {
     pub algorithm: ::prost::alloc::string::String,
 }
 /// SudoApprovalErrorFrame reports a message that the root service refused, such
-/// as a late answer or a request it won't sign.
+/// as a late answer or something it won't sign.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SudoApprovalErrorFrame {
     /// Frame discriminator, always "error".
     #[prost(string, tag="1")]
     pub r#type: ::prost::alloc::string::String,
     /// The request it is about; for a refused SudoApprovalSignFrame, the ID read
-    /// from its request bytes. Absent when there is none, for example when the
-    /// message or those request bytes couldn't be parsed.
+    /// from its request bytes; for a refused SudoApprovalSignJobOffFrame, its
+    /// nonce. Absent when there is none, for example when the message or those
+    /// request bytes couldn't be parsed.
     #[prost(string, tag="2")]
     pub id: ::prost::alloc::string::String,
     /// Open string, for programs.

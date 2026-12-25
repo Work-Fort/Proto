@@ -422,6 +422,15 @@ that have no generated bindings (Scope's Android parser tests,
 | `scope/v1/remote_approval_request.json` | `workfort.scope.v1.RemoteApprovalRequest` (what an approver on another device decides on) |
 | `scope/v1/remote_approval_request_details.json` | `workfort.scope.v1.RemoteApprovalRequest` (with the output of a preparation step in `details`) |
 | `scope/v1/remote_approval_statement.json` | `workfort.scope.v1.RemoteApprovalStatement` (what the approver's device signs) |
+| `scope/v1/remote_job_disable_statement.json` | `workfort.scope.v1.RemoteJobDisableStatement` (what an admin's device signs to switch a fixed job off) |
+| `scope/v1/sudo_approval_sign_job_off.json` | `workfort.scope.v1.SudoApprovalSignJobOffFrame` (a line of the local sudo approval socket, sent by WorkFort) |
+| `scope/v1/sudo_approval_signed_job_off.json` | `workfort.scope.v1.SudoApprovalSignedFrame` (a line of the local sudo approval socket, sent by the root service; `statement` is `remote_job_disable_statement.json` in base64, without the file's final line break, `id` is its `nonce`, and `signature` is valid for a key other than that of `sudo_approval_device_key.json`) |
+| `scope/v1/fixed_job_state_on.json` | `workfort.scope.v1.FixedJobState` (on; its `nonce` is the one in `remote_job_disable_statement.json`) |
+| `scope/v1/fixed_job_state_off.json` | `workfort.scope.v1.FixedJobState` (the same job after it was switched off: no `enabled`, which means false, and a new `nonce`) |
+| `scope/v1/fixed_job_run.json` | `workfort.scope.v1.FixedJobRun` (ended with exit code 0, which stays) |
+| `scope/v1/fixed_job_run_running.json` | `workfort.scope.v1.FixedJobRun` (the same run, with the same `id`, while still running: no `result`, `finished_at` or `exit_code`) |
+| `scope/v1/fixed_job_run_timed_out.json` | `workfort.scope.v1.FixedJobRun` (stopped at the time limit, no inputs, no `exit_code`) |
+| `scope/v1/fixed_job_run_unknown.json` | `workfort.scope.v1.FixedJobRun` (the root service didn't see the end: no `finished_at` or `exit_code`, but not running, because `result` is there) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

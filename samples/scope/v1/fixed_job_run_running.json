@@ -1,0 +1,1 @@
+{"id":"run-1","machine_id":"machine-1","job_name":"deploy","requester":"agent","inputs":[{"name":"service","value":"web"},{"name":"digest","value":"sha256:1093987d174263899b3e98649463646cd12da6134962b87eb4f9ec3395c0bc8c"}],"started_at":"2026-12-25T04:00:00Z"}
