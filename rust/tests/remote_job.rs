@@ -4,7 +4,8 @@
 use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::scope::v1::{
-    FixedJobRun, FixedJobState, RemoteJobDisableStatement, SudoApprovalSignJobOffFrame, SudoApprovalSignedFrame,
+    FixedJobRun, FixedJobState, RemoteJobDisableStatement, SudoApprovalSignJobOffFrame,
+    SudoApprovalSignedFrame,
 };
 
 /// Reads a sample and checks that it is written back unchanged.
