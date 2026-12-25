@@ -23,6 +23,29 @@ message UserPreferences {
   // a due time. The counting rule is on ActionSummary.due_soon_count. Only the
   // count changes: lists of items needing action still return all of them.
   google.protobuf.Duration badge_due_within = 1;
+  // Which of Flow's chat notices tag (@mention) the user. Unset: every kind
+  // has its default.
+  NoticeMentions notice_mentions = 2;
+}
+
+// NoticeMentions says, for each kind of chat notice Flow posts, whether the
+// notice tags a person. True: it tags them when they requested the item or are
+// assigned to it. False: it never tags them, not even where an operator
+// configured it to. Unset (the default): it tags them only where an operator
+// configured it to, not for being the requester or assignee.
+//
+// A comment that names a person always tags them, and so does a gate card they
+// are asked to answer. Only people have these preferences: the mentions that
+// wake agents don't depend on them.
+message NoticeMentions {
+  // Comments on an item.
+  optional bool comments = 1;
+  // Review comments, and items handed in for review.
+  optional bool reviews = 2;
+  // Every other notice, such as step changes, workers, CI and releases.
+  optional bool status = 3;
+  // Cards that ask for a gate's decision.
+  optional bool gate_cards = 4;
 }
 
 // GetMyPreferencesResponse is the body of GET /v1/me/preferences.
@@ -35,11 +58,15 @@ message GetMyPreferencesResponse {
 // follows Flow's PATCH convention: a field left out is not changed, and
 // clear_<field> removes a value.
 message UpdateMyPreferencesRequest {
-  // The preferences to set. Fields left unset keep their stored value.
+  // The preferences to set. Fields left unset keep their stored value, also
+  // those within notice_mentions.
   UserPreferences preferences = 1;
   // True removes the stored badge_due_within, which turns the window off.
   // Refused together with preferences.badge_due_within.
   bool clear_badge_due_within = 2;
+  // True removes every stored value of notice_mentions, which returns each kind
+  // to its default. Refused together with preferences.notice_mentions.
+  bool clear_notice_mentions = 3;
 }
 
 // UpdateMyPreferencesResponse is the response of PATCH /v1/me/preferences.

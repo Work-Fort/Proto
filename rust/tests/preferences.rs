@@ -39,6 +39,20 @@ fn preferences() {
 }
 
 #[test]
+fn notice_mentions() {
+    let set: UpdateMyPreferencesRequest =
+        sample("flow/v1/update_my_preferences_request_notice_mentions.json");
+    let kinds = set.preferences.unwrap().notice_mentions.unwrap();
+    assert_eq!(
+        (kinds.comments, kinds.reviews, kinds.status),
+        (Some(true), None, Some(false))
+    );
+    let clear: UpdateMyPreferencesRequest =
+        sample("flow/v1/update_my_preferences_request_clear_notice_mentions.json");
+    assert!(clear.clear_notice_mentions && clear.preferences.is_none());
+}
+
+#[test]
 fn action_summary() {
     let off: ActionSummary = sample("flow/v1/action_summary.json");
     assert_eq!((off.total_count, off.due_soon_count), (Some(3), None));

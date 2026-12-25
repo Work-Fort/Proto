@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/preferences.proto.
  */
 export const file_workfort_flow_v1_preferences: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9mbG93L3YxL3ByZWZlcmVuY2VzLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIkYKD1VzZXJQcmVmZXJlbmNlcxIzChBiYWRnZV9kdWVfd2l0aGluGAEgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIlIKGEdldE15UHJlZmVyZW5jZXNSZXNwb25zZRI2CgtwcmVmZXJlbmNlcxgBIAEoCzIhLndvcmtmb3J0LmZsb3cudjEuVXNlclByZWZlcmVuY2VzInQKGlVwZGF0ZU15UHJlZmVyZW5jZXNSZXF1ZXN0EjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXMSHgoWY2xlYXJfYmFkZ2VfZHVlX3dpdGhpbhgCIAEoCCJVChtVcGRhdGVNeVByZWZlcmVuY2VzUmVzcG9uc2USNgoLcHJlZmVyZW5jZXMYASABKAsyIS53b3JrZm9ydC5mbG93LnYxLlVzZXJQcmVmZXJlbmNlc0I7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_duration]);
+  fileDesc("CiJ3b3JrZm9ydC9mbG93L3YxL3ByZWZlcmVuY2VzLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIoEBCg9Vc2VyUHJlZmVyZW5jZXMSMwoQYmFkZ2VfZHVlX3dpdGhpbhgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhI5Cg9ub3RpY2VfbWVudGlvbnMYAiABKAsyIC53b3JrZm9ydC5mbG93LnYxLk5vdGljZU1lbnRpb25zIp4BCg5Ob3RpY2VNZW50aW9ucxIVCghjb21tZW50cxgBIAEoCEgAiAEBEhQKB3Jldmlld3MYAiABKAhIAYgBARITCgZzdGF0dXMYAyABKAhIAogBARIXCgpnYXRlX2NhcmRzGAQgASgISAOIAQFCCwoJX2NvbW1lbnRzQgoKCF9yZXZpZXdzQgkKB19zdGF0dXNCDQoLX2dhdGVfY2FyZHMiUgoYR2V0TXlQcmVmZXJlbmNlc1Jlc3BvbnNlEjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXMikwEKGlVwZGF0ZU15UHJlZmVyZW5jZXNSZXF1ZXN0EjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXMSHgoWY2xlYXJfYmFkZ2VfZHVlX3dpdGhpbhgCIAEoCBIdChVjbGVhcl9ub3RpY2VfbWVudGlvbnMYAyABKAgiVQobVXBkYXRlTXlQcmVmZXJlbmNlc1Jlc3BvbnNlEjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXNCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_duration]);
 
 /**
  * UserPreferences are one user's preferences. An unset field means the user
@@ -31,6 +31,14 @@ export type UserPreferences = Message<"workfort.flow.v1.UserPreferences"> & {
    * @generated from field: google.protobuf.Duration badge_due_within = 1;
    */
   badgeDueWithin?: Duration | undefined;
+
+  /**
+   * Which of Flow's chat notices tag (@mention) the user. Unset: every kind
+   * has its default.
+   *
+   * @generated from field: workfort.flow.v1.NoticeMentions notice_mentions = 2;
+   */
+  noticeMentions?: NoticeMentions | undefined;
 };
 
 /**
@@ -39,6 +47,56 @@ export type UserPreferences = Message<"workfort.flow.v1.UserPreferences"> & {
  */
 export const UserPreferencesSchema: GenMessage<UserPreferences> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_preferences, 0);
+
+/**
+ * NoticeMentions says, for each kind of chat notice Flow posts, whether the
+ * notice tags a person. True: it tags them when they requested the item or are
+ * assigned to it. False: it never tags them, not even where an operator
+ * configured it to. Unset (the default): it tags them only where an operator
+ * configured it to, not for being the requester or assignee.
+ *
+ * A comment that names a person always tags them, and so does a gate card they
+ * are asked to answer. Only people have these preferences: the mentions that
+ * wake agents don't depend on them.
+ *
+ * @generated from message workfort.flow.v1.NoticeMentions
+ */
+export type NoticeMentions = Message<"workfort.flow.v1.NoticeMentions"> & {
+  /**
+   * Comments on an item.
+   *
+   * @generated from field: optional bool comments = 1;
+   */
+  comments?: boolean | undefined;
+
+  /**
+   * Review comments, and items handed in for review.
+   *
+   * @generated from field: optional bool reviews = 2;
+   */
+  reviews?: boolean | undefined;
+
+  /**
+   * Every other notice, such as step changes, workers, CI and releases.
+   *
+   * @generated from field: optional bool status = 3;
+   */
+  status?: boolean | undefined;
+
+  /**
+   * Cards that ask for a gate's decision.
+   *
+   * @generated from field: optional bool gate_cards = 4;
+   */
+  gateCards?: boolean | undefined;
+};
+
+/**
+ * Describes the message workfort.flow.v1.NoticeMentions.
+ * Use `create(NoticeMentionsSchema)` to create a new message.
+ */
+export const NoticeMentionsSchema: GenMessage<NoticeMentions> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_preferences, 1);
 
 /**
  * GetMyPreferencesResponse is the body of GET /v1/me/preferences.
@@ -59,7 +117,7 @@ export type GetMyPreferencesResponse = Message<"workfort.flow.v1.GetMyPreference
  * Use `create(GetMyPreferencesResponseSchema)` to create a new message.
  */
 export const GetMyPreferencesResponseSchema: GenMessage<GetMyPreferencesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_preferences, 1);
+  messageDesc(file_workfort_flow_v1_preferences, 2);
 
 /**
  * UpdateMyPreferencesRequest is the body of PATCH /v1/me/preferences. It
@@ -70,7 +128,8 @@ export const GetMyPreferencesResponseSchema: GenMessage<GetMyPreferencesResponse
  */
 export type UpdateMyPreferencesRequest = Message<"workfort.flow.v1.UpdateMyPreferencesRequest"> & {
   /**
-   * The preferences to set. Fields left unset keep their stored value.
+   * The preferences to set. Fields left unset keep their stored value, also
+   * those within notice_mentions.
    *
    * @generated from field: workfort.flow.v1.UserPreferences preferences = 1;
    */
@@ -83,6 +142,14 @@ export type UpdateMyPreferencesRequest = Message<"workfort.flow.v1.UpdateMyPrefe
    * @generated from field: bool clear_badge_due_within = 2;
    */
   clearBadgeDueWithin: boolean;
+
+  /**
+   * True removes every stored value of notice_mentions, which returns each kind
+   * to its default. Refused together with preferences.notice_mentions.
+   *
+   * @generated from field: bool clear_notice_mentions = 3;
+   */
+  clearNoticeMentions: boolean;
 };
 
 /**
@@ -90,7 +157,7 @@ export type UpdateMyPreferencesRequest = Message<"workfort.flow.v1.UpdateMyPrefe
  * Use `create(UpdateMyPreferencesRequestSchema)` to create a new message.
  */
 export const UpdateMyPreferencesRequestSchema: GenMessage<UpdateMyPreferencesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_preferences, 2);
+  messageDesc(file_workfort_flow_v1_preferences, 3);
 
 /**
  * UpdateMyPreferencesResponse is the response of PATCH /v1/me/preferences.
@@ -111,5 +178,5 @@ export type UpdateMyPreferencesResponse = Message<"workfort.flow.v1.UpdateMyPref
  * Use `create(UpdateMyPreferencesResponseSchema)` to create a new message.
  */
 export const UpdateMyPreferencesResponseSchema: GenMessage<UpdateMyPreferencesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_preferences, 3);
+  messageDesc(file_workfort_flow_v1_preferences, 4);
 

@@ -156,6 +156,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/get_my_preferences_response_unset.json` | `workfort.flow.v1.GetMyPreferencesResponse` (no preference set) |
 | `flow/v1/update_my_preferences_request.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (`PATCH /v1/me/preferences`: set the window) |
 | `flow/v1/update_my_preferences_request_clear.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (turn the window off) |
+| `flow/v1/update_my_preferences_request_notice_mentions.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (be tagged by notices about comments, never by status notices) |
+| `flow/v1/update_my_preferences_request_clear_notice_mentions.json` | `workfort.flow.v1.UpdateMyPreferencesRequest` (back to the defaults) |
 | `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
 | `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
 | `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |

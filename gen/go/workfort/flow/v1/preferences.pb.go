@@ -32,6 +32,9 @@ type UserPreferences struct {
 	// a due time. The counting rule is on ActionSummary.due_soon_count. Only the
 	// count changes: lists of items needing action still return all of them.
 	BadgeDueWithin *durationpb.Duration `protobuf:"bytes,1,opt,name=badge_due_within,json=badgeDueWithin,proto3" json:"badge_due_within,omitempty"`
+	// Which of Flow's chat notices tag (@mention) the user. Unset: every kind
+	// has its default.
+	NoticeMentions *NoticeMentions `protobuf:"bytes,2,opt,name=notice_mentions,json=noticeMentions,proto3" json:"notice_mentions,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -73,6 +76,94 @@ func (x *UserPreferences) GetBadgeDueWithin() *durationpb.Duration {
 	return nil
 }
 
+func (x *UserPreferences) GetNoticeMentions() *NoticeMentions {
+	if x != nil {
+		return x.NoticeMentions
+	}
+	return nil
+}
+
+// NoticeMentions says, for each kind of chat notice Flow posts, whether the
+// notice tags a person. True: it tags them when they requested the item or are
+// assigned to it. False: it never tags them, not even where an operator
+// configured it to. Unset (the default): it tags them only where an operator
+// configured it to, not for being the requester or assignee.
+//
+// A comment that names a person always tags them, and so does a gate card they
+// are asked to answer. Only people have these preferences: the mentions that
+// wake agents don't depend on them.
+type NoticeMentions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Comments on an item.
+	Comments *bool `protobuf:"varint,1,opt,name=comments,proto3,oneof" json:"comments,omitempty"`
+	// Review comments, and items handed in for review.
+	Reviews *bool `protobuf:"varint,2,opt,name=reviews,proto3,oneof" json:"reviews,omitempty"`
+	// Every other notice, such as step changes, workers, CI and releases.
+	Status *bool `protobuf:"varint,3,opt,name=status,proto3,oneof" json:"status,omitempty"`
+	// Cards that ask for a gate's decision.
+	GateCards     *bool `protobuf:"varint,4,opt,name=gate_cards,json=gateCards,proto3,oneof" json:"gate_cards,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NoticeMentions) Reset() {
+	*x = NoticeMentions{}
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NoticeMentions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NoticeMentions) ProtoMessage() {}
+
+func (x *NoticeMentions) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NoticeMentions.ProtoReflect.Descriptor instead.
+func (*NoticeMentions) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *NoticeMentions) GetComments() bool {
+	if x != nil && x.Comments != nil {
+		return *x.Comments
+	}
+	return false
+}
+
+func (x *NoticeMentions) GetReviews() bool {
+	if x != nil && x.Reviews != nil {
+		return *x.Reviews
+	}
+	return false
+}
+
+func (x *NoticeMentions) GetStatus() bool {
+	if x != nil && x.Status != nil {
+		return *x.Status
+	}
+	return false
+}
+
+func (x *NoticeMentions) GetGateCards() bool {
+	if x != nil && x.GateCards != nil {
+		return *x.GateCards
+	}
+	return false
+}
+
 // GetMyPreferencesResponse is the body of GET /v1/me/preferences.
 type GetMyPreferencesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -84,7 +175,7 @@ type GetMyPreferencesResponse struct {
 
 func (x *GetMyPreferencesResponse) Reset() {
 	*x = GetMyPreferencesResponse{}
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -96,7 +187,7 @@ func (x *GetMyPreferencesResponse) String() string {
 func (*GetMyPreferencesResponse) ProtoMessage() {}
 
 func (x *GetMyPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -109,7 +200,7 @@ func (x *GetMyPreferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPreferencesResponse.ProtoReflect.Descriptor instead.
 func (*GetMyPreferencesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{1}
+	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetMyPreferencesResponse) GetPreferences() *UserPreferences {
@@ -124,18 +215,22 @@ func (x *GetMyPreferencesResponse) GetPreferences() *UserPreferences {
 // clear_<field> removes a value.
 type UpdateMyPreferencesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The preferences to set. Fields left unset keep their stored value.
+	// The preferences to set. Fields left unset keep their stored value, also
+	// those within notice_mentions.
 	Preferences *UserPreferences `protobuf:"bytes,1,opt,name=preferences,proto3" json:"preferences,omitempty"`
 	// True removes the stored badge_due_within, which turns the window off.
 	// Refused together with preferences.badge_due_within.
 	ClearBadgeDueWithin bool `protobuf:"varint,2,opt,name=clear_badge_due_within,json=clearBadgeDueWithin,proto3" json:"clear_badge_due_within,omitempty"`
+	// True removes every stored value of notice_mentions, which returns each kind
+	// to its default. Refused together with preferences.notice_mentions.
+	ClearNoticeMentions bool `protobuf:"varint,3,opt,name=clear_notice_mentions,json=clearNoticeMentions,proto3" json:"clear_notice_mentions,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *UpdateMyPreferencesRequest) Reset() {
 	*x = UpdateMyPreferencesRequest{}
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +242,7 @@ func (x *UpdateMyPreferencesRequest) String() string {
 func (*UpdateMyPreferencesRequest) ProtoMessage() {}
 
 func (x *UpdateMyPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +255,7 @@ func (x *UpdateMyPreferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMyPreferencesRequest.ProtoReflect.Descriptor instead.
 func (*UpdateMyPreferencesRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *UpdateMyPreferencesRequest) GetPreferences() *UserPreferences {
@@ -177,6 +272,13 @@ func (x *UpdateMyPreferencesRequest) GetClearBadgeDueWithin() bool {
 	return false
 }
 
+func (x *UpdateMyPreferencesRequest) GetClearNoticeMentions() bool {
+	if x != nil {
+		return x.ClearNoticeMentions
+	}
+	return false
+}
+
 // UpdateMyPreferencesResponse is the response of PATCH /v1/me/preferences.
 type UpdateMyPreferencesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -188,7 +290,7 @@ type UpdateMyPreferencesResponse struct {
 
 func (x *UpdateMyPreferencesResponse) Reset() {
 	*x = UpdateMyPreferencesResponse{}
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -200,7 +302,7 @@ func (x *UpdateMyPreferencesResponse) String() string {
 func (*UpdateMyPreferencesResponse) ProtoMessage() {}
 
 func (x *UpdateMyPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_preferences_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -213,7 +315,7 @@ func (x *UpdateMyPreferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateMyPreferencesResponse.ProtoReflect.Descriptor instead.
 func (*UpdateMyPreferencesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{3}
+	return file_workfort_flow_v1_preferences_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *UpdateMyPreferencesResponse) GetPreferences() *UserPreferences {
@@ -227,14 +329,27 @@ var File_workfort_flow_v1_preferences_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_preferences_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/flow/v1/preferences.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\"V\n" +
+	"\"workfort/flow/v1/preferences.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\"\xa1\x01\n" +
 	"\x0fUserPreferences\x12C\n" +
-	"\x10badge_due_within\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x0ebadgeDueWithin\"_\n" +
+	"\x10badge_due_within\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x0ebadgeDueWithin\x12I\n" +
+	"\x0fnotice_mentions\x18\x02 \x01(\v2 .workfort.flow.v1.NoticeMentionsR\x0enoticeMentions\"\xc4\x01\n" +
+	"\x0eNoticeMentions\x12\x1f\n" +
+	"\bcomments\x18\x01 \x01(\bH\x00R\bcomments\x88\x01\x01\x12\x1d\n" +
+	"\areviews\x18\x02 \x01(\bH\x01R\areviews\x88\x01\x01\x12\x1b\n" +
+	"\x06status\x18\x03 \x01(\bH\x02R\x06status\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"gate_cards\x18\x04 \x01(\bH\x03R\tgateCards\x88\x01\x01B\v\n" +
+	"\t_commentsB\n" +
+	"\n" +
+	"\b_reviewsB\t\n" +
+	"\a_statusB\r\n" +
+	"\v_gate_cards\"_\n" +
 	"\x18GetMyPreferencesResponse\x12C\n" +
-	"\vpreferences\x18\x01 \x01(\v2!.workfort.flow.v1.UserPreferencesR\vpreferences\"\x96\x01\n" +
+	"\vpreferences\x18\x01 \x01(\v2!.workfort.flow.v1.UserPreferencesR\vpreferences\"\xca\x01\n" +
 	"\x1aUpdateMyPreferencesRequest\x12C\n" +
 	"\vpreferences\x18\x01 \x01(\v2!.workfort.flow.v1.UserPreferencesR\vpreferences\x123\n" +
-	"\x16clear_badge_due_within\x18\x02 \x01(\bR\x13clearBadgeDueWithin\"b\n" +
+	"\x16clear_badge_due_within\x18\x02 \x01(\bR\x13clearBadgeDueWithin\x122\n" +
+	"\x15clear_notice_mentions\x18\x03 \x01(\bR\x13clearNoticeMentions\"b\n" +
 	"\x1bUpdateMyPreferencesResponse\x12C\n" +
 	"\vpreferences\x18\x01 \x01(\v2!.workfort.flow.v1.UserPreferencesR\vpreferencesB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
@@ -250,24 +365,26 @@ func file_workfort_flow_v1_preferences_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_preferences_proto_rawDescData
 }
 
-var file_workfort_flow_v1_preferences_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_workfort_flow_v1_preferences_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_workfort_flow_v1_preferences_proto_goTypes = []any{
 	(*UserPreferences)(nil),             // 0: workfort.flow.v1.UserPreferences
-	(*GetMyPreferencesResponse)(nil),    // 1: workfort.flow.v1.GetMyPreferencesResponse
-	(*UpdateMyPreferencesRequest)(nil),  // 2: workfort.flow.v1.UpdateMyPreferencesRequest
-	(*UpdateMyPreferencesResponse)(nil), // 3: workfort.flow.v1.UpdateMyPreferencesResponse
-	(*durationpb.Duration)(nil),         // 4: google.protobuf.Duration
+	(*NoticeMentions)(nil),              // 1: workfort.flow.v1.NoticeMentions
+	(*GetMyPreferencesResponse)(nil),    // 2: workfort.flow.v1.GetMyPreferencesResponse
+	(*UpdateMyPreferencesRequest)(nil),  // 3: workfort.flow.v1.UpdateMyPreferencesRequest
+	(*UpdateMyPreferencesResponse)(nil), // 4: workfort.flow.v1.UpdateMyPreferencesResponse
+	(*durationpb.Duration)(nil),         // 5: google.protobuf.Duration
 }
 var file_workfort_flow_v1_preferences_proto_depIdxs = []int32{
-	4, // 0: workfort.flow.v1.UserPreferences.badge_due_within:type_name -> google.protobuf.Duration
-	0, // 1: workfort.flow.v1.GetMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
-	0, // 2: workfort.flow.v1.UpdateMyPreferencesRequest.preferences:type_name -> workfort.flow.v1.UserPreferences
-	0, // 3: workfort.flow.v1.UpdateMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	5, // 0: workfort.flow.v1.UserPreferences.badge_due_within:type_name -> google.protobuf.Duration
+	1, // 1: workfort.flow.v1.UserPreferences.notice_mentions:type_name -> workfort.flow.v1.NoticeMentions
+	0, // 2: workfort.flow.v1.GetMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
+	0, // 3: workfort.flow.v1.UpdateMyPreferencesRequest.preferences:type_name -> workfort.flow.v1.UserPreferences
+	0, // 4: workfort.flow.v1.UpdateMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_preferences_proto_init() }
@@ -275,13 +392,14 @@ func file_workfort_flow_v1_preferences_proto_init() {
 	if File_workfort_flow_v1_preferences_proto != nil {
 		return
 	}
+	file_workfort_flow_v1_preferences_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_preferences_proto_rawDesc), len(file_workfort_flow_v1_preferences_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

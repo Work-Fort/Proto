@@ -17287,6 +17287,153 @@ impl<'de> serde::Deserialize<'de> for MintAttachmentUrlsResponse {
         deserializer.deserialize_struct("workfort.flow.v1.MintAttachmentUrlsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for NoticeMentions {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.comments.is_some() {
+            len += 1;
+        }
+        if self.reviews.is_some() {
+            len += 1;
+        }
+        if self.status.is_some() {
+            len += 1;
+        }
+        if self.gate_cards.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.NoticeMentions", len)?;
+        if let Some(v) = self.comments.as_ref() {
+            struct_ser.serialize_field("comments", v)?;
+        }
+        if let Some(v) = self.reviews.as_ref() {
+            struct_ser.serialize_field("reviews", v)?;
+        }
+        if let Some(v) = self.status.as_ref() {
+            struct_ser.serialize_field("status", v)?;
+        }
+        if let Some(v) = self.gate_cards.as_ref() {
+            struct_ser.serialize_field("gate_cards", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for NoticeMentions {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "comments",
+            "reviews",
+            "status",
+            "gate_cards",
+            "gateCards",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Comments,
+            Reviews,
+            Status,
+            GateCards,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "comments" => Ok(GeneratedField::Comments),
+                            "reviews" => Ok(GeneratedField::Reviews),
+                            "status" => Ok(GeneratedField::Status),
+                            "gateCards" | "gate_cards" => Ok(GeneratedField::GateCards),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = NoticeMentions;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.NoticeMentions")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<NoticeMentions, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut comments__ = None;
+                let mut reviews__ = None;
+                let mut status__ = None;
+                let mut gate_cards__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Comments => {
+                            if comments__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("comments"));
+                            }
+                            comments__ = map_.next_value()?;
+                        }
+                        GeneratedField::Reviews => {
+                            if reviews__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reviews"));
+                            }
+                            reviews__ = map_.next_value()?;
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = map_.next_value()?;
+                        }
+                        GeneratedField::GateCards => {
+                            if gate_cards__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("gateCards"));
+                            }
+                            gate_cards__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(NoticeMentions {
+                    comments: comments__,
+                    reviews: reviews__,
+                    status: status__,
+                    gate_cards: gate_cards__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.NoticeMentions", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for NotificationBadge {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -26295,12 +26442,18 @@ impl serde::Serialize for UpdateMyPreferencesRequest {
         if self.clear_badge_due_within {
             len += 1;
         }
+        if self.clear_notice_mentions {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UpdateMyPreferencesRequest", len)?;
         if let Some(v) = self.preferences.as_ref() {
             struct_ser.serialize_field("preferences", v)?;
         }
         if self.clear_badge_due_within {
             struct_ser.serialize_field("clear_badge_due_within", &self.clear_badge_due_within)?;
+        }
+        if self.clear_notice_mentions {
+            struct_ser.serialize_field("clear_notice_mentions", &self.clear_notice_mentions)?;
         }
         struct_ser.end()
     }
@@ -26315,12 +26468,15 @@ impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
             "preferences",
             "clear_badge_due_within",
             "clearBadgeDueWithin",
+            "clear_notice_mentions",
+            "clearNoticeMentions",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Preferences,
             ClearBadgeDueWithin,
+            ClearNoticeMentions,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26345,6 +26501,7 @@ impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
                         match value {
                             "preferences" => Ok(GeneratedField::Preferences),
                             "clearBadgeDueWithin" | "clear_badge_due_within" => Ok(GeneratedField::ClearBadgeDueWithin),
+                            "clearNoticeMentions" | "clear_notice_mentions" => Ok(GeneratedField::ClearNoticeMentions),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26366,6 +26523,7 @@ impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
             {
                 let mut preferences__ = None;
                 let mut clear_badge_due_within__ = None;
+                let mut clear_notice_mentions__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Preferences => {
@@ -26380,6 +26538,12 @@ impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
                             }
                             clear_badge_due_within__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ClearNoticeMentions => {
+                            if clear_notice_mentions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("clearNoticeMentions"));
+                            }
+                            clear_notice_mentions__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26388,6 +26552,7 @@ impl<'de> serde::Deserialize<'de> for UpdateMyPreferencesRequest {
                 Ok(UpdateMyPreferencesRequest {
                     preferences: preferences__,
                     clear_badge_due_within: clear_badge_due_within__.unwrap_or_default(),
+                    clear_notice_mentions: clear_notice_mentions__.unwrap_or_default(),
                 })
             }
         }
@@ -28090,9 +28255,15 @@ impl serde::Serialize for UserPreferences {
         if self.badge_due_within.is_some() {
             len += 1;
         }
+        if self.notice_mentions.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.UserPreferences", len)?;
         if let Some(v) = self.badge_due_within.as_ref() {
             struct_ser.serialize_field("badge_due_within", v)?;
+        }
+        if let Some(v) = self.notice_mentions.as_ref() {
+            struct_ser.serialize_field("notice_mentions", v)?;
         }
         struct_ser.end()
     }
@@ -28106,11 +28277,14 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
         const FIELDS: &[&str] = &[
             "badge_due_within",
             "badgeDueWithin",
+            "notice_mentions",
+            "noticeMentions",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             BadgeDueWithin,
+            NoticeMentions,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -28134,6 +28308,7 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
                     {
                         match value {
                             "badgeDueWithin" | "badge_due_within" => Ok(GeneratedField::BadgeDueWithin),
+                            "noticeMentions" | "notice_mentions" => Ok(GeneratedField::NoticeMentions),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -28154,6 +28329,7 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut badge_due_within__ = None;
+                let mut notice_mentions__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::BadgeDueWithin => {
@@ -28162,6 +28338,12 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
                             }
                             badge_due_within__ = map_.next_value()?;
                         }
+                        GeneratedField::NoticeMentions => {
+                            if notice_mentions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("noticeMentions"));
+                            }
+                            notice_mentions__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -28169,6 +28351,7 @@ impl<'de> serde::Deserialize<'de> for UserPreferences {
                 }
                 Ok(UserPreferences {
                     badge_due_within: badge_due_within__,
+                    notice_mentions: notice_mentions__,
                 })
             }
         }
