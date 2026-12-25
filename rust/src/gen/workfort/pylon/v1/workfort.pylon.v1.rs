@@ -2678,7 +2678,8 @@ pub struct ProbeServiceResponse {
 // them in its database and applies a change without a restart. Bodies are
 // snake_case ProtoJSON.
 //
-// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+// Endpoints (with the caller's sign-in or mTLS identity; operators; changing
+// public_url or app_domain needs super_admin):
 //
 //    GET   /api/admin/settings  -> Settings
 //    PATCH /api/admin/settings  PatchSettingsRequest -> Settings (after the change)
@@ -2716,6 +2717,16 @@ pub struct Settings {
     /// wildcard or leading or trailing dot. Empty turns app launch off.
     #[prost(string, tag="5")]
     pub app_domain: ::prost::alloc::string::String,
+    /// Where people and clients reach Pylon: an absolute https URL without path,
+    /// query, fragment or credentials (for example "<https://fort.example">). A
+    /// port is allowed. Pylon can't find it out by itself, because a proxy may
+    /// stand in front. Only a super admin decides where routes on its host lead,
+    /// on any port, and app_domain can't be on the same site. Empty means
+    /// unknown, not safe: until it's set, app_domain can't be set, and only super
+    /// admins can add or enable routes. An install with built-in local sign-in
+    /// doesn't need it.
+    #[prost(string, tag="6")]
+    pub public_url: ::prost::alloc::string::String,
 }
 /// PatchSettingsRequest changes only the settings it names; an absent field is
 /// unchanged. A field that is present but empty sets the empty value, where
@@ -2737,9 +2748,14 @@ pub struct PatchSettingsRequest {
     /// it.
     #[prost(message, optional, tag="4")]
     pub route_private_addresses: ::core::option::Option<RoutePrivateAddresses>,
-    /// See Settings.app_domain. "" turns app launch off.
+    /// See Settings.app_domain. "" turns app launch off. Super admins only, unless
+    /// it repeats the stored value. Can't be set while public_url is empty.
     #[prost(string, optional, tag="5")]
     pub app_domain: ::core::option::Option<::prost::alloc::string::String>,
+    /// See Settings.public_url. Super admins only, unless it repeats the stored
+    /// value. "" removes it, which Pylon refuses while app_domain is set.
+    #[prost(string, optional, tag="6")]
+    pub public_url: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// RoutePrivateAddresses is a complete new list for
 /// Settings.route_private_addresses.
