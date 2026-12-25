@@ -1451,9 +1451,10 @@ export type GetPolicyResponse = Message<"workfort.policy.v1.GetPolicyResponse"> 
   snapshot?: PolicySnapshot | undefined;
 
   /**
-   * Whether the caller may replace the policy (and roll it back), worked out
-   * by the service for this request, API key scopes included. The editor uses
-   * it to offer Save; the service still checks every write.
+   * Whether the caller may replace the policy, worked out by the service for
+   * this request, API key scopes included. The editor uses it to offer Save;
+   * the service still checks every write. Also true for a delegated admin, who
+   * may save only some changes and may not roll back.
    *
    * @generated from field: bool can_replace = 2;
    */
@@ -1673,7 +1674,7 @@ export type ValidationIssue = Message<"workfort.policy.v1.ValidationIssue"> & {
    * Open machine code, for example "unknown_permission", "unknown_scope_key",
    * "privileged_scoped", "explicit_only_not_privileged",
    * "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
-   * "empty_principals", "invalid_pattern", "alias".
+   * "empty_principals", "invalid_pattern", "policy_admin_required", "alias".
    *
    *   - "unknown_scope_key": a scope key the service doesn't declare, or, in a
    *     rule that names a privileged permission with scope keys, a key that is
@@ -1684,6 +1685,8 @@ export type ValidationIssue = Message<"workfort.policy.v1.ValidationIssue"> & {
    *     assignment of a privileged bundle.
    *   - "explicit_only_not_privileged": a capability of the service sets
    *     explicit_only without privileged.
+   *   - "policy_admin_required": from validate, when the caller is a delegated
+   *     admin and the draft makes a change that needs policy-admin.
    *
    * @generated from field: string code = 2;
    */
@@ -2258,7 +2261,9 @@ export const RollbackPolicyResponseSchema: GenMessage<RollbackPolicyResponse> = 
  * PolicyService is the REST contract, written as RPCs so it can move to
  * ConnectRPC unchanged. Each RPC names its REST route. Bodies are snake_case
  * ProtoJSON. Reads (capabilities, get, validate, eval, revisions) need the
- * service's policy-read permission; replace and rollback need policy-admin.
+ * service's policy-read permission. Replace needs policy-admin, or the
+ * service's delegated tier within the limits of "Delegated replace" in
+ * docs/policy-v1.md. Rollback needs policy-admin.
  *
  * @generated from service workfort.policy.v1.PolicyService
  */
