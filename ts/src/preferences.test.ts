@@ -40,6 +40,17 @@ describe("user preferences", () => {
   });
 });
 
+describe("notice mentions", () => {
+  it("tells off from not set", () => {
+    const set = read(UpdateMyPreferencesRequestSchema, "update_my_preferences_request_notice_mentions.json");
+    expect(set.preferences?.noticeMentions?.comments).toBe(true);
+    expect(set.preferences?.noticeMentions?.status).toBe(false);
+    expect(set.preferences?.noticeMentions?.reviews).toBeUndefined();
+    const clear = read(UpdateMyPreferencesRequestSchema, "update_my_preferences_request_clear_notice_mentions.json");
+    expect(clear.clearNoticeMentions).toBe(true);
+  });
+});
+
 describe("action summary", () => {
   it("has due_soon_count only with a window", () => {
     expect(read(ActionSummarySchema, "action_summary.json").dueSoonCount).toBeUndefined();

@@ -2966,6 +2966,34 @@ pub struct UserPreferences {
     /// count changes: lists of items needing action still return all of them.
     #[prost(message, optional, tag="1")]
     pub badge_due_within: ::core::option::Option<::pbjson_types::Duration>,
+    /// Which of Flow's chat notices tag (@mention) the user. Unset: every kind
+    /// has its default.
+    #[prost(message, optional, tag="2")]
+    pub notice_mentions: ::core::option::Option<NoticeMentions>,
+}
+/// NoticeMentions says, for each kind of chat notice Flow posts, whether the
+/// notice tags a person. True: it tags them when they requested the item or are
+/// assigned to it. False: it never tags them, not even where an operator
+/// configured it to. Unset (the default): it tags them only where an operator
+/// configured it to, not for being the requester or assignee.
+///
+/// A comment that names a person always tags them, and so does a gate card they
+/// are asked to answer. Only people have these preferences: the mentions that
+/// wake agents don't depend on them.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NoticeMentions {
+    /// Comments on an item.
+    #[prost(bool, optional, tag="1")]
+    pub comments: ::core::option::Option<bool>,
+    /// Review comments, and items handed in for review.
+    #[prost(bool, optional, tag="2")]
+    pub reviews: ::core::option::Option<bool>,
+    /// Every other notice, such as step changes, workers, CI and releases.
+    #[prost(bool, optional, tag="3")]
+    pub status: ::core::option::Option<bool>,
+    /// Cards that ask for a gate's decision.
+    #[prost(bool, optional, tag="4")]
+    pub gate_cards: ::core::option::Option<bool>,
 }
 /// GetMyPreferencesResponse is the body of GET /v1/me/preferences.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -2979,13 +3007,18 @@ pub struct GetMyPreferencesResponse {
 /// clear_<field> removes a value.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateMyPreferencesRequest {
-    /// The preferences to set. Fields left unset keep their stored value.
+    /// The preferences to set. Fields left unset keep their stored value, also
+    /// those within notice_mentions.
     #[prost(message, optional, tag="1")]
     pub preferences: ::core::option::Option<UserPreferences>,
     /// True removes the stored badge_due_within, which turns the window off.
     /// Refused together with preferences.badge_due_within.
     #[prost(bool, tag="2")]
     pub clear_badge_due_within: bool,
+    /// True removes every stored value of notice_mentions, which returns each kind
+    /// to its default. Refused together with preferences.notice_mentions.
+    #[prost(bool, tag="3")]
+    pub clear_notice_mentions: bool,
 }
 /// UpdateMyPreferencesResponse is the response of PATCH /v1/me/preferences.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
