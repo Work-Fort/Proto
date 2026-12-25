@@ -428,8 +428,15 @@ type StepApproval struct {
 	// (item_decision.proto). Flow checks only that there is one, not that it is
 	// valid. False, also when absent, means that a signature is optional.
 	RequireSignature bool `protobuf:"varint,7,opt,name=require_signature,json=requireSignature,proto3" json:"require_signature,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Let a caller without approver_role_id close an item that waits at this
+	// gate: with work_item:transition on the instance and a reason, they may take
+	// the gate's close_without_publishing transition. It only allows closing into
+	// a terminal step. It never counts as an approval or a rejection, and allows
+	// no other way out of the gate. False, also when absent, means that closing
+	// needs approver_role_id.
+	AllowNonApproverClose bool `protobuf:"varint,8,opt,name=allow_non_approver_close,json=allowNonApproverClose,proto3" json:"allow_non_approver_close,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *StepApproval) Reset() {
@@ -507,6 +514,13 @@ func (x *StepApproval) GetSubject() *StepApprovalSubject {
 func (x *StepApproval) GetRequireSignature() bool {
 	if x != nil {
 		return x.RequireSignature
+	}
+	return false
+}
+
+func (x *StepApproval) GetAllowNonApproverClose() bool {
+	if x != nil {
+		return x.AllowNonApproverClose
 	}
 	return false
 }
@@ -1155,7 +1169,7 @@ const file_workfort_flow_v1_template_proto_rawDesc = "" +
 	"\bposition\x18\x06 \x01(\x05R\bposition\x12:\n" +
 	"\bapproval\x18\a \x01(\v2\x1e.workfort.flow.v1.StepApprovalR\bapproval\x12>\n" +
 	"\n" +
-	"timed_wake\x18\b \x01(\v2\x1f.workfort.flow.v1.StepTimedWakeR\ttimedWake\"\xbf\x02\n" +
+	"timed_wake\x18\b \x01(\v2\x1f.workfort.flow.v1.StepTimedWakeR\ttimedWake\"\xf8\x02\n" +
 	"\fStepApproval\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12-\n" +
 	"\x12required_approvers\x18\x02 \x01(\x05R\x11requiredApprovers\x12(\n" +
@@ -1163,7 +1177,8 @@ const file_workfort_flow_v1_template_proto_rawDesc = "" +
 	"\x11rejection_step_id\x18\x04 \x01(\tR\x0frejectionStepId\x12(\n" +
 	"\x10no_self_approval\x18\x05 \x01(\bR\x0enoSelfApproval\x12?\n" +
 	"\asubject\x18\x06 \x01(\v2%.workfort.flow.v1.StepApprovalSubjectR\asubject\x12+\n" +
-	"\x11require_signature\x18\a \x01(\bR\x10requireSignature\"\x88\x02\n" +
+	"\x11require_signature\x18\a \x01(\bR\x10requireSignature\x127\n" +
+	"\x18allow_non_approver_close\x18\b \x01(\bR\x15allowNonApproverClose\"\x88\x02\n" +
 	"\x13StepApprovalSubject\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12I\n" +
 	"\x06params\x18\x02 \x03(\v21.workfort.flow.v1.StepApprovalSubject.ParamsEntryR\x06params\x12\x10\n" +

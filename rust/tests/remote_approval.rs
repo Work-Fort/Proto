@@ -4,7 +4,7 @@
 use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::flow::v1::{
-    ApproveWorkItemRequest, InstanceItemEvent, ListWorkItemApprovalsResponse,
+    ApproveWorkItemRequest, InstanceItemEvent, ItemGate, ListWorkItemApprovalsResponse,
     RejectWorkItemRequest, TemplateStep,
 };
 use workfort_proto::workfort::scope::v1::{
@@ -72,7 +72,12 @@ fn signed_decisions() {
     assert_eq!(list.approvals[1].signature, None);
 
     let step: TemplateStep = sample("flow/v1/template_step_signed_gate.json");
-    assert!(step.approval.unwrap().require_signature);
+    let approval = step.approval.unwrap();
+    assert!(approval.require_signature && approval.allow_non_approver_close);
+    let gate: ItemGate = sample("flow/v1/item_gate_signed.json");
+    assert!(gate.require_signature);
+    let gate: ItemGate = sample("flow/v1/item_gate_container_image.json");
+    assert!(!gate.require_signature);
     let event: InstanceItemEvent = sample("flow/v1/instance_item_event.json");
     assert_eq!(event.event, "gate.approved");
 }

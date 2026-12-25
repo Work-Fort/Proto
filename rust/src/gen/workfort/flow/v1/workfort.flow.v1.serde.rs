@@ -11890,6 +11890,9 @@ impl serde::Serialize for ItemGate {
         if self.subject.is_some() {
             len += 1;
         }
+        if self.require_signature {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ItemGate", len)?;
         if self.can_approve {
             struct_ser.serialize_field("can_approve", &self.can_approve)?;
@@ -11899,6 +11902,9 @@ impl serde::Serialize for ItemGate {
         }
         if let Some(v) = self.subject.as_ref() {
             struct_ser.serialize_field("subject", v)?;
+        }
+        if self.require_signature {
+            struct_ser.serialize_field("require_signature", &self.require_signature)?;
         }
         struct_ser.end()
     }
@@ -11915,6 +11921,8 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
             "can_reject",
             "canReject",
             "subject",
+            "require_signature",
+            "requireSignature",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11922,6 +11930,7 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
             CanApprove,
             CanReject,
             Subject,
+            RequireSignature,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -11947,6 +11956,7 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
                             "canApprove" | "can_approve" => Ok(GeneratedField::CanApprove),
                             "canReject" | "can_reject" => Ok(GeneratedField::CanReject),
                             "subject" => Ok(GeneratedField::Subject),
+                            "requireSignature" | "require_signature" => Ok(GeneratedField::RequireSignature),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -11969,6 +11979,7 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
                 let mut can_approve__ = None;
                 let mut can_reject__ = None;
                 let mut subject__ = None;
+                let mut require_signature__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::CanApprove => {
@@ -11989,6 +12000,12 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
                             }
                             subject__ = map_.next_value()?;
                         }
+                        GeneratedField::RequireSignature => {
+                            if require_signature__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requireSignature"));
+                            }
+                            require_signature__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -11998,6 +12015,7 @@ impl<'de> serde::Deserialize<'de> for ItemGate {
                     can_approve: can_approve__.unwrap_or_default(),
                     can_reject: can_reject__.unwrap_or_default(),
                     subject: subject__,
+                    require_signature: require_signature__.unwrap_or_default(),
                 })
             }
         }
@@ -23758,6 +23776,9 @@ impl serde::Serialize for StepApproval {
         if self.require_signature {
             len += 1;
         }
+        if self.allow_non_approver_close {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.StepApproval", len)?;
         if !self.mode.is_empty() {
             struct_ser.serialize_field("mode", &self.mode)?;
@@ -23779,6 +23800,9 @@ impl serde::Serialize for StepApproval {
         }
         if self.require_signature {
             struct_ser.serialize_field("require_signature", &self.require_signature)?;
+        }
+        if self.allow_non_approver_close {
+            struct_ser.serialize_field("allow_non_approver_close", &self.allow_non_approver_close)?;
         }
         struct_ser.end()
     }
@@ -23802,6 +23826,8 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
             "subject",
             "require_signature",
             "requireSignature",
+            "allow_non_approver_close",
+            "allowNonApproverClose",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -23813,6 +23839,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
             NoSelfApproval,
             Subject,
             RequireSignature,
+            AllowNonApproverClose,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -23842,6 +23869,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                             "noSelfApproval" | "no_self_approval" => Ok(GeneratedField::NoSelfApproval),
                             "subject" => Ok(GeneratedField::Subject),
                             "requireSignature" | "require_signature" => Ok(GeneratedField::RequireSignature),
+                            "allowNonApproverClose" | "allow_non_approver_close" => Ok(GeneratedField::AllowNonApproverClose),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -23868,6 +23896,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                 let mut no_self_approval__ = None;
                 let mut subject__ = None;
                 let mut require_signature__ = None;
+                let mut allow_non_approver_close__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mode => {
@@ -23914,6 +23943,12 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                             }
                             require_signature__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::AllowNonApproverClose => {
+                            if allow_non_approver_close__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allowNonApproverClose"));
+                            }
+                            allow_non_approver_close__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -23927,6 +23962,7 @@ impl<'de> serde::Deserialize<'de> for StepApproval {
                     no_self_approval: no_self_approval__.unwrap_or_default(),
                     subject: subject__,
                     require_signature: require_signature__.unwrap_or_default(),
+                    allow_non_approver_close: allow_non_approver_close__.unwrap_or_default(),
                 })
             }
         }

@@ -2143,6 +2143,13 @@ pub struct ItemGate {
     /// gate or the gate has no subject.
     #[prost(message, optional, tag="3")]
     pub subject: ::core::option::Option<ApprovalSubject>,
+    /// The gate refuses to approve or reject without an ApprovalSignature
+    /// (item_decision.proto): StepApproval.require_signature of the item's current
+    /// step, for callers who can't read the template. It doesn't depend on
+    /// can_approve or can_reject. False, and left out of ProtoJSON, when a
+    /// signature is optional or the item is not at a gate.
+    #[prost(bool, tag="4")]
+    pub require_signature: bool,
 }
 /// ApprovalSubject is the exact, immutable action a gate approval is for. It is
 /// generic: Flow does not interpret kind, ref or details, and the same message
@@ -3751,6 +3758,14 @@ pub struct StepApproval {
     /// valid. False, also when absent, means that a signature is optional.
     #[prost(bool, tag="7")]
     pub require_signature: bool,
+    /// Let a caller without approver_role_id close an item that waits at this
+    /// gate: with work_item:transition on the instance and a reason, they may take
+    /// the gate's close_without_publishing transition. It only allows closing into
+    /// a terminal step. It never counts as an approval or a rejection, and allows
+    /// no other way out of the gate. False, also when absent, means that closing
+    /// needs approver_role_id.
+    #[prost(bool, tag="8")]
+    pub allow_non_approver_close: bool,
 }
 /// StepApprovalSubject is how a gate step gets its approval subject. String
 /// values may hold {{item.id}}, {{item.instance_id}} and {{field.NAME}}. It has

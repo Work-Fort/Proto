@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   ApproveWorkItemRequestSchema,
   InstanceItemEventSchema,
+  ItemGateSchema,
   ListWorkItemApprovalsResponseSchema,
   RejectWorkItemRequestSchema,
   RemoteApprovalRequestSchema,
@@ -69,9 +70,12 @@ describe("signed decisions", () => {
     expect(approvals[1]?.signature).toBeUndefined();
   });
 
-  it("reads the gate setting and the event hint", () => {
+  it("reads the gate settings and the event hint", () => {
     const step = read(TemplateStepSchema, "flow/v1/template_step_signed_gate.json");
     expect(step.approval?.requireSignature).toBe(true);
+    expect(step.approval?.allowNonApproverClose).toBe(true);
+    expect(read(ItemGateSchema, "flow/v1/item_gate_signed.json").requireSignature).toBe(true);
+    expect(read(ItemGateSchema, "flow/v1/item_gate_container_image.json").requireSignature).toBe(false);
     const event = read(InstanceItemEventSchema, "flow/v1/instance_item_event.json");
     expect([event.itemId, event.event]).toEqual(["wi_6450fabc", "gate.approved"]);
   });

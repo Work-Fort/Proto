@@ -1,0 +1,1 @@
+{"can_approve":true,"can_reject":true,"subject":{"kind":"container-image-deploy","ref":"sha256:1093987d174263899b3e98649463646cd12da6134962b87eb4f9ec3395c0bc8c","digest":"2960562fe9fef1ee61f0027a4189e9c35c6de3b06f57cd3455e6e0463cfa0510"},"require_signature":true}

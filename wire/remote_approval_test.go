@@ -117,7 +117,16 @@ func signedDecisionSamples() map[string]proto.Message {
 		},
 		"flow/v1/template_step_signed_gate.json": &flowv1.TemplateStep{
 			Id: "stp_approval", Key: "approval", Name: "Approval", Type: "gate", Position: 1,
-			Approval: &flowv1.StepApproval{Mode: "any", RequiredApprovers: 1, ApproverRoleId: "rol_1", RequireSignature: true},
+			Approval: &flowv1.StepApproval{
+				Mode: "any", RequiredApprovers: 1, ApproverRoleId: "rol_1",
+				RequireSignature: true, AllowNonApproverClose: true,
+			},
+		},
+		"flow/v1/item_gate_signed.json": &flowv1.ItemGate{
+			CanApprove: true, CanReject: true, RequireSignature: true,
+			Subject: &flowv1.ApprovalSubject{
+				Kind: "container-image-deploy", Ref: "sha256:" + sha256Hex("sample container image"), Digest: digest,
+			},
 		},
 		"flow/v1/instance_item_event.json": &flowv1.InstanceItemEvent{ItemId: "wi_6450fabc", Event: "gate.approved"},
 	}
@@ -205,6 +214,13 @@ func TestRemoteApprovalAbsentFields(t *testing.T) {
 	}
 	if approve.Signature != nil {
 		t.Errorf("got signature %v, want none", approve.Signature)
+	}
+	var approval flowv1.StepApproval
+	if err := wire.Unmarshal([]byte(`{"mode":"any"}`), &approval); err != nil {
+		t.Fatal(err)
+	}
+	if approval.AllowNonApproverClose || approval.RequireSignature {
+		t.Errorf("got %v, want both settings off", &approval)
 	}
 	if err := wire.Unmarshal([]byte(`{"type":"sign","request":"not base64!"}`), &scopev1.SudoApprovalSignFrame{}); err == nil {
 		t.Error("want an error for request bytes that aren't base64")

@@ -147,7 +147,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/approve_work_item_request_signed.json` | `workfort.flow.v1.ApproveWorkItemRequest` (with a `signature`; `statement` and `signature` are base64) |
 | `flow/v1/reject_work_item_request_signed.json` | `workfort.flow.v1.RejectWorkItemRequest` (with a `signature`) |
 | `flow/v1/list_work_item_approvals_response.json` | `workfort.flow.v1.ListWorkItemApprovalsResponse` (`GET /v1/items/{id}/approvals`, wrapped: a signed approval and an unsigned rejection) |
-| `flow/v1/template_step_signed_gate.json` | `workfort.flow.v1.TemplateStep` (a gate with `require_signature`) |
+| `flow/v1/template_step_signed_gate.json` | `workfort.flow.v1.TemplateStep` (a gate with `require_signature` and `allow_non_approver_close`) |
+| `flow/v1/item_gate_signed.json` | `workfort.flow.v1.ItemGate` (a gate that requires a signature) |
 | `flow/v1/instance_item_event.json` | `workfort.flow.v1.InstanceItemEvent` (`GET /v1/instances/{id}/events`) |
 | `flow/v1/list_work_item_attachments_response.json` | `workfort.flow.v1.ListWorkItemAttachmentsResponse` (`GET /v1/items/{id}/attachments`: an upload with signed URLs, and a Sharkfin copy without them) |
 | `flow/v1/work_item.json` | `workfort.flow.v1.WorkItem` (`GET /v1/items/{id}`; approve and reject answer it without the GET-only fields) |

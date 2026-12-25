@@ -1,1 +1,1 @@
-{"id":"stp_approval","key":"approval","name":"Approval","type":"gate","position":1,"approval":{"mode":"any","required_approvers":1,"approver_role_id":"rol_1","require_signature":true}}
+{"id":"stp_approval","key":"approval","name":"Approval","type":"gate","position":1,"approval":{"mode":"any","required_approvers":1,"approver_role_id":"rol_1","require_signature":true,"allow_non_approver_close":true}}
