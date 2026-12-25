@@ -2544,9 +2544,10 @@ func (*GetPolicyRequest) Descriptor() ([]byte, []int) {
 type GetPolicyResponse struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Snapshot *PolicySnapshot        `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	// Whether the caller may replace the policy (and roll it back), worked out
-	// by the service for this request, API key scopes included. The editor uses
-	// it to offer Save; the service still checks every write.
+	// Whether the caller may replace the policy, worked out by the service for
+	// this request, API key scopes included. The editor uses it to offer Save;
+	// the service still checks every write. Also true for a delegated admin, who
+	// may save only some changes and may not roll back.
 	CanReplace    bool `protobuf:"varint,2,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2989,7 +2990,7 @@ type ValidationIssue struct {
 	// Open machine code, for example "unknown_permission", "unknown_scope_key",
 	// "privileged_scoped", "explicit_only_not_privileged",
 	// "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
-	// "empty_principals", "invalid_pattern", "alias".
+	// "empty_principals", "invalid_pattern", "policy_admin_required", "alias".
 	//
 	//   - "unknown_scope_key": a scope key the service doesn't declare, or, in a
 	//     rule that names a privileged permission with scope keys, a key that is
@@ -3000,6 +3001,8 @@ type ValidationIssue struct {
 	//     assignment of a privileged bundle.
 	//   - "explicit_only_not_privileged": a capability of the service sets
 	//     explicit_only without privileged.
+	//   - "policy_admin_required": from validate, when the caller is a delegated
+	//     admin and the draft makes a change that needs policy-admin.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// Location in the structured document, for example
 	// "rules[2].grants[0].permission" or "bundle_assignments[1].bundle". For a

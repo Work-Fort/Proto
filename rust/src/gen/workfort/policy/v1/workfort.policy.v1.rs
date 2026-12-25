@@ -639,9 +639,10 @@ pub struct GetPolicyRequest {
 pub struct GetPolicyResponse {
     #[prost(message, optional, tag="1")]
     pub snapshot: ::core::option::Option<PolicySnapshot>,
-    /// Whether the caller may replace the policy (and roll it back), worked out
-    /// by the service for this request, API key scopes included. The editor uses
-    /// it to offer Save; the service still checks every write.
+    /// Whether the caller may replace the policy, worked out by the service for
+    /// this request, API key scopes included. The editor uses it to offer Save;
+    /// the service still checks every write. Also true for a delegated admin, who
+    /// may save only some changes and may not roll back.
     #[prost(bool, tag="2")]
     pub can_replace: bool,
 }
@@ -735,7 +736,7 @@ pub struct ValidationIssue {
     /// Open machine code, for example "unknown_permission", "unknown_scope_key",
     /// "privileged_scoped", "explicit_only_not_privileged",
     /// "privileged_bundle_not_admin", "unknown_bundle", "unknown_group",
-    /// "empty_principals", "invalid_pattern", "alias".
+    /// "empty_principals", "invalid_pattern", "policy_admin_required", "alias".
     ///
     ///    - "unknown_scope_key": a scope key the service doesn't declare, or, in a
     ///      rule that names a privileged permission with scope keys, a key that is
@@ -746,6 +747,8 @@ pub struct ValidationIssue {
     ///      assignment of a privileged bundle.
     ///    - "explicit_only_not_privileged": a capability of the service sets
     ///      explicit_only without privileged.
+    ///    - "policy_admin_required": from validate, when the caller is a delegated
+    ///      admin and the draft makes a change that needs policy-admin.
     #[prost(string, tag="2")]
     pub code: ::prost::alloc::string::String,
     /// Location in the structured document, for example
