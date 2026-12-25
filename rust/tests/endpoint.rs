@@ -47,3 +47,11 @@ fn role_condition_and_service_project() {
     assert_eq!(list.services[0].project_id, None);
     assert_eq!(list.services[1].project_id.as_deref(), Some("prj_wiki"));
 }
+
+#[test]
+fn service_route_id() {
+    let list: ServiceList = sample("service_list_route.json");
+    assert_eq!(list.services[0].route_id.as_deref(), Some("rte_7f3a"));
+    assert_eq!(list.services[1].project_id.as_deref(), Some("prj_wiki"));
+    assert_eq!(list.services[1].route_id, None);
+}
