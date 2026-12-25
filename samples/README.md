@@ -266,6 +266,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/pylon_health.json` | `workfort.pylon.v1.PylonHealth` (`GET /v1/health`, degraded, `218`) |
 | `pylon/v1/pylon_health_minimal.json` | `workfort.pylon.v1.PylonHealth` (healthy, without version or services) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
+| `pylon/v1/service_list_route.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one project service the caller may launch, with `route_id`, and one without) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
 | `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |

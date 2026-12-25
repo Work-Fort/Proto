@@ -42,4 +42,10 @@ describe("pylon endpoint registry (public entry)", () => {
     const services = read(ServiceListSchema, "service_list_project.json").services;
     expect(services.map((s) => s.projectId)).toEqual([undefined, "prj_wiki"]);
   });
+
+  it("reads the route that opens a project's service", () => {
+    const services = read(ServiceListSchema, "service_list_route.json").services;
+    expect(services.map((s) => s.projectId)).toEqual(["prj_wiki", "prj_wiki"]);
+    expect(services.map((s) => s.routeId)).toEqual(["rte_7f3a", undefined]);
+  });
 });
