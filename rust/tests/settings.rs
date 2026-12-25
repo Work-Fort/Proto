@@ -23,11 +23,13 @@ fn settings() {
     assert_eq!(settings.fort_name, "Example Fort");
     assert_eq!(settings.route_private_addresses, ["10.20.0.5", "fd00:20::5"]);
     assert_eq!(settings.app_domain, "apps.example");
+    assert_eq!(settings.public_url, "https://fort.example");
 
     let minimal = sample::<Settings>("settings_minimal.json");
     assert_eq!(minimal.poll_interval, "10s");
     assert!(minimal.route_private_addresses.is_empty());
     assert!(minimal.app_domain.is_empty());
+    assert!(minimal.public_url.is_empty());
 }
 
 #[test]
@@ -36,10 +38,12 @@ fn patch() {
     assert_eq!(patch.poll_interval.as_deref(), Some("1m30s"));
     assert_eq!(patch.route_private_addresses.unwrap().addresses, ["10.20.0.6"]);
     assert_eq!((patch.fort_name, patch.probe_timeout, patch.app_domain), (None, None, None));
+    assert_eq!(patch.public_url, None);
 
     let clear: PatchSettingsRequest = sample("patch_settings_request_clear.json");
     assert_eq!(clear.fort_name.as_deref(), Some(""));
     assert_eq!(clear.app_domain.as_deref(), Some(""));
+    assert_eq!(clear.public_url.as_deref(), Some(""));
     assert!(clear.route_private_addresses.unwrap().addresses.is_empty());
     assert_eq!((clear.poll_interval, clear.probe_timeout), (None, None));
 }

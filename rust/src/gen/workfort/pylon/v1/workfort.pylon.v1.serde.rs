@@ -8540,6 +8540,9 @@ impl serde::Serialize for PatchSettingsRequest {
         if self.app_domain.is_some() {
             len += 1;
         }
+        if self.public_url.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchSettingsRequest", len)?;
         if let Some(v) = self.fort_name.as_ref() {
             struct_ser.serialize_field("fort_name", v)?;
@@ -8555,6 +8558,9 @@ impl serde::Serialize for PatchSettingsRequest {
         }
         if let Some(v) = self.app_domain.as_ref() {
             struct_ser.serialize_field("app_domain", v)?;
+        }
+        if let Some(v) = self.public_url.as_ref() {
+            struct_ser.serialize_field("public_url", v)?;
         }
         struct_ser.end()
     }
@@ -8576,6 +8582,8 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
             "routePrivateAddresses",
             "app_domain",
             "appDomain",
+            "public_url",
+            "publicUrl",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8585,6 +8593,7 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
             ProbeTimeout,
             RoutePrivateAddresses,
             AppDomain,
+            PublicUrl,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -8612,6 +8621,7 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
                             "probeTimeout" | "probe_timeout" => Ok(GeneratedField::ProbeTimeout),
                             "routePrivateAddresses" | "route_private_addresses" => Ok(GeneratedField::RoutePrivateAddresses),
                             "appDomain" | "app_domain" => Ok(GeneratedField::AppDomain),
+                            "publicUrl" | "public_url" => Ok(GeneratedField::PublicUrl),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -8636,6 +8646,7 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
                 let mut probe_timeout__ = None;
                 let mut route_private_addresses__ = None;
                 let mut app_domain__ = None;
+                let mut public_url__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::FortName => {
@@ -8668,6 +8679,12 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
                             }
                             app_domain__ = map_.next_value()?;
                         }
+                        GeneratedField::PublicUrl => {
+                            if public_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicUrl"));
+                            }
+                            public_url__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -8679,6 +8696,7 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
                     probe_timeout: probe_timeout__,
                     route_private_addresses: route_private_addresses__,
                     app_domain: app_domain__,
+                    public_url: public_url__,
                 })
             }
         }
@@ -13295,6 +13313,9 @@ impl serde::Serialize for Settings {
         if !self.app_domain.is_empty() {
             len += 1;
         }
+        if !self.public_url.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Settings", len)?;
         if !self.fort_name.is_empty() {
             struct_ser.serialize_field("fort_name", &self.fort_name)?;
@@ -13310,6 +13331,9 @@ impl serde::Serialize for Settings {
         }
         if !self.app_domain.is_empty() {
             struct_ser.serialize_field("app_domain", &self.app_domain)?;
+        }
+        if !self.public_url.is_empty() {
+            struct_ser.serialize_field("public_url", &self.public_url)?;
         }
         struct_ser.end()
     }
@@ -13331,6 +13355,8 @@ impl<'de> serde::Deserialize<'de> for Settings {
             "routePrivateAddresses",
             "app_domain",
             "appDomain",
+            "public_url",
+            "publicUrl",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13340,6 +13366,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
             ProbeTimeout,
             RoutePrivateAddresses,
             AppDomain,
+            PublicUrl,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -13367,6 +13394,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             "probeTimeout" | "probe_timeout" => Ok(GeneratedField::ProbeTimeout),
                             "routePrivateAddresses" | "route_private_addresses" => Ok(GeneratedField::RoutePrivateAddresses),
                             "appDomain" | "app_domain" => Ok(GeneratedField::AppDomain),
+                            "publicUrl" | "public_url" => Ok(GeneratedField::PublicUrl),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -13391,6 +13419,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                 let mut probe_timeout__ = None;
                 let mut route_private_addresses__ = None;
                 let mut app_domain__ = None;
+                let mut public_url__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::FortName => {
@@ -13423,6 +13452,12 @@ impl<'de> serde::Deserialize<'de> for Settings {
                             }
                             app_domain__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PublicUrl => {
+                            if public_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("publicUrl"));
+                            }
+                            public_url__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -13434,6 +13469,7 @@ impl<'de> serde::Deserialize<'de> for Settings {
                     probe_timeout: probe_timeout__.unwrap_or_default(),
                     route_private_addresses: route_private_addresses__.unwrap_or_default(),
                     app_domain: app_domain__.unwrap_or_default(),
+                    public_url: public_url__.unwrap_or_default(),
                 })
             }
         }

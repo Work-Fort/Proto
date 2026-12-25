@@ -20,6 +20,7 @@ func settingsSamples() map[string]proto.Message {
 			ProbeTimeout:          "5s",
 			RoutePrivateAddresses: []string{"10.20.0.5", "fd00:20::5"},
 			AppDomain:             "apps.example",
+			PublicUrl:             "https://fort.example",
 		},
 		"pylon/v1/settings_minimal.json": &pylonv1.Settings{PollInterval: "10s", ProbeTimeout: "5s"},
 		"pylon/v1/patch_settings_request.json": &pylonv1.PatchSettingsRequest{
@@ -30,6 +31,7 @@ func settingsSamples() map[string]proto.Message {
 			FortName:              proto.String(""),
 			RoutePrivateAddresses: &pylonv1.RoutePrivateAddresses{},
 			AppDomain:             proto.String(""),
+			PublicUrl:             proto.String(""),
 		},
 	}
 }
@@ -54,6 +56,7 @@ func TestPatchSettingsPresence(t *testing.T) {
 		`{"fort_name":"second"}`:         {FortName: proto.String("second")},
 		`{"fort_name":""}`:               {FortName: proto.String("")},
 		`{"app_domain":""}`:              {AppDomain: proto.String("")},
+		`{"public_url":""}`:              {PublicUrl: proto.String("")},
 		`{"route_private_addresses":{}}`: {RoutePrivateAddresses: &pylonv1.RoutePrivateAddresses{}},
 	} {
 		got := &pylonv1.PatchSettingsRequest{}
