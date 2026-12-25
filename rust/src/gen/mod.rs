@@ -70,6 +70,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.pylon.v1)
         }
     }
+    pub mod scope {
+        // @@protoc_insertion_point(attribute:workfort.scope.v1)
+        pub mod v1 {
+            include!("workfort/scope/v1/workfort.scope.v1.rs");
+            // @@protoc_insertion_point(workfort.scope.v1)
+        }
+    }
     pub mod sharkfin {
         // @@protoc_insertion_point(attribute:workfort.sharkfin.v1)
         pub mod v1 {
