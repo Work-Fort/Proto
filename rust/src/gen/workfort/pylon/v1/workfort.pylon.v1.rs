@@ -2475,6 +2475,13 @@ pub struct ServiceEntry {
     /// which every signed-in caller sees.
     #[prost(string, optional, tag="19")]
     pub project_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// ID of the Pylon route that opens this service in its own browser tab. Pass
+    /// it as route_id to POST /api/apps/launch. Set by Pylon from its own record,
+    /// never by the service, and only when the caller may launch the service now.
+    /// Omitted otherwise: a client that gets no route_id can't open the service.
+    /// Never set for a fort-wide service (no project_id).
+    #[prost(string, optional, tag="20")]
+    pub route_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// ServiceList is the body of `GET /api/services`. Pylon returns only entries
 /// whose project_id is a project the caller can access, plus fort-wide entries

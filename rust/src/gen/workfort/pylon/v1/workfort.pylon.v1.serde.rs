@@ -12114,6 +12114,9 @@ impl serde::Serialize for ServiceEntry {
         if self.project_id.is_some() {
             len += 1;
         }
+        if self.route_id.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEntry", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -12172,6 +12175,9 @@ impl serde::Serialize for ServiceEntry {
         if let Some(v) = self.project_id.as_ref() {
             struct_ser.serialize_field("project_id", v)?;
         }
+        if let Some(v) = self.route_id.as_ref() {
+            struct_ser.serialize_field("route_id", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -12211,6 +12217,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             "capabilityBasePaths",
             "project_id",
             "projectId",
+            "route_id",
+            "routeId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12234,6 +12242,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
             Capabilities,
             CapabilityBasePaths,
             ProjectId,
+            RouteId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -12275,6 +12284,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             "capabilities" => Ok(GeneratedField::Capabilities),
                             "capabilityBasePaths" | "capability_base_paths" => Ok(GeneratedField::CapabilityBasePaths),
                             "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "routeId" | "route_id" => Ok(GeneratedField::RouteId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -12313,6 +12323,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                 let mut capabilities__ = None;
                 let mut capability_base_paths__ = None;
                 let mut project_id__ = None;
+                let mut route_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -12433,6 +12444,12 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                             }
                             project_id__ = map_.next_value()?;
                         }
+                        GeneratedField::RouteId => {
+                            if route_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("routeId"));
+                            }
+                            route_id__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12458,6 +12475,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEntry {
                     capabilities: capabilities__.unwrap_or_default(),
                     capability_base_paths: capability_base_paths__.unwrap_or_default(),
                     project_id: project_id__,
+                    route_id: route_id__,
                 })
             }
         }

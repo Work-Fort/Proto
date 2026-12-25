@@ -71,7 +71,13 @@ type ServiceEntry struct {
 	CapabilityBasePaths map[string]string `protobuf:"bytes,18,rep,name=capability_base_paths,json=capabilityBasePaths,proto3" json:"capability_base_paths,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Hive project the service belongs to. Omitted for a fort-wide service,
 	// which every signed-in caller sees.
-	ProjectId     *string `protobuf:"bytes,19,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	ProjectId *string `protobuf:"bytes,19,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	// ID of the Pylon route that opens this service in its own browser tab. Pass
+	// it as route_id to POST /api/apps/launch. Set by Pylon from its own record,
+	// never by the service, and only when the caller may launch the service now.
+	// Omitted otherwise: a client that gets no route_id can't open the service.
+	// Never set for a fort-wide service (no project_id).
+	RouteId       *string `protobuf:"bytes,20,opt,name=route_id,json=routeId,proto3,oneof" json:"route_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -235,6 +241,13 @@ func (x *ServiceEntry) GetCapabilityBasePaths() map[string]string {
 func (x *ServiceEntry) GetProjectId() string {
 	if x != nil && x.ProjectId != nil {
 		return *x.ProjectId
+	}
+	return ""
+}
+
+func (x *ServiceEntry) GetRouteId() string {
+	if x != nil && x.RouteId != nil {
+		return *x.RouteId
 	}
 	return ""
 }
@@ -613,7 +626,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xd6\a\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x83\b\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -637,7 +650,8 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\fcapabilities\x18\x11 \x03(\tR\fcapabilities\x12l\n" +
 	"\x15capability_base_paths\x18\x12 \x03(\v28.workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntryR\x13capabilityBasePaths\x12\"\n" +
 	"\n" +
-	"project_id\x18\x13 \x01(\tH\x04R\tprojectId\x88\x01\x01\x1aE\n" +
+	"project_id\x18\x13 \x01(\tH\x04R\tprojectId\x88\x01\x01\x12\x1e\n" +
+	"\broute_id\x18\x14 \x01(\tH\x05R\arouteId\x88\x01\x01\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
@@ -650,7 +664,8 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
-	"\v_project_id\"J\n" +
+	"\v_project_idB\v\n" +
+	"\t_route_id\"J\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +

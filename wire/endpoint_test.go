@@ -101,6 +101,12 @@ func endpointSamples() map[string]proto.Message {
 			{Name: "wiki", Label: "Team wiki", Route: "/wiki", BaseUrl: "http://wiki:8080", Ui: true, Connected: true,
 				ProjectId: proto.String("prj_wiki")},
 		}},
+		"pylon/v1/service_list_route.json": &pylonv1.ServiceList{Services: []*pylonv1.ServiceEntry{
+			{Name: "wiki", Label: "Team wiki", Route: "/wiki", BaseUrl: "http://wiki:8080", Ui: true, Connected: true,
+				ProjectId: proto.String("prj_wiki"), RouteId: proto.String("rte_7f3a")},
+			{Name: "board", Label: "Team board", Route: "/board", BaseUrl: "http://board:8080", Ui: true, Connected: true,
+				ProjectId: proto.String("prj_wiki")},
+		}},
 	}
 }
 
@@ -153,5 +159,8 @@ func TestEndpointAndAccessPresence(t *testing.T) {
 	}
 	if entry.ProjectId != nil {
 		t.Error("fort-wide service has a project_id")
+	}
+	if entry.RouteId != nil {
+		t.Error("missing route_id read as set")
 	}
 }
