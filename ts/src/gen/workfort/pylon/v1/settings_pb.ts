@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/settings.proto.
  */
 export const file_workfort_pylon_v1_settings: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9weWxvbi92MS9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEigAEKCFNldHRpbmdzEhEKCWZvcnRfbmFtZRgBIAEoCRIVCg1wb2xsX2ludGVydmFsGAIgASgJEhUKDXByb2JlX3RpbWVvdXQYAyABKAkSHwoXcm91dGVfcHJpdmF0ZV9hZGRyZXNzZXMYBCADKAkSEgoKYXBwX2RvbWFpbhgFIAEoCSKLAgoUUGF0Y2hTZXR0aW5nc1JlcXVlc3QSFgoJZm9ydF9uYW1lGAEgASgJSACIAQESGgoNcG9sbF9pbnRlcnZhbBgCIAEoCUgBiAEBEhoKDXByb2JlX3RpbWVvdXQYAyABKAlIAogBARJJChdyb3V0ZV9wcml2YXRlX2FkZHJlc3NlcxgEIAEoCzIoLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlUHJpdmF0ZUFkZHJlc3NlcxIXCgphcHBfZG9tYWluGAUgASgJSAOIAQFCDAoKX2ZvcnRfbmFtZUIQCg5fcG9sbF9pbnRlcnZhbEIQCg5fcHJvYmVfdGltZW91dEINCgtfYXBwX2RvbWFpbiIqChVSb3V0ZVByaXZhdGVBZGRyZXNzZXMSEQoJYWRkcmVzc2VzGAEgAygJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM");
+  fileDesc("CiB3b3JrZm9ydC9weWxvbi92MS9zZXR0aW5ncy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEilAEKCFNldHRpbmdzEhEKCWZvcnRfbmFtZRgBIAEoCRIVCg1wb2xsX2ludGVydmFsGAIgASgJEhUKDXByb2JlX3RpbWVvdXQYAyABKAkSHwoXcm91dGVfcHJpdmF0ZV9hZGRyZXNzZXMYBCADKAkSEgoKYXBwX2RvbWFpbhgFIAEoCRISCgpwdWJsaWNfdXJsGAYgASgJIrMCChRQYXRjaFNldHRpbmdzUmVxdWVzdBIWCglmb3J0X25hbWUYASABKAlIAIgBARIaCg1wb2xsX2ludGVydmFsGAIgASgJSAGIAQESGgoNcHJvYmVfdGltZW91dBgDIAEoCUgCiAEBEkkKF3JvdXRlX3ByaXZhdGVfYWRkcmVzc2VzGAQgASgLMigud29ya2ZvcnQucHlsb24udjEuUm91dGVQcml2YXRlQWRkcmVzc2VzEhcKCmFwcF9kb21haW4YBSABKAlIA4gBARIXCgpwdWJsaWNfdXJsGAYgASgJSASIAQFCDAoKX2ZvcnRfbmFtZUIQCg5fcG9sbF9pbnRlcnZhbEIQCg5fcHJvYmVfdGltZW91dEINCgtfYXBwX2RvbWFpbkINCgtfcHVibGljX3VybCIqChVSb3V0ZVByaXZhdGVBZGRyZXNzZXMSEQoJYWRkcmVzc2VzGAEgAygJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM");
 
 /**
  * Settings are all runtime settings, as they are now. ProtoJSON leaves out
@@ -63,6 +63,20 @@ export type Settings = Message<"workfort.pylon.v1.Settings"> & {
    * @generated from field: string app_domain = 5;
    */
   appDomain: string;
+
+  /**
+   * Where people and clients reach Pylon: an absolute https URL without path,
+   * query, fragment or credentials (for example "https://fort.example"). A
+   * port is allowed. Pylon can't find it out by itself, because a proxy may
+   * stand in front. Only a super admin decides where routes on its host lead,
+   * on any port, and app_domain can't be on the same site. Empty means
+   * unknown, not safe: until it's set, app_domain can't be set, and only super
+   * admins can add or enable routes. An install with built-in local sign-in
+   * doesn't need it.
+   *
+   * @generated from field: string public_url = 6;
+   */
+  publicUrl: string;
 };
 
 /**
@@ -112,11 +126,20 @@ export type PatchSettingsRequest = Message<"workfort.pylon.v1.PatchSettingsReque
   routePrivateAddresses?: RoutePrivateAddresses | undefined;
 
   /**
-   * See Settings.app_domain. "" turns app launch off.
+   * See Settings.app_domain. "" turns app launch off. Super admins only, unless
+   * it repeats the stored value. Can't be set while public_url is empty.
    *
    * @generated from field: optional string app_domain = 5;
    */
   appDomain?: string | undefined;
+
+  /**
+   * See Settings.public_url. Super admins only, unless it repeats the stored
+   * value. "" removes it, which Pylon refuses while app_domain is set.
+   *
+   * @generated from field: optional string public_url = 6;
+   */
+  publicUrl?: string | undefined;
 };
 
 /**

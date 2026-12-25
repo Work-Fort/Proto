@@ -44,7 +44,16 @@ type Settings struct {
 	// domain. In the form of CreateAppLaunchResponse.app_domain
 	// (app_access.proto): a lowercase host name only, without scheme, port,
 	// wildcard or leading or trailing dot. Empty turns app launch off.
-	AppDomain     string `protobuf:"bytes,5,opt,name=app_domain,json=appDomain,proto3" json:"app_domain,omitempty"`
+	AppDomain string `protobuf:"bytes,5,opt,name=app_domain,json=appDomain,proto3" json:"app_domain,omitempty"`
+	// Where people and clients reach Pylon: an absolute https URL without path,
+	// query, fragment or credentials (for example "https://fort.example"). A
+	// port is allowed. Pylon can't find it out by itself, because a proxy may
+	// stand in front. Only a super admin decides where routes on its host lead,
+	// on any port, and app_domain can't be on the same site. Empty means
+	// unknown, not safe: until it's set, app_domain can't be set, and only super
+	// admins can add or enable routes. An install with built-in local sign-in
+	// doesn't need it.
+	PublicUrl     string `protobuf:"bytes,6,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -114,6 +123,13 @@ func (x *Settings) GetAppDomain() string {
 	return ""
 }
 
+func (x *Settings) GetPublicUrl() string {
+	if x != nil {
+		return x.PublicUrl
+	}
+	return ""
+}
+
 // PatchSettingsRequest changes only the settings it names; an absent field is
 // unchanged. A field that is present but empty sets the empty value, where
 // Settings allows one. If any value isn't valid, Pylon refuses the request and
@@ -130,8 +146,12 @@ type PatchSettingsRequest struct {
 	// "unchanged" from "empty": absent leaves the list unchanged, and {} empties
 	// it.
 	RoutePrivateAddresses *RoutePrivateAddresses `protobuf:"bytes,4,opt,name=route_private_addresses,json=routePrivateAddresses,proto3" json:"route_private_addresses,omitempty"`
-	// See Settings.app_domain. "" turns app launch off.
-	AppDomain     *string `protobuf:"bytes,5,opt,name=app_domain,json=appDomain,proto3,oneof" json:"app_domain,omitempty"`
+	// See Settings.app_domain. "" turns app launch off. Super admins only, unless
+	// it repeats the stored value. Can't be set while public_url is empty.
+	AppDomain *string `protobuf:"bytes,5,opt,name=app_domain,json=appDomain,proto3,oneof" json:"app_domain,omitempty"`
+	// See Settings.public_url. Super admins only, unless it repeats the stored
+	// value. "" removes it, which Pylon refuses while app_domain is set.
+	PublicUrl     *string `protobuf:"bytes,6,opt,name=public_url,json=publicUrl,proto3,oneof" json:"public_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,6 +221,13 @@ func (x *PatchSettingsRequest) GetAppDomain() string {
 	return ""
 }
 
+func (x *PatchSettingsRequest) GetPublicUrl() string {
+	if x != nil && x.PublicUrl != nil {
+		return *x.PublicUrl
+	}
+	return ""
+}
+
 // RoutePrivateAddresses is a complete new list for
 // Settings.route_private_addresses.
 type RoutePrivateAddresses struct {
@@ -252,26 +279,31 @@ var File_workfort_pylon_v1_settings_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_settings_proto_rawDesc = "" +
 	"\n" +
-	" workfort/pylon/v1/settings.proto\x12\x11workfort.pylon.v1\"\xc8\x01\n" +
+	" workfort/pylon/v1/settings.proto\x12\x11workfort.pylon.v1\"\xe7\x01\n" +
 	"\bSettings\x12\x1b\n" +
 	"\tfort_name\x18\x01 \x01(\tR\bfortName\x12#\n" +
 	"\rpoll_interval\x18\x02 \x01(\tR\fpollInterval\x12#\n" +
 	"\rprobe_timeout\x18\x03 \x01(\tR\fprobeTimeout\x126\n" +
 	"\x17route_private_addresses\x18\x04 \x03(\tR\x15routePrivateAddresses\x12\x1d\n" +
 	"\n" +
-	"app_domain\x18\x05 \x01(\tR\tappDomain\"\xd3\x02\n" +
+	"app_domain\x18\x05 \x01(\tR\tappDomain\x12\x1d\n" +
+	"\n" +
+	"public_url\x18\x06 \x01(\tR\tpublicUrl\"\x86\x03\n" +
 	"\x14PatchSettingsRequest\x12 \n" +
 	"\tfort_name\x18\x01 \x01(\tH\x00R\bfortName\x88\x01\x01\x12(\n" +
 	"\rpoll_interval\x18\x02 \x01(\tH\x01R\fpollInterval\x88\x01\x01\x12(\n" +
 	"\rprobe_timeout\x18\x03 \x01(\tH\x02R\fprobeTimeout\x88\x01\x01\x12`\n" +
 	"\x17route_private_addresses\x18\x04 \x01(\v2(.workfort.pylon.v1.RoutePrivateAddressesR\x15routePrivateAddresses\x12\"\n" +
 	"\n" +
-	"app_domain\x18\x05 \x01(\tH\x03R\tappDomain\x88\x01\x01B\f\n" +
+	"app_domain\x18\x05 \x01(\tH\x03R\tappDomain\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"public_url\x18\x06 \x01(\tH\x04R\tpublicUrl\x88\x01\x01B\f\n" +
 	"\n" +
 	"_fort_nameB\x10\n" +
 	"\x0e_poll_intervalB\x10\n" +
 	"\x0e_probe_timeoutB\r\n" +
-	"\v_app_domain\"5\n" +
+	"\v_app_domainB\r\n" +
+	"\v_public_url\"5\n" +
 	"\x15RoutePrivateAddresses\x12\x1c\n" +
 	"\taddresses\x18\x01 \x03(\tR\taddressesB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 

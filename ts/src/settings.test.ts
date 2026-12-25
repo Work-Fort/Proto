@@ -33,6 +33,7 @@ describe("pylon runtime settings (public entry)", () => {
     expect(patch.routePrivateAddresses?.addresses).toEqual(["10.20.0.6"]);
     expect(patch.fortName).toBeUndefined();
     expect(patch.appDomain).toBeUndefined();
+    expect(patch.publicUrl).toBeUndefined();
 
     const clear = fromJsonString(
       PatchSettingsRequestSchema,
@@ -40,6 +41,7 @@ describe("pylon runtime settings (public entry)", () => {
     );
     expect(clear.fortName).toBe("");
     expect(clear.appDomain).toBe("");
+    expect(clear.publicUrl).toBe("");
     expect(clear.routePrivateAddresses?.addresses).toEqual([]);
     expect(clear.pollInterval).toBeUndefined();
   });
