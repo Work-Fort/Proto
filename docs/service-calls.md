@@ -212,7 +212,9 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
-| Scope ↔ Scope's root service | local Unix socket for sudo approvals (Linux), one JSON object per line | `SudoApprovalRequestFrame`, `SudoApprovalAnswerFrame`, `SudoApprovalResolvedFrame`, `SudoApprovalFinishedFrame`, `SudoApprovalFinishedAckFrame`, `SudoApprovalErrorFrame` (`scope/v1/sudo_approval.proto`) | Defined; new here |
+| Scope ↔ Scope's root service | local Unix socket for sudo approvals (Linux), one JSON object per line | `SudoApprovalRequestFrame`, `SudoApprovalAnswerFrame`, `SudoApprovalResolvedFrame`, `SudoApprovalFinishedFrame`, `SudoApprovalFinishedAckFrame`, `SudoApprovalDeviceKeyFrame`, `SudoApprovalSignFrame`, `SudoApprovalSignedFrame`, `SudoApprovalErrorFrame` (`scope/v1/sudo_approval.proto`) | Defined; new here |
+| Scope's root service ↔ Scope (desktop, phone) | remote sudo approvals, carried by Flow as an item attachment (request) and as `ApprovalSignature.statement` | `RemoteApprovalRequest`, `RemoteApprovalStatement` (`scope/v1/remote_approval.proto`) | Defined; new here |
+| Scope's root service → Flow | `GET /v1/instances/{id}/events` (server-sent events); `GET /v1/items/{id}/approvals` with signatures | `InstanceItemEvent` (`flow/v1/instance_event.proto`), `WorkItemApproval` with `ApprovalSignature` | Defined; new here |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
@@ -224,8 +226,8 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes and its rule-run retry route are newer: their types were
-added here first.
+`/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`
+are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -235,13 +237,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 166 | 136 | 30 | 0 |
+| Flow | 167 | 137 | 30 | 0 |
 | Hive | 208 | 177 | 31 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 96 | 26 | 0 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 941 | 773 | 168 | 0 |
+| **All** | 942 | 774 | 168 | 0 |
 
 ### Flow
 
@@ -284,6 +286,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PATCH | `/v1/instances/{id}` | `UpdateWorkflowInstanceRequest` → `WorkflowInstance` |
 | DELETE | `/v1/instances/{id}` | None: no JSON body |
 | POST | `/v1/instances/{id}/adopt-pr` | `AdoptPullRequestRequest` → `AdoptPullRequestResponse` |
+| GET | `/v1/instances/{id}/events` | `InstanceItemEvent` (server-sent events) |
 | GET | `/v1/instances/{id}/items` | bare array of `WorkItem` |
 | POST | `/v1/instances/{id}/items` | `CreateWorkItemRequest` → `WorkItem` |
 | GET | `/v1/instances/{id}/rule-runs` | bare array of `RuleRun` |

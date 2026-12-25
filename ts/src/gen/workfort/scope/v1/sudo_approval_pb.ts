@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/sudo_approval.proto.
  */
 export const file_workfort_scope_v1_sudo_approval: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSLgAgoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCg9ub3RpZnlfYWdlbnRfaWQYDSABKAlIAYgBAUIJCgdfc2NyaXB0QhIKEF9ub3RpZnlfYWdlbnRfaWQiRQoXU3Vkb0FwcHJvdmFsQW5zd2VyRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIQCghkZWNpc2lvbhgDIAEoCSJbChlTdWRvQXBwcm92YWxSZXNvbHZlZEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDwoHb3V0Y29tZRgDIAEoCRITCgtyZXNvbHZlZF9ieRgEIAEoCSKEAQoZU3Vkb0FwcHJvdmFsRmluaXNoZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEhcKD25vdGlmeV9hZ2VudF9pZBgDIAEoCRIOCgZyZXN1bHQYBCABKAkSFgoJZXhpdF9jb2RlGAUgASgFSACIAQFCDAoKX2V4aXRfY29kZSI4ChxTdWRvQXBwcm92YWxGaW5pc2hlZEFja0ZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkiUQoWU3Vkb0FwcHJvdmFsRXJyb3JGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEgwKBGNvZGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSKCAwoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCg9ub3RpZnlfYWdlbnRfaWQYDSABKAlIAYgBARIUCgdkZXRhaWxzGA4gASgJSAKIAQFCCQoHX3NjcmlwdEISChBfbm90aWZ5X2FnZW50X2lkQgoKCF9kZXRhaWxzIkUKF1N1ZG9BcHByb3ZhbEFuc3dlckZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSEAoIZGVjaXNpb24YAyABKAkiWwoZU3Vkb0FwcHJvdmFsUmVzb2x2ZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEg8KB291dGNvbWUYAyABKAkSEwoLcmVzb2x2ZWRfYnkYBCABKAkihAEKGVN1ZG9BcHByb3ZhbEZpbmlzaGVkRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIXCg9ub3RpZnlfYWdlbnRfaWQYAyABKAkSDgoGcmVzdWx0GAQgASgJEhYKCWV4aXRfY29kZRgFIAEoBUgAiAEBQgwKCl9leGl0X2NvZGUiOAocU3Vkb0FwcHJvdmFsRmluaXNoZWRBY2tGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJImEKGlN1ZG9BcHByb3ZhbERldmljZUtleUZyYW1lEgwKBHR5cGUYASABKAkSDgoGa2V5X2lkGAIgASgJEhEKCWFsZ29yaXRobRgDIAEoCRISCgpwdWJsaWNfa2V5GAQgASgMIkgKFVN1ZG9BcHByb3ZhbFNpZ25GcmFtZRIMCgR0eXBlGAEgASgJEg8KB3JlcXVlc3QYAiABKAwSEAoIZGVjaXNpb24YAyABKAkifAoXU3Vkb0FwcHJvdmFsU2lnbmVkRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIRCglzdGF0ZW1lbnQYAyABKAwSEQoJc2lnbmF0dXJlGAQgASgMEg4KBmtleV9pZBgFIAEoCRIRCglhbGdvcml0aG0YBiABKAkiUQoWU3Vkb0FwcHJvdmFsRXJyb3JGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEgwKBGNvZGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * SudoApprovalRequestFrame asks the machine's admins to approve one command.
@@ -56,15 +56,18 @@ export type SudoApprovalRequestFrame = Message<"workfort.scope.v1.SudoApprovalRe
   cwd: string;
 
   /**
-   * The program that would run.
+   * The program as a resolved absolute path. This is what actually runs, whatever
+   * the first entry of argv says. WorkFort's Review window shows both.
    *
    * @generated from field: string executable = 6;
    */
   executable: string;
 
   /**
-   * The command's argument vector, in order; empty arguments stay. The root
-   * service refuses arguments that aren't valid UTF-8.
+   * The command's argument vector, in order, with the program name as its first
+   * entry (as the caller gave it); empty arguments stay. The program that
+   * actually runs is executable, and WorkFort's Review window shows both. The
+   * root service refuses arguments that aren't valid UTF-8.
    *
    * @generated from field: repeated string argv = 7;
    */
@@ -119,6 +122,19 @@ export type SudoApprovalRequestFrame = Message<"workfort.scope.v1.SudoApprovalRe
    * @generated from field: optional string notify_agent_id = 13;
    */
   notifyAgentId?: string | undefined;
+
+  /**
+   * The output of a preparation step that the root service ran before asking
+   * (for example a preview of the changes), for people to read. Show it as plain
+   * text, never as Markdown or HTML, marked as produced on the machine, with
+   * hidden characters made visible. Always complete: the root service refuses
+   * the request when the output is too large, and never cuts it off. When it is
+   * set, inline_approve is false. Absent when there was no preparation step; an
+   * empty output is present and "".
+   *
+   * @generated from field: optional string details = 14;
+   */
+  details?: string | undefined;
 };
 
 /**
@@ -296,8 +312,149 @@ export const SudoApprovalFinishedAckFrameSchema: GenMessage<SudoApprovalFinished
   messageDesc(file_workfort_scope_v1_sudo_approval, 4);
 
 /**
+ * SudoApprovalDeviceKeyFrame is the public key that signs for the connected
+ * admin on this desktop. The root service sends it on connect. An approver
+ * enrolls it on the machines they may approve for.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalDeviceKeyFrame
+ */
+export type SudoApprovalDeviceKeyFrame = Message<"workfort.scope.v1.SudoApprovalDeviceKeyFrame"> & {
+  /**
+   * Frame discriminator, always "device_key".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * Lowercase hex SHA-256 of public_key.
+   *
+   * @generated from field: string key_id = 2;
+   */
+  keyId: string;
+
+  /**
+   * Signature algorithm of the key, "ecdsa-p256-sha256" (remote_approval.proto).
+   *
+   * @generated from field: string algorithm = 3;
+   */
+  algorithm: string;
+
+  /**
+   * SubjectPublicKeyInfo (SPKI) in DER, base64 in ProtoJSON.
+   *
+   * @generated from field: bytes public_key = 4;
+   */
+  publicKey: Uint8Array;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalDeviceKeyFrame.
+ * Use `create(SudoApprovalDeviceKeyFrameSchema)` to create a new message.
+ */
+export const SudoApprovalDeviceKeyFrameSchema: GenMessage<SudoApprovalDeviceKeyFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 5);
+
+/**
+ * SudoApprovalSignFrame asks the root service to sign the admin's decision on
+ * another machine's request. WorkFort sends it only after the admin decided.
+ * The root service answers with SudoApprovalSignedFrame or
+ * SudoApprovalErrorFrame.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalSignFrame
+ */
+export type SudoApprovalSignFrame = Message<"workfort.scope.v1.SudoApprovalSignFrame"> & {
+  /**
+   * Frame discriminator, always "sign".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * The serialized RemoteApprovalRequest, byte for byte as WorkFort got it and
+   * showed it to the admin; base64 in ProtoJSON. The root service hashes these
+   * bytes and builds the RemoteApprovalStatement itself.
+   *
+   * @generated from field: bytes request = 2;
+   */
+  request: Uint8Array;
+
+  /**
+   * "approve" or "deny". Any other value, also an empty one, is refused.
+   *
+   * @generated from field: string decision = 3;
+   */
+  decision: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalSignFrame.
+ * Use `create(SudoApprovalSignFrameSchema)` to create a new message.
+ */
+export const SudoApprovalSignFrameSchema: GenMessage<SudoApprovalSignFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 6);
+
+/**
+ * SudoApprovalSignedFrame answers SudoApprovalSignFrame.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalSignedFrame
+ */
+export type SudoApprovalSignedFrame = Message<"workfort.scope.v1.SudoApprovalSignedFrame"> & {
+  /**
+   * Frame discriminator, always "signed".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * RemoteApprovalRequest.id, read from the request bytes.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * The serialized RemoteApprovalStatement, base64 in ProtoJSON. Pass on these
+   * exact bytes; never encode them again.
+   *
+   * @generated from field: bytes statement = 3;
+   */
+  statement: Uint8Array;
+
+  /**
+   * The signature over statement (remote_approval.proto), base64 in ProtoJSON.
+   *
+   * @generated from field: bytes signature = 4;
+   */
+  signature: Uint8Array;
+
+  /**
+   * SudoApprovalDeviceKeyFrame.key_id of the key that signed.
+   *
+   * @generated from field: string key_id = 5;
+   */
+  keyId: string;
+
+  /**
+   * SudoApprovalDeviceKeyFrame.algorithm of the key that signed.
+   *
+   * @generated from field: string algorithm = 6;
+   */
+  algorithm: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalSignedFrame.
+ * Use `create(SudoApprovalSignedFrameSchema)` to create a new message.
+ */
+export const SudoApprovalSignedFrameSchema: GenMessage<SudoApprovalSignedFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 7);
+
+/**
  * SudoApprovalErrorFrame reports a message that the root service refused, such
- * as a late answer.
+ * as a late answer or a request it won't sign.
  *
  * @generated from message workfort.scope.v1.SudoApprovalErrorFrame
  */
@@ -310,8 +467,9 @@ export type SudoApprovalErrorFrame = Message<"workfort.scope.v1.SudoApprovalErro
   type: string;
 
   /**
-   * The request it is about. Absent when there is none, for example when the
-   * message couldn't be parsed.
+   * The request it is about; for a refused SudoApprovalSignFrame, the ID read
+   * from its request bytes. Absent when there is none, for example when the
+   * message or those request bytes couldn't be parsed.
    *
    * @generated from field: string id = 2;
    */
@@ -337,5 +495,5 @@ export type SudoApprovalErrorFrame = Message<"workfort.scope.v1.SudoApprovalErro
  * Use `create(SudoApprovalErrorFrameSchema)` to create a new message.
  */
 export const SudoApprovalErrorFrameSchema: GenMessage<SudoApprovalErrorFrame> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_sudo_approval, 5);
+  messageDesc(file_workfort_scope_v1_sudo_approval, 8);
 

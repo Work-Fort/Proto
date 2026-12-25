@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/item_gate.proto.
  */
 export const file_workfort_flow_v1_item_gate: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9mbG93L3YxL2l0ZW1fZ2F0ZS5wcm90bxIQd29ya2ZvcnQuZmxvdy52MSJnCghJdGVtR2F0ZRITCgtjYW5fYXBwcm92ZRgBIAEoCBISCgpjYW5fcmVqZWN0GAIgASgIEjIKB3N1YmplY3QYAyABKAsyIS53b3JrZm9ydC5mbG93LnYxLkFwcHJvdmFsU3ViamVjdCJ2Cg9BcHByb3ZhbFN1YmplY3QSDAoEa2luZBgBIAEoCRILCgNyZWYYAiABKAkSDgoGZGlnZXN0GAMgASgJEjgKB2RldGFpbHMYBCADKAsyJy53b3JrZm9ydC5mbG93LnYxLkFwcHJvdmFsU3ViamVjdERldGFpbCJCChVBcHByb3ZhbFN1YmplY3REZXRhaWwSCwoDa2V5GAEgASgJEg0KBWxhYmVsGAIgASgJEg0KBXZhbHVlGAMgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z");
+  fileDesc("CiB3b3JrZm9ydC9mbG93L3YxL2l0ZW1fZ2F0ZS5wcm90bxIQd29ya2ZvcnQuZmxvdy52MSKCAQoISXRlbUdhdGUSEwoLY2FuX2FwcHJvdmUYASABKAgSEgoKY2FuX3JlamVjdBgCIAEoCBIyCgdzdWJqZWN0GAMgASgLMiEud29ya2ZvcnQuZmxvdy52MS5BcHByb3ZhbFN1YmplY3QSGQoRcmVxdWlyZV9zaWduYXR1cmUYBCABKAgidgoPQXBwcm92YWxTdWJqZWN0EgwKBGtpbmQYASABKAkSCwoDcmVmGAIgASgJEg4KBmRpZ2VzdBgDIAEoCRI4CgdkZXRhaWxzGAQgAygLMicud29ya2ZvcnQuZmxvdy52MS5BcHByb3ZhbFN1YmplY3REZXRhaWwiQgoVQXBwcm92YWxTdWJqZWN0RGV0YWlsEgsKA2tleRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgV2YWx1ZRgDIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw");
 
 /**
  * ItemGate is the body of GET /v1/items/{id}/gate: what the calling user may
@@ -44,6 +44,17 @@ export type ItemGate = Message<"workfort.flow.v1.ItemGate"> & {
    * @generated from field: workfort.flow.v1.ApprovalSubject subject = 3;
    */
   subject?: ApprovalSubject | undefined;
+
+  /**
+   * The gate refuses to approve or reject without an ApprovalSignature
+   * (item_decision.proto): StepApproval.require_signature of the item's current
+   * step, for callers who can't read the template. It doesn't depend on
+   * can_approve or can_reject. False, and left out of ProtoJSON, when a
+   * signature is optional or the item is not at a gate.
+   *
+   * @generated from field: bool require_signature = 4;
+   */
+  requireSignature: boolean;
 };
 
 /**

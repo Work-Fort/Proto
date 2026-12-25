@@ -35,9 +35,15 @@ type ItemGate struct {
 	CanReject bool `protobuf:"varint,2,opt,name=can_reject,json=canReject,proto3" json:"can_reject,omitempty"`
 	// What an approval at this gate is for. Unset when the item is not at a
 	// gate or the gate has no subject.
-	Subject       *ApprovalSubject `protobuf:"bytes,3,opt,name=subject,proto3" json:"subject,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Subject *ApprovalSubject `protobuf:"bytes,3,opt,name=subject,proto3" json:"subject,omitempty"`
+	// The gate refuses to approve or reject without an ApprovalSignature
+	// (item_decision.proto): StepApproval.require_signature of the item's current
+	// step, for callers who can't read the template. It doesn't depend on
+	// can_approve or can_reject. False, and left out of ProtoJSON, when a
+	// signature is optional or the item is not at a gate.
+	RequireSignature bool `protobuf:"varint,4,opt,name=require_signature,json=requireSignature,proto3" json:"require_signature,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ItemGate) Reset() {
@@ -89,6 +95,13 @@ func (x *ItemGate) GetSubject() *ApprovalSubject {
 		return x.Subject
 	}
 	return nil
+}
+
+func (x *ItemGate) GetRequireSignature() bool {
+	if x != nil {
+		return x.RequireSignature
+	}
+	return false
 }
 
 // ApprovalSubject is the exact, immutable action a gate approval is for. It is
@@ -257,13 +270,14 @@ var File_workfort_flow_v1_item_gate_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_item_gate_proto_rawDesc = "" +
 	"\n" +
-	" workfort/flow/v1/item_gate.proto\x12\x10workfort.flow.v1\"\x87\x01\n" +
+	" workfort/flow/v1/item_gate.proto\x12\x10workfort.flow.v1\"\xb4\x01\n" +
 	"\bItemGate\x12\x1f\n" +
 	"\vcan_approve\x18\x01 \x01(\bR\n" +
 	"canApprove\x12\x1d\n" +
 	"\n" +
 	"can_reject\x18\x02 \x01(\bR\tcanReject\x12;\n" +
-	"\asubject\x18\x03 \x01(\v2!.workfort.flow.v1.ApprovalSubjectR\asubject\"\x92\x01\n" +
+	"\asubject\x18\x03 \x01(\v2!.workfort.flow.v1.ApprovalSubjectR\asubject\x12+\n" +
+	"\x11require_signature\x18\x04 \x01(\bR\x10requireSignature\"\x92\x01\n" +
 	"\x0fApprovalSubject\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x10\n" +
 	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x16\n" +

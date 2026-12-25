@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// REST (Flow):
+//   GET /v1/instances/{id}/events  server-sent events, each an InstanceItemEvent
+//
+// The caller opens the stream, so it needs no address that Flow can reach. The
+// SSE framing itself (event/id lines) is not modelled.
+
+// InstanceItemEvent is a hint that something happened to a work item of the
+// instance. It carries no state, and a hint can be lost: read the item for what
+// is true now, and read the open items again after every (re)connect.
+message InstanceItemEvent {
+  // Work item ID ("wi_...").
+  string item_id = 1;
+  // Open name of what happened (for example "gate.approved", "gate.rejected",
+  // "item.entered_step"). Read the item on an unknown value too.
+  string event = 2;
+}

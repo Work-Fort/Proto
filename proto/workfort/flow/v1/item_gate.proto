@@ -18,6 +18,12 @@ message ItemGate {
   // What an approval at this gate is for. Unset when the item is not at a
   // gate or the gate has no subject.
   ApprovalSubject subject = 3;
+  // The gate refuses to approve or reject without an ApprovalSignature
+  // (item_decision.proto): StepApproval.require_signature of the item's current
+  // step, for callers who can't read the template. It doesn't depend on
+  // can_approve or can_reject. False, and left out of ProtoJSON, when a
+  // signature is optional or the item is not at a gate.
+  bool require_signature = 4;
 }
 
 // ApprovalSubject is the exact, immutable action a gate approval is for. It is

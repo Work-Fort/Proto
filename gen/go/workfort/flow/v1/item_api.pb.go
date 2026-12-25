@@ -719,6 +719,9 @@ type WorkItemApproval struct {
 	ApproverPrincipal string `protobuf:"bytes,10,opt,name=approver_principal,json=approverPrincipal,proto3" json:"approver_principal,omitempty"`
 	// Digest of the approval subject decided on (ApprovalSubject.digest).
 	SubjectDigest string `protobuf:"bytes,11,opt,name=subject_digest,json=subjectDigest,proto3" json:"subject_digest,omitempty"`
+	// The signature sent with the decision, unchanged and not verified by Flow.
+	// Unset when there was none.
+	Signature     *ApprovalSignature `protobuf:"bytes,12,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -828,6 +831,13 @@ func (x *WorkItemApproval) GetSubjectDigest() string {
 		return x.SubjectDigest
 	}
 	return ""
+}
+
+func (x *WorkItemApproval) GetSignature() *ApprovalSignature {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
 }
 
 // ListWorkItemApprovalsResponse is the wrapper that
@@ -2067,7 +2077,7 @@ const file_workfort_flow_v1_item_api_proto_rawDesc = "" +
 	"\x0eprincipal_kind\x18\v \x01(\tR\rprincipalKind\x12\x1c\n" +
 	"\tprincipal\x18\f \x01(\tR\tprincipal\"_\n" +
 	"\x1bListWorkItemHistoryResponse\x12@\n" +
-	"\aentries\x18\x01 \x03(\v2&.workfort.flow.v1.WorkItemHistoryEntryR\aentries\"\x85\x03\n" +
+	"\aentries\x18\x01 \x03(\v2&.workfort.flow.v1.WorkItemHistoryEntryR\aentries\"\xc8\x03\n" +
 	"\x10WorkItemApproval\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
 	"\fwork_item_id\x18\x02 \x01(\tR\n" +
@@ -2082,7 +2092,8 @@ const file_workfort_flow_v1_item_api_proto_rawDesc = "" +
 	"\rapprover_kind\x18\t \x01(\tR\fapproverKind\x12-\n" +
 	"\x12approver_principal\x18\n" +
 	" \x01(\tR\x11approverPrincipal\x12%\n" +
-	"\x0esubject_digest\x18\v \x01(\tR\rsubjectDigest\"a\n" +
+	"\x0esubject_digest\x18\v \x01(\tR\rsubjectDigest\x12A\n" +
+	"\tsignature\x18\f \x01(\v2#.workfort.flow.v1.ApprovalSignatureR\tsignature\"a\n" +
 	"\x1dListWorkItemApprovalsResponse\x12@\n" +
 	"\tapprovals\x18\x01 \x03(\v2\".workfort.flow.v1.WorkItemApprovalR\tapprovals\"\x8b\x01\n" +
 	"\x19UpsertWorkItemLinkRequest\x12!\n" +
@@ -2223,7 +2234,8 @@ var file_workfort_flow_v1_item_api_proto_goTypes = []any{
 	(*structpb.Struct)(nil),                   // 23: google.protobuf.Struct
 	(*timestamppb.Timestamp)(nil),             // 24: google.protobuf.Timestamp
 	(*structpb.ListValue)(nil),                // 25: google.protobuf.ListValue
-	(*WorkItemExternalLink)(nil),              // 26: workfort.flow.v1.WorkItemExternalLink
+	(*ApprovalSignature)(nil),                 // 26: workfort.flow.v1.ApprovalSignature
+	(*WorkItemExternalLink)(nil),              // 27: workfort.flow.v1.WorkItemExternalLink
 }
 var file_workfort_flow_v1_item_api_proto_depIdxs = []int32{
 	22, // 0: workfort.flow.v1.ListWorkItemsResponse.items:type_name -> workfort.flow.v1.WorkItem
@@ -2235,23 +2247,24 @@ var file_workfort_flow_v1_item_api_proto_depIdxs = []int32{
 	24, // 6: workfort.flow.v1.WorkItemHistoryEntry.timestamp:type_name -> google.protobuf.Timestamp
 	4,  // 7: workfort.flow.v1.ListWorkItemHistoryResponse.entries:type_name -> workfort.flow.v1.WorkItemHistoryEntry
 	24, // 8: workfort.flow.v1.WorkItemApproval.timestamp:type_name -> google.protobuf.Timestamp
-	6,  // 9: workfort.flow.v1.ListWorkItemApprovalsResponse.approvals:type_name -> workfort.flow.v1.WorkItemApproval
-	26, // 10: workfort.flow.v1.ListWorkItemLinksResponse.links:type_name -> workfort.flow.v1.WorkItemExternalLink
-	22, // 11: workfort.flow.v1.SyncWorkItemResponse.work_item:type_name -> workfort.flow.v1.WorkItem
-	11, // 12: workfort.flow.v1.SyncWorkItemResponse.nexus_jobs:type_name -> workfort.flow.v1.WorkItemJob
-	12, // 13: workfort.flow.v1.WorkItemJob.artifact_policy:type_name -> workfort.flow.v1.JobArtifactPolicy
-	13, // 14: workfort.flow.v1.WorkItemJob.artifacts:type_name -> workfort.flow.v1.JobArtifact
-	14, // 15: workfort.flow.v1.WorkItemJob.sink_receipt:type_name -> workfort.flow.v1.JobSinkReceipt
-	24, // 16: workfort.flow.v1.WorkItemJob.created_at:type_name -> google.protobuf.Timestamp
-	24, // 17: workfort.flow.v1.WorkItemJob.updated_at:type_name -> google.protobuf.Timestamp
-	22, // 18: workfort.flow.v1.AdoptPullRequestResponse.work_item:type_name -> workfort.flow.v1.WorkItem
-	19, // 19: workfort.flow.v1.UpdateWorkItemPullRequestResponse.old:type_name -> workfort.flow.v1.PullRequestText
-	19, // 20: workfort.flow.v1.UpdateWorkItemPullRequestResponse.new:type_name -> workfort.flow.v1.PullRequestText
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	26, // 9: workfort.flow.v1.WorkItemApproval.signature:type_name -> workfort.flow.v1.ApprovalSignature
+	6,  // 10: workfort.flow.v1.ListWorkItemApprovalsResponse.approvals:type_name -> workfort.flow.v1.WorkItemApproval
+	27, // 11: workfort.flow.v1.ListWorkItemLinksResponse.links:type_name -> workfort.flow.v1.WorkItemExternalLink
+	22, // 12: workfort.flow.v1.SyncWorkItemResponse.work_item:type_name -> workfort.flow.v1.WorkItem
+	11, // 13: workfort.flow.v1.SyncWorkItemResponse.nexus_jobs:type_name -> workfort.flow.v1.WorkItemJob
+	12, // 14: workfort.flow.v1.WorkItemJob.artifact_policy:type_name -> workfort.flow.v1.JobArtifactPolicy
+	13, // 15: workfort.flow.v1.WorkItemJob.artifacts:type_name -> workfort.flow.v1.JobArtifact
+	14, // 16: workfort.flow.v1.WorkItemJob.sink_receipt:type_name -> workfort.flow.v1.JobSinkReceipt
+	24, // 17: workfort.flow.v1.WorkItemJob.created_at:type_name -> google.protobuf.Timestamp
+	24, // 18: workfort.flow.v1.WorkItemJob.updated_at:type_name -> google.protobuf.Timestamp
+	22, // 19: workfort.flow.v1.AdoptPullRequestResponse.work_item:type_name -> workfort.flow.v1.WorkItem
+	19, // 20: workfort.flow.v1.UpdateWorkItemPullRequestResponse.old:type_name -> workfort.flow.v1.PullRequestText
+	19, // 21: workfort.flow.v1.UpdateWorkItemPullRequestResponse.new:type_name -> workfort.flow.v1.PullRequestText
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_item_api_proto_init() }

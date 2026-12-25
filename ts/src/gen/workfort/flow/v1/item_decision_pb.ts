@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/item_decision.proto.
  */
 export const file_workfort_flow_v1_item_decision: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9mbG93L3YxL2l0ZW1fZGVjaXNpb24ucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEiuQEKFkFwcHJvdmVXb3JrSXRlbVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSDwoHY29tbWVudBgCIAEoCRITCgZjb21taXQYAyABKAlIAIgBARItCgxmaWVsZHNfcGF0Y2gYBCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhUKDXRyYW5zaXRpb25faWQYBSABKAkSFgoOc3ViamVjdF9kaWdlc3QYBiABKAlCCQoHX2NvbW1pdCI6ChVSZWplY3RXb3JrSXRlbVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSDwoHY29tbWVudBgCIAEoCSL6BAoIV29ya0l0ZW0SCgoCaWQYASABKAkSEwoLaW5zdGFuY2VfaWQYAiABKAkSDQoFdGl0bGUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFwoPY3VycmVudF9zdGVwX2lkGAUgASgJEhkKEWFzc2lnbmVkX2FnZW50X2lkGAYgASgJEhAKCHByaW9yaXR5GAcgASgJEicKBmZpZWxkcxgIIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSFwoPYXBwcm92ZWRfY29tbWl0GAkgASgJEj4KDmV4dGVybmFsX2xpbmtzGAogAygLMiYud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbUV4dGVybmFsTGluaxIUCgxtaWxlc3RvbmVfaWQYCyABKAkSDgoGYnVja2V0GAwgASgJEgwKBHJhbmsYDSABKAMSDwoHaG9yaXpvbhgOIAEoCRI4CghzaGFya2ZpbhgPIAEoCzImLndvcmtmb3J0LmZsb3cudjEuV29ya0l0ZW1TaGFya2ZpbkxpbmsSFgoJY2FuX3dyaXRlGBAgASgISACIAQESGAoLY2FuX2NvbW1lbnQYESABKAhIAYgBARISCgpibG9ja2VkX2J5GBIgAygJEhAKCHdhcm5pbmdzGBMgAygJEi4KCmNyZWF0ZWRfYXQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHRhZ3MYFiADKAlCDAoKX2Nhbl93cml0ZUIOCgxfY2FuX2NvbW1lbnQigQEKFFdvcmtJdGVtRXh0ZXJuYWxMaW5rEgoKAmlkGAEgASgJEhQKDHdvcmtfaXRlbV9pZBgCIAEoCRIUCgxzZXJ2aWNlX3R5cGUYAyABKAkSDwoHYWRhcHRlchgEIAEoCRITCgtleHRlcm5hbF9pZBgFIAEoCRILCgN1cmwYBiABKAkiZwoUV29ya0l0ZW1TaGFya2ZpbkxpbmsSDwoHY2hhbm5lbBgBIAEoCRILCgNzZXEYAiABKAMSCwoDdXJsGAMgASgJEg4KBnNvdXJjZRgEIAEoCRIUCgxnYXRlX2NhcmRfaWQYBSABKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("CiR3b3JrZm9ydC9mbG93L3YxL2l0ZW1fZGVjaXNpb24ucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEi8QEKFkFwcHJvdmVXb3JrSXRlbVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSDwoHY29tbWVudBgCIAEoCRITCgZjb21taXQYAyABKAlIAIgBARItCgxmaWVsZHNfcGF0Y2gYBCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhUKDXRyYW5zaXRpb25faWQYBSABKAkSFgoOc3ViamVjdF9kaWdlc3QYBiABKAkSNgoJc2lnbmF0dXJlGAcgASgLMiMud29ya2ZvcnQuZmxvdy52MS5BcHByb3ZhbFNpZ25hdHVyZUIJCgdfY29tbWl0InIKFVJlamVjdFdvcmtJdGVtUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIPCgdjb21tZW50GAIgASgJEjYKCXNpZ25hdHVyZRgDIAEoCzIjLndvcmtmb3J0LmZsb3cudjEuQXBwcm92YWxTaWduYXR1cmUiXAoRQXBwcm92YWxTaWduYXR1cmUSDgoGa2V5X2lkGAEgASgJEhEKCWFsZ29yaXRobRgCIAEoCRIRCglzdGF0ZW1lbnQYAyABKAwSEQoJc2lnbmF0dXJlGAQgASgMIvoECghXb3JrSXRlbRIKCgJpZBgBIAEoCRITCgtpbnN0YW5jZV9pZBgCIAEoCRINCgV0aXRsZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIXCg9jdXJyZW50X3N0ZXBfaWQYBSABKAkSGQoRYXNzaWduZWRfYWdlbnRfaWQYBiABKAkSEAoIcHJpb3JpdHkYByABKAkSJwoGZmllbGRzGAggASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIXCg9hcHByb3ZlZF9jb21taXQYCSABKAkSPgoOZXh0ZXJuYWxfbGlua3MYCiADKAsyJi53b3JrZm9ydC5mbG93LnYxLldvcmtJdGVtRXh0ZXJuYWxMaW5rEhQKDG1pbGVzdG9uZV9pZBgLIAEoCRIOCgZidWNrZXQYDCABKAkSDAoEcmFuaxgNIAEoAxIPCgdob3Jpem9uGA4gASgJEjgKCHNoYXJrZmluGA8gASgLMiYud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbVNoYXJrZmluTGluaxIWCgljYW5fd3JpdGUYECABKAhIAIgBARIYCgtjYW5fY29tbWVudBgRIAEoCEgBiAEBEhIKCmJsb2NrZWRfYnkYEiADKAkSEAoId2FybmluZ3MYEyADKAkSLgoKY3JlYXRlZF9hdBgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgVIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDAoEdGFncxgWIAMoCUIMCgpfY2FuX3dyaXRlQg4KDF9jYW5fY29tbWVudCKBAQoUV29ya0l0ZW1FeHRlcm5hbExpbmsSCgoCaWQYASABKAkSFAoMd29ya19pdGVtX2lkGAIgASgJEhQKDHNlcnZpY2VfdHlwZRgDIAEoCRIPCgdhZGFwdGVyGAQgASgJEhMKC2V4dGVybmFsX2lkGAUgASgJEgsKA3VybBgGIAEoCSJnChRXb3JrSXRlbVNoYXJrZmluTGluaxIPCgdjaGFubmVsGAEgASgJEgsKA3NlcRgCIAEoAxILCgN1cmwYAyABKAkSDgoGc291cmNlGAQgASgJEhQKDGdhdGVfY2FyZF9pZBgFIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * ApproveWorkItemRequest is the body of POST /v1/items/{id}/approve. Without
@@ -74,6 +74,14 @@ export type ApproveWorkItemRequest = Message<"workfort.flow.v1.ApproveWorkItemRe
    * @generated from field: string subject_digest = 6;
    */
   subjectDigest: string;
+
+  /**
+   * The approver's signature. Unset when there is none; a gate with
+   * StepApproval.require_signature refuses that.
+   *
+   * @generated from field: workfort.flow.v1.ApprovalSignature signature = 7;
+   */
+  signature?: ApprovalSignature | undefined;
 };
 
 /**
@@ -103,6 +111,14 @@ export type RejectWorkItemRequest = Message<"workfort.flow.v1.RejectWorkItemRequ
    * @generated from field: string comment = 2;
    */
   comment: string;
+
+  /**
+   * The approver's signature. Unset when there is none; a gate with
+   * StepApproval.require_signature refuses that.
+   *
+   * @generated from field: workfort.flow.v1.ApprovalSignature signature = 3;
+   */
+  signature?: ApprovalSignature | undefined;
 };
 
 /**
@@ -111,6 +127,55 @@ export type RejectWorkItemRequest = Message<"workfort.flow.v1.RejectWorkItemRequ
  */
 export const RejectWorkItemRequestSchema: GenMessage<RejectWorkItemRequest> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_item_decision, 1);
+
+/**
+ * ApprovalSignature is a signature that the approver's device made over a
+ * decision, for whoever acts on that decision to verify. It is opaque to Flow,
+ * which stores it and returns it unchanged (WorkItemApproval.signature). Flow
+ * never verifies it and never says that it is valid, also not at a gate with
+ * StepApproval.require_signature: such a gate only checks that there is one.
+ * All four fields are set.
+ *
+ * @generated from message workfort.flow.v1.ApprovalSignature
+ */
+export type ApprovalSignature = Message<"workfort.flow.v1.ApprovalSignature"> & {
+  /**
+   * Names the signing key to the verifier.
+   *
+   * @generated from field: string key_id = 1;
+   */
+  keyId: string;
+
+  /**
+   * Open name of the signature algorithm. A verifier accepts only the
+   * algorithm it has stored for the key, never one because it is named here.
+   *
+   * @generated from field: string algorithm = 2;
+   */
+  algorithm: string;
+
+  /**
+   * The exact bytes that were signed, base64 in ProtoJSON. What they say is
+   * between signer and verifier. Verify these bytes; never encode them again.
+   *
+   * @generated from field: bytes statement = 3;
+   */
+  statement: Uint8Array;
+
+  /**
+   * The signature over statement, base64 in ProtoJSON.
+   *
+   * @generated from field: bytes signature = 4;
+   */
+  signature: Uint8Array;
+};
+
+/**
+ * Describes the message workfort.flow.v1.ApprovalSignature.
+ * Use `create(ApprovalSignatureSchema)` to create a new message.
+ */
+export const ApprovalSignatureSchema: GenMessage<ApprovalSignature> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_item_decision, 2);
 
 /**
  * WorkItem is one work item as Flow's REST API sends it: the body of
@@ -277,7 +342,7 @@ export type WorkItem = Message<"workfort.flow.v1.WorkItem"> & {
  * Use `create(WorkItemSchema)` to create a new message.
  */
 export const WorkItemSchema: GenMessage<WorkItem> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_item_decision, 2);
+  messageDesc(file_workfort_flow_v1_item_decision, 3);
 
 /**
  * WorkItemExternalLink links a work item to an object in another system, or to
@@ -332,7 +397,7 @@ export type WorkItemExternalLink = Message<"workfort.flow.v1.WorkItemExternalLin
  * Use `create(WorkItemExternalLinkSchema)` to create a new message.
  */
 export const WorkItemExternalLinkSchema: GenMessage<WorkItemExternalLink> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_item_decision, 3);
+  messageDesc(file_workfort_flow_v1_item_decision, 4);
 
 /**
  * WorkItemSharkfinLink is the Sharkfin message a work item is linked to.
@@ -382,5 +447,5 @@ export type WorkItemSharkfinLink = Message<"workfort.flow.v1.WorkItemSharkfinLin
  * Use `create(WorkItemSharkfinLinkSchema)` to create a new message.
  */
 export const WorkItemSharkfinLinkSchema: GenMessage<WorkItemSharkfinLink> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_item_decision, 4);
+  messageDesc(file_workfort_flow_v1_item_decision, 5);
 
