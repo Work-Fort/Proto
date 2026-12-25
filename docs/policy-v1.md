@@ -119,7 +119,8 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
 - **Assertion tests** are part of the document (`Policy.tests`): a concrete
   principal on a concrete resource, with `allow` and `deny` permission lists.
   They run on every validate, replace and rollback, and saving is refused if
-  any fail.
+  any fail. A delegated admin may add tests but not change or remove them; see
+  [Delegated replace](#delegated-replace).
 
 ## REST contract
 
@@ -285,6 +286,11 @@ Also:
 - **Settings outside groups and rules are part of the difference** (Sharkfin's
   `public_channels`, Nexus's `limits`). A change there that widens access needs
   policy-admin, unless `workfort-architect` has approved that setting as routine.
+- **Only policy-admin may change or remove an assertion test**
+  (#workfort-architecture#708). A delegated admin may add tests. A draft that
+  leaves out or alters a stored test in `Policy.tests` is refused with `403`,
+  even if every remaining test passes; otherwise a delegated admin could drop the
+  test that blocks their change.
 - **Rollback stays with policy-admin,** even when the old revision differs only
   in ways a delegated admin could save.
 - **Every way in runs the same check:** this contract, older policy routes, MCP
