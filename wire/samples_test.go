@@ -173,6 +173,12 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range sudoApprovalSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range remoteApprovalSamples() {
+		samples[name] = msg
+	}
+	for name, msg := range signedDecisionSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range itemAttachmentSamples() {
 		samples[name] = msg
 	}

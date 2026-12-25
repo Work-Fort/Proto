@@ -51,6 +51,9 @@ type ApproveWorkItemRequest struct {
 	// Required at a gate with an approval subject; another one is refused with
 	// 409. Has no effect with commit.
 	SubjectDigest string `protobuf:"bytes,6,opt,name=subject_digest,json=subjectDigest,proto3" json:"subject_digest,omitempty"`
+	// The approver's signature. Unset when there is none; a gate with
+	// StepApproval.require_signature refuses that.
+	Signature     *ApprovalSignature `protobuf:"bytes,7,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,6 +130,13 @@ func (x *ApproveWorkItemRequest) GetSubjectDigest() string {
 	return ""
 }
 
+func (x *ApproveWorkItemRequest) GetSignature() *ApprovalSignature {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
+}
+
 // RejectWorkItemRequest is the body of POST /v1/items/{id}/reject.
 type RejectWorkItemRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -134,7 +144,10 @@ type RejectWorkItemRequest struct {
 	// always the approver; another name given here is recorded as on_behalf_of.
 	AgentId string `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	// Rejection comment.
-	Comment       string `protobuf:"bytes,2,opt,name=comment,proto3" json:"comment,omitempty"`
+	Comment string `protobuf:"bytes,2,opt,name=comment,proto3" json:"comment,omitempty"`
+	// The approver's signature. Unset when there is none; a gate with
+	// StepApproval.require_signature refuses that.
+	Signature     *ApprovalSignature `protobuf:"bytes,3,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -181,6 +194,93 @@ func (x *RejectWorkItemRequest) GetComment() string {
 		return x.Comment
 	}
 	return ""
+}
+
+func (x *RejectWorkItemRequest) GetSignature() *ApprovalSignature {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
+}
+
+// ApprovalSignature is a signature that the approver's device made over a
+// decision, for whoever acts on that decision to verify. It is opaque to Flow,
+// which stores it and returns it unchanged (WorkItemApproval.signature). Flow
+// never verifies it and never says that it is valid, also not at a gate with
+// StepApproval.require_signature: such a gate only checks that there is one.
+// All four fields are set.
+type ApprovalSignature struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Names the signing key to the verifier.
+	KeyId string `protobuf:"bytes,1,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
+	// Open name of the signature algorithm. A verifier accepts only the
+	// algorithm it has stored for the key, never one because it is named here.
+	Algorithm string `protobuf:"bytes,2,opt,name=algorithm,proto3" json:"algorithm,omitempty"`
+	// The exact bytes that were signed, base64 in ProtoJSON. What they say is
+	// between signer and verifier. Verify these bytes; never encode them again.
+	Statement []byte `protobuf:"bytes,3,opt,name=statement,proto3" json:"statement,omitempty"`
+	// The signature over statement, base64 in ProtoJSON.
+	Signature     []byte `protobuf:"bytes,4,opt,name=signature,proto3" json:"signature,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApprovalSignature) Reset() {
+	*x = ApprovalSignature{}
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApprovalSignature) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApprovalSignature) ProtoMessage() {}
+
+func (x *ApprovalSignature) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApprovalSignature.ProtoReflect.Descriptor instead.
+func (*ApprovalSignature) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ApprovalSignature) GetKeyId() string {
+	if x != nil {
+		return x.KeyId
+	}
+	return ""
+}
+
+func (x *ApprovalSignature) GetAlgorithm() string {
+	if x != nil {
+		return x.Algorithm
+	}
+	return ""
+}
+
+func (x *ApprovalSignature) GetStatement() []byte {
+	if x != nil {
+		return x.Statement
+	}
+	return nil
+}
+
+func (x *ApprovalSignature) GetSignature() []byte {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
 }
 
 // WorkItem is one work item as Flow's REST API sends it: the body of
@@ -241,7 +341,7 @@ type WorkItem struct {
 
 func (x *WorkItem) Reset() {
 	*x = WorkItem{}
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -253,7 +353,7 @@ func (x *WorkItem) String() string {
 func (*WorkItem) ProtoMessage() {}
 
 func (x *WorkItem) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -266,7 +366,7 @@ func (x *WorkItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkItem.ProtoReflect.Descriptor instead.
 func (*WorkItem) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *WorkItem) GetId() string {
@@ -445,7 +545,7 @@ type WorkItemExternalLink struct {
 
 func (x *WorkItemExternalLink) Reset() {
 	*x = WorkItemExternalLink{}
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -457,7 +557,7 @@ func (x *WorkItemExternalLink) String() string {
 func (*WorkItemExternalLink) ProtoMessage() {}
 
 func (x *WorkItemExternalLink) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -470,7 +570,7 @@ func (x *WorkItemExternalLink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkItemExternalLink.ProtoReflect.Descriptor instead.
 func (*WorkItemExternalLink) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{3}
+	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WorkItemExternalLink) GetId() string {
@@ -535,7 +635,7 @@ type WorkItemSharkfinLink struct {
 
 func (x *WorkItemSharkfinLink) Reset() {
 	*x = WorkItemSharkfinLink{}
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[4]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +647,7 @@ func (x *WorkItemSharkfinLink) String() string {
 func (*WorkItemSharkfinLink) ProtoMessage() {}
 
 func (x *WorkItemSharkfinLink) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[4]
+	mi := &file_workfort_flow_v1_item_decision_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +660,7 @@ func (x *WorkItemSharkfinLink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkItemSharkfinLink.ProtoReflect.Descriptor instead.
 func (*WorkItemSharkfinLink) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{4}
+	return file_workfort_flow_v1_item_decision_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WorkItemSharkfinLink) GetChannel() string {
@@ -602,18 +702,25 @@ var File_workfort_flow_v1_item_decision_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_item_decision_proto_rawDesc = "" +
 	"\n" +
-	"$workfort/flow/v1/item_decision.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\x01\n" +
+	"$workfort/flow/v1/item_decision.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc0\x02\n" +
 	"\x16ApproveWorkItemRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x18\n" +
 	"\acomment\x18\x02 \x01(\tR\acomment\x12\x1b\n" +
 	"\x06commit\x18\x03 \x01(\tH\x00R\x06commit\x88\x01\x01\x12:\n" +
 	"\ffields_patch\x18\x04 \x01(\v2\x17.google.protobuf.StructR\vfieldsPatch\x12#\n" +
 	"\rtransition_id\x18\x05 \x01(\tR\ftransitionId\x12%\n" +
-	"\x0esubject_digest\x18\x06 \x01(\tR\rsubjectDigestB\t\n" +
-	"\a_commit\"L\n" +
+	"\x0esubject_digest\x18\x06 \x01(\tR\rsubjectDigest\x12A\n" +
+	"\tsignature\x18\a \x01(\v2#.workfort.flow.v1.ApprovalSignatureR\tsignatureB\t\n" +
+	"\a_commit\"\x8f\x01\n" +
 	"\x15RejectWorkItemRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x18\n" +
-	"\acomment\x18\x02 \x01(\tR\acomment\"\xe4\x06\n" +
+	"\acomment\x18\x02 \x01(\tR\acomment\x12A\n" +
+	"\tsignature\x18\x03 \x01(\v2#.workfort.flow.v1.ApprovalSignatureR\tsignature\"\x84\x01\n" +
+	"\x11ApprovalSignature\x12\x15\n" +
+	"\x06key_id\x18\x01 \x01(\tR\x05keyId\x12\x1c\n" +
+	"\talgorithm\x18\x02 \x01(\tR\talgorithm\x12\x1c\n" +
+	"\tstatement\x18\x03 \x01(\fR\tstatement\x12\x1c\n" +
+	"\tsignature\x18\x04 \x01(\fR\tsignature\"\xe4\x06\n" +
 	"\bWorkItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -675,28 +782,31 @@ func file_workfort_flow_v1_item_decision_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_item_decision_proto_rawDescData
 }
 
-var file_workfort_flow_v1_item_decision_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_flow_v1_item_decision_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_workfort_flow_v1_item_decision_proto_goTypes = []any{
 	(*ApproveWorkItemRequest)(nil), // 0: workfort.flow.v1.ApproveWorkItemRequest
 	(*RejectWorkItemRequest)(nil),  // 1: workfort.flow.v1.RejectWorkItemRequest
-	(*WorkItem)(nil),               // 2: workfort.flow.v1.WorkItem
-	(*WorkItemExternalLink)(nil),   // 3: workfort.flow.v1.WorkItemExternalLink
-	(*WorkItemSharkfinLink)(nil),   // 4: workfort.flow.v1.WorkItemSharkfinLink
-	(*structpb.Struct)(nil),        // 5: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),  // 6: google.protobuf.Timestamp
+	(*ApprovalSignature)(nil),      // 2: workfort.flow.v1.ApprovalSignature
+	(*WorkItem)(nil),               // 3: workfort.flow.v1.WorkItem
+	(*WorkItemExternalLink)(nil),   // 4: workfort.flow.v1.WorkItemExternalLink
+	(*WorkItemSharkfinLink)(nil),   // 5: workfort.flow.v1.WorkItemSharkfinLink
+	(*structpb.Struct)(nil),        // 6: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),  // 7: google.protobuf.Timestamp
 }
 var file_workfort_flow_v1_item_decision_proto_depIdxs = []int32{
-	5, // 0: workfort.flow.v1.ApproveWorkItemRequest.fields_patch:type_name -> google.protobuf.Struct
-	5, // 1: workfort.flow.v1.WorkItem.fields:type_name -> google.protobuf.Struct
-	3, // 2: workfort.flow.v1.WorkItem.external_links:type_name -> workfort.flow.v1.WorkItemExternalLink
-	4, // 3: workfort.flow.v1.WorkItem.sharkfin:type_name -> workfort.flow.v1.WorkItemSharkfinLink
-	6, // 4: workfort.flow.v1.WorkItem.created_at:type_name -> google.protobuf.Timestamp
-	6, // 5: workfort.flow.v1.WorkItem.updated_at:type_name -> google.protobuf.Timestamp
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	6, // 0: workfort.flow.v1.ApproveWorkItemRequest.fields_patch:type_name -> google.protobuf.Struct
+	2, // 1: workfort.flow.v1.ApproveWorkItemRequest.signature:type_name -> workfort.flow.v1.ApprovalSignature
+	2, // 2: workfort.flow.v1.RejectWorkItemRequest.signature:type_name -> workfort.flow.v1.ApprovalSignature
+	6, // 3: workfort.flow.v1.WorkItem.fields:type_name -> google.protobuf.Struct
+	4, // 4: workfort.flow.v1.WorkItem.external_links:type_name -> workfort.flow.v1.WorkItemExternalLink
+	5, // 5: workfort.flow.v1.WorkItem.sharkfin:type_name -> workfort.flow.v1.WorkItemSharkfinLink
+	7, // 6: workfort.flow.v1.WorkItem.created_at:type_name -> google.protobuf.Timestamp
+	7, // 7: workfort.flow.v1.WorkItem.updated_at:type_name -> google.protobuf.Timestamp
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_item_decision_proto_init() }
@@ -705,14 +815,14 @@ func file_workfort_flow_v1_item_decision_proto_init() {
 		return
 	}
 	file_workfort_flow_v1_item_decision_proto_msgTypes[0].OneofWrappers = []any{}
-	file_workfort_flow_v1_item_decision_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_flow_v1_item_decision_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_item_decision_proto_rawDesc), len(file_workfort_flow_v1_item_decision_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

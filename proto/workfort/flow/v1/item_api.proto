@@ -185,6 +185,9 @@ message WorkItemApproval {
   string approver_principal = 10;
   // Digest of the approval subject decided on (ApprovalSubject.digest).
   string subject_digest = 11;
+  // The signature sent with the decision, unchanged and not verified by Flow.
+  // Unset when there was none.
+  ApprovalSignature signature = 12;
 }
 
 // ListWorkItemApprovalsResponse is the wrapper that

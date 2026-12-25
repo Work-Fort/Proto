@@ -17,6 +17,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 //   "resolved"      root service  SudoApprovalResolvedFrame
 //   "finished"      root service  SudoApprovalFinishedFrame
 //   "finished_ack"  WorkFort      SudoApprovalFinishedAckFrame
+//   "device_key"    root service  SudoApprovalDeviceKeyFrame
+//   "sign"          WorkFort      SudoApprovalSignFrame
+//   "signed"        root service  SudoApprovalSignedFrame
 //   "error"         root service  SudoApprovalErrorFrame
 //
 // Read "type" first, then decode the message. A sender always sets "type".
@@ -26,6 +29,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // requests that are still open. The first valid answer to a request wins.
 // "resolved" says that a request is no longer open; "finished" comes later,
 // once an approved command has ended, and only when an agent is to be woken.
+//
+// "device_key", "sign" and "signed" are for requests of other machines
+// (remote_approval.proto): the root service holds a signing key for each admin
+// of this desktop and signs the admin's decision, which WorkFort then passes on.
+// It uses only the key of the admin at the other end of the socket, whom it
+// takes from the socket's peer credentials.
 
 // SudoApprovalRequestFrame asks the machine's admins to approve one command.
 message SudoApprovalRequestFrame {
@@ -39,10 +48,13 @@ message SudoApprovalRequestFrame {
   string requester = 4;
   // The directory the command would run in.
   string cwd = 5;
-  // The program that would run.
+  // The program as a resolved absolute path. This is what actually runs, whatever
+  // the first entry of argv says. WorkFort's Review window shows both.
   string executable = 6;
-  // The command's argument vector, in order; empty arguments stay. The root
-  // service refuses arguments that aren't valid UTF-8.
+  // The command's argument vector, in order, with the program name as its first
+  // entry (as the caller gave it); empty arguments stay. The program that
+  // actually runs is executable, and WorkFort's Review window shows both. The
+  // root service refuses arguments that aren't valid UTF-8.
   repeated string argv = 7;
   // The full text of the root service's own copy of the script, which is the
   // copy it runs. Absent when the command runs no script; an empty script is
@@ -64,6 +76,14 @@ message SudoApprovalRequestFrame {
   // The Hive agent to wake when the request is finished. Only a claim by the
   // requester. Absent means that no SudoApprovalFinishedFrame is sent.
   optional string notify_agent_id = 13;
+  // The output of a preparation step that the root service ran before asking
+  // (for example a preview of the changes), for people to read. Show it as plain
+  // text, never as Markdown or HTML, marked as produced on the machine, with
+  // hidden characters made visible. Always complete: the root service refuses
+  // the request when the output is too large, and never cuts it off. When it is
+  // set, inline_approve is false. Absent when there was no preparation step; an
+  // empty output is present and "".
+  optional string details = 14;
 }
 
 // SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:
@@ -123,13 +143,60 @@ message SudoApprovalFinishedAckFrame {
   string id = 2;
 }
 
+// SudoApprovalDeviceKeyFrame is the public key that signs for the connected
+// admin on this desktop. The root service sends it on connect. An approver
+// enrolls it on the machines they may approve for.
+message SudoApprovalDeviceKeyFrame {
+  // Frame discriminator, always "device_key".
+  string type = 1;
+  // Lowercase hex SHA-256 of public_key.
+  string key_id = 2;
+  // Signature algorithm of the key, "ecdsa-p256-sha256" (remote_approval.proto).
+  string algorithm = 3;
+  // SubjectPublicKeyInfo (SPKI) in DER, base64 in ProtoJSON.
+  bytes public_key = 4;
+}
+
+// SudoApprovalSignFrame asks the root service to sign the admin's decision on
+// another machine's request. WorkFort sends it only after the admin decided.
+// The root service answers with SudoApprovalSignedFrame or
+// SudoApprovalErrorFrame.
+message SudoApprovalSignFrame {
+  // Frame discriminator, always "sign".
+  string type = 1;
+  // The serialized RemoteApprovalRequest, byte for byte as WorkFort got it and
+  // showed it to the admin; base64 in ProtoJSON. The root service hashes these
+  // bytes and builds the RemoteApprovalStatement itself.
+  bytes request = 2;
+  // "approve" or "deny". Any other value, also an empty one, is refused.
+  string decision = 3;
+}
+
+// SudoApprovalSignedFrame answers SudoApprovalSignFrame.
+message SudoApprovalSignedFrame {
+  // Frame discriminator, always "signed".
+  string type = 1;
+  // RemoteApprovalRequest.id, read from the request bytes.
+  string id = 2;
+  // The serialized RemoteApprovalStatement, base64 in ProtoJSON. Pass on these
+  // exact bytes; never encode them again.
+  bytes statement = 3;
+  // The signature over statement (remote_approval.proto), base64 in ProtoJSON.
+  bytes signature = 4;
+  // SudoApprovalDeviceKeyFrame.key_id of the key that signed.
+  string key_id = 5;
+  // SudoApprovalDeviceKeyFrame.algorithm of the key that signed.
+  string algorithm = 6;
+}
+
 // SudoApprovalErrorFrame reports a message that the root service refused, such
-// as a late answer.
+// as a late answer or a request it won't sign.
 message SudoApprovalErrorFrame {
   // Frame discriminator, always "error".
   string type = 1;
-  // The request it is about. Absent when there is none, for example when the
-  // message couldn't be parsed.
+  // The request it is about; for a refused SudoApprovalSignFrame, the ID read
+  // from its request bytes. Absent when there is none, for example when the
+  // message or those request bytes couldn't be parsed.
   string id = 2;
   // Open string, for programs.
   string code = 3;
