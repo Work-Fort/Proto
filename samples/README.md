@@ -406,6 +406,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `sharkfin/v1/get_message_stats_response.json` | `workfort.sharkfin.v1.GetMessageStatsResponse` (`GET /api/v1/stats/messages?days=7`: hours without messages stay) |
 | `scope/v1/sudo_approval_request.json` | `workfort.scope.v1.SudoApprovalRequestFrame` (a line of the local sudo approval socket, sent by the root service; may be approved from the notification, does not expire, wakes an agent when finished) |
 | `scope/v1/sudo_approval_request_script.json` | `workfort.scope.v1.SudoApprovalRequestFrame` (a line of the local sudo approval socket, sent by the root service; a script with warnings, needs Review, expires) |
+| `scope/v1/sudo_approval_request_details.json` | `workfort.scope.v1.SudoApprovalRequestFrame` (a line of the local sudo approval socket, sent by the root service; with the output of a preparation step in `details`, needs Review) |
 | `scope/v1/sudo_approval_answer.json` | `workfort.scope.v1.SudoApprovalAnswerFrame` (a line of the local sudo approval socket, sent by WorkFort) |
 | `scope/v1/sudo_approval_resolved.json` | `workfort.scope.v1.SudoApprovalResolvedFrame` (a line of the local sudo approval socket, sent by the root service; approved) |
 | `scope/v1/sudo_approval_expired.json` | `workfort.scope.v1.SudoApprovalResolvedFrame` (a line of the local sudo approval socket, sent by the root service; nobody answered, no `resolved_by`) |
@@ -418,6 +419,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `scope/v1/sudo_approval_sign.json` | `workfort.scope.v1.SudoApprovalSignFrame` (a line of the local sudo approval socket, sent by WorkFort; `request` is `remote_approval_request.json` in base64, without the file's final line break) |
 | `scope/v1/sudo_approval_signed.json` | `workfort.scope.v1.SudoApprovalSignedFrame` (a line of the local sudo approval socket, sent by the root service; `statement` is `remote_approval_statement.json` in base64, without the file's final line break, and `signature` is valid for the key of `sudo_approval_device_key.json`) |
 | `scope/v1/remote_approval_request.json` | `workfort.scope.v1.RemoteApprovalRequest` (what an approver on another device decides on) |
+| `scope/v1/remote_approval_request_details.json` | `workfort.scope.v1.RemoteApprovalRequest` (with the output of a preparation step in `details`) |
 | `scope/v1/remote_approval_statement.json` | `workfort.scope.v1.RemoteApprovalStatement` (what the approver's device signs) |
 
 For `policy/v1`, `<base>` is the path the service advertises in

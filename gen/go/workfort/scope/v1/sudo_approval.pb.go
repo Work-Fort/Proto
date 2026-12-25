@@ -63,6 +63,14 @@ type SudoApprovalRequestFrame struct {
 	// The Hive agent to wake when the request is finished. Only a claim by the
 	// requester. Absent means that no SudoApprovalFinishedFrame is sent.
 	NotifyAgentId *string `protobuf:"bytes,13,opt,name=notify_agent_id,json=notifyAgentId,proto3,oneof" json:"notify_agent_id,omitempty"`
+	// The output of a preparation step that the root service ran before asking
+	// (for example a preview of the changes), for people to read. Show it as plain
+	// text, never as Markdown or HTML, marked as produced on the machine, with
+	// hidden characters made visible. Always complete: the root service refuses
+	// the request when the output is too large, and never cuts it off. When it is
+	// set, inline_approve is false. Absent when there was no preparation step; an
+	// empty output is present and "".
+	Details       *string `protobuf:"bytes,14,opt,name=details,proto3,oneof" json:"details,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -184,6 +192,13 @@ func (x *SudoApprovalRequestFrame) GetCreatedAt() *timestamppb.Timestamp {
 func (x *SudoApprovalRequestFrame) GetNotifyAgentId() string {
 	if x != nil && x.NotifyAgentId != nil {
 		return *x.NotifyAgentId
+	}
+	return ""
+}
+
+func (x *SudoApprovalRequestFrame) GetDetails() string {
+	if x != nil && x.Details != nil {
+		return *x.Details
 	}
 	return ""
 }
@@ -791,7 +806,7 @@ var File_workfort_scope_v1_sudo_approval_proto protoreflect.FileDescriptor
 
 const file_workfort_scope_v1_sudo_approval_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/scope/v1/sudo_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd8\x03\n" +
+	"%workfort/scope/v1/sudo_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x04\n" +
 	"\x18SudoApprovalRequestFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
@@ -810,9 +825,12 @@ const file_workfort_scope_v1_sudo_approval_proto_rawDesc = "" +
 	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x129\n" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12+\n" +
-	"\x0fnotify_agent_id\x18\r \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01B\t\n" +
+	"\x0fnotify_agent_id\x18\r \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01\x12\x1d\n" +
+	"\adetails\x18\x0e \x01(\tH\x02R\adetails\x88\x01\x01B\t\n" +
 	"\a_scriptB\x12\n" +
-	"\x10_notify_agent_id\"Y\n" +
+	"\x10_notify_agent_idB\n" +
+	"\n" +
+	"\b_details\"Y\n" +
 	"\x17SudoApprovalAnswerFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1a\n" +

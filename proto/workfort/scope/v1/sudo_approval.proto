@@ -76,6 +76,14 @@ message SudoApprovalRequestFrame {
   // The Hive agent to wake when the request is finished. Only a claim by the
   // requester. Absent means that no SudoApprovalFinishedFrame is sent.
   optional string notify_agent_id = 13;
+  // The output of a preparation step that the root service ran before asking
+  // (for example a preview of the changes), for people to read. Show it as plain
+  // text, never as Markdown or HTML, marked as produced on the machine, with
+  // hidden characters made visible. Always complete: the root service refuses
+  // the request when the output is too large, and never cuts it off. When it is
+  // set, inline_approve is false. Absent when there was no preparation step; an
+  // empty output is present and "".
+  optional string details = 14;
 }
 
 // SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:

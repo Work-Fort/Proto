@@ -32,6 +32,12 @@ func sudoApprovalSamples() map[string]proto.Message {
 			Warnings:  []string{"Runs a shell", "The requester can change the script"},
 			ExpiresAt: expiresAt, CreatedAt: createdAt,
 		},
+		"scope/v1/sudo_approval_request_details.json": &scopev1.SudoApprovalRequestFrame{
+			Type: "request", Id: "req-4", Host: "workstation", Requester: "agent",
+			Cwd: "/home/agent", Executable: "/usr/bin/deploy",
+			Argv:      []string{"deploy", "web"},
+			CreatedAt: createdAt, Details: proto.String(preparationOutput),
+		},
 		"scope/v1/sudo_approval_answer.json": &scopev1.SudoApprovalAnswerFrame{
 			Type: "answer", Id: "req-1", Decision: "approve",
 		},

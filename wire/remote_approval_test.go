@@ -26,6 +26,10 @@ const (
 	remoteApprovalSignature = "MEUCIC/SVnLK0NC+dK5BnonFFYN/N7fnl5+GAxNCXyVqSIw8AiEA6hKWEOwQ7Aq3VwIKMDLktlTAH1cZ5AEsXcIJvnup9AY="
 )
 
+// preparationOutput is what a preparation step printed. The markup in it is
+// shown as it is.
+const preparationOutput = "Changes:\n\t~ web: v1 -> v2 <b>\n1 to update\n"
+
 func mustBase64(s string) []byte {
 	raw, err := base64.StdEncoding.DecodeString(s)
 	if err != nil {
@@ -68,7 +72,13 @@ func remoteApprovalSamples() map[string]proto.Message {
 	publicKey := mustBase64(remoteApprovalPublicKey)
 	keyID := sha256Hex(string(publicKey))
 	return map[string]proto.Message{
-		"scope/v1/remote_approval_request.json":   remoteApprovalRequest(),
+		"scope/v1/remote_approval_request.json": remoteApprovalRequest(),
+		"scope/v1/remote_approval_request_details.json": &scopev1.RemoteApprovalRequest{
+			Version: 1, MachineId: "machine-1", Id: "req-4", Host: "server", Requester: "agent",
+			Cwd: "/home/agent", Executable: "/usr/bin/deploy", Argv: []string{"deploy", "web"},
+			CreatedAt: timestamppb.New(time.Date(2026, 12, 25, 4, 0, 0, 0, time.UTC)),
+			Details:   proto.String(preparationOutput),
+		},
 		"scope/v1/remote_approval_statement.json": remoteApprovalStatement(),
 		"scope/v1/sudo_approval_device_key.json": &scopev1.SudoApprovalDeviceKeyFrame{
 			Type: "device_key", KeyId: keyID, Algorithm: signatureAlgorithm, PublicKey: publicKey,
@@ -207,6 +217,16 @@ func TestRemoteApprovalAbsentFields(t *testing.T) {
 	}
 	if statement.Decision != "" || statement.Purpose != "" {
 		t.Errorf("got %v, want no decision or purpose", &statement)
+	}
+	// No preparation step differs from one without output.
+	for body, want := range map[string]bool{`{"version":1}`: false, `{"version":1,"details":""}`: true} {
+		var request scopev1.RemoteApprovalRequest
+		if err := wire.Unmarshal([]byte(body), &request); err != nil {
+			t.Fatal(err)
+		}
+		if got := request.Details != nil; got != want {
+			t.Errorf("%s: got details %v, want %v", body, got, want)
+		}
 	}
 	var approve flowv1.ApproveWorkItemRequest
 	if err := wire.Unmarshal([]byte(`{"subject_digest":"d"}`), &approve); err != nil {

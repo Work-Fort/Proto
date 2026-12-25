@@ -78,6 +78,15 @@ pub struct RemoteApprovalRequest {
     /// requester. Absent means none.
     #[prost(string, optional, tag="14")]
     pub notify_agent_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// The output of a preparation step that the root service ran before asking
+    /// (for example a preview of the changes), for people to read. Show it as plain
+    /// text, never as Markdown or HTML, marked as produced on the machine, with
+    /// hidden characters made visible. Always complete: the root service refuses
+    /// the request when the output is too large, and never cuts it off. When it is
+    /// set, inline_approve is false. Absent when there was no preparation step; an
+    /// empty output is present and "".
+    #[prost(string, optional, tag="15")]
+    pub details: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// RemoteApprovalStatement is what the approver's device signs. The root service
 /// acts on it only when the signature is valid for an enrolled key and every
@@ -190,6 +199,15 @@ pub struct SudoApprovalRequestFrame {
     /// requester. Absent means that no SudoApprovalFinishedFrame is sent.
     #[prost(string, optional, tag="13")]
     pub notify_agent_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// The output of a preparation step that the root service ran before asking
+    /// (for example a preview of the changes), for people to read. Show it as plain
+    /// text, never as Markdown or HTML, marked as produced on the machine, with
+    /// hidden characters made visible. Always complete: the root service refuses
+    /// the request when the output is too large, and never cuts it off. When it is
+    /// set, inline_approve is false. Absent when there was no preparation step; an
+    /// empty output is present and "".
+    #[prost(string, optional, tag="14")]
+    pub details: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:
 /// the root service takes the Linux user from the socket's peer credentials.

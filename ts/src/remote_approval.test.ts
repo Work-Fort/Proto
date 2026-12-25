@@ -13,6 +13,7 @@ import {
   RemoteApprovalStatementSchema,
   SudoApprovalDeviceKeyFrameSchema,
   SudoApprovalErrorFrameSchema,
+  SudoApprovalRequestFrameSchema,
   SudoApprovalSignFrameSchema,
   SudoApprovalSignedFrameSchema,
   TemplateStepSchema,
@@ -52,6 +53,15 @@ describe("remote approvals", () => {
     expect(statement.machineId).toBe(request.machineId);
     expect([statement.version, statement.purpose]).toEqual([1, "workfort-remote-approval"]);
     expect(statement.decision).toBe(sign.decision);
+  });
+
+  it("keeps the output of a preparation step", () => {
+    const remote = read(RemoteApprovalRequestSchema, "scope/v1/remote_approval_request_details.json");
+    const local = read(SudoApprovalRequestFrameSchema, "scope/v1/sudo_approval_request_details.json");
+    expect(remote.details).toBe("Changes:\n\t~ web: v1 -> v2 <b>\n1 to update\n");
+    expect(local.details).toBe(remote.details);
+    expect([remote.inlineApprove, local.inlineApprove]).toEqual([false, false]);
+    expect(read(RemoteApprovalRequestSchema, "scope/v1/remote_approval_request.json").details).toBeUndefined();
   });
 
   it("reads an error without a request ID", () => {

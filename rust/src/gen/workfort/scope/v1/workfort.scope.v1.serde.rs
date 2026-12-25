@@ -49,6 +49,9 @@ impl serde::Serialize for RemoteApprovalRequest {
         if self.notify_agent_id.is_some() {
             len += 1;
         }
+        if self.details.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.scope.v1.RemoteApprovalRequest", len)?;
         if self.version != 0 {
             struct_ser.serialize_field("version", &self.version)?;
@@ -92,6 +95,9 @@ impl serde::Serialize for RemoteApprovalRequest {
         if let Some(v) = self.notify_agent_id.as_ref() {
             struct_ser.serialize_field("notify_agent_id", v)?;
         }
+        if let Some(v) = self.details.as_ref() {
+            struct_ser.serialize_field("details", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -121,6 +127,7 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
             "createdAt",
             "notify_agent_id",
             "notifyAgentId",
+            "details",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -139,6 +146,7 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
             ExpiresAt,
             CreatedAt,
             NotifyAgentId,
+            Details,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -175,6 +183,7 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
                             "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "notifyAgentId" | "notify_agent_id" => Ok(GeneratedField::NotifyAgentId),
+                            "details" => Ok(GeneratedField::Details),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -208,6 +217,7 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
                 let mut expires_at__ = None;
                 let mut created_at__ = None;
                 let mut notify_agent_id__ = None;
+                let mut details__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Version => {
@@ -296,6 +306,12 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
                             }
                             notify_agent_id__ = map_.next_value()?;
                         }
+                        GeneratedField::Details => {
+                            if details__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("details"));
+                            }
+                            details__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -316,6 +332,7 @@ impl<'de> serde::Deserialize<'de> for RemoteApprovalRequest {
                     expires_at: expires_at__,
                     created_at: created_at__,
                     notify_agent_id: notify_agent_id__,
+                    details: details__,
                 })
             }
         }
@@ -1260,6 +1277,9 @@ impl serde::Serialize for SudoApprovalRequestFrame {
         if self.notify_agent_id.is_some() {
             len += 1;
         }
+        if self.details.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.scope.v1.SudoApprovalRequestFrame", len)?;
         if !self.r#type.is_empty() {
             struct_ser.serialize_field("type", &self.r#type)?;
@@ -1300,6 +1320,9 @@ impl serde::Serialize for SudoApprovalRequestFrame {
         if let Some(v) = self.notify_agent_id.as_ref() {
             struct_ser.serialize_field("notify_agent_id", v)?;
         }
+        if let Some(v) = self.details.as_ref() {
+            struct_ser.serialize_field("details", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1327,6 +1350,7 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
             "createdAt",
             "notify_agent_id",
             "notifyAgentId",
+            "details",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1344,6 +1368,7 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
             ExpiresAt,
             CreatedAt,
             NotifyAgentId,
+            Details,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1379,6 +1404,7 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
                             "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "notifyAgentId" | "notify_agent_id" => Ok(GeneratedField::NotifyAgentId),
+                            "details" => Ok(GeneratedField::Details),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1411,6 +1437,7 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
                 let mut expires_at__ = None;
                 let mut created_at__ = None;
                 let mut notify_agent_id__ = None;
+                let mut details__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Type => {
@@ -1491,6 +1518,12 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
                             }
                             notify_agent_id__ = map_.next_value()?;
                         }
+                        GeneratedField::Details => {
+                            if details__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("details"));
+                            }
+                            details__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1510,6 +1543,7 @@ impl<'de> serde::Deserialize<'de> for SudoApprovalRequestFrame {
                     expires_at: expires_at__,
                     created_at: created_at__,
                     notify_agent_id: notify_agent_id__,
+                    details: details__,
                 })
             }
         }

@@ -9,7 +9,8 @@ use workfort_proto::workfort::flow::v1::{
 };
 use workfort_proto::workfort::scope::v1::{
     RemoteApprovalRequest, RemoteApprovalStatement, SudoApprovalDeviceKeyFrame,
-    SudoApprovalErrorFrame, SudoApprovalSignFrame, SudoApprovalSignedFrame,
+    SudoApprovalErrorFrame, SudoApprovalRequestFrame, SudoApprovalSignFrame,
+    SudoApprovalSignedFrame,
 };
 
 /// Reads a sample and checks that it is written back unchanged.
@@ -57,6 +58,18 @@ fn sign_and_signed() {
 
     let error: SudoApprovalErrorFrame = sample("scope/v1/sudo_approval_error_unparsed.json");
     assert_eq!(error.id, "");
+}
+
+#[test]
+fn preparation_output() {
+    let remote: RemoteApprovalRequest = sample("scope/v1/remote_approval_request_details.json");
+    let local: SudoApprovalRequestFrame = sample("scope/v1/sudo_approval_request_details.json");
+    let want = Some("Changes:\n\t~ web: v1 -> v2 <b>\n1 to update\n");
+    assert_eq!(remote.details.as_deref(), want);
+    assert_eq!(local.details.as_deref(), want);
+    assert!(!remote.inline_approve && !local.inline_approve);
+    let without: RemoteApprovalRequest = sample("scope/v1/remote_approval_request.json");
+    assert_eq!(without.details, None);
 }
 
 #[test]

@@ -67,6 +67,14 @@ type RemoteApprovalRequest struct {
 	// The Hive agent to wake when the request is finished. Only a claim by the
 	// requester. Absent means none.
 	NotifyAgentId *string `protobuf:"bytes,14,opt,name=notify_agent_id,json=notifyAgentId,proto3,oneof" json:"notify_agent_id,omitempty"`
+	// The output of a preparation step that the root service ran before asking
+	// (for example a preview of the changes), for people to read. Show it as plain
+	// text, never as Markdown or HTML, marked as produced on the machine, with
+	// hidden characters made visible. Always complete: the root service refuses
+	// the request when the output is too large, and never cuts it off. When it is
+	// set, inline_approve is false. Absent when there was no preparation step; an
+	// empty output is present and "".
+	Details       *string `protobuf:"bytes,15,opt,name=details,proto3,oneof" json:"details,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -199,6 +207,13 @@ func (x *RemoteApprovalRequest) GetNotifyAgentId() string {
 	return ""
 }
 
+func (x *RemoteApprovalRequest) GetDetails() string {
+	if x != nil && x.Details != nil {
+		return *x.Details
+	}
+	return ""
+}
+
 // RemoteApprovalStatement is what the approver's device signs. The root service
 // acts on it only when the signature is valid for an enrolled key and every
 // field matches a request that is still open there. That holds for "deny" too.
@@ -299,7 +314,7 @@ var File_workfort_scope_v1_remote_approval_proto protoreflect.FileDescriptor
 
 const file_workfort_scope_v1_remote_approval_proto_rawDesc = "" +
 	"\n" +
-	"'workfort/scope/v1/remote_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\x03\n" +
+	"'workfort/scope/v1/remote_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x04\n" +
 	"\x15RemoteApprovalRequest\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x1d\n" +
 	"\n" +
@@ -320,9 +335,12 @@ const file_workfort_scope_v1_remote_approval_proto_rawDesc = "" +
 	"expires_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x129\n" +
 	"\n" +
 	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12+\n" +
-	"\x0fnotify_agent_id\x18\x0e \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01B\t\n" +
+	"\x0fnotify_agent_id\x18\x0e \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01\x12\x1d\n" +
+	"\adetails\x18\x0f \x01(\tH\x02R\adetails\x88\x01\x01B\t\n" +
 	"\a_scriptB\x12\n" +
-	"\x10_notify_agent_id\"\xce\x01\n" +
+	"\x10_notify_agent_idB\n" +
+	"\n" +
+	"\b_details\"\xce\x01\n" +
 	"\x17RemoteApprovalStatement\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x18\n" +
 	"\apurpose\x18\x02 \x01(\tR\apurpose\x12\x1d\n" +

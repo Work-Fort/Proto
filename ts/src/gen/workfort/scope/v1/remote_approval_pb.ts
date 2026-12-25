@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/remote_approval.proto.
  */
 export const file_workfort_scope_v1_remote_approval: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfYXBwcm92YWwucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIvQCChVSZW1vdGVBcHByb3ZhbFJlcXVlc3QSDwoHdmVyc2lvbhgBIAEoBRISCgptYWNoaW5lX2lkGAIgASgJEgoKAmlkGAMgASgJEgwKBGhvc3QYBCABKAkSEQoJcmVxdWVzdGVyGAUgASgJEgsKA2N3ZBgGIAEoCRISCgpleGVjdXRhYmxlGAcgASgJEgwKBGFyZ3YYCCADKAkSEwoGc2NyaXB0GAkgASgJSACIAQESEAoId2FybmluZ3MYCiADKAkSFgoOaW5saW5lX2FwcHJvdmUYCyABKAgSLgoKZXhwaXJlc19hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoPbm90aWZ5X2FnZW50X2lkGA4gASgJSAGIAQFCCQoHX3NjcmlwdEISChBfbm90aWZ5X2FnZW50X2lkIo0BChdSZW1vdGVBcHByb3ZhbFN0YXRlbWVudBIPCgd2ZXJzaW9uGAEgASgFEg8KB3B1cnBvc2UYAiABKAkSEgoKbWFjaGluZV9pZBgDIAEoCRISCgpyZXF1ZXN0X2lkGAQgASgJEhYKDnJlcXVlc3Rfc2hhMjU2GAUgASgJEhAKCGRlY2lzaW9uGAYgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zY29wZS92MTtzY29wZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Cid3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfYXBwcm92YWwucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIpYDChVSZW1vdGVBcHByb3ZhbFJlcXVlc3QSDwoHdmVyc2lvbhgBIAEoBRISCgptYWNoaW5lX2lkGAIgASgJEgoKAmlkGAMgASgJEgwKBGhvc3QYBCABKAkSEQoJcmVxdWVzdGVyGAUgASgJEgsKA2N3ZBgGIAEoCRISCgpleGVjdXRhYmxlGAcgASgJEgwKBGFyZ3YYCCADKAkSEwoGc2NyaXB0GAkgASgJSACIAQESEAoId2FybmluZ3MYCiADKAkSFgoOaW5saW5lX2FwcHJvdmUYCyABKAgSLgoKZXhwaXJlc19hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoPbm90aWZ5X2FnZW50X2lkGA4gASgJSAGIAQESFAoHZGV0YWlscxgPIAEoCUgCiAEBQgkKB19zY3JpcHRCEgoQX25vdGlmeV9hZ2VudF9pZEIKCghfZGV0YWlscyKNAQoXUmVtb3RlQXBwcm92YWxTdGF0ZW1lbnQSDwoHdmVyc2lvbhgBIAEoBRIPCgdwdXJwb3NlGAIgASgJEhIKCm1hY2hpbmVfaWQYAyABKAkSEgoKcmVxdWVzdF9pZBgEIAEoCRIWCg5yZXF1ZXN0X3NoYTI1NhgFIAEoCRIQCghkZWNpc2lvbhgGIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * RemoteApprovalRequest asks an approver to decide on one command of a machine.
@@ -131,6 +131,19 @@ export type RemoteApprovalRequest = Message<"workfort.scope.v1.RemoteApprovalReq
    * @generated from field: optional string notify_agent_id = 14;
    */
   notifyAgentId?: string | undefined;
+
+  /**
+   * The output of a preparation step that the root service ran before asking
+   * (for example a preview of the changes), for people to read. Show it as plain
+   * text, never as Markdown or HTML, marked as produced on the machine, with
+   * hidden characters made visible. Always complete: the root service refuses
+   * the request when the output is too large, and never cuts it off. When it is
+   * set, inline_approve is false. Absent when there was no preparation step; an
+   * empty output is present and "".
+   *
+   * @generated from field: optional string details = 15;
+   */
+  details?: string | undefined;
 };
 
 /**
