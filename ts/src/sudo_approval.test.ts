@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   SudoApprovalAnswerFrameSchema,
   SudoApprovalErrorFrameSchema,
+  SudoApprovalFinishedAckFrameSchema,
+  SudoApprovalFinishedFrameSchema,
   SudoApprovalRequestFrameSchema,
   SudoApprovalResolvedFrameSchema,
   fromWireJsonString,
@@ -26,7 +28,9 @@ describe("sudo approval socket frames", () => {
     expect(request.argv).toEqual(["systemctl", "restart", "nginx"]);
     expect(request.inlineApprove).toBe(true);
     expect(request.script).toBeUndefined();
-    expect(request.expiresAt?.seconds).toBe(1798171800n);
+    expect(request.createdAt?.seconds).toBe(1798171200n);
+    expect(request.expiresAt).toBeUndefined();
+    expect(request.notifyAgentId).toBe("agent-1");
   });
 
   it("round-trips a request for a script", () => {
@@ -35,6 +39,9 @@ describe("sudo approval socket frames", () => {
     expect(request.script).toBe('#!/bin/bash\nset -eu\necho "héllo"\n');
     expect(request.warnings).toHaveLength(2);
     expect(request.inlineApprove).toBe(false);
+    expect(request.createdAt?.seconds).toBe(1798171200n);
+    expect(request.expiresAt?.seconds).toBe(1798171800n);
+    expect(request.notifyAgentId).toBeUndefined();
   });
 
   it("keeps an empty script distinct from none", () => {
@@ -55,5 +62,16 @@ describe("sudo approval socket frames", () => {
     expect([expired.outcome, expired.resolvedBy]).toEqual(["expired", ""]);
     const error = read(SudoApprovalErrorFrameSchema, "sudo_approval_error.json");
     expect([error.type, error.code]).toEqual(["error", "already_resolved"]);
+  });
+
+  it("round-trips finished, with exit code 0 distinct from none, and its ack", () => {
+    const completed = read(SudoApprovalFinishedFrameSchema, "sudo_approval_finished.json");
+    expect([completed.type, completed.notifyAgentId, completed.result]).toEqual(["finished", "agent-1", "completed"]);
+    expect(completed.exitCode).toBe(0);
+    const notRun = read(SudoApprovalFinishedFrameSchema, "sudo_approval_finished_not_run.json");
+    expect(notRun.result).toBe("not_run");
+    expect(notRun.exitCode).toBeUndefined();
+    const ack = read(SudoApprovalFinishedAckFrameSchema, "sudo_approval_finished_ack.json");
+    expect([ack.type, ack.id]).toEqual(["finished_ack", "req-1"]);
   });
 });

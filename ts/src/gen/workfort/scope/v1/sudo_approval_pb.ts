@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/sudo_approval.proto.
  */
 export const file_workfort_scope_v1_sudo_approval: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSL+AQoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJCgdfc2NyaXB0IkUKF1N1ZG9BcHByb3ZhbEFuc3dlckZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSEAoIZGVjaXNpb24YAyABKAkiWwoZU3Vkb0FwcHJvdmFsUmVzb2x2ZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEg8KB291dGNvbWUYAyABKAkSEwoLcmVzb2x2ZWRfYnkYBCABKAkiUQoWU3Vkb0FwcHJvdmFsRXJyb3JGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEgwKBGNvZGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSLgAgoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCg9ub3RpZnlfYWdlbnRfaWQYDSABKAlIAYgBAUIJCgdfc2NyaXB0QhIKEF9ub3RpZnlfYWdlbnRfaWQiRQoXU3Vkb0FwcHJvdmFsQW5zd2VyRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIQCghkZWNpc2lvbhgDIAEoCSJbChlTdWRvQXBwcm92YWxSZXNvbHZlZEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDwoHb3V0Y29tZRgDIAEoCRITCgtyZXNvbHZlZF9ieRgEIAEoCSKEAQoZU3Vkb0FwcHJvdmFsRmluaXNoZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEhcKD25vdGlmeV9hZ2VudF9pZBgDIAEoCRIOCgZyZXN1bHQYBCABKAkSFgoJZXhpdF9jb2RlGAUgASgFSACIAQFCDAoKX2V4aXRfY29kZSI4ChxTdWRvQXBwcm92YWxGaW5pc2hlZEFja0ZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkiUQoWU3Vkb0FwcHJvdmFsRXJyb3JGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEgwKBGNvZGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * SudoApprovalRequestFrame asks the machine's admins to approve one command.
@@ -97,12 +97,28 @@ export type SudoApprovalRequestFrame = Message<"workfort.scope.v1.SudoApprovalRe
   inlineApprove: boolean;
 
   /**
-   * The root service doesn't run the command after this time and enforces it
-   * itself. WorkFort doesn't show an expired request.
+   * When the request expires. Absent means that it doesn't expire and waits for
+   * an answer, so never read absent as expired. The root service enforces the
+   * time itself; WorkFort shows a countdown only when it is set.
    *
    * @generated from field: google.protobuf.Timestamp expires_at = 11;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * When the request was made, to show how long ago that was.
+   *
+   * @generated from field: google.protobuf.Timestamp created_at = 12;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * The Hive agent to wake when the request is finished. Only a claim by the
+   * requester. Absent means that no SudoApprovalFinishedFrame is sent.
+   *
+   * @generated from field: optional string notify_agent_id = 13;
+   */
+  notifyAgentId?: string | undefined;
 };
 
 /**
@@ -194,6 +210,92 @@ export const SudoApprovalResolvedFrameSchema: GenMessage<SudoApprovalResolvedFra
   messageDesc(file_workfort_scope_v1_sudo_approval, 2);
 
 /**
+ * SudoApprovalFinishedFrame says that a request with a notify_agent_id is
+ * finished, so that WorkFort wakes that agent. For an approved request it comes
+ * after the command has ended, not at the answer. A withdrawn request gets none.
+ * The root service repeats it until it gets a SudoApprovalFinishedAckFrame, so
+ * the same one can arrive more than once.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalFinishedFrame
+ */
+export type SudoApprovalFinishedFrame = Message<"workfort.scope.v1.SudoApprovalFinishedFrame"> & {
+  /**
+   * Frame discriminator, always "finished".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * SudoApprovalRequestFrame.id.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+
+  /**
+   * SudoApprovalRequestFrame.notify_agent_id.
+   *
+   * @generated from field: string notify_agent_id = 3;
+   */
+  notifyAgentId: string;
+
+  /**
+   * "completed" (the command ran and ended, whatever its exit code), "denied",
+   * "expired" or "not_run" (approved, but the root service's check at approval
+   * failed). Don't show an unknown value as completed.
+   *
+   * @generated from field: string result = 4;
+   */
+  result: string;
+
+  /**
+   * The command's exit code; 0 is present. Absent when there is none, for
+   * example because the command didn't run.
+   *
+   * @generated from field: optional int32 exit_code = 5;
+   */
+  exitCode?: number | undefined;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalFinishedFrame.
+ * Use `create(SudoApprovalFinishedFrameSchema)` to create a new message.
+ */
+export const SudoApprovalFinishedFrameSchema: GenMessage<SudoApprovalFinishedFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 3);
+
+/**
+ * SudoApprovalFinishedAckFrame confirms a SudoApprovalFinishedFrame, which the
+ * root service then stops repeating. WorkFort sends it only after the wake was
+ * accepted, or refused for good.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalFinishedAckFrame
+ */
+export type SudoApprovalFinishedAckFrame = Message<"workfort.scope.v1.SudoApprovalFinishedAckFrame"> & {
+  /**
+   * Frame discriminator, always "finished_ack".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * SudoApprovalFinishedFrame.id.
+   *
+   * @generated from field: string id = 2;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalFinishedAckFrame.
+ * Use `create(SudoApprovalFinishedAckFrameSchema)` to create a new message.
+ */
+export const SudoApprovalFinishedAckFrameSchema: GenMessage<SudoApprovalFinishedAckFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 4);
+
+/**
  * SudoApprovalErrorFrame reports a message that the root service refused, such
  * as a late answer.
  *
@@ -235,5 +337,5 @@ export type SudoApprovalErrorFrame = Message<"workfort.scope.v1.SudoApprovalErro
  * Use `create(SudoApprovalErrorFrameSchema)` to create a new message.
  */
 export const SudoApprovalErrorFrameSchema: GenMessage<SudoApprovalErrorFrame> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_sudo_approval, 3);
+  messageDesc(file_workfort_scope_v1_sudo_approval, 5);
 

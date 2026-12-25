@@ -5,17 +5,21 @@
 // machine's admins. Each is one JSON object on a line of its own (NDJSON), a
 // flat object without a oneof wrapper, told apart by a top-level "type":
 //
-//    type        sender        message
-//    "request"   root service  SudoApprovalRequestFrame
-//    "answer"    WorkFort      SudoApprovalAnswerFrame
-//    "resolved"  root service  SudoApprovalResolvedFrame
-//    "error"     root service  SudoApprovalErrorFrame
+//    type            sender        message
+//    "request"       root service  SudoApprovalRequestFrame
+//    "answer"        WorkFort      SudoApprovalAnswerFrame
+//    "resolved"      root service  SudoApprovalResolvedFrame
+//    "finished"      root service  SudoApprovalFinishedFrame
+//    "finished_ack"  WorkFort      SudoApprovalFinishedAckFrame
+//    "error"         root service  SudoApprovalErrorFrame
 //
 // Read "type" first, then decode the message. A sender always sets "type".
 //
 // The root service decides and runs the command; WorkFort only shows the
 // request and passes on the answer. On connect, WorkFort receives only the
 // requests that are still open. The first valid answer to a request wins.
+// "resolved" says that a request is no longer open; "finished" comes later,
+// once an approved command has ended, and only when an agent is to be woken.
 
 /// SudoApprovalRequestFrame asks the machine's admins to approve one command.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -56,10 +60,18 @@ pub struct SudoApprovalRequestFrame {
     /// command and script in a WorkFort window.
     #[prost(bool, tag="10")]
     pub inline_approve: bool,
-    /// The root service doesn't run the command after this time and enforces it
-    /// itself. WorkFort doesn't show an expired request.
+    /// When the request expires. Absent means that it doesn't expire and waits for
+    /// an answer, so never read absent as expired. The root service enforces the
+    /// time itself; WorkFort shows a countdown only when it is set.
     #[prost(message, optional, tag="11")]
     pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When the request was made, to show how long ago that was.
+    #[prost(message, optional, tag="12")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The Hive agent to wake when the request is finished. Only a claim by the
+    /// requester. Absent means that no SudoApprovalFinishedFrame is sent.
+    #[prost(string, optional, tag="13")]
+    pub notify_agent_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:
 /// the root service takes the Linux user from the socket's peer credentials.
@@ -93,6 +105,44 @@ pub struct SudoApprovalResolvedFrame {
     /// The Linux user who answered. Absent when nobody did.
     #[prost(string, tag="4")]
     pub resolved_by: ::prost::alloc::string::String,
+}
+/// SudoApprovalFinishedFrame says that a request with a notify_agent_id is
+/// finished, so that WorkFort wakes that agent. For an approved request it comes
+/// after the command has ended, not at the answer. A withdrawn request gets none.
+/// The root service repeats it until it gets a SudoApprovalFinishedAckFrame, so
+/// the same one can arrive more than once.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SudoApprovalFinishedFrame {
+    /// Frame discriminator, always "finished".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// SudoApprovalRequestFrame.id.
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
+    /// SudoApprovalRequestFrame.notify_agent_id.
+    #[prost(string, tag="3")]
+    pub notify_agent_id: ::prost::alloc::string::String,
+    /// "completed" (the command ran and ended, whatever its exit code), "denied",
+    /// "expired" or "not_run" (approved, but the root service's check at approval
+    /// failed). Don't show an unknown value as completed.
+    #[prost(string, tag="4")]
+    pub result: ::prost::alloc::string::String,
+    /// The command's exit code; 0 is present. Absent when there is none, for
+    /// example because the command didn't run.
+    #[prost(int32, optional, tag="5")]
+    pub exit_code: ::core::option::Option<i32>,
+}
+/// SudoApprovalFinishedAckFrame confirms a SudoApprovalFinishedFrame, which the
+/// root service then stops repeating. WorkFort sends it only after the wake was
+/// accepted, or refused for good.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SudoApprovalFinishedAckFrame {
+    /// Frame discriminator, always "finished_ack".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// SudoApprovalFinishedFrame.id.
+    #[prost(string, tag="2")]
+    pub id: ::prost::alloc::string::String,
 }
 /// SudoApprovalErrorFrame reports a message that the root service refused, such
 /// as a late answer.
