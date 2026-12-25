@@ -19,6 +19,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 //   "finished_ack"  WorkFort      SudoApprovalFinishedAckFrame
 //   "device_key"    root service  SudoApprovalDeviceKeyFrame
 //   "sign"          WorkFort      SudoApprovalSignFrame
+//   "sign_job_off"  WorkFort      SudoApprovalSignJobOffFrame
 //   "signed"        root service  SudoApprovalSignedFrame
 //   "error"         root service  SudoApprovalErrorFrame
 //
@@ -30,9 +31,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // "resolved" says that a request is no longer open; "finished" comes later,
 // once an approved command has ended, and only when an agent is to be woken.
 //
-// "device_key", "sign" and "signed" are for requests of other machines
-// (remote_approval.proto): the root service holds a signing key for each admin
-// of this desktop and signs the admin's decision, which WorkFort then passes on.
+// "device_key", "sign", "sign_job_off" and "signed" are for other machines: the
+// root service holds a signing key for each admin of this desktop. It signs the
+// admin's decision on a request (remote_approval.proto) or that a fixed job is
+// to be switched off (remote_job.proto), which WorkFort then passes on.
 // It uses only the key of the admin at the other end of the socket, whom it
 // takes from the socket's peer credentials.
 
@@ -172,14 +174,33 @@ message SudoApprovalSignFrame {
   string decision = 3;
 }
 
-// SudoApprovalSignedFrame answers SudoApprovalSignFrame.
+// SudoApprovalSignJobOffFrame asks the root service to sign that a fixed job of
+// another machine is to be switched off. WorkFort sends it only after the admin
+// switched the job off there. The root service builds the
+// RemoteJobDisableStatement itself from these fields, and refuses an empty one.
+// It answers with SudoApprovalSignedFrame or SudoApprovalErrorFrame.
+message SudoApprovalSignJobOffFrame {
+  // Frame discriminator, always "sign_job_off".
+  string type = 1;
+  // RemoteJobDisableStatement.machine_id.
+  string machine_id = 2;
+  // RemoteJobDisableStatement.job_name.
+  string job_name = 3;
+  // RemoteJobDisableStatement.nonce, the job's current one.
+  string nonce = 4;
+}
+
+// SudoApprovalSignedFrame answers SudoApprovalSignFrame and
+// SudoApprovalSignJobOffFrame.
 message SudoApprovalSignedFrame {
   // Frame discriminator, always "signed".
   string type = 1;
-  // RemoteApprovalRequest.id, read from the request bytes.
+  // For SudoApprovalSignFrame, RemoteApprovalRequest.id, read from the request
+  // bytes; for SudoApprovalSignJobOffFrame, its nonce.
   string id = 2;
-  // The serialized RemoteApprovalStatement, base64 in ProtoJSON. Pass on these
-  // exact bytes; never encode them again.
+  // The serialized RemoteApprovalStatement or, for SudoApprovalSignJobOffFrame,
+  // RemoteJobDisableStatement, base64 in ProtoJSON. Pass on these exact bytes;
+  // never encode them again.
   bytes statement = 3;
   // The signature over statement (remote_approval.proto), base64 in ProtoJSON.
   bytes signature = 4;
@@ -190,13 +211,14 @@ message SudoApprovalSignedFrame {
 }
 
 // SudoApprovalErrorFrame reports a message that the root service refused, such
-// as a late answer or a request it won't sign.
+// as a late answer or something it won't sign.
 message SudoApprovalErrorFrame {
   // Frame discriminator, always "error".
   string type = 1;
   // The request it is about; for a refused SudoApprovalSignFrame, the ID read
-  // from its request bytes. Absent when there is none, for example when the
-  // message or those request bytes couldn't be parsed.
+  // from its request bytes; for a refused SudoApprovalSignJobOffFrame, its
+  // nonce. Absent when there is none, for example when the message or those
+  // request bytes couldn't be parsed.
   string id = 2;
   // Open string, for programs.
   string code = 3;

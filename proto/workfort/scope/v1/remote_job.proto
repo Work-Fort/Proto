@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package workfort.scope.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
+
+// The fixed jobs of a machine, seen and switched off from elsewhere. A fixed
+// job is a command that the machine's root service runs without asking each
+// time, as a root-owned file on that machine defines it. Whatever carries these
+// messages between the machine and WorkFort is not trusted.
+
+// RemoteJobDisableStatement is what an admin's device signs to switch one job
+// off. Its serialized form and signature follow remote_approval.proto: the
+// exact bytes first written are signed, passed on and verified, never encoded
+// again.
+//
+// The root service acts on it only when the signature is valid for an enrolled
+// key and every field matches: this machine, a job it has, and that job's
+// current nonce. Switching a job off stops new starts; a run in progress
+// finishes. There is no statement that switches a job on: that is a normal root
+// request with Review.
+message RemoteJobDisableStatement {
+  // Version of this format, 1. Refuse any other.
+  int32 version = 1;
+  // Always "workfort-remote-job-disable". Refuse any other value, so that a
+  // signature for a command (RemoteApprovalStatement.purpose) never counts as
+  // one for a job, or the other way round.
+  string purpose = 2;
+  // The machine that has the job, as in RemoteApprovalRequest.machine_id.
+  string machine_id = 3;
+  // The job's name on that machine.
+  string job_name = 4;
+  // The job's current random value. The machine replaces it every time the job
+  // is switched, off or on, so that an old statement can't be used again. Refuse
+  // an empty value.
+  string nonce = 5;
+}
+
+// FixedJobRun is one run of a fixed job, for the list of recent runs. It never
+// has the command's output. It isn't signed: show it, but decide nothing by it.
+message FixedJobRun {
+  // The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+  string machine_id = 1;
+  // The job's name on that machine.
+  string job_name = 2;
+  // The Linux account that started the job.
+  string requester = 3;
+  // The inputs of this run, in the order of the job's definition.
+  repeated FixedJobInput inputs = 4;
+  // When the run started.
+  google.protobuf.Timestamp started_at = 5;
+  // When the run ended. Absent while it is still running.
+  google.protobuf.Timestamp finished_at = 6;
+  // How the run ended: "completed" (the command ran and ended, whatever its exit
+  // code), "timed_out" (stopped at the job's time limit) or "unknown" (the root
+  // service didn't see the end). Absent while it is still running. Don't show an
+  // unknown value as completed.
+  string result = 7;
+  // The command's exit code; 0 is present. Absent when there is none. Only
+  // "completed" with 0 is a success.
+  optional int32 exit_code = 8;
+}
+
+// FixedJobInput is one input that the requester gave to a run.
+message FixedJobInput {
+  // The input's name in the job's definition.
+  string name = 1;
+  // The value, as the root service accepted it. Show it as plain text.
+  string value = 2;
+}

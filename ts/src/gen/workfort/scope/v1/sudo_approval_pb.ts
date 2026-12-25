@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/sudo_approval.proto.
  */
 export const file_workfort_scope_v1_sudo_approval: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSKCAwoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCg9ub3RpZnlfYWdlbnRfaWQYDSABKAlIAYgBARIUCgdkZXRhaWxzGA4gASgJSAKIAQFCCQoHX3NjcmlwdEISChBfbm90aWZ5X2FnZW50X2lkQgoKCF9kZXRhaWxzIkUKF1N1ZG9BcHByb3ZhbEFuc3dlckZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSEAoIZGVjaXNpb24YAyABKAkiWwoZU3Vkb0FwcHJvdmFsUmVzb2x2ZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEg8KB291dGNvbWUYAyABKAkSEwoLcmVzb2x2ZWRfYnkYBCABKAkihAEKGVN1ZG9BcHByb3ZhbEZpbmlzaGVkRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIXCg9ub3RpZnlfYWdlbnRfaWQYAyABKAkSDgoGcmVzdWx0GAQgASgJEhYKCWV4aXRfY29kZRgFIAEoBUgAiAEBQgwKCl9leGl0X2NvZGUiOAocU3Vkb0FwcHJvdmFsRmluaXNoZWRBY2tGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJImEKGlN1ZG9BcHByb3ZhbERldmljZUtleUZyYW1lEgwKBHR5cGUYASABKAkSDgoGa2V5X2lkGAIgASgJEhEKCWFsZ29yaXRobRgDIAEoCRISCgpwdWJsaWNfa2V5GAQgASgMIkgKFVN1ZG9BcHByb3ZhbFNpZ25GcmFtZRIMCgR0eXBlGAEgASgJEg8KB3JlcXVlc3QYAiABKAwSEAoIZGVjaXNpb24YAyABKAkifAoXU3Vkb0FwcHJvdmFsU2lnbmVkRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIRCglzdGF0ZW1lbnQYAyABKAwSEQoJc2lnbmF0dXJlGAQgASgMEg4KBmtleV9pZBgFIAEoCRIRCglhbGdvcml0aG0YBiABKAkiUQoWU3Vkb0FwcHJvdmFsRXJyb3JGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEgwKBGNvZGUYAyABKAkSDwoHbWVzc2FnZRgEIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiV3b3JrZm9ydC9zY29wZS92MS9zdWRvX2FwcHJvdmFsLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSKCAwoYU3Vkb0FwcHJvdmFsUmVxdWVzdEZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEaG9zdBgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSCwoDY3dkGAUgASgJEhIKCmV4ZWN1dGFibGUYBiABKAkSDAoEYXJndhgHIAMoCRITCgZzY3JpcHQYCCABKAlIAIgBARIQCgh3YXJuaW5ncxgJIAMoCRIWCg5pbmxpbmVfYXBwcm92ZRgKIAEoCBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcCg9ub3RpZnlfYWdlbnRfaWQYDSABKAlIAYgBARIUCgdkZXRhaWxzGA4gASgJSAKIAQFCCQoHX3NjcmlwdEISChBfbm90aWZ5X2FnZW50X2lkQgoKCF9kZXRhaWxzIkUKF1N1ZG9BcHByb3ZhbEFuc3dlckZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSEAoIZGVjaXNpb24YAyABKAkiWwoZU3Vkb0FwcHJvdmFsUmVzb2x2ZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEg8KB291dGNvbWUYAyABKAkSEwoLcmVzb2x2ZWRfYnkYBCABKAkihAEKGVN1ZG9BcHByb3ZhbEZpbmlzaGVkRnJhbWUSDAoEdHlwZRgBIAEoCRIKCgJpZBgCIAEoCRIXCg9ub3RpZnlfYWdlbnRfaWQYAyABKAkSDgoGcmVzdWx0GAQgASgJEhYKCWV4aXRfY29kZRgFIAEoBUgAiAEBQgwKCl9leGl0X2NvZGUiOAocU3Vkb0FwcHJvdmFsRmluaXNoZWRBY2tGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJImEKGlN1ZG9BcHByb3ZhbERldmljZUtleUZyYW1lEgwKBHR5cGUYASABKAkSDgoGa2V5X2lkGAIgASgJEhEKCWFsZ29yaXRobRgDIAEoCRISCgpwdWJsaWNfa2V5GAQgASgMIkgKFVN1ZG9BcHByb3ZhbFNpZ25GcmFtZRIMCgR0eXBlGAEgASgJEg8KB3JlcXVlc3QYAiABKAwSEAoIZGVjaXNpb24YAyABKAkiYAobU3Vkb0FwcHJvdmFsU2lnbkpvYk9mZkZyYW1lEgwKBHR5cGUYASABKAkSEgoKbWFjaGluZV9pZBgCIAEoCRIQCghqb2JfbmFtZRgDIAEoCRINCgVub25jZRgEIAEoCSJ8ChdTdWRvQXBwcm92YWxTaWduZWRGcmFtZRIMCgR0eXBlGAEgASgJEgoKAmlkGAIgASgJEhEKCXN0YXRlbWVudBgDIAEoDBIRCglzaWduYXR1cmUYBCABKAwSDgoGa2V5X2lkGAUgASgJEhEKCWFsZ29yaXRobRgGIAEoCSJRChZTdWRvQXBwcm92YWxFcnJvckZyYW1lEgwKBHR5cGUYASABKAkSCgoCaWQYAiABKAkSDAoEY29kZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zY29wZS92MTtzY29wZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * SudoApprovalRequestFrame asks the machine's admins to approve one command.
@@ -396,7 +396,54 @@ export const SudoApprovalSignFrameSchema: GenMessage<SudoApprovalSignFrame> = /*
   messageDesc(file_workfort_scope_v1_sudo_approval, 6);
 
 /**
- * SudoApprovalSignedFrame answers SudoApprovalSignFrame.
+ * SudoApprovalSignJobOffFrame asks the root service to sign that a fixed job of
+ * another machine is to be switched off. WorkFort sends it only after the admin
+ * switched the job off there. The root service builds the
+ * RemoteJobDisableStatement itself from these fields, and refuses an empty one.
+ * It answers with SudoApprovalSignedFrame or SudoApprovalErrorFrame.
+ *
+ * @generated from message workfort.scope.v1.SudoApprovalSignJobOffFrame
+ */
+export type SudoApprovalSignJobOffFrame = Message<"workfort.scope.v1.SudoApprovalSignJobOffFrame"> & {
+  /**
+   * Frame discriminator, always "sign_job_off".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * RemoteJobDisableStatement.machine_id.
+   *
+   * @generated from field: string machine_id = 2;
+   */
+  machineId: string;
+
+  /**
+   * RemoteJobDisableStatement.job_name.
+   *
+   * @generated from field: string job_name = 3;
+   */
+  jobName: string;
+
+  /**
+   * RemoteJobDisableStatement.nonce, the job's current one.
+   *
+   * @generated from field: string nonce = 4;
+   */
+  nonce: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoApprovalSignJobOffFrame.
+ * Use `create(SudoApprovalSignJobOffFrameSchema)` to create a new message.
+ */
+export const SudoApprovalSignJobOffFrameSchema: GenMessage<SudoApprovalSignJobOffFrame> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_sudo_approval, 7);
+
+/**
+ * SudoApprovalSignedFrame answers SudoApprovalSignFrame and
+ * SudoApprovalSignJobOffFrame.
  *
  * @generated from message workfort.scope.v1.SudoApprovalSignedFrame
  */
@@ -409,15 +456,17 @@ export type SudoApprovalSignedFrame = Message<"workfort.scope.v1.SudoApprovalSig
   type: string;
 
   /**
-   * RemoteApprovalRequest.id, read from the request bytes.
+   * For SudoApprovalSignFrame, RemoteApprovalRequest.id, read from the request
+   * bytes; for SudoApprovalSignJobOffFrame, its nonce.
    *
    * @generated from field: string id = 2;
    */
   id: string;
 
   /**
-   * The serialized RemoteApprovalStatement, base64 in ProtoJSON. Pass on these
-   * exact bytes; never encode them again.
+   * The serialized RemoteApprovalStatement or, for SudoApprovalSignJobOffFrame,
+   * RemoteJobDisableStatement, base64 in ProtoJSON. Pass on these exact bytes;
+   * never encode them again.
    *
    * @generated from field: bytes statement = 3;
    */
@@ -450,11 +499,11 @@ export type SudoApprovalSignedFrame = Message<"workfort.scope.v1.SudoApprovalSig
  * Use `create(SudoApprovalSignedFrameSchema)` to create a new message.
  */
 export const SudoApprovalSignedFrameSchema: GenMessage<SudoApprovalSignedFrame> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_sudo_approval, 7);
+  messageDesc(file_workfort_scope_v1_sudo_approval, 8);
 
 /**
  * SudoApprovalErrorFrame reports a message that the root service refused, such
- * as a late answer or a request it won't sign.
+ * as a late answer or something it won't sign.
  *
  * @generated from message workfort.scope.v1.SudoApprovalErrorFrame
  */
@@ -468,8 +517,9 @@ export type SudoApprovalErrorFrame = Message<"workfort.scope.v1.SudoApprovalErro
 
   /**
    * The request it is about; for a refused SudoApprovalSignFrame, the ID read
-   * from its request bytes. Absent when there is none, for example when the
-   * message or those request bytes couldn't be parsed.
+   * from its request bytes; for a refused SudoApprovalSignJobOffFrame, its
+   * nonce. Absent when there is none, for example when the message or those
+   * request bytes couldn't be parsed.
    *
    * @generated from field: string id = 2;
    */
@@ -495,5 +545,5 @@ export type SudoApprovalErrorFrame = Message<"workfort.scope.v1.SudoApprovalErro
  * Use `create(SudoApprovalErrorFrameSchema)` to create a new message.
  */
 export const SudoApprovalErrorFrameSchema: GenMessage<SudoApprovalErrorFrame> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_sudo_approval, 8);
+  messageDesc(file_workfort_scope_v1_sudo_approval, 9);
 
