@@ -1,10 +1,10 @@
 //! Fixed jobs of another machine: the signed statement that switches one off,
-//! the socket messages that sign it, and recent runs.
+//! the socket messages that sign it, the state of a job, and recent runs.
 
 use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::scope::v1::{
-    FixedJobRun, RemoteJobDisableStatement, SudoApprovalSignJobOffFrame, SudoApprovalSignedFrame,
+    FixedJobRun, FixedJobState, RemoteJobDisableStatement, SudoApprovalSignJobOffFrame, SudoApprovalSignedFrame,
 };
 
 /// Reads a sample and checks that it is written back unchanged.
@@ -40,6 +40,23 @@ fn sign_job_off_and_signed() {
 }
 
 #[test]
+fn states() {
+    let on: FixedJobState = sample("fixed_job_state_on.json");
+    let off: FixedJobState = sample("fixed_job_state_off.json");
+    assert!(on.enabled && !off.enabled);
+    assert_eq!(
+        (&on.machine_id, &on.job_name, &on.description),
+        (&off.machine_id, &off.job_name, &off.description)
+    );
+    assert!(!on.description.is_empty());
+    assert!(on.updated_at.unwrap().seconds < off.updated_at.unwrap().seconds);
+
+    let statement: RemoteJobDisableStatement = sample("remote_job_disable_statement.json");
+    assert_eq!(statement.nonce, on.nonce);
+    assert_ne!(statement.nonce, off.nonce);
+}
+
+#[test]
 fn runs() {
     let run: FixedJobRun = sample("fixed_job_run.json");
     assert_eq!((run.result.as_str(), run.exit_code), ("completed", Some(0)));
@@ -49,6 +66,7 @@ fn runs() {
     let running: FixedJobRun = sample("fixed_job_run_running.json");
     assert!(running.started_at.is_some() && running.finished_at.is_none());
     assert_eq!((running.result.as_str(), running.exit_code), ("", None));
+    assert_eq!(running.id, run.id);
 
     let timed_out: FixedJobRun = sample("fixed_job_run_timed_out.json");
     assert_eq!(
@@ -56,4 +74,12 @@ fn runs() {
         ("timed_out", None)
     );
     assert!(timed_out.inputs.is_empty());
+    assert_ne!(timed_out.id, run.id);
+
+    let unknown: FixedJobRun = sample("fixed_job_run_unknown.json");
+    assert!(unknown.finished_at.is_none());
+    assert_eq!(
+        (unknown.result.as_str(), unknown.exit_code),
+        ("unknown", None)
+    );
 }

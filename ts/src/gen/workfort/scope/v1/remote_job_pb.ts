@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/remote_job.proto.
  */
 export const file_workfort_scope_v1_remote_job: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfam9iLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSJyChlSZW1vdGVKb2JEaXNhYmxlU3RhdGVtZW50Eg8KB3ZlcnNpb24YASABKAUSDwoHcHVycG9zZRgCIAEoCRISCgptYWNoaW5lX2lkGAMgASgJEhAKCGpvYl9uYW1lGAQgASgJEg0KBW5vbmNlGAUgASgJIo8CCgtGaXhlZEpvYlJ1bhISCgptYWNoaW5lX2lkGAEgASgJEhAKCGpvYl9uYW1lGAIgASgJEhEKCXJlcXVlc3RlchgDIAEoCRIwCgZpbnB1dHMYBCADKAsyIC53b3JrZm9ydC5zY29wZS52MS5GaXhlZEpvYklucHV0Ei4KCnN0YXJ0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZyZXN1bHQYByABKAkSFgoJZXhpdF9jb2RlGAggASgFSACIAQFCDAoKX2V4aXRfY29kZSIsCg1GaXhlZEpvYklucHV0EgwKBG5hbWUYASABKAkSDQoFdmFsdWUYAiABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3Njb3BlL3YxO3Njb3BldjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfam9iLnByb3RvEhF3b3JrZm9ydC5zY29wZS52MSJyChlSZW1vdGVKb2JEaXNhYmxlU3RhdGVtZW50Eg8KB3ZlcnNpb24YASABKAUSDwoHcHVycG9zZRgCIAEoCRISCgptYWNoaW5lX2lkGAMgASgJEhAKCGpvYl9uYW1lGAQgASgJEg0KBW5vbmNlGAUgASgJIpoBCg1GaXhlZEpvYlN0YXRlEhIKCm1hY2hpbmVfaWQYASABKAkSEAoIam9iX25hbWUYAiABKAkSDwoHZW5hYmxlZBgDIAEoCBINCgVub25jZRgEIAEoCRIuCgp1cGRhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgtkZXNjcmlwdGlvbhgGIAEoCSKbAgoLRml4ZWRKb2JSdW4SCgoCaWQYASABKAkSEgoKbWFjaGluZV9pZBgCIAEoCRIQCghqb2JfbmFtZRgDIAEoCRIRCglyZXF1ZXN0ZXIYBCABKAkSMAoGaW5wdXRzGAUgAygLMiAud29ya2ZvcnQuc2NvcGUudjEuRml4ZWRKb2JJbnB1dBIuCgpzdGFydGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGcmVzdWx0GAggASgJEhYKCWV4aXRfY29kZRgJIAEoBUgAiAEBQgwKCl9leGl0X2NvZGUiLAoNRml4ZWRKb2JJbnB1dBIMCgRuYW1lGAEgASgJEg0KBXZhbHVlGAIgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zY29wZS92MTtzY29wZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * RemoteJobDisableStatement is what an admin's device signs to switch one job
@@ -60,9 +60,10 @@ export type RemoteJobDisableStatement = Message<"workfort.scope.v1.RemoteJobDisa
   jobName: string;
 
   /**
-   * The job's current random value. The machine replaces it every time the job
-   * is switched, off or on, so that an old statement can't be used again. Refuse
-   * an empty value.
+   * The job's current random value (FixedJobState.nonce). The machine replaces it
+   * every time the job is switched, off or on, and when the job is installed
+   * again or its definition changes. So an old statement can't be used again,
+   * also not on a new job with the same name. Refuse an empty value.
    *
    * @generated from field: string nonce = 5;
    */
@@ -77,14 +78,21 @@ export const RemoteJobDisableStatementSchema: GenMessage<RemoteJobDisableStateme
   messageDesc(file_workfort_scope_v1_remote_job, 0);
 
 /**
- * FixedJobRun is one run of a fixed job, for the list of recent runs. It never
- * has the command's output. It isn't signed: show it, but decide nothing by it.
+ * FixedJobState is what a machine last reported about one of its fixed jobs, for
+ * the switch in WorkFort. It isn't signed: show it as the machine's last report,
+ * but decide nothing else by it. A wrong nonce only makes the machine refuse the
+ * statement.
  *
- * @generated from message workfort.scope.v1.FixedJobRun
+ * A job is off only once the machine reports it, not when the statement was
+ * sent: until a newer state has enabled false, show that WorkFort is waiting for
+ * the machine. Ignore a state with an older updated_at than the one already
+ * shown.
+ *
+ * @generated from message workfort.scope.v1.FixedJobState
  */
-export type FixedJobRun = Message<"workfort.scope.v1.FixedJobRun"> & {
+export type FixedJobState = Message<"workfort.scope.v1.FixedJobState"> & {
   /**
-   * The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+   * The machine that has the job, as in RemoteApprovalRequest.machine_id.
    *
    * @generated from field: string machine_id = 1;
    */
@@ -98,40 +106,113 @@ export type FixedJobRun = Message<"workfort.scope.v1.FixedJobRun"> & {
   jobName: string;
 
   /**
+   * Whether the job can be started. ProtoJSON leaves out false, so a received
+   * state without it means off. Without any state, show "unknown", not "off".
+   *
+   * @generated from field: bool enabled = 3;
+   */
+  enabled: boolean;
+
+  /**
+   * The job's current random value, for RemoteJobDisableStatement.nonce, which
+   * says when the machine replaces it.
+   *
+   * @generated from field: string nonce = 4;
+   */
+  nonce: string;
+
+  /**
+   * When the machine wrote this state.
+   *
+   * @generated from field: google.protobuf.Timestamp updated_at = 5;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * What the job does, from its definition. Absent when the definition doesn't
+   * say. Show it as plain text and always with job_name beside it, because only
+   * the name is in the statement that gets signed.
+   *
+   * @generated from field: string description = 6;
+   */
+  description: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.FixedJobState.
+ * Use `create(FixedJobStateSchema)` to create a new message.
+ */
+export const FixedJobStateSchema: GenMessage<FixedJobState> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_remote_job, 1);
+
+/**
+ * FixedJobRun is one run of a fixed job, for the list of recent runs. The
+ * machine publishes it when the run starts and again, with the same id, when it
+ * ends. It never has the command's output. It isn't signed: show it, but decide
+ * nothing by it.
+ *
+ * @generated from message workfort.scope.v1.FixedJobRun
+ */
+export type FixedJobRun = Message<"workfort.scope.v1.FixedJobRun"> & {
+  /**
+   * Random, chosen by the root service for this run. It links the start and the
+   * end of a run, because one job can start twice at the same moment.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+   *
+   * @generated from field: string machine_id = 2;
+   */
+  machineId: string;
+
+  /**
+   * The job's name on that machine.
+   *
+   * @generated from field: string job_name = 3;
+   */
+  jobName: string;
+
+  /**
    * The Linux account that started the job.
    *
-   * @generated from field: string requester = 3;
+   * @generated from field: string requester = 4;
    */
   requester: string;
 
   /**
-   * The inputs of this run, in the order of the job's definition.
+   * The inputs of this run, in the order of the job's definition. Never secrets.
    *
-   * @generated from field: repeated workfort.scope.v1.FixedJobInput inputs = 4;
+   * @generated from field: repeated workfort.scope.v1.FixedJobInput inputs = 5;
    */
   inputs: FixedJobInput[];
 
   /**
    * When the run started.
    *
-   * @generated from field: google.protobuf.Timestamp started_at = 5;
+   * @generated from field: google.protobuf.Timestamp started_at = 6;
    */
   startedAt?: Timestamp | undefined;
 
   /**
-   * When the run ended. Absent while it is still running.
+   * When the run ended. With the result "unknown" it is absent, or the time when
+   * the root service noticed. Don't tell by it whether the run is still running;
+   * result says that.
    *
-   * @generated from field: google.protobuf.Timestamp finished_at = 6;
+   * @generated from field: google.protobuf.Timestamp finished_at = 7;
    */
   finishedAt?: Timestamp | undefined;
 
   /**
    * How the run ended: "completed" (the command ran and ended, whatever its exit
    * code), "timed_out" (stopped at the job's time limit) or "unknown" (the root
-   * service didn't see the end). Absent while it is still running. Don't show an
-   * unknown value as completed.
+   * service didn't see the end). The run is still running exactly when this is
+   * absent. Don't show a value you don't know as completed.
    *
-   * @generated from field: string result = 7;
+   * @generated from field: string result = 8;
    */
   result: string;
 
@@ -139,7 +220,7 @@ export type FixedJobRun = Message<"workfort.scope.v1.FixedJobRun"> & {
    * The command's exit code; 0 is present. Absent when there is none. Only
    * "completed" with 0 is a success.
    *
-   * @generated from field: optional int32 exit_code = 8;
+   * @generated from field: optional int32 exit_code = 9;
    */
   exitCode?: number | undefined;
 };
@@ -149,7 +230,7 @@ export type FixedJobRun = Message<"workfort.scope.v1.FixedJobRun"> & {
  * Use `create(FixedJobRunSchema)` to create a new message.
  */
 export const FixedJobRunSchema: GenMessage<FixedJobRun> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_remote_job, 1);
+  messageDesc(file_workfort_scope_v1_remote_job, 2);
 
 /**
  * FixedJobInput is one input that the requester gave to a run.
@@ -165,7 +246,9 @@ export type FixedJobInput = Message<"workfort.scope.v1.FixedJobInput"> & {
   name: string;
 
   /**
-   * The value, as the root service accepted it. Show it as plain text.
+   * The value, as the root service accepted it. Show it as plain text. Never a
+   * secret, because it leaves the machine: a job's definition must not take
+   * secrets as inputs.
    *
    * @generated from field: string value = 2;
    */
@@ -177,5 +260,5 @@ export type FixedJobInput = Message<"workfort.scope.v1.FixedJobInput"> & {
  * Use `create(FixedJobInputSchema)` to create a new message.
  */
 export const FixedJobInputSchema: GenMessage<FixedJobInput> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_remote_job, 2);
+  messageDesc(file_workfort_scope_v1_remote_job, 3);
 

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   FixedJobRunSchema,
+  FixedJobStateSchema,
   RemoteJobDisableStatementSchema,
   SudoApprovalSignJobOffFrameSchema,
   SudoApprovalSignedFrameSchema,
@@ -47,15 +48,33 @@ describe("fixed jobs of another machine", () => {
     ]);
   });
 
-  it("reads runs that ended, still run or timed out", () => {
+  it("reads whether the job is on, and its current nonce", () => {
+    const on = read(FixedJobStateSchema, "fixed_job_state_on.json");
+    const off = read(FixedJobStateSchema, "fixed_job_state_off.json");
+    expect([on.enabled, off.enabled]).toEqual([true, false]);
+    expect([off.machineId, off.jobName, off.description]).toEqual([on.machineId, on.jobName, on.description]);
+    expect(on.description).not.toBe("");
+    expect(off.updatedAt!.seconds).toBeGreaterThan(on.updatedAt!.seconds);
+
+    const statement = read(RemoteJobDisableStatementSchema, "remote_job_disable_statement.json");
+    expect(statement.nonce).toBe(on.nonce);
+    expect(statement.nonce).not.toBe(off.nonce);
+  });
+
+  it("reads runs that ended, still run, timed out or have an unknown end", () => {
     const run = read(FixedJobRunSchema, "fixed_job_run.json");
     expect([run.result, run.exitCode]).toEqual(["completed", 0]);
     expect(run.inputs.map((input) => input.name)).toEqual(["service", "digest"]);
 
     const running = read(FixedJobRunSchema, "fixed_job_run_running.json");
     expect([running.result, running.exitCode, running.finishedAt]).toEqual(["", undefined, undefined]);
+    expect(running.id).toBe(run.id);
 
     const timedOut = read(FixedJobRunSchema, "fixed_job_run_timed_out.json");
     expect([timedOut.result, timedOut.exitCode]).toEqual(["timed_out", undefined]);
+    expect(timedOut.id).not.toBe(run.id);
+
+    const unknown = read(FixedJobRunSchema, "fixed_job_run_unknown.json");
+    expect([unknown.result, unknown.exitCode, unknown.finishedAt]).toEqual(["unknown", undefined, undefined]);
   });
 });

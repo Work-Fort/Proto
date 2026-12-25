@@ -146,43 +146,86 @@ pub struct RemoteJobDisableStatement {
     /// The job's name on that machine.
     #[prost(string, tag="4")]
     pub job_name: ::prost::alloc::string::String,
-    /// The job's current random value. The machine replaces it every time the job
-    /// is switched, off or on, so that an old statement can't be used again. Refuse
-    /// an empty value.
+    /// The job's current random value (FixedJobState.nonce). The machine replaces it
+    /// every time the job is switched, off or on, and when the job is installed
+    /// again or its definition changes. So an old statement can't be used again,
+    /// also not on a new job with the same name. Refuse an empty value.
     #[prost(string, tag="5")]
     pub nonce: ::prost::alloc::string::String,
 }
-/// FixedJobRun is one run of a fixed job, for the list of recent runs. It never
-/// has the command's output. It isn't signed: show it, but decide nothing by it.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct FixedJobRun {
-    /// The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+/// FixedJobState is what a machine last reported about one of its fixed jobs, for
+/// the switch in WorkFort. It isn't signed: show it as the machine's last report,
+/// but decide nothing else by it. A wrong nonce only makes the machine refuse the
+/// statement.
+///
+/// A job is off only once the machine reports it, not when the statement was
+/// sent: until a newer state has enabled false, show that WorkFort is waiting for
+/// the machine. Ignore a state with an older updated_at than the one already
+/// shown.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FixedJobState {
+    /// The machine that has the job, as in RemoteApprovalRequest.machine_id.
     #[prost(string, tag="1")]
     pub machine_id: ::prost::alloc::string::String,
     /// The job's name on that machine.
     #[prost(string, tag="2")]
     pub job_name: ::prost::alloc::string::String,
-    /// The Linux account that started the job.
+    /// Whether the job can be started. ProtoJSON leaves out false, so a received
+    /// state without it means off. Without any state, show "unknown", not "off".
+    #[prost(bool, tag="3")]
+    pub enabled: bool,
+    /// The job's current random value, for RemoteJobDisableStatement.nonce, which
+    /// says when the machine replaces it.
+    #[prost(string, tag="4")]
+    pub nonce: ::prost::alloc::string::String,
+    /// When the machine wrote this state.
+    #[prost(message, optional, tag="5")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// What the job does, from its definition. Absent when the definition doesn't
+    /// say. Show it as plain text and always with job_name beside it, because only
+    /// the name is in the statement that gets signed.
+    #[prost(string, tag="6")]
+    pub description: ::prost::alloc::string::String,
+}
+/// FixedJobRun is one run of a fixed job, for the list of recent runs. The
+/// machine publishes it when the run starts and again, with the same id, when it
+/// ends. It never has the command's output. It isn't signed: show it, but decide
+/// nothing by it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FixedJobRun {
+    /// Random, chosen by the root service for this run. It links the start and the
+    /// end of a run, because one job can start twice at the same moment.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+    #[prost(string, tag="2")]
+    pub machine_id: ::prost::alloc::string::String,
+    /// The job's name on that machine.
     #[prost(string, tag="3")]
+    pub job_name: ::prost::alloc::string::String,
+    /// The Linux account that started the job.
+    #[prost(string, tag="4")]
     pub requester: ::prost::alloc::string::String,
-    /// The inputs of this run, in the order of the job's definition.
-    #[prost(message, repeated, tag="4")]
+    /// The inputs of this run, in the order of the job's definition. Never secrets.
+    #[prost(message, repeated, tag="5")]
     pub inputs: ::prost::alloc::vec::Vec<FixedJobInput>,
     /// When the run started.
-    #[prost(message, optional, tag="5")]
-    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// When the run ended. Absent while it is still running.
     #[prost(message, optional, tag="6")]
+    pub started_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When the run ended. With the result "unknown" it is absent, or the time when
+    /// the root service noticed. Don't tell by it whether the run is still running;
+    /// result says that.
+    #[prost(message, optional, tag="7")]
     pub finished_at: ::core::option::Option<::pbjson_types::Timestamp>,
     /// How the run ended: "completed" (the command ran and ended, whatever its exit
     /// code), "timed_out" (stopped at the job's time limit) or "unknown" (the root
-    /// service didn't see the end). Absent while it is still running. Don't show an
-    /// unknown value as completed.
-    #[prost(string, tag="7")]
+    /// service didn't see the end). The run is still running exactly when this is
+    /// absent. Don't show a value you don't know as completed.
+    #[prost(string, tag="8")]
     pub result: ::prost::alloc::string::String,
     /// The command's exit code; 0 is present. Absent when there is none. Only
     /// "completed" with 0 is a success.
-    #[prost(int32, optional, tag="8")]
+    #[prost(int32, optional, tag="9")]
     pub exit_code: ::core::option::Option<i32>,
 }
 /// FixedJobInput is one input that the requester gave to a run.
@@ -191,7 +234,9 @@ pub struct FixedJobInput {
     /// The input's name in the job's definition.
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-    /// The value, as the root service accepted it. Show it as plain text.
+    /// The value, as the root service accepted it. Show it as plain text. Never a
+    /// secret, because it leaves the machine: a job's definition must not take
+    /// secrets as inputs.
     #[prost(string, tag="2")]
     pub value: ::prost::alloc::string::String,
 }

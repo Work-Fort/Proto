@@ -44,9 +44,10 @@ type RemoteJobDisableStatement struct {
 	MachineId string `protobuf:"bytes,3,opt,name=machine_id,json=machineId,proto3" json:"machine_id,omitempty"`
 	// The job's name on that machine.
 	JobName string `protobuf:"bytes,4,opt,name=job_name,json=jobName,proto3" json:"job_name,omitempty"`
-	// The job's current random value. The machine replaces it every time the job
-	// is switched, off or on, so that an old statement can't be used again. Refuse
-	// an empty value.
+	// The job's current random value (FixedJobState.nonce). The machine replaces it
+	// every time the job is switched, off or on, and when the job is installed
+	// again or its definition changes. So an old statement can't be used again,
+	// also not on a new job with the same name. Refuse an empty value.
 	Nonce         string `protobuf:"bytes,5,opt,name=nonce,proto3" json:"nonce,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -117,37 +118,147 @@ func (x *RemoteJobDisableStatement) GetNonce() string {
 	return ""
 }
 
-// FixedJobRun is one run of a fixed job, for the list of recent runs. It never
-// has the command's output. It isn't signed: show it, but decide nothing by it.
-type FixedJobRun struct {
+// FixedJobState is what a machine last reported about one of its fixed jobs, for
+// the switch in WorkFort. It isn't signed: show it as the machine's last report,
+// but decide nothing else by it. A wrong nonce only makes the machine refuse the
+// statement.
+//
+// A job is off only once the machine reports it, not when the statement was
+// sent: until a newer state has enabled false, show that WorkFort is waiting for
+// the machine. Ignore a state with an older updated_at than the one already
+// shown.
+type FixedJobState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+	// The machine that has the job, as in RemoteApprovalRequest.machine_id.
 	MachineId string `protobuf:"bytes,1,opt,name=machine_id,json=machineId,proto3" json:"machine_id,omitempty"`
 	// The job's name on that machine.
 	JobName string `protobuf:"bytes,2,opt,name=job_name,json=jobName,proto3" json:"job_name,omitempty"`
+	// Whether the job can be started. ProtoJSON leaves out false, so a received
+	// state without it means off. Without any state, show "unknown", not "off".
+	Enabled bool `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// The job's current random value, for RemoteJobDisableStatement.nonce, which
+	// says when the machine replaces it.
+	Nonce string `protobuf:"bytes,4,opt,name=nonce,proto3" json:"nonce,omitempty"`
+	// When the machine wrote this state.
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// What the job does, from its definition. Absent when the definition doesn't
+	// say. Show it as plain text and always with job_name beside it, because only
+	// the name is in the statement that gets signed.
+	Description   string `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FixedJobState) Reset() {
+	*x = FixedJobState{}
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FixedJobState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FixedJobState) ProtoMessage() {}
+
+func (x *FixedJobState) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FixedJobState.ProtoReflect.Descriptor instead.
+func (*FixedJobState) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_remote_job_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *FixedJobState) GetMachineId() string {
+	if x != nil {
+		return x.MachineId
+	}
+	return ""
+}
+
+func (x *FixedJobState) GetJobName() string {
+	if x != nil {
+		return x.JobName
+	}
+	return ""
+}
+
+func (x *FixedJobState) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *FixedJobState) GetNonce() string {
+	if x != nil {
+		return x.Nonce
+	}
+	return ""
+}
+
+func (x *FixedJobState) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *FixedJobState) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// FixedJobRun is one run of a fixed job, for the list of recent runs. The
+// machine publishes it when the run starts and again, with the same id, when it
+// ends. It never has the command's output. It isn't signed: show it, but decide
+// nothing by it.
+type FixedJobRun struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Random, chosen by the root service for this run. It links the start and the
+	// end of a run, because one job can start twice at the same moment.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The machine that ran the job, as in RemoteApprovalRequest.machine_id.
+	MachineId string `protobuf:"bytes,2,opt,name=machine_id,json=machineId,proto3" json:"machine_id,omitempty"`
+	// The job's name on that machine.
+	JobName string `protobuf:"bytes,3,opt,name=job_name,json=jobName,proto3" json:"job_name,omitempty"`
 	// The Linux account that started the job.
-	Requester string `protobuf:"bytes,3,opt,name=requester,proto3" json:"requester,omitempty"`
-	// The inputs of this run, in the order of the job's definition.
-	Inputs []*FixedJobInput `protobuf:"bytes,4,rep,name=inputs,proto3" json:"inputs,omitempty"`
+	Requester string `protobuf:"bytes,4,opt,name=requester,proto3" json:"requester,omitempty"`
+	// The inputs of this run, in the order of the job's definition. Never secrets.
+	Inputs []*FixedJobInput `protobuf:"bytes,5,rep,name=inputs,proto3" json:"inputs,omitempty"`
 	// When the run started.
-	StartedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	// When the run ended. Absent while it is still running.
-	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
+	StartedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	// When the run ended. With the result "unknown" it is absent, or the time when
+	// the root service noticed. Don't tell by it whether the run is still running;
+	// result says that.
+	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
 	// How the run ended: "completed" (the command ran and ended, whatever its exit
 	// code), "timed_out" (stopped at the job's time limit) or "unknown" (the root
-	// service didn't see the end). Absent while it is still running. Don't show an
-	// unknown value as completed.
-	Result string `protobuf:"bytes,7,opt,name=result,proto3" json:"result,omitempty"`
+	// service didn't see the end). The run is still running exactly when this is
+	// absent. Don't show a value you don't know as completed.
+	Result string `protobuf:"bytes,8,opt,name=result,proto3" json:"result,omitempty"`
 	// The command's exit code; 0 is present. Absent when there is none. Only
 	// "completed" with 0 is a success.
-	ExitCode      *int32 `protobuf:"varint,8,opt,name=exit_code,json=exitCode,proto3,oneof" json:"exit_code,omitempty"`
+	ExitCode      *int32 `protobuf:"varint,9,opt,name=exit_code,json=exitCode,proto3,oneof" json:"exit_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FixedJobRun) Reset() {
 	*x = FixedJobRun{}
-	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[1]
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -159,7 +270,7 @@ func (x *FixedJobRun) String() string {
 func (*FixedJobRun) ProtoMessage() {}
 
 func (x *FixedJobRun) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[1]
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -172,7 +283,14 @@ func (x *FixedJobRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FixedJobRun.ProtoReflect.Descriptor instead.
 func (*FixedJobRun) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_remote_job_proto_rawDescGZIP(), []int{1}
+	return file_workfort_scope_v1_remote_job_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *FixedJobRun) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
 }
 
 func (x *FixedJobRun) GetMachineId() string {
@@ -236,7 +354,9 @@ type FixedJobInput struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The input's name in the job's definition.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The value, as the root service accepted it. Show it as plain text.
+	// The value, as the root service accepted it. Show it as plain text. Never a
+	// secret, because it leaves the machine: a job's definition must not take
+	// secrets as inputs.
 	Value         string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -244,7 +364,7 @@ type FixedJobInput struct {
 
 func (x *FixedJobInput) Reset() {
 	*x = FixedJobInput{}
-	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[2]
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -256,7 +376,7 @@ func (x *FixedJobInput) String() string {
 func (*FixedJobInput) ProtoMessage() {}
 
 func (x *FixedJobInput) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[2]
+	mi := &file_workfort_scope_v1_remote_job_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -269,7 +389,7 @@ func (x *FixedJobInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FixedJobInput.ProtoReflect.Descriptor instead.
 func (*FixedJobInput) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_remote_job_proto_rawDescGZIP(), []int{2}
+	return file_workfort_scope_v1_remote_job_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *FixedJobInput) GetName() string {
@@ -297,19 +417,29 @@ const file_workfort_scope_v1_remote_job_proto_rawDesc = "" +
 	"\n" +
 	"machine_id\x18\x03 \x01(\tR\tmachineId\x12\x19\n" +
 	"\bjob_name\x18\x04 \x01(\tR\ajobName\x12\x14\n" +
-	"\x05nonce\x18\x05 \x01(\tR\x05nonce\"\xdf\x02\n" +
-	"\vFixedJobRun\x12\x1d\n" +
+	"\x05nonce\x18\x05 \x01(\tR\x05nonce\"\xd6\x01\n" +
+	"\rFixedJobState\x12\x1d\n" +
 	"\n" +
 	"machine_id\x18\x01 \x01(\tR\tmachineId\x12\x19\n" +
-	"\bjob_name\x18\x02 \x01(\tR\ajobName\x12\x1c\n" +
-	"\trequester\x18\x03 \x01(\tR\trequester\x128\n" +
-	"\x06inputs\x18\x04 \x03(\v2 .workfort.scope.v1.FixedJobInputR\x06inputs\x129\n" +
+	"\bjob_name\x18\x02 \x01(\tR\ajobName\x12\x18\n" +
+	"\aenabled\x18\x03 \x01(\bR\aenabled\x12\x14\n" +
+	"\x05nonce\x18\x04 \x01(\tR\x05nonce\x129\n" +
 	"\n" +
-	"started_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12;\n" +
-	"\vfinished_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12 \n" +
+	"\vdescription\x18\x06 \x01(\tR\vdescription\"\xef\x02\n" +
+	"\vFixedJobRun\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"machine_id\x18\x02 \x01(\tR\tmachineId\x12\x19\n" +
+	"\bjob_name\x18\x03 \x01(\tR\ajobName\x12\x1c\n" +
+	"\trequester\x18\x04 \x01(\tR\trequester\x128\n" +
+	"\x06inputs\x18\x05 \x03(\v2 .workfort.scope.v1.FixedJobInputR\x06inputs\x129\n" +
+	"\n" +
+	"started_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12;\n" +
+	"\vfinished_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"finishedAt\x12\x16\n" +
-	"\x06result\x18\a \x01(\tR\x06result\x12 \n" +
-	"\texit_code\x18\b \x01(\x05H\x00R\bexitCode\x88\x01\x01B\f\n" +
+	"\x06result\x18\b \x01(\tR\x06result\x12 \n" +
+	"\texit_code\x18\t \x01(\x05H\x00R\bexitCode\x88\x01\x01B\f\n" +
 	"\n" +
 	"_exit_code\"9\n" +
 	"\rFixedJobInput\x12\x12\n" +
@@ -328,22 +458,24 @@ func file_workfort_scope_v1_remote_job_proto_rawDescGZIP() []byte {
 	return file_workfort_scope_v1_remote_job_proto_rawDescData
 }
 
-var file_workfort_scope_v1_remote_job_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_workfort_scope_v1_remote_job_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_workfort_scope_v1_remote_job_proto_goTypes = []any{
 	(*RemoteJobDisableStatement)(nil), // 0: workfort.scope.v1.RemoteJobDisableStatement
-	(*FixedJobRun)(nil),               // 1: workfort.scope.v1.FixedJobRun
-	(*FixedJobInput)(nil),             // 2: workfort.scope.v1.FixedJobInput
-	(*timestamppb.Timestamp)(nil),     // 3: google.protobuf.Timestamp
+	(*FixedJobState)(nil),             // 1: workfort.scope.v1.FixedJobState
+	(*FixedJobRun)(nil),               // 2: workfort.scope.v1.FixedJobRun
+	(*FixedJobInput)(nil),             // 3: workfort.scope.v1.FixedJobInput
+	(*timestamppb.Timestamp)(nil),     // 4: google.protobuf.Timestamp
 }
 var file_workfort_scope_v1_remote_job_proto_depIdxs = []int32{
-	2, // 0: workfort.scope.v1.FixedJobRun.inputs:type_name -> workfort.scope.v1.FixedJobInput
-	3, // 1: workfort.scope.v1.FixedJobRun.started_at:type_name -> google.protobuf.Timestamp
-	3, // 2: workfort.scope.v1.FixedJobRun.finished_at:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 0: workfort.scope.v1.FixedJobState.updated_at:type_name -> google.protobuf.Timestamp
+	3, // 1: workfort.scope.v1.FixedJobRun.inputs:type_name -> workfort.scope.v1.FixedJobInput
+	4, // 2: workfort.scope.v1.FixedJobRun.started_at:type_name -> google.protobuf.Timestamp
+	4, // 3: workfort.scope.v1.FixedJobRun.finished_at:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_remote_job_proto_init() }
@@ -351,14 +483,14 @@ func file_workfort_scope_v1_remote_job_proto_init() {
 	if File_workfort_scope_v1_remote_job_proto != nil {
 		return
 	}
-	file_workfort_scope_v1_remote_job_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_scope_v1_remote_job_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_scope_v1_remote_job_proto_rawDesc), len(file_workfort_scope_v1_remote_job_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

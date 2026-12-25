@@ -119,6 +119,9 @@ impl serde::Serialize for FixedJobRun {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
         if !self.machine_id.is_empty() {
             len += 1;
         }
@@ -144,6 +147,9 @@ impl serde::Serialize for FixedJobRun {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("workfort.scope.v1.FixedJobRun", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
         if !self.machine_id.is_empty() {
             struct_ser.serialize_field("machine_id", &self.machine_id)?;
         }
@@ -178,6 +184,7 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
+            "id",
             "machine_id",
             "machineId",
             "job_name",
@@ -195,6 +202,7 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
+            Id,
             MachineId,
             JobName,
             Requester,
@@ -225,6 +233,7 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
                         E: serde::de::Error,
                     {
                         match value {
+                            "id" => Ok(GeneratedField::Id),
                             "machineId" | "machine_id" => Ok(GeneratedField::MachineId),
                             "jobName" | "job_name" => Ok(GeneratedField::JobName),
                             "requester" => Ok(GeneratedField::Requester),
@@ -252,6 +261,7 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
                 where
                     V: serde::de::MapAccess<'de>,
             {
+                let mut id__ = None;
                 let mut machine_id__ = None;
                 let mut job_name__ = None;
                 let mut requester__ = None;
@@ -262,6 +272,12 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
                 let mut exit_code__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::MachineId => {
                             if machine_id__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("machineId"));
@@ -318,6 +334,7 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
                     }
                 }
                 Ok(FixedJobRun {
+                    id: id__.unwrap_or_default(),
                     machine_id: machine_id__.unwrap_or_default(),
                     job_name: job_name__.unwrap_or_default(),
                     requester: requester__.unwrap_or_default(),
@@ -330,6 +347,189 @@ impl<'de> serde::Deserialize<'de> for FixedJobRun {
             }
         }
         deserializer.deserialize_struct("workfort.scope.v1.FixedJobRun", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for FixedJobState {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.machine_id.is_empty() {
+            len += 1;
+        }
+        if !self.job_name.is_empty() {
+            len += 1;
+        }
+        if self.enabled {
+            len += 1;
+        }
+        if !self.nonce.is_empty() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        if !self.description.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.scope.v1.FixedJobState", len)?;
+        if !self.machine_id.is_empty() {
+            struct_ser.serialize_field("machine_id", &self.machine_id)?;
+        }
+        if !self.job_name.is_empty() {
+            struct_ser.serialize_field("job_name", &self.job_name)?;
+        }
+        if self.enabled {
+            struct_ser.serialize_field("enabled", &self.enabled)?;
+        }
+        if !self.nonce.is_empty() {
+            struct_ser.serialize_field("nonce", &self.nonce)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        if !self.description.is_empty() {
+            struct_ser.serialize_field("description", &self.description)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for FixedJobState {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "machine_id",
+            "machineId",
+            "job_name",
+            "jobName",
+            "enabled",
+            "nonce",
+            "updated_at",
+            "updatedAt",
+            "description",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            MachineId,
+            JobName,
+            Enabled,
+            Nonce,
+            UpdatedAt,
+            Description,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "machineId" | "machine_id" => Ok(GeneratedField::MachineId),
+                            "jobName" | "job_name" => Ok(GeneratedField::JobName),
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "nonce" => Ok(GeneratedField::Nonce),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "description" => Ok(GeneratedField::Description),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FixedJobState;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.scope.v1.FixedJobState")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<FixedJobState, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut machine_id__ = None;
+                let mut job_name__ = None;
+                let mut enabled__ = None;
+                let mut nonce__ = None;
+                let mut updated_at__ = None;
+                let mut description__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::MachineId => {
+                            if machine_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("machineId"));
+                            }
+                            machine_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::JobName => {
+                            if job_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("jobName"));
+                            }
+                            job_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Nonce => {
+                            if nonce__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nonce"));
+                            }
+                            nonce__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Description => {
+                            if description__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("description"));
+                            }
+                            description__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(FixedJobState {
+                    machine_id: machine_id__.unwrap_or_default(),
+                    job_name: job_name__.unwrap_or_default(),
+                    enabled: enabled__.unwrap_or_default(),
+                    nonce: nonce__.unwrap_or_default(),
+                    updated_at: updated_at__,
+                    description: description__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.scope.v1.FixedJobState", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for RemoteApprovalRequest {

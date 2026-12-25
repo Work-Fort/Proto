@@ -1,1 +1,1 @@
-{"machine_id":"machine-1","job_name":"cleanup","requester":"agent","started_at":"2026-12-25T04:00:00Z","finished_at":"2026-12-25T04:10:00Z","result":"timed_out"}
+{"id":"run-2","machine_id":"machine-1","job_name":"cleanup","requester":"agent","started_at":"2026-12-25T04:00:00Z","finished_at":"2026-12-25T04:10:00Z","result":"timed_out"}
