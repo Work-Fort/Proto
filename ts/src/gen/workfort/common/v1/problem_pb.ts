@@ -16,7 +16,7 @@ export const file_workfort_common_v1_problem: GenFile = /*@__PURE__*/
 
 /**
  * Problem is the error body of WorkFort REST APIs that answer
- * application/problem+json (RFC 9457): Flow, Hive and Nexus.
+ * application/problem+json (RFC 9457): Armory, Flow, Hive and Nexus.
  *
  * @generated from message workfort.common.v1.Problem
  */
@@ -51,7 +51,7 @@ export type Problem = Message<"workfort.common.v1.Problem"> & {
   instance: string;
 
   /**
-   * One entry per invalid field.
+   * One entry per invalid field, or per other problem in the request.
    *
    * @generated from field: repeated workfort.common.v1.ProblemError errors = 6;
    */
@@ -80,7 +80,8 @@ export const ProblemSchema: GenMessage<Problem> = /*@__PURE__*/
   messageDesc(file_workfort_common_v1_problem, 0);
 
 /**
- * ProblemError is one invalid field of a Problem.
+ * ProblemError is one invalid field, or other problem in the request, of a
+ * Problem.
  *
  * @generated from message workfort.common.v1.ProblemError
  */
@@ -91,7 +92,8 @@ export type ProblemError = Message<"workfort.common.v1.ProblemError"> & {
   message: string;
 
   /**
-   * Where the value is, for example "body.message_id".
+   * Where the value is, for example "body.message_id". Empty if the problem
+   * is not about one field.
    *
    * @generated from field: string location = 2;
    */

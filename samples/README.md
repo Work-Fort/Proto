@@ -457,8 +457,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `armory/v1/list_admins_response.json` | `workfort.armory.v1.ListAdminsResponse` (`GET /api/v1/admin/admins`: an admin from the configuration and one added later) |
 | `armory/v1/list_blocked_publishers_response.json` | `workfort.armory.v1.ListBlockedPublishersResponse` (`GET /api/v1/admin/blocked-publishers`) |
 | `armory/v1/list_audit_log_response.json` | `workfort.armory.v1.ListAuditLogResponse` (`GET /api/v1/admin/audit-log`) |
-| `armory/v1/error_response.json` | `workfort.armory.v1.ErrorResponse` (an invalid submission, with `details`) |
-| `armory/v1/error_response_minimal.json` | `workfort.armory.v1.ErrorResponse` (only `error`) |
+| `armory/v1/problem.json` | `workfort.common.v1.Problem` (an invalid submission: one error about a field and one without `location`) |
+| `armory/v1/problem_minimal.json` | `workfort.common.v1.Problem` (signed out: no `code` or `errors`) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

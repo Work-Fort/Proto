@@ -7,7 +7,7 @@ import "google/protobuf/struct.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
 
 // Problem is the error body of WorkFort REST APIs that answer
-// application/problem+json (RFC 9457): Flow, Hive and Nexus.
+// application/problem+json (RFC 9457): Armory, Flow, Hive and Nexus.
 message Problem {
   string type = 1;
   string title = 2;
@@ -16,7 +16,7 @@ message Problem {
   // Readable explanation, safe to show.
   string detail = 4;
   string instance = 5;
-  // One entry per invalid field.
+  // One entry per invalid field, or per other problem in the request.
   repeated ProblemError errors = 6;
   // Open machine-readable reason (for example Nexus's "capacity_exceeded").
   string code = 7;
@@ -24,10 +24,12 @@ message Problem {
   string check = 8;
 }
 
-// ProblemError is one invalid field of a Problem.
+// ProblemError is one invalid field, or other problem in the request, of a
+// Problem.
 message ProblemError {
   string message = 1;
-  // Where the value is, for example "body.message_id".
+  // Where the value is, for example "body.message_id". Empty if the problem
+  // is not about one field.
   string location = 2;
   // The refused value, as sent.
   google.protobuf.Value value = 3;

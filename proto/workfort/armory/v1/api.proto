@@ -44,8 +44,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks a publisher
 //   GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
 //
-// The DELETE routes take no body. Every route answers an error with
-// ErrorResponse.
+// The DELETE routes take no body.
+//
+// Errors are a workfort.common.v1.Problem (application/problem+json). "code" is
+// an open lowercase value for programs, such as "stale_revision", and is absent
+// if the HTTP status says enough. "errors" has one entry per problem in the
+// request. Its "location" is the path of the value, such as
+// "body.app.container.image", and is absent if the problem is not about one
+// field.
 //
 // The path names the submission or app, and the session names the caller, so no
 // request body repeats them. Request fields that are not optional are required:
@@ -391,24 +397,4 @@ message ListAuditLogResponse {
   uint32 page = 3;
   // Most items on a page, as applied by the server.
   uint32 limit = 4;
-}
-
-// ErrorResponse is the body of every 4xx and 5xx answer of the API.
-message ErrorResponse {
-  // Readable explanation, safe to show.
-  string error = 1;
-  // Open lowercase value for programs, such as "stale_revision". Absent if the
-  // HTTP status says enough.
-  optional string code = 2;
-  // One entry per problem in the request, such as an invalid field.
-  repeated ErrorDetail details = 3;
-}
-
-// ErrorDetail is one problem in a request.
-message ErrorDetail {
-  // Path of the field in the request body, such as "app.container.image".
-  // Absent if the problem is not about one field.
-  optional string field = 1;
-  // Readable explanation, safe to show.
-  string message = 2;
 }

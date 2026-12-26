@@ -2089,127 +2089,6 @@ func (x *ListAuditLogResponse) GetLimit() uint32 {
 	return 0
 }
 
-// ErrorResponse is the body of every 4xx and 5xx answer of the API.
-type ErrorResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Readable explanation, safe to show.
-	Error string `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`
-	// Open lowercase value for programs, such as "stale_revision". Absent if the
-	// HTTP status says enough.
-	Code *string `protobuf:"bytes,2,opt,name=code,proto3,oneof" json:"code,omitempty"`
-	// One entry per problem in the request, such as an invalid field.
-	Details       []*ErrorDetail `protobuf:"bytes,3,rep,name=details,proto3" json:"details,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ErrorResponse) Reset() {
-	*x = ErrorResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ErrorResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ErrorResponse) ProtoMessage() {}
-
-func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ErrorResponse.ProtoReflect.Descriptor instead.
-func (*ErrorResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{31}
-}
-
-func (x *ErrorResponse) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
-func (x *ErrorResponse) GetCode() string {
-	if x != nil && x.Code != nil {
-		return *x.Code
-	}
-	return ""
-}
-
-func (x *ErrorResponse) GetDetails() []*ErrorDetail {
-	if x != nil {
-		return x.Details
-	}
-	return nil
-}
-
-// ErrorDetail is one problem in a request.
-type ErrorDetail struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Path of the field in the request body, such as "app.container.image".
-	// Absent if the problem is not about one field.
-	Field *string `protobuf:"bytes,1,opt,name=field,proto3,oneof" json:"field,omitempty"`
-	// Readable explanation, safe to show.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ErrorDetail) Reset() {
-	*x = ErrorDetail{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ErrorDetail) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ErrorDetail) ProtoMessage() {}
-
-func (x *ErrorDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ErrorDetail.ProtoReflect.Descriptor instead.
-func (*ErrorDetail) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{32}
-}
-
-func (x *ErrorDetail) GetField() string {
-	if x != nil && x.Field != nil {
-		return *x.Field
-	}
-	return ""
-}
-
-func (x *ErrorDetail) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
 var File_workfort_armory_v1_api_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_api_proto_rawDesc = "" +
@@ -2392,16 +2271,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2!.workfort.armory.v1.AuditLogEntryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\"\x82\x01\n" +
-	"\rErrorResponse\x12\x14\n" +
-	"\x05error\x18\x01 \x01(\tR\x05error\x12\x17\n" +
-	"\x04code\x18\x02 \x01(\tH\x00R\x04code\x88\x01\x01\x129\n" +
-	"\adetails\x18\x03 \x03(\v2\x1f.workfort.armory.v1.ErrorDetailR\adetailsB\a\n" +
-	"\x05_code\"L\n" +
-	"\vErrorDetail\x12\x19\n" +
-	"\x05field\x18\x01 \x01(\tH\x00R\x05field\x88\x01\x01\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessageB\b\n" +
-	"\x06_fieldB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
+	"\x05limit\x18\x04 \x01(\rR\x05limitB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
 
 var (
 	file_workfort_armory_v1_api_proto_rawDescOnce sync.Once
@@ -2415,7 +2285,7 @@ func file_workfort_armory_v1_api_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_api_proto_rawDescData
 }
 
-var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_workfort_armory_v1_api_proto_goTypes = []any{
 	(*AppSummary)(nil),                    // 0: workfort.armory.v1.AppSummary
 	(*AppDetail)(nil),                     // 1: workfort.armory.v1.AppDetail
@@ -2448,38 +2318,35 @@ var file_workfort_armory_v1_api_proto_goTypes = []any{
 	(*ListBlockedPublishersResponse)(nil), // 28: workfort.armory.v1.ListBlockedPublishersResponse
 	(*AuditLogEntry)(nil),                 // 29: workfort.armory.v1.AuditLogEntry
 	(*ListAuditLogResponse)(nil),          // 30: workfort.armory.v1.ListAuditLogResponse
-	(*ErrorResponse)(nil),                 // 31: workfort.armory.v1.ErrorResponse
-	(*ErrorDetail)(nil),                   // 32: workfort.armory.v1.ErrorDetail
-	(*CatalogApp)(nil),                    // 33: workfort.armory.v1.CatalogApp
-	(*structpb.Struct)(nil),               // 34: google.protobuf.Struct
+	(*CatalogApp)(nil),                    // 31: workfort.armory.v1.CatalogApp
+	(*structpb.Struct)(nil),               // 32: google.protobuf.Struct
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
-	33, // 0: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
-	33, // 1: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 0: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 1: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
 	0,  // 2: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
 	1,  // 3: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
 	4,  // 4: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
-	33, // 5: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	33, // 6: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	33, // 7: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 5: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 6: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 7: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
 	15, // 8: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
 	17, // 9: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
 	15, // 10: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
 	15, // 11: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
-	33, // 12: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 12: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
 	21, // 13: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
 	22, // 14: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
 	22, // 15: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
 	25, // 16: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
 	27, // 17: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
-	34, // 18: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	32, // 18: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
 	29, // 19: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
-	32, // 20: workfort.armory.v1.ErrorResponse.details:type_name -> workfort.armory.v1.ErrorDetail
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -2493,15 +2360,13 @@ func file_workfort_armory_v1_api_proto_init() {
 	file_workfort_armory_v1_api_proto_msgTypes[9].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[15].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[25].OneofWrappers = []any{}
-	file_workfort_armory_v1_api_proto_msgTypes[31].OneofWrappers = []any{}
-	file_workfort_armory_v1_api_proto_msgTypes[32].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_api_proto_rawDesc), len(file_workfort_armory_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   33,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

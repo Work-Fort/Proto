@@ -1,1 +1,0 @@
-{"error":"The app is not valid","code":"invalid_app","details":[{"field":"app.container.image","message":"Must be pinned to a digest"},{"message":"Only an admin can use a reserved name"}]}

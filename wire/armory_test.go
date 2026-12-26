@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 
 	armoryv1 "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1"
+	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -139,14 +140,14 @@ func armorySamples() map[string]proto.Message {
 			}},
 			Total: 1, Page: 1, Limit: 20,
 		},
-		"armory/v1/error_response.json": &armoryv1.ErrorResponse{
-			Error: "The app is not valid", Code: proto.String("invalid_app"),
-			Details: []*armoryv1.ErrorDetail{
-				{Field: proto.String("app.container.image"), Message: "Must be pinned to a digest"},
+		"armory/v1/problem.json": &commonv1.Problem{
+			Title: "Unprocessable Entity", Status: 422, Detail: "The app is not valid", Code: "invalid_app",
+			Errors: []*commonv1.ProblemError{
+				{Location: "body.app.container.image", Message: "Must be pinned to a digest"},
 				{Message: "Only an admin can use a reserved name"},
 			},
 		},
-		"armory/v1/error_response_minimal.json": &armoryv1.ErrorResponse{Error: "Sign in first"},
+		"armory/v1/problem_minimal.json": &commonv1.Problem{Title: "Unauthorized", Status: 401, Detail: "Sign in first"},
 	}
 }
 

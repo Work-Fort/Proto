@@ -9,7 +9,6 @@ import {
   CatalogSchema,
   CreateSubmissionRequestSchema,
   DelistAppRequestSchema,
-  ErrorResponseSchema,
   GetAdminSubmissionResponseSchema,
   GetAppResponseSchema,
   HealthResponseSchema,
@@ -21,6 +20,7 @@ import {
   ListCategoriesResponseSchema,
   ListMySubmissionsResponseSchema,
   MeResponseSchema,
+  ProblemSchema,
   RejectSubmissionRequestSchema,
   SubmissionResponseSchema,
   TransferAppOwnerRequestSchema,
@@ -113,11 +113,11 @@ describe("review queue", () => {
 });
 
 describe("errors", () => {
-  it("reads details, code and neither", () => {
-    const error = read(ErrorResponseSchema, "samples/armory/v1/error_response.json");
-    expect([error.code, ...error.details.map((d) => d.field)]).toEqual(["invalid_app", "app.container.image", undefined]);
-    const minimal = read(ErrorResponseSchema, "samples/armory/v1/error_response_minimal.json");
-    expect([minimal.code, minimal.details]).toEqual([undefined, []]);
+  it("reads a problem with and without errors", () => {
+    const problem = read(ProblemSchema, "samples/armory/v1/problem.json");
+    expect([problem.status, problem.code, ...problem.errors.map((e) => e.location)]).toEqual([422, "invalid_app", "body.app.container.image", ""]);
+    const minimal = read(ProblemSchema, "samples/armory/v1/problem_minimal.json");
+    expect([minimal.detail, minimal.code, minimal.errors]).toEqual(["Sign in first", "", []]);
   });
 });
 

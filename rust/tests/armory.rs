@@ -4,12 +4,13 @@ use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_value};
 use workfort_proto::workfort::armory::v1::{
     AddAdminRequest, ApproveSubmissionRequest, BlockPublisherRequest, Catalog,
-    CreateSubmissionRequest, DelistAppRequest, ErrorResponse, GetAdminSubmissionResponse,
-    GetAppResponse, HealthResponse, ListAdminSubmissionsResponse, ListAdminsResponse,
-    ListAppsResponse, ListAuditLogResponse, ListBlockedPublishersResponse, ListCategoriesResponse,
+    CreateSubmissionRequest, DelistAppRequest, GetAdminSubmissionResponse, GetAppResponse,
+    HealthResponse, ListAdminSubmissionsResponse, ListAdminsResponse, ListAppsResponse,
+    ListAuditLogResponse, ListBlockedPublishersResponse, ListCategoriesResponse,
     ListMySubmissionsResponse, MeResponse, RejectSubmissionRequest, SubmissionResponse,
     TransferAppOwnerRequest, UpdateSubmissionRequest, UploadIconResponse,
 };
+use workfort_proto::workfort::common::v1::Problem;
 
 /// Reads a file and checks that it is written back unchanged.
 fn read<T: Serialize + DeserializeOwned>(name: &str) -> T {
@@ -121,15 +122,13 @@ fn review_queue() {
 
 #[test]
 fn errors() {
-    let error: ErrorResponse = read("samples/armory/v1/error_response.json");
-    assert_eq!(error.code.as_deref(), Some("invalid_app"));
-    assert_eq!(
-        error.details[0].field.as_deref(),
-        Some("app.container.image")
-    );
-    assert_eq!(error.details[1].field, None);
-    let error: ErrorResponse = read("samples/armory/v1/error_response_minimal.json");
-    assert_eq!((error.code, error.details.len()), (None, 0));
+    let problem: Problem = read("samples/armory/v1/problem.json");
+    assert_eq!((problem.status, problem.code.as_str()), (422, "invalid_app"));
+    assert_eq!(problem.errors[0].location, "body.app.container.image");
+    assert_eq!(problem.errors[1].location, "");
+    let problem: Problem = read("samples/armory/v1/problem_minimal.json");
+    assert_eq!(problem.detail, "Sign in first");
+    assert_eq!((problem.code.as_str(), problem.errors.len()), ("", 0));
 }
 
 #[test]

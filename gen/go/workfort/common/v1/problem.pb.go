@@ -23,7 +23,7 @@ const (
 )
 
 // Problem is the error body of WorkFort REST APIs that answer
-// application/problem+json (RFC 9457): Flow, Hive and Nexus.
+// application/problem+json (RFC 9457): Armory, Flow, Hive and Nexus.
 type Problem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Type  string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
@@ -33,7 +33,7 @@ type Problem struct {
 	// Readable explanation, safe to show.
 	Detail   string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
 	Instance string `protobuf:"bytes,5,opt,name=instance,proto3" json:"instance,omitempty"`
-	// One entry per invalid field.
+	// One entry per invalid field, or per other problem in the request.
 	Errors []*ProblemError `protobuf:"bytes,6,rep,name=errors,proto3" json:"errors,omitempty"`
 	// Open machine-readable reason (for example Nexus's "capacity_exceeded").
 	Code string `protobuf:"bytes,7,opt,name=code,proto3" json:"code,omitempty"`
@@ -129,11 +129,13 @@ func (x *Problem) GetCheck() string {
 	return ""
 }
 
-// ProblemError is one invalid field of a Problem.
+// ProblemError is one invalid field, or other problem in the request, of a
+// Problem.
 type ProblemError struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Message string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
-	// Where the value is, for example "body.message_id".
+	// Where the value is, for example "body.message_id". Empty if the problem
+	// is not about one field.
 	Location string `protobuf:"bytes,2,opt,name=location,proto3" json:"location,omitempty"`
 	// The refused value, as sent.
 	Value         *structpb.Value `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`

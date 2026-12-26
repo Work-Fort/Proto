@@ -201,8 +201,14 @@ pub struct CatalogEnvVar {
 //    DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks a publisher
 //    GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
 //
-// The DELETE routes take no body. Every route answers an error with
-// ErrorResponse.
+// The DELETE routes take no body.
+//
+// Errors are a workfort.common.v1.Problem (application/problem+json). "code" is
+// an open lowercase value for programs, such as "stale_revision", and is absent
+// if the HTTP status says enough. "errors" has one entry per problem in the
+// request. Its "location" is the path of the value, such as
+// "body.app.container.image", and is absent if the problem is not about one
+// field.
 //
 // The path names the submission or app, and the session names the caller, so no
 // request body repeats them. Request fields that are not optional are required:
@@ -651,31 +657,6 @@ pub struct ListAuditLogResponse {
     /// Most items on a page, as applied by the server.
     #[prost(uint32, tag="4")]
     pub limit: u32,
-}
-/// ErrorResponse is the body of every 4xx and 5xx answer of the API.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ErrorResponse {
-    /// Readable explanation, safe to show.
-    #[prost(string, tag="1")]
-    pub error: ::prost::alloc::string::String,
-    /// Open lowercase value for programs, such as "stale_revision". Absent if the
-    /// HTTP status says enough.
-    #[prost(string, optional, tag="2")]
-    pub code: ::core::option::Option<::prost::alloc::string::String>,
-    /// One entry per problem in the request, such as an invalid field.
-    #[prost(message, repeated, tag="3")]
-    pub details: ::prost::alloc::vec::Vec<ErrorDetail>,
-}
-/// ErrorDetail is one problem in a request.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ErrorDetail {
-    /// Path of the field in the request body, such as "app.container.image".
-    /// Absent if the problem is not about one field.
-    #[prost(string, optional, tag="1")]
-    pub field: ::core::option::Option<::prost::alloc::string::String>,
-    /// Readable explanation, safe to show.
-    #[prost(string, tag="2")]
-    pub message: ::prost::alloc::string::String,
 }
 include!("workfort.armory.v1.serde.rs");
 // @@protoc_insertion_point(module)

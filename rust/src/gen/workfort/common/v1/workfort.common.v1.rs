@@ -205,7 +205,7 @@ pub struct NotificationDismissed {
     pub up_to_id: ::prost::alloc::string::String,
 }
 /// Problem is the error body of WorkFort REST APIs that answer
-/// application/problem+json (RFC 9457): Flow, Hive and Nexus.
+/// application/problem+json (RFC 9457): Armory, Flow, Hive and Nexus.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Problem {
     #[prost(string, tag="1")]
@@ -220,7 +220,7 @@ pub struct Problem {
     pub detail: ::prost::alloc::string::String,
     #[prost(string, tag="5")]
     pub instance: ::prost::alloc::string::String,
-    /// One entry per invalid field.
+    /// One entry per invalid field, or per other problem in the request.
     #[prost(message, repeated, tag="6")]
     pub errors: ::prost::alloc::vec::Vec<ProblemError>,
     /// Open machine-readable reason (for example Nexus's "capacity_exceeded").
@@ -230,12 +230,14 @@ pub struct Problem {
     #[prost(string, tag="8")]
     pub check: ::prost::alloc::string::String,
 }
-/// ProblemError is one invalid field of a Problem.
+/// ProblemError is one invalid field, or other problem in the request, of a
+/// Problem.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ProblemError {
     #[prost(string, tag="1")]
     pub message: ::prost::alloc::string::String,
-    /// Where the value is, for example "body.message_id".
+    /// Where the value is, for example "body.message_id". Empty if the problem
+    /// is not about one field.
     #[prost(string, tag="2")]
     pub location: ::prost::alloc::string::String,
     /// The refused value, as sent.
