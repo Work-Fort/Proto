@@ -161,3 +161,5 @@ export * from "./gen/workfort/adjutant/v1/web_search_pb.js";
 export * from "./gen/workfort/scope/v1/sudo_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_job_pb.js";
+export * from "./gen/workfort/armory/v1/catalog_pb.js";
+export * from "./gen/workfort/armory/v1/api_pb.js";

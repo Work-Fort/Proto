@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+import "workfort/armory/v1/catalog.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// Armory's public read API. It needs no sign-in and returns published apps only.
+//
+// REST (Armory):
+//   GET /api/v1/apps?q=&category=&page=&limit=  -> ListAppsResponse
+//   GET /api/v1/apps/{id}                       -> GetAppResponse
+//   GET /api/v1/categories                      -> ListCategoriesResponse
+//   GET /health                                 -> HealthResponse
+//
+// Times are RFC 3339 UTC strings, as in catalog.json. The wire helpers leave
+// out zero counts and empty lists: read a missing one as 0 or empty.
+
+// AppSummary is an app in a list.
+message AppSummary {
+  // The app as in catalog.json.
+  CatalogApp app = 1;
+  // GitHub login of the publisher who owns the app. For display only: a login
+  // can change.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the app was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published app last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// AppDetail is one app on its own page.
+message AppDetail {
+  // The app as in catalog.json.
+  CatalogApp app = 1;
+  // GitHub login of the publisher who owns the app. For display only: a login
+  // can change.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the app was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published app last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// ListAppsResponse is one page of GET /api/v1/apps.
+message ListAppsResponse {
+  repeated AppSummary items = 1;
+  // Apps that match the search, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// GetAppResponse is the response of GET /api/v1/apps/{id}.
+message GetAppResponse {
+  AppDetail app = 1;
+}
+
+// CategorySummary is a category that has published apps.
+message CategorySummary {
+  // The value of CatalogApp.category.
+  string name = 1;
+  // Published apps in the category.
+  uint32 count = 2;
+}
+
+// ListCategoriesResponse is the response of GET /api/v1/categories.
+message ListCategoriesResponse {
+  repeated CategorySummary categories = 1;
+}
+
+// HealthResponse is the response of GET /health.
+message HealthResponse {
+  // Open lowercase value: "ok" when the service works.
+  string status = 1;
+  // Catalog.updated_at: when the catalog last changed.
+  string updated_at = 2 [json_name = "updated_at"];
+}

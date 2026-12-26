@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// The app catalog, catalog.json v1: a frozen contract that installed Scope
+// versions read (https://docs.workfort.dev/app-store). Never rename a key or
+// change its JSON type; json_name keeps the keys snake_case also in encoders
+// that don't use the wire helpers.
+//
+// REST (Armory):
+//   GET /catalog.json  -> Catalog
+//
+// Writers must keep empty lists: Scope refuses a catalog without "apps". The
+// wire helpers leave empty lists out, so write this file with the ProtoJSON
+// option that keeps them: alwaysEmitImplicit with useProtoFieldName in
+// TypeScript, EmitDefaultValues with UseProtoNames in Go. Unset optional fields
+// stay absent with both.
+
+// Catalog is the body of GET /catalog.json.
+message Catalog {
+  // Always 1.
+  uint32 schema_version = 1 [json_name = "schema_version"];
+  // When the catalog last changed, not when it was served: an RFC 3339 UTC
+  // time such as "2026-12-18T00:00:00Z".
+  string updated_at = 2 [json_name = "updated_at"];
+  // The published apps. Always written, also when empty.
+  repeated CatalogApp apps = 3;
+}
+
+// CatalogApp is one published app. Fields that are not optional or repeated
+// are required and not empty.
+message CatalogApp {
+  // Unique in the catalog.
+  string id = 1;
+  // Service slug, ^[a-z0-9][a-z0-9-]*$. Also ServiceManifest.name.
+  string name = 2;
+  // Display name.
+  string label = 3;
+  // Release version, such as "0.1.0".
+  string version = 4;
+  // One line for the catalog card.
+  string tagline = 5;
+  // Full text for the app's page.
+  string description = 6;
+  // Open lowercase value, such as "media" or "productivity".
+  string category = 7;
+  CatalogAuthor author = 8;
+  // SPDX license, such as "Apache-2.0".
+  string license = 9;
+  optional string repo_url = 10 [json_name = "repo_url"];
+  optional string docs_url = 11 [json_name = "docs_url"];
+  optional string icon_url = 12 [json_name = "icon_url"];
+  // Lowest @voidable/ui version the app works with, such as "0.37.0".
+  optional string min_voidable_ui = 13 [json_name = "min_voidable_ui"];
+  // Lowest Scope version the app works with.
+  optional string min_scope_version = 14 [json_name = "min_scope_version"];
+  // Slash commands the app provides, as a preview only. Scope shows at most 16.
+  repeated CatalogCommand commands = 15;
+  CatalogContainer container = 16;
+}
+
+// CatalogAuthor is who publishes an app.
+message CatalogAuthor {
+  string name = 1;
+  optional string url = 2;
+}
+
+// CatalogCommand is a slash command shown on the app's page. Nothing runs it
+// from the catalog.
+message CatalogCommand {
+  // Without the leading "/": ^[a-z][a-z0-9-]{0,31}$.
+  string name = 1;
+  // At most 120 characters.
+  string description = 2;
+  // Arguments, such as "<title>". At most 120 characters.
+  optional string usage = 3;
+}
+
+// CatalogContainer is how to run an app.
+message CatalogContainer {
+  // OCI image pinned to a version tag, a digest or both
+  // ("repo:tag@sha256:..."), never ":latest".
+  string image = 1;
+  // Such as "linux/amd64". At least one.
+  repeated string platforms = 2;
+  // HTTP port in the container, 1 to 65535.
+  uint32 port = 3;
+  // Path of the service manifest. Absent or empty means "/ui/health".
+  string health_path = 4 [json_name = "health_path"];
+  repeated CatalogVolume volumes = 5;
+  repeated CatalogEnvVar env = 6;
+}
+
+// CatalogVolume is a volume or host directory mounted in the container.
+message CatalogVolume {
+  // ^[a-z0-9][a-z0-9_-]*$, unique in the container.
+  string name = 1;
+  // Absolute path in the container.
+  string mount_path = 2 [json_name = "mount_path"];
+  // "data" (a volume the app keeps its data in) or "bind" (a host directory the
+  // operator chooses). A string, not an enum: these are the values on the wire.
+  string kind = 3;
+  // Absent means false.
+  optional bool read_only = 4 [json_name = "read_only"];
+  // For "bind": whether the operator must choose a directory. Absent means
+  // TRUE, so false has to be written; optional makes every encoder do so.
+  optional bool required = 5;
+  string description = 6;
+}
+
+// CatalogEnvVar is an environment variable of the container.
+message CatalogEnvVar {
+  string name = 1;
+  // Whether it needs a value that is not empty. Absent means false.
+  optional bool required = 2;
+  // Default value. May contain ${WORKFORT_OIDC_ISSUER},
+  // ${WORKFORT_OIDC_AUDIENCE} and ${WORKFORT_OIDC_JWKS_URL}.
+  optional string default = 3;
+  // Whether to mask the value and never log it. Absent means false.
+  optional bool secret = 4;
+  // "random32": the installer generates 32 random bytes, written as 64
+  // lowercase hex characters. No other value is allowed.
+  optional string generate = 5;
+  string description = 6;
+}

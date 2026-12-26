@@ -157,6 +157,9 @@ Some hand-written readers would misread the generated form without an error:
   rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
   them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,
   make a key that never expires or clear a setting. Combine must keep the check.
+- **App catalog.** Scope refuses a `catalog.json` without `apps`. The wire helpers
+  leave the empty list out, so Armory must write it with the options named in
+  `workfort/armory/v1/catalog.proto`.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
@@ -217,6 +220,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope's root service ↔ Scope (desktop, phone) | fixed jobs of another machine, carried by Flow: the state of each job, recent runs, and the signed statement that switches a job off | `FixedJobState`, `FixedJobRun`, `RemoteJobDisableStatement` (`scope/v1/remote_job.proto`) | Defined; new here |
 | Scope's root service → Flow | `GET /v1/instances/{id}/events` (server-sent events); `GET /v1/items/{id}/approvals` with signatures | `InstanceItemEvent` (`flow/v1/instance_event.proto`), `WorkItemApproval` with `ApprovalSignature` | Defined; new here |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
+| Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
+| Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
 
