@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package workfort.armory.v1;
 
+import "google/protobuf/struct.proto";
 import "workfort/armory/v1/catalog.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
@@ -14,29 +15,53 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   GET /api/v1/categories                      -> ListCategoriesResponse
 //   GET /health                                 -> HealthResponse
 //
-// Signed-in publishers:
-//   POST /api/v1/submissions       CreateSubmissionRequest -> SubmissionResponse
-//   PUT  /api/v1/submissions/{id}  UpdateSubmissionRequest -> SubmissionResponse
+// The caller's own session, also when signed out:
+//   GET /api/v1/me  -> MeResponse
+//
+// Signed-in publishers, for their own submissions only:
+//   GET  /api/v1/submissions/mine?page=&limit=  -> ListMySubmissionsResponse
+//   GET  /api/v1/submissions/{id}               -> SubmissionResponse
+//   POST /api/v1/submissions                    CreateSubmissionRequest -> SubmissionResponse
+//   PUT  /api/v1/submissions/{id}               UpdateSubmissionRequest -> SubmissionResponse
+//   POST /api/v1/submissions/{id}/withdraw      -> SubmissionResponse
+//   POST /api/v1/icons                          PNG or WebP bytes -> UploadIconResponse
+//
+// Withdrawing takes no body and sets the status to "withdrawn". If the
+// submission is no longer pending, Armory answers 409.
 //
 // Admins:
+//   GET  /api/v1/admin/submissions?status=&page=&limit=  -> ListAdminSubmissionsResponse
+//   GET  /api/v1/admin/submissions/{id}            -> GetAdminSubmissionResponse
 //   POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
 //   POST /api/v1/admin/submissions/{id}/reject     RejectSubmissionRequest -> SubmissionResponse
 //   POST /api/v1/admin/apps/{id}/delist            DelistAppRequest
 //   POST /api/v1/admin/apps/{id}/transfer-owner    TransferAppOwnerRequest
+//   GET  /api/v1/admin/admins?page=&limit=         -> ListAdminsResponse
 //   POST /api/v1/admin/admins                      AddAdminRequest
+//   DELETE /api/v1/admin/admins/{github_user_id}   removes an admin
+//   GET  /api/v1/admin/blocked-publishers?page=&limit=  -> ListBlockedPublishersResponse
 //   POST /api/v1/admin/blocked-publishers          BlockPublisherRequest
+//   DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks a publisher
+//   GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
+//
+// The DELETE routes take no body. Every route answers an error with
+// ErrorResponse.
 //
 // The path names the submission or app, and the session names the caller, so no
 // request body repeats them. Request fields that are not optional are required:
 // Armory refuses a missing, empty or 0 value.
 //
-// A github_user_id is GitHub's numeric user ID, which never changes. It is the
-// only field that identifies a user. As a uint64 it is written as a JSON string
-// ("583231"); readers also accept a number. A github_login is only for display
-// and the audit log: a login can change hands.
+// A github_user_id, or a field ending in _github_id, is GitHub's numeric user
+// ID, which never changes. Only it identifies a user. As a uint64 it is written as a JSON string
+// ("583231"); readers also accept a number. A login is only for display and the
+// audit log: it can change hands.
 //
 // Times are RFC 3339 UTC strings, as in catalog.json. The wire helpers leave
-// out zero counts and empty lists: read a missing one as 0 or empty.
+// out zero counts, false booleans and empty lists: read a missing one as 0,
+// false or empty.
+//
+// Labels, notes, reasons and warnings can hold text a publisher wrote: show
+// them as plain text.
 
 // AppSummary is an app in a list.
 message AppSummary {
@@ -193,9 +218,197 @@ message Submission {
   string created_at = 7 [json_name = "created_at"];
   // When the submission last changed.
   string updated_at = 8 [json_name = "updated_at"];
+  // Who submitted it.
+  uint64 submitter_github_id = 9 [json_name = "submitter_github_id"];
+  // The submitter's login when submitting. For display only.
+  string submitter_github_login = 10 [json_name = "submitter_github_login"];
+  // The icon in that revision, as in CreateSubmissionRequest. An edit has to
+  // send it again to keep the icon.
+  optional string icon_sha256 = 11 [json_name = "icon_sha256"];
 }
 
-// SubmissionResponse is the submission after a change.
+// SubmissionResponse is one submission, as read or after a change.
 message SubmissionResponse {
   Submission submission = 1;
+}
+
+// UserProfile is the signed-in user.
+message UserProfile {
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  string github_login = 2 [json_name = "github_login"];
+  // Whether the user may use the admin routes. For display only: Armory checks
+  // it again on every request.
+  bool is_admin = 3 [json_name = "is_admin"];
+  // Whether the user is blocked from submitting and editing apps.
+  bool is_blocked = 4 [json_name = "is_blocked"];
+}
+
+// MeResponse is the response of GET /api/v1/me.
+message MeResponse {
+  // False when signed out or when the session has expired.
+  bool authenticated = 1;
+  // Set only if authenticated.
+  UserProfile user = 2;
+}
+
+// ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
+// caller's submissions with any status, newest first.
+message ListMySubmissionsResponse {
+  repeated Submission items = 1;
+  // The caller's submissions, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
+// submission.
+message UploadIconResponse {
+  // SHA-256 of the image, as 64 lowercase hex characters.
+  string sha256 = 1;
+  // "png" or "webp", from the image's signature.
+  string ext = 2;
+  // Path on Armory: "/icons/<sha256>.<ext>".
+  string url = 3;
+}
+
+// ReviewWarning is something the admin should check before approving. It does
+// not stop an approval.
+message ReviewWarning {
+  // Open lowercase value, such as "registry_owner_mismatch": the owner in the
+  // image's registry path is not the submitter's login.
+  string code = 1;
+  // Readable explanation.
+  string message = 2;
+}
+
+// AdminSubmissionReview is a submission with what an admin needs to review it.
+message AdminSubmissionReview {
+  // With the app and icon of the latest revision.
+  Submission submission = 1;
+  // The app as published now, to compare with submission.app. Absent if it is
+  // not published: a new app, or a delisted one.
+  CatalogApp published_app = 2 [json_name = "published_app"];
+  // About the latest revision.
+  repeated ReviewWarning warnings = 3;
+}
+
+// ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
+message ListAdminSubmissionsResponse {
+  repeated AdminSubmissionReview items = 1;
+  // Submissions that match the status, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// GetAdminSubmissionResponse is the response of
+// GET /api/v1/admin/submissions/{id}.
+message GetAdminSubmissionResponse {
+  AdminSubmissionReview review = 1;
+}
+
+// AdminEntry is one admin.
+message AdminEntry {
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  // Absent if unknown: Armory's configuration names an admin only by ID.
+  optional string github_login = 2 [json_name = "github_login"];
+  // Whether Armory's configuration makes the user an admin. The API can't
+  // remove such an admin.
+  bool is_bootstrap = 3 [json_name = "is_bootstrap"];
+  // The admin who added this one. Absent for an admin from the configuration.
+  optional uint64 added_by_github_id = 4 [json_name = "added_by_github_id"];
+  // When the admin was added. Absent for an admin from the configuration.
+  optional string created_at = 5 [json_name = "created_at"];
+}
+
+// ListAdminsResponse is one page of GET /api/v1/admin/admins.
+message ListAdminsResponse {
+  repeated AdminEntry items = 1;
+  // Admins on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// BlockedPublisher is a user who may not submit or edit apps.
+message BlockedPublisher {
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  string github_login = 2 [json_name = "github_login"];
+  string reason = 3;
+  // The admin who blocked the user.
+  uint64 blocked_by_github_id = 4 [json_name = "blocked_by_github_id"];
+  // When the user was blocked.
+  string created_at = 5 [json_name = "created_at"];
+}
+
+// ListBlockedPublishersResponse is one page of
+// GET /api/v1/admin/blocked-publishers.
+message ListBlockedPublishersResponse {
+  repeated BlockedPublisher items = 1;
+  // Blocked publishers on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// AuditLogEntry is one admin action. Entries never change.
+message AuditLogEntry {
+  string id = 1;
+  // The admin who acted.
+  uint64 actor_github_id = 2 [json_name = "actor_github_id"];
+  // The admin's login at that time.
+  string actor_github_login = 3 [json_name = "actor_github_login"];
+  // Open lowercase value, such as "approve", "delist" or "transfer_owner".
+  string action = 4;
+  // Open lowercase value: what target_id names, such as "submission", "app" or
+  // "user".
+  string target_type = 5 [json_name = "target_type"];
+  // The submission or app ID, or the GitHub user ID in decimal.
+  string target_id = 6 [json_name = "target_id"];
+  // More about the action, such as the reason. The keys depend on the action.
+  // GitHub user IDs in it are strings.
+  google.protobuf.Struct details = 7;
+  // When it happened.
+  string created_at = 8 [json_name = "created_at"];
+}
+
+// ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
+// first.
+message ListAuditLogResponse {
+  repeated AuditLogEntry items = 1;
+  // Entries on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// ErrorResponse is the body of every 4xx and 5xx answer of the API.
+message ErrorResponse {
+  // Readable explanation, safe to show.
+  string error = 1;
+  // Open lowercase value for programs, such as "stale_revision". Absent if the
+  // HTTP status says enough.
+  optional string code = 2;
+  // One entry per problem in the request, such as an invalid field.
+  repeated ErrorDetail details = 3;
+}
+
+// ErrorDetail is one problem in a request.
+message ErrorDetail {
+  // Path of the field in the request body, such as "app.container.image".
+  // Absent if the problem is not about one field.
+  optional string field = 1;
+  // Readable explanation, safe to show.
+  string message = 2;
 }

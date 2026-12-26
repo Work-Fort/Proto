@@ -9,14 +9,23 @@ import {
   CatalogSchema,
   CreateSubmissionRequestSchema,
   DelistAppRequestSchema,
+  ErrorResponseSchema,
+  GetAdminSubmissionResponseSchema,
   GetAppResponseSchema,
   HealthResponseSchema,
+  ListAdminSubmissionsResponseSchema,
+  ListAdminsResponseSchema,
   ListAppsResponseSchema,
+  ListAuditLogResponseSchema,
+  ListBlockedPublishersResponseSchema,
   ListCategoriesResponseSchema,
+  ListMySubmissionsResponseSchema,
+  MeResponseSchema,
   RejectSubmissionRequestSchema,
   SubmissionResponseSchema,
   TransferAppOwnerRequestSchema,
   UpdateSubmissionRequestSchema,
+  UploadIconResponseSchema,
   fromWireJsonString,
   toWireJson,
 } from "./index.js";
@@ -75,7 +84,40 @@ describe("submissions", () => {
     for (const status of ["pending", "rejected"]) {
       const { submission } = read(SubmissionResponseSchema, `samples/armory/v1/submission_response_${status}.json`);
       expect([submission?.status, submission?.revision]).toEqual([status, 2]);
+      expect([submission?.submitterGithubId, submission?.submitterGithubLogin]).toEqual([583231n, "example-user"]);
     }
+    expect(read(ListMySubmissionsResponseSchema, "samples/armory/v1/list_my_submissions_response.json").items).toHaveLength(1);
+    const icon = read(UploadIconResponseSchema, "samples/armory/v1/upload_icon_response.json");
+    expect(icon.url).toBe(`/icons/${icon.sha256}.${icon.ext}`);
+  });
+});
+
+describe("session", () => {
+  it("reads a user, and an empty object as signed out", () => {
+    const me = read(MeResponseSchema, "samples/armory/v1/me_response.json");
+    expect([me.authenticated, me.user?.githubUserId, me.user?.isAdmin, me.user?.isBlocked]).toEqual([true, 583231n, true, false]);
+    const out = read(MeResponseSchema, "samples/armory/v1/me_response_signed_out.json");
+    expect([out.authenticated, out.user]).toEqual([false, undefined]);
+  });
+});
+
+describe("review queue", () => {
+  it("tells an update from a new app", () => {
+    const list = read(ListAdminSubmissionsResponseSchema, "samples/armory/v1/list_admin_submissions_response.json");
+    expect([list.total, list.page, list.limit]).toEqual([22, 1, 2]);
+    expect(list.items.map((i) => [i.publishedApp?.version, i.warnings.length])).toEqual([["0.1.0", 1], [undefined, 0]]);
+    const { review } = read(GetAdminSubmissionResponseSchema, "samples/armory/v1/get_admin_submission_response.json");
+    expect(review?.submission?.app?.version).toBe("0.2.0");
+    expect(review?.warnings[0]?.code).toBe("registry_owner_mismatch");
+  });
+});
+
+describe("errors", () => {
+  it("reads details, code and neither", () => {
+    const error = read(ErrorResponseSchema, "samples/armory/v1/error_response.json");
+    expect([error.code, ...error.details.map((d) => d.field)]).toEqual(["invalid_app", "app.container.image", undefined]);
+    const minimal = read(ErrorResponseSchema, "samples/armory/v1/error_response_minimal.json");
+    expect([minimal.code, minimal.details]).toEqual([undefined, []]);
   });
 });
 
@@ -85,6 +127,18 @@ describe("administration", () => {
     expect(read(TransferAppOwnerRequestSchema, "samples/armory/v1/transfer_app_owner_request.json").githubUserId).toBe(583231n);
     expect(read(AddAdminRequestSchema, "samples/armory/v1/add_admin_request.json").githubUserId).toBe(583231n);
     expect(read(BlockPublisherRequestSchema, "samples/armory/v1/block_publisher_request.json").githubUserId).toBe(583231n);
+  });
+
+  it("reads every list", () => {
+    const admins = read(ListAdminsResponseSchema, "samples/armory/v1/list_admins_response.json").items;
+    expect(admins.map((a) => [a.isBootstrap, a.githubLogin, a.addedByGithubId])).toEqual([
+      [true, undefined, undefined],
+      [false, "example-user", 1n],
+    ]);
+    const blocked = read(ListBlockedPublishersResponseSchema, "samples/armory/v1/list_blocked_publishers_response.json");
+    expect(blocked.items[0]?.blockedByGithubId).toBe(1n);
+    const log = read(ListAuditLogResponseSchema, "samples/armory/v1/list_audit_log_response.json");
+    expect(log.items[0]?.details).toEqual({ reason: "No longer maintained" });
   });
 
   it("accepts a GitHub user ID as a number, but never a login", () => {
