@@ -433,6 +433,21 @@ that have no generated bindings (Scope's Android parser tests,
 | `scope/v1/fixed_job_run_running.json` | `workfort.scope.v1.FixedJobRun` (the same run, with the same `id`, while still running: no `result`, `finished_at` or `exit_code`) |
 | `scope/v1/fixed_job_run_timed_out.json` | `workfort.scope.v1.FixedJobRun` (stopped at the time limit, no inputs, no `exit_code`) |
 | `scope/v1/fixed_job_run_unknown.json` | `workfort.scope.v1.FixedJobRun` (the root service didn't see the end: no `finished_at` or `exit_code`, but not running, because `result` is there) |
+| `armory/v1/catalog.json` | `workfort.armory.v1.Catalog` (`GET /catalog.json`: the documented v1 example, with slash commands and an image pinned to a digest) |
+| `armory/v1/list_apps_response.json` | `workfort.armory.v1.ListAppsResponse` (`GET /api/v1/apps`, page 2) |
+| `armory/v1/get_app_response.json` | `workfort.armory.v1.GetAppResponse` (`GET /api/v1/apps/{id}`) |
+| `armory/v1/list_categories_response.json` | `workfort.armory.v1.ListCategoriesResponse` (`GET /api/v1/categories`) |
+| `armory/v1/health_response.json` | `workfort.armory.v1.HealthResponse` (`GET /health`) |
+| `armory/v1/create_submission_request.json` | `workfort.armory.v1.CreateSubmissionRequest` (`POST /api/v1/submissions`) |
+| `armory/v1/update_submission_request.json` | `workfort.armory.v1.UpdateSubmissionRequest` (`PUT /api/v1/submissions/{id}`, based on revision 1) |
+| `armory/v1/approve_submission_request.json` | `workfort.armory.v1.ApproveSubmissionRequest` (`POST /api/v1/admin/submissions/{id}/approve`) |
+| `armory/v1/reject_submission_request.json` | `workfort.armory.v1.RejectSubmissionRequest` (`POST /api/v1/admin/submissions/{id}/reject`) |
+| `armory/v1/delist_app_request.json` | `workfort.armory.v1.DelistAppRequest` (`POST /api/v1/admin/apps/{id}/delist`) |
+| `armory/v1/transfer_app_owner_request.json` | `workfort.armory.v1.TransferAppOwnerRequest` (`POST /api/v1/admin/apps/{id}/transfer-owner`) |
+| `armory/v1/add_admin_request.json` | `workfort.armory.v1.AddAdminRequest` (`POST /api/v1/admin/admins`) |
+| `armory/v1/block_publisher_request.json` | `workfort.armory.v1.BlockPublisherRequest` (`POST /api/v1/admin/blocked-publishers`) |
+| `armory/v1/submission_response_pending.json` | `workfort.armory.v1.SubmissionResponse` (revision 2, waiting for review) |
+| `armory/v1/submission_response_rejected.json` | `workfort.armory.v1.SubmissionResponse` (revision 2, rejected with a `review_note`) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is

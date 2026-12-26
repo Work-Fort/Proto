@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+import "workfort/armory/v1/catalog.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// Armory's API.
+//
+// Public: needs no sign-in and returns published apps only.
+//   GET /api/v1/apps?q=&category=&page=&limit=  -> ListAppsResponse
+//   GET /api/v1/apps/{id}                       -> GetAppResponse
+//   GET /api/v1/categories                      -> ListCategoriesResponse
+//   GET /health                                 -> HealthResponse
+//
+// Signed-in publishers:
+//   POST /api/v1/submissions       CreateSubmissionRequest -> SubmissionResponse
+//   PUT  /api/v1/submissions/{id}  UpdateSubmissionRequest -> SubmissionResponse
+//
+// Admins:
+//   POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
+//   POST /api/v1/admin/submissions/{id}/reject     RejectSubmissionRequest -> SubmissionResponse
+//   POST /api/v1/admin/apps/{id}/delist            DelistAppRequest
+//   POST /api/v1/admin/apps/{id}/transfer-owner    TransferAppOwnerRequest
+//   POST /api/v1/admin/admins                      AddAdminRequest
+//   POST /api/v1/admin/blocked-publishers          BlockPublisherRequest
+//
+// The path names the submission or app, and the session names the caller, so no
+// request body repeats them. Request fields that are not optional are required:
+// Armory refuses a missing, empty or 0 value.
+//
+// A github_user_id is GitHub's numeric user ID, which never changes. It is the
+// only field that identifies a user. As a uint64 it is written as a JSON string
+// ("583231"); readers also accept a number. A github_login is only for display
+// and the audit log: a login can change hands.
+//
+// Times are RFC 3339 UTC strings, as in catalog.json. The wire helpers leave
+// out zero counts and empty lists: read a missing one as 0 or empty.
+
+// AppSummary is an app in a list.
+message AppSummary {
+  // The app as in catalog.json.
+  CatalogApp app = 1;
+  // GitHub login of the publisher who owns the app. For display only: a login
+  // can change.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the app was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published app last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// AppDetail is one app on its own page.
+message AppDetail {
+  // The app as in catalog.json.
+  CatalogApp app = 1;
+  // GitHub login of the publisher who owns the app. For display only: a login
+  // can change.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the app was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published app last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// ListAppsResponse is one page of GET /api/v1/apps.
+message ListAppsResponse {
+  repeated AppSummary items = 1;
+  // Apps that match the search, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// GetAppResponse is the response of GET /api/v1/apps/{id}.
+message GetAppResponse {
+  AppDetail app = 1;
+}
+
+// CategorySummary is a category that has published apps.
+message CategorySummary {
+  // The value of CatalogApp.category.
+  string name = 1;
+  // Published apps in the category.
+  uint32 count = 2;
+}
+
+// ListCategoriesResponse is the response of GET /api/v1/categories.
+message ListCategoriesResponse {
+  repeated CategorySummary categories = 1;
+}
+
+// HealthResponse is the response of GET /health.
+message HealthResponse {
+  // Open lowercase value: "ok" when the service works.
+  string status = 1;
+  // Catalog.updated_at: when the catalog last changed.
+  string updated_at = 2 [json_name = "updated_at"];
+}
+
+// CreateSubmissionRequest submits a new app, or a new version of an app the
+// caller owns. It becomes revision 1 of a new submission. A published version
+// stays live until the submission is approved.
+message CreateSubmissionRequest {
+  // The app as it should appear in catalog.json. Leave icon_url unset: Armory
+  // sets it from icon_sha256.
+  CatalogApp app = 1;
+  // SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
+  // Absent means the generic icon.
+  optional string icon_sha256 = 2 [json_name = "icon_sha256"];
+  // Message to the reviewer. Never published.
+  optional string note = 3;
+}
+
+// UpdateSubmissionRequest edits a pending submission by adding a revision. The
+// new revision replaces the last one as a whole: nothing is carried over from
+// it, not even the icon.
+message UpdateSubmissionRequest {
+  // As in CreateSubmissionRequest.
+  CatalogApp app = 1;
+  // As in CreateSubmissionRequest.
+  optional string icon_sha256 = 2 [json_name = "icon_sha256"];
+  // As in CreateSubmissionRequest.
+  optional string note = 3;
+  // The revision the edit is based on. If it is no longer the latest, Armory
+  // answers 409. Absent skips this check.
+  optional uint32 expected_revision = 4 [json_name = "expected_revision"];
+}
+
+// ApproveSubmissionRequest publishes one exact revision.
+message ApproveSubmissionRequest {
+  // The revision the admin reviewed, from 1. If it is not the latest, or the
+  // submission is no longer pending, Armory answers 409 and publishes nothing.
+  uint32 revision = 1;
+  // Message to the publisher.
+  optional string note = 2;
+}
+
+// RejectSubmissionRequest refuses one exact revision.
+message RejectSubmissionRequest {
+  // The revision the admin reviewed, with the same 409 as for an approval.
+  uint32 revision = 1;
+  // Shown to the publisher.
+  string reason = 2;
+}
+
+// DelistAppRequest removes a published app from the catalog. Its name stays
+// with its owner, and installed copies keep running.
+message DelistAppRequest {
+  string reason = 1;
+}
+
+// TransferAppOwnerRequest gives an app to another publisher.
+message TransferAppOwnerRequest {
+  // The new owner.
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  string github_login = 2 [json_name = "github_login"];
+}
+
+// AddAdminRequest makes a user an admin.
+message AddAdminRequest {
+  // The new admin.
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  string github_login = 2 [json_name = "github_login"];
+}
+
+// BlockPublisherRequest stops a user from submitting and editing apps.
+message BlockPublisherRequest {
+  // The publisher to block.
+  uint64 github_user_id = 1 [json_name = "github_user_id"];
+  string github_login = 2 [json_name = "github_login"];
+  string reason = 3;
+}
+
+// Submission is an app waiting for review, or the result of the review.
+message Submission {
+  string id = 1;
+  // "pending", "approved", "rejected" or "withdrawn". An open value: treat an
+  // unknown one as not pending.
+  string status = 2;
+  // The latest revision, from 1. An approval or rejection must name it.
+  uint32 revision = 3;
+  // The app in that revision. icon_url is set if the revision has an icon.
+  CatalogApp app = 4;
+  // The publisher's note on that revision.
+  optional string note = 5;
+  // The note of an approval or the reason of a rejection.
+  optional string review_note = 6 [json_name = "review_note"];
+  // When revision 1 was submitted.
+  string created_at = 7 [json_name = "created_at"];
+  // When the submission last changed.
+  string updated_at = 8 [json_name = "updated_at"];
+}
+
+// SubmissionResponse is the submission after a change.
+message SubmissionResponse {
+  Submission submission = 1;
+}

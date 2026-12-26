@@ -21,6 +21,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.arcade.v1)
         }
     }
+    pub mod armory {
+        // @@protoc_insertion_point(attribute:workfort.armory.v1)
+        pub mod v1 {
+            include!("workfort/armory/v1/workfort.armory.v1.rs");
+            // @@protoc_insertion_point(workfort.armory.v1)
+        }
+    }
     pub mod combine {
         // @@protoc_insertion_point(attribute:workfort.combine.v1)
         pub mod v1 {
