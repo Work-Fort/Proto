@@ -3,11 +3,20 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  AddAdminRequestSchema,
+  ApproveSubmissionRequestSchema,
+  BlockPublisherRequestSchema,
   CatalogSchema,
+  CreateSubmissionRequestSchema,
+  DelistAppRequestSchema,
   GetAppResponseSchema,
   HealthResponseSchema,
   ListAppsResponseSchema,
   ListCategoriesResponseSchema,
+  RejectSubmissionRequestSchema,
+  SubmissionResponseSchema,
+  TransferAppOwnerRequestSchema,
+  UpdateSubmissionRequestSchema,
   fromWireJsonString,
   toWireJson,
 } from "./index.js";
@@ -51,5 +60,35 @@ describe("public API", () => {
     expect(read(GetAppResponseSchema, "samples/armory/v1/get_app_response.json").app?.app?.id).toBe("example-app");
     expect(read(ListCategoriesResponseSchema, "samples/armory/v1/list_categories_response.json").categories).toHaveLength(2);
     expect(read(HealthResponseSchema, "samples/armory/v1/health_response.json").status).toBe("ok");
+  });
+});
+
+describe("submissions", () => {
+  it("reads every body", () => {
+    const created = read(CreateSubmissionRequestSchema, "samples/armory/v1/create_submission_request.json");
+    expect(created.iconSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(created.app?.iconUrl).toBeUndefined();
+    expect(read(UpdateSubmissionRequestSchema, "samples/armory/v1/update_submission_request.json").expectedRevision).toBe(1);
+    expect(read(ApproveSubmissionRequestSchema, "samples/armory/v1/approve_submission_request.json").revision).toBe(2);
+    const rejected = read(RejectSubmissionRequestSchema, "samples/armory/v1/reject_submission_request.json");
+    expect([rejected.revision, rejected.reason]).toEqual([2, "The image is not public"]);
+    for (const status of ["pending", "rejected"]) {
+      const { submission } = read(SubmissionResponseSchema, `samples/armory/v1/submission_response_${status}.json`);
+      expect([submission?.status, submission?.revision]).toEqual([status, 2]);
+    }
+  });
+});
+
+describe("administration", () => {
+  it("reads every request", () => {
+    expect(read(DelistAppRequestSchema, "samples/armory/v1/delist_app_request.json").reason).toBe("No longer maintained");
+    expect(read(TransferAppOwnerRequestSchema, "samples/armory/v1/transfer_app_owner_request.json").githubUserId).toBe(583231n);
+    expect(read(AddAdminRequestSchema, "samples/armory/v1/add_admin_request.json").githubUserId).toBe(583231n);
+    expect(read(BlockPublisherRequestSchema, "samples/armory/v1/block_publisher_request.json").githubUserId).toBe(583231n);
+  });
+
+  it("accepts a GitHub user ID as a number, but never a login", () => {
+    expect(fromWireJsonString(BlockPublisherRequestSchema, '{"github_user_id":583231}').githubUserId).toBe(583231n);
+    expect(() => fromWireJsonString(BlockPublisherRequestSchema, '{"github_user_id":"example-user"}')).toThrow();
   });
 });

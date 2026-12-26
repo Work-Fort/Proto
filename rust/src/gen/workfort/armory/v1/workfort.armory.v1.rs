@@ -164,13 +164,34 @@ pub struct CatalogEnvVar {
     #[prost(string, tag="6")]
     pub description: ::prost::alloc::string::String,
 }
-// Armory's public read API. It needs no sign-in and returns published apps only.
+// Armory's API.
 //
-// REST (Armory):
+// Public: needs no sign-in and returns published apps only.
 //    GET /api/v1/apps?q=&category=&page=&limit=  -> ListAppsResponse
 //    GET /api/v1/apps/{id}                       -> GetAppResponse
 //    GET /api/v1/categories                      -> ListCategoriesResponse
 //    GET /health                                 -> HealthResponse
+//
+// Signed-in publishers:
+//    POST /api/v1/submissions       CreateSubmissionRequest -> SubmissionResponse
+//    PUT  /api/v1/submissions/{id}  UpdateSubmissionRequest -> SubmissionResponse
+//
+// Admins:
+//    POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
+//    POST /api/v1/admin/submissions/{id}/reject     RejectSubmissionRequest -> SubmissionResponse
+//    POST /api/v1/admin/apps/{id}/delist            DelistAppRequest
+//    POST /api/v1/admin/apps/{id}/transfer-owner    TransferAppOwnerRequest
+//    POST /api/v1/admin/admins                      AddAdminRequest
+//    POST /api/v1/admin/blocked-publishers          BlockPublisherRequest
+//
+// The path names the submission or app, and the session names the caller, so no
+// request body repeats them. Request fields that are not optional are required:
+// Armory refuses a missing, empty or 0 value.
+//
+// A github_user_id is GitHub's numeric user ID, which never changes. It is the
+// only field that identifies a user. As a uint64 it is written as a JSON string
+// ("583231"); readers also accept a number. A github_login is only for display
+// and the audit log: a login can change hands.
 //
 // Times are RFC 3339 UTC strings, as in catalog.json. The wire helpers leave
 // out zero counts and empty lists: read a missing one as 0 or empty.
@@ -255,6 +276,133 @@ pub struct HealthResponse {
     /// Catalog.updated_at: when the catalog last changed.
     #[prost(string, tag="2")]
     pub updated_at: ::prost::alloc::string::String,
+}
+/// CreateSubmissionRequest submits a new app, or a new version of an app the
+/// caller owns. It becomes revision 1 of a new submission. A published version
+/// stays live until the submission is approved.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSubmissionRequest {
+    /// The app as it should appear in catalog.json. Leave icon_url unset: Armory
+    /// sets it from icon_sha256.
+    #[prost(message, optional, tag="1")]
+    pub app: ::core::option::Option<CatalogApp>,
+    /// SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
+    /// Absent means the generic icon.
+    #[prost(string, optional, tag="2")]
+    pub icon_sha256: ::core::option::Option<::prost::alloc::string::String>,
+    /// Message to the reviewer. Never published.
+    #[prost(string, optional, tag="3")]
+    pub note: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// UpdateSubmissionRequest edits a pending submission by adding a revision. The
+/// new revision replaces the last one as a whole: nothing is carried over from
+/// it, not even the icon.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateSubmissionRequest {
+    /// As in CreateSubmissionRequest.
+    #[prost(message, optional, tag="1")]
+    pub app: ::core::option::Option<CatalogApp>,
+    /// As in CreateSubmissionRequest.
+    #[prost(string, optional, tag="2")]
+    pub icon_sha256: ::core::option::Option<::prost::alloc::string::String>,
+    /// As in CreateSubmissionRequest.
+    #[prost(string, optional, tag="3")]
+    pub note: ::core::option::Option<::prost::alloc::string::String>,
+    /// The revision the edit is based on. If it is no longer the latest, Armory
+    /// answers 409. Absent skips this check.
+    #[prost(uint32, optional, tag="4")]
+    pub expected_revision: ::core::option::Option<u32>,
+}
+/// ApproveSubmissionRequest publishes one exact revision.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApproveSubmissionRequest {
+    /// The revision the admin reviewed, from 1. If it is not the latest, or the
+    /// submission is no longer pending, Armory answers 409 and publishes nothing.
+    #[prost(uint32, tag="1")]
+    pub revision: u32,
+    /// Message to the publisher.
+    #[prost(string, optional, tag="2")]
+    pub note: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RejectSubmissionRequest refuses one exact revision.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RejectSubmissionRequest {
+    /// The revision the admin reviewed, with the same 409 as for an approval.
+    #[prost(uint32, tag="1")]
+    pub revision: u32,
+    /// Shown to the publisher.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// DelistAppRequest removes a published app from the catalog. Its name stays
+/// with its owner, and installed copies keep running.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelistAppRequest {
+    #[prost(string, tag="1")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// TransferAppOwnerRequest gives an app to another publisher.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TransferAppOwnerRequest {
+    /// The new owner.
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    #[prost(string, tag="2")]
+    pub github_login: ::prost::alloc::string::String,
+}
+/// AddAdminRequest makes a user an admin.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddAdminRequest {
+    /// The new admin.
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    #[prost(string, tag="2")]
+    pub github_login: ::prost::alloc::string::String,
+}
+/// BlockPublisherRequest stops a user from submitting and editing apps.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BlockPublisherRequest {
+    /// The publisher to block.
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    #[prost(string, tag="2")]
+    pub github_login: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// Submission is an app waiting for review, or the result of the review.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Submission {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// "pending", "approved", "rejected" or "withdrawn". An open value: treat an
+    /// unknown one as not pending.
+    #[prost(string, tag="2")]
+    pub status: ::prost::alloc::string::String,
+    /// The latest revision, from 1. An approval or rejection must name it.
+    #[prost(uint32, tag="3")]
+    pub revision: u32,
+    /// The app in that revision. icon_url is set if the revision has an icon.
+    #[prost(message, optional, tag="4")]
+    pub app: ::core::option::Option<CatalogApp>,
+    /// The publisher's note on that revision.
+    #[prost(string, optional, tag="5")]
+    pub note: ::core::option::Option<::prost::alloc::string::String>,
+    /// The note of an approval or the reason of a rejection.
+    #[prost(string, optional, tag="6")]
+    pub review_note: ::core::option::Option<::prost::alloc::string::String>,
+    /// When revision 1 was submitted.
+    #[prost(string, tag="7")]
+    pub created_at: ::prost::alloc::string::String,
+    /// When the submission last changed.
+    #[prost(string, tag="8")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// SubmissionResponse is the submission after a change.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubmissionResponse {
+    #[prost(message, optional, tag="1")]
+    pub submission: ::core::option::Option<Submission>,
 }
 include!("workfort.armory.v1.serde.rs");
 // @@protoc_insertion_point(module)

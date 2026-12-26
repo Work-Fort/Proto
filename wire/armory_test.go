@@ -53,6 +53,9 @@ func armoryApp() *armoryv1.CatalogApp {
 
 func armorySamples() map[string]proto.Message {
 	const created, updated = "2026-12-17T09:30:00Z", "2026-12-18T00:00:00Z"
+	icon := strings.Repeat("89abcdef01234567", 4)
+	submitted := armoryApp()
+	submitted.IconUrl = nil // Armory sets it
 	return map[string]proto.Message{
 		"armory/v1/catalog.json": &armoryv1.Catalog{SchemaVersion: 1, UpdatedAt: updated, Apps: []*armoryv1.CatalogApp{armoryApp()}},
 		"armory/v1/list_apps_response.json": &armoryv1.ListAppsResponse{
@@ -66,6 +69,24 @@ func armorySamples() map[string]proto.Message {
 			Categories: []*armoryv1.CategorySummary{{Name: "media", Count: 3}, {Name: "productivity", Count: 18}},
 		},
 		"armory/v1/health_response.json": &armoryv1.HealthResponse{Status: "ok", UpdatedAt: updated},
+		"armory/v1/create_submission_request.json": &armoryv1.CreateSubmissionRequest{
+			App: submitted, IconSha256: proto.String(icon), Note: proto.String("First release"),
+		},
+		"armory/v1/update_submission_request.json": &armoryv1.UpdateSubmissionRequest{
+			App: submitted, IconSha256: proto.String(icon), Note: proto.String("Pinned the image"), ExpectedRevision: proto.Uint32(1),
+		},
+		"armory/v1/approve_submission_request.json": &armoryv1.ApproveSubmissionRequest{Revision: 2, Note: proto.String("Welcome")},
+		"armory/v1/reject_submission_request.json":  &armoryv1.RejectSubmissionRequest{Revision: 2, Reason: "The image is not public"},
+		"armory/v1/delist_app_request.json":         &armoryv1.DelistAppRequest{Reason: "No longer maintained"},
+		"armory/v1/transfer_app_owner_request.json": &armoryv1.TransferAppOwnerRequest{GithubUserId: 583231, GithubLogin: "example-user"},
+		"armory/v1/add_admin_request.json":          &armoryv1.AddAdminRequest{GithubUserId: 583231, GithubLogin: "example-user"},
+		"armory/v1/block_publisher_request.json":    &armoryv1.BlockPublisherRequest{GithubUserId: 583231, GithubLogin: "example-user", Reason: "Impersonates another publisher"},
+		"armory/v1/submission_response_pending.json": &armoryv1.SubmissionResponse{Submission: &armoryv1.Submission{
+			Id: "sub_1", Status: "pending", Revision: 2, App: armoryApp(), Note: proto.String("Pinned the image"), CreatedAt: created, UpdatedAt: updated,
+		}},
+		"armory/v1/submission_response_rejected.json": &armoryv1.SubmissionResponse{Submission: &armoryv1.Submission{
+			Id: "sub_1", Status: "rejected", Revision: 2, App: armoryApp(), ReviewNote: proto.String("The image is not public"), CreatedAt: created, UpdatedAt: updated,
+		}},
 	}
 }
 
@@ -122,5 +143,22 @@ func TestArmoryCatalogDefaults(t *testing.T) {
 		if !reflect.DeepEqual(got, exp) {
 			t.Errorf("got %s, want %s", raw, want)
 		}
+	}
+}
+
+// A GitHub user ID is written as a string, but a client may send a number.
+func TestArmoryGithubUserID(t *testing.T) {
+	for _, id := range []string{`"583231"`, `583231`} {
+		var req armoryv1.BlockPublisherRequest
+		if err := wire.Unmarshal([]byte(`{"github_user_id":`+id+`}`), &req); err != nil {
+			t.Fatal(err)
+		}
+		if req.GetGithubUserId() != 583231 {
+			t.Errorf("github_user_id %s reads as %d", id, req.GetGithubUserId())
+		}
+	}
+	var req armoryv1.BlockPublisherRequest
+	if err := wire.Unmarshal([]byte(`{"github_user_id":"example-user"}`), &req); err == nil {
+		t.Error("a login passes as github_user_id")
 	}
 }
