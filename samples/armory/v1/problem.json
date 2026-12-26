@@ -1,0 +1,1 @@
+{"title":"Unprocessable Entity","status":422,"detail":"The app is not valid","errors":[{"message":"Must be pinned to a digest","location":"body.app.container.image"},{"message":"Only an admin can use a reserved name"}],"code":"invalid_app"}

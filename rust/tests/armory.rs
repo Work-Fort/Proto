@@ -4,10 +4,13 @@ use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_value};
 use workfort_proto::workfort::armory::v1::{
     AddAdminRequest, ApproveSubmissionRequest, BlockPublisherRequest, Catalog,
-    CreateSubmissionRequest, DelistAppRequest, GetAppResponse, HealthResponse, ListAppsResponse,
-    ListCategoriesResponse, RejectSubmissionRequest, SubmissionResponse, TransferAppOwnerRequest,
-    UpdateSubmissionRequest,
+    CreateSubmissionRequest, DelistAppRequest, GetAdminSubmissionResponse, GetAppResponse,
+    HealthResponse, ListAdminSubmissionsResponse, ListAdminsResponse, ListAppsResponse,
+    ListAuditLogResponse, ListBlockedPublishersResponse, ListCategoriesResponse,
+    ListMySubmissionsResponse, MeResponse, RejectSubmissionRequest, SubmissionResponse,
+    TransferAppOwnerRequest, UpdateSubmissionRequest, UploadIconResponse,
 };
+use workfort_proto::workfort::common::v1::Problem;
 
 /// Reads a file and checks that it is written back unchanged.
 fn read<T: Serialize + DeserializeOwned>(name: &str) -> T {
@@ -80,7 +83,52 @@ fn submissions() {
             (submission.status.as_str(), submission.revision),
             (status, 2)
         );
+        assert_eq!(submission.submitter_github_id, 583231);
     }
+    let mine: ListMySubmissionsResponse =
+        read("samples/armory/v1/list_my_submissions_response.json");
+    assert_eq!(mine.items[0].submitter_github_login, "example-user");
+    let icon: UploadIconResponse = read("samples/armory/v1/upload_icon_response.json");
+    assert_eq!(icon.url, format!("/icons/{}.{}", icon.sha256, icon.ext));
+}
+
+#[test]
+fn session() {
+    let me: MeResponse = read("samples/armory/v1/me_response.json");
+    assert!(me.authenticated);
+    let user = me.user.unwrap();
+    assert_eq!(
+        (user.github_user_id, user.is_admin, user.is_blocked),
+        (583231, true, false)
+    );
+    let me: MeResponse = read("samples/armory/v1/me_response_signed_out.json");
+    assert_eq!((me.authenticated, me.user), (false, None));
+}
+
+#[test]
+fn review_queue() {
+    let list: ListAdminSubmissionsResponse =
+        read("samples/armory/v1/list_admin_submissions_response.json");
+    assert_eq!((list.total, list.page, list.limit), (22, 1, 2));
+    assert_eq!(list.items[1].published_app, None);
+    assert!(list.items[1].warnings.is_empty());
+    let one: GetAdminSubmissionResponse =
+        read("samples/armory/v1/get_admin_submission_response.json");
+    let review = one.review.unwrap();
+    assert_eq!(review.warnings[0].code, "registry_owner_mismatch");
+    assert_eq!(review.published_app.unwrap().version, "0.1.0");
+    assert_eq!(review.submission.unwrap().app.unwrap().version, "0.2.0");
+}
+
+#[test]
+fn errors() {
+    let problem: Problem = read("samples/armory/v1/problem.json");
+    assert_eq!((problem.status, problem.code.as_str()), (422, "invalid_app"));
+    assert_eq!(problem.errors[0].location, "body.app.container.image");
+    assert_eq!(problem.errors[1].location, "");
+    let problem: Problem = read("samples/armory/v1/problem_minimal.json");
+    assert_eq!(problem.detail, "Sign in first");
+    assert_eq!((problem.code.as_str(), problem.errors.len()), ("", 0));
 }
 
 #[test]
@@ -94,6 +142,17 @@ fn administration() {
     assert_eq!(admin.github_user_id, 583231);
     let block: BlockPublisherRequest = read("samples/armory/v1/block_publisher_request.json");
     assert_eq!(block.github_user_id, 583231);
+
+    let admins: ListAdminsResponse = read("samples/armory/v1/list_admins_response.json");
+    assert!(admins.items[0].is_bootstrap);
+    assert_eq!(admins.items[0].github_login, None);
+    assert_eq!(admins.items[1].added_by_github_id, Some(1));
+    let blocked: ListBlockedPublishersResponse =
+        read("samples/armory/v1/list_blocked_publishers_response.json");
+    assert_eq!(blocked.items[0].blocked_by_github_id, 1);
+    let log: ListAuditLogResponse = read("samples/armory/v1/list_audit_log_response.json");
+    assert_eq!(log.items[0].action, "delist");
+    assert!(log.items[0].details.is_some());
 
     // Clients may send the ID as a number, but never a login in its place.
     let block: BlockPublisherRequest = from_wire_json(r#"{"github_user_id":583231}"#).unwrap();

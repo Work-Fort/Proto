@@ -172,29 +172,59 @@ pub struct CatalogEnvVar {
 //    GET /api/v1/categories                      -> ListCategoriesResponse
 //    GET /health                                 -> HealthResponse
 //
-// Signed-in publishers:
-//    POST /api/v1/submissions       CreateSubmissionRequest -> SubmissionResponse
-//    PUT  /api/v1/submissions/{id}  UpdateSubmissionRequest -> SubmissionResponse
+// The caller's own session, also when signed out:
+//    GET /api/v1/me  -> MeResponse
+//
+// Signed-in publishers, for their own submissions only:
+//    GET  /api/v1/submissions/mine?page=&limit=  -> ListMySubmissionsResponse
+//    GET  /api/v1/submissions/{id}               -> SubmissionResponse
+//    POST /api/v1/submissions                    CreateSubmissionRequest -> SubmissionResponse
+//    PUT  /api/v1/submissions/{id}               UpdateSubmissionRequest -> SubmissionResponse
+//    POST /api/v1/submissions/{id}/withdraw      -> SubmissionResponse
+//    POST /api/v1/icons                          PNG or WebP bytes -> UploadIconResponse
+//
+// Withdrawing takes no body and sets the status to "withdrawn". If the
+// submission is no longer pending, Armory answers 409.
 //
 // Admins:
+//    GET  /api/v1/admin/submissions?status=&page=&limit=  -> ListAdminSubmissionsResponse
+//    GET  /api/v1/admin/submissions/{id}            -> GetAdminSubmissionResponse
 //    POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
 //    POST /api/v1/admin/submissions/{id}/reject     RejectSubmissionRequest -> SubmissionResponse
 //    POST /api/v1/admin/apps/{id}/delist            DelistAppRequest
 //    POST /api/v1/admin/apps/{id}/transfer-owner    TransferAppOwnerRequest
+//    GET  /api/v1/admin/admins?page=&limit=         -> ListAdminsResponse
 //    POST /api/v1/admin/admins                      AddAdminRequest
+//    DELETE /api/v1/admin/admins/{github_user_id}   removes an admin
+//    GET  /api/v1/admin/blocked-publishers?page=&limit=  -> ListBlockedPublishersResponse
 //    POST /api/v1/admin/blocked-publishers          BlockPublisherRequest
+//    DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks a publisher
+//    GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
+//
+// The DELETE routes take no body.
+//
+// Errors are a workfort.common.v1.Problem (application/problem+json). "code" is
+// an open lowercase value for programs, such as "stale_revision", and is absent
+// if the HTTP status says enough. "errors" has one entry per problem in the
+// request. Its "location" is the path of the value, such as
+// "body.app.container.image", and is absent if the problem is not about one
+// field.
 //
 // The path names the submission or app, and the session names the caller, so no
 // request body repeats them. Request fields that are not optional are required:
 // Armory refuses a missing, empty or 0 value.
 //
-// A github_user_id is GitHub's numeric user ID, which never changes. It is the
-// only field that identifies a user. As a uint64 it is written as a JSON string
-// ("583231"); readers also accept a number. A github_login is only for display
-// and the audit log: a login can change hands.
+// A github_user_id, or a field ending in _github_id, is GitHub's numeric user
+// ID, which never changes. Only it identifies a user. As a uint64 it is written as a JSON string
+// ("583231"); readers also accept a number. A login is only for display and the
+// audit log: it can change hands.
 //
 // Times are RFC 3339 UTC strings, as in catalog.json. The wire helpers leave
-// out zero counts and empty lists: read a missing one as 0 or empty.
+// out zero counts, false booleans and empty lists: read a missing one as 0,
+// false or empty.
+//
+// Labels, notes, reasons and warnings can hold text a publisher wrote: show
+// them as plain text.
 
 /// AppSummary is an app in a list.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -397,12 +427,236 @@ pub struct Submission {
     /// When the submission last changed.
     #[prost(string, tag="8")]
     pub updated_at: ::prost::alloc::string::String,
+    /// Who submitted it.
+    #[prost(uint64, tag="9")]
+    pub submitter_github_id: u64,
+    /// The submitter's login when submitting. For display only.
+    #[prost(string, tag="10")]
+    pub submitter_github_login: ::prost::alloc::string::String,
+    /// The icon in that revision, as in CreateSubmissionRequest. An edit has to
+    /// send it again to keep the icon.
+    #[prost(string, optional, tag="11")]
+    pub icon_sha256: ::core::option::Option<::prost::alloc::string::String>,
 }
-/// SubmissionResponse is the submission after a change.
+/// SubmissionResponse is one submission, as read or after a change.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmissionResponse {
     #[prost(message, optional, tag="1")]
     pub submission: ::core::option::Option<Submission>,
+}
+/// UserProfile is the signed-in user.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UserProfile {
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    #[prost(string, tag="2")]
+    pub github_login: ::prost::alloc::string::String,
+    /// Whether the user may use the admin routes. For display only: Armory checks
+    /// it again on every request.
+    #[prost(bool, tag="3")]
+    pub is_admin: bool,
+    /// Whether the user is blocked from submitting and editing apps.
+    #[prost(bool, tag="4")]
+    pub is_blocked: bool,
+}
+/// MeResponse is the response of GET /api/v1/me.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MeResponse {
+    /// False when signed out or when the session has expired.
+    #[prost(bool, tag="1")]
+    pub authenticated: bool,
+    /// Set only if authenticated.
+    #[prost(message, optional, tag="2")]
+    pub user: ::core::option::Option<UserProfile>,
+}
+/// ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
+/// caller's submissions with any status, newest first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMySubmissionsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<Submission>,
+    /// The caller's submissions, on all pages.
+    #[prost(uint32, tag="2")]
+    pub total: u32,
+    /// This page, from 1.
+    #[prost(uint32, tag="3")]
+    pub page: u32,
+    /// Most items on a page, as applied by the server.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+}
+/// UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
+/// submission.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadIconResponse {
+    /// SHA-256 of the image, as 64 lowercase hex characters.
+    #[prost(string, tag="1")]
+    pub sha256: ::prost::alloc::string::String,
+    /// "png" or "webp", from the image's signature.
+    #[prost(string, tag="2")]
+    pub ext: ::prost::alloc::string::String,
+    /// Path on Armory: "/icons/<sha256>.<ext>".
+    #[prost(string, tag="3")]
+    pub url: ::prost::alloc::string::String,
+}
+/// ReviewWarning is something the admin should check before approving. It does
+/// not stop an approval.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReviewWarning {
+    /// Open lowercase value, such as "registry_owner_mismatch": the owner in the
+    /// image's registry path is not the submitter's login.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Readable explanation.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+}
+/// AdminSubmissionReview is a submission with what an admin needs to review it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AdminSubmissionReview {
+    /// With the app and icon of the latest revision.
+    #[prost(message, optional, tag="1")]
+    pub submission: ::core::option::Option<Submission>,
+    /// The app as published now, to compare with submission.app. Absent if it is
+    /// not published: a new app, or a delisted one.
+    #[prost(message, optional, tag="2")]
+    pub published_app: ::core::option::Option<CatalogApp>,
+    /// About the latest revision.
+    #[prost(message, repeated, tag="3")]
+    pub warnings: ::prost::alloc::vec::Vec<ReviewWarning>,
+}
+/// ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAdminSubmissionsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<AdminSubmissionReview>,
+    /// Submissions that match the status, on all pages.
+    #[prost(uint32, tag="2")]
+    pub total: u32,
+    /// This page, from 1.
+    #[prost(uint32, tag="3")]
+    pub page: u32,
+    /// Most items on a page, as applied by the server.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+}
+/// GetAdminSubmissionResponse is the response of
+/// GET /api/v1/admin/submissions/{id}.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetAdminSubmissionResponse {
+    #[prost(message, optional, tag="1")]
+    pub review: ::core::option::Option<AdminSubmissionReview>,
+}
+/// AdminEntry is one admin.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AdminEntry {
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    /// Absent if unknown: Armory's configuration names an admin only by ID.
+    #[prost(string, optional, tag="2")]
+    pub github_login: ::core::option::Option<::prost::alloc::string::String>,
+    /// Whether Armory's configuration makes the user an admin. The API can't
+    /// remove such an admin.
+    #[prost(bool, tag="3")]
+    pub is_bootstrap: bool,
+    /// The admin who added this one. Absent for an admin from the configuration.
+    #[prost(uint64, optional, tag="4")]
+    pub added_by_github_id: ::core::option::Option<u64>,
+    /// When the admin was added. Absent for an admin from the configuration.
+    #[prost(string, optional, tag="5")]
+    pub created_at: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// ListAdminsResponse is one page of GET /api/v1/admin/admins.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAdminsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<AdminEntry>,
+    /// Admins on all pages.
+    #[prost(uint32, tag="2")]
+    pub total: u32,
+    /// This page, from 1.
+    #[prost(uint32, tag="3")]
+    pub page: u32,
+    /// Most items on a page, as applied by the server.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+}
+/// BlockedPublisher is a user who may not submit or edit apps.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BlockedPublisher {
+    #[prost(uint64, tag="1")]
+    pub github_user_id: u64,
+    #[prost(string, tag="2")]
+    pub github_login: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+    /// The admin who blocked the user.
+    #[prost(uint64, tag="4")]
+    pub blocked_by_github_id: u64,
+    /// When the user was blocked.
+    #[prost(string, tag="5")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListBlockedPublishersResponse is one page of
+/// GET /api/v1/admin/blocked-publishers.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBlockedPublishersResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<BlockedPublisher>,
+    /// Blocked publishers on all pages.
+    #[prost(uint32, tag="2")]
+    pub total: u32,
+    /// This page, from 1.
+    #[prost(uint32, tag="3")]
+    pub page: u32,
+    /// Most items on a page, as applied by the server.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+}
+/// AuditLogEntry is one admin action. Entries never change.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditLogEntry {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// The admin who acted.
+    #[prost(uint64, tag="2")]
+    pub actor_github_id: u64,
+    /// The admin's login at that time.
+    #[prost(string, tag="3")]
+    pub actor_github_login: ::prost::alloc::string::String,
+    /// Open lowercase value, such as "approve", "delist" or "transfer_owner".
+    #[prost(string, tag="4")]
+    pub action: ::prost::alloc::string::String,
+    /// Open lowercase value: what target_id names, such as "submission", "app" or
+    /// "user".
+    #[prost(string, tag="5")]
+    pub target_type: ::prost::alloc::string::String,
+    /// The submission or app ID, or the GitHub user ID in decimal.
+    #[prost(string, tag="6")]
+    pub target_id: ::prost::alloc::string::String,
+    /// More about the action, such as the reason. The keys depend on the action.
+    /// GitHub user IDs in it are strings.
+    #[prost(message, optional, tag="7")]
+    pub details: ::core::option::Option<::pbjson_types::Struct>,
+    /// When it happened.
+    #[prost(string, tag="8")]
+    pub created_at: ::prost::alloc::string::String,
+}
+/// ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
+/// first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAuditLogResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<AuditLogEntry>,
+    /// Entries on all pages.
+    #[prost(uint32, tag="2")]
+    pub total: u32,
+    /// This page, from 1.
+    #[prost(uint32, tag="3")]
+    pub page: u32,
+    /// Most items on a page, as applied by the server.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
 }
 include!("workfort.armory.v1.serde.rs");
 // @@protoc_insertion_point(module)

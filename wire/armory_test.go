@@ -9,8 +9,10 @@ import (
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 
 	armoryv1 "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1"
+	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -56,6 +58,22 @@ func armorySamples() map[string]proto.Message {
 	icon := strings.Repeat("89abcdef01234567", 4)
 	submitted := armoryApp()
 	submitted.IconUrl = nil // Armory sets it
+	review := &armoryv1.AdminSubmissionReview{
+		Submission: &armoryv1.Submission{
+			Id: "sub_2", Status: "pending", Revision: 1, App: armoryApp(), CreatedAt: updated, UpdatedAt: updated,
+			SubmitterGithubId: 583231, SubmitterGithubLogin: "example-user", IconSha256: proto.String(icon),
+		},
+		PublishedApp: armoryApp(),
+		Warnings: []*armoryv1.ReviewWarning{{
+			Code: "registry_owner_mismatch", Message: "The image belongs to example-org, but example-user submitted it",
+		}},
+	}
+	review.Submission.App.Version = "0.2.0"
+	review.Submission.App.Container.Image = "ghcr.io/example-org/example-app:0.2.0@sha256:" + strings.Repeat("fedcba9876543210", 4)
+	newApp := &armoryv1.AdminSubmissionReview{Submission: &armoryv1.Submission{
+		Id: "sub_1", Status: "pending", Revision: 2, App: submitted, CreatedAt: created, UpdatedAt: updated,
+		SubmitterGithubId: 583231, SubmitterGithubLogin: "example-user",
+	}}
 	return map[string]proto.Message{
 		"armory/v1/catalog.json": &armoryv1.Catalog{SchemaVersion: 1, UpdatedAt: updated, Apps: []*armoryv1.CatalogApp{armoryApp()}},
 		"armory/v1/list_apps_response.json": &armoryv1.ListAppsResponse{
@@ -83,10 +101,53 @@ func armorySamples() map[string]proto.Message {
 		"armory/v1/block_publisher_request.json":    &armoryv1.BlockPublisherRequest{GithubUserId: 583231, GithubLogin: "example-user", Reason: "Impersonates another publisher"},
 		"armory/v1/submission_response_pending.json": &armoryv1.SubmissionResponse{Submission: &armoryv1.Submission{
 			Id: "sub_1", Status: "pending", Revision: 2, App: armoryApp(), Note: proto.String("Pinned the image"), CreatedAt: created, UpdatedAt: updated,
+			SubmitterGithubId: 583231, SubmitterGithubLogin: "example-user", IconSha256: proto.String(icon),
 		}},
 		"armory/v1/submission_response_rejected.json": &armoryv1.SubmissionResponse{Submission: &armoryv1.Submission{
 			Id: "sub_1", Status: "rejected", Revision: 2, App: armoryApp(), ReviewNote: proto.String("The image is not public"), CreatedAt: created, UpdatedAt: updated,
+			SubmitterGithubId: 583231, SubmitterGithubLogin: "example-user",
 		}},
+		"armory/v1/me_response.json": &armoryv1.MeResponse{
+			Authenticated: true, User: &armoryv1.UserProfile{GithubUserId: 583231, GithubLogin: "example-user", IsAdmin: true},
+		},
+		"armory/v1/me_response_signed_out.json": &armoryv1.MeResponse{},
+		"armory/v1/list_my_submissions_response.json": &armoryv1.ListMySubmissionsResponse{
+			Items: []*armoryv1.Submission{review.Submission}, Total: 1, Page: 1, Limit: 20,
+		},
+		"armory/v1/upload_icon_response.json": &armoryv1.UploadIconResponse{Sha256: icon, Ext: "png", Url: "/icons/" + icon + ".png"},
+		"armory/v1/list_admin_submissions_response.json": &armoryv1.ListAdminSubmissionsResponse{
+			Items: []*armoryv1.AdminSubmissionReview{review, newApp}, Total: 22, Page: 1, Limit: 2,
+		},
+		"armory/v1/get_admin_submission_response.json": &armoryv1.GetAdminSubmissionResponse{Review: review},
+		"armory/v1/list_admins_response.json": &armoryv1.ListAdminsResponse{
+			Items: []*armoryv1.AdminEntry{
+				{GithubUserId: 1, IsBootstrap: true},
+				{GithubUserId: 583231, GithubLogin: proto.String("example-user"), AddedByGithubId: proto.Uint64(1), CreatedAt: proto.String(created)},
+			},
+			Total: 2, Page: 1, Limit: 20,
+		},
+		"armory/v1/list_blocked_publishers_response.json": &armoryv1.ListBlockedPublishersResponse{
+			Items: []*armoryv1.BlockedPublisher{{
+				GithubUserId: 583231, GithubLogin: "example-user", Reason: "Impersonates another publisher", BlockedByGithubId: 1, CreatedAt: created,
+			}},
+			Total: 1, Page: 1, Limit: 20,
+		},
+		"armory/v1/list_audit_log_response.json": &armoryv1.ListAuditLogResponse{
+			Items: []*armoryv1.AuditLogEntry{{
+				Id: "aud_1", ActorGithubId: 1, ActorGithubLogin: "example-admin", Action: "delist", TargetType: "app", TargetId: "example-app",
+				Details:   &structpb.Struct{Fields: map[string]*structpb.Value{"reason": structpb.NewStringValue("No longer maintained")}},
+				CreatedAt: updated,
+			}},
+			Total: 1, Page: 1, Limit: 20,
+		},
+		"armory/v1/problem.json": &commonv1.Problem{
+			Title: "Unprocessable Entity", Status: 422, Detail: "The app is not valid", Code: "invalid_app",
+			Errors: []*commonv1.ProblemError{
+				{Location: "body.app.container.image", Message: "Must be pinned to a digest"},
+				{Message: "Only an admin can use a reserved name"},
+			},
+		},
+		"armory/v1/problem_minimal.json": &commonv1.Problem{Title: "Unauthorized", Status: 401, Detail: "Sign in first"},
 	}
 }
 

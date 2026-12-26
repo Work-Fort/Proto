@@ -4,15 +4,16 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_google_protobuf_struct } from "@bufbuild/protobuf/wkt";
 import type { CatalogApp } from "./catalog_pb.js";
 import { file_workfort_armory_v1_catalog } from "./catalog_pb.js";
-import type { Message } from "@bufbuild/protobuf";
+import type { JsonObject, Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/armory/v1/api.proto.
  */
 export const file_workfort_armory_v1_api: GenFile = /*@__PURE__*/
-  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCIuCg9DYXRlZ29yeVN1bW1hcnkSDAoEbmFtZRgBIAEoCRINCgVjb3VudBgCIAEoDSJRChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEjcKCmNhdGVnb3JpZXMYASADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0ZWdvcnlTdW1tYXJ5IkAKDkhlYWx0aFJlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCRIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0IpkBChdDcmVhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlIuIBChdVcGRhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQESMQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKA1IAlIRZXhwZWN0ZWRfcmV2aXNpb26IAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlQhQKEl9leHBlY3RlZF9yZXZpc2lvbiJIChhBcHByb3ZlU3VibWlzc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKA0SEQoEbm90ZRgCIAEoCUgAiAEBQgcKBV9ub3RlIjsKF1JlamVjdFN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEg4KBnJlYXNvbhgCIAEoCSIiChBEZWxpc3RBcHBSZXF1ZXN0Eg4KBnJlYXNvbhgBIAEoCSJlChdUcmFuc2ZlckFwcE93bmVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4iXQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbiJzChVCbG9ja1B1Ymxpc2hlclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCSL6AQoKU3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SKwoDYXBwGAQgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASEQoEbm90ZRgFIAEoCUgAiAEBEiUKC3Jldmlld19ub3RlGAYgASgJSAFSC3Jldmlld19ub3RliAEBEh4KCmNyZWF0ZWRfYXQYByABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgIIAEoCVIKdXBkYXRlZF9hdEIHCgVfbm90ZUIOCgxfcmV2aWV3X25vdGUiSAoSU3VibWlzc2lvblJlc3BvbnNlEjIKCnN1Ym1pc3Npb24YASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuU3VibWlzc2lvbkI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM", [file_workfort_armory_v1_catalog]);
+  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCIuCg9DYXRlZ29yeVN1bW1hcnkSDAoEbmFtZRgBIAEoCRINCgVjb3VudBgCIAEoDSJRChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEjcKCmNhdGVnb3JpZXMYASADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0ZWdvcnlTdW1tYXJ5IkAKDkhlYWx0aFJlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCRIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0IpkBChdDcmVhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlIuIBChdVcGRhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQESMQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKA1IAlIRZXhwZWN0ZWRfcmV2aXNpb26IAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlQhQKEl9leHBlY3RlZF9yZXZpc2lvbiJIChhBcHByb3ZlU3VibWlzc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKA0SEQoEbm90ZRgCIAEoCUgAiAEBQgcKBV9ub3RlIjsKF1JlamVjdFN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEg4KBnJlYXNvbhgCIAEoCSIiChBEZWxpc3RBcHBSZXF1ZXN0Eg4KBnJlYXNvbhgBIAEoCSJlChdUcmFuc2ZlckFwcE93bmVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4iXQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbiJzChVCbG9ja1B1Ymxpc2hlclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCSKbAwoKU3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SKwoDYXBwGAQgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASEQoEbm90ZRgFIAEoCUgAiAEBEiUKC3Jldmlld19ub3RlGAYgASgJSAFSC3Jldmlld19ub3RliAEBEh4KCmNyZWF0ZWRfYXQYByABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgIIAEoCVIKdXBkYXRlZF9hdBIwChNzdWJtaXR0ZXJfZ2l0aHViX2lkGAkgASgEUhNzdWJtaXR0ZXJfZ2l0aHViX2lkEjYKFnN1Ym1pdHRlcl9naXRodWJfbG9naW4YCiABKAlSFnN1Ym1pdHRlcl9naXRodWJfbG9naW4SJQoLaWNvbl9zaGEyNTYYCyABKAlIAlILaWNvbl9zaGEyNTaIAQFCBwoFX25vdGVCDgoMX3Jldmlld19ub3RlQg4KDF9pY29uX3NoYTI1NiJIChJTdWJtaXNzaW9uUmVzcG9uc2USMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uIpUBCgtVc2VyUHJvZmlsZRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SGgoIaXNfYWRtaW4YAyABKAhSCGlzX2FkbWluEh4KCmlzX2Jsb2NrZWQYBCABKAhSCmlzX2Jsb2NrZWQiUgoKTWVSZXNwb25zZRIVCg1hdXRoZW50aWNhdGVkGAEgASgIEi0KBHVzZXIYAiABKAsyHy53b3JrZm9ydC5hcm1vcnkudjEuVXNlclByb2ZpbGUidgoZTGlzdE15U3VibWlzc2lvbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPgoSVXBsb2FkSWNvblJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRILCgNleHQYAiABKAkSCwoDdXJsGAMgASgJIi4KDVJldmlld1dhcm5pbmcSDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIsYBChVBZG1pblN1Ym1pc3Npb25SZXZpZXcSMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEkQKDXB1Ymxpc2hlZF9hcHAYAiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcFINcHVibGlzaGVkX2FwcBIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nIoQBChxMaXN0QWRtaW5TdWJtaXNzaW9uc1Jlc3BvbnNlEjgKBWl0ZW1zGAEgAygLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIlcKGkdldEFkbWluU3VibWlzc2lvblJlc3BvbnNlEjkKBnJldmlldxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5BZG1pblN1Ym1pc3Npb25SZXZpZXcikgIKCkFkbWluRW50cnkSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEicKDGdpdGh1Yl9sb2dpbhgCIAEoCUgAUgxnaXRodWJfbG9naW6IAQESIgoMaXNfYm9vdHN0cmFwGAMgASgIUgxpc19ib290c3RyYXASMwoSYWRkZWRfYnlfZ2l0aHViX2lkGAQgASgESAFSEmFkZGVkX2J5X2dpdGh1Yl9pZIgBARIjCgpjcmVhdGVkX2F0GAUgASgJSAJSCmNyZWF0ZWRfYXSIAQFCDwoNX2dpdGh1Yl9sb2dpbkIVChNfYWRkZWRfYnlfZ2l0aHViX2lkQg0KC19jcmVhdGVkX2F0Im8KEkxpc3RBZG1pbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BZG1pbkVudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iwgEKEEJsb2NrZWRQdWJsaXNoZXISJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCRIyChRibG9ja2VkX2J5X2dpdGh1Yl9pZBgEIAEoBFIUYmxvY2tlZF9ieV9naXRodWJfaWQSHgoKY3JlYXRlZF9hdBgFIAEoCVIKY3JlYXRlZF9hdCKAAQodTGlzdEJsb2NrZWRQdWJsaXNoZXJzUmVzcG9uc2USMwoFaXRlbXMYASADKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQmxvY2tlZFB1Ymxpc2hlchINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIo8CCg1BdWRpdExvZ0VudHJ5EgoKAmlkGAEgASgJEigKD2FjdG9yX2dpdGh1Yl9pZBgCIAEoBFIPYWN0b3JfZ2l0aHViX2lkEi4KEmFjdG9yX2dpdGh1Yl9sb2dpbhgDIAEoCVISYWN0b3JfZ2l0aHViX2xvZ2luEg4KBmFjdGlvbhgEIAEoCRIgCgt0YXJnZXRfdHlwZRgFIAEoCVILdGFyZ2V0X3R5cGUSHAoJdGFyZ2V0X2lkGAYgASgJUgl0YXJnZXRfaWQSKAoHZGV0YWlscxgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSHgoKY3JlYXRlZF9hdBgIIAEoCVIKY3JlYXRlZF9hdCJ0ChRMaXN0QXVkaXRMb2dSZXNwb25zZRIwCgVpdGVtcxgBIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5BdWRpdExvZ0VudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA1CP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z", [file_google_protobuf_struct, file_workfort_armory_v1_catalog]);
 
 /**
  * AppSummary is an app in a list.
@@ -538,6 +539,28 @@ export type Submission = Message<"workfort.armory.v1.Submission"> & {
    * @generated from field: string updated_at = 8 [json_name = "updated_at"];
    */
   updatedAt: string;
+
+  /**
+   * Who submitted it.
+   *
+   * @generated from field: uint64 submitter_github_id = 9 [json_name = "submitter_github_id"];
+   */
+  submitterGithubId: bigint;
+
+  /**
+   * The submitter's login when submitting. For display only.
+   *
+   * @generated from field: string submitter_github_login = 10 [json_name = "submitter_github_login"];
+   */
+  submitterGithubLogin: string;
+
+  /**
+   * The icon in that revision, as in CreateSubmissionRequest. An edit has to
+   * send it again to keep the icon.
+   *
+   * @generated from field: optional string icon_sha256 = 11 [json_name = "icon_sha256"];
+   */
+  iconSha256?: string | undefined;
 };
 
 /**
@@ -548,7 +571,7 @@ export const SubmissionSchema: GenMessage<Submission> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_api, 15);
 
 /**
- * SubmissionResponse is the submission after a change.
+ * SubmissionResponse is one submission, as read or after a change.
  *
  * @generated from message workfort.armory.v1.SubmissionResponse
  */
@@ -565,4 +588,557 @@ export type SubmissionResponse = Message<"workfort.armory.v1.SubmissionResponse"
  */
 export const SubmissionResponseSchema: GenMessage<SubmissionResponse> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_api, 16);
+
+/**
+ * UserProfile is the signed-in user.
+ *
+ * @generated from message workfort.armory.v1.UserProfile
+ */
+export type UserProfile = Message<"workfort.armory.v1.UserProfile"> & {
+  /**
+   * @generated from field: uint64 github_user_id = 1 [json_name = "github_user_id"];
+   */
+  githubUserId: bigint;
+
+  /**
+   * @generated from field: string github_login = 2 [json_name = "github_login"];
+   */
+  githubLogin: string;
+
+  /**
+   * Whether the user may use the admin routes. For display only: Armory checks
+   * it again on every request.
+   *
+   * @generated from field: bool is_admin = 3 [json_name = "is_admin"];
+   */
+  isAdmin: boolean;
+
+  /**
+   * Whether the user is blocked from submitting and editing apps.
+   *
+   * @generated from field: bool is_blocked = 4 [json_name = "is_blocked"];
+   */
+  isBlocked: boolean;
+};
+
+/**
+ * Describes the message workfort.armory.v1.UserProfile.
+ * Use `create(UserProfileSchema)` to create a new message.
+ */
+export const UserProfileSchema: GenMessage<UserProfile> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 17);
+
+/**
+ * MeResponse is the response of GET /api/v1/me.
+ *
+ * @generated from message workfort.armory.v1.MeResponse
+ */
+export type MeResponse = Message<"workfort.armory.v1.MeResponse"> & {
+  /**
+   * False when signed out or when the session has expired.
+   *
+   * @generated from field: bool authenticated = 1;
+   */
+  authenticated: boolean;
+
+  /**
+   * Set only if authenticated.
+   *
+   * @generated from field: workfort.armory.v1.UserProfile user = 2;
+   */
+  user?: UserProfile | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.MeResponse.
+ * Use `create(MeResponseSchema)` to create a new message.
+ */
+export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 18);
+
+/**
+ * ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
+ * caller's submissions with any status, newest first.
+ *
+ * @generated from message workfort.armory.v1.ListMySubmissionsResponse
+ */
+export type ListMySubmissionsResponse = Message<"workfort.armory.v1.ListMySubmissionsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.Submission items = 1;
+   */
+  items: Submission[];
+
+  /**
+   * The caller's submissions, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListMySubmissionsResponse.
+ * Use `create(ListMySubmissionsResponseSchema)` to create a new message.
+ */
+export const ListMySubmissionsResponseSchema: GenMessage<ListMySubmissionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 19);
+
+/**
+ * UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
+ * submission.
+ *
+ * @generated from message workfort.armory.v1.UploadIconResponse
+ */
+export type UploadIconResponse = Message<"workfort.armory.v1.UploadIconResponse"> & {
+  /**
+   * SHA-256 of the image, as 64 lowercase hex characters.
+   *
+   * @generated from field: string sha256 = 1;
+   */
+  sha256: string;
+
+  /**
+   * "png" or "webp", from the image's signature.
+   *
+   * @generated from field: string ext = 2;
+   */
+  ext: string;
+
+  /**
+   * Path on Armory: "/icons/<sha256>.<ext>".
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.UploadIconResponse.
+ * Use `create(UploadIconResponseSchema)` to create a new message.
+ */
+export const UploadIconResponseSchema: GenMessage<UploadIconResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 20);
+
+/**
+ * ReviewWarning is something the admin should check before approving. It does
+ * not stop an approval.
+ *
+ * @generated from message workfort.armory.v1.ReviewWarning
+ */
+export type ReviewWarning = Message<"workfort.armory.v1.ReviewWarning"> & {
+  /**
+   * Open lowercase value, such as "registry_owner_mismatch": the owner in the
+   * image's registry path is not the submitter's login.
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * Readable explanation.
+   *
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ReviewWarning.
+ * Use `create(ReviewWarningSchema)` to create a new message.
+ */
+export const ReviewWarningSchema: GenMessage<ReviewWarning> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 21);
+
+/**
+ * AdminSubmissionReview is a submission with what an admin needs to review it.
+ *
+ * @generated from message workfort.armory.v1.AdminSubmissionReview
+ */
+export type AdminSubmissionReview = Message<"workfort.armory.v1.AdminSubmissionReview"> & {
+  /**
+   * With the app and icon of the latest revision.
+   *
+   * @generated from field: workfort.armory.v1.Submission submission = 1;
+   */
+  submission?: Submission | undefined;
+
+  /**
+   * The app as published now, to compare with submission.app. Absent if it is
+   * not published: a new app, or a delisted one.
+   *
+   * @generated from field: workfort.armory.v1.CatalogApp published_app = 2 [json_name = "published_app"];
+   */
+  publishedApp?: CatalogApp | undefined;
+
+  /**
+   * About the latest revision.
+   *
+   * @generated from field: repeated workfort.armory.v1.ReviewWarning warnings = 3;
+   */
+  warnings: ReviewWarning[];
+};
+
+/**
+ * Describes the message workfort.armory.v1.AdminSubmissionReview.
+ * Use `create(AdminSubmissionReviewSchema)` to create a new message.
+ */
+export const AdminSubmissionReviewSchema: GenMessage<AdminSubmissionReview> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 22);
+
+/**
+ * ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
+ *
+ * @generated from message workfort.armory.v1.ListAdminSubmissionsResponse
+ */
+export type ListAdminSubmissionsResponse = Message<"workfort.armory.v1.ListAdminSubmissionsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.AdminSubmissionReview items = 1;
+   */
+  items: AdminSubmissionReview[];
+
+  /**
+   * Submissions that match the status, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListAdminSubmissionsResponse.
+ * Use `create(ListAdminSubmissionsResponseSchema)` to create a new message.
+ */
+export const ListAdminSubmissionsResponseSchema: GenMessage<ListAdminSubmissionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 23);
+
+/**
+ * GetAdminSubmissionResponse is the response of
+ * GET /api/v1/admin/submissions/{id}.
+ *
+ * @generated from message workfort.armory.v1.GetAdminSubmissionResponse
+ */
+export type GetAdminSubmissionResponse = Message<"workfort.armory.v1.GetAdminSubmissionResponse"> & {
+  /**
+   * @generated from field: workfort.armory.v1.AdminSubmissionReview review = 1;
+   */
+  review?: AdminSubmissionReview | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.GetAdminSubmissionResponse.
+ * Use `create(GetAdminSubmissionResponseSchema)` to create a new message.
+ */
+export const GetAdminSubmissionResponseSchema: GenMessage<GetAdminSubmissionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 24);
+
+/**
+ * AdminEntry is one admin.
+ *
+ * @generated from message workfort.armory.v1.AdminEntry
+ */
+export type AdminEntry = Message<"workfort.armory.v1.AdminEntry"> & {
+  /**
+   * @generated from field: uint64 github_user_id = 1 [json_name = "github_user_id"];
+   */
+  githubUserId: bigint;
+
+  /**
+   * Absent if unknown: Armory's configuration names an admin only by ID.
+   *
+   * @generated from field: optional string github_login = 2 [json_name = "github_login"];
+   */
+  githubLogin?: string | undefined;
+
+  /**
+   * Whether Armory's configuration makes the user an admin. The API can't
+   * remove such an admin.
+   *
+   * @generated from field: bool is_bootstrap = 3 [json_name = "is_bootstrap"];
+   */
+  isBootstrap: boolean;
+
+  /**
+   * The admin who added this one. Absent for an admin from the configuration.
+   *
+   * @generated from field: optional uint64 added_by_github_id = 4 [json_name = "added_by_github_id"];
+   */
+  addedByGithubId?: bigint | undefined;
+
+  /**
+   * When the admin was added. Absent for an admin from the configuration.
+   *
+   * @generated from field: optional string created_at = 5 [json_name = "created_at"];
+   */
+  createdAt?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.AdminEntry.
+ * Use `create(AdminEntrySchema)` to create a new message.
+ */
+export const AdminEntrySchema: GenMessage<AdminEntry> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 25);
+
+/**
+ * ListAdminsResponse is one page of GET /api/v1/admin/admins.
+ *
+ * @generated from message workfort.armory.v1.ListAdminsResponse
+ */
+export type ListAdminsResponse = Message<"workfort.armory.v1.ListAdminsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.AdminEntry items = 1;
+   */
+  items: AdminEntry[];
+
+  /**
+   * Admins on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListAdminsResponse.
+ * Use `create(ListAdminsResponseSchema)` to create a new message.
+ */
+export const ListAdminsResponseSchema: GenMessage<ListAdminsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 26);
+
+/**
+ * BlockedPublisher is a user who may not submit or edit apps.
+ *
+ * @generated from message workfort.armory.v1.BlockedPublisher
+ */
+export type BlockedPublisher = Message<"workfort.armory.v1.BlockedPublisher"> & {
+  /**
+   * @generated from field: uint64 github_user_id = 1 [json_name = "github_user_id"];
+   */
+  githubUserId: bigint;
+
+  /**
+   * @generated from field: string github_login = 2 [json_name = "github_login"];
+   */
+  githubLogin: string;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+
+  /**
+   * The admin who blocked the user.
+   *
+   * @generated from field: uint64 blocked_by_github_id = 4 [json_name = "blocked_by_github_id"];
+   */
+  blockedByGithubId: bigint;
+
+  /**
+   * When the user was blocked.
+   *
+   * @generated from field: string created_at = 5 [json_name = "created_at"];
+   */
+  createdAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.BlockedPublisher.
+ * Use `create(BlockedPublisherSchema)` to create a new message.
+ */
+export const BlockedPublisherSchema: GenMessage<BlockedPublisher> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 27);
+
+/**
+ * ListBlockedPublishersResponse is one page of
+ * GET /api/v1/admin/blocked-publishers.
+ *
+ * @generated from message workfort.armory.v1.ListBlockedPublishersResponse
+ */
+export type ListBlockedPublishersResponse = Message<"workfort.armory.v1.ListBlockedPublishersResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.BlockedPublisher items = 1;
+   */
+  items: BlockedPublisher[];
+
+  /**
+   * Blocked publishers on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListBlockedPublishersResponse.
+ * Use `create(ListBlockedPublishersResponseSchema)` to create a new message.
+ */
+export const ListBlockedPublishersResponseSchema: GenMessage<ListBlockedPublishersResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 28);
+
+/**
+ * AuditLogEntry is one admin action. Entries never change.
+ *
+ * @generated from message workfort.armory.v1.AuditLogEntry
+ */
+export type AuditLogEntry = Message<"workfort.armory.v1.AuditLogEntry"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The admin who acted.
+   *
+   * @generated from field: uint64 actor_github_id = 2 [json_name = "actor_github_id"];
+   */
+  actorGithubId: bigint;
+
+  /**
+   * The admin's login at that time.
+   *
+   * @generated from field: string actor_github_login = 3 [json_name = "actor_github_login"];
+   */
+  actorGithubLogin: string;
+
+  /**
+   * Open lowercase value, such as "approve", "delist" or "transfer_owner".
+   *
+   * @generated from field: string action = 4;
+   */
+  action: string;
+
+  /**
+   * Open lowercase value: what target_id names, such as "submission", "app" or
+   * "user".
+   *
+   * @generated from field: string target_type = 5 [json_name = "target_type"];
+   */
+  targetType: string;
+
+  /**
+   * The submission or app ID, or the GitHub user ID in decimal.
+   *
+   * @generated from field: string target_id = 6 [json_name = "target_id"];
+   */
+  targetId: string;
+
+  /**
+   * More about the action, such as the reason. The keys depend on the action.
+   * GitHub user IDs in it are strings.
+   *
+   * @generated from field: google.protobuf.Struct details = 7;
+   */
+  details?: JsonObject | undefined;
+
+  /**
+   * When it happened.
+   *
+   * @generated from field: string created_at = 8 [json_name = "created_at"];
+   */
+  createdAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.AuditLogEntry.
+ * Use `create(AuditLogEntrySchema)` to create a new message.
+ */
+export const AuditLogEntrySchema: GenMessage<AuditLogEntry> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 29);
+
+/**
+ * ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
+ * first.
+ *
+ * @generated from message workfort.armory.v1.ListAuditLogResponse
+ */
+export type ListAuditLogResponse = Message<"workfort.armory.v1.ListAuditLogResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.AuditLogEntry items = 1;
+   */
+  items: AuditLogEntry[];
+
+  /**
+   * Entries on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListAuditLogResponse.
+ * Use `create(ListAuditLogResponseSchema)` to create a new message.
+ */
+export const ListAuditLogResponseSchema: GenMessage<ListAuditLogResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 30);
 

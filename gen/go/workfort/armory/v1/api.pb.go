@@ -9,6 +9,7 @@ package armoryv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -930,7 +931,14 @@ type Submission struct {
 	// When revision 1 was submitted.
 	CreatedAt string `protobuf:"bytes,7,opt,name=created_at,proto3" json:"created_at,omitempty"`
 	// When the submission last changed.
-	UpdatedAt     string `protobuf:"bytes,8,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	UpdatedAt string `protobuf:"bytes,8,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// Who submitted it.
+	SubmitterGithubId uint64 `protobuf:"varint,9,opt,name=submitter_github_id,proto3" json:"submitter_github_id,omitempty"`
+	// The submitter's login when submitting. For display only.
+	SubmitterGithubLogin string `protobuf:"bytes,10,opt,name=submitter_github_login,proto3" json:"submitter_github_login,omitempty"`
+	// The icon in that revision, as in CreateSubmissionRequest. An edit has to
+	// send it again to keep the icon.
+	IconSha256    *string `protobuf:"bytes,11,opt,name=icon_sha256,proto3,oneof" json:"icon_sha256,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1021,7 +1029,28 @@ func (x *Submission) GetUpdatedAt() string {
 	return ""
 }
 
-// SubmissionResponse is the submission after a change.
+func (x *Submission) GetSubmitterGithubId() uint64 {
+	if x != nil {
+		return x.SubmitterGithubId
+	}
+	return 0
+}
+
+func (x *Submission) GetSubmitterGithubLogin() string {
+	if x != nil {
+		return x.SubmitterGithubLogin
+	}
+	return ""
+}
+
+func (x *Submission) GetIconSha256() string {
+	if x != nil && x.IconSha256 != nil {
+		return *x.IconSha256
+	}
+	return ""
+}
+
+// SubmissionResponse is one submission, as read or after a change.
 type SubmissionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Submission    *Submission            `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
@@ -1066,11 +1095,1005 @@ func (x *SubmissionResponse) GetSubmission() *Submission {
 	return nil
 }
 
+// UserProfile is the signed-in user.
+type UserProfile struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	GithubUserId uint64                 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	GithubLogin  string                 `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	// Whether the user may use the admin routes. For display only: Armory checks
+	// it again on every request.
+	IsAdmin bool `protobuf:"varint,3,opt,name=is_admin,proto3" json:"is_admin,omitempty"`
+	// Whether the user is blocked from submitting and editing apps.
+	IsBlocked     bool `protobuf:"varint,4,opt,name=is_blocked,proto3" json:"is_blocked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserProfile) Reset() {
+	*x = UserProfile{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserProfile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserProfile) ProtoMessage() {}
+
+func (x *UserProfile) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserProfile.ProtoReflect.Descriptor instead.
+func (*UserProfile) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *UserProfile) GetGithubUserId() uint64 {
+	if x != nil {
+		return x.GithubUserId
+	}
+	return 0
+}
+
+func (x *UserProfile) GetGithubLogin() string {
+	if x != nil {
+		return x.GithubLogin
+	}
+	return ""
+}
+
+func (x *UserProfile) GetIsAdmin() bool {
+	if x != nil {
+		return x.IsAdmin
+	}
+	return false
+}
+
+func (x *UserProfile) GetIsBlocked() bool {
+	if x != nil {
+		return x.IsBlocked
+	}
+	return false
+}
+
+// MeResponse is the response of GET /api/v1/me.
+type MeResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// False when signed out or when the session has expired.
+	Authenticated bool `protobuf:"varint,1,opt,name=authenticated,proto3" json:"authenticated,omitempty"`
+	// Set only if authenticated.
+	User          *UserProfile `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MeResponse) Reset() {
+	*x = MeResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MeResponse) ProtoMessage() {}
+
+func (x *MeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MeResponse.ProtoReflect.Descriptor instead.
+func (*MeResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *MeResponse) GetAuthenticated() bool {
+	if x != nil {
+		return x.Authenticated
+	}
+	return false
+}
+
+func (x *MeResponse) GetUser() *UserProfile {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+// ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
+// caller's submissions with any status, newest first.
+type ListMySubmissionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*Submission          `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// The caller's submissions, on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMySubmissionsResponse) Reset() {
+	*x = ListMySubmissionsResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMySubmissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMySubmissionsResponse) ProtoMessage() {}
+
+func (x *ListMySubmissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMySubmissionsResponse.ProtoReflect.Descriptor instead.
+func (*ListMySubmissionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ListMySubmissionsResponse) GetItems() []*Submission {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListMySubmissionsResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListMySubmissionsResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListMySubmissionsResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
+// submission.
+type UploadIconResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SHA-256 of the image, as 64 lowercase hex characters.
+	Sha256 string `protobuf:"bytes,1,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	// "png" or "webp", from the image's signature.
+	Ext string `protobuf:"bytes,2,opt,name=ext,proto3" json:"ext,omitempty"`
+	// Path on Armory: "/icons/<sha256>.<ext>".
+	Url           string `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadIconResponse) Reset() {
+	*x = UploadIconResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadIconResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadIconResponse) ProtoMessage() {}
+
+func (x *UploadIconResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadIconResponse.ProtoReflect.Descriptor instead.
+func (*UploadIconResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *UploadIconResponse) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *UploadIconResponse) GetExt() string {
+	if x != nil {
+		return x.Ext
+	}
+	return ""
+}
+
+func (x *UploadIconResponse) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+// ReviewWarning is something the admin should check before approving. It does
+// not stop an approval.
+type ReviewWarning struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Open lowercase value, such as "registry_owner_mismatch": the owner in the
+	// image's registry path is not the submitter's login.
+	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	// Readable explanation.
+	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewWarning) Reset() {
+	*x = ReviewWarning{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewWarning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewWarning) ProtoMessage() {}
+
+func (x *ReviewWarning) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewWarning.ProtoReflect.Descriptor instead.
+func (*ReviewWarning) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ReviewWarning) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ReviewWarning) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+// AdminSubmissionReview is a submission with what an admin needs to review it.
+type AdminSubmissionReview struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// With the app and icon of the latest revision.
+	Submission *Submission `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
+	// The app as published now, to compare with submission.app. Absent if it is
+	// not published: a new app, or a delisted one.
+	PublishedApp *CatalogApp `protobuf:"bytes,2,opt,name=published_app,proto3" json:"published_app,omitempty"`
+	// About the latest revision.
+	Warnings      []*ReviewWarning `protobuf:"bytes,3,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminSubmissionReview) Reset() {
+	*x = AdminSubmissionReview{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminSubmissionReview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminSubmissionReview) ProtoMessage() {}
+
+func (x *AdminSubmissionReview) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminSubmissionReview.ProtoReflect.Descriptor instead.
+func (*AdminSubmissionReview) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *AdminSubmissionReview) GetSubmission() *Submission {
+	if x != nil {
+		return x.Submission
+	}
+	return nil
+}
+
+func (x *AdminSubmissionReview) GetPublishedApp() *CatalogApp {
+	if x != nil {
+		return x.PublishedApp
+	}
+	return nil
+}
+
+func (x *AdminSubmissionReview) GetWarnings() []*ReviewWarning {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+// ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
+type ListAdminSubmissionsResponse struct {
+	state protoimpl.MessageState   `protogen:"open.v1"`
+	Items []*AdminSubmissionReview `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Submissions that match the status, on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAdminSubmissionsResponse) Reset() {
+	*x = ListAdminSubmissionsResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAdminSubmissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAdminSubmissionsResponse) ProtoMessage() {}
+
+func (x *ListAdminSubmissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAdminSubmissionsResponse.ProtoReflect.Descriptor instead.
+func (*ListAdminSubmissionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ListAdminSubmissionsResponse) GetItems() []*AdminSubmissionReview {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListAdminSubmissionsResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAdminSubmissionsResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListAdminSubmissionsResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// GetAdminSubmissionResponse is the response of
+// GET /api/v1/admin/submissions/{id}.
+type GetAdminSubmissionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Review        *AdminSubmissionReview `protobuf:"bytes,1,opt,name=review,proto3" json:"review,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAdminSubmissionResponse) Reset() {
+	*x = GetAdminSubmissionResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAdminSubmissionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAdminSubmissionResponse) ProtoMessage() {}
+
+func (x *GetAdminSubmissionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAdminSubmissionResponse.ProtoReflect.Descriptor instead.
+func (*GetAdminSubmissionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetAdminSubmissionResponse) GetReview() *AdminSubmissionReview {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
+// AdminEntry is one admin.
+type AdminEntry struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	GithubUserId uint64                 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	// Absent if unknown: Armory's configuration names an admin only by ID.
+	GithubLogin *string `protobuf:"bytes,2,opt,name=github_login,proto3,oneof" json:"github_login,omitempty"`
+	// Whether Armory's configuration makes the user an admin. The API can't
+	// remove such an admin.
+	IsBootstrap bool `protobuf:"varint,3,opt,name=is_bootstrap,proto3" json:"is_bootstrap,omitempty"`
+	// The admin who added this one. Absent for an admin from the configuration.
+	AddedByGithubId *uint64 `protobuf:"varint,4,opt,name=added_by_github_id,proto3,oneof" json:"added_by_github_id,omitempty"`
+	// When the admin was added. Absent for an admin from the configuration.
+	CreatedAt     *string `protobuf:"bytes,5,opt,name=created_at,proto3,oneof" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminEntry) Reset() {
+	*x = AdminEntry{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminEntry) ProtoMessage() {}
+
+func (x *AdminEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminEntry.ProtoReflect.Descriptor instead.
+func (*AdminEntry) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AdminEntry) GetGithubUserId() uint64 {
+	if x != nil {
+		return x.GithubUserId
+	}
+	return 0
+}
+
+func (x *AdminEntry) GetGithubLogin() string {
+	if x != nil && x.GithubLogin != nil {
+		return *x.GithubLogin
+	}
+	return ""
+}
+
+func (x *AdminEntry) GetIsBootstrap() bool {
+	if x != nil {
+		return x.IsBootstrap
+	}
+	return false
+}
+
+func (x *AdminEntry) GetAddedByGithubId() uint64 {
+	if x != nil && x.AddedByGithubId != nil {
+		return *x.AddedByGithubId
+	}
+	return 0
+}
+
+func (x *AdminEntry) GetCreatedAt() string {
+	if x != nil && x.CreatedAt != nil {
+		return *x.CreatedAt
+	}
+	return ""
+}
+
+// ListAdminsResponse is one page of GET /api/v1/admin/admins.
+type ListAdminsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*AdminEntry          `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Admins on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAdminsResponse) Reset() {
+	*x = ListAdminsResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAdminsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAdminsResponse) ProtoMessage() {}
+
+func (x *ListAdminsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAdminsResponse.ProtoReflect.Descriptor instead.
+func (*ListAdminsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ListAdminsResponse) GetItems() []*AdminEntry {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListAdminsResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAdminsResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListAdminsResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// BlockedPublisher is a user who may not submit or edit apps.
+type BlockedPublisher struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	GithubUserId uint64                 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	GithubLogin  string                 `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	Reason       string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The admin who blocked the user.
+	BlockedByGithubId uint64 `protobuf:"varint,4,opt,name=blocked_by_github_id,proto3" json:"blocked_by_github_id,omitempty"`
+	// When the user was blocked.
+	CreatedAt     string `protobuf:"bytes,5,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BlockedPublisher) Reset() {
+	*x = BlockedPublisher{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BlockedPublisher) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BlockedPublisher) ProtoMessage() {}
+
+func (x *BlockedPublisher) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BlockedPublisher.ProtoReflect.Descriptor instead.
+func (*BlockedPublisher) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *BlockedPublisher) GetGithubUserId() uint64 {
+	if x != nil {
+		return x.GithubUserId
+	}
+	return 0
+}
+
+func (x *BlockedPublisher) GetGithubLogin() string {
+	if x != nil {
+		return x.GithubLogin
+	}
+	return ""
+}
+
+func (x *BlockedPublisher) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *BlockedPublisher) GetBlockedByGithubId() uint64 {
+	if x != nil {
+		return x.BlockedByGithubId
+	}
+	return 0
+}
+
+func (x *BlockedPublisher) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+// ListBlockedPublishersResponse is one page of
+// GET /api/v1/admin/blocked-publishers.
+type ListBlockedPublishersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*BlockedPublisher    `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Blocked publishers on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBlockedPublishersResponse) Reset() {
+	*x = ListBlockedPublishersResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBlockedPublishersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBlockedPublishersResponse) ProtoMessage() {}
+
+func (x *ListBlockedPublishersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBlockedPublishersResponse.ProtoReflect.Descriptor instead.
+func (*ListBlockedPublishersResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ListBlockedPublishersResponse) GetItems() []*BlockedPublisher {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListBlockedPublishersResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListBlockedPublishersResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListBlockedPublishersResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// AuditLogEntry is one admin action. Entries never change.
+type AuditLogEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The admin who acted.
+	ActorGithubId uint64 `protobuf:"varint,2,opt,name=actor_github_id,proto3" json:"actor_github_id,omitempty"`
+	// The admin's login at that time.
+	ActorGithubLogin string `protobuf:"bytes,3,opt,name=actor_github_login,proto3" json:"actor_github_login,omitempty"`
+	// Open lowercase value, such as "approve", "delist" or "transfer_owner".
+	Action string `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
+	// Open lowercase value: what target_id names, such as "submission", "app" or
+	// "user".
+	TargetType string `protobuf:"bytes,5,opt,name=target_type,proto3" json:"target_type,omitempty"`
+	// The submission or app ID, or the GitHub user ID in decimal.
+	TargetId string `protobuf:"bytes,6,opt,name=target_id,proto3" json:"target_id,omitempty"`
+	// More about the action, such as the reason. The keys depend on the action.
+	// GitHub user IDs in it are strings.
+	Details *structpb.Struct `protobuf:"bytes,7,opt,name=details,proto3" json:"details,omitempty"`
+	// When it happened.
+	CreatedAt     string `protobuf:"bytes,8,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditLogEntry) Reset() {
+	*x = AuditLogEntry{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditLogEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditLogEntry) ProtoMessage() {}
+
+func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditLogEntry.ProtoReflect.Descriptor instead.
+func (*AuditLogEntry) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *AuditLogEntry) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetActorGithubId() uint64 {
+	if x != nil {
+		return x.ActorGithubId
+	}
+	return 0
+}
+
+func (x *AuditLogEntry) GetActorGithubLogin() string {
+	if x != nil {
+		return x.ActorGithubLogin
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetDetails() *structpb.Struct {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+func (x *AuditLogEntry) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+// ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
+// first.
+type ListAuditLogResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*AuditLogEntry       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Entries on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditLogResponse) Reset() {
+	*x = ListAuditLogResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditLogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditLogResponse) ProtoMessage() {}
+
+func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditLogResponse.ProtoReflect.Descriptor instead.
+func (*ListAuditLogResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ListAuditLogResponse) GetItems() []*AuditLogEntry {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListAuditLogResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAuditLogResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListAuditLogResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
 var File_workfort_armory_v1_api_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1cworkfort/armory/v1/api.proto\x12\x12workfort.armory.v1\x1a workfort/armory/v1/catalog.proto\"\xa0\x01\n" +
+	"\x1cworkfort/armory/v1/api.proto\x12\x12workfort.armory.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a workfort/armory/v1/catalog.proto\"\xa0\x01\n" +
 	"\n" +
 	"AppSummary\x120\n" +
 	"\x03app\x18\x01 \x01(\v2\x1e.workfort.armory.v1.CatalogAppR\x03app\x12 \n" +
@@ -1141,7 +2164,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x15BlockPublisherRequest\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
 	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x9b\x02\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xbc\x03\n" +
 	"\n" +
 	"Submission\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
@@ -1155,13 +2178,100 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\b \x01(\tR\n" +
-	"updated_atB\a\n" +
+	"updated_at\x120\n" +
+	"\x13submitter_github_id\x18\t \x01(\x04R\x13submitter_github_id\x126\n" +
+	"\x16submitter_github_login\x18\n" +
+	" \x01(\tR\x16submitter_github_login\x12%\n" +
+	"\vicon_sha256\x18\v \x01(\tH\x02R\vicon_sha256\x88\x01\x01B\a\n" +
 	"\x05_noteB\x0e\n" +
-	"\f_review_note\"T\n" +
+	"\f_review_noteB\x0e\n" +
+	"\f_icon_sha256\"T\n" +
 	"\x12SubmissionResponse\x12>\n" +
 	"\n" +
 	"submission\x18\x01 \x01(\v2\x1e.workfort.armory.v1.SubmissionR\n" +
-	"submissionB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
+	"submission\"\x95\x01\n" +
+	"\vUserProfile\x12&\n" +
+	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
+	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x1a\n" +
+	"\bis_admin\x18\x03 \x01(\bR\bis_admin\x12\x1e\n" +
+	"\n" +
+	"is_blocked\x18\x04 \x01(\bR\n" +
+	"is_blocked\"g\n" +
+	"\n" +
+	"MeResponse\x12$\n" +
+	"\rauthenticated\x18\x01 \x01(\bR\rauthenticated\x123\n" +
+	"\x04user\x18\x02 \x01(\v2\x1f.workfort.armory.v1.UserProfileR\x04user\"\x91\x01\n" +
+	"\x19ListMySubmissionsResponse\x124\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.workfort.armory.v1.SubmissionR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"P\n" +
+	"\x12UploadIconResponse\x12\x16\n" +
+	"\x06sha256\x18\x01 \x01(\tR\x06sha256\x12\x10\n" +
+	"\x03ext\x18\x02 \x01(\tR\x03ext\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\"=\n" +
+	"\rReviewWarning\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xdc\x01\n" +
+	"\x15AdminSubmissionReview\x12>\n" +
+	"\n" +
+	"submission\x18\x01 \x01(\v2\x1e.workfort.armory.v1.SubmissionR\n" +
+	"submission\x12D\n" +
+	"\rpublished_app\x18\x02 \x01(\v2\x1e.workfort.armory.v1.CatalogAppR\rpublished_app\x12=\n" +
+	"\bwarnings\x18\x03 \x03(\v2!.workfort.armory.v1.ReviewWarningR\bwarnings\"\x9f\x01\n" +
+	"\x1cListAdminSubmissionsResponse\x12?\n" +
+	"\x05items\x18\x01 \x03(\v2).workfort.armory.v1.AdminSubmissionReviewR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"_\n" +
+	"\x1aGetAdminSubmissionResponse\x12A\n" +
+	"\x06review\x18\x01 \x01(\v2).workfort.armory.v1.AdminSubmissionReviewR\x06review\"\x92\x02\n" +
+	"\n" +
+	"AdminEntry\x12&\n" +
+	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12'\n" +
+	"\fgithub_login\x18\x02 \x01(\tH\x00R\fgithub_login\x88\x01\x01\x12\"\n" +
+	"\fis_bootstrap\x18\x03 \x01(\bR\fis_bootstrap\x123\n" +
+	"\x12added_by_github_id\x18\x04 \x01(\x04H\x01R\x12added_by_github_id\x88\x01\x01\x12#\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\tH\x02R\n" +
+	"created_at\x88\x01\x01B\x0f\n" +
+	"\r_github_loginB\x15\n" +
+	"\x13_added_by_github_idB\r\n" +
+	"\v_created_at\"\x8a\x01\n" +
+	"\x12ListAdminsResponse\x124\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.workfort.armory.v1.AdminEntryR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xca\x01\n" +
+	"\x10BlockedPublisher\x12&\n" +
+	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
+	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x122\n" +
+	"\x14blocked_by_github_id\x18\x04 \x01(\x04R\x14blocked_by_github_id\x12\x1e\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\tR\n" +
+	"created_at\"\x9b\x01\n" +
+	"\x1dListBlockedPublishersResponse\x12:\n" +
+	"\x05items\x18\x01 \x03(\v2$.workfort.armory.v1.BlockedPublisherR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xa4\x02\n" +
+	"\rAuditLogEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
+	"\x0factor_github_id\x18\x02 \x01(\x04R\x0factor_github_id\x12.\n" +
+	"\x12actor_github_login\x18\x03 \x01(\tR\x12actor_github_login\x12\x16\n" +
+	"\x06action\x18\x04 \x01(\tR\x06action\x12 \n" +
+	"\vtarget_type\x18\x05 \x01(\tR\vtarget_type\x12\x1c\n" +
+	"\ttarget_id\x18\x06 \x01(\tR\ttarget_id\x121\n" +
+	"\adetails\x18\a \x01(\v2\x17.google.protobuf.StructR\adetails\x12\x1e\n" +
+	"\n" +
+	"created_at\x18\b \x01(\tR\n" +
+	"created_at\"\x8f\x01\n" +
+	"\x14ListAuditLogResponse\x127\n" +
+	"\x05items\x18\x01 \x03(\v2!.workfort.armory.v1.AuditLogEntryR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limitB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
 
 var (
 	file_workfort_armory_v1_api_proto_rawDescOnce sync.Once
@@ -1175,42 +2285,68 @@ func file_workfort_armory_v1_api_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_api_proto_rawDescData
 }
 
-var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_workfort_armory_v1_api_proto_goTypes = []any{
-	(*AppSummary)(nil),               // 0: workfort.armory.v1.AppSummary
-	(*AppDetail)(nil),                // 1: workfort.armory.v1.AppDetail
-	(*ListAppsResponse)(nil),         // 2: workfort.armory.v1.ListAppsResponse
-	(*GetAppResponse)(nil),           // 3: workfort.armory.v1.GetAppResponse
-	(*CategorySummary)(nil),          // 4: workfort.armory.v1.CategorySummary
-	(*ListCategoriesResponse)(nil),   // 5: workfort.armory.v1.ListCategoriesResponse
-	(*HealthResponse)(nil),           // 6: workfort.armory.v1.HealthResponse
-	(*CreateSubmissionRequest)(nil),  // 7: workfort.armory.v1.CreateSubmissionRequest
-	(*UpdateSubmissionRequest)(nil),  // 8: workfort.armory.v1.UpdateSubmissionRequest
-	(*ApproveSubmissionRequest)(nil), // 9: workfort.armory.v1.ApproveSubmissionRequest
-	(*RejectSubmissionRequest)(nil),  // 10: workfort.armory.v1.RejectSubmissionRequest
-	(*DelistAppRequest)(nil),         // 11: workfort.armory.v1.DelistAppRequest
-	(*TransferAppOwnerRequest)(nil),  // 12: workfort.armory.v1.TransferAppOwnerRequest
-	(*AddAdminRequest)(nil),          // 13: workfort.armory.v1.AddAdminRequest
-	(*BlockPublisherRequest)(nil),    // 14: workfort.armory.v1.BlockPublisherRequest
-	(*Submission)(nil),               // 15: workfort.armory.v1.Submission
-	(*SubmissionResponse)(nil),       // 16: workfort.armory.v1.SubmissionResponse
-	(*CatalogApp)(nil),               // 17: workfort.armory.v1.CatalogApp
+	(*AppSummary)(nil),                    // 0: workfort.armory.v1.AppSummary
+	(*AppDetail)(nil),                     // 1: workfort.armory.v1.AppDetail
+	(*ListAppsResponse)(nil),              // 2: workfort.armory.v1.ListAppsResponse
+	(*GetAppResponse)(nil),                // 3: workfort.armory.v1.GetAppResponse
+	(*CategorySummary)(nil),               // 4: workfort.armory.v1.CategorySummary
+	(*ListCategoriesResponse)(nil),        // 5: workfort.armory.v1.ListCategoriesResponse
+	(*HealthResponse)(nil),                // 6: workfort.armory.v1.HealthResponse
+	(*CreateSubmissionRequest)(nil),       // 7: workfort.armory.v1.CreateSubmissionRequest
+	(*UpdateSubmissionRequest)(nil),       // 8: workfort.armory.v1.UpdateSubmissionRequest
+	(*ApproveSubmissionRequest)(nil),      // 9: workfort.armory.v1.ApproveSubmissionRequest
+	(*RejectSubmissionRequest)(nil),       // 10: workfort.armory.v1.RejectSubmissionRequest
+	(*DelistAppRequest)(nil),              // 11: workfort.armory.v1.DelistAppRequest
+	(*TransferAppOwnerRequest)(nil),       // 12: workfort.armory.v1.TransferAppOwnerRequest
+	(*AddAdminRequest)(nil),               // 13: workfort.armory.v1.AddAdminRequest
+	(*BlockPublisherRequest)(nil),         // 14: workfort.armory.v1.BlockPublisherRequest
+	(*Submission)(nil),                    // 15: workfort.armory.v1.Submission
+	(*SubmissionResponse)(nil),            // 16: workfort.armory.v1.SubmissionResponse
+	(*UserProfile)(nil),                   // 17: workfort.armory.v1.UserProfile
+	(*MeResponse)(nil),                    // 18: workfort.armory.v1.MeResponse
+	(*ListMySubmissionsResponse)(nil),     // 19: workfort.armory.v1.ListMySubmissionsResponse
+	(*UploadIconResponse)(nil),            // 20: workfort.armory.v1.UploadIconResponse
+	(*ReviewWarning)(nil),                 // 21: workfort.armory.v1.ReviewWarning
+	(*AdminSubmissionReview)(nil),         // 22: workfort.armory.v1.AdminSubmissionReview
+	(*ListAdminSubmissionsResponse)(nil),  // 23: workfort.armory.v1.ListAdminSubmissionsResponse
+	(*GetAdminSubmissionResponse)(nil),    // 24: workfort.armory.v1.GetAdminSubmissionResponse
+	(*AdminEntry)(nil),                    // 25: workfort.armory.v1.AdminEntry
+	(*ListAdminsResponse)(nil),            // 26: workfort.armory.v1.ListAdminsResponse
+	(*BlockedPublisher)(nil),              // 27: workfort.armory.v1.BlockedPublisher
+	(*ListBlockedPublishersResponse)(nil), // 28: workfort.armory.v1.ListBlockedPublishersResponse
+	(*AuditLogEntry)(nil),                 // 29: workfort.armory.v1.AuditLogEntry
+	(*ListAuditLogResponse)(nil),          // 30: workfort.armory.v1.ListAuditLogResponse
+	(*CatalogApp)(nil),                    // 31: workfort.armory.v1.CatalogApp
+	(*structpb.Struct)(nil),               // 32: google.protobuf.Struct
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
-	17, // 0: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
-	17, // 1: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 0: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 1: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
 	0,  // 2: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
 	1,  // 3: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
 	4,  // 4: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
-	17, // 5: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	17, // 6: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	17, // 7: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 5: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 6: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 7: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
 	15, // 8: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	17, // 9: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
+	15, // 10: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
+	15, // 11: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
+	31, // 12: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	21, // 13: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
+	22, // 14: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
+	22, // 15: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
+	25, // 16: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
+	27, // 17: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
+	32, // 18: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	29, // 19: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -1223,13 +2359,14 @@ func file_workfort_armory_v1_api_proto_init() {
 	file_workfort_armory_v1_api_proto_msgTypes[8].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[9].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[15].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_api_proto_rawDesc), len(file_workfort_armory_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

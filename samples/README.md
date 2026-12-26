@@ -448,6 +448,17 @@ that have no generated bindings (Scope's Android parser tests,
 | `armory/v1/block_publisher_request.json` | `workfort.armory.v1.BlockPublisherRequest` (`POST /api/v1/admin/blocked-publishers`) |
 | `armory/v1/submission_response_pending.json` | `workfort.armory.v1.SubmissionResponse` (revision 2, waiting for review) |
 | `armory/v1/submission_response_rejected.json` | `workfort.armory.v1.SubmissionResponse` (revision 2, rejected with a `review_note`) |
+| `armory/v1/me_response.json` | `workfort.armory.v1.MeResponse` (`GET /api/v1/me`, signed in as an admin who is not blocked: no `is_blocked`, which means false) |
+| `armory/v1/me_response_signed_out.json` | `workfort.armory.v1.MeResponse` (`GET /api/v1/me`, signed out: an empty object, because `authenticated` is false) |
+| `armory/v1/list_my_submissions_response.json` | `workfort.armory.v1.ListMySubmissionsResponse` (`GET /api/v1/submissions/mine`) |
+| `armory/v1/upload_icon_response.json` | `workfort.armory.v1.UploadIconResponse` (`POST /api/v1/icons`) |
+| `armory/v1/list_admin_submissions_response.json` | `workfort.armory.v1.ListAdminSubmissionsResponse` (`GET /api/v1/admin/submissions`: an update with a warning, and a new app without `published_app`) |
+| `armory/v1/get_admin_submission_response.json` | `workfort.armory.v1.GetAdminSubmissionResponse` (`GET /api/v1/admin/submissions/{id}`: an update, with the published app to compare with) |
+| `armory/v1/list_admins_response.json` | `workfort.armory.v1.ListAdminsResponse` (`GET /api/v1/admin/admins`: an admin from the configuration and one added later) |
+| `armory/v1/list_blocked_publishers_response.json` | `workfort.armory.v1.ListBlockedPublishersResponse` (`GET /api/v1/admin/blocked-publishers`) |
+| `armory/v1/list_audit_log_response.json` | `workfort.armory.v1.ListAuditLogResponse` (`GET /api/v1/admin/audit-log`) |
+| `armory/v1/problem.json` | `workfort.common.v1.Problem` (an invalid submission: one error about a field and one without `location`) |
+| `armory/v1/problem_minimal.json` | `workfort.common.v1.Problem` (signed out: no `code` or `errors`) |
 
 For `policy/v1`, `<base>` is the path the service advertises in
 `capability_base_paths` (for example `/v1/policy/shared`), and `<manage>` is
