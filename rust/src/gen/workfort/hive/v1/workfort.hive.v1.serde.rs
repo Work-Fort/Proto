@@ -12187,6 +12187,9 @@ impl serde::Serialize for DirectoryProject {
         if !self.eligible_holder_agent_ids.is_empty() {
             len += 1;
         }
+        if !self.lead_agent_ids.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DirectoryProject", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -12199,6 +12202,9 @@ impl serde::Serialize for DirectoryProject {
         }
         if !self.eligible_holder_agent_ids.is_empty() {
             struct_ser.serialize_field("eligible_holder_agent_ids", &self.eligible_holder_agent_ids)?;
+        }
+        if !self.lead_agent_ids.is_empty() {
+            struct_ser.serialize_field("lead_agent_ids", &self.lead_agent_ids)?;
         }
         struct_ser.end()
     }
@@ -12216,6 +12222,8 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
             "sharkfinHandle",
             "eligible_holder_agent_ids",
             "eligibleHolderAgentIds",
+            "lead_agent_ids",
+            "leadAgentIds",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12224,6 +12232,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
             Name,
             SharkfinHandle,
             EligibleHolderAgentIds,
+            LeadAgentIds,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -12250,6 +12259,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
                             "name" => Ok(GeneratedField::Name),
                             "sharkfinHandle" | "sharkfin_handle" => Ok(GeneratedField::SharkfinHandle),
                             "eligibleHolderAgentIds" | "eligible_holder_agent_ids" => Ok(GeneratedField::EligibleHolderAgentIds),
+                            "leadAgentIds" | "lead_agent_ids" => Ok(GeneratedField::LeadAgentIds),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -12273,6 +12283,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
                 let mut name__ = None;
                 let mut sharkfin_handle__ = None;
                 let mut eligible_holder_agent_ids__ = None;
+                let mut lead_agent_ids__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -12299,6 +12310,12 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
                             }
                             eligible_holder_agent_ids__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::LeadAgentIds => {
+                            if lead_agent_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leadAgentIds"));
+                            }
+                            lead_agent_ids__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12309,6 +12326,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryProject {
                     name: name__.unwrap_or_default(),
                     sharkfin_handle: sharkfin_handle__,
                     eligible_holder_agent_ids: eligible_holder_agent_ids__.unwrap_or_default(),
+                    lead_agent_ids: lead_agent_ids__.unwrap_or_default(),
                 })
             }
         }
@@ -23995,6 +24013,9 @@ impl serde::Serialize for PlannedAgent {
         if !self.tool_set.is_empty() {
             len += 1;
         }
+        if self.is_project_lead {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PlannedAgent", len)?;
         if !self.agent_id.is_empty() {
             struct_ser.serialize_field("agent_id", &self.agent_id)?;
@@ -24007,6 +24028,9 @@ impl serde::Serialize for PlannedAgent {
         }
         if !self.tool_set.is_empty() {
             struct_ser.serialize_field("tool_set", &self.tool_set)?;
+        }
+        if self.is_project_lead {
+            struct_ser.serialize_field("is_project_lead", &self.is_project_lead)?;
         }
         struct_ser.end()
     }
@@ -24025,6 +24049,8 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
             "roleId",
             "tool_set",
             "toolSet",
+            "is_project_lead",
+            "isProjectLead",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24033,6 +24059,7 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
             Name,
             RoleId,
             ToolSet,
+            IsProjectLead,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -24059,6 +24086,7 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
                             "name" => Ok(GeneratedField::Name),
                             "roleId" | "role_id" => Ok(GeneratedField::RoleId),
                             "toolSet" | "tool_set" => Ok(GeneratedField::ToolSet),
+                            "isProjectLead" | "is_project_lead" => Ok(GeneratedField::IsProjectLead),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -24082,6 +24110,7 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
                 let mut name__ = None;
                 let mut role_id__ = None;
                 let mut tool_set__ = None;
+                let mut is_project_lead__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AgentId => {
@@ -24108,6 +24137,12 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
                             }
                             tool_set__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IsProjectLead => {
+                            if is_project_lead__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("isProjectLead"));
+                            }
+                            is_project_lead__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -24118,6 +24153,7 @@ impl<'de> serde::Deserialize<'de> for PlannedAgent {
                     name: name__.unwrap_or_default(),
                     role_id: role_id__.unwrap_or_default(),
                     tool_set: tool_set__.unwrap_or_default(),
+                    is_project_lead: is_project_lead__.unwrap_or_default(),
                 })
             }
         }
@@ -24727,6 +24763,9 @@ impl serde::Serialize for PreviewProjectProvisioningResponse {
         if !self.agents.is_empty() {
             len += 1;
         }
+        if self.project_lead_assignment_supported {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PreviewProjectProvisioningResponse", len)?;
         if self.enrollment_mode != 0 {
             let v = EnrollmentMode::try_from(self.enrollment_mode)
@@ -24748,6 +24787,9 @@ impl serde::Serialize for PreviewProjectProvisioningResponse {
         if !self.agents.is_empty() {
             struct_ser.serialize_field("agents", &self.agents)?;
         }
+        if self.project_lead_assignment_supported {
+            struct_ser.serialize_field("project_lead_assignment_supported", &self.project_lead_assignment_supported)?;
+        }
         struct_ser.end()
     }
 }
@@ -24766,6 +24808,8 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
             "blocked_reasons",
             "blockedReasons",
             "agents",
+            "project_lead_assignment_supported",
+            "projectLeadAssignmentSupported",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24776,6 +24820,7 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
             Conflicts,
             BlockedReasons,
             Agents,
+            ProjectLeadAssignmentSupported,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -24804,6 +24849,7 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
                             "conflicts" => Ok(GeneratedField::Conflicts),
                             "blockedReasons" | "blocked_reasons" => Ok(GeneratedField::BlockedReasons),
                             "agents" => Ok(GeneratedField::Agents),
+                            "projectLeadAssignmentSupported" | "project_lead_assignment_supported" => Ok(GeneratedField::ProjectLeadAssignmentSupported),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -24829,6 +24875,7 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
                 let mut conflicts__ = None;
                 let mut blocked_reasons__ = None;
                 let mut agents__ = None;
+                let mut project_lead_assignment_supported__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::EnrollmentMode => {
@@ -24867,6 +24914,12 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
                             }
                             agents__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ProjectLeadAssignmentSupported => {
+                            if project_lead_assignment_supported__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectLeadAssignmentSupported"));
+                            }
+                            project_lead_assignment_supported__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -24879,6 +24932,7 @@ impl<'de> serde::Deserialize<'de> for PreviewProjectProvisioningResponse {
                     conflicts: conflicts__.unwrap_or_default(),
                     blocked_reasons: blocked_reasons__.unwrap_or_default(),
                     agents: agents__.unwrap_or_default(),
+                    project_lead_assignment_supported: project_lead_assignment_supported__.unwrap_or_default(),
                 })
             }
         }
@@ -25689,6 +25743,141 @@ impl<'de> serde::Deserialize<'de> for ProfileSpec {
         deserializer.deserialize_struct("workfort.hive.v1.ProfileSpec", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ProjectLeadsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        if !self.lead_agent_ids.is_empty() {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ProjectLeadsResponse", len)?;
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        if !self.lead_agent_ids.is_empty() {
+            struct_ser.serialize_field("lead_agent_ids", &self.lead_agent_ids)?;
+        }
+        if self.revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ProjectLeadsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "project_id",
+            "projectId",
+            "lead_agent_ids",
+            "leadAgentIds",
+            "revision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ProjectId,
+            LeadAgentIds,
+            Revision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            "leadAgentIds" | "lead_agent_ids" => Ok(GeneratedField::LeadAgentIds),
+                            "revision" => Ok(GeneratedField::Revision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ProjectLeadsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.ProjectLeadsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ProjectLeadsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut project_id__ = None;
+                let mut lead_agent_ids__ = None;
+                let mut revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LeadAgentIds => {
+                            if lead_agent_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leadAgentIds"));
+                            }
+                            lead_agent_ids__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ProjectLeadsResponse {
+                    project_id: project_id__.unwrap_or_default(),
+                    lead_agent_ids: lead_agent_ids__.unwrap_or_default(),
+                    revision: revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.ProjectLeadsResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ProjectRecord {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -26257,6 +26446,9 @@ impl serde::Serialize for ProvisionAgentRequest {
         if self.can_hold_project_handle {
             len += 1;
         }
+        if self.is_project_lead {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ProvisionAgentRequest", len)?;
         if let Some(v) = self.context.as_ref() {
             struct_ser.serialize_field("context", v)?;
@@ -26275,6 +26467,9 @@ impl serde::Serialize for ProvisionAgentRequest {
         }
         if self.can_hold_project_handle {
             struct_ser.serialize_field("can_hold_project_handle", &self.can_hold_project_handle)?;
+        }
+        if self.is_project_lead {
+            struct_ser.serialize_field("is_project_lead", &self.is_project_lead)?;
         }
         struct_ser.end()
     }
@@ -26295,6 +26490,8 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
             "roles",
             "can_hold_project_handle",
             "canHoldProjectHandle",
+            "is_project_lead",
+            "isProjectLead",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26305,6 +26502,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
             ProjectId,
             Roles,
             CanHoldProjectHandle,
+            IsProjectLead,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26333,6 +26531,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
                             "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
                             "roles" => Ok(GeneratedField::Roles),
                             "canHoldProjectHandle" | "can_hold_project_handle" => Ok(GeneratedField::CanHoldProjectHandle),
+                            "isProjectLead" | "is_project_lead" => Ok(GeneratedField::IsProjectLead),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26358,6 +26557,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
                 let mut project_id__ = None;
                 let mut roles__ = None;
                 let mut can_hold_project_handle__ = None;
+                let mut is_project_lead__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Context => {
@@ -26396,6 +26596,12 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
                             }
                             can_hold_project_handle__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IsProjectLead => {
+                            if is_project_lead__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("isProjectLead"));
+                            }
+                            is_project_lead__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26408,6 +26614,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentRequest {
                     project_id: project_id__.unwrap_or_default(),
                     roles: roles__.unwrap_or_default(),
                     can_hold_project_handle: can_hold_project_handle__.unwrap_or_default(),
+                    is_project_lead: is_project_lead__.unwrap_or_default(),
                 })
             }
         }
@@ -26428,6 +26635,9 @@ impl serde::Serialize for ProvisionAgentResponse {
         if self.revision != 0 {
             len += 1;
         }
+        if self.project_lead_assigned {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ProvisionAgentResponse", len)?;
         if let Some(v) = self.agent.as_ref() {
             struct_ser.serialize_field("agent", v)?;
@@ -26436,6 +26646,9 @@ impl serde::Serialize for ProvisionAgentResponse {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        if self.project_lead_assigned {
+            struct_ser.serialize_field("project_lead_assigned", &self.project_lead_assigned)?;
         }
         struct_ser.end()
     }
@@ -26449,12 +26662,15 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentResponse {
         const FIELDS: &[&str] = &[
             "agent",
             "revision",
+            "project_lead_assigned",
+            "projectLeadAssigned",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Agent,
             Revision,
+            ProjectLeadAssigned,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26479,6 +26695,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentResponse {
                         match value {
                             "agent" => Ok(GeneratedField::Agent),
                             "revision" => Ok(GeneratedField::Revision),
+                            "projectLeadAssigned" | "project_lead_assigned" => Ok(GeneratedField::ProjectLeadAssigned),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26500,6 +26717,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentResponse {
             {
                 let mut agent__ = None;
                 let mut revision__ = None;
+                let mut project_lead_assigned__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Agent => {
@@ -26516,6 +26734,12 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentResponse {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::ProjectLeadAssigned => {
+                            if project_lead_assigned__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectLeadAssigned"));
+                            }
+                            project_lead_assigned__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26524,6 +26748,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionAgentResponse {
                 Ok(ProvisionAgentResponse {
                     agent: agent__,
                     revision: revision__.unwrap_or_default(),
+                    project_lead_assigned: project_lead_assigned__.unwrap_or_default(),
                 })
             }
         }
@@ -36257,6 +36482,142 @@ impl<'de> serde::Deserialize<'de> for SetMemoryMarksRequest {
             }
         }
         deserializer.deserialize_struct("workfort.hive.v1.SetMemoryMarksRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SetProjectLeadsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.lead_agent_ids.is_empty() {
+            len += 1;
+        }
+        if self.expected_revision != 0 {
+            len += 1;
+        }
+        if self.clear_all {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SetProjectLeadsRequest", len)?;
+        if !self.lead_agent_ids.is_empty() {
+            struct_ser.serialize_field("lead_agent_ids", &self.lead_agent_ids)?;
+        }
+        if self.expected_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("expected_revision", ToString::to_string(&self.expected_revision).as_str())?;
+        }
+        if self.clear_all {
+            struct_ser.serialize_field("clear_all", &self.clear_all)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "lead_agent_ids",
+            "leadAgentIds",
+            "expected_revision",
+            "expectedRevision",
+            "clear_all",
+            "clearAll",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            LeadAgentIds,
+            ExpectedRevision,
+            ClearAll,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "leadAgentIds" | "lead_agent_ids" => Ok(GeneratedField::LeadAgentIds),
+                            "expectedRevision" | "expected_revision" => Ok(GeneratedField::ExpectedRevision),
+                            "clearAll" | "clear_all" => Ok(GeneratedField::ClearAll),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SetProjectLeadsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.hive.v1.SetProjectLeadsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SetProjectLeadsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut lead_agent_ids__ = None;
+                let mut expected_revision__ = None;
+                let mut clear_all__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::LeadAgentIds => {
+                            if lead_agent_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leadAgentIds"));
+                            }
+                            lead_agent_ids__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedRevision => {
+                            if expected_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedRevision"));
+                            }
+                            expected_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::ClearAll => {
+                            if clear_all__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("clearAll"));
+                            }
+                            clear_all__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SetProjectLeadsRequest {
+                    lead_agent_ids: lead_agent_ids__.unwrap_or_default(),
+                    expected_revision: expected_revision__.unwrap_or_default(),
+                    clear_all: clear_all__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.hive.v1.SetProjectLeadsRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SetRoleLockRequest {

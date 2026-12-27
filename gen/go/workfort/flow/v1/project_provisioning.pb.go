@@ -581,7 +581,18 @@ type AgentChoice struct {
 	// Hive role ID.
 	RoleId string `protobuf:"bytes,3,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
 	// Unset: the default of the team, or else of the fort.
-	Runtime       *RuntimeDefaults `protobuf:"bytes,4,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	Runtime *RuntimeDefaults `protobuf:"bytes,4,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	// Make the agent a Lead of this project. An explicit choice of the person: Flow
+	// never infers it from the role, a name or a handle. It is part of the plan that
+	// is confirmed and of the request that an idempotency key stands for, so
+	// changing it takes a new plan. A client checks that PlanProjectResponse.choices
+	// still has it, since an older Flow ignores it.
+	//
+	// Flow blocks the plan when Hive's preview doesn't have
+	// project_lead_assignment_supported, or when the person may not assign Leads. The
+	// step succeeds only if ProvisionAgentResponse.project_lead_assigned is true.
+	// Flow never sets up an ordinary agent instead.
+	IsProjectLead bool `protobuf:"varint,5,opt,name=is_project_lead,json=isProjectLead,proto3" json:"is_project_lead,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -642,6 +653,13 @@ func (x *AgentChoice) GetRuntime() *RuntimeDefaults {
 		return x.Runtime
 	}
 	return nil
+}
+
+func (x *AgentChoice) GetIsProjectLead() bool {
+	if x != nil {
+		return x.IsProjectLead
+	}
+	return false
 }
 
 // RuntimeDefaults names a configured runtime. It refers to credentials and never
@@ -2793,12 +2811,13 @@ const file_workfort_flow_v1_project_provisioning_proto_rawDesc = "" +
 	"\vBoardChoice\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vtemplate_id\x18\x02 \x01(\tR\n" +
-	"templateId\"\x92\x01\n" +
+	"templateId\"\xba\x01\n" +
 	"\vAgentChoice\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
 	"\arole_id\x18\x03 \x01(\tR\x06roleId\x12;\n" +
-	"\aruntime\x18\x04 \x01(\v2!.workfort.flow.v1.RuntimeDefaultsR\aruntime\"m\n" +
+	"\aruntime\x18\x04 \x01(\v2!.workfort.flow.v1.RuntimeDefaultsR\aruntime\x12&\n" +
+	"\x0fis_project_lead\x18\x05 \x01(\bR\risProjectLead\"m\n" +
 	"\x0fRuntimeDefaults\x12\x1f\n" +
 	"\vprofile_ref\x18\x01 \x01(\tR\n" +
 	"profileRef\x12%\n" +

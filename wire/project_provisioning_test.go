@@ -186,6 +186,39 @@ func TestProvisioningStepRetry(t *testing.T) {
 	}
 }
 
+// TestProjectLeadFields pins the fields that say who leads a project. An older
+// service or reader has none of them, and must read that as "no Lead".
+func TestProjectLeadFields(t *testing.T) {
+	for _, c := range []struct {
+		msg  proto.Message
+		name protoreflect.Name
+		num  protoreflect.FieldNumber
+	}{
+		{&hivev1.DirectoryProject{}, "lead_agent_ids", 5},
+		{&hivev1.PlannedAgent{}, "is_project_lead", 5},
+		{&hivev1.PreviewProjectProvisioningResponse{}, "project_lead_assignment_supported", 7},
+		{&hivev1.ProvisionAgentRequest{}, "is_project_lead", 7},
+		{&hivev1.ProvisionAgentResponse{}, "project_lead_assigned", 3},
+		{&hivev1.ProjectLeadsResponse{}, "revision", 3},
+		{&hivev1.SetProjectLeadsRequest{}, "expected_revision", 2},
+		{&hivev1.SetProjectLeadsRequest{}, "clear_all", 3},
+		{&flowv1.AgentChoice{}, "is_project_lead", 5},
+	} {
+		r := c.msg.ProtoReflect()
+		f := r.Descriptor().Fields().ByName(c.name)
+		if f == nil || f.Number() != c.num {
+			t.Errorf("%s.%s is not field %d", r.Descriptor().Name(), c.name, c.num)
+			continue
+		}
+		if err := wire.Unmarshal([]byte(`{}`), c.msg); err != nil {
+			t.Fatal(err)
+		}
+		if r.Has(f) {
+			t.Errorf("%s.%s is set in an empty body", r.Descriptor().Name(), c.name)
+		}
+	}
+}
+
 func TestProvisioningEnums(t *testing.T) {
 	files := append(slices.Clone(provisioningFiles), sharkfinv1.File_workfort_sharkfin_v1_rest_api_proto)
 	n := 0
@@ -256,6 +289,7 @@ type contractStep struct {
 	RequestType      string          `json:"request_type"`
 	Request          json.RawMessage `json:"request"`
 	UnknownEnumValue bool            `json:"unknown_enum_value"`
+	IfNoneMatch      string          `json:"if_none_match"`
 	Expect           *struct {
 		HTTPStatus   int             `json:"http_status"`
 		ResponseType string          `json:"response_type"`
@@ -392,6 +426,14 @@ func TestProvisioningVectors(t *testing.T) {
 		"repo-audience-digest", "repo-audience-members-refused", "repo-audience-refused",
 		"cleanup-emptied-is-still-used", "cleanup-refused-keeps-certificate", "cleanup-dev-before-lead",
 		"cleanup-project-kept-for-archived-channel", "agent-handle-of-new-project", "agent-runtime-over-policy",
+		// Project Leads (wi_4facae19).
+		"lead-assigned-with-agent", "lead-older-hive-blocked-in-preview", "lead-older-hive-ignores-assignment",
+		"lead-assignment-needs-own-right", "lead-no-self-assignment", "lead-set-stale-revision",
+		"lead-replay-restores-nothing", "lead-of-sibling-project-denied", "lead-ends-with-project-move",
+		"lead-ends-with-team-membership", "lead-ends-when-disabled",
+		"lead-set-needs-project-id", "lead-clear-needs-clear-all", "lead-revision-advances-on-empty-move",
+		"lead-cleanup-same-run", "lead-cleanup-kept-after-edit", "lead-removed-changes-etag",
+		"lead-directory-unavailable",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
@@ -427,6 +469,14 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			if ok {
 				checkComplete(t, m)
 			}
+			if r, is := m.(*hivev1.SetProjectLeadsRequest); is && ok {
+				if !strings.HasPrefix(s.Route, "PUT /v1/projects/prj_") {
+					t.Errorf("step %d: %s changes Leads without a project ID", i, s.Route)
+				}
+				if r.GetClearAll() != (len(r.GetLeadAgentIds()) == 0) {
+					t.Errorf("step %d: clear_all is %v with %d Leads", i, r.GetClearAll(), len(r.GetLeadAgentIds()))
+				}
+			}
 		}
 		if s.Expect.ResponseType == "" {
 			if ok || (s.Expect.HTTPStatus != 404 && s.Expect.HTTPStatus != 405) {
@@ -435,6 +485,9 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			return
 		}
 		m := decodeStrict(t, s.Expect.ResponseType, s.Expect.Response)
+		if d, is := m.(*hivev1.TeamDirectory); is && d.GetEtag() == s.IfNoneMatch {
+			t.Errorf("step %d: a directory with the ETag of If-None-Match is a 304", i)
+		}
 		if e, is := m.(*commonv1.ProvisioningError); is {
 			if want := provisioningStatus[e.Code]; want != s.Expect.HTTPStatus {
 				t.Errorf("step %d: %s has status %d, want %d", i, e.Code, s.Expect.HTTPStatus, want)

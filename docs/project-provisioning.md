@@ -15,6 +15,7 @@ contract. This page says where to find what, and how to test against it.
 | [`flow/v1/project_provisioning.proto`](../proto/workfort/flow/v1/project_provisioning.proto) | Plan, start, follow, retry and cancel a run; progress events; Flow's projects and boards |
 | [`flow/v1/publication.proto`](../proto/workfort/flow/v1/publication.proto) | What may leave the fort, and approvals bound to an exact commit and text |
 | [`hive/v1/project_provisioning.proto`](../proto/workfort/hive/v1/project_provisioning.proto) | Projects, teams, roles, agents and their drives |
+| [`hive/v1/project_api.proto`](../proto/workfort/hive/v1/project_api.proto) | Who leads a project, and changing it later |
 | [`hive/v1/agent_enrollment.proto`](../proto/workfort/hive/v1/agent_enrollment.proto) | Certificates for agents, and signing requests from nodes |
 | [`combine/v1/import_source.proto`](../proto/workfort/combine/v1/import_source.proto) | Private import sources and forge grants. The person calls these, never Flow |
 | [`combine/v1/repo_provisioning.proto`](../proto/workfort/combine/v1/repo_provisioning.proto) | Repositories, imports, webhooks, contributing through a fork |
@@ -69,6 +70,37 @@ Requests wrap the existing create types (`ProvisionProjectRequest.project` is a
 A service whose copy of Hive's directory doesn't have a new team or project yet
 refreshes it once and then answers `UNAVAILABLE`, never `DELEGATION_DENIED`.
 
+## Project Leads
+
+Who leads a project is an explicit assignment in Hive of one agent to one project.
+The rules are in [`hive/v1/project_api.proto`](../proto/workfort/hive/v1/project_api.proto).
+
+- **Reading it:** `DirectoryProject.lead_agent_ids`. Empty or missing grants
+  nothing. Chat handles, `is_lead`, role names and reporting lines never stand in
+  for it, and a Lead of a sibling project in the same team is nobody here.
+- **What it proves:** only that the agent is a Lead of that project. Merging and
+  publishing still need their own policy and grant. They read the assignment when
+  they act, also for queued work, and refuse when it can't be read.
+- **In a setup:** the person chooses it (`AgentChoice.is_project_lead`). It is one
+  of the few new fields on an existing request, so Flow checks for an older Hive
+  twice: `project_lead_assignment_supported` in the preview before it sends
+  anything, and `project_lead_assigned` in the answer. If the second check fails,
+  the step fails, and the ordinary agent is cleaned up or reported as retained.
+- **Staying current:** every change of the Leads changes `TeamDirectory.etag`. Ask
+  with `If-None-Match` right before acting. Without a 304 or a new directory from
+  that call, refuse: never use an allow from a cached directory.
+- **Later:** `GET` and `PUT /v1/projects/{id}/leads`. The `PUT` takes only the
+  immutable project ID, which the `GET` returns: a name can belong to another
+  project by then. It needs the revision that the edit is based on, so a stale edit
+  can't bring back a removed Lead. Removing all Leads needs `clear_all`, because an
+  empty list looks like a missing one.
+- **Who may assign:** only someone with the explicit right to manage project Leads
+  on the owning team. Creating projects or agents doesn't include it, and an agent
+  can't assign itself.
+- **When it ends:** the agent is disabled, deleted or leaves the team, or the
+  project moves to another team. Undoing any of these doesn't restore it. A move
+  raises the revision of the Leads even when there are none.
+
 ## Two checks before anything is published
 
 Flow checks its `PublicationPolicy.revision`, and Combine checks the `ForgeGrant`
@@ -84,7 +116,9 @@ an emptied repository or channel stays. The service checks and fences the resour
 in one transaction before it revokes or removes anything outside, so a refused
 cleanup has no effect at all. A run cleans up in reverse order (Dev before Lead,
 agents before the project), and the Hive project stays while anything refers to
-it, archived channels included.
+it, archived channels included. It also stays while it has a Lead, and for good
+once somebody edited its Leads. Only an assignment that the run made itself, and
+that ended with the cleanup of its agent, doesn't count.
 
 ## Contract vectors
 
@@ -101,7 +135,8 @@ vector has:
 | `steps` | In order: a `call` with its expected answer, a `message` that arrives, or an `event` that happens in between |
 | `effects` | What must be true afterwards. Test these too: an answer alone doesn't show that nothing was created |
 
-`unknown_enum_value` marks a request with an enum value that doesn't exist. All
+`unknown_enum_value` marks a request with an enum value that doesn't exist.
+`if_none_match` is the `If-None-Match` header of a call. All
 IDs, hosts and tokens are made up.
 
 The tests here check that every body is exactly the type it names, in Go,

@@ -166,8 +166,13 @@ type PlannedAgent struct {
 	AgentId string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Role ID.
-	RoleId        string `protobuf:"bytes,3,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
-	ToolSet       string `protobuf:"bytes,4,opt,name=tool_set,json=toolSet,proto3" json:"tool_set,omitempty"`
+	RoleId  string `protobuf:"bytes,3,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	ToolSet string `protobuf:"bytes,4,opt,name=tool_set,json=toolSet,proto3" json:"tool_set,omitempty"`
+	// The person chose this agent as a Lead of the project. Never inferred from the
+	// role, a name or a handle. Without the explicit right to manage project Leads on
+	// the team, Hive says so in PlannedAgentReadiness.blocked_reasons
+	// ("missing_right"), and never plans an ordinary agent instead.
+	IsProjectLead bool `protobuf:"varint,5,opt,name=is_project_lead,json=isProjectLead,proto3" json:"is_project_lead,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -230,6 +235,13 @@ func (x *PlannedAgent) GetToolSet() string {
 	return ""
 }
 
+func (x *PlannedAgent) GetIsProjectLead() bool {
+	if x != nil {
+		return x.IsProjectLead
+	}
+	return false
+}
+
 // PreviewProjectProvisioningResponse is the answer, by the person's own rights.
 type PreviewProjectProvisioningResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -243,8 +255,12 @@ type PreviewProjectProvisioningResponse struct {
 	// Anything here means it can't be provisioned as asked.
 	BlockedReasons []*v1.BlockedReason      `protobuf:"bytes,5,rep,name=blocked_reasons,json=blockedReasons,proto3" json:"blocked_reasons,omitempty"`
 	Agents         []*PlannedAgentReadiness `protobuf:"bytes,6,rep,name=agents,proto3" json:"agents,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// This Hive carries out is_project_lead. It says nothing about the person's
+	// rights. False or missing, as from an older Hive: the caller blocks a plan with
+	// is_project_lead and never sends ProvisionAgentRequest.is_project_lead.
+	ProjectLeadAssignmentSupported bool `protobuf:"varint,7,opt,name=project_lead_assignment_supported,json=projectLeadAssignmentSupported,proto3" json:"project_lead_assignment_supported,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *PreviewProjectProvisioningResponse) Reset() {
@@ -317,6 +333,13 @@ func (x *PreviewProjectProvisioningResponse) GetAgents() []*PlannedAgentReadines
 		return x.Agents
 	}
 	return nil
+}
+
+func (x *PreviewProjectProvisioningResponse) GetProjectLeadAssignmentSupported() bool {
+	if x != nil {
+		return x.ProjectLeadAssignmentSupported
+	}
+	return false
 }
 
 // RuntimeReadiness says whether the default runtime for the team's agents, from
@@ -843,8 +866,19 @@ type ProvisionAgentRequest struct {
 	// Adds the agent to DirectoryProject.eligible_holder_agent_ids of project_id, in
 	// the same transaction. Needs project_id.
 	CanHoldProjectHandle bool `protobuf:"varint,6,opt,name=can_hold_project_handle,json=canHoldProjectHandle,proto3" json:"can_hold_project_handle,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Assigns the agent as a Lead of project_id, in the same transaction. Needs
+	// project_id, and the person of the context needs the explicit right to manage
+	// project Leads on the team that owns it. The right to create projects or agents
+	// isn't enough, and the rights of the calling service don't count. Without it the
+	// answer is DELEGATION_DENIED and no agent is created. Independent of
+	// can_hold_project_handle.
+	//
+	// Part of the request that idempotency_key stands for: the same key with another
+	// value is an IDEMPOTENCY_CONFLICT. A replay assigns nothing, so it can't restore
+	// an assignment that was removed since.
+	IsProjectLead bool `protobuf:"varint,7,opt,name=is_project_lead,json=isProjectLead,proto3" json:"is_project_lead,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProvisionAgentRequest) Reset() {
@@ -919,14 +953,26 @@ func (x *ProvisionAgentRequest) GetCanHoldProjectHandle() bool {
 	return false
 }
 
+func (x *ProvisionAgentRequest) GetIsProjectLead() bool {
+	if x != nil {
+		return x.IsProjectLead
+	}
+	return false
+}
+
 // ProvisionAgentResponse is its answer.
 type ProvisionAgentResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Agent *AgentRecord           `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
 	// Revision from the creation. A JSON string in ProtoJSON.
-	Revision      int64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Revision int64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	// The creation assigned the agent as a Lead of project_id. When is_project_lead
+	// was requested, the caller must check that this is true: missing means an older
+	// Hive that ignored it, and the step fails. In a replay it is the original
+	// result. Who is a Lead now is in DirectoryProject.lead_agent_ids.
+	ProjectLeadAssigned bool `protobuf:"varint,3,opt,name=project_lead_assigned,json=projectLeadAssigned,proto3" json:"project_lead_assigned,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ProvisionAgentResponse) Reset() {
@@ -971,6 +1017,13 @@ func (x *ProvisionAgentResponse) GetRevision() int64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *ProvisionAgentResponse) GetProjectLeadAssigned() bool {
+	if x != nil {
+		return x.ProjectLeadAssigned
+	}
+	return false
 }
 
 // ProvisionAgentRuntimeRequest creates an agent's drives on Nexus and its wake
@@ -1255,7 +1308,9 @@ func (x *AgentDrive) GetCreateRevision() int64 {
 // used for good: it was awake, reported a runtime state or an applied profile,
 // held a lease, led another agent, or had memory, a handoff or a replacement. An
 // agent it led that the same run created, and that was removed before, doesn't
-// count: so remove the Dev before the Lead.
+// count: so remove the Dev before the Lead. Its assignment as a project Lead from
+// ProvisionAgentRequest.is_project_lead doesn't count either, and ends in the
+// transaction that fences the agent.
 //
 // The order matters. In one transaction Hive checks expected_idempotency_key,
 // expected_revision and that the agent was never used, and fences it: it can't be
@@ -1424,6 +1479,13 @@ func (x *ConditionalDeleteAgentResponse) GetState() v1.ProvisioningStepState {
 // as used for good, except agents of the same run that conditional cleanup
 // removed. New uses are fenced in the transaction that removes it.
 //
+// Project Leads: a project that has a Lead now is never removed. Every successful
+// PUT /v1/projects/{id}/leads marks it as used for good, also when it cleared the
+// Leads or they were cleared since. Only an assignment that the same run made with
+// ProvisionAgentRequest.is_project_lead, and that ended when conditional cleanup
+// removed its agent, doesn't count. Otherwise the answer is RESOURCE_IN_USE:
+// changing the Leads doesn't raise expected_revision.
+//
 // Hive can't see who refers to the project elsewhere. So Flow calls this only when
 // it knows that no repository, import, board or channel of any service does.
 // Otherwise, also with an archived channel or when a service can't be asked, the
@@ -1571,19 +1633,21 @@ const file_workfort_hive_v1_project_provisioning_proto_rawDesc = "" +
 	"\fproject_name\x18\x02 \x01(\tR\vprojectName\x12'\n" +
 	"\x0fsharkfin_handle\x18\x03 \x01(\tR\x0esharkfinHandle\x126\n" +
 	"\x06agents\x18\x04 \x03(\v2\x1e.workfort.hive.v1.PlannedAgentR\x06agents\x12P\n" +
-	"\x12requested_audience\x18\x05 \x01(\x0e2!.workfort.common.v1.AudienceScopeR\x11requestedAudience\"q\n" +
+	"\x12requested_audience\x18\x05 \x01(\x0e2!.workfort.common.v1.AudienceScopeR\x11requestedAudience\"\x99\x01\n" +
 	"\fPlannedAgent\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
 	"\arole_id\x18\x03 \x01(\tR\x06roleId\x12\x19\n" +
-	"\btool_set\x18\x04 \x01(\tR\atoolSet\"\xbe\x03\n" +
+	"\btool_set\x18\x04 \x01(\tR\atoolSet\x12&\n" +
+	"\x0fis_project_lead\x18\x05 \x01(\bR\risProjectLead\"\x89\x04\n" +
 	"\"PreviewProjectProvisioningResponse\x12I\n" +
 	"\x0fenrollment_mode\x18\x01 \x01(\x0e2 .workfort.hive.v1.EnrollmentModeR\x0eenrollmentMode\x12<\n" +
 	"\aruntime\x18\x02 \x01(\v2\".workfort.hive.v1.RuntimeReadinessR\aruntime\x12A\n" +
 	"\baudience\x18\x03 \x01(\v2%.workfort.common.v1.EffectiveAudienceR\baudience\x12?\n" +
 	"\tconflicts\x18\x04 \x03(\v2!.workfort.common.v1.BlockedReasonR\tconflicts\x12J\n" +
 	"\x0fblocked_reasons\x18\x05 \x03(\v2!.workfort.common.v1.BlockedReasonR\x0eblockedReasons\x12?\n" +
-	"\x06agents\x18\x06 \x03(\v2'.workfort.hive.v1.PlannedAgentReadinessR\x06agents\"\xd4\x01\n" +
+	"\x06agents\x18\x06 \x03(\v2'.workfort.hive.v1.PlannedAgentReadinessR\x06agents\x12I\n" +
+	"!project_lead_assignment_supported\x18\a \x01(\bR\x1eprojectLeadAssignmentSupported\"\xd4\x01\n" +
 	"\x10RuntimeReadiness\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12%\n" +
 	"\x0ecredential_ref\x18\x02 \x01(\tR\rcredentialRef\x121\n" +
@@ -1616,7 +1680,7 @@ const file_workfort_hive_v1_project_provisioning_proto_rawDesc = "" +
 	"\x04role\x18\x03 \x01(\v2#.workfort.hive.v1.CreateRoleRequestR\x04role\"e\n" +
 	"\x15ProvisionRoleResponse\x120\n" +
 	"\x04role\x18\x01 \x01(\v2\x1c.workfort.hive.v1.RoleRecordR\x04role\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x03R\brevision\"\xd8\x02\n" +
+	"\brevision\x18\x02 \x01(\x03R\brevision\"\x80\x03\n" +
 	"\x15ProvisionAgentRequest\x12G\n" +
 	"\acontext\x18\x01 \x01(\v2-.workfort.common.v1.DelegatedExecutionContextR\acontext\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12:\n" +
@@ -1624,10 +1688,12 @@ const file_workfort_hive_v1_project_provisioning_proto_rawDesc = "" +
 	"\n" +
 	"project_id\x18\x04 \x01(\tR\tprojectId\x12;\n" +
 	"\x05roles\x18\x05 \x03(\v2%.workfort.hive.v1.AgentRoleAssignmentR\x05roles\x125\n" +
-	"\x17can_hold_project_handle\x18\x06 \x01(\bR\x14canHoldProjectHandle\"i\n" +
+	"\x17can_hold_project_handle\x18\x06 \x01(\bR\x14canHoldProjectHandle\x12&\n" +
+	"\x0fis_project_lead\x18\a \x01(\bR\risProjectLead\"\x9d\x01\n" +
 	"\x16ProvisionAgentResponse\x123\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1d.workfort.hive.v1.AgentRecordR\x05agent\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x03R\brevision\"\xa8\x02\n" +
+	"\brevision\x18\x02 \x01(\x03R\brevision\x122\n" +
+	"\x15project_lead_assigned\x18\x03 \x01(\bR\x13projectLeadAssigned\"\xa8\x02\n" +
 	"\x1cProvisionAgentRuntimeRequest\x12G\n" +
 	"\acontext\x18\x01 \x01(\v2-.workfort.common.v1.DelegatedExecutionContextR\acontext\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12\x19\n" +

@@ -3805,6 +3805,18 @@ pub struct AgentChoice {
     /// Unset: the default of the team, or else of the fort.
     #[prost(message, optional, tag="4")]
     pub runtime: ::core::option::Option<RuntimeDefaults>,
+    /// Make the agent a Lead of this project. An explicit choice of the person: Flow
+    /// never infers it from the role, a name or a handle. It is part of the plan that
+    /// is confirmed and of the request that an idempotency key stands for, so
+    /// changing it takes a new plan. A client checks that PlanProjectResponse.choices
+    /// still has it, since an older Flow ignores it.
+    ///
+    /// Flow blocks the plan when Hive's preview doesn't have
+    /// project_lead_assignment_supported, or when the person may not assign Leads. The
+    /// step succeeds only if ProvisionAgentResponse.project_lead_assigned is true.
+    /// Flow never sets up an ordinary agent instead.
+    #[prost(bool, tag="5")]
+    pub is_project_lead: bool,
 }
 /// RuntimeDefaults names a configured runtime. It refers to credentials and never
 /// holds one.
