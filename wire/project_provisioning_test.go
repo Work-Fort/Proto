@@ -268,9 +268,11 @@ func TestProvisioningSecrets(t *testing.T) {
 }
 
 type contractVectors struct {
-	Version     int              `json:"version"`
-	Description string           `json:"description"`
-	Vectors     []contractVector `json:"vectors"`
+	Version     int    `json:"version"`
+	Description string `json:"description"`
+	// Only in ceremonies.json.
+	SubjectDigests []subjectDigestExample `json:"subject_digests"`
+	Vectors        []contractVector       `json:"vectors"`
 }
 
 type contractVector struct {
@@ -308,6 +310,11 @@ type contractStep struct {
 
 func loadContractVectors(t *testing.T, name string) []contractVector {
 	t.Helper()
+	return loadContractFile(t, name).Vectors
+}
+
+func loadContractFile(t *testing.T, name string) contractVectors {
+	t.Helper()
 	f, err := os.Open("../contract-tests/" + name)
 	if err != nil {
 		t.Fatal(err)
@@ -322,7 +329,7 @@ func loadContractVectors(t *testing.T, name string) []contractVector {
 	if v.Version != 1 {
 		t.Fatalf("version %d", v.Version)
 	}
-	return v.Vectors
+	return v
 }
 
 // decodeStrict decodes raw as the named type, without ignoring anything, and
@@ -444,6 +451,16 @@ func TestProvisioningVectors(t *testing.T) {
 	}
 }
 
+// contractErrorTypes are the bodies of refusals, ProvisioningError aside.
+var contractErrorTypes = []string{
+	"workfort.combine.v1.ApiError",
+	"workfort.common.v1.Problem",
+	"workfort.flow.v1.CeremonyError",
+	"workfort.flow.v1.HoldConflict",
+	"workfort.pylon.v1.AdminError",
+	"workfort.pylon.v1.CeremonyOriginError",
+}
+
 func checkContractStep(t *testing.T, i int, s contractStep) {
 	t.Helper()
 	switch s.Kind {
@@ -496,7 +513,7 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			if want := provisioningStatus[e.Code]; want != s.Expect.HTTPStatus {
 				t.Errorf("step %d: %s has status %d, want %d", i, e.Code, s.Expect.HTTPStatus, want)
 			}
-		} else if ok == (s.Expect.ResponseType == "workfort.combine.v1.ApiError" || s.Expect.ResponseType == "workfort.common.v1.Problem" || s.Expect.ResponseType == "workfort.flow.v1.HoldConflict") {
+		} else if ok == slices.Contains(contractErrorTypes, s.Expect.ResponseType) {
 			t.Errorf("step %d: %s with status %d", i, s.Expect.ResponseType, s.Expect.HTTPStatus)
 		}
 	default:

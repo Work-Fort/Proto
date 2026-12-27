@@ -130,17 +130,94 @@ func (x *NotificationKeepalive) GetType() string {
 	return ""
 }
 
+// CeremonyStatusChanged is the frame for a hardware-key ceremony
+// (ceremony.proto) that is new or changed its state:
+// {"type": "ceremony_status", "request_id": "cer_1", "state":
+// "CEREMONY_STATE_READY"}. Flow sends it only to users who may read the
+// ceremony.
+//
+// It only wakes the client, which then reads GET /v1/ceremonies/{request_id}.
+// It is never evidence of the state: frames can be lost, repeated or late, and
+// Flow doesn't replay them on connect. A client reads the ceremonies it waits
+// for again after each connect.
+type CeremonyStatusChanged struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Frame discriminator, always "ceremony_status".
+	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	// CeremonyBinding.request_id.
+	RequestId     string        `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	State         CeremonyState `protobuf:"varint,3,opt,name=state,proto3,enum=workfort.flow.v1.CeremonyState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CeremonyStatusChanged) Reset() {
+	*x = CeremonyStatusChanged{}
+	mi := &file_workfort_flow_v1_notification_stream_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CeremonyStatusChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CeremonyStatusChanged) ProtoMessage() {}
+
+func (x *CeremonyStatusChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_notification_stream_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CeremonyStatusChanged.ProtoReflect.Descriptor instead.
+func (*CeremonyStatusChanged) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_notification_stream_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CeremonyStatusChanged) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *CeremonyStatusChanged) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *CeremonyStatusChanged) GetState() CeremonyState {
+	if x != nil {
+		return x.State
+	}
+	return CeremonyState_CEREMONY_STATE_UNSPECIFIED
+}
+
 var File_workfort_flow_v1_notification_stream_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_notification_stream_proto_rawDesc = "" +
 	"\n" +
-	"*workfort/flow/v1/notification_stream.proto\x12\x10workfort.flow.v1\"L\n" +
+	"*workfort/flow/v1/notification_stream.proto\x12\x10workfort.flow.v1\x1a\x1fworkfort/flow/v1/ceremony.proto\"L\n" +
 	"\x11NotificationBadge\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x19\n" +
 	"\x05count\x18\x02 \x01(\x05H\x00R\x05count\x88\x01\x01B\b\n" +
 	"\x06_count\"+\n" +
 	"\x15NotificationKeepalive\x12\x12\n" +
-	"\x04type\x18\x01 \x01(\tR\x04typeB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"\x04type\x18\x01 \x01(\tR\x04type\"\x81\x01\n" +
+	"\x15CeremonyStatusChanged\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\x125\n" +
+	"\x05state\x18\x03 \x01(\x0e2\x1f.workfort.flow.v1.CeremonyStateR\x05stateB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_notification_stream_proto_rawDescOnce sync.Once
@@ -154,17 +231,20 @@ func file_workfort_flow_v1_notification_stream_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_notification_stream_proto_rawDescData
 }
 
-var file_workfort_flow_v1_notification_stream_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_workfort_flow_v1_notification_stream_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_workfort_flow_v1_notification_stream_proto_goTypes = []any{
 	(*NotificationBadge)(nil),     // 0: workfort.flow.v1.NotificationBadge
 	(*NotificationKeepalive)(nil), // 1: workfort.flow.v1.NotificationKeepalive
+	(*CeremonyStatusChanged)(nil), // 2: workfort.flow.v1.CeremonyStatusChanged
+	(CeremonyState)(0),            // 3: workfort.flow.v1.CeremonyState
 }
 var file_workfort_flow_v1_notification_stream_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	3, // 0: workfort.flow.v1.CeremonyStatusChanged.state:type_name -> workfort.flow.v1.CeremonyState
+	1, // [1:1] is the sub-list for method output_type
+	1, // [1:1] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_notification_stream_proto_init() }
@@ -172,6 +252,7 @@ func file_workfort_flow_v1_notification_stream_proto_init() {
 	if File_workfort_flow_v1_notification_stream_proto != nil {
 		return
 	}
+	file_workfort_flow_v1_ceremony_proto_init()
 	file_workfort_flow_v1_notification_stream_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -179,7 +260,7 @@ func file_workfort_flow_v1_notification_stream_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_notification_stream_proto_rawDesc), len(file_workfort_flow_v1_notification_stream_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

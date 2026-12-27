@@ -210,6 +210,8 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
+| Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
+| Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
 | Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
@@ -254,13 +256,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 167 | 137 | 30 | 0 |
+| Flow | 173 | 143 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 265 | 210 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 96 | 26 | 0 |
-| Pylon | 54 | 41 | 13 | 0 |
-| **All** | 958 | 788 | 170 | 0 |
+| Pylon | 59 | 46 | 13 | 0 |
+| **All** | 969 | 799 | 170 | 0 |
 
 ### Flow
 
@@ -290,6 +292,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/audit` | `ListFlowAuditEventsResponse` |
 | GET | `/v1/audit/_diag/by-workflow/{id}` | None: only for Flow's own end-to-end tests |
 | GET | `/v1/boards` | bare array of `Board` |
+| GET | `/v1/ceremonies` | `ListCeremoniesResponse` |
+| POST | `/v1/ceremonies` | `CreateCeremonyRequest` → `CeremonyRequest`. Refusals of the ceremony calls: `CeremonyError` (403, 409), else `Problem` |
+| GET | `/v1/ceremonies/{id}` | `CeremonyRequest` |
+| POST | `/v1/ceremonies/{id}/cancel` | `CancelCeremonyRequest` → `CeremonyRequest` |
+| POST | `/v1/ceremonies/{id}/claim` | `ClaimCeremonyRequest` → `CeremonyRequest` |
+| POST | `/v1/ceremonies/{id}/receipt` | `RecordCeremonyReceiptRequest` → `CeremonyRequest` |
 | POST | `/v1/config/deployed` | `MarkConfigDeployedRequest` → `MarkConfigDeployedResponse` |
 | POST | `/v1/delegated/holds` | `CreateDelegatedHoldRequest` → `Hold`. Older Flows don't have it: `404` or `405`, never a retry on `/v1/holds` |
 | POST | `/v1/delegated/holds/{id}/release` | `ReleaseDelegatedHoldRequest` → `Hold`, or `HoldConflict` (409). As above |
@@ -366,7 +374,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/milestones/{id}/links` | `MilestoneLinks` |
 | POST | `/v1/milestones/{id}/links` | `LinkMilestoneRequest` → `MilestoneLinks` |
 | DELETE | `/v1/milestones/{id}/links/{child_id}` | None: no JSON body |
-| GET | `/v1/notifications/subscribe` | `Notification`, `NotificationDismissed`, `NotificationBadge`, `NotificationKeepalive` (WebSocket frames) |
+| GET | `/v1/notifications/subscribe` | `Notification`, `NotificationDismissed`, `NotificationBadge`, `NotificationKeepalive`, `CeremonyStatusChanged` (WebSocket frames) |
 | GET | `/v1/policy` | `FlowPolicyDocument` |
 | PUT | `/v1/policy` | `ReplaceFlowPolicyDocumentRequest` → `FlowPolicyDocumentRevision` |
 | POST | `/v1/policy/check` | `CheckFlowPolicyRequest` → `CheckFlowPolicyResponse` |
@@ -1290,6 +1298,11 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | any | `/.well-known/openid-configuration` | None: defined by OAuth 2.0 and OpenID Connect |
 | GET | `/.well-known/workfort/browser-check/` | None: web page or no body |
 | POST | `/.well-known/workfort/browser-check/start` | None: web page or no body |
+| GET | `/api/admin/ceremony-origins` | `ListCeremonyOriginsResponse`. Refusals of these calls: `CeremonyOriginError`, but `AdminError` for `401` |
+| POST | `/api/admin/ceremony-origins` | `CreateCeremonyOriginRequest` → `CreateCeremonyOriginResponse` |
+| GET | `/api/admin/ceremony-origins/{id}` | `GetCeremonyOriginResponse` |
+| PUT | `/api/admin/ceremony-origins/{id}` | `UpdateCeremonyOriginRequest` → `UpdateCeremonyOriginResponse` |
+| DELETE | `/api/admin/ceremony-origins/{id}` | `DeleteCeremonyOriginRequest` → `DeleteCeremonyOriginResponse` |
 | GET | `/api/admin/endpoints` | `ListAdminEndpointsResponse` |
 | POST | `/api/admin/endpoints` | `AdminEndpoint` → `AdminEndpoint` |
 | DELETE | `/api/admin/endpoints/{id}` | None: no JSON body |

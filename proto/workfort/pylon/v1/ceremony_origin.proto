@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Ceremony origins: the isolated HTTPS origins of a fort on which people use a
+// hardware key. A super admin registers them, so an app that opens one, and a
+// service that relies on one, never depends on an address that a client or a
+// service claims for itself. Bodies are snake_case ProtoJSON.
+//
+// Reading them, as anyone signed in or with an mTLS identity:
+//
+//   GET    /api/services                      -> ServiceList.ceremony_origins
+//
+// Managing them (reads for operators, writes for super admins only):
+//
+//   GET    /api/admin/ceremony-origins        -> ListCeremonyOriginsResponse
+//   POST   /api/admin/ceremony-origins        CreateCeremonyOriginRequest
+//                                               -> CreateCeremonyOriginResponse
+//                                               (201)
+//   GET    /api/admin/ceremony-origins/{id}   -> GetCeremonyOriginResponse
+//   PUT    /api/admin/ceremony-origins/{id}   UpdateCeremonyOriginRequest
+//                                               -> UpdateCeremonyOriginResponse
+//   DELETE /api/admin/ceremony-origins/{id}   DeleteCeremonyOriginRequest, as a
+//                                             JSON body
+//                                               -> DeleteCeremonyOriginResponse
+//
+// Pylon answers from its database, never from a cache. It never reads a ceremony
+// origin from a service's health answer (/ui/health): such a key there is
+// ignored. The unauthenticated GET /api/discovery doesn't have them.
+//
+// Revisions
+// ---------
+// One counter for the whole fort gives every create, update and delete a new,
+// higher number. A revision is therefore never used twice, also not after an
+// origin was deleted and registered again with the same ID. Whoever keeps an ID
+// and a revision can tell that the registration is still exactly the same one.
+//
+// Isolation
+// ---------
+// The host name of a ceremony origin serves nothing else. Another port on the
+// same host isn't enough, because cookies ignore ports. Pylon compares host
+// names, not origins, and refuses with origin_conflict:
+//   - a ceremony origin on the host of public_url, of the OIDC issuer, of a
+//     service (url or probe_url), of an http or https route or of another
+//     ceremony origin, and one that is app_domain, under it or above it;
+//   - the other way round, a change that would put one of these on the host of a
+//     registered ceremony origin. That call answers with the error type of its
+//     own API.
+//
+// Error codes
+// -----------
+// Errors carry CeremonyOriginError with one of these codes (open strings, more
+// can be added). Sign-in errors (401) are AdminError:
+//
+//   code                     HTTP  meaning
+//   invalid_ceremony_origin  400   a field is missing or not valid.
+//                                  CeremonyOriginError.field names it
+//   forbidden                403   the caller isn't an operator, or isn't a super
+//                                  admin and wants to change something
+//   not_found                404   no ceremony origin with this ID
+//   ceremony_origin_exists   409   a ceremony origin with this ID exists
+//   origin_conflict          409   the host is in use; see "Isolation"
+//   stale_revision           409   expected_revision isn't the current revision
+
+// CeremonyOrigin is one registered origin.
+message CeremonyOrigin {
+  // Stable ID, unique in the fort: [a-z0-9][a-z0-9_-]{0,63}. Can't change.
+  string id = 1;
+  // Canonical HTTPS origin: "https://<host>" or "https://<host>:<port>" (for
+  // example "https://keys.fort.example"). The host is a lowercase name, never an
+  // IP address, and the port is left out when it is 443. No user name, path
+  // (also no trailing "/"), query or fragment.
+  string origin = 2;
+  // WebAuthn RP ID: exactly the host name in origin. A parent domain is refused,
+  // although browsers would accept it, because every app under it could then use
+  // the same keys. A match of rp_id says nothing about the origin: whoever
+  // verifies a hardware key's answer compares both.
+  string rp_id = 3;
+  // See "Revisions" at the top of this file. At least 1. A JSON string in
+  // ProtoJSON.
+  int64 revision = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// ListCeremonyOriginsResponse is every registered origin, by ID.
+message ListCeremonyOriginsResponse {
+  repeated CeremonyOrigin ceremony_origins = 1;
+}
+
+// GetCeremonyOriginResponse is one registered origin as it is now.
+message GetCeremonyOriginResponse {
+  CeremonyOrigin ceremony_origin = 1;
+}
+
+// CreateCeremonyOriginRequest registers an origin. Super admins only. All fields
+// are required; see CeremonyOrigin for their rules.
+message CreateCeremonyOriginRequest {
+  string id = 1;
+  string origin = 2;
+  // Written out although it follows from origin, so that a mistake in either
+  // one is refused.
+  string rp_id = 3;
+}
+
+// CreateCeremonyOriginResponse is the new registration.
+message CreateCeremonyOriginResponse {
+  CeremonyOrigin ceremony_origin = 1;
+}
+
+// UpdateCeremonyOriginRequest replaces origin and rp_id. Super admins only. All
+// fields are required; the ID is in the path. Requests that are bound to the old
+// revision stop working.
+message UpdateCeremonyOriginRequest {
+  string origin = 1;
+  string rp_id = 2;
+  // CeremonyOrigin.revision that the change is based on. Revisions start at 1,
+  // so a missing or zero one always gets stale_revision. A JSON string in
+  // ProtoJSON.
+  int64 expected_revision = 3;
+}
+
+// UpdateCeremonyOriginResponse is the registration with its new revision.
+message UpdateCeremonyOriginResponse {
+  CeremonyOrigin ceremony_origin = 1;
+}
+
+// DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
+// is in the path. Requests that are bound to it stop working.
+message DeleteCeremonyOriginRequest {
+  // As in UpdateCeremonyOriginRequest. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 1;
+}
+
+// DeleteCeremonyOriginResponse is empty on success.
+message DeleteCeremonyOriginResponse {}
+
+// CeremonyOriginError is the body of a refused call.
+message CeremonyOriginError {
+  // Open lowercase code; see the error codes at the top of this file.
+  string code = 1;
+  // Plain-language explanation. Never carries secrets.
+  string message = 2;
+  // Field the error is about (for example "rp_id"). Set with
+  // invalid_ceremony_origin.
+  string field = 3;
+}

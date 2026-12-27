@@ -1,0 +1,1 @@
+{"code":"invalid_ceremony_origin","message":"The RP ID must be the host name of the origin.","field":"rp_id"}

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/action_summary.proto.
  */
 export const file_workfort_flow_v1_action_summary: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9mbG93L3YxL2FjdGlvbl9zdW1tYXJ5LnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIskBCg1BY3Rpb25TdW1tYXJ5EhsKDmFzc2lnbmVkX2NvdW50GAEgASgFSACIAQESGwoOYXBwcm92YWxfY291bnQYAiABKAVIAYgBARIYCgt0b3RhbF9jb3VudBgDIAEoBUgCiAEBEhsKDmR1ZV9zb29uX2NvdW50GAQgASgFSAOIAQFCEQoPX2Fzc2lnbmVkX2NvdW50QhEKD19hcHByb3ZhbF9jb3VudEIOCgxfdG90YWxfY291bnRCEQoPX2R1ZV9zb29uX2NvdW50QjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9mbG93L3YxL2FjdGlvbl9zdW1tYXJ5LnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIvkBCg1BY3Rpb25TdW1tYXJ5EhsKDmFzc2lnbmVkX2NvdW50GAEgASgFSACIAQESGwoOYXBwcm92YWxfY291bnQYAiABKAVIAYgBARIYCgt0b3RhbF9jb3VudBgDIAEoBUgCiAEBEhsKDmR1ZV9zb29uX2NvdW50GAQgASgFSAOIAQESGwoOY2VyZW1vbnlfY291bnQYBSABKAVIBIgBAUIRCg9fYXNzaWduZWRfY291bnRCEQoPX2FwcHJvdmFsX2NvdW50Qg4KDF90b3RhbF9jb3VudEIRCg9fZHVlX3Nvb25fY291bnRCEQoPX2NlcmVtb255X2NvdW50QjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z");
 
 /**
  * ActionSummary is the body of GET /v1/me/action-summary: how many open items
@@ -60,6 +60,17 @@ export type ActionSummary = Message<"workfort.flow.v1.ActionSummary"> & {
    * @generated from field: optional int32 due_soon_count = 4;
    */
   dueSoonCount?: number | undefined;
+
+  /**
+   * Hardware-key ceremonies (ceremony.proto) in state PENDING whose intended
+   * operator is the user, as far as the user may read them. Not part of
+   * total_count or due_soon_count, and so not of the badge: a ceremony doesn't
+   * need a work item. Optional so 0 is still sent; missing from a Flow without
+   * ceremonies.
+   *
+   * @generated from field: optional int32 ceremony_count = 5;
+   */
+  ceremonyCount?: number | undefined;
 };
 
 /**

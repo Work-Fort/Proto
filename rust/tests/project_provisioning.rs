@@ -1,5 +1,6 @@
-//! The contract vectors (contract-tests/project_provisioning.json and
-//! delegated_holds.json), read as the types they name.
+//! The contract vectors (project_provisioning.json, delegated_holds.json,
+//! ceremonies.json and ceremony_origins.json in contract-tests), read as the
+//! types they name.
 
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
@@ -30,10 +31,11 @@ fn check_named(name: &str, body: &Value) {
     // prost writes CSR as Csr.
     check_as!(name.replace("CSR", "Csr").as_str(), body, {
         combine: ApiError, CancelImportRequest, CancelImportResponse, ConditionalDeleteRepoRequest, CreateForgeGrantRequest, CreateForgeGrantResponse, CreateImportSourceRequest, CreateImportSourceResponse, CreateUpstreamPullRequestRequest, CreateUpstreamPullRequestResponse, DeleteImportSourceResponse, GetForgeOperationRequest, GetForgeOperationResponse, GetImportRequest, GetImportResponse, MergePullRequestRequest, MergeUpstreamPullRequestRequest, PreviewRepoProvisioningRequest, PreviewRepoProvisioningResponse, ProvisionRepoRequest, ProvisionRepoResponse, PublishForkBranchRequest, PublishForkBranchResponse, ResumeImportRequest, ResumeImportResponse, RevokeForgePublicationRequest, RevokeForgePublicationResponse, StartImportRequest, StartImportResponse, UpstreamEvent, WorkflowMergeRequest, WorkflowMergeResponse;
-        common: Problem, ProvisioningError;
-        flow: ConfirmProjectStepRequest, ConfirmProjectStepResponse, CreateHoldRequest, CreateDelegatedHoldRequest, ReleaseDelegatedHoldRequest, GetProjectProvisioningResponse, Hold, HoldConflict, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, ReleaseHoldRequest, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
+        common: Problem, ProvisioningError, ServiceManifest;
+        flow: ActionSummary, CancelCeremonyRequest, CeremonyError, CeremonyRequest, CeremonyStatusChanged, ClaimCeremonyRequest, CreateCeremonyRequest, ListCeremoniesResponse, RecordCeremonyReceiptRequest, ConfirmProjectStepRequest, ConfirmProjectStepResponse, CreateHoldRequest, CreateDelegatedHoldRequest, ReleaseDelegatedHoldRequest, GetProjectProvisioningResponse, Hold, HoldConflict, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, ReleaseHoldRequest, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
         hive: ConditionalDeleteAgentRequest, ConditionalDeleteAgentResponse, ConditionalDeleteProjectRequest, ConditionalDeleteProjectResponse, GetAgentEnrollmentRequest, GetAgentEnrollmentResponse, PreviewProjectProvisioningRequest, PreviewProjectProvisioningResponse, ProjectLeadsResponse, ProvisionAgentRequest, ProvisionAgentResponse, ProvisionAgentRuntimeRequest, ProvisionProjectRequest, ProvisionProjectResponse, ProvisionTeamRequest, ProvisionTeamResponse, RenewAgentCertificateRequest, SetProjectLeadsRequest, SignAgentEnrollmentCsrRequest, SignAgentEnrollmentCsrResponse, TeamDirectory;
         nexus: ConditionalDeleteDriveRequest, EnrollDriveCredentialRequest;
+        pylon: AdminError, CeremonyOriginError, CreateCeremonyOriginRequest, CreateCeremonyOriginResponse, DeleteCeremonyOriginRequest, DeleteCeremonyOriginResponse, DiscoveryResponse, GetCeremonyOriginResponse, ListCeremonyOriginsResponse, PatchSettingsRequest, ServiceList, ServiceSpec, UpdateCeremonyOriginRequest, UpdateCeremonyOriginResponse;
         sharkfin: ConditionalArchiveChannelRequest, ConditionalArchiveChannelResponse, PreviewChannelProvisioningRequest, PreviewChannelProvisioningResponse, ProvisionChannelRequest, ProvisionChannelResponse;
     });
 }
@@ -76,4 +78,16 @@ fn vectors() {
 fn delegated_hold_vectors() {
     let bodies = check_file("delegated_holds.json");
     assert!(bodies > 40, "only {bodies} bodies");
+}
+
+#[test]
+fn ceremony_vectors() {
+    let bodies = check_file("ceremonies.json");
+    assert!(bodies > 150, "only {bodies} bodies");
+}
+
+#[test]
+fn ceremony_origin_vectors() {
+    let bodies = check_file("ceremony_origins.json");
+    assert!(bodies > 80, "only {bodies} bodies");
 }
