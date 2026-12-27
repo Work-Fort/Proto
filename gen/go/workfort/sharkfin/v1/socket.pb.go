@@ -99,8 +99,10 @@ func (x *SocketFrame) GetOk() bool {
 
 // SocketError is the data of an "error" frame.
 type SocketError struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Message string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	// Only for the refusals it describes.
+	CustomMedia   *CustomMediaError `protobuf:"bytes,2,opt,name=custom_media,json=customMedia,proto3" json:"custom_media,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -140,6 +142,13 @@ func (x *SocketError) GetMessage() string {
 		return x.Message
 	}
 	return ""
+}
+
+func (x *SocketError) GetCustomMedia() *CustomMediaError {
+	if x != nil {
+		return x.CustomMedia
+	}
+	return nil
 }
 
 // SocketVersion is the reply to `version`.
@@ -397,7 +406,12 @@ func (x *ChatUser) GetAutocompleteHidden() bool {
 // SocketSendMessageRequest is the `send_message` request. Unlike
 // SendMessageRequest its metadata is text, and it has no mentions and no
 // idempotency key. Of SendMessageResponse the reply has id, seq, channel and
-// unreadable_mentions.
+// unreadable_mentions, and the custom emojis and sticker.
+//
+// The reply has no body. Its custom_emoji_spans apply to the body as stored,
+// which Sharkfin may have changed, moving the offsets. Render them against
+// NewMessage.body or the message from history, never against the text that was
+// sent.
 type SocketSendMessageRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Channel string                 `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
@@ -412,9 +426,12 @@ type SocketSendMessageRequest struct {
 	// Agent card: an array of A2UI messages, or JSON text holding it.
 	A2Ui *structpb.Value `protobuf:"bytes,7,opt,name=a2ui,proto3" json:"a2ui,omitempty"`
 	// Who may use the card.
-	For           []string `protobuf:"bytes,8,rep,name=for,proto3" json:"for,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	For []string `protobuf:"bytes,8,rep,name=for,proto3" json:"for,omitempty"`
+	// As in SendMessageRequest.
+	CustomEmojiSpans []*CustomEmojiSpan `protobuf:"bytes,9,rep,name=custom_emoji_spans,json=customEmojiSpans,proto3" json:"custom_emoji_spans,omitempty"`
+	StickerId        *string            `protobuf:"bytes,10,opt,name=sticker_id,json=stickerId,proto3,oneof" json:"sticker_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SocketSendMessageRequest) Reset() {
@@ -501,6 +518,20 @@ func (x *SocketSendMessageRequest) GetFor() []string {
 		return x.For
 	}
 	return nil
+}
+
+func (x *SocketSendMessageRequest) GetCustomEmojiSpans() []*CustomEmojiSpan {
+	if x != nil {
+		return x.CustomEmojiSpans
+	}
+	return nil
+}
+
+func (x *SocketSendMessageRequest) GetStickerId() string {
+	if x != nil && x.StickerId != nil {
+		return *x.StickerId
+	}
+	return ""
 }
 
 // ListFeedRequest is the `feed` request: the latest messages of all channels
@@ -1805,13 +1836,15 @@ func (x *Handle) GetCreatedBy() string {
 }
 
 // ReactToMessageRequest is the `reaction_add`, `reaction_remove` and
-// `reaction_toggle` request. Set message_id, or channel and seq.
+// `reaction_toggle` request. Set message_id, or channel and seq. Set exactly one
+// of emoji and custom_emoji_id, as in AddReactionRequest.
 type ReactToMessageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MessageId     int64                  `protobuf:"varint,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	Channel       string                 `protobuf:"bytes,2,opt,name=channel,proto3" json:"channel,omitempty"`
 	Seq           int64                  `protobuf:"varint,3,opt,name=seq,proto3" json:"seq,omitempty"`
 	Emoji         string                 `protobuf:"bytes,4,opt,name=emoji,proto3" json:"emoji,omitempty"`
+	CustomEmojiId string                 `protobuf:"bytes,5,opt,name=custom_emoji_id,json=customEmojiId,proto3" json:"custom_emoji_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1870,6 +1903,13 @@ func (x *ReactToMessageRequest) GetSeq() int64 {
 func (x *ReactToMessageRequest) GetEmoji() string {
 	if x != nil {
 		return x.Emoji
+	}
+	return ""
+}
+
+func (x *ReactToMessageRequest) GetCustomEmojiId() string {
+	if x != nil {
+		return x.CustomEmojiId
 	}
 	return ""
 }
@@ -1962,9 +2002,13 @@ type NewMessage struct {
 	Attachments []*Attachment `protobuf:"bytes,14,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	// Whether the receiver's desktop should alert them: "none", or the urgency of
 	// the notification.
-	Notify        string `protobuf:"bytes,15,opt,name=notify,proto3" json:"notify,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Notify string `protobuf:"bytes,15,opt,name=notify,proto3" json:"notify,omitempty"`
+	// As in ChannelMessage.
+	CustomEmojiSpans []*CustomEmojiSpan `protobuf:"bytes,16,rep,name=custom_emoji_spans,json=customEmojiSpans,proto3" json:"custom_emoji_spans,omitempty"`
+	CustomEmojis     []*CustomMediaRef  `protobuf:"bytes,17,rep,name=custom_emojis,json=customEmojis,proto3" json:"custom_emojis,omitempty"`
+	Sticker          *CustomMediaRef    `protobuf:"bytes,18,opt,name=sticker,proto3" json:"sticker,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *NewMessage) Reset() {
@@ -2100,6 +2144,27 @@ func (x *NewMessage) GetNotify() string {
 		return x.Notify
 	}
 	return ""
+}
+
+func (x *NewMessage) GetCustomEmojiSpans() []*CustomEmojiSpan {
+	if x != nil {
+		return x.CustomEmojiSpans
+	}
+	return nil
+}
+
+func (x *NewMessage) GetCustomEmojis() []*CustomMediaRef {
+	if x != nil {
+		return x.CustomEmojis
+	}
+	return nil
+}
+
+func (x *NewMessage) GetSticker() *CustomMediaRef {
+	if x != nil {
+		return x.Sticker
+	}
+	return nil
 }
 
 // PresenceChanged is the `presence` event. The user it is about doesn't get it.
@@ -2574,7 +2639,10 @@ type ReactionChanged struct {
 	// Who added or removed it.
 	Username string `protobuf:"bytes,7,opt,name=username,proto3" json:"username,omitempty"`
 	// All reactions the message has now.
-	Reactions     []*ReactionGroup `protobuf:"bytes,8,rep,name=reactions,proto3" json:"reactions,omitempty"`
+	Reactions []*ReactionGroup `protobuf:"bytes,8,rep,name=reactions,proto3" json:"reactions,omitempty"`
+	// As in ReactionGroup, for a custom emoji.
+	CustomEmojiId string          `protobuf:"bytes,9,opt,name=custom_emoji_id,json=customEmojiId,proto3" json:"custom_emoji_id,omitempty"`
+	CustomEmoji   *CustomMediaRef `protobuf:"bytes,10,opt,name=custom_emoji,json=customEmoji,proto3" json:"custom_emoji,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2661,6 +2729,20 @@ func (x *ReactionChanged) GetUsername() string {
 func (x *ReactionChanged) GetReactions() []*ReactionGroup {
 	if x != nil {
 		return x.Reactions
+	}
+	return nil
+}
+
+func (x *ReactionChanged) GetCustomEmojiId() string {
+	if x != nil {
+		return x.CustomEmojiId
+	}
+	return ""
+}
+
+func (x *ReactionChanged) GetCustomEmoji() *CustomMediaRef {
+	if x != nil {
+		return x.CustomEmoji
 	}
 	return nil
 }
@@ -2975,15 +3057,16 @@ var File_workfort_sharkfin_v1_socket_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\n" +
-	"!workfort/sharkfin/v1/socket.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&workfort/sharkfin/v1/message_api.proto\x1a#workfort/sharkfin/v1/rest_api.proto\"v\n" +
+	"!workfort/sharkfin/v1/socket.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a&workfort/sharkfin/v1/message_api.proto\x1a#workfort/sharkfin/v1/rest_api.proto\"v\n" +
 	"\vSocketFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12%\n" +
 	"\x01d\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x01d\x12\x10\n" +
 	"\x03ref\x18\x03 \x01(\tR\x03ref\x12\x13\n" +
 	"\x02ok\x18\x04 \x01(\bH\x00R\x02ok\x88\x01\x01B\x05\n" +
-	"\x03_ok\"'\n" +
+	"\x03_ok\"r\n" +
 	"\vSocketError\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\")\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\x12I\n" +
+	"\fcustom_media\x18\x02 \x01(\v2&.workfort.sharkfin.v1.CustomMediaErrorR\vcustomMedia\")\n" +
 	"\rSocketVersion\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\"L\n" +
 	"\x17SetPresenceStateRequest\x12\x14\n" +
@@ -2999,7 +3082,7 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\twork_item\x18\x05 \x01(\tR\bworkItem\x127\n" +
 	"\tlast_seen\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\x123\n" +
 	"\bmetadata\x18\a \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12/\n" +
-	"\x13autocomplete_hidden\x18\b \x01(\bR\x12autocompleteHidden\"\xa6\x02\n" +
+	"\x13autocomplete_hidden\x18\b \x01(\bR\x12autocompleteHidden\"\xae\x03\n" +
 	"\x18SocketSendMessageRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x12\n" +
 	"\x04body\x18\x02 \x01(\tR\x04body\x12 \n" +
@@ -3008,10 +3091,15 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x0eattachment_ids\x18\x05 \x03(\tR\rattachmentIds\x12\x19\n" +
 	"\breply_to\x18\x06 \x03(\tR\areplyTo\x12*\n" +
 	"\x04a2ui\x18\a \x01(\v2\x16.google.protobuf.ValueR\x04a2ui\x12\x10\n" +
-	"\x03for\x18\b \x03(\tR\x03forB\f\n" +
+	"\x03for\x18\b \x03(\tR\x03for\x12S\n" +
+	"\x12custom_emoji_spans\x18\t \x03(\v2%.workfort.sharkfin.v1.CustomEmojiSpanR\x10customEmojiSpans\x12\"\n" +
+	"\n" +
+	"sticker_id\x18\n" +
+	" \x01(\tH\x02R\tstickerId\x88\x01\x01B\f\n" +
 	"\n" +
 	"_thread_idB\v\n" +
-	"\t_metadata\"|\n" +
+	"\t_metadataB\r\n" +
+	"\v_sticker_id\"|\n" +
 	"\x0fListFeedRequest\x12 \n" +
 	"\tbefore_id\x18\x01 \x01(\x03H\x00R\bbeforeId\x88\x01\x01\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12#\n" +
@@ -3097,18 +3185,19 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\rholder_online\x18\x04 \x01(\bR\fholderOnline\x12\x18\n" +
 	"\amembers\x18\x05 \x03(\tR\amembers\x12\x1d\n" +
 	"\n" +
-	"created_by\x18\x06 \x01(\tR\tcreatedBy\"x\n" +
+	"created_by\x18\x06 \x01(\tR\tcreatedBy\"\xa0\x01\n" +
 	"\x15ReactToMessageRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x10\n" +
 	"\x03seq\x18\x03 \x01(\x03R\x03seq\x12\x14\n" +
-	"\x05emoji\x18\x04 \x01(\tR\x05emoji\"a\n" +
+	"\x05emoji\x18\x04 \x01(\tR\x05emoji\x12&\n" +
+	"\x0fcustom_emoji_id\x18\x05 \x01(\tR\rcustomEmojiId\"a\n" +
 	"\x14ListReactionsRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x10\n" +
-	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xef\x03\n" +
+	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xcf\x05\n" +
 	"\n" +
 	"NewMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
@@ -3126,7 +3215,10 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x11mentions_explicit\x18\f \x01(\bR\x10mentionsExplicit\x12\x1f\n" +
 	"\bmetadata\x18\r \x01(\tH\x01R\bmetadata\x88\x01\x01\x12B\n" +
 	"\vattachments\x18\x0e \x03(\v2 .workfort.sharkfin.v1.AttachmentR\vattachments\x12\x16\n" +
-	"\x06notify\x18\x0f \x01(\tR\x06notifyB\f\n" +
+	"\x06notify\x18\x0f \x01(\tR\x06notify\x12S\n" +
+	"\x12custom_emoji_spans\x18\x10 \x03(\v2%.workfort.sharkfin.v1.CustomEmojiSpanR\x10customEmojiSpans\x12I\n" +
+	"\rcustom_emojis\x18\x11 \x03(\v2$.workfort.sharkfin.v1.CustomMediaRefR\fcustomEmojis\x12>\n" +
+	"\asticker\x18\x12 \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\astickerB\f\n" +
 	"\n" +
 	"_thread_idB\v\n" +
 	"\t_metadata\"\x8c\x01\n" +
@@ -3167,7 +3259,7 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x04type\x18\x04 \x01(\tR\x04type\x12/\n" +
 	"\x14last_read_message_id\x18\x05 \x01(\x03R\x11lastReadMessageId\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x06 \x01(\tR\tupdatedAt\"\x97\x02\n" +
+	"updated_at\x18\x06 \x01(\tR\tupdatedAt\"\x88\x03\n" +
 	"\x0fReactionChanged\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12!\n" +
 	"\fchannel_uuid\x18\x02 \x01(\tR\vchannelUuid\x12!\n" +
@@ -3177,7 +3269,10 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x03seq\x18\x05 \x01(\x03R\x03seq\x12\x14\n" +
 	"\x05emoji\x18\x06 \x01(\tR\x05emoji\x12\x1a\n" +
 	"\busername\x18\a \x01(\tR\busername\x12A\n" +
-	"\treactions\x18\b \x03(\v2#.workfort.sharkfin.v1.ReactionGroupR\treactions\"\xfb\x01\n" +
+	"\treactions\x18\b \x03(\v2#.workfort.sharkfin.v1.ReactionGroupR\treactions\x12&\n" +
+	"\x0fcustom_emoji_id\x18\t \x01(\tR\rcustomEmojiId\x12G\n" +
+	"\fcustom_emoji\x18\n" +
+	" \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\vcustomEmoji\"\xfb\x01\n" +
 	"\x0eQuestionClosed\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12!\n" +
 	"\fchannel_uuid\x18\x02 \x01(\tR\vchannelUuid\x12!\n" +
@@ -3268,38 +3363,47 @@ var file_workfort_sharkfin_v1_socket_proto_goTypes = []any{
 	(*PresenceMessageNotice)(nil),      // 42: workfort.sharkfin.v1.PresenceMessageNotice
 	nil,                                // 43: workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
 	(*structpb.Struct)(nil),            // 44: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),      // 45: google.protobuf.Timestamp
-	(*structpb.Value)(nil),             // 46: google.protobuf.Value
-	(*ChannelMessage)(nil),             // 47: workfort.sharkfin.v1.ChannelMessage
-	(*Attachment)(nil),                 // 48: workfort.sharkfin.v1.Attachment
-	(*ReactionGroup)(nil),              // 49: workfort.sharkfin.v1.ReactionGroup
-	(*QuestionAnswer)(nil),             // 50: workfort.sharkfin.v1.QuestionAnswer
-	(*ChecklistItemState)(nil),         // 51: workfort.sharkfin.v1.ChecklistItemState
+	(*CustomMediaError)(nil),           // 45: workfort.sharkfin.v1.CustomMediaError
+	(*timestamppb.Timestamp)(nil),      // 46: google.protobuf.Timestamp
+	(*structpb.Value)(nil),             // 47: google.protobuf.Value
+	(*CustomEmojiSpan)(nil),            // 48: workfort.sharkfin.v1.CustomEmojiSpan
+	(*ChannelMessage)(nil),             // 49: workfort.sharkfin.v1.ChannelMessage
+	(*Attachment)(nil),                 // 50: workfort.sharkfin.v1.Attachment
+	(*CustomMediaRef)(nil),             // 51: workfort.sharkfin.v1.CustomMediaRef
+	(*ReactionGroup)(nil),              // 52: workfort.sharkfin.v1.ReactionGroup
+	(*QuestionAnswer)(nil),             // 53: workfort.sharkfin.v1.QuestionAnswer
+	(*ChecklistItemState)(nil),         // 54: workfort.sharkfin.v1.ChecklistItemState
 }
 var file_workfort_sharkfin_v1_socket_proto_depIdxs = []int32{
 	44, // 0: workfort.sharkfin.v1.SocketFrame.d:type_name -> google.protobuf.Struct
-	5,  // 1: workfort.sharkfin.v1.ListChatUsersResponse.users:type_name -> workfort.sharkfin.v1.ChatUser
-	45, // 2: workfort.sharkfin.v1.ChatUser.last_seen:type_name -> google.protobuf.Timestamp
-	44, // 3: workfort.sharkfin.v1.ChatUser.metadata:type_name -> google.protobuf.Struct
-	46, // 4: workfort.sharkfin.v1.SocketSendMessageRequest.a2ui:type_name -> google.protobuf.Value
-	47, // 5: workfort.sharkfin.v1.ListFeedResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
-	47, // 6: workfort.sharkfin.v1.ListUnreadMessagesResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
-	12, // 7: workfort.sharkfin.v1.ListUnreadCountsResponse.counts:type_name -> workfort.sharkfin.v1.UnreadCount
-	14, // 8: workfort.sharkfin.v1.ListDirectMessagesResponse.dms:type_name -> workfort.sharkfin.v1.DirectMessage
-	43, // 9: workfort.sharkfin.v1.GetServerSettingsResponse.settings:type_name -> workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
-	45, // 10: workfort.sharkfin.v1.MentionGroup.created_at:type_name -> google.protobuf.Timestamp
-	22, // 11: workfort.sharkfin.v1.ListMentionGroupsResponse.groups:type_name -> workfort.sharkfin.v1.MentionGroup
-	29, // 12: workfort.sharkfin.v1.ListHandlesResponse.handles:type_name -> workfort.sharkfin.v1.Handle
-	48, // 13: workfort.sharkfin.v1.NewMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	44, // 14: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
-	49, // 15: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	50, // 16: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	51, // 17: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	45, // 1: workfort.sharkfin.v1.SocketError.custom_media:type_name -> workfort.sharkfin.v1.CustomMediaError
+	5,  // 2: workfort.sharkfin.v1.ListChatUsersResponse.users:type_name -> workfort.sharkfin.v1.ChatUser
+	46, // 3: workfort.sharkfin.v1.ChatUser.last_seen:type_name -> google.protobuf.Timestamp
+	44, // 4: workfort.sharkfin.v1.ChatUser.metadata:type_name -> google.protobuf.Struct
+	47, // 5: workfort.sharkfin.v1.SocketSendMessageRequest.a2ui:type_name -> google.protobuf.Value
+	48, // 6: workfort.sharkfin.v1.SocketSendMessageRequest.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	49, // 7: workfort.sharkfin.v1.ListFeedResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
+	49, // 8: workfort.sharkfin.v1.ListUnreadMessagesResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
+	12, // 9: workfort.sharkfin.v1.ListUnreadCountsResponse.counts:type_name -> workfort.sharkfin.v1.UnreadCount
+	14, // 10: workfort.sharkfin.v1.ListDirectMessagesResponse.dms:type_name -> workfort.sharkfin.v1.DirectMessage
+	43, // 11: workfort.sharkfin.v1.GetServerSettingsResponse.settings:type_name -> workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
+	46, // 12: workfort.sharkfin.v1.MentionGroup.created_at:type_name -> google.protobuf.Timestamp
+	22, // 13: workfort.sharkfin.v1.ListMentionGroupsResponse.groups:type_name -> workfort.sharkfin.v1.MentionGroup
+	29, // 14: workfort.sharkfin.v1.ListHandlesResponse.handles:type_name -> workfort.sharkfin.v1.Handle
+	50, // 15: workfort.sharkfin.v1.NewMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	48, // 16: workfort.sharkfin.v1.NewMessage.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	51, // 17: workfort.sharkfin.v1.NewMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	51, // 18: workfort.sharkfin.v1.NewMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	44, // 19: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
+	52, // 20: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	51, // 21: workfort.sharkfin.v1.ReactionChanged.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	53, // 22: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	54, // 23: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_socket_proto_init() }
@@ -3307,6 +3411,7 @@ func file_workfort_sharkfin_v1_socket_proto_init() {
 	if File_workfort_sharkfin_v1_socket_proto != nil {
 		return
 	}
+	file_workfort_sharkfin_v1_custom_media_proto_init()
 	file_workfort_sharkfin_v1_message_api_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_init()
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[0].OneofWrappers = []any{}

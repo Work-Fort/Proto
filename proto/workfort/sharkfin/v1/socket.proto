@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/message_api.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
 
@@ -93,6 +94,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   a2ui.withdrawn          QuestionClosed
 //   a2ui.checklist_updated  ChecklistUpdated
 //   card.updated            CardUpdated
+//   custom_media.updated    CustomMediaUpdated
 //   handle.changed          HandleHolderChange (the webhook has HandleChanged)
 //   hold.changed            workfort.flow.v1.Hold, as Flow sent it
 //
@@ -120,6 +122,8 @@ message SocketFrame {
 // SocketError is the data of an "error" frame.
 message SocketError {
   string message = 1;
+  // Only for the refusals it describes.
+  CustomMediaError custom_media = 2;
 }
 
 // SocketVersion is the reply to `version`.
@@ -161,7 +165,12 @@ message ChatUser {
 // SocketSendMessageRequest is the `send_message` request. Unlike
 // SendMessageRequest its metadata is text, and it has no mentions and no
 // idempotency key. Of SendMessageResponse the reply has id, seq, channel and
-// unreadable_mentions.
+// unreadable_mentions, and the custom emojis and sticker.
+//
+// The reply has no body. Its custom_emoji_spans apply to the body as stored,
+// which Sharkfin may have changed, moving the offsets. Render them against
+// NewMessage.body or the message from history, never against the text that was
+// sent.
 message SocketSendMessageRequest {
   string channel = 1;
   // GFM Markdown. Required unless there are attachments.
@@ -176,6 +185,9 @@ message SocketSendMessageRequest {
   google.protobuf.Value a2ui = 7;
   // Who may use the card.
   repeated string for = 8;
+  // As in SendMessageRequest.
+  repeated CustomEmojiSpan custom_emoji_spans = 9;
+  optional string sticker_id = 10;
 }
 
 // ListFeedRequest is the `feed` request: the latest messages of all channels
@@ -350,12 +362,14 @@ message Handle {
 }
 
 // ReactToMessageRequest is the `reaction_add`, `reaction_remove` and
-// `reaction_toggle` request. Set message_id, or channel and seq.
+// `reaction_toggle` request. Set message_id, or channel and seq. Set exactly one
+// of emoji and custom_emoji_id, as in AddReactionRequest.
 message ReactToMessageRequest {
   int64 message_id = 1;
   string channel = 2;
   int64 seq = 3;
   string emoji = 4;
+  string custom_emoji_id = 5;
 }
 
 // ListReactionsRequest is the `reaction_list` request. Set message_id, or
@@ -392,6 +406,10 @@ message NewMessage {
   // Whether the receiver's desktop should alert them: "none", or the urgency of
   // the notification.
   string notify = 15;
+  // As in ChannelMessage.
+  repeated CustomEmojiSpan custom_emoji_spans = 16;
+  repeated CustomMediaRef custom_emojis = 17;
+  CustomMediaRef sticker = 18;
 }
 
 // PresenceChanged is the `presence` event. The user it is about doesn't get it.
@@ -472,6 +490,9 @@ message ReactionChanged {
   string username = 7;
   // All reactions the message has now.
   repeated ReactionGroup reactions = 8;
+  // As in ReactionGroup, for a custom emoji.
+  string custom_emoji_id = 9;
+  CustomMediaRef custom_emoji = 10;
 }
 
 // QuestionClosed is the `a2ui.responded` and `a2ui.withdrawn` event: a question

@@ -306,10 +306,9 @@ type contractStep struct {
 	Effects []string `json:"effects"`
 }
 
-// loadContractVectors reads a file of contract-tests.
-func loadContractVectors(t *testing.T, file string) []contractVector {
+func loadContractVectors(t *testing.T, name string) []contractVector {
 	t.Helper()
-	f, err := os.Open("../contract-tests/" + file)
+	f, err := os.Open("../contract-tests/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
