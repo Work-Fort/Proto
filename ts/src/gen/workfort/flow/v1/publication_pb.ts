@@ -373,6 +373,9 @@ export type PublicationApproval = Message<"workfort.flow.v1.PublicationApproval"
 
   /**
    * Who approved: a person, or a Lead under standing consent.
+   * The approved_by_kind, approved_by_issuer and approved_by_subject triple
+   * follows the actor identity rules of WorkflowActionContext. This records the
+   * approver, not necessarily the later executor; it grants no new rights.
    *
    * @generated from field: string approved_by_issuer = 8;
    */

@@ -679,6 +679,9 @@ type PublicationApproval struct {
 	// SHA-256 as lowercase hex over the UTF-8 title, one line feed, and the body.
 	ContentSha256 string `protobuf:"bytes,7,opt,name=content_sha256,json=contentSha256,proto3" json:"content_sha256,omitempty"`
 	// Who approved: a person, or a Lead under standing consent.
+	// The approved_by_kind, approved_by_issuer and approved_by_subject triple
+	// follows the actor identity rules of WorkflowActionContext. This records the
+	// approver, not necessarily the later executor; it grants no new rights.
 	ApprovedByIssuer  string                 `protobuf:"bytes,8,opt,name=approved_by_issuer,json=approvedByIssuer,proto3" json:"approved_by_issuer,omitempty"`
 	ApprovedBySubject string                 `protobuf:"bytes,9,opt,name=approved_by_subject,json=approvedBySubject,proto3" json:"approved_by_subject,omitempty"`
 	ApprovedByKind    v1.ActingPrincipalKind `protobuf:"varint,10,opt,name=approved_by_kind,json=approvedByKind,proto3,enum=workfort.common.v1.ActingPrincipalKind" json:"approved_by_kind,omitempty"`
