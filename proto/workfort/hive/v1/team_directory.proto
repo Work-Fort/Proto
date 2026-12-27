@@ -47,6 +47,12 @@ message DirectoryProject {
   string id = 1;
   // Display name. It can change, so never match on it.
   string name = 2;
+  // Sharkfin mention handle of the project without the "@". Unset when the
+  // project has none, or from a Hive that doesn't send it yet.
+  optional string sharkfin_handle = 3;
+  // IDs of the agents that may hold sharkfin_handle. Left out of ProtoJSON when
+  // empty: then nobody may.
+  repeated string eligible_holder_agent_ids = 4;
 }
 
 // DirectoryTeamMember is an effective member of a team.

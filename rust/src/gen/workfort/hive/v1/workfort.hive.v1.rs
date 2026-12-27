@@ -976,6 +976,274 @@ pub struct CreatePermissionRequest {
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
 }
+// Projects (source: Hive internal/daemon/rest_projects.go).
+//
+// REST (Hive); {id} is a project's ID or name:
+//    GET    /v1/projects       -> bare array of ProjectRecord
+//    POST   /v1/projects       CreateProjectRequest -> ProjectRecord
+//    GET    /v1/projects/{id}  -> ProjectRecord
+//    PATCH  /v1/projects/{id}  UpdateProjectRequest -> ProjectRecord
+//    DELETE /v1/projects/{id}  no bodies
+//
+// The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
+// arrays").
+
+/// ProjectRecord is a project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProjectRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Unique: lowercase letters, digits and inner "-", at most 64.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Team that owns the project.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// "enabled" or "disabled". Disabled gives the project's agents no memory at
+    /// any level.
+    #[prost(string, tag="4")]
+    pub memory: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Sharkfin mention handle of the project without the "@". Unset when it has
+    /// none, or from a Hive that doesn't send it yet.
+    #[prost(string, optional, tag="7")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// ListProjectsResponse is the wrapper that GET /v1/projects moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListProjectsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub projects: ::prost::alloc::vec::Vec<ProjectRecord>,
+}
+/// CreateProjectRequest is the body of POST /v1/projects (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateProjectRequest {
+    /// See ProjectRecord.name. Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// UpdateProjectRequest is the body of PATCH /v1/projects/{id}. Empty or missing
+/// fields stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateProjectRequest {
+    /// 409 while agents belong to the project.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Moves the project to this team.
+    #[prost(string, tag="2")]
+    pub team_id: ::prost::alloc::string::String,
+    /// See ProjectRecord.memory. Needs team:manage on the project's team.
+    #[prost(string, tag="3")]
+    pub memory: ::prost::alloc::string::String,
+}
+// Changes to roles (source: Hive internal/daemon/rest_types.go and
+// rest_role_lock.go). RoleRecord is in agent_api.proto, the documents of a role
+// are in document_api.proto.
+//
+// REST (Hive):
+//    GET    /v1/roles             -> bare array of RoleRecord
+//    POST   /v1/roles             CreateRoleRequest -> RoleRecord (201)
+//    GET    /v1/roles/{id}        -> RoleRecord
+//    PUT    /v1/roles/{id}        UpdateRoleRequest -> RoleRecord
+//    DELETE /v1/roles/{id}        no bodies
+//    PUT    /v1/roles/{id}/owner  SetRoleOwnerRequest -> RoleRecord
+//    PUT    /v1/roles/{id}/lock   SetRoleLockRequest -> RoleRecord
+//
+// The bare array becomes ListRolesResponse (docs/service-calls.md, "Bare
+// arrays"). Requests use snake_case keys, unlike RoleRecord.
+
+/// ListRolesResponse is the wrapper that GET /v1/roles moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRolesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub roles: ::prost::alloc::vec::Vec<RoleRecord>,
+}
+/// CreateRoleRequest is the body of POST /v1/roles.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateRoleRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Role to inherit from. Empty for a root role.
+    #[prost(string, tag="2")]
+    pub parent_id: ::prost::alloc::string::String,
+    /// Empty for no owner.
+    #[prost(string, tag="3")]
+    pub owner_team_id: ::prost::alloc::string::String,
+    /// "inherit" (default), "locked" or "unlocked".
+    #[prost(string, tag="4")]
+    pub lock: ::prost::alloc::string::String,
+}
+/// UpdateRoleRequest is the body of PUT /v1/roles/{id}. It replaces both fields.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateRoleRequest {
+    /// Not empty.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Empty makes it a root role. Always sent: absent is refused.
+    #[prost(string, optional, tag="2")]
+    pub parent_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SetRoleOwnerRequest is the body of PUT /v1/roles/{id}/owner.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetRoleOwnerRequest {
+    /// Empty removes the owner. Always sent: absent is refused.
+    #[prost(string, optional, tag="1")]
+    pub owner_team_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SetRoleLockRequest is the body of PUT /v1/roles/{id}/lock.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetRoleLockRequest {
+    /// "inherit" follows the owning team; "locked" and "unlocked" override it.
+    #[prost(string, tag="1")]
+    pub lock: ::prost::alloc::string::String,
+}
+// Teams and their members (source: Hive internal/daemon/rest_teams.go). The
+// directory that other services read is in team_directory.proto.
+//
+// REST (Hive):
+//    GET    /v1/teams               -> bare array of TeamRecord
+//    POST   /v1/teams               CreateTeamRequest -> TeamRecord
+//    GET    /v1/teams/{id}          -> TeamRecord
+//    PUT    /v1/teams/{id}          UpdateTeamRequest -> TeamRecord
+//    PATCH  /v1/teams/{id}          PatchTeamRequest -> TeamRecord
+//    DELETE /v1/teams/{id}          no bodies
+//    GET    /v1/teams/{id}/members  -> bare array of TeamMember
+//    PUT    /v1/teams/{id}/members  PutTeamMemberRequest -> TeamMember
+//    DELETE /v1/teams/{id}/members/{kind}/{principal}  no bodies
+//
+// The bare arrays become ListTeamsResponse and ListTeamMembersResponse
+// (docs/service-calls.md, "Bare arrays").
+
+/// TeamRecord is a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TeamRecord {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Cross-service identifier. It never changes and is never used again.
+    #[prost(string, tag="3")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Sharkfin mention handle without the "@"; empty for none.
+    #[prost(string, tag="5")]
+    pub sharkfin_handle: ::prost::alloc::string::String,
+    /// Writes to the team's roles need role:lock too.
+    #[prost(bool, tag="6")]
+    pub roles_locked: bool,
+    /// "enabled" or "disabled". Disabled gives the team's agents no memory at any
+    /// level.
+    #[prost(string, tag="7")]
+    pub memory: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListTeamsResponse is the wrapper that GET /v1/teams moves to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListTeamsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub teams: ::prost::alloc::vec::Vec<TeamRecord>,
+}
+/// CreateTeamRequest is the body of POST /v1/teams (201).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateTeamRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Lowercase letters, digits and "-", not starting with "-". Empty derives it
+    /// from the name.
+    #[prost(string, tag="2")]
+    pub slug: ::prost::alloc::string::String,
+    /// Empty: the name.
+    #[prost(string, tag="3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// See TeamRecord.sharkfin_handle.
+    #[prost(string, tag="4")]
+    pub sharkfin_handle: ::prost::alloc::string::String,
+}
+/// UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
+/// stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateTeamRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="2")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+    /// "" removes it.
+    #[prost(string, optional, tag="3")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PatchTeamRequest is the body of PATCH /v1/teams/{id}. Missing fields stay as
+/// they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchTeamRequest {
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
+    /// "" removes it.
+    #[prost(string, optional, tag="3")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// Changing it needs role:lock for the team as well.
+    #[prost(bool, optional, tag="4")]
+    pub roles_locked: ::core::option::Option<bool>,
+    /// See TeamRecord.memory.
+    #[prost(string, optional, tag="5")]
+    pub memory: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// TeamMember is an effective member of a team.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TeamMember {
+    /// "agent" or "user".
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Agent ID, or the user's OIDC sub.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// Exact Sharkfin username; the agent ID for agents.
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    /// May hold the team's Sharkfin handle.
+    #[prost(bool, tag="4")]
+    pub can_hold_handle: bool,
+    /// False when the agent is only a member because this is its primary team.
+    #[prost(bool, tag="5")]
+    pub explicit: bool,
+}
+/// ListTeamMembersResponse is the wrapper that GET /v1/teams/{id}/members moves
+/// to.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListTeamMembersResponse {
+    #[prost(message, repeated, tag="1")]
+    pub members: ::prost::alloc::vec::Vec<TeamMember>,
+}
+/// PutTeamMemberRequest is the body of PUT /v1/teams/{id}/members: it adds one
+/// explicit member or replaces it. The fields mean what they mean in TeamMember.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PutTeamMemberRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="2")]
+    pub principal: ::prost::alloc::string::String,
+    /// May be empty for an agent.
+    #[prost(string, tag="3")]
+    pub username: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub can_hold_handle: bool,
+}
 // Replacing an agent's VM, the lock around it, and recovery to the last state
 // the agent was verified in (source: Hive internal/daemon/rest_replacements.go
 // and rest_recovery.go). The webhook about a replacement is ReplacementStatus
@@ -1230,6 +1498,893 @@ pub struct PutVerifiedStateRequest {
     /// most 64. Empty: "external".
     #[prost(string, tag="2")]
     pub source: ::prost::alloc::string::String,
+}
+// Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
+// #workfort#1396). The agent ID is in the path.
+
+/// WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeAgentRequest {
+    /// Why the agent is woken, for the audit log (for example "mention").
+    /// At most 512 characters.
+    #[prost(string, tag="1")]
+    pub reason: ::prost::alloc::string::String,
+    /// Sharkfin channel of the message that woke it. At most 128 characters.
+    #[prost(string, tag="2")]
+    pub channel: ::prost::alloc::string::String,
+    /// ID of the message that woke it, as a string (Sharkfin's numeric ID in
+    /// decimal). At most 128 characters.
+    #[prost(string, tag="3")]
+    pub message_id: ::prost::alloc::string::String,
+    /// Who the wake is for, for example the sender of the message. At most 128
+    /// characters.
+    #[prost(string, tag="4")]
+    pub requested_by: ::prost::alloc::string::String,
+}
+/// WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
+/// has a status. HTTP status by wake status: 202 waking; 200 waking or
+/// already_running; 409 disabled, locked or held; 404 or 422 not_wakeable; 503
+/// capacity_exceeded, drive_attached or hold_unavailable; 502 nexus_unavailable or
+/// runtime_unavailable; 403 forbidden; 500 internal_error.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeAgentResponse {
+    /// Open status: "waking", "already_running", "disabled", "locked",
+    /// "not_wakeable", "capacity_exceeded", "drive_attached",
+    /// "nexus_unavailable", "runtime_unavailable", "held", "hold_unavailable",
+    /// "forbidden", "internal_error".
+    #[prost(string, tag="1")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub nexus_vm_id: ::prost::alloc::string::String,
+    /// Set on success: Hive created a new VM from the wake spec.
+    #[prost(bool, optional, tag="4")]
+    pub recreated: ::core::option::Option<bool>,
+    /// With capacity_exceeded: seconds until the next try (also sent as the
+    /// Retry-After header).
+    #[prost(int32, tag="5")]
+    pub retry_after_seconds: i32,
+    /// Human-readable error, safe to show.
+    #[prost(string, tag="6")]
+    pub error: ::prost::alloc::string::String,
+    /// With held or hold_unavailable: "held" (a Flow hold), "nexus_held" (a
+    /// direct Nexus hold of the VM) or "unavailable" (Flow could not say).
+    #[prost(string, tag="7")]
+    pub hold_check: ::prost::alloc::string::String,
+    /// With held: the hold's ID, when known.
+    #[prost(string, tag="8")]
+    pub hold_id: ::prost::alloc::string::String,
+    /// Set when Hive resized the stopped VM to the wake spec's cores and
+    /// memory_gib before starting it, or tried to.
+    #[prost(message, optional, tag="9")]
+    pub resize: ::core::option::Option<VmResize>,
+}
+/// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
+/// recreate the agent's VM. It never holds secrets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WakeSpec {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Nexus node that has the agent's drives.
+    #[prost(string, tag="2")]
+    pub node_url: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub vm_name: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub state_drive: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub secrets_drive: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub secrets_drive_read_only: bool,
+    /// Further persistent drives, in the order they are attached.
+    #[prost(message, repeated, tag="8")]
+    pub drives: ::prost::alloc::vec::Vec<WakeDrive>,
+    #[prost(string, repeated, tag="9")]
+    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="10")]
+    pub network_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="11")]
+    pub cores: i32,
+    #[prost(int32, tag="12")]
+    pub memory_gib: i32,
+    /// For example "10G".
+    #[prost(string, tag="13")]
+    pub root_size: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="14")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="15")]
+    pub runs_as: ::prost::alloc::string::String,
+    /// Non-secret environment.
+    #[prost(map="string, string", tag="16")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// "none", "on-boot" or "always".
+    #[prost(string, tag="17")]
+    pub restart_policy: ::prost::alloc::string::String,
+    #[prost(int32, tag="18")]
+    pub max_idle_minutes: i32,
+    #[prost(int32, tag="19")]
+    pub max_duration_minutes: i32,
+    #[prost(int32, tag="20")]
+    pub stopped_ttl_sec: i32,
+    #[prost(string, tag="21")]
+    pub updated_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="22")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="23")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The VM may run from a root (USER 0) image.
+    #[prost(bool, tag="24")]
+    pub allow_root: bool,
+    /// Why; set only with allow_root.
+    #[prost(string, tag="25")]
+    pub allow_root_reason: ::prost::alloc::string::String,
+}
+/// WakeDrive is a persistent drive of a WakeSpec.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WakeDrive {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub read_only: bool,
+}
+/// PutWakeSpecRequest is the body of PUT /v1/agents/{id}/wake-spec. It replaces
+/// the whole spec; the fields mean what they mean in WakeSpec.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PutWakeSpecRequest {
+    #[prost(string, tag="1")]
+    pub node_url: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Default: the agent ID.
+    #[prost(string, tag="3")]
+    pub vm_name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub state_drive: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub secrets_drive: ::prost::alloc::string::String,
+    /// Absent: true.
+    #[prost(bool, optional, tag="6")]
+    pub secrets_drive_read_only: ::core::option::Option<bool>,
+    #[prost(message, repeated, tag="7")]
+    pub drives: ::prost::alloc::vec::Vec<WakeDrive>,
+    #[prost(string, repeated, tag="8")]
+    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="9")]
+    pub network_id: ::prost::alloc::string::String,
+    /// Required, greater than 0.
+    #[prost(int32, tag="10")]
+    pub cores: i32,
+    /// Required, greater than 0.
+    #[prost(int32, tag="11")]
+    pub memory_gib: i32,
+    #[prost(string, tag="12")]
+    pub root_size: ::prost::alloc::string::String,
+    /// Default: \["agent"\].
+    #[prost(string, repeated, tag="13")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="14")]
+    pub runs_as: ::prost::alloc::string::String,
+    #[prost(map="string, string", tag="15")]
+    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    #[prost(string, tag="16")]
+    pub restart_policy: ::prost::alloc::string::String,
+    #[prost(int32, tag="17")]
+    pub max_idle_minutes: i32,
+    #[prost(int32, tag="18")]
+    pub max_duration_minutes: i32,
+    /// Default: 600.
+    #[prost(int32, tag="19")]
+    pub stopped_ttl_sec: i32,
+    /// Absent: false. True needs allow_root_reason.
+    #[prost(bool, optional, tag="20")]
+    pub allow_root: ::core::option::Option<bool>,
+    /// One line, at most 512 bytes. Required when allow_root is true; refused
+    /// otherwise.
+    #[prost(string, tag="21")]
+    pub allow_root_reason: ::prost::alloc::string::String,
+}
+/// PreviewProjectProvisioningRequest asks what would happen, and changes nothing.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreviewProjectProvisioningRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedPreviewContext>,
+    /// Name of the project (see ProjectRecord.name).
+    #[prost(string, tag="2")]
+    pub project_name: ::prost::alloc::string::String,
+    /// Handle without the "@". Empty for none.
+    #[prost(string, tag="3")]
+    pub sharkfin_handle: ::prost::alloc::string::String,
+    /// They count in the audience.
+    #[prost(message, repeated, tag="4")]
+    pub agents: ::prost::alloc::vec::Vec<PlannedAgent>,
+    /// The audience the person asked for.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="5")]
+    pub requested_audience: i32,
+}
+/// PlannedAgent is an agent that would be created.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PlannedAgent {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Role ID.
+    #[prost(string, tag="3")]
+    pub role_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub tool_set: ::prost::alloc::string::String,
+}
+/// PreviewProjectProvisioningResponse is the answer, by the person's own rights.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreviewProjectProvisioningResponse {
+    /// How new agents would be enrolled here, as configured and working now.
+    #[prost(enumeration="EnrollmentMode", tag="1")]
+    pub enrollment_mode: i32,
+    #[prost(message, optional, tag="2")]
+    pub runtime: ::core::option::Option<RuntimeReadiness>,
+    /// Who would see the project and its memory. Today that is the whole team.
+    #[prost(message, optional, tag="3")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    /// Names, IDs and handles that are taken. Doesn't say by whom.
+    #[prost(message, repeated, tag="4")]
+    pub conflicts: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+    /// Anything here means it can't be provisioned as asked.
+    #[prost(message, repeated, tag="5")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+    #[prost(message, repeated, tag="6")]
+    pub agents: ::prost::alloc::vec::Vec<PlannedAgentReadiness>,
+}
+/// RuntimeReadiness says whether the default runtime for the team's agents, from
+/// the team or else the fort, can be used.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeReadiness {
+    /// "team" or "fort": where the default comes from. Empty: there is none.
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// Bare name of the inference credential. Never its value.
+    #[prost(string, tag="2")]
+    pub credential_ref: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub credential_available: bool,
+    #[prost(bool, tag="4")]
+    pub image_available: bool,
+    /// The account pool has room for another agent.
+    #[prost(bool, tag="5")]
+    pub pool_available: bool,
+}
+/// PlannedAgentReadiness says whether a planned agent would work without anybody
+/// doing something more.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlannedAgentReadiness {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Never true with ENROLLMENT_MODE_MANUAL.
+    #[prost(bool, tag="2")]
+    pub ready: bool,
+    #[prost(message, repeated, tag="3")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+}
+/// ProvisionTeamRequest creates a team. The person is signed in directly and needs
+/// team:manage for the whole fort. Hive makes the ID. In the same transaction the
+/// person becomes the first member, so there is never a team without anybody.
+/// There is no context: the replay key is (person, operation, idempotency_key).
+/// The team belongs to no run, and stays when a run is cancelled.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionTeamRequest {
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub team: ::core::option::Option<CreateTeamRequest>,
+}
+/// ProvisionTeamResponse is its answer. The team can be used in a plan at once.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionTeamResponse {
+    #[prost(message, optional, tag="1")]
+    pub team: ::core::option::Option<TeamRecord>,
+    /// The person.
+    #[prost(message, optional, tag="2")]
+    pub first_member: ::core::option::Option<TeamMember>,
+}
+/// ProvisionProjectRequest creates a project in the team of the context.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionProjectRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// team_id must be the context's.
+    #[prost(message, optional, tag="3")]
+    pub project: ::core::option::Option<CreateProjectRequest>,
+    /// Handle without the "@". Unset for none. See
+    /// DirectoryProject.sharkfin_handle.
+    #[prost(string, optional, tag="4")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// See DirectoryProject.eligible_holder_agent_ids. Only agents that exist and
+    /// belong to the team. For an agent that is created later in the run, use
+    /// ProvisionAgentRequest.can_hold_project_handle.
+    #[prost(string, repeated, tag="5")]
+    pub eligible_holder_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ProvisionProjectResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionProjectResponse {
+    /// With sharkfin_handle, when one was asked for.
+    #[prost(message, optional, tag="1")]
+    pub project: ::core::option::Option<ProjectRecord>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ProvisionRoleRequest creates a role that the team of the context owns.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionRoleRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// owner_team_id must be the context's.
+    #[prost(message, optional, tag="3")]
+    pub role: ::core::option::Option<CreateRoleRequest>,
+}
+/// ProvisionRoleResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionRoleResponse {
+    #[prost(message, optional, tag="1")]
+    pub role: ::core::option::Option<RoleRecord>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ProvisionAgentRequest creates an agent, asleep and without a VM.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionAgentRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// team_id must be the context's, and nexus_vm_id empty.
+    #[prost(message, optional, tag="3")]
+    pub agent: ::core::option::Option<CreateAgentRequest>,
+    /// Hive project ID. It must belong to the team of the context. Leave
+    /// agent.project empty: it holds a name, which can change.
+    #[prost(string, tag="4")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Roles, assigned in the same transaction. Leave agent_id empty in each.
+    #[prost(message, repeated, tag="5")]
+    pub roles: ::prost::alloc::vec::Vec<AgentRoleAssignment>,
+    /// Adds the agent to DirectoryProject.eligible_holder_agent_ids of project_id, in
+    /// the same transaction. Needs project_id.
+    #[prost(bool, tag="6")]
+    pub can_hold_project_handle: bool,
+}
+/// ProvisionAgentResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionAgentResponse {
+    #[prost(message, optional, tag="1")]
+    pub agent: ::core::option::Option<AgentRecord>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ProvisionAgentRuntimeRequest creates an agent's drives on Nexus and its wake
+/// spec, and leaves the agent asleep. For each drive Hive derives a key of its
+/// own from idempotency_key and the drive's role, so a retry can't create a
+/// second drive.
+///
+/// Hive fills what is missing from the runtime default of the team, or else the
+/// fort, and holds the whole wake spec to the limits of the profile and the
+/// policy. It refuses with DELEGATION_DENIED, before any drive exists, when
+/// allow_root, runs_as or shares aren't allowed for this team, or when node_url or
+/// node_id isn't an approved node.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionAgentRuntimeRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="4")]
+    pub drives: ::prost::alloc::vec::Vec<AgentDriveSpec>,
+    /// Leave state_drive, secrets_drive and drives empty: Hive fills them with the
+    /// drives it creates.
+    #[prost(message, optional, tag="5")]
+    pub wake_spec: ::core::option::Option<PutWakeSpecRequest>,
+}
+/// AgentDriveSpec is a drive to create for an agent.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentDriveSpec {
+    /// "state", "secrets" or another lowercase name, unique in the request.
+    #[prost(string, tag="1")]
+    pub role: ::prost::alloc::string::String,
+    /// For example "10G".
+    #[prost(string, tag="2")]
+    pub size: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub mount_path: ::prost::alloc::string::String,
+}
+/// ProvisionAgentRuntimeResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionAgentRuntimeResponse {
+    #[prost(message, optional, tag="1")]
+    pub wake_spec: ::core::option::Option<WakeSpec>,
+    /// Revision of the wake spec from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    #[prost(message, repeated, tag="3")]
+    pub drives: ::prost::alloc::vec::Vec<AgentDrive>,
+}
+/// AgentDrive is a drive that was created for an agent.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentDrive {
+    /// See AgentDriveSpec.role.
+    #[prost(string, tag="1")]
+    pub role: ::prost::alloc::string::String,
+    /// Nexus drive ID.
+    #[prost(string, tag="2")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub create_revision: i64,
+}
+/// ConditionalDeleteAgentRequest removes an agent that a run created, with its
+/// wake spec and drives, if it was never used or changed. Any of these marks it as
+/// used for good: it was awake, reported a runtime state or an applied profile,
+/// held a lease, led another agent, or had memory, a handoff or a replacement. An
+/// agent it led that the same run created, and that was removed before, doesn't
+/// count: so remove the Dev before the Lead.
+///
+/// The order matters. In one transaction Hive checks expected_idempotency_key,
+/// expected_revision and that the agent was never used, and fences it: it can't be
+/// woken, leased or enrolled any more. Only then are renewal stopped, the
+/// certificate revoked and the drives removed. A refused cleanup never revokes a
+/// certificate, so it can't cut off an agent that works.
+///
+/// Revoking can take a while. Until it is confirmed, the state is RUNNING and the
+/// agent and its drives stay.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteAgentRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Key of the ProvisionAgentRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionAgentResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteAgentResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ConditionalDeleteAgentResponse {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+    /// Drives that had to stay.
+    #[prost(message, repeated, tag="3")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+    /// SUCCEEDED: the agent is gone. RUNNING: it is fenced, and the revocation isn't
+    /// confirmed; repeat the call with the same key for the state now. If the run
+    /// ends before that, Flow reports the agent with
+    /// RETENTION_REASON_REVOCATION_UNCONFIRMED.
+    #[prost(enumeration="super::super::common::v1::ProvisioningStepState", tag="4")]
+    pub state: i32,
+}
+/// ConditionalDeleteProjectRequest removes a project that a run created, if
+/// it was never used or changed. The first agent, memory entry or document marks it
+/// as used for good, except agents of the same run that conditional cleanup
+/// removed. New uses are fenced in the transaction that removes it.
+///
+/// Hive can't see who refers to the project elsewhere. So Flow calls this only when
+/// it knows that no repository, import, board or channel of any service does.
+/// Otherwise, also with an archived channel or when a service can't be asked, the
+/// project is kept and reported with RETENTION_REASON_IN_USE.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteProjectRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Key of the ProvisionProjectRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionProjectResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteProjectResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteProjectResponse {
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
+// Projects, teams, roles and agents that Flow provisions for a person. The
+// rules for contexts, idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto. Enrolling an agent
+// is in agent_enrollment.proto.
+//
+// REST (Hive). An older Hive answers 404 on all of these. Refused calls answer
+// workfort.common.v1.ProvisioningError:
+//    POST /v1/provisioning/preview       PreviewProjectProvisioningRequest
+//                                        -> PreviewProjectProvisioningResponse
+//    POST /v1/provisioning/projects      ProvisionProjectRequest
+//                                        -> ProvisionProjectResponse
+//    POST /v1/provisioning/roles         ProvisionRoleRequest
+//                                        -> ProvisionRoleResponse
+//    POST /v1/provisioning/agents        ProvisionAgentRequest
+//                                        -> ProvisionAgentResponse
+//    POST /v1/provisioning/agents/{agent_id}/runtime
+//                                        ProvisionAgentRuntimeRequest
+//                                        -> ProvisionAgentRuntimeResponse
+//    POST /v1/provisioning/agents/{agent_id}/conditional-delete
+//                                        ConditionalDeleteAgentRequest
+//                                        -> ConditionalDeleteAgentResponse
+//    POST /v1/provisioning/projects/{project_id}/conditional-delete
+//                                        ConditionalDeleteProjectRequest
+//                                        -> ConditionalDeleteProjectResponse
+//
+// A person calls this one directly, signed in as themselves, before there is a
+// plan. Flow never does:
+//    POST /v1/provisioning/teams         ProvisionTeamRequest
+//                                        -> ProvisionTeamResponse
+//
+// Creates answer 201, also when they replay an earlier result. Teams and roles
+// have no conditional cleanup: they are kept and reported. Clean up in the
+// reverse order: an agent before the agent that leads it (Dev before Lead), and
+// agents before their project.
+
+/// EnrollmentMode says how a new agent gets its credential.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EnrollmentMode {
+    Unspecified = 0,
+    /// An API key on this machine (a fort on one host).
+    LocalApiKey = 1,
+    /// The node that has the agent's secrets drive makes the key, and Hive has the
+    /// certificate signed (agent_enrollment.proto).
+    HostCsrEnroll = 2,
+    /// A person places the credential. The agent isn't ready until then.
+    Manual = 3,
+}
+impl EnrollmentMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ENROLLMENT_MODE_UNSPECIFIED",
+            Self::LocalApiKey => "ENROLLMENT_MODE_LOCAL_API_KEY",
+            Self::HostCsrEnroll => "ENROLLMENT_MODE_HOST_CSR_ENROLL",
+            Self::Manual => "ENROLLMENT_MODE_MANUAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ENROLLMENT_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ENROLLMENT_MODE_LOCAL_API_KEY" => Some(Self::LocalApiKey),
+            "ENROLLMENT_MODE_HOST_CSR_ENROLL" => Some(Self::HostCsrEnroll),
+            "ENROLLMENT_MODE_MANUAL" => Some(Self::Manual),
+            _ => None,
+        }
+    }
+}
+/// AgentEnrollment is the public state of an enrollment. It never holds a key, a
+/// certificate or a token.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentEnrollment {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(enumeration="AgentEnrollmentStatus", tag="3")]
+    pub status: i32,
+    #[prost(enumeration="EnrollmentMode", tag="4")]
+    pub mode: i32,
+    /// SHA-256 of the DER certificate, lowercase hex. Empty before there is one, and
+    /// without a certificate (LOCAL_API_KEY).
+    #[prost(string, tag="5")]
+    pub cert_sha256: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub cert_not_after: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Nexus drive that has the credential. Empty with LOCAL_API_KEY and MANUAL.
+    #[prost(string, tag="7")]
+    pub secrets_drive_id: ::prost::alloc::string::String,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="8")]
+    pub revision: i64,
+    /// The agent can't be enrolled or woken again yet: an old certificate or a
+    /// session it opened may still be accepted.
+    #[prost(bool, tag="9")]
+    pub reactivation_blocked: bool,
+    /// Readable reason for the status, safe to show.
+    #[prost(string, tag="10")]
+    pub detail: ::prost::alloc::string::String,
+    /// Lowercase hex. Empty like cert_sha256.
+    #[prost(string, tag="11")]
+    pub cert_serial: ::prost::alloc::string::String,
+    /// Nexus node the enrollment is bound to. Empty with LOCAL_API_KEY and MANUAL.
+    #[prost(string, tag="12")]
+    pub node_id: ::prost::alloc::string::String,
+}
+/// EnrollAgentIdentityRequest enrolls an agent, in the mode that Hive has. The
+/// answer may still be PENDING.
+///
+/// With HOST_CSR_ENROLL Hive binds the enrollment to WakeSpec.node_id of the agent.
+/// It refuses with INVALID_CONTEXT when that is empty, or when
+/// WakeSpec.secrets_drive isn't secrets_drive_id. With LOCAL_API_KEY the agent
+/// becomes ENROLLED, and Hive puts the key in its place itself: no answer to Flow
+/// ever has it. With MANUAL the status is WAITING_FOR_USER.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrollAgentIdentityRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Drive from ProvisionAgentRuntimeResponse with the role "secrets". Required
+    /// with HOST_CSR_ENROLL, empty with the other modes.
+    #[prost(string, tag="4")]
+    pub secrets_drive_id: ::prost::alloc::string::String,
+}
+/// EnrollAgentIdentityResponse is its answer. A replay returns the state now, and
+/// never a token.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrollAgentIdentityResponse {
+    #[prost(message, optional, tag="1")]
+    pub enrollment: ::core::option::Option<AgentEnrollment>,
+}
+/// GetAgentEnrollmentRequest reads an enrollment.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAgentEnrollmentRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub enrollment_id: ::prost::alloc::string::String,
+}
+/// GetAgentEnrollmentResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAgentEnrollmentResponse {
+    #[prost(message, optional, tag="1")]
+    pub enrollment: ::core::option::Option<AgentEnrollment>,
+}
+/// RevokeAgentEnrollmentRequest ends an enrollment, whether the agent was used or
+/// not. To clean up after a cancelled run, use ConditionalDeleteAgentRequest
+/// instead: it checks first and then revokes by itself, so it can't take the
+/// certificate of an agent that somebody uses.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeAgentEnrollmentRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub enrollment_id: ::prost::alloc::string::String,
+}
+/// RevokeAgentEnrollmentResponse is its answer. Unless the status is REVOKED, keep
+/// the drive and report it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeAgentEnrollmentResponse {
+    #[prost(message, optional, tag="1")]
+    pub enrollment: ::core::option::Option<AgentEnrollment>,
+}
+/// SignAgentEnrollmentCSRRequest asks Hive to have a first certificate signed. The
+/// token is bound to every other field but csr_pem and csr_fingerprint.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SignAgentEnrollmentCsrRequest {
+    /// SECRET: the single-use token from EnrollDriveCredentialRequest. Never log or
+    /// store it. It may be empty only to get the answer of a signing that Hive
+    /// recorded already, for exactly the same enrollment_id, node (as
+    /// authenticated), agent_id, drive_id and csr_fingerprint. Nothing is ever newly
+    /// signed without it: then DELEGATION_DENIED.
+    #[prost(string, tag="1")]
+    pub enrollment_token: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// Must be the node of the client certificate.
+    #[prost(string, tag="3")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// PKCS#10 request as PEM. Its subject and SANs must be exactly those of the
+    /// enrollment; anything more is refused.
+    #[prost(string, tag="6")]
+    pub csr_pem: ::prost::alloc::string::String,
+    /// SHA-256 of the DER request, lowercase hex.
+    #[prost(string, tag="7")]
+    pub csr_fingerprint: ::prost::alloc::string::String,
+}
+/// IssuedAgentCertificate is a certificate for the node to install. All of it is
+/// public.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IssuedAgentCertificate {
+    /// The certificate and its intermediates.
+    #[prost(string, tag="1")]
+    pub certificate_pem: ::prost::alloc::string::String,
+    /// The CA certificates to trust.
+    #[prost(string, tag="2")]
+    pub ca_pem: ::prost::alloc::string::String,
+    /// Lowercase hex.
+    #[prost(string, tag="3")]
+    pub cert_serial: ::prost::alloc::string::String,
+    /// SHA-256 of the DER certificate, lowercase hex.
+    #[prost(string, tag="4")]
+    pub cert_sha256: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub not_before: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub not_after: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Hive's operation at the CA. The same for every answer about this
+    /// certificate.
+    #[prost(string, tag="7")]
+    pub issuer_operation_id: ::prost::alloc::string::String,
+}
+/// SignAgentEnrollmentCSRResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SignAgentEnrollmentCsrResponse {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// ENROLLED with the certificate, or UNKNOWN_OUTCOME without one.
+    #[prost(enumeration="AgentEnrollmentStatus", tag="2")]
+    pub status: i32,
+    #[prost(message, optional, tag="3")]
+    pub certificate: ::core::option::Option<IssuedAgentCertificate>,
+}
+/// RenewAgentCertificateRequest asks for the next certificate of an enrollment.
+/// After a lost answer of a CA that can't look up an operation, the status becomes
+/// UNKNOWN_OUTCOME, as for a first signing: no other certificate is issued, and
+/// the current one stays valid until it expires.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewAgentCertificateRequest {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// Must be the node of the client certificate.
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// As in SignAgentEnrollmentCSRRequest, with the same subject and SANs.
+    #[prost(string, tag="5")]
+    pub csr_pem: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub csr_fingerprint: ::prost::alloc::string::String,
+    /// The certificate to replace. The same serial and CSR get the same new
+    /// certificate again.
+    #[prost(string, tag="7")]
+    pub current_cert_serial: ::prost::alloc::string::String,
+}
+/// RenewAgentCertificateResponse is its answer. The node stops renewing when Hive
+/// refuses with DELEGATION_DENIED, or answers any status but ENROLLED.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewAgentCertificateResponse {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    #[prost(enumeration="AgentEnrollmentStatus", tag="2")]
+    pub status: i32,
+    #[prost(message, optional, tag="3")]
+    pub certificate: ::core::option::Option<IssuedAgentCertificate>,
+}
+// Certificates for agents (ENROLLMENT_MODE_HOST_CSR_ENROLL). Hive decides who an
+// agent is and has the certificate signed; Nexus makes the private key on the
+// node and keeps it there; Flow sees only the status.
+//
+//    Flow  -> Hive   EnrollAgentIdentityRequest
+//    Hive  -> Nexus  workfort.nexus.v1.EnrollDriveCredentialRequest, with a
+//                    single-use token
+//    Nexus -> Hive   SignAgentEnrollmentCSRRequest, later
+//                    RenewAgentCertificateRequest
+//
+// REST (Hive). Refused calls answer workfort.common.v1.ProvisioningError:
+//    POST /v1/provisioning/agents/{agent_id}/enrollment
+//           EnrollAgentIdentityRequest -> EnrollAgentIdentityResponse
+//    POST /v1/provisioning/enrollments/{enrollment_id}/status
+//           GetAgentEnrollmentRequest -> GetAgentEnrollmentResponse
+//    POST /v1/provisioning/enrollments/{enrollment_id}/revoke
+//           RevokeAgentEnrollmentRequest -> RevokeAgentEnrollmentResponse
+//    POST /v1/node-enrollment/sign
+//           SignAgentEnrollmentCSRRequest -> SignAgentEnrollmentCSRResponse
+//    POST /v1/node-enrollment/renew
+//           RenewAgentCertificateRequest -> RenewAgentCertificateResponse
+//
+// Node identity. The node-enrollment routes accept only a client certificate
+// made for one node's enrollment, with no other rights. Hive takes the node from
+// its issuer and SAN, and refuses a request whose node_id differs. A shared
+// Nexus certificate is refused, and so is a node named only in the body. In the
+// other direction Hive sends a token only to the peer it verified as that node.
+// Names of node certificates are reserved: no agent can get one. Until this is
+// set up and verified, HOST_CSR_ENROLL is reported as unavailable.
+//
+// Signing. Hive never has the CA's key: it asks a configured CA. Before it asks,
+// it stores the enrollment, the fingerprint of the CSR, its operation ID at the
+// CA and the latest time a certificate could expire, and marks the token as
+// used. It checks on every signing and renewal that the agent is enabled and
+// still assigned to this node. The CA has a hard maximum lifetime and refuses to
+// renew directly, so a renewal always passes Hive.
+//
+// Lost answers. The same enrollment, node, agent, drive and CSR fingerprint get the
+// certificate that was already issued; a second one is never issued for them.
+// When Hive can't learn from the CA whether it issued one, the enrollment
+// becomes AGENT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME: nothing more is signed for the
+// agent until an operator reconciles it or the latest possible expiry passed.
+//
+// Revocation. Revoking first fences signing and renewal, then has the CA revoke,
+// and doesn't need the old node. A certificate revoked at the CA can still be
+// accepted by a service, and a session it opened outlives even its expiry. So the
+// agent stays fenced (reactivation_blocked) until every service that relies on
+// it refuses the old certificate and has closed its sessions, or until every
+// certificate has expired and those sessions are closed. Expiry alone is not
+// enough.
+
+/// AgentEnrollmentStatus is the state of an enrollment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AgentEnrollmentStatus {
+    Unspecified = 0,
+    Pending = 1,
+    Enrolled = 2,
+    /// A certificate may have been issued. No other is issued until this is
+    /// reconciled.
+    UnknownOutcome = 3,
+    Failed = 4,
+    /// Fenced: nothing is signed or renewed. The CA or a service that relies on the
+    /// certificate has not confirmed yet.
+    RevocationPending = 5,
+    Revoked = 6,
+    /// A person has to place the credential (ENROLLMENT_MODE_MANUAL).
+    WaitingForUser = 7,
+}
+impl AgentEnrollmentStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "AGENT_ENROLLMENT_STATUS_UNSPECIFIED",
+            Self::Pending => "AGENT_ENROLLMENT_STATUS_PENDING",
+            Self::Enrolled => "AGENT_ENROLLMENT_STATUS_ENROLLED",
+            Self::UnknownOutcome => "AGENT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME",
+            Self::Failed => "AGENT_ENROLLMENT_STATUS_FAILED",
+            Self::RevocationPending => "AGENT_ENROLLMENT_STATUS_REVOCATION_PENDING",
+            Self::Revoked => "AGENT_ENROLLMENT_STATUS_REVOKED",
+            Self::WaitingForUser => "AGENT_ENROLLMENT_STATUS_WAITING_FOR_USER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AGENT_ENROLLMENT_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "AGENT_ENROLLMENT_STATUS_PENDING" => Some(Self::Pending),
+            "AGENT_ENROLLMENT_STATUS_ENROLLED" => Some(Self::Enrolled),
+            "AGENT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
+            "AGENT_ENROLLMENT_STATUS_FAILED" => Some(Self::Failed),
+            "AGENT_ENROLLMENT_STATUS_REVOCATION_PENDING" => Some(Self::RevocationPending),
+            "AGENT_ENROLLMENT_STATUS_REVOKED" => Some(Self::Revoked),
+            "AGENT_ENROLLMENT_STATUS_WAITING_FOR_USER" => Some(Self::WaitingForUser),
+            _ => None,
+        }
+    }
 }
 // The agents Hive may switch between model accounts by itself:
 //
@@ -3122,68 +4277,6 @@ pub struct AgentCardProfile {
     #[prost(uint32, tag="7")]
     pub profile_revision: u32,
 }
-// Projects (source: Hive internal/daemon/rest_projects.go).
-//
-// REST (Hive); {id} is a project's ID or name:
-//    GET    /v1/projects       -> bare array of ProjectRecord
-//    POST   /v1/projects       CreateProjectRequest -> ProjectRecord
-//    GET    /v1/projects/{id}  -> ProjectRecord
-//    PATCH  /v1/projects/{id}  UpdateProjectRequest -> ProjectRecord
-//    DELETE /v1/projects/{id}  no bodies
-//
-// The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
-// arrays").
-
-/// ProjectRecord is a project.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ProjectRecord {
-    #[prost(string, tag="1")]
-    pub id: ::prost::alloc::string::String,
-    /// Unique: lowercase letters, digits and inner "-", at most 64.
-    #[prost(string, tag="2")]
-    pub name: ::prost::alloc::string::String,
-    /// Team that owns the project.
-    #[prost(string, tag="3")]
-    pub team_id: ::prost::alloc::string::String,
-    /// "enabled" or "disabled". Disabled gives the project's agents no memory at
-    /// any level.
-    #[prost(string, tag="4")]
-    pub memory: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="5")]
-    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="6")]
-    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
-}
-/// ListProjectsResponse is the wrapper that GET /v1/projects moves to.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListProjectsResponse {
-    #[prost(message, repeated, tag="1")]
-    pub projects: ::prost::alloc::vec::Vec<ProjectRecord>,
-}
-/// CreateProjectRequest is the body of POST /v1/projects (201).
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateProjectRequest {
-    /// See ProjectRecord.name. Required.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// Required.
-    #[prost(string, tag="2")]
-    pub team_id: ::prost::alloc::string::String,
-}
-/// UpdateProjectRequest is the body of PATCH /v1/projects/{id}. Empty or missing
-/// fields stay as they are.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct UpdateProjectRequest {
-    /// 409 while agents belong to the project.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// Moves the project to this team.
-    #[prost(string, tag="2")]
-    pub team_id: ::prost::alloc::string::String,
-    /// See ProjectRecord.memory. Needs team:manage on the project's team.
-    #[prost(string, tag="3")]
-    pub memory: ::prost::alloc::string::String,
-}
 // Hive's tool accounts: credentials for tools (not models), the grants that
 // give them to single agents, and the bindings an agent gets from its grants.
 //
@@ -3464,68 +4557,6 @@ pub struct ProvisionedReferenceCounts {
     /// The agent's own.
     #[prost(int32, tag="4")]
     pub memory: i32,
-}
-// Changes to roles (source: Hive internal/daemon/rest_types.go and
-// rest_role_lock.go). RoleRecord is in agent_api.proto, the documents of a role
-// are in document_api.proto.
-//
-// REST (Hive):
-//    GET    /v1/roles             -> bare array of RoleRecord
-//    POST   /v1/roles             CreateRoleRequest -> RoleRecord (201)
-//    GET    /v1/roles/{id}        -> RoleRecord
-//    PUT    /v1/roles/{id}        UpdateRoleRequest -> RoleRecord
-//    DELETE /v1/roles/{id}        no bodies
-//    PUT    /v1/roles/{id}/owner  SetRoleOwnerRequest -> RoleRecord
-//    PUT    /v1/roles/{id}/lock   SetRoleLockRequest -> RoleRecord
-//
-// The bare array becomes ListRolesResponse (docs/service-calls.md, "Bare
-// arrays"). Requests use snake_case keys, unlike RoleRecord.
-
-/// ListRolesResponse is the wrapper that GET /v1/roles moves to.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRolesResponse {
-    #[prost(message, repeated, tag="1")]
-    pub roles: ::prost::alloc::vec::Vec<RoleRecord>,
-}
-/// CreateRoleRequest is the body of POST /v1/roles.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateRoleRequest {
-    /// Not empty.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// Role to inherit from. Empty for a root role.
-    #[prost(string, tag="2")]
-    pub parent_id: ::prost::alloc::string::String,
-    /// Empty for no owner.
-    #[prost(string, tag="3")]
-    pub owner_team_id: ::prost::alloc::string::String,
-    /// "inherit" (default), "locked" or "unlocked".
-    #[prost(string, tag="4")]
-    pub lock: ::prost::alloc::string::String,
-}
-/// UpdateRoleRequest is the body of PUT /v1/roles/{id}. It replaces both fields.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct UpdateRoleRequest {
-    /// Not empty.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// Empty makes it a root role. Always sent: absent is refused.
-    #[prost(string, optional, tag="2")]
-    pub parent_id: ::core::option::Option<::prost::alloc::string::String>,
-}
-/// SetRoleOwnerRequest is the body of PUT /v1/roles/{id}/owner.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SetRoleOwnerRequest {
-    /// Empty removes the owner. Always sent: absent is refused.
-    #[prost(string, optional, tag="1")]
-    pub owner_team_id: ::core::option::Option<::prost::alloc::string::String>,
-}
-/// SetRoleLockRequest is the body of PUT /v1/roles/{id}/lock.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SetRoleLockRequest {
-    /// "inherit" follows the owning team; "locked" and "unlocked" override it.
-    #[prost(string, tag="1")]
-    pub lock: ::prost::alloc::string::String,
 }
 // Switching many agents to another provider account (source: Hive
 // internal/daemon/rest_rollouts.go). AccountRollout and the event about it are
@@ -3898,146 +4929,6 @@ pub struct UpdateTaskRequest {
     #[prost(string, tag="5")]
     pub flow_task_ref: ::prost::alloc::string::String,
 }
-// Teams and their members (source: Hive internal/daemon/rest_teams.go). The
-// directory that other services read is in team_directory.proto.
-//
-// REST (Hive):
-//    GET    /v1/teams               -> bare array of TeamRecord
-//    POST   /v1/teams               CreateTeamRequest -> TeamRecord
-//    GET    /v1/teams/{id}          -> TeamRecord
-//    PUT    /v1/teams/{id}          UpdateTeamRequest -> TeamRecord
-//    PATCH  /v1/teams/{id}          PatchTeamRequest -> TeamRecord
-//    DELETE /v1/teams/{id}          no bodies
-//    GET    /v1/teams/{id}/members  -> bare array of TeamMember
-//    PUT    /v1/teams/{id}/members  PutTeamMemberRequest -> TeamMember
-//    DELETE /v1/teams/{id}/members/{kind}/{principal}  no bodies
-//
-// The bare arrays become ListTeamsResponse and ListTeamMembersResponse
-// (docs/service-calls.md, "Bare arrays").
-
-/// TeamRecord is a team.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct TeamRecord {
-    #[prost(string, tag="1")]
-    pub id: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
-    pub name: ::prost::alloc::string::String,
-    /// Cross-service identifier. It never changes and is never used again.
-    #[prost(string, tag="3")]
-    pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
-    pub display_name: ::prost::alloc::string::String,
-    /// Sharkfin mention handle without the "@"; empty for none.
-    #[prost(string, tag="5")]
-    pub sharkfin_handle: ::prost::alloc::string::String,
-    /// Writes to the team's roles need role:lock too.
-    #[prost(bool, tag="6")]
-    pub roles_locked: bool,
-    /// "enabled" or "disabled". Disabled gives the team's agents no memory at any
-    /// level.
-    #[prost(string, tag="7")]
-    pub memory: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="8")]
-    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
-    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
-}
-/// ListTeamsResponse is the wrapper that GET /v1/teams moves to.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListTeamsResponse {
-    #[prost(message, repeated, tag="1")]
-    pub teams: ::prost::alloc::vec::Vec<TeamRecord>,
-}
-/// CreateTeamRequest is the body of POST /v1/teams (201).
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateTeamRequest {
-    /// Required.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// Lowercase letters, digits and "-", not starting with "-". Empty derives it
-    /// from the name.
-    #[prost(string, tag="2")]
-    pub slug: ::prost::alloc::string::String,
-    /// Empty: the name.
-    #[prost(string, tag="3")]
-    pub display_name: ::prost::alloc::string::String,
-    /// See TeamRecord.sharkfin_handle.
-    #[prost(string, tag="4")]
-    pub sharkfin_handle: ::prost::alloc::string::String,
-}
-/// UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
-/// stay as they are.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct UpdateTeamRequest {
-    /// Required.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
-    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
-    /// "" removes it.
-    #[prost(string, optional, tag="3")]
-    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
-}
-/// PatchTeamRequest is the body of PATCH /v1/teams/{id}. Missing fields stay as
-/// they are.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct PatchTeamRequest {
-    #[prost(string, optional, tag="1")]
-    pub name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
-    pub display_name: ::core::option::Option<::prost::alloc::string::String>,
-    /// "" removes it.
-    #[prost(string, optional, tag="3")]
-    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
-    /// Changing it needs role:lock for the team as well.
-    #[prost(bool, optional, tag="4")]
-    pub roles_locked: ::core::option::Option<bool>,
-    /// See TeamRecord.memory.
-    #[prost(string, optional, tag="5")]
-    pub memory: ::core::option::Option<::prost::alloc::string::String>,
-}
-/// TeamMember is an effective member of a team.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct TeamMember {
-    /// "agent" or "user".
-    #[prost(string, tag="1")]
-    pub kind: ::prost::alloc::string::String,
-    /// Agent ID, or the user's OIDC sub.
-    #[prost(string, tag="2")]
-    pub principal: ::prost::alloc::string::String,
-    /// Exact Sharkfin username; the agent ID for agents.
-    #[prost(string, tag="3")]
-    pub username: ::prost::alloc::string::String,
-    /// May hold the team's Sharkfin handle.
-    #[prost(bool, tag="4")]
-    pub can_hold_handle: bool,
-    /// False when the agent is only a member because this is its primary team.
-    #[prost(bool, tag="5")]
-    pub explicit: bool,
-}
-/// ListTeamMembersResponse is the wrapper that GET /v1/teams/{id}/members moves
-/// to.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListTeamMembersResponse {
-    #[prost(message, repeated, tag="1")]
-    pub members: ::prost::alloc::vec::Vec<TeamMember>,
-}
-/// PutTeamMemberRequest is the body of PUT /v1/teams/{id}/members: it adds one
-/// explicit member or replaces it. The fields mean what they mean in TeamMember.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct PutTeamMemberRequest {
-    /// Required.
-    #[prost(string, tag="1")]
-    pub kind: ::prost::alloc::string::String,
-    /// Required.
-    #[prost(string, tag="2")]
-    pub principal: ::prost::alloc::string::String,
-    /// May be empty for an agent.
-    #[prost(string, tag="3")]
-    pub username: ::prost::alloc::string::String,
-    #[prost(bool, tag="4")]
-    pub can_hold_handle: bool,
-}
 // Hive's team directory: GET /v1/directory/teams (source: Hive
 // internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and
 // Sharkfin.
@@ -4093,6 +4984,14 @@ pub struct DirectoryProject {
     /// Display name. It can change, so never match on it.
     #[prost(string, tag="2")]
     pub name: ::prost::alloc::string::String,
+    /// Sharkfin mention handle of the project without the "@". Unset when the
+    /// project has none, or from a Hive that doesn't send it yet.
+    #[prost(string, optional, tag="3")]
+    pub sharkfin_handle: ::core::option::Option<::prost::alloc::string::String>,
+    /// IDs of the agents that may hold sharkfin_handle. Left out of ProtoJSON when
+    /// empty: then nobody may.
+    #[prost(string, repeated, tag="4")]
+    pub eligible_holder_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// DirectoryTeamMember is an effective member of a team.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4376,193 +5275,6 @@ pub struct DeviceGrantee {
     /// Agent ID, or team ID or name.
     #[prost(string, tag="2")]
     pub id: ::prost::alloc::string::String,
-}
-// Hive's direct wake call: POST /v1/agents/{id}/wake (locked contract,
-// #workfort#1396). The agent ID is in the path.
-
-/// WakeAgentRequest is the optional body of POST /v1/agents/{id}/wake.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WakeAgentRequest {
-    /// Why the agent is woken, for the audit log (for example "mention").
-    /// At most 512 characters.
-    #[prost(string, tag="1")]
-    pub reason: ::prost::alloc::string::String,
-    /// Sharkfin channel of the message that woke it. At most 128 characters.
-    #[prost(string, tag="2")]
-    pub channel: ::prost::alloc::string::String,
-    /// ID of the message that woke it, as a string (Sharkfin's numeric ID in
-    /// decimal). At most 128 characters.
-    #[prost(string, tag="3")]
-    pub message_id: ::prost::alloc::string::String,
-    /// Who the wake is for, for example the sender of the message. At most 128
-    /// characters.
-    #[prost(string, tag="4")]
-    pub requested_by: ::prost::alloc::string::String,
-}
-/// WakeAgentResponse is every answer of POST /v1/agents/{id}/wake: it always
-/// has a status. HTTP status by wake status: 202 waking; 200 waking or
-/// already_running; 409 disabled, locked or held; 404 or 422 not_wakeable; 503
-/// capacity_exceeded, drive_attached or hold_unavailable; 502 nexus_unavailable or
-/// runtime_unavailable; 403 forbidden; 500 internal_error.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WakeAgentResponse {
-    /// Open status: "waking", "already_running", "disabled", "locked",
-    /// "not_wakeable", "capacity_exceeded", "drive_attached",
-    /// "nexus_unavailable", "runtime_unavailable", "held", "hold_unavailable",
-    /// "forbidden", "internal_error".
-    #[prost(string, tag="1")]
-    pub status: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
-    pub agent_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub nexus_vm_id: ::prost::alloc::string::String,
-    /// Set on success: Hive created a new VM from the wake spec.
-    #[prost(bool, optional, tag="4")]
-    pub recreated: ::core::option::Option<bool>,
-    /// With capacity_exceeded: seconds until the next try (also sent as the
-    /// Retry-After header).
-    #[prost(int32, tag="5")]
-    pub retry_after_seconds: i32,
-    /// Human-readable error, safe to show.
-    #[prost(string, tag="6")]
-    pub error: ::prost::alloc::string::String,
-    /// With held or hold_unavailable: "held" (a Flow hold), "nexus_held" (a
-    /// direct Nexus hold of the VM) or "unavailable" (Flow could not say).
-    #[prost(string, tag="7")]
-    pub hold_check: ::prost::alloc::string::String,
-    /// With held: the hold's ID, when known.
-    #[prost(string, tag="8")]
-    pub hold_id: ::prost::alloc::string::String,
-    /// Set when Hive resized the stopped VM to the wake spec's cores and
-    /// memory_gib before starting it, or tried to.
-    #[prost(message, optional, tag="9")]
-    pub resize: ::core::option::Option<VmResize>,
-}
-/// WakeSpec is the answer of GET and PUT /v1/agents/{id}/wake-spec: how to
-/// recreate the agent's VM. It never holds secrets.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct WakeSpec {
-    #[prost(string, tag="1")]
-    pub agent_id: ::prost::alloc::string::String,
-    /// Nexus node that has the agent's drives.
-    #[prost(string, tag="2")]
-    pub node_url: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
-    pub vm_name: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
-    pub state_drive: ::prost::alloc::string::String,
-    #[prost(string, tag="6")]
-    pub secrets_drive: ::prost::alloc::string::String,
-    #[prost(bool, tag="7")]
-    pub secrets_drive_read_only: bool,
-    /// Further persistent drives, in the order they are attached.
-    #[prost(message, repeated, tag="8")]
-    pub drives: ::prost::alloc::vec::Vec<WakeDrive>,
-    #[prost(string, repeated, tag="9")]
-    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag="10")]
-    pub network_id: ::prost::alloc::string::String,
-    #[prost(int32, tag="11")]
-    pub cores: i32,
-    #[prost(int32, tag="12")]
-    pub memory_gib: i32,
-    /// For example "10G".
-    #[prost(string, tag="13")]
-    pub root_size: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="14")]
-    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag="15")]
-    pub runs_as: ::prost::alloc::string::String,
-    /// Non-secret environment.
-    #[prost(map="string, string", tag="16")]
-    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    /// "none", "on-boot" or "always".
-    #[prost(string, tag="17")]
-    pub restart_policy: ::prost::alloc::string::String,
-    #[prost(int32, tag="18")]
-    pub max_idle_minutes: i32,
-    #[prost(int32, tag="19")]
-    pub max_duration_minutes: i32,
-    #[prost(int32, tag="20")]
-    pub stopped_ttl_sec: i32,
-    #[prost(string, tag="21")]
-    pub updated_by: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="22")]
-    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="23")]
-    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// The VM may run from a root (USER 0) image.
-    #[prost(bool, tag="24")]
-    pub allow_root: bool,
-    /// Why; set only with allow_root.
-    #[prost(string, tag="25")]
-    pub allow_root_reason: ::prost::alloc::string::String,
-}
-/// WakeDrive is a persistent drive of a WakeSpec.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WakeDrive {
-    #[prost(string, tag="1")]
-    pub id: ::prost::alloc::string::String,
-    #[prost(bool, tag="2")]
-    pub read_only: bool,
-}
-/// PutWakeSpecRequest is the body of PUT /v1/agents/{id}/wake-spec. It replaces
-/// the whole spec; the fields mean what they mean in WakeSpec.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PutWakeSpecRequest {
-    #[prost(string, tag="1")]
-    pub node_url: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
-    pub node_id: ::prost::alloc::string::String,
-    /// Default: the agent ID.
-    #[prost(string, tag="3")]
-    pub vm_name: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
-    pub state_drive: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
-    pub secrets_drive: ::prost::alloc::string::String,
-    /// Absent: true.
-    #[prost(bool, optional, tag="6")]
-    pub secrets_drive_read_only: ::core::option::Option<bool>,
-    #[prost(message, repeated, tag="7")]
-    pub drives: ::prost::alloc::vec::Vec<WakeDrive>,
-    #[prost(string, repeated, tag="8")]
-    pub shares: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag="9")]
-    pub network_id: ::prost::alloc::string::String,
-    /// Required, greater than 0.
-    #[prost(int32, tag="10")]
-    pub cores: i32,
-    /// Required, greater than 0.
-    #[prost(int32, tag="11")]
-    pub memory_gib: i32,
-    #[prost(string, tag="12")]
-    pub root_size: ::prost::alloc::string::String,
-    /// Default: \["agent"\].
-    #[prost(string, repeated, tag="13")]
-    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag="14")]
-    pub runs_as: ::prost::alloc::string::String,
-    #[prost(map="string, string", tag="15")]
-    pub env: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-    #[prost(string, tag="16")]
-    pub restart_policy: ::prost::alloc::string::String,
-    #[prost(int32, tag="17")]
-    pub max_idle_minutes: i32,
-    #[prost(int32, tag="18")]
-    pub max_duration_minutes: i32,
-    /// Default: 600.
-    #[prost(int32, tag="19")]
-    pub stopped_ttl_sec: i32,
-    /// Absent: false. True needs allow_root_reason.
-    #[prost(bool, optional, tag="20")]
-    pub allow_root: ::core::option::Option<bool>,
-    /// One line, at most 512 bytes. Required when allow_root is true; refused
-    /// otherwise.
-    #[prost(string, tag="21")]
-    pub allow_root_reason: ::prost::alloc::string::String,
 }
 include!("workfort.hive.v1.serde.rs");
 // @@protoc_insertion_point(module)

@@ -23,6 +23,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ChannelAudienceMode says who may read a channel. It is enforced from the
+// moment the channel exists: there is never a wider audience in between.
+type ChannelAudienceMode int32
+
+const (
+	// Refused in a ProvisionChannelRequest, as is any unknown value.
+	ChannelAudienceMode_CHANNEL_AUDIENCE_MODE_UNSPECIFIED ChannelAudienceMode = 0
+	// Only its members.
+	ChannelAudienceMode_CHANNEL_AUDIENCE_MODE_MEMBERS ChannelAudienceMode = 1
+	// The members of the Hive team, as they are now.
+	ChannelAudienceMode_CHANNEL_AUDIENCE_MODE_TEAM ChannelAudienceMode = 2
+	// Everyone signed in to the fort.
+	ChannelAudienceMode_CHANNEL_AUDIENCE_MODE_FORT ChannelAudienceMode = 3
+)
+
+// Enum value maps for ChannelAudienceMode.
+var (
+	ChannelAudienceMode_name = map[int32]string{
+		0: "CHANNEL_AUDIENCE_MODE_UNSPECIFIED",
+		1: "CHANNEL_AUDIENCE_MODE_MEMBERS",
+		2: "CHANNEL_AUDIENCE_MODE_TEAM",
+		3: "CHANNEL_AUDIENCE_MODE_FORT",
+	}
+	ChannelAudienceMode_value = map[string]int32{
+		"CHANNEL_AUDIENCE_MODE_UNSPECIFIED": 0,
+		"CHANNEL_AUDIENCE_MODE_MEMBERS":     1,
+		"CHANNEL_AUDIENCE_MODE_TEAM":        2,
+		"CHANNEL_AUDIENCE_MODE_FORT":        3,
+	}
+)
+
+func (x ChannelAudienceMode) Enum() *ChannelAudienceMode {
+	p := new(ChannelAudienceMode)
+	*p = x
+	return p
+}
+
+func (x ChannelAudienceMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChannelAudienceMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_sharkfin_v1_rest_api_proto_enumTypes[0].Descriptor()
+}
+
+func (ChannelAudienceMode) Type() protoreflect.EnumType {
+	return &file_workfort_sharkfin_v1_rest_api_proto_enumTypes[0]
+}
+
+func (x ChannelAudienceMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChannelAudienceMode.Descriptor instead.
+func (ChannelAudienceMode) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP(), []int{0}
+}
+
 // SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
 type SendMessageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -261,7 +319,13 @@ type CreateChannelRequest struct {
 	Team string `protobuf:"bytes,5,opt,name=team,proto3" json:"team,omitempty"`
 	// Label people see for a top-level channel; name stays its address. Empty
 	// means none. Refused with a parent: a sub-channel's comes from its name.
-	DisplayName   string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	DisplayName string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Who may read the channel, apart from the team it is grouped under. Required
+	// in a ProvisionChannelRequest, where public must be unset. Unspecified
+	// elsewhere: public decides.
+	AudienceMode ChannelAudienceMode `protobuf:"varint,7,opt,name=audience_mode,json=audienceMode,proto3,enum=workfort.sharkfin.v1.ChannelAudienceMode" json:"audience_mode,omitempty"`
+	// Hive project the channel belongs to. Empty for none.
+	ProjectId     string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -334,6 +398,20 @@ func (x *CreateChannelRequest) GetTeam() string {
 func (x *CreateChannelRequest) GetDisplayName() string {
 	if x != nil {
 		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *CreateChannelRequest) GetAudienceMode() ChannelAudienceMode {
+	if x != nil {
+		return x.AudienceMode
+	}
+	return ChannelAudienceMode_CHANNEL_AUDIENCE_MODE_UNSPECIFIED
+}
+
+func (x *CreateChannelRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
 	}
 	return ""
 }
@@ -2338,14 +2416,17 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\bmetadata\x18\x06 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12B\n" +
 	"\vattachments\x18\a \x03(\v2 .workfort.sharkfin.v1.AttachmentR\vattachments\x12/\n" +
 	"\x13unresolved_mentions\x18\b \x03(\tR\x12unresolvedMentions\x12/\n" +
-	"\x13unreadable_mentions\x18\t \x03(\tR\x12unreadableMentions\"\xbb\x01\n" +
+	"\x13unreadable_mentions\x18\t \x03(\tR\x12unreadableMentions\"\xaa\x02\n" +
 	"\x14CreateChannelRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\x06public\x18\x02 \x01(\bH\x00R\x06public\x88\x01\x01\x12\x16\n" +
 	"\x06parent\x18\x03 \x01(\tR\x06parent\x12\x18\n" +
 	"\amembers\x18\x04 \x03(\tR\amembers\x12\x12\n" +
 	"\x04team\x18\x05 \x01(\tR\x04team\x12!\n" +
-	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayNameB\t\n" +
+	"\fdisplay_name\x18\x06 \x01(\tR\vdisplayName\x12N\n" +
+	"\raudience_mode\x18\a \x01(\x0e2).workfort.sharkfin.v1.ChannelAudienceModeR\faudienceMode\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\b \x01(\tR\tprojectIdB\t\n" +
 	"\a_public\"\xb3\x02\n" +
 	"\x15CreateChannelResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
@@ -2532,7 +2613,12 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"authMethod\x12A\n" +
 	"\bidentity\x18\x02 \x01(\v2%.workfort.sharkfin.v1.SessionIdentityR\bidentity\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\tR\texpiresAtBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
+	"expires_at\x18\x03 \x01(\tR\texpiresAt*\x9f\x01\n" +
+	"\x13ChannelAudienceMode\x12%\n" +
+	"!CHANNEL_AUDIENCE_MODE_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dCHANNEL_AUDIENCE_MODE_MEMBERS\x10\x01\x12\x1e\n" +
+	"\x1aCHANNEL_AUDIENCE_MODE_TEAM\x10\x02\x12\x1e\n" +
+	"\x1aCHANNEL_AUDIENCE_MODE_FORT\x10\x03BCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
 
 var (
 	file_workfort_sharkfin_v1_rest_api_proto_rawDescOnce sync.Once
@@ -2546,68 +2632,71 @@ func file_workfort_sharkfin_v1_rest_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_rest_api_proto_rawDescData
 }
 
+var file_workfort_sharkfin_v1_rest_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_workfort_sharkfin_v1_rest_api_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
-	(*SendMessageRequest)(nil),           // 0: workfort.sharkfin.v1.SendMessageRequest
-	(*SendMessageResponse)(nil),          // 1: workfort.sharkfin.v1.SendMessageResponse
-	(*CreateChannelRequest)(nil),         // 2: workfort.sharkfin.v1.CreateChannelRequest
-	(*CreateChannelResponse)(nil),        // 3: workfort.sharkfin.v1.CreateChannelResponse
-	(*RegisteredIdentity)(nil),           // 4: workfort.sharkfin.v1.RegisteredIdentity
-	(*RegisterWebhookRequest)(nil),       // 5: workfort.sharkfin.v1.RegisterWebhookRequest
-	(*MessageWebhook)(nil),               // 6: workfort.sharkfin.v1.MessageWebhook
-	(*UpdateWebhookRequest)(nil),         // 7: workfort.sharkfin.v1.UpdateWebhookRequest
-	(*ListWebhooksResponse)(nil),         // 8: workfort.sharkfin.v1.ListWebhooksResponse
-	(*AddReactionRequest)(nil),           // 9: workfort.sharkfin.v1.AddReactionRequest
-	(*AddReactionResponse)(nil),          // 10: workfort.sharkfin.v1.AddReactionResponse
-	(*ReactionGroup)(nil),                // 11: workfort.sharkfin.v1.ReactionGroup
-	(*AskQuestionRequest)(nil),           // 12: workfort.sharkfin.v1.AskQuestionRequest
-	(*QuestionOption)(nil),               // 13: workfort.sharkfin.v1.QuestionOption
-	(*QuestionPrompt)(nil),               // 14: workfort.sharkfin.v1.QuestionPrompt
-	(*AskQuestionResponse)(nil),          // 15: workfort.sharkfin.v1.AskQuestionResponse
-	(*ResolveQuestionRequest)(nil),       // 16: workfort.sharkfin.v1.ResolveQuestionRequest
-	(*ResolveQuestionResponse)(nil),      // 17: workfort.sharkfin.v1.ResolveQuestionResponse
-	(*QuestionAnswer)(nil),               // 18: workfort.sharkfin.v1.QuestionAnswer
-	(*MediaConfig)(nil),                  // 19: workfort.sharkfin.v1.MediaConfig
-	(*UploadAttachmentResponse)(nil),     // 20: workfort.sharkfin.v1.UploadAttachmentResponse
-	(*Attachment)(nil),                   // 21: workfort.sharkfin.v1.Attachment
-	(*CreateAttachmentUrlsRequest)(nil),  // 22: workfort.sharkfin.v1.CreateAttachmentUrlsRequest
-	(*CreateAttachmentUrlsResponse)(nil), // 23: workfort.sharkfin.v1.CreateAttachmentUrlsResponse
-	(*AttachmentUrl)(nil),                // 24: workfort.sharkfin.v1.AttachmentUrl
-	(*SessionIdentity)(nil),              // 25: workfort.sharkfin.v1.SessionIdentity
-	(*CreateSessionResponse)(nil),        // 26: workfort.sharkfin.v1.CreateSessionResponse
-	(*GetSessionResponse)(nil),           // 27: workfort.sharkfin.v1.GetSessionResponse
-	nil,                                  // 28: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	(*structpb.Struct)(nil),              // 29: google.protobuf.Struct
-	(*structpb.ListValue)(nil),           // 30: google.protobuf.ListValue
-	(*structpb.Value)(nil),               // 31: google.protobuf.Value
-	(*ChannelTeam)(nil),                  // 32: workfort.sharkfin.v1.ChannelTeam
-	(*timestamppb.Timestamp)(nil),        // 33: google.protobuf.Timestamp
+	(ChannelAudienceMode)(0),             // 0: workfort.sharkfin.v1.ChannelAudienceMode
+	(*SendMessageRequest)(nil),           // 1: workfort.sharkfin.v1.SendMessageRequest
+	(*SendMessageResponse)(nil),          // 2: workfort.sharkfin.v1.SendMessageResponse
+	(*CreateChannelRequest)(nil),         // 3: workfort.sharkfin.v1.CreateChannelRequest
+	(*CreateChannelResponse)(nil),        // 4: workfort.sharkfin.v1.CreateChannelResponse
+	(*RegisteredIdentity)(nil),           // 5: workfort.sharkfin.v1.RegisteredIdentity
+	(*RegisterWebhookRequest)(nil),       // 6: workfort.sharkfin.v1.RegisterWebhookRequest
+	(*MessageWebhook)(nil),               // 7: workfort.sharkfin.v1.MessageWebhook
+	(*UpdateWebhookRequest)(nil),         // 8: workfort.sharkfin.v1.UpdateWebhookRequest
+	(*ListWebhooksResponse)(nil),         // 9: workfort.sharkfin.v1.ListWebhooksResponse
+	(*AddReactionRequest)(nil),           // 10: workfort.sharkfin.v1.AddReactionRequest
+	(*AddReactionResponse)(nil),          // 11: workfort.sharkfin.v1.AddReactionResponse
+	(*ReactionGroup)(nil),                // 12: workfort.sharkfin.v1.ReactionGroup
+	(*AskQuestionRequest)(nil),           // 13: workfort.sharkfin.v1.AskQuestionRequest
+	(*QuestionOption)(nil),               // 14: workfort.sharkfin.v1.QuestionOption
+	(*QuestionPrompt)(nil),               // 15: workfort.sharkfin.v1.QuestionPrompt
+	(*AskQuestionResponse)(nil),          // 16: workfort.sharkfin.v1.AskQuestionResponse
+	(*ResolveQuestionRequest)(nil),       // 17: workfort.sharkfin.v1.ResolveQuestionRequest
+	(*ResolveQuestionResponse)(nil),      // 18: workfort.sharkfin.v1.ResolveQuestionResponse
+	(*QuestionAnswer)(nil),               // 19: workfort.sharkfin.v1.QuestionAnswer
+	(*MediaConfig)(nil),                  // 20: workfort.sharkfin.v1.MediaConfig
+	(*UploadAttachmentResponse)(nil),     // 21: workfort.sharkfin.v1.UploadAttachmentResponse
+	(*Attachment)(nil),                   // 22: workfort.sharkfin.v1.Attachment
+	(*CreateAttachmentUrlsRequest)(nil),  // 23: workfort.sharkfin.v1.CreateAttachmentUrlsRequest
+	(*CreateAttachmentUrlsResponse)(nil), // 24: workfort.sharkfin.v1.CreateAttachmentUrlsResponse
+	(*AttachmentUrl)(nil),                // 25: workfort.sharkfin.v1.AttachmentUrl
+	(*SessionIdentity)(nil),              // 26: workfort.sharkfin.v1.SessionIdentity
+	(*CreateSessionResponse)(nil),        // 27: workfort.sharkfin.v1.CreateSessionResponse
+	(*GetSessionResponse)(nil),           // 28: workfort.sharkfin.v1.GetSessionResponse
+	nil,                                  // 29: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	(*structpb.Struct)(nil),              // 30: google.protobuf.Struct
+	(*structpb.ListValue)(nil),           // 31: google.protobuf.ListValue
+	(*structpb.Value)(nil),               // 32: google.protobuf.Value
+	(*ChannelTeam)(nil),                  // 33: workfort.sharkfin.v1.ChannelTeam
+	(*timestamppb.Timestamp)(nil),        // 34: google.protobuf.Timestamp
 }
 var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
-	29, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
-	30, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
-	31, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
-	29, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
-	21, // 4: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	32, // 5: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
-	6,  // 6: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
-	11, // 7: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	13, // 8: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	29, // 9: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
-	13, // 10: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	14, // 11: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
-	18, // 12: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	33, // 13: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
-	21, // 14: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
-	28, // 15: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	25, // 16: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	25, // 17: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	24, // 18: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	30, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
+	31, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
+	32, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
+	30, // 3: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
+	22, // 4: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	0,  // 5: workfort.sharkfin.v1.CreateChannelRequest.audience_mode:type_name -> workfort.sharkfin.v1.ChannelAudienceMode
+	33, // 6: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
+	7,  // 7: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
+	12, // 8: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	14, // 9: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	30, // 10: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
+	14, // 11: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	15, // 12: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
+	19, // 13: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	34, // 14: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
+	22, // 15: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
+	29, // 16: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	26, // 17: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	26, // 18: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	25, // 19: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_rest_api_proto_init() }
@@ -2628,13 +2717,14 @@ func file_workfort_sharkfin_v1_rest_api_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_rest_api_proto_rawDesc), len(file_workfort_sharkfin_v1_rest_api_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_workfort_sharkfin_v1_rest_api_proto_goTypes,
 		DependencyIndexes: file_workfort_sharkfin_v1_rest_api_proto_depIdxs,
+		EnumInfos:         file_workfort_sharkfin_v1_rest_api_proto_enumTypes,
 		MessageInfos:      file_workfort_sharkfin_v1_rest_api_proto_msgTypes,
 	}.Build()
 	File_workfort_sharkfin_v1_rest_api_proto = out.File

@@ -189,9 +189,15 @@ type DirectoryProject struct {
 	// Hive project ID. Match projects by this ID only.
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// Display name. It can change, so never match on it.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// Sharkfin mention handle of the project without the "@". Unset when the
+	// project has none, or from a Hive that doesn't send it yet.
+	SharkfinHandle *string `protobuf:"bytes,3,opt,name=sharkfin_handle,json=sharkfinHandle,proto3,oneof" json:"sharkfin_handle,omitempty"`
+	// IDs of the agents that may hold sharkfin_handle. Left out of ProtoJSON when
+	// empty: then nobody may.
+	EligibleHolderAgentIds []string `protobuf:"bytes,4,rep,name=eligible_holder_agent_ids,json=eligibleHolderAgentIds,proto3" json:"eligible_holder_agent_ids,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *DirectoryProject) Reset() {
@@ -236,6 +242,20 @@ func (x *DirectoryProject) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *DirectoryProject) GetSharkfinHandle() string {
+	if x != nil && x.SharkfinHandle != nil {
+		return *x.SharkfinHandle
+	}
+	return ""
+}
+
+func (x *DirectoryProject) GetEligibleHolderAgentIds() []string {
+	if x != nil {
+		return x.EligibleHolderAgentIds
+	}
+	return nil
 }
 
 // DirectoryTeamMember is an effective member of a team.
@@ -329,10 +349,13 @@ const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
 	"\x0fsharkfin_handle\x18\x04 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x12?\n" +
 	"\amembers\x18\x05 \x03(\v2%.workfort.hive.v1.DirectoryTeamMemberR\amembers\x12>\n" +
 	"\bprojects\x18\x06 \x03(\v2\".workfort.hive.v1.DirectoryProjectR\bprojectsB\x12\n" +
-	"\x10_sharkfin_handle\"6\n" +
+	"\x10_sharkfin_handle\"\xb3\x01\n" +
 	"\x10DirectoryProject\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\x8b\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12,\n" +
+	"\x0fsharkfin_handle\x18\x03 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x129\n" +
+	"\x19eligible_holder_agent_ids\x18\x04 \x03(\tR\x16eligibleHolderAgentIdsB\x12\n" +
+	"\x10_sharkfin_handle\"\x8b\x01\n" +
 	"\x13DirectoryTeamMember\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12\x1a\n" +
@@ -376,6 +399,7 @@ func file_workfort_hive_v1_team_directory_proto_init() {
 	}
 	file_workfort_hive_v1_team_directory_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_hive_v1_team_directory_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_hive_v1_team_directory_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

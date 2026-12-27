@@ -83,6 +83,10 @@ message MergePullRequestRequest {
   string merge_method = 1;
   // Commit message. Empty: written by Combine.
   string message = 2;
+  // Full SHA the head must still be at. Required with MERGE_POLICY_HUMAN_ONLY.
+  // The merge policy applies to this call as to any other
+  // (workfort/common/v1/merge_policy.proto).
+  optional string expected_head_sha = 3;
 }
 
 // SubmitPullRequestReviewRequest is the body of POST

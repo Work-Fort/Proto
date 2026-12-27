@@ -693,6 +693,14 @@ pub struct CreateChannelRequest {
     /// means none. Refused with a parent: a sub-channel's comes from its name.
     #[prost(string, tag="6")]
     pub display_name: ::prost::alloc::string::String,
+    /// Who may read the channel, apart from the team it is grouped under. Required
+    /// in a ProvisionChannelRequest, where public must be unset. Unspecified
+    /// elsewhere: public decides.
+    #[prost(enumeration="ChannelAudienceMode", tag="7")]
+    pub audience_mode: i32,
+    /// Hive project the channel belongs to. Empty for none.
+    #[prost(string, tag="8")]
+    pub project_id: ::prost::alloc::string::String,
 }
 /// CreateChannelResponse is its answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1088,6 +1096,44 @@ pub struct GetSessionResponse {
     /// RFC 3339, UTC. Only for callers with a session token.
     #[prost(string, tag="3")]
     pub expires_at: ::prost::alloc::string::String,
+}
+/// ChannelAudienceMode says who may read a channel. It is enforced from the
+/// moment the channel exists: there is never a wider audience in between.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ChannelAudienceMode {
+    /// Refused in a ProvisionChannelRequest, as is any unknown value.
+    Unspecified = 0,
+    /// Only its members.
+    Members = 1,
+    /// The members of the Hive team, as they are now.
+    Team = 2,
+    /// Everyone signed in to the fort.
+    Fort = 3,
+}
+impl ChannelAudienceMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CHANNEL_AUDIENCE_MODE_UNSPECIFIED",
+            Self::Members => "CHANNEL_AUDIENCE_MODE_MEMBERS",
+            Self::Team => "CHANNEL_AUDIENCE_MODE_TEAM",
+            Self::Fort => "CHANNEL_AUDIENCE_MODE_FORT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CHANNEL_AUDIENCE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CHANNEL_AUDIENCE_MODE_MEMBERS" => Some(Self::Members),
+            "CHANNEL_AUDIENCE_MODE_TEAM" => Some(Self::Team),
+            "CHANNEL_AUDIENCE_MODE_FORT" => Some(Self::Fort),
+            _ => None,
+        }
+    }
 }
 // Agent cards: acting on them, updating them, and reading their revisions,
 // actions and errors (source: Sharkfin pkg/daemon/card_action.go,
@@ -1733,6 +1779,125 @@ pub struct ChannelAlias {
 pub struct ListChannelAliasesResponse {
     #[prost(message, repeated, tag="1")]
     pub aliases: ::prost::alloc::vec::Vec<ChannelAlias>,
+}
+// Channels that Flow provisions for a person. The rules for contexts,
+// idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto.
+//
+// REST (Sharkfin). An older Sharkfin answers 404 on all of these. Unlike the
+// other channel calls, refused ones answer
+// workfort.common.v1.ProvisioningError:
+//    POST /api/v1/provisioning/channels/preview
+//           PreviewChannelProvisioningRequest
+//           -> PreviewChannelProvisioningResponse
+//    POST /api/v1/provisioning/channels
+//           ProvisionChannelRequest -> ProvisionChannelResponse (201)
+//    POST /api/v1/provisioning/channels/{channel_uuid}/conditional-archive
+//           ConditionalArchiveChannelRequest
+//           -> ConditionalArchiveChannelResponse
+//
+// Sharkfin archives and never deletes a channel.
+
+/// PreviewChannelProvisioningRequest asks what would happen, and changes nothing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PreviewChannelProvisioningRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedPreviewContext>,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(enumeration="ChannelAudienceMode", tag="3")]
+    pub audience_mode: i32,
+    /// The exact members with CHANNEL_AUDIENCE_MODE_MEMBERS, as in
+    /// CreateChannelRequest.members; the person is always one. Refused with the other
+    /// modes. Agents the plan would create can be named.
+    #[prost(string, repeated, tag="4")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// IDs of the agents the plan would add to the team. With
+    /// CHANNEL_AUDIENCE_MODE_TEAM they count in the audience.
+    #[prost(string, repeated, tag="5")]
+    pub planned_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// PreviewChannelProvisioningResponse is the answer, by the person's own rights.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreviewChannelProvisioningResponse {
+    /// Nobody has the name.
+    #[prost(bool, tag="1")]
+    pub name_available: bool,
+    #[prost(message, optional, tag="2")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    /// The modes this Sharkfin can enforce for the person.
+    #[prost(enumeration="ChannelAudienceMode", repeated, tag="3")]
+    pub supported_audience_modes: ::prost::alloc::vec::Vec<i32>,
+    /// Anything here means it can't be provisioned as asked.
+    #[prost(message, repeated, tag="4")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+}
+/// ProvisionChannelRequest creates a channel. The person of the context is
+/// recorded as its creator.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionChannelRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// audience_mode is required and public must be unset. team only groups the
+    /// channel; with CHANNEL_AUDIENCE_MODE_TEAM the audience is the team of the
+    /// context. members are those of the preview. project_id must belong to that
+    /// team. parent must be empty: a run creates no sub-channels.
+    #[prost(message, optional, tag="3")]
+    pub channel: ::core::option::Option<CreateChannelRequest>,
+    /// The audience digest the person confirmed. Required. If it changed, refused
+    /// with CONFIRMATION_REQUIRED, and there is no channel.
+    #[prost(string, tag="4")]
+    pub expected_audience_digest: ::prost::alloc::string::String,
+}
+/// ProvisionChannelResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionChannelResponse {
+    #[prost(message, optional, tag="1")]
+    pub channel: ::core::option::Option<CreateChannelResponse>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    #[prost(enumeration="ChannelAudienceMode", tag="3")]
+    pub audience_mode: i32,
+    #[prost(string, tag="4")]
+    pub project_id: ::prost::alloc::string::String,
+}
+/// ConditionalArchiveChannelRequest archives a channel that a run created, if
+/// it was never used or changed. The first message, sub-channel or attachment (one
+/// that is still being uploaded counts), and any member who joined after the
+/// creation, marks it as used for good: deleting the message or leaving again
+/// changes nothing. New uses are fenced in the transaction that archives it.
+///
+/// The archived channel still refers to its project, so Flow keeps the project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalArchiveChannelRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// UUID, never a name or an alias. If it differs from the one in the path, refused
+    /// with INVALID_CONTEXT.
+    #[prost(string, tag="3")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// Key of the ProvisionChannelRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionChannelResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalArchiveChannelResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalArchiveChannelResponse {
+    #[prost(string, tag="1")]
+    pub channel_uuid: ::prost::alloc::string::String,
+    /// It was archived already.
+    #[prost(bool, tag="2")]
+    pub already_archived: bool,
 }
 /// HandleChanged is the `handle.changed` event, emitted when a role handle is
 /// claimed, handed off or released.

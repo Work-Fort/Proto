@@ -7,6 +7,7 @@
 package combinev1
 
 import (
+	v1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -56,8 +57,19 @@ type Repo struct {
 	UpstreamAllowTrunkForcePush bool                   `protobuf:"varint,21,opt,name=upstream_allow_trunk_force_push,json=upstreamAllowTrunkForcePush,proto3" json:"upstream_allow_trunk_force_push,omitempty"`
 	// Only in the answers of both GET calls. Empty when it can't be read.
 	DefaultBranch string `protobuf:"bytes,22,opt,name=default_branch,json=defaultBranch,proto3" json:"default_branch,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Immutable ID, a decimal number as a string: the same value as
+	// RepositoryInfo.id. Never used again for another repository, also after a
+	// delete. Compare it as text. Empty from a Combine that doesn't send it yet.
+	Id string `protobuf:"bytes,23,opt,name=id,proto3" json:"id,omitempty"`
+	// Hive project the repository belongs to. Empty for none. Unlike project_name,
+	// which is only a label.
+	ProjectId string `protobuf:"bytes,24,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Who may merge. Unset on repositories from before there were policies.
+	MergePolicy v1.MergePolicy `protobuf:"varint,25,opt,name=merge_policy,json=mergePolicy,proto3,enum=workfort.common.v1.MergePolicy" json:"merge_policy,omitempty"`
+	// A JSON string in ProtoJSON. 0 when no policy was ever set.
+	MergePolicyRevision int64 `protobuf:"varint,26,opt,name=merge_policy_revision,json=mergePolicyRevision,proto3" json:"merge_policy_revision,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *Repo) Reset() {
@@ -242,6 +254,34 @@ func (x *Repo) GetDefaultBranch() string {
 		return x.DefaultBranch
 	}
 	return ""
+}
+
+func (x *Repo) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Repo) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *Repo) GetMergePolicy() v1.MergePolicy {
+	if x != nil {
+		return x.MergePolicy
+	}
+	return v1.MergePolicy(0)
+}
+
+func (x *Repo) GetMergePolicyRevision() int64 {
+	if x != nil {
+		return x.MergePolicyRevision
+	}
+	return 0
 }
 
 // ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
@@ -727,7 +767,7 @@ var File_workfort_combine_v1_repo_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_repo_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/combine/v1/repo.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&workfort/combine/v1/upstream_api.proto\"\xfa\a\n" +
+	"\x1eworkfort/combine/v1/repo.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&workfort/combine/v1/upstream_api.proto\x1a%workfort/common/v1/merge_policy.proto\"\xa1\t\n" +
 	"\x04Repo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12!\n" +
@@ -753,7 +793,12 @@ const file_workfort_combine_v1_repo_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12D\n" +
 	"\x1fupstream_allow_trunk_force_push\x18\x15 \x01(\bR\x1bupstreamAllowTrunkForcePush\x12%\n" +
-	"\x0edefault_branch\x18\x16 \x01(\tR\rdefaultBranch\"D\n" +
+	"\x0edefault_branch\x18\x16 \x01(\tR\rdefaultBranch\x12\x0e\n" +
+	"\x02id\x18\x17 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x18 \x01(\tR\tprojectId\x12B\n" +
+	"\fmerge_policy\x18\x19 \x01(\x0e2\x1f.workfort.common.v1.MergePolicyR\vmergePolicy\x122\n" +
+	"\x15merge_policy_revision\x18\x1a \x01(\x03R\x13mergePolicyRevision\"D\n" +
 	"\x11ListReposResponse\x12/\n" +
 	"\x05repos\x18\x01 \x03(\v2\x19.workfort.combine.v1.RepoR\x05repos\"\xbc\x03\n" +
 	"\x11CreateRepoRequest\x12\x12\n" +
@@ -828,20 +873,22 @@ var file_workfort_combine_v1_repo_proto_goTypes = []any{
 	(*ImportRepoResponse)(nil),    // 4: workfort.combine.v1.ImportRepoResponse
 	(*UpdateRepoRequest)(nil),     // 5: workfort.combine.v1.UpdateRepoRequest
 	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
-	(*SyncUpstreamResponse)(nil),  // 7: workfort.combine.v1.SyncUpstreamResponse
+	(v1.MergePolicy)(0),           // 7: workfort.common.v1.MergePolicy
+	(*SyncUpstreamResponse)(nil),  // 8: workfort.combine.v1.SyncUpstreamResponse
 }
 var file_workfort_combine_v1_repo_proto_depIdxs = []int32{
 	6, // 0: workfort.combine.v1.Repo.upstream_last_sync_at:type_name -> google.protobuf.Timestamp
 	6, // 1: workfort.combine.v1.Repo.created_at:type_name -> google.protobuf.Timestamp
 	6, // 2: workfort.combine.v1.Repo.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 3: workfort.combine.v1.ListReposResponse.repos:type_name -> workfort.combine.v1.Repo
-	0, // 4: workfort.combine.v1.ImportRepoResponse.repo:type_name -> workfort.combine.v1.Repo
-	7, // 5: workfort.combine.v1.ImportRepoResponse.sync:type_name -> workfort.combine.v1.SyncUpstreamResponse
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 3: workfort.combine.v1.Repo.merge_policy:type_name -> workfort.common.v1.MergePolicy
+	0, // 4: workfort.combine.v1.ListReposResponse.repos:type_name -> workfort.combine.v1.Repo
+	0, // 5: workfort.combine.v1.ImportRepoResponse.repo:type_name -> workfort.combine.v1.Repo
+	8, // 6: workfort.combine.v1.ImportRepoResponse.sync:type_name -> workfort.combine.v1.SyncUpstreamResponse
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_repo_proto_init() }

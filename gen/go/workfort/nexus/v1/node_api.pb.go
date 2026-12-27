@@ -42,8 +42,10 @@ type NodeStatus struct {
 	RdmaObservations map[string]*NodeRdmaObservation `protobuf:"bytes,10,rep,name=rdma_observations,json=rdmaObservations,proto3" json:"rdma_observations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	BuildGroups      []*BuildGroupSummary            `protobuf:"bytes,11,rep,name=build_groups,json=buildGroups,proto3" json:"build_groups,omitempty"`
 	Gossip           *GossipState                    `protobuf:"bytes,12,opt,name=gossip,proto3" json:"gossip,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Unset from a Nexus that can't enroll drive credentials.
+	CsrIssuer     *CsrIssuerCapability `protobuf:"bytes,13,opt,name=csr_issuer,json=csrIssuer,proto3" json:"csr_issuer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *NodeStatus) Reset() {
@@ -156,6 +158,13 @@ func (x *NodeStatus) GetBuildGroups() []*BuildGroupSummary {
 func (x *NodeStatus) GetGossip() *GossipState {
 	if x != nil {
 		return x.Gossip
+	}
+	return nil
+}
+
+func (x *NodeStatus) GetCsrIssuer() *CsrIssuerCapability {
+	if x != nil {
+		return x.CsrIssuer
 	}
 	return nil
 }
@@ -1765,7 +1774,7 @@ var File_workfort_nexus_v1_node_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_node_api_proto_rawDesc = "" +
 	"\n" +
-	" workfort/nexus/v1/node_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/nexus/v1/build_group_api.proto\x1a#workfort/nexus/v1/cluster_api.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\x1a'workfort/nexus/v1/vm_settings_api.proto\"\xd8\x06\n" +
+	" workfort/nexus/v1/node_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/nexus/v1/build_group_api.proto\x1a#workfort/nexus/v1/cluster_api.proto\x1a,workfort/nexus/v1/drive_credential_api.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\x1a'workfort/nexus/v1/vm_settings_api.proto\"\x9f\a\n" +
 	"\n" +
 	"NodeStatus\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12>\n" +
@@ -1781,7 +1790,9 @@ const file_workfort_nexus_v1_node_api_proto_rawDesc = "" +
 	"\x11rdma_observations\x18\n" +
 	" \x03(\v23.workfort.nexus.v1.NodeStatus.RdmaObservationsEntryR\x10rdmaObservations\x12G\n" +
 	"\fbuild_groups\x18\v \x03(\v2$.workfort.nexus.v1.BuildGroupSummaryR\vbuildGroups\x126\n" +
-	"\x06gossip\x18\f \x01(\v2\x1e.workfort.nexus.v1.GossipStateR\x06gossip\x1ak\n" +
+	"\x06gossip\x18\f \x01(\v2\x1e.workfort.nexus.v1.GossipStateR\x06gossip\x12E\n" +
+	"\n" +
+	"csr_issuer\x18\r \x01(\v2&.workfort.nexus.v1.CsrIssuerCapabilityR\tcsrIssuer\x1ak\n" +
 	"\x15RdmaObservationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12<\n" +
 	"\x05value\x18\x02 \x01(\v2&.workfort.nexus.v1.NodeRdmaObservationR\x05value:\x028\x01\"\xd1\x01\n" +
@@ -1969,12 +1980,13 @@ var file_workfort_nexus_v1_node_api_proto_goTypes = []any{
 	(*MigratedWorkload)(nil),       // 29: workfort.nexus.v1.MigratedWorkload
 	(*MachineLinkPair)(nil),        // 30: workfort.nexus.v1.MachineLinkPair
 	(*BuildGroupSummary)(nil),      // 31: workfort.nexus.v1.BuildGroupSummary
-	(*timestamppb.Timestamp)(nil),  // 32: google.protobuf.Timestamp
-	(*structpb.Value)(nil),         // 33: google.protobuf.Value
-	(*MachineTaint)(nil),           // 34: workfort.nexus.v1.MachineTaint
-	(*JobToleration)(nil),          // 35: workfort.nexus.v1.JobToleration
-	(*NodeRdmaObservation)(nil),    // 36: workfort.nexus.v1.NodeRdmaObservation
-	(*structpb.Struct)(nil),        // 37: google.protobuf.Struct
+	(*CsrIssuerCapability)(nil),    // 32: workfort.nexus.v1.CsrIssuerCapability
+	(*timestamppb.Timestamp)(nil),  // 33: google.protobuf.Timestamp
+	(*structpb.Value)(nil),         // 34: google.protobuf.Value
+	(*MachineTaint)(nil),           // 35: workfort.nexus.v1.MachineTaint
+	(*JobToleration)(nil),          // 36: workfort.nexus.v1.JobToleration
+	(*NodeRdmaObservation)(nil),    // 37: workfort.nexus.v1.NodeRdmaObservation
+	(*structpb.Struct)(nil),        // 38: google.protobuf.Struct
 }
 var file_workfort_nexus_v1_node_api_proto_depIdxs = []int32{
 	27, // 0: workfort.nexus.v1.NodeStatus.schedule:type_name -> workfort.nexus.v1.MachineSchedule
@@ -1987,32 +1999,33 @@ var file_workfort_nexus_v1_node_api_proto_depIdxs = []int32{
 	23, // 7: workfort.nexus.v1.NodeStatus.rdma_observations:type_name -> workfort.nexus.v1.NodeStatus.RdmaObservationsEntry
 	31, // 8: workfort.nexus.v1.NodeStatus.build_groups:type_name -> workfort.nexus.v1.BuildGroupSummary
 	6,  // 9: workfort.nexus.v1.NodeStatus.gossip:type_name -> workfort.nexus.v1.GossipState
-	32, // 10: workfort.nexus.v1.NodeLinkStatus.last_transition_at:type_name -> google.protobuf.Timestamp
-	4,  // 11: workfort.nexus.v1.ListRdmaPortsResponse.ports:type_name -> workfort.nexus.v1.RdmaPort
-	24, // 12: workfort.nexus.v1.GossipState.entries:type_name -> workfort.nexus.v1.GossipState.EntriesEntry
-	25, // 13: workfort.nexus.v1.GossipState.counters:type_name -> workfort.nexus.v1.GossipState.CountersEntry
-	33, // 14: workfort.nexus.v1.GossipEntry.value:type_name -> google.protobuf.Value
-	34, // 15: workfort.nexus.v1.SetNodeTaintsRequest.taints:type_name -> workfort.nexus.v1.MachineTaint
-	11, // 16: workfort.nexus.v1.DrainNodeRequest.candidates:type_name -> workfort.nexus.v1.DrainCandidate
-	35, // 17: workfort.nexus.v1.DrainCandidate.tolerations:type_name -> workfort.nexus.v1.JobToleration
-	29, // 18: workfort.nexus.v1.DrainNodeResponse.migrated_vms:type_name -> workfort.nexus.v1.MigratedWorkload
-	29, // 19: workfort.nexus.v1.EvacuateNodeResponse.migrated_vms:type_name -> workfort.nexus.v1.MigratedWorkload
-	32, // 20: workfort.nexus.v1.NodeTelemetry.timestamp:type_name -> google.protobuf.Timestamp
-	16, // 21: workfort.nexus.v1.NodeTelemetry.memory:type_name -> workfort.nexus.v1.NodeMemoryUsage
-	17, // 22: workfort.nexus.v1.NodeTelemetry.filesystems:type_name -> workfort.nexus.v1.NodeFilesystem
-	18, // 23: workfort.nexus.v1.NodePublishStatus.settings:type_name -> workfort.nexus.v1.NodePublishSettings
-	20, // 24: workfort.nexus.v1.NodePublishStatus.ports:type_name -> workfort.nexus.v1.PublishedVmEndpoint
-	26, // 25: workfort.nexus.v1.NodePublishStatus.vm_errors:type_name -> workfort.nexus.v1.NodePublishStatus.VmErrorsEntry
-	22, // 26: workfort.nexus.v1.ReconcileNodeResponse.done:type_name -> workfort.nexus.v1.ReconcileFinding
-	22, // 27: workfort.nexus.v1.ReconcileNodeResponse.unexplained:type_name -> workfort.nexus.v1.ReconcileFinding
-	36, // 28: workfort.nexus.v1.NodeStatus.RdmaObservationsEntry.value:type_name -> workfort.nexus.v1.NodeRdmaObservation
-	7,  // 29: workfort.nexus.v1.GossipState.EntriesEntry.value:type_name -> workfort.nexus.v1.GossipEntry
-	37, // 30: workfort.nexus.v1.GossipState.CountersEntry.value:type_name -> google.protobuf.Struct
-	31, // [31:31] is the sub-list for method output_type
-	31, // [31:31] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	32, // 10: workfort.nexus.v1.NodeStatus.csr_issuer:type_name -> workfort.nexus.v1.CsrIssuerCapability
+	33, // 11: workfort.nexus.v1.NodeLinkStatus.last_transition_at:type_name -> google.protobuf.Timestamp
+	4,  // 12: workfort.nexus.v1.ListRdmaPortsResponse.ports:type_name -> workfort.nexus.v1.RdmaPort
+	24, // 13: workfort.nexus.v1.GossipState.entries:type_name -> workfort.nexus.v1.GossipState.EntriesEntry
+	25, // 14: workfort.nexus.v1.GossipState.counters:type_name -> workfort.nexus.v1.GossipState.CountersEntry
+	34, // 15: workfort.nexus.v1.GossipEntry.value:type_name -> google.protobuf.Value
+	35, // 16: workfort.nexus.v1.SetNodeTaintsRequest.taints:type_name -> workfort.nexus.v1.MachineTaint
+	11, // 17: workfort.nexus.v1.DrainNodeRequest.candidates:type_name -> workfort.nexus.v1.DrainCandidate
+	36, // 18: workfort.nexus.v1.DrainCandidate.tolerations:type_name -> workfort.nexus.v1.JobToleration
+	29, // 19: workfort.nexus.v1.DrainNodeResponse.migrated_vms:type_name -> workfort.nexus.v1.MigratedWorkload
+	29, // 20: workfort.nexus.v1.EvacuateNodeResponse.migrated_vms:type_name -> workfort.nexus.v1.MigratedWorkload
+	33, // 21: workfort.nexus.v1.NodeTelemetry.timestamp:type_name -> google.protobuf.Timestamp
+	16, // 22: workfort.nexus.v1.NodeTelemetry.memory:type_name -> workfort.nexus.v1.NodeMemoryUsage
+	17, // 23: workfort.nexus.v1.NodeTelemetry.filesystems:type_name -> workfort.nexus.v1.NodeFilesystem
+	18, // 24: workfort.nexus.v1.NodePublishStatus.settings:type_name -> workfort.nexus.v1.NodePublishSettings
+	20, // 25: workfort.nexus.v1.NodePublishStatus.ports:type_name -> workfort.nexus.v1.PublishedVmEndpoint
+	26, // 26: workfort.nexus.v1.NodePublishStatus.vm_errors:type_name -> workfort.nexus.v1.NodePublishStatus.VmErrorsEntry
+	22, // 27: workfort.nexus.v1.ReconcileNodeResponse.done:type_name -> workfort.nexus.v1.ReconcileFinding
+	22, // 28: workfort.nexus.v1.ReconcileNodeResponse.unexplained:type_name -> workfort.nexus.v1.ReconcileFinding
+	37, // 29: workfort.nexus.v1.NodeStatus.RdmaObservationsEntry.value:type_name -> workfort.nexus.v1.NodeRdmaObservation
+	7,  // 30: workfort.nexus.v1.GossipState.EntriesEntry.value:type_name -> workfort.nexus.v1.GossipEntry
+	38, // 31: workfort.nexus.v1.GossipState.CountersEntry.value:type_name -> google.protobuf.Struct
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_node_api_proto_init() }
@@ -2022,6 +2035,7 @@ func file_workfort_nexus_v1_node_api_proto_init() {
 	}
 	file_workfort_nexus_v1_build_group_api_proto_init()
 	file_workfort_nexus_v1_cluster_api_proto_init()
+	file_workfort_nexus_v1_drive_credential_api_proto_init()
 	file_workfort_nexus_v1_job_api_proto_init()
 	file_workfort_nexus_v1_queue_api_proto_init()
 	file_workfort_nexus_v1_vm_settings_api_proto_init()

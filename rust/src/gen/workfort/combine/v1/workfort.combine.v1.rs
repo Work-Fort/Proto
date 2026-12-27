@@ -1208,6 +1208,479 @@ pub struct CombineHealthCheck {
     #[prost(string, tag="3")]
     pub message: ::prost::alloc::string::String,
 }
+// Importing a repository with a person's own access to the source, and the
+// lasting access a person gave Combine to an upstream forge.
+//
+// REST (Combine). The person calls these directly, signed in as themselves.
+// Flow never does, and never sees a token: it gets only the import_ref. Refused
+// calls answer workfort.common.v1.ProvisioningError:
+//    POST   /api/v1/import-sources       CreateImportSourceRequest
+//                                        -> CreateImportSourceResponse (201)
+//    DELETE /api/v1/import-sources/{import_ref}
+//                                        -> DeleteImportSourceResponse
+//    POST   /api/v1/forge-grants         CreateForgeGrantRequest
+//                                        -> CreateForgeGrantResponse (201)
+//    GET    /api/v1/forge-grants         -> ListForgeGrantsResponse
+//    POST   /api/v1/forge-grants/{grant_id}/revoke
+//                                        RevokeForgeGrantRequest
+//                                        -> RevokeForgeGrantResponse
+//
+// Whoever can read the source with their own token and may create a repository at
+// the destination can import it. There is no other check, approver or consent,
+// and the usual project settings apply: private by default. Access of the server
+// itself never counts. Importing gives no right to push back: that needs a
+// ForgeGrant and a publication policy.
+//
+// An import_ref is bound to the person, the verified forge account, the provider
+// and immutable source ID, and the destination team. It is for one import.
+// Starting that import claims it in the transaction that records the operation.
+// A replay is looked up, after authorization, before the reference is checked, so
+// it gives the operation also when the reference is used, expired or withdrawn,
+// and never fetches again. The token is deleted as soon as the fetch finished,
+// also when the import then waits for a confirmation. After a final failure a new
+// import needs a new reference.
+//
+// If the person loses their membership or access, Combine stops the sync or push,
+// ends the grants and removes the stored credentials. A grant never passes to
+// somebody else: another person connects with their own access.
+//
+// Grants. For every use of a grant, Combine checks by itself, and again when a
+// queued write runs, that the grant is active, has the revision the caller
+// expects, allows the action, may be used by the actor, and is for exactly this
+// repository. Flow's check of the publication policy doesn't replace that, and
+// the other way round. If any of it can't be shown, nothing is written. Being
+// allowed to use a grant never passes a merge policy: with
+// MERGE_POLICY_HUMAN_ONLY a Lead can't merge with it.
+
+/// CreateImportSourceRequest is the body of POST /api/v1/import-sources.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateImportSourceRequest {
+    /// HTTPS URL without credentials, on a forge origin that is configured here.
+    /// Any other origin is refused before the token is used, and the token is never
+    /// sent to another one, redirects included.
+    #[prost(string, tag="1")]
+    pub source_url: ::prost::alloc::string::String,
+    /// SECRET: the person's token for the forge. Write-only: never returned,
+    /// logged, traced, or part of a stored request.
+    #[prost(string, tag="2")]
+    pub token: ::prost::alloc::string::String,
+    /// Hive team ID that the repository will belong to.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// CreateImportSourceResponse is its answer. There is no replay: another call
+/// makes another reference.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateImportSourceResponse {
+    /// Opaque. Useless to anybody but this person.
+    #[prost(string, tag="1")]
+    pub import_ref: ::prost::alloc::string::String,
+    /// At most one hour after creation. A limit for starting the import only.
+    #[prost(message, optional, tag="2")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="3")]
+    pub source: ::core::option::Option<ImportSourceInfo>,
+}
+/// ImportSourceInfo is what Combine verified about a source.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImportSourceInfo {
+    /// Open forge name (for example "github").
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID of the repository at the provider.
+    #[prost(string, tag="2")]
+    pub source_repo_id: ::prost::alloc::string::String,
+    /// Current name (for example "Work-Fort/Proto"). It can change.
+    #[prost(string, tag="3")]
+    pub source_name: ::prost::alloc::string::String,
+    #[prost(enumeration="RepoVisibility", tag="4")]
+    pub visibility: i32,
+    /// Account the token belongs to, as the forge says.
+    #[prost(string, tag="5")]
+    pub account_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub account_login: ::prost::alloc::string::String,
+    /// The account could push to the source now. A capability, never consent.
+    #[prost(bool, tag="7")]
+    pub can_publish: bool,
+    #[prost(string, tag="8")]
+    pub default_branch: ::prost::alloc::string::String,
+}
+/// DeleteImportSourceResponse is the answer of DELETE
+/// /api/v1/import-sources/{import_ref}. The token is gone at once, the reference
+/// can't be used any more, and an import with it that runs or waits for a
+/// confirmation is cancelled, with its staged content removed. Content that is
+/// visible already stays: the destination repository is never deleted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteImportSourceResponse {
+    /// Import that was cancelled. Empty when none ran.
+    #[prost(string, tag="1")]
+    pub cancelled_operation_id: ::prost::alloc::string::String,
+    /// Content was visible at the destination already, and stays.
+    #[prost(bool, tag="2")]
+    pub content_published: bool,
+    /// Combine name of that repository.
+    #[prost(string, tag="3")]
+    pub repo: ::prost::alloc::string::String,
+}
+/// CreateForgeGrantRequest is the body of POST /api/v1/forge-grants. The person
+/// calls it directly, signed in as themselves, never through Flow.
+///
+/// Without repo_id the grant is PENDING, for at most one hour, until a repository
+/// is provisioned with it (forge_grant_id in ProvisionRepoRequest or
+/// StartImportRequest). Starting that reserves the grant, so it doesn't expire
+/// while an import runs or waits. The transaction that creates the repository
+/// binds the grant to that project and repository and makes it ACTIVE. It is for
+/// one repository only.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateForgeGrantRequest {
+    /// Key of this create. The token isn't part of the stored request: a replay
+    /// gives the first grant, whatever token it has.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// SECRET: the person's token for the forge. Write-only: never returned,
+    /// logged, traced, or part of a stored request. Sent only to the forge of the
+    /// target, which must be configured here, and not to a redirect elsewhere.
+    #[prost(string, tag="2")]
+    pub token: ::prost::alloc::string::String,
+    /// Hive team ID, of a team that exists and that the person is a member of.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Required, without FORGE_GRANT_ACTION_UNSPECIFIED. CREATE_REPOSITORY only and
+    /// always with new_repository. MERGE is refused with fork.
+    #[prost(enumeration="ForgeGrantAction", repeated, tag="7")]
+    pub allowed_actions: ::prost::alloc::vec::Vec<i32>,
+    /// Required.
+    #[prost(enumeration="ForgeGrantEligibility", tag="8")]
+    pub user_eligibility: i32,
+    /// Hive project ID, when it exists already. It must belong to the team.
+    #[prost(string, tag="9")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Repo.id, to publish from a repository that exists here already. Needs
+    /// project_id, and binds the grant at once.
+    #[prost(string, tag="10")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(oneof="create_forge_grant_request::Target", tags="4, 5, 6")]
+    pub target: ::core::option::Option<create_forge_grant_request::Target>,
+}
+/// Nested message and enum types in `CreateForgeGrantRequest`.
+pub mod create_forge_grant_request {
+    /// Required.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Target {
+        /// HTTPS URL without credentials of an existing repository that the team
+        /// manages.
+        #[prost(string, tag="4")]
+        RepositoryUrl(::prost::alloc::string::String),
+        /// A repository that will be created on the forge.
+        #[prost(message, tag="5")]
+        NewRepository(super::NewForgeRepository),
+        /// Contributing through a fork.
+        #[prost(message, tag="6")]
+        Fork(super::ForkForgeTarget),
+    }
+}
+/// NewForgeRepository names a repository that doesn't exist yet. The grant is for
+/// exactly this namespace and name, and once it was created, for its immutable ID.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NewForgeRepository {
+    /// Origin of the forge without a path (for example "<https://github.com">).
+    #[prost(string, tag="1")]
+    pub forge_url: ::prost::alloc::string::String,
+    /// Account or organization.
+    #[prost(string, tag="2")]
+    pub namespace: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(enumeration="RepoVisibility", tag="4")]
+    pub visibility: i32,
+}
+/// ForkForgeTarget names the two repositories of a contribution. Combine reads a
+/// public upstream without a credential, and a private one with the token.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ForkForgeTarget {
+    /// HTTPS URLs without credentials, on the same forge.
+    #[prost(string, tag="1")]
+    pub upstream_url: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub fork_url: ::prost::alloc::string::String,
+}
+/// CreateForgeGrantResponse is its answer. It never has the token.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateForgeGrantResponse {
+    #[prost(message, optional, tag="1")]
+    pub grant: ::core::option::Option<ForgeGrant>,
+}
+/// ForgeGrantTarget is what a grant is for, as Combine verified it. Repositories
+/// are matched by immutable ID; names are only to show, except for a repository
+/// that doesn't exist yet.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ForgeGrantTarget {
+    /// Open forge name (for example "github").
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID of the repository that is written: the fork, or else the
+    /// managed repository. Empty until a new one was created.
+    #[prost(string, tag="2")]
+    pub forge_repo_id: ::prost::alloc::string::String,
+    /// OWNER/REPO.
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(enumeration="RepoVisibility", tag="4")]
+    pub visibility: i32,
+    /// Its default branch. For a fork, that of the upstream. Empty for a repository
+    /// without a branch.
+    #[prost(string, tag="5")]
+    pub default_branch: ::prost::alloc::string::String,
+    /// Only for a fork: the repository pull requests go to, by immutable ID.
+    #[prost(string, tag="6")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub upstream_name: ::prost::alloc::string::String,
+    #[prost(enumeration="RepoVisibility", tag="8")]
+    pub upstream_visibility: i32,
+    /// The forge says that this is a fork of the upstream. Without it no grant is
+    /// made for a fork.
+    #[prost(bool, tag="9")]
+    pub fork_verified: bool,
+}
+/// ForgeGrant is lasting access that one person gave Combine, for one target and
+/// named actions. It is never shared between people, projects or the repositories
+/// of one owner. This is what may be read about it; the credential is never
+/// returned.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ForgeGrant {
+    #[prost(string, tag="1")]
+    pub grant_id: ::prost::alloc::string::String,
+    /// The person.
+    #[prost(string, tag="2")]
+    pub owner_issuer: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub owner_subject: ::prost::alloc::string::String,
+    /// Verified account on the forge: the one that publishes.
+    #[prost(string, tag="4")]
+    pub account_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub account_login: ::prost::alloc::string::String,
+    /// Hive team ID.
+    #[prost(string, tag="6")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Hive project ID and Repo.id. Both are set once the grant is ACTIVE.
+    #[prost(string, tag="7")]
+    pub project_id: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub repo_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="9")]
+    pub target: ::core::option::Option<ForgeGrantTarget>,
+    /// Without FORGE_GRANT_ACTION_UNSPECIFIED. Being able to read never implies an
+    /// action. Actions can be taken away, never added.
+    #[prost(enumeration="ForgeGrantAction", repeated, tag="10")]
+    pub allowed_actions: ::prost::alloc::vec::Vec<i32>,
+    #[prost(enumeration="ForgeGrantEligibility", tag="11")]
+    pub user_eligibility: i32,
+    #[prost(enumeration="ForgeGrantState", tag="12")]
+    pub state: i32,
+    #[prost(message, optional, tag="13")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Only while pending: when it ends unless it is used.
+    #[prost(message, optional, tag="14")]
+    pub pending_until: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset while pending or active.
+    #[prost(message, optional, tag="15")]
+    pub ended_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Readable, safe to show.
+    #[prost(string, tag="16")]
+    pub ended_reason: ::prost::alloc::string::String,
+    /// Changes when the grant is bound and with every change of its state, actions
+    /// or target. A JSON string in ProtoJSON.
+    #[prost(int64, tag="17")]
+    pub revision: i64,
+}
+/// ListForgeGrantsResponse is the answer of GET /api/v1/forge-grants: the
+/// caller's own grants. Takes page_size and page_token in the query.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListForgeGrantsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub grants: ::prost::alloc::vec::Vec<ForgeGrant>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// RevokeForgeGrantRequest is the body of POST
+/// /api/v1/forge-grants/{grant_id}/revoke: its owner ends the whole grant. It takes
+/// effect at once, also for operations that are queued. To end only publishing,
+/// see RevokeForgePublicationRequest (workflow_action.proto).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeForgeGrantRequest {
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Readable, kept in ForgeGrant.ended_reason.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// RevokeForgeGrantResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeForgeGrantResponse {
+    #[prost(message, optional, tag="1")]
+    pub grant: ::core::option::Option<ForgeGrant>,
+}
+/// RepoVisibility is who can see a repository on its forge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RepoVisibility {
+    Unspecified = 0,
+    Private = 1,
+    /// Everyone in the forge's organization or enterprise.
+    Internal = 2,
+    Public = 3,
+}
+impl RepoVisibility {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REPO_VISIBILITY_UNSPECIFIED",
+            Self::Private => "REPO_VISIBILITY_PRIVATE",
+            Self::Internal => "REPO_VISIBILITY_INTERNAL",
+            Self::Public => "REPO_VISIBILITY_PUBLIC",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REPO_VISIBILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "REPO_VISIBILITY_PRIVATE" => Some(Self::Private),
+            "REPO_VISIBILITY_INTERNAL" => Some(Self::Internal),
+            "REPO_VISIBILITY_PUBLIC" => Some(Self::Public),
+            _ => None,
+        }
+    }
+}
+/// ForgeGrantAction is something a grant allows Combine to do on the forge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ForgeGrantAction {
+    Unspecified = 0,
+    /// Fetch from the repository again and again.
+    Sync = 1,
+    /// Push branches.
+    PushBranch = 2,
+    /// Open pull requests, and change their title and body.
+    OpenPullRequest = 3,
+    /// Merge pull requests. The merge policy still applies.
+    Merge = 4,
+    /// Create the one repository named in the grant, and its default branch once
+    /// (PublishForkBranchRequest.create_default_branch).
+    CreateRepository = 5,
+}
+impl ForgeGrantAction {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FORGE_GRANT_ACTION_UNSPECIFIED",
+            Self::Sync => "FORGE_GRANT_ACTION_SYNC",
+            Self::PushBranch => "FORGE_GRANT_ACTION_PUSH_BRANCH",
+            Self::OpenPullRequest => "FORGE_GRANT_ACTION_OPEN_PULL_REQUEST",
+            Self::Merge => "FORGE_GRANT_ACTION_MERGE",
+            Self::CreateRepository => "FORGE_GRANT_ACTION_CREATE_REPOSITORY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FORGE_GRANT_ACTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "FORGE_GRANT_ACTION_SYNC" => Some(Self::Sync),
+            "FORGE_GRANT_ACTION_PUSH_BRANCH" => Some(Self::PushBranch),
+            "FORGE_GRANT_ACTION_OPEN_PULL_REQUEST" => Some(Self::OpenPullRequest),
+            "FORGE_GRANT_ACTION_MERGE" => Some(Self::Merge),
+            "FORGE_GRANT_ACTION_CREATE_REPOSITORY" => Some(Self::CreateRepository),
+            _ => None,
+        }
+    }
+}
+/// ForgeGrantEligibility says for whom Combine may use a grant. The actor also
+/// needs the usual rights.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ForgeGrantEligibility {
+    /// Refused in requests. Readers take it, and a value they don't know, as
+    /// OWNER_ONLY.
+    Unspecified = 0,
+    /// Only when its owner is the actor.
+    OwnerOnly = 1,
+    /// Also when a Lead of the project is the actor.
+    ProjectLeads = 2,
+}
+impl ForgeGrantEligibility {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FORGE_GRANT_ELIGIBILITY_UNSPECIFIED",
+            Self::OwnerOnly => "FORGE_GRANT_ELIGIBILITY_OWNER_ONLY",
+            Self::ProjectLeads => "FORGE_GRANT_ELIGIBILITY_PROJECT_LEADS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FORGE_GRANT_ELIGIBILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "FORGE_GRANT_ELIGIBILITY_OWNER_ONLY" => Some(Self::OwnerOnly),
+            "FORGE_GRANT_ELIGIBILITY_PROJECT_LEADS" => Some(Self::ProjectLeads),
+            _ => None,
+        }
+    }
+}
+/// ForgeGrantState is the state of a grant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ForgeGrantState {
+    Unspecified = 0,
+    /// Not bound to a repository here yet. It can only be used in previews and to
+    /// provision that repository.
+    Pending = 1,
+    Active = 2,
+    /// Its person ended it.
+    Revoked = 3,
+    /// Combine ended it: it was pending for too long, the person left the team or
+    /// lost their access, or the repository changed its owner or visibility.
+    Invalidated = 4,
+}
+impl ForgeGrantState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FORGE_GRANT_STATE_UNSPECIFIED",
+            Self::Pending => "FORGE_GRANT_STATE_PENDING",
+            Self::Active => "FORGE_GRANT_STATE_ACTIVE",
+            Self::Revoked => "FORGE_GRANT_STATE_REVOKED",
+            Self::Invalidated => "FORGE_GRANT_STATE_INVALIDATED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FORGE_GRANT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "FORGE_GRANT_STATE_PENDING" => Some(Self::Pending),
+            "FORGE_GRANT_STATE_ACTIVE" => Some(Self::Active),
+            "FORGE_GRANT_STATE_REVOKED" => Some(Self::Revoked),
+            "FORGE_GRANT_STATE_INVALIDATED" => Some(Self::Invalidated),
+            _ => None,
+        }
+    }
+}
 // Keys: the admin API for the keys of agents, and the caller's own SSH keys and
 // API tokens (source: Combine internal/infra/httpapi/api_admin_keys.go,
 // api_keys.go and api_tokens.go).
@@ -2035,6 +2508,21 @@ pub struct Repo {
     /// Only in the answers of both GET calls. Empty when it can't be read.
     #[prost(string, tag="22")]
     pub default_branch: ::prost::alloc::string::String,
+    /// Immutable ID, a decimal number as a string: the same value as
+    /// RepositoryInfo.id. Never used again for another repository, also after a
+    /// delete. Compare it as text. Empty from a Combine that doesn't send it yet.
+    #[prost(string, tag="23")]
+    pub id: ::prost::alloc::string::String,
+    /// Hive project the repository belongs to. Empty for none. Unlike project_name,
+    /// which is only a label.
+    #[prost(string, tag="24")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Who may merge. Unset on repositories from before there were policies.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="25")]
+    pub merge_policy: i32,
+    /// A JSON string in ProtoJSON. 0 when no policy was ever set.
+    #[prost(int64, tag="26")]
+    pub merge_policy_revision: i64,
 }
 /// ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
 /// caller may read.
@@ -2156,7 +2644,8 @@ pub struct ApiError {
     /// settings.proto. Browsing (browse.proto), structured diffs and GET
     /// /api/v1/pulls: "forbidden", "not_found", "ref_not_found", "path_not_found",
     /// "not_a_file", "no_merge_base", "invalid_request", "timeout" or "internal".
-    /// Other calls send none.
+    /// Every call that merges or changes the main branch: "merge_policy_denied"
+    /// (workfort/common/v1/merge_policy.proto). Other calls send none.
     #[prost(string, tag="2")]
     pub code: ::prost::alloc::string::String,
     /// With head_sha_mismatch: the pull request's head now.
@@ -2642,6 +3131,641 @@ pub struct CloseUpstreamPullRequestRequest {
     #[prost(string, tag="2")]
     pub on_behalf_of: ::prost::alloc::string::String,
 }
+// Webhooks of a repository (source: Combine
+// internal/infra/httpapi/api_webhooks.go and api_webhook_redeliver.go). The
+// payloads they send are in webhook.proto.
+//
+// REST (Combine), under /api/v1/repos/{repo}/webhooks:
+//    GET    ...       -> bare array of RepoWebhook
+//    POST   ...       CreateRepoWebhookRequest -> RepoWebhook (201)
+//    GET    .../{id}  -> RepoWebhook
+//    PATCH  .../{id}  UpdateRepoWebhookRequest -> RepoWebhook
+//    DELETE .../{id}  no bodies
+//    POST   .../{id}/deliveries/redeliver?failed=true&since=<RFC 3339>
+//                     -> RedeliverFailedWebhooksResponse
+//    POST   .../{id}/deliveries/{delivery_id}/redeliver
+//                     -> RedeliverWebhookResponse
+//
+// The bare array becomes ListRepoWebhooksResponse (docs/service-calls.md, "Bare
+// arrays"). Both redeliver calls read no body.
+
+/// RepoWebhook is a webhook of a repository.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RepoWebhook {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
+    /// Combine's own event names: "push", "branch_tag_create",
+    /// "branch_tag_delete", "collaborator", "repository",
+    /// "repository_visibility_change", "issue_opened", "issue_status_changed",
+    /// "issue_closed", "issue_comment", "pull_request_opened",
+    /// "pull_request_closed", "pull_request_merged" or "pull_request_review".
+    #[prost(string, repeated, tag="3")]
+    pub events: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// "json" or "form".
+    #[prost(string, tag="4")]
+    pub content_type: ::prost::alloc::string::String,
+    /// "legacy" (Combine's own payload) or "standard" (Standard Webhooks, only as
+    /// "json").
+    #[prost(string, tag="5")]
+    pub format: ::prost::alloc::string::String,
+    #[prost(bool, tag="6")]
+    pub active: bool,
+    #[prost(message, optional, tag="7")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="8")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListRepoWebhooksResponse wraps the answer of GET .../webhooks.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRepoWebhooksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub webhooks: ::prost::alloc::vec::Vec<RepoWebhook>,
+}
+/// CreateRepoWebhookRequest is the body of POST .../webhooks. See RepoWebhook
+/// for the values.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateRepoWebhookRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub url: ::prost::alloc::string::String,
+    /// At least one.
+    #[prost(string, repeated, tag="2")]
+    pub events: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Empty: "json".
+    #[prost(string, tag="3")]
+    pub content_type: ::prost::alloc::string::String,
+    /// Unset: "legacy". Empty is refused.
+    #[prost(string, optional, tag="4")]
+    pub format: ::core::option::Option<::prost::alloc::string::String>,
+    /// Unset means true.
+    #[prost(bool, optional, tag="5")]
+    pub active: ::core::option::Option<bool>,
+}
+/// UpdateRepoWebhookRequest is the body of PATCH .../webhooks/{id}. Missing
+/// fields stay as they are.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateRepoWebhookRequest {
+    #[prost(string, optional, tag="1")]
+    pub url: ::core::option::Option<::prost::alloc::string::String>,
+    /// Replaces all. Elements are strings. A missing list stays as it is and an
+    /// empty one empties it, which a repeated field can't tell apart.
+    #[prost(message, optional, tag="2")]
+    pub events: ::core::option::Option<::pbjson_types::ListValue>,
+    #[prost(string, optional, tag="3")]
+    pub content_type: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="4")]
+    pub format: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag="5")]
+    pub active: ::core::option::Option<bool>,
+}
+/// RedeliverWebhookResponse is the answer after one delivery was sent again. It
+/// is 200 also when the receiver refused it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RedeliverWebhookResponse {
+    /// UUID of the new delivery.
+    #[prost(string, tag="1")]
+    pub delivery_id: ::prost::alloc::string::String,
+    /// UUID of the old one.
+    #[prost(string, tag="2")]
+    pub redelivered_from: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub success: bool,
+    /// HTTP status of the receiver, 0 without an answer.
+    #[prost(int32, tag="4")]
+    pub response_status: i32,
+    /// Why there was no answer.
+    #[prost(string, tag="5")]
+    pub error: ::prost::alloc::string::String,
+}
+/// RedeliverFailedWebhooksResponse counts the failed deliveries that were sent
+/// again.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RedeliverFailedWebhooksResponse {
+    /// Accepted by the receiver.
+    #[prost(int32, tag="1")]
+    pub sent: i32,
+    /// Already sent again before this call.
+    #[prost(int32, tag="2")]
+    pub skipped: i32,
+    /// Failed again.
+    #[prost(int32, tag="3")]
+    pub failed: i32,
+    /// Left for another call.
+    #[prost(int32, tag="4")]
+    pub remaining: i32,
+    /// Only with status 500: it stopped early, and the counts say how far it got.
+    #[prost(string, tag="5")]
+    pub error: ::prost::alloc::string::String,
+}
+// Repositories, imports and webhooks that Flow provisions for a person. The
+// rules for contexts, idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto.
+//
+// REST (Combine). An older Combine answers 404 on all of these. Refused calls
+// answer workfort.common.v1.ProvisioningError. {repo_id} is Repo.id:
+//    POST /api/v1/provisioning/preview    PreviewRepoProvisioningRequest
+//                                         -> PreviewRepoProvisioningResponse
+//    POST /api/v1/provisioning/repos      ProvisionRepoRequest
+//                                         -> ProvisionRepoResponse (201)
+//    POST /api/v1/provisioning/imports    StartImportRequest
+//                                         -> StartImportResponse (202)
+//    POST /api/v1/provisioning/imports/{operation_id}/status
+//                                         GetImportRequest -> GetImportResponse
+//    POST /api/v1/provisioning/imports/{operation_id}/cancel
+//                                         CancelImportRequest
+//                                         -> CancelImportResponse
+//    POST /api/v1/provisioning/imports/{operation_id}/resume
+//                                         ResumeImportRequest
+//                                         -> ResumeImportResponse (200)
+//    POST /api/v1/provisioning/webhooks   ProvisionRepoWebhookRequest
+//                                         -> ProvisionRepoWebhookResponse (201)
+//    POST /api/v1/provisioning/repos/{repo_id}/conditional-delete
+//                                         ConditionalDeleteRepoRequest
+//                                         -> ConditionalDeleteRepoResponse
+//    POST /api/v1/provisioning/webhooks/{webhook_id}/conditional-delete
+//                                         ConditionalDeleteRepoWebhookRequest
+//                                         -> ConditionalDeleteRepoWebhookResponse
+
+/// RepoContribution pins the two repositories of a project that is contributed to
+/// through a fork: changes come from the upstream, branches go to the fork, and
+/// pull requests go to the upstream. Repositories are matched by ID only. Combine
+/// checks before every write that the fork still belongs to the upstream and that
+/// owner and visibility are unchanged; if not, it refuses with
+/// CONFIRMATION_REQUIRED.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RepoContribution {
+    /// Open forge name of both.
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID: sync, events and pull request base.
+    #[prost(string, tag="2")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    /// Immutable ID: branch pushes. Never guessed from an account name.
+    #[prost(string, tag="3")]
+    pub fork_repo_id: ::prost::alloc::string::String,
+    /// Branch pull requests go to.
+    #[prost(string, tag="4")]
+    pub upstream_base_ref: ::prost::alloc::string::String,
+    /// The fields below are Combine's answer and are ignored in requests.
+    #[prost(string, tag="5")]
+    pub upstream_name: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub fork_name: ::prost::alloc::string::String,
+    #[prost(enumeration="RepoVisibility", tag="7")]
+    pub upstream_visibility: i32,
+    #[prost(enumeration="RepoVisibility", tag="8")]
+    pub fork_visibility: i32,
+    /// The forge says that this is a fork of the upstream.
+    #[prost(bool, tag="9")]
+    pub fork_verified: bool,
+    /// Account that publishes.
+    #[prost(string, tag="10")]
+    pub publishing_account_id: ::prost::alloc::string::String,
+    #[prost(string, tag="11")]
+    pub publishing_account_login: ::prost::alloc::string::String,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="12")]
+    pub revision: i64,
+}
+/// PreviewRepoProvisioningRequest asks what would happen, and changes nothing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PreviewRepoProvisioningRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedPreviewContext>,
+    /// Name of the new repository.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Set to contribute through a fork.
+    #[prost(message, optional, tag="5")]
+    pub contribution: ::core::option::Option<RepoContribution>,
+    /// Hive project ID, when it exists already.
+    #[prost(string, tag="6")]
+    pub project_id: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="7")]
+    pub requested_audience: i32,
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="8")]
+    pub merge_policy: i32,
+    /// Grant for the repository on the forge, of the person of the context. Required
+    /// to create one there. A preview doesn't use it up.
+    #[prost(string, tag="9")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+    /// IDs of the agents the plan would add to the team. They count in the audience.
+    #[prost(string, repeated, tag="10")]
+    pub planned_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Unset for an empty repository.
+    #[prost(oneof="preview_repo_provisioning_request::Source", tags="3, 4")]
+    pub source: ::core::option::Option<preview_repo_provisioning_request::Source>,
+}
+/// Nested message and enum types in `PreviewRepoProvisioningRequest`.
+pub mod preview_repo_provisioning_request {
+    /// Unset for an empty repository.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Source {
+        /// See StartImportRequest.public_url.
+        #[prost(string, tag="3")]
+        PublicUrl(::prost::alloc::string::String),
+        /// See StartImportRequest.import_ref. A preview doesn't use it up.
+        #[prost(string, tag="4")]
+        ImportRef(::prost::alloc::string::String),
+    }
+}
+/// PreviewRepoProvisioningResponse is the answer, by the person's own rights.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreviewRepoProvisioningResponse {
+    #[prost(bool, tag="1")]
+    pub name_available: bool,
+    #[prost(message, optional, tag="2")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    /// Unset for an empty repository. For a public_url it has no account, and
+    /// can_publish is false.
+    #[prost(message, optional, tag="3")]
+    pub source: ::core::option::Option<ImportSourceInfo>,
+    /// As verified.
+    #[prost(message, optional, tag="4")]
+    pub contribution: ::core::option::Option<RepoContribution>,
+    /// The person's account could publish there now. A capability, never consent.
+    #[prost(bool, tag="5")]
+    pub can_publish: bool,
+    /// Anything here means it can't be provisioned as asked.
+    #[prost(message, repeated, tag="6")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+    /// As it is now. Unset without forge_grant_id.
+    #[prost(message, optional, tag="7")]
+    pub forge_grant: ::core::option::Option<ForgeGrant>,
+}
+/// ProvisionRepoRequest creates a repository. The person of the context is its
+/// creator.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionRepoRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// private must be true unless the plan has a wider audience. allow_trunk_push
+    /// and allow_trunk_force_push are refused with MERGE_POLICY_DENIED: they would go
+    /// around the merge policy. With upstream, Combine creates that repository on the forge with the
+    /// grant of forge_grant_id, never with a token of the server.
+    #[prost(message, optional, tag="3")]
+    pub repo: ::core::option::Option<CreateRepoRequest>,
+    /// Hive project ID. It must belong to the team of the context.
+    #[prost(string, tag="4")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="5")]
+    pub merge_policy: i32,
+    /// The audience digest the person confirmed. If it changed, refused with
+    /// CONFIRMATION_REQUIRED.
+    #[prost(string, tag="6")]
+    pub expected_audience_digest: ::prost::alloc::string::String,
+    /// Pending grant of the person of the context. Required with repo.upstream, and
+    /// then it must allow FORGE_GRANT_ACTION_CREATE_REPOSITORY for exactly that
+    /// namespace and name. Bound to the repository in the transaction that creates
+    /// it.
+    #[prost(string, tag="7")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+}
+/// ProvisionRepoResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionRepoResponse {
+    #[prost(message, optional, tag="1")]
+    pub repo: ::core::option::Option<Repo>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    /// A repository on another forge that was created and can't be removed by
+    /// Combine.
+    #[prost(message, repeated, tag="3")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+    /// The grant, now bound. Unset without one.
+    #[prost(message, optional, tag="4")]
+    pub forge_grant: ::core::option::Option<ForgeGrant>,
+}
+/// StartImportRequest starts an import into a new repository and answers at once.
+/// Imported code is never run.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StartImportRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Name of the new repository.
+    #[prost(string, tag="5")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub description: ::prost::alloc::string::String,
+    /// Hive project ID. It must belong to the team of the context.
+    #[prost(string, tag="7")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Required. MERGE_POLICY_UPSTREAM_ONLY with contribution.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="8")]
+    pub merge_policy: i32,
+    #[prost(message, optional, tag="9")]
+    pub contribution: ::core::option::Option<RepoContribution>,
+    /// The audience digest the person confirmed. If it changed already, the start is
+    /// refused with CONFIRMATION_REQUIRED. It is checked again in the moment the
+    /// content becomes visible: if it changed by then, the content stays private and
+    /// the import waits (IMPORT_STATE_WAITING_FOR_CONFIRMATION).
+    #[prost(string, tag="10")]
+    pub expected_audience_digest: ::prost::alloc::string::String,
+    /// The audience the repository gets, which the digest is of. Required.
+    /// AUDIENCE_SCOPE_MEMBERS or AUDIENCE_SCOPE_TEAM make it private. There is no
+    /// other question or approval for an import.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="11")]
+    pub requested_audience: i32,
+    /// Pending grant of the person of the context, to sync or publish later.
+    /// Reserved by the start and bound to the repository in the transaction that
+    /// creates it. Empty for none.
+    #[prost(string, tag="12")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(oneof="start_import_request::Source", tags="3, 4")]
+    pub source: ::core::option::Option<start_import_request::Source>,
+}
+/// Nested message and enum types in `StartImportRequest`.
+pub mod start_import_request {
+    /// Required.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Source {
+        /// HTTPS URL without credentials. Combine reads it anonymously, never with a
+        /// credential it has, and refuses with SOURCE_NOT_PUBLIC if that fails.
+        #[prost(string, tag="3")]
+        PublicUrl(::prost::alloc::string::String),
+        /// From CreateImportSourceResponse, of the person of the context. Any that
+        /// can't be used gives IMPORT_REF_INVALID.
+        #[prost(string, tag="4")]
+        ImportRef(::prost::alloc::string::String),
+    }
+}
+/// StartImportResponse is its answer. A replay gives the same operation, whatever
+/// state it is in.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartImportResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ImportOperation>,
+}
+/// ImportOperation is an import. It survives a restart.
+///
+/// Another import for the same step may start only when this one is FAILED,
+/// CANCELLED or EXPIRED and has staged_disposed_at. It then has another
+/// idempotency_key, and another import_ref if it had one.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ImportOperation {
+    #[prost(string, tag="1")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(enumeration="ImportState", tag="2")]
+    pub state: i32,
+    /// Open lowercase phase (for example "fetching", "checking", "publishing").
+    #[prost(string, tag="3")]
+    pub phase: ::prost::alloc::string::String,
+    /// JSON strings in ProtoJSON. total_bytes is unset while it is not known.
+    #[prost(int64, tag="4")]
+    pub received_bytes: i64,
+    #[prost(int64, optional, tag="5")]
+    pub total_bytes: ::core::option::Option<i64>,
+    /// Set once it failed, and with CONFIRMATION_REQUIRED while it waits.
+    #[prost(message, optional, tag="6")]
+    pub error: ::core::option::Option<super::super::common::v1::ProvisioningError>,
+    /// Set once it is published.
+    #[prost(message, optional, tag="7")]
+    pub repo: ::core::option::Option<Repo>,
+    /// Revision of the repository from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="8")]
+    pub revision: i64,
+    #[prost(message, repeated, tag="9")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+    #[prost(message, optional, tag="10")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// While it waits for a confirmation: when the staged content is removed, at most
+    /// 24 hours after the fetch finished. Resuming doesn't extend it.
+    #[prost(message, optional, tag="12")]
+    pub staged_until: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When it was confirmed that no staged content is left. Unset before, and for a
+    /// published import.
+    #[prost(message, optional, tag="13")]
+    pub staged_disposed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// The grant, once bound. Unset without one.
+    #[prost(message, optional, tag="14")]
+    pub forge_grant: ::core::option::Option<ForgeGrant>,
+}
+/// GetImportRequest reads an import.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetImportRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+/// GetImportResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetImportResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ImportOperation>,
+}
+/// CancelImportRequest stops an import, also one that waits. Content that isn't
+/// visible yet is removed. A cancel that comes after publication changes nothing:
+/// the repository stays and is reported.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelImportRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cancel, not of the import.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+/// CancelImportResponse is its answer. The state may still be RUNNING.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelImportResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ImportOperation>,
+}
+/// ResumeImportRequest publishes the staged content of an import that waits for a
+/// confirmation, to the audience that the person confirmed now. It is the same
+/// operation: the source is never fetched again, and the token is gone.
+///
+/// The context must have the actor, run and step of the import, and the
+/// destination is the import's: else INVALID_CONTEXT or DELEGATION_DENIED. In the
+/// transaction that makes the content visible, Combine checks again that the
+/// person may create the repository there and that the audience still has the
+/// confirmed digest. If it changed once more, the call is refused with
+/// CONFIRMATION_REQUIRED and the import goes on waiting.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResumeImportRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this resume, not of the import.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub operation_id: ::prost::alloc::string::String,
+    /// As in StartImportRequest, newly confirmed. Both are required.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="4")]
+    pub requested_audience: i32,
+    #[prost(string, tag="5")]
+    pub expected_audience_digest: ::prost::alloc::string::String,
+}
+/// ResumeImportResponse is its answer: the import as it is now. Look at the state:
+/// a resume that lost to a cancel or the expiry shows CANCELLED or EXPIRED, and
+/// published nothing. A replay, or a resume of an import that is published
+/// already, shows PUBLISHED.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResumeImportResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ImportOperation>,
+}
+/// ProvisionRepoWebhookRequest adds a webhook to a repository that is already set
+/// up.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionRepoWebhookRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub webhook: ::core::option::Option<CreateRepoWebhookRequest>,
+}
+/// ProvisionRepoWebhookResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionRepoWebhookResponse {
+    #[prost(message, optional, tag="1")]
+    pub webhook: ::core::option::Option<RepoWebhook>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ConditionalDeleteRepoRequest removes an empty repository that a run created, if
+/// it was never used or changed. The first push, issue or pull request, and any
+/// webhook but the run's own, marks it as used for good: deleting the branch,
+/// issue or webhook again changes nothing. Pushes and other uses are fenced before
+/// anything is removed. An imported repository is never removed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteRepoRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id, never a name.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Key of the ProvisionRepoRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionRepoResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteRepoResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ConditionalDeleteRepoResponse {
+    #[prost(string, tag="1")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+    /// The repository on another forge, which stays.
+    #[prost(message, repeated, tag="3")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+}
+/// ConditionalDeleteRepoWebhookRequest removes a webhook that a run created, if
+/// its settings were never changed. Setting them back doesn't undo a change.
+/// Deliveries don't count as a use.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteRepoWebhookRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// RepoWebhook.id. A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub webhook_id: i64,
+    /// Key of the ProvisionRepoWebhookRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionRepoWebhookResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteRepoWebhookResponse is its answer.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteRepoWebhookResponse {
+    #[prost(int64, tag="1")]
+    pub webhook_id: i64,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
+/// ImportState is the state of an import.
+///
+/// Publishing, a cancel, the withdrawal of the import_ref and the expiry of staged
+/// content exclude each other: each of them decides in one transaction, and the
+/// first one wins. Once an import is PUBLISHED, nothing deletes the repository.
+/// Once it is CANCELLED or EXPIRED, nothing makes the staged content visible.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ImportState {
+    /// Readers take it, and a value they don't know, as UNKNOWN_OUTCOME.
+    Unspecified = 0,
+    Pending = 1,
+    Running = 2,
+    /// The content is fetched, and nobody can see it: the audience changed. Waits
+    /// for ResumeImportRequest until staged_until. In Flow the step is then
+    /// WAITING_FOR_USER, not FAILED_RETRYABLE: nothing retries it by itself.
+    WaitingForConfirmation = 3,
+    /// Final. The repository exists and is visible to its audience.
+    Published = 4,
+    /// Final. error says why.
+    Failed = 5,
+    /// It is being reconciled. No other import may take its place.
+    UnknownOutcome = 6,
+    /// Final.
+    Cancelled = 7,
+    /// Final. Nobody confirmed in time.
+    Expired = 8,
+}
+impl ImportState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "IMPORT_STATE_UNSPECIFIED",
+            Self::Pending => "IMPORT_STATE_PENDING",
+            Self::Running => "IMPORT_STATE_RUNNING",
+            Self::WaitingForConfirmation => "IMPORT_STATE_WAITING_FOR_CONFIRMATION",
+            Self::Published => "IMPORT_STATE_PUBLISHED",
+            Self::Failed => "IMPORT_STATE_FAILED",
+            Self::UnknownOutcome => "IMPORT_STATE_UNKNOWN_OUTCOME",
+            Self::Cancelled => "IMPORT_STATE_CANCELLED",
+            Self::Expired => "IMPORT_STATE_EXPIRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "IMPORT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "IMPORT_STATE_PENDING" => Some(Self::Pending),
+            "IMPORT_STATE_RUNNING" => Some(Self::Running),
+            "IMPORT_STATE_WAITING_FOR_CONFIRMATION" => Some(Self::WaitingForConfirmation),
+            "IMPORT_STATE_PUBLISHED" => Some(Self::Published),
+            "IMPORT_STATE_FAILED" => Some(Self::Failed),
+            "IMPORT_STATE_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
+            "IMPORT_STATE_CANCELLED" => Some(Self::Cancelled),
+            "IMPORT_STATE_EXPIRED" => Some(Self::Expired),
+            _ => None,
+        }
+    }
+}
 // Merging and reviewing pull requests, and the lists of issues, comments and
 // pull requests (source: Combine internal/infra/httpapi/api_pulls.go,
 // api_reviews.go, api_issues.go and api_browse.go). The elements and the calls
@@ -2732,6 +3856,11 @@ pub struct MergePullRequestRequest {
     /// Commit message. Empty: written by Combine.
     #[prost(string, tag="2")]
     pub message: ::prost::alloc::string::String,
+    /// Full SHA the head must still be at. Required with MERGE_POLICY_HUMAN_ONLY.
+    /// The merge policy applies to this call as to any other
+    /// (workfort/common/v1/merge_policy.proto).
+    #[prost(string, optional, tag="3")]
+    pub expected_head_sha: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// SubmitPullRequestReviewRequest is the body of POST
 /// .../pulls/{number}/reviews.
@@ -3038,6 +4167,18 @@ pub struct UpstreamEvent {
     /// for `type` "pull_request" events, empty for other types.
     #[prost(string, tag="26")]
     pub target_branch: ::prost::alloc::string::String,
+    /// Immutable ID of upstream_repo at the forge. For a pull request, `source`,
+    /// this and `number` identify it: match by all three, never by branch or by
+    /// repository name. Empty from a Combine that doesn't send it yet.
+    #[prost(string, tag="27")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    /// Immutable ID of head_repo. Empty when the fork is gone or not known.
+    #[prost(string, tag="28")]
+    pub head_repo_id: ::prost::alloc::string::String,
+    /// Commit on the target branch, for a merged pull request. With a squash or a
+    /// rebase it differs from every commit of the pull request.
+    #[prost(string, tag="29")]
+    pub merge_sha: ::prost::alloc::string::String,
 }
 /// UpstreamEventPage is one page of a repository's upstream event feed.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -4180,133 +5321,363 @@ pub struct CollaboratorEvent {
     #[prost(message, optional, tag="7")]
     pub forge_extra: ::core::option::Option<::pbjson_types::Struct>,
 }
-// Webhooks of a repository (source: Combine
-// internal/infra/httpapi/api_webhooks.go and api_webhook_redeliver.go). The
-// payloads they send are in webhook.proto.
+// Publishing and merging for a work item, after its project was set up. Flow
+// calls these for whoever acts (WorkflowActionContext); the rules are in
+// workfort/common/v1/delegation.proto and merge_policy.proto.
 //
-// REST (Combine), under /api/v1/repos/{repo}/webhooks:
-//    GET    ...       -> bare array of RepoWebhook
-//    POST   ...       CreateRepoWebhookRequest -> RepoWebhook (201)
-//    GET    .../{id}  -> RepoWebhook
-//    PATCH  .../{id}  UpdateRepoWebhookRequest -> RepoWebhook
-//    DELETE .../{id}  no bodies
-//    POST   .../{id}/deliveries/redeliver?failed=true&since=<RFC 3339>
-//                     -> RedeliverFailedWebhooksResponse
-//    POST   .../{id}/deliveries/{delivery_id}/redeliver
-//                     -> RedeliverWebhookResponse
+// REST (Combine). An older Combine answers 404 on all of these. Refused calls
+// answer workfort.common.v1.ProvisioningError. {repo_id} is Repo.id:
+//    POST /api/v1/workflow-actions/publish-branch
+//           PublishForkBranchRequest -> PublishForkBranchResponse
+//    POST /api/v1/workflow-actions/upstream-pull-requests
+//           CreateUpstreamPullRequestRequest
+//           -> CreateUpstreamPullRequestResponse
+//    POST /api/v1/workflow-actions/upstream-pull-requests/update
+//           UpdateUpstreamPullRequestRequest
+//           -> UpdateUpstreamPullRequestResponse
+//    POST /api/v1/workflow-actions/merge
+//           WorkflowMergeRequest -> WorkflowMergeResponse
+//    POST /api/v1/workflow-actions/revoke-publication
+//           RevokeForgePublicationRequest -> RevokeForgePublicationResponse
+//    POST /api/v1/workflow-actions/operations/{operation_id}/status
+//           GetForgeOperationRequest -> GetForgeOperationResponse
+//    GET  /api/v1/provisioning/repos/{repo_id}/merge-policy
+//           -> RepoMergePolicy
+//    PUT  /api/v1/provisioning/repos/{repo_id}/merge-policy
+//           SetRepoMergePolicyRequest -> RepoMergePolicy
+//    GET  /api/v1/provisioning/repos/{repo_id}/contribution
+//           -> RepoContribution (repo_provisioning.proto)
 //
-// The bare array becomes ListRepoWebhooksResponse (docs/service-calls.md, "Bare
-// arrays"). Both redeliver calls read no body.
+// Publishing a branch and opening a pull request are two operations, each with
+// its own key. If the second fails, or consent is revoked in between, the branch
+// stays and the result is "branch published, PR not opened". Before each one,
+// and before each merge on a forge, Combine checks the grant by itself
+// (import_source.proto, "Grants"): that it is active, its revision, its actions,
+// the actor and the exact target. It also checks the publishing account, its
+// rights on the forge and the exact head. A write that was queued is checked
+// again when it runs. Whatever can't be shown blocks the write. Refusals are
+// CONSENT_MISSING, or CONFIRMATION_REQUIRED when the grant has another revision.
+//
+// After a lost answer from the forge, Combine looks for what it recorded (head,
+// base, pull request number) before it does anything again. It never opens a
+// second pull request, and never merges a head that moved in between.
 
-/// RepoWebhook is a webhook of a repository.
+/// ForgeOperation is a durable operation on a forge.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RepoWebhook {
-    #[prost(int64, tag="1")]
-    pub id: i64,
-    #[prost(string, tag="2")]
-    pub url: ::prost::alloc::string::String,
-    /// Combine's own event names: "push", "branch_tag_create",
-    /// "branch_tag_delete", "collaborator", "repository",
-    /// "repository_visibility_change", "issue_opened", "issue_status_changed",
-    /// "issue_closed", "issue_comment", "pull_request_opened",
-    /// "pull_request_closed", "pull_request_merged" or "pull_request_review".
-    #[prost(string, repeated, tag="3")]
-    pub events: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// "json" or "form".
-    #[prost(string, tag="4")]
-    pub content_type: ::prost::alloc::string::String,
-    /// "legacy" (Combine's own payload) or "standard" (Standard Webhooks, only as
-    /// "json").
-    #[prost(string, tag="5")]
-    pub format: ::prost::alloc::string::String,
-    #[prost(bool, tag="6")]
-    pub active: bool,
-    #[prost(message, optional, tag="7")]
+pub struct ForgeOperation {
+    #[prost(string, tag="1")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::ProvisioningStepState", tag="2")]
+    pub state: i32,
+    /// Set once it failed.
+    #[prost(message, optional, tag="3")]
+    pub error: ::core::option::Option<super::super::common::v1::ProvisioningError>,
+    #[prost(message, optional, tag="4")]
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag="5")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
-/// ListRepoWebhooksResponse wraps the answer of GET .../webhooks.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRepoWebhooksResponse {
-    #[prost(message, repeated, tag="1")]
-    pub webhooks: ::prost::alloc::vec::Vec<RepoWebhook>,
-}
-/// CreateRepoWebhookRequest is the body of POST .../webhooks. See RepoWebhook
-/// for the values.
+/// PublishForkBranchRequest pushes one reviewed commit to a branch of the fork, or
+/// of the managed upstream repository when there is no fork. context.target is
+/// the repository and branch that is written: never the default branch, and never
+/// the upstream's in contribution mode. The commit pushed is
+/// target.expected_head_sha, not whatever the branch has now. The one exception for
+/// the default branch is create_default_branch.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateRepoWebhookRequest {
-    /// Required.
-    #[prost(string, tag="1")]
-    pub url: ::prost::alloc::string::String,
-    /// At least one.
-    #[prost(string, repeated, tag="2")]
-    pub events: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Empty: "json".
-    #[prost(string, tag="3")]
-    pub content_type: ::prost::alloc::string::String,
-    /// Unset: "legacy". Empty is refused.
-    #[prost(string, optional, tag="4")]
-    pub format: ::core::option::Option<::prost::alloc::string::String>,
-    /// Unset means true.
-    #[prost(bool, optional, tag="5")]
-    pub active: ::core::option::Option<bool>,
-}
-/// UpdateRepoWebhookRequest is the body of PATCH .../webhooks/{id}. Missing
-/// fields stay as they are.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateRepoWebhookRequest {
-    #[prost(string, optional, tag="1")]
-    pub url: ::core::option::Option<::prost::alloc::string::String>,
-    /// Replaces all. Elements are strings. A missing list stays as it is and an
-    /// empty one empties it, which a repeated field can't tell apart.
-    #[prost(message, optional, tag="2")]
-    pub events: ::core::option::Option<::pbjson_types::ListValue>,
-    #[prost(string, optional, tag="3")]
-    pub content_type: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
-    pub format: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="5")]
-    pub active: ::core::option::Option<bool>,
-}
-/// RedeliverWebhookResponse is the answer after one delivery was sent again. It
-/// is 200 also when the receiver refused it.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RedeliverWebhookResponse {
-    /// UUID of the new delivery.
-    #[prost(string, tag="1")]
-    pub delivery_id: ::prost::alloc::string::String,
-    /// UUID of the old one.
+pub struct PublishForkBranchRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::WorkflowActionContext>,
     #[prost(string, tag="2")]
-    pub redelivered_from: ::prost::alloc::string::String,
-    #[prost(bool, tag="3")]
-    pub success: bool,
-    /// HTTP status of the receiver, 0 without an answer.
-    #[prost(int32, tag="4")]
-    pub response_status: i32,
-    /// Why there was no answer.
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id of the Combine repository that has the commit.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub source_branch: ::prost::alloc::string::String,
+    /// Active grant with FORGE_GRANT_ACTION_PUSH_BRANCH. The actor doesn't have to
+    /// be its owner: the publication policy says who may use it.
     #[prost(string, tag="5")]
-    pub error: ::prost::alloc::string::String,
+    pub publish_grant_id: ::prost::alloc::string::String,
+    /// Full SHA the remote branch must still be at. Unset: fast-forward only, or a
+    /// new branch.
+    #[prost(string, optional, tag="6")]
+    pub expected_remote_sha: ::core::option::Option<::prost::alloc::string::String>,
+    /// ForgeGrant.revision of publish_grant_id, as confirmed. Required. A JSON
+    /// string in ProtoJSON.
+    #[prost(int64, tag="7")]
+    pub expected_grant_revision: i64,
+    /// Creates the default branch (target.base_ref) of a repository that Combine
+    /// created empty with this grant, which must also allow
+    /// FORGE_GRANT_ACTION_CREATE_REPOSITORY. It is only set when the approval of
+    /// exactly this SHA says so. The branch is created only if the repository has no
+    /// branch yet, and never forced: if somebody was faster, refused with
+    /// HEAD_CHANGED, unless the branch is at this SHA already. Refused with
+    /// expected_remote_sha, and always in contribution mode (MERGE_POLICY_DENIED).
+    /// The merge policy applies: with MERGE_POLICY_HUMAN_ONLY the actor must be the
+    /// person who started this.
+    #[prost(bool, tag="8")]
+    pub create_default_branch: bool,
 }
-/// RedeliverFailedWebhooksResponse counts the failed deliveries that were sent
-/// again.
+/// PublishForkBranchResponse is its answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RedeliverFailedWebhooksResponse {
-    /// Accepted by the receiver.
-    #[prost(int32, tag="1")]
-    pub sent: i32,
-    /// Already sent again before this call.
-    #[prost(int32, tag="2")]
-    pub skipped: i32,
-    /// Failed again.
-    #[prost(int32, tag="3")]
-    pub failed: i32,
-    /// Left for another call.
-    #[prost(int32, tag="4")]
-    pub remaining: i32,
-    /// Only with status 500: it stopped early, and the counts say how far it got.
+pub struct PublishForkBranchResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ForgeOperation>,
+    /// Where it was pushed. Empty until it succeeded.
+    #[prost(string, tag="2")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub forge_repo_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub branch: ::prost::alloc::string::String,
     #[prost(string, tag="5")]
-    pub error: ::prost::alloc::string::String,
+    pub commit_sha: ::prost::alloc::string::String,
+}
+/// CreateUpstreamPullRequestRequest opens a pull request. context.target is the
+/// upstream repository and its base branch, without a pull request number.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateUpstreamPullRequestRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::WorkflowActionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id of the Combine repository.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Immutable ID of the repository that has the head branch: the fork, or the
+    /// upstream itself.
+    #[prost(string, tag="4")]
+    pub head_repo_id: ::prost::alloc::string::String,
+    /// Its head must be target.expected_head_sha.
+    #[prost(string, tag="5")]
+    pub head_branch: ::prost::alloc::string::String,
+    /// Active grant with FORGE_GRANT_ACTION_OPEN_PULL_REQUEST.
+    #[prost(string, tag="6")]
+    pub publish_grant_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="7")]
+    pub content: ::core::option::Option<UpstreamPullRequestContent>,
+    /// As in PublishForkBranchRequest.
+    #[prost(int64, tag="8")]
+    pub expected_grant_revision: i64,
+}
+/// UpstreamPullRequestContent is the text that leaves the fort, exactly as it was
+/// approved. The caller never adds internal links, logs or task context to it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpstreamPullRequestContent {
+    #[prost(string, tag="1")]
+    pub title: ::prost::alloc::string::String,
+    /// Markdown.
+    #[prost(string, tag="2")]
+    pub body: ::prost::alloc::string::String,
+    /// SHA-256 as lowercase hex over the UTF-8 title, one line feed, and the body.
+    /// Combine computes it again and refuses content that differs.
+    #[prost(string, tag="3")]
+    pub content_sha256: ::prost::alloc::string::String,
+}
+/// CreateUpstreamPullRequestResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateUpstreamPullRequestResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ForgeOperation>,
+    /// Unset until it was opened.
+    #[prost(message, optional, tag="2")]
+    pub pull_request: ::core::option::Option<UpstreamPullRequestRef>,
+}
+/// UpstreamPullRequestRef identifies a pull request on a forge. Match by
+/// provider, upstream_repo_id and pr_number together, never by branch.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpstreamPullRequestRef {
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID.
+    #[prost(string, tag="2")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub pr_number: i64,
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub head_sha: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub base_ref: ::prost::alloc::string::String,
+}
+/// UpdateUpstreamPullRequestRequest changes the title and body of a pull request.
+/// context.target has its number.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateUpstreamPullRequestRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::WorkflowActionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id of the Combine repository.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Active grant with FORGE_GRANT_ACTION_OPEN_PULL_REQUEST.
+    #[prost(string, tag="4")]
+    pub publish_grant_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub content: ::core::option::Option<UpstreamPullRequestContent>,
+    /// As in PublishForkBranchRequest.
+    #[prost(int64, tag="6")]
+    pub expected_grant_revision: i64,
+}
+/// UpdateUpstreamPullRequestResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateUpstreamPullRequestResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ForgeOperation>,
+    #[prost(message, optional, tag="2")]
+    pub pull_request: ::core::option::Option<UpstreamPullRequestRef>,
+}
+/// WorkflowMergeRequest merges the pull request in context.target, here or on the
+/// upstream forge. With MERGE_POLICY_HUMAN_ONLY the actor must be the person who
+/// started this merge. With MERGE_POLICY_UPSTREAM_ONLY it is always refused.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkflowMergeRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::WorkflowActionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id of the Combine repository.
+    #[prost(string, tag="3")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// "merge", "squash" or "rebase". Empty: the first the repository allows.
+    #[prost(string, tag="4")]
+    pub merge_method: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub commit_title: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub commit_message: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub delete_branch: bool,
+    /// Active grant with FORGE_GRANT_ACTION_MERGE that the actor may use. Required
+    /// when the target is on another forge, and refused for a pull request of
+    /// Combine itself. It never passes the merge policy.
+    #[prost(string, tag="8")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+    /// ForgeGrant.revision, as confirmed. Required with forge_grant_id. A JSON
+    /// string in ProtoJSON.
+    #[prost(int64, tag="9")]
+    pub expected_grant_revision: i64,
+}
+/// WorkflowMergeResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkflowMergeResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ForgeOperation>,
+    /// Empty until merged.
+    #[prost(string, tag="2")]
+    pub merge_sha: ::prost::alloc::string::String,
+    /// It was merged before, at the same head.
+    #[prost(bool, tag="3")]
+    pub already_merged: bool,
+    /// The policy that was applied.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="4")]
+    pub merge_policy: i32,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub merge_policy_revision: i64,
+}
+/// RevokeForgePublicationRequest takes the rights to publish out of a grant, when a
+/// person revoked the consent in Flow. The grant loses PUSH_BRANCH,
+/// OPEN_PULL_REQUEST, MERGE and CREATE_REPOSITORY and gets a new revision; SYNC and
+/// everything else stay. A grant without any action left is REVOKED.
+///
+/// It isn't about one work item, so it has no WorkflowActionContext. The checks of
+/// workfort/common/v1/delegation.proto apply to these fields, with one difference:
+/// it only takes rights away, so it isn't refused because the person lost theirs
+/// after Flow accepted the revocation. Flow stops its own dispatch at once, stores
+/// the revocation, and repeats this call with the same key until the state is
+/// SUCCEEDED. It doesn't report the consent as fully revoked before that.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeForgePublicationRequest {
+    /// The person who revoked the consent. All are required.
+    #[prost(string, tag="1")]
+    pub actor_issuer: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub actor_subject: ::prost::alloc::string::String,
+    /// Hive team ID.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Workflow instance whose publication policy was revoked.
+    #[prost(string, tag="4")]
+    pub instance_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Repo.id of the Combine repository.
+    #[prost(string, tag="6")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// The grant must be bound to that repository.
+    #[prost(string, tag="7")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+}
+/// RevokeForgePublicationResponse is its answer. A replay shows the state now.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokeForgePublicationResponse {
+    /// RUNNING: nothing new starts, but a write that was already sent to the forge
+    /// isn't settled. SUCCEEDED: nothing can be published with the grant any more.
+    #[prost(enumeration="super::super::common::v1::ProvisioningStepState", tag="1")]
+    pub state: i32,
+    /// With the actions that are left.
+    #[prost(message, optional, tag="2")]
+    pub grant: ::core::option::Option<ForgeGrant>,
+}
+/// GetForgeOperationRequest reads an operation, for example after a lost answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetForgeOperationRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::WorkflowActionContext>,
+    #[prost(string, tag="2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+/// GetForgeOperationResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetForgeOperationResponse {
+    #[prost(message, optional, tag="1")]
+    pub operation: ::core::option::Option<ForgeOperation>,
+    /// What the operation did, once it succeeded.
+    #[prost(oneof="get_forge_operation_response::Result", tags="2, 3, 4")]
+    pub result: ::core::option::Option<get_forge_operation_response::Result>,
+}
+/// Nested message and enum types in `GetForgeOperationResponse`.
+pub mod get_forge_operation_response {
+    /// What the operation did, once it succeeded.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Result {
+        #[prost(message, tag="2")]
+        Branch(super::PublishForkBranchResponse),
+        #[prost(message, tag="3")]
+        PullRequest(super::UpstreamPullRequestRef),
+        #[prost(message, tag="4")]
+        Merge(super::WorkflowMergeResponse),
+    }
+}
+/// RepoMergePolicy is the merge policy Combine enforces for a repository.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RepoMergePolicy {
+    #[prost(string, tag="1")]
+    pub repo_id: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="2")]
+    pub merge_policy: i32,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub revision: i64,
+    #[prost(message, optional, tag="4")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// SetRepoMergePolicyRequest changes the policy. A person who administers the
+/// repository calls it directly: there is no way to do it for somebody else.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetRepoMergePolicyRequest {
+    /// Required. Other than MERGE_POLICY_UPSTREAM_ONLY is refused in contribution
+    /// mode.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="1")]
+    pub merge_policy: i32,
+    /// The current revision, 0 when none was ever set. Always sent. Otherwise
+    /// refused with POLICY_REVISION_STALE.
+    #[prost(int64, optional, tag="2")]
+    pub expected_revision: ::core::option::Option<i64>,
 }
 include!("workfort.combine.v1.serde.rs");
 // @@protoc_insertion_point(module)

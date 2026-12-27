@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/merge_policy.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// What may leave the fort, and who may merge. Two separate policies: neither one
+// gives or implies the other. Flow has no credentials for any forge and doesn't
+// poll one: it asks Combine for everything.
+//
+// REST (Flow). Refused calls answer workfort.common.v1.ProvisioningError. The
+// changes are made by a person, signed in directly:
+//   GET  /v1/instances/{id}/publication-policy         -> PublicationPolicy
+//   PUT  /v1/instances/{id}/publication-policy         SetPublicationPolicyRequest
+//                                                      -> PublicationPolicy
+//   POST /v1/instances/{id}/publication-policy/revoke  RevokePublicationConsentRequest
+//                                                      -> PublicationPolicy
+//   GET  /v1/instances/{id}/merge-policy               -> InstanceMergePolicy
+//   PUT  /v1/instances/{id}/merge-policy               SetInstanceMergePolicyRequest
+//                                                      -> InstanceMergePolicy
+//   GET  /v1/items/{id}/publication                    -> WorkItemPublication
+
+// PublicationApprovalMode says who has to approve before something is published.
+enum PublicationApprovalMode {
+  // Read as PUBLICATION_APPROVAL_MODE_HUMAN_EACH_CHANGE.
+  PUBLICATION_APPROVAL_MODE_UNSPECIFIED = 0;
+  // The default: nothing is published by itself. A person approves each change.
+  PUBLICATION_APPROVAL_MODE_HUMAN_EACH_CHANGE = 1;
+  // Standing consent: a Lead that reviewed the exact change may publish it. The
+  // Lead then acts as itself. Only a person can choose this, explicitly, and
+  // they can revoke it at any time. It is never inferred from an import or from
+  // being able to publish.
+  PUBLICATION_APPROVAL_MODE_LEAD_REVIEWED = 2;
+}
+
+// PublicationPolicy is what may leave the fort for one workflow instance. It is
+// evaluated again before each push and before each time a pull request is opened
+// or changed.
+message PublicationPolicy {
+  // Changes with every change of the policy, a revocation included. A JSON
+  // string in ProtoJSON.
+  int64 revision = 1;
+  PublicationApprovalMode approval_mode = 2;
+  // Unset: nothing may be published.
+  PublicationTarget target = 3;
+  // Combine's ID of the grant to publish with. Not a credential.
+  string publish_grant_id = 4;
+  // Who gave the standing consent. Empty without one.
+  string consented_by_issuer = 5;
+  string consented_by_subject = 6;
+  google.protobuf.Timestamp consented_at = 7;
+  // Set once the consent was revoked: approval_mode is then HUMAN_EACH_CHANGE, and
+  // Flow starts nothing more under it.
+  google.protobuf.Timestamp consent_revoked_at = 8;
+  // Set once Combine confirmed that the grant can't publish any more. While
+  // consent_revoked_at is set and this isn't, the revocation is not complete:
+  // Flow repeats it, and shows it as pending.
+  google.protobuf.Timestamp revocation_confirmed_at = 9;
+  // Revision of the grant that was confirmed. Flow sends it with every write, and
+  // Combine compares it. A JSON string in ProtoJSON.
+  int64 publish_grant_revision = 10;
+}
+
+// PublicationTarget pins where changes go. If Combine finds that any of it
+// changed (a transfer, another account, another visibility), nothing is
+// published until a person confirms again.
+message PublicationTarget {
+  // Open forge name (for example "github").
+  string provider = 1;
+  // Immutable ID of the repository that pull requests go to.
+  string upstream_repo_id = 2;
+  // Immutable ID of the repository that branches are pushed to. Empty: the
+  // upstream itself, for a repository the team manages.
+  string fork_repo_id = 3;
+  // Combine verified that this is a fork of the upstream. Required with
+  // fork_repo_id.
+  bool fork_verified = 4;
+  // Branch pull requests go to.
+  string upstream_base_ref = 5;
+  // Verified account that publishes.
+  string publishing_account_id = 6;
+  string publishing_account_login = 7;
+  // Open visibility of the upstream when it was confirmed: "private", "internal"
+  // or "public".
+  string visibility = 8;
+  // Current names, only to show.
+  string upstream_name = 9;
+  string fork_name = 10;
+  // Like visibility, of the fork. Empty without one.
+  string fork_visibility = 11;
+}
+
+// SetPublicationPolicyRequest replaces the policy.
+message SetPublicationPolicyRequest {
+  // The revision that was read, 0 when none was ever set. Always sent.
+  // Otherwise refused with POLICY_REVISION_STALE.
+  optional int64 expected_revision = 1;
+  PublicationApprovalMode approval_mode = 2;
+  PublicationTarget target = 3;
+  string publish_grant_id = 4;
+  // Required with publish_grant_id. See PublicationPolicy.publish_grant_revision.
+  int64 publish_grant_revision = 5;
+}
+
+// RevokePublicationConsentRequest ends the standing consent at once. It takes no
+// revision, so it can't fail because of another change. Flow stores the
+// revocation, starts nothing more, and has Combine take the rights to publish
+// out of the grant. Syncing goes on. To publish again, a person makes a new grant.
+// The answer can come before Combine confirmed
+// (PublicationPolicy.revocation_confirmed_at).
+message RevokePublicationConsentRequest {
+  string idempotency_key = 1;
+}
+
+// InstanceMergePolicy is the merge policy Flow enforces for an instance.
+message InstanceMergePolicy {
+  workfort.common.v1.MergePolicy merge_policy = 1;
+  // A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// SetInstanceMergePolicyRequest changes it. Combine has a policy of its own for
+// the repository; the stricter of both applies.
+message SetInstanceMergePolicyRequest {
+  // Required.
+  workfort.common.v1.MergePolicy merge_policy = 1;
+  // As in SetPublicationPolicyRequest.
+  optional int64 expected_revision = 2;
+}
+
+// PublicationState is how far the publication of a change got.
+enum PublicationState {
+  PUBLICATION_STATE_UNSPECIFIED = 0;
+  // Waits for the approval of this exact change.
+  PUBLICATION_STATE_WAITING_FOR_APPROVAL = 1;
+  // Approved; nothing left the fort yet.
+  PUBLICATION_STATE_APPROVED = 2;
+  // "Branch published, PR not opened": opening it failed, or consent was revoked
+  // in between. The branch stays.
+  PUBLICATION_STATE_BRANCH_PUBLISHED_PR_NOT_OPENED = 3;
+  PUBLICATION_STATE_PR_OPEN = 4;
+  // Merged by whatever method, as Combine's upstream event says.
+  PUBLICATION_STATE_MERGED = 5;
+  // Closed without a merge.
+  PUBLICATION_STATE_CLOSED = 6;
+  // It is not known whether the last operation took effect.
+  PUBLICATION_STATE_UNKNOWN_OUTCOME = 7;
+}
+
+// PublicationApproval binds an approval to exactly what was reviewed. It is void
+// as soon as any of it differs, for example when the branch has a new commit.
+message PublicationApproval {
+  // Full SHA.
+  string head_sha = 1;
+  // Branch that is pushed, and the one the pull request goes to.
+  string head_branch = 2;
+  string base_ref = 3;
+  // PublicationPolicy.revision.
+  int64 policy_revision = 4;
+  // The exact text of the pull request. Flow never adds internal links, logs or
+  // task context to it.
+  string pr_title = 5;
+  string pr_body = 6;
+  // SHA-256 as lowercase hex over the UTF-8 title, one line feed, and the body.
+  string content_sha256 = 7;
+  // Who approved: a person, or a Lead under standing consent.
+  string approved_by_issuer = 8;
+  string approved_by_subject = 9;
+  workfort.common.v1.ActingPrincipalKind approved_by_kind = 10;
+  google.protobuf.Timestamp approved_at = 11;
+  // This commit may become the first one of the default branch of a new, empty
+  // repository. Approved explicitly, for this head_sha only, and never when
+  // publishing to a fork.
+  bool create_default_branch = 12;
+}
+
+// WorkItemPublication is the publication of a work item's change.
+message WorkItemPublication {
+  string work_item_id = 1;
+  PublicationState state = 2;
+  // Unset while it waits for one.
+  PublicationApproval approval = 3;
+  // Set once the branch was pushed.
+  string published_sha = 4;
+  // The pull request. Later events are matched by all three, never by branch.
+  string provider = 5;
+  string upstream_repo_id = 6;
+  // A JSON string in ProtoJSON. Unset until it was opened.
+  optional int64 pr_number = 7;
+  string pr_url = 8;
+  // Commit on the upstream branch once merged. It can differ from published_sha.
+  string merge_sha = 9;
+  // Why it stopped, readable and safe to show.
+  string detail = 10;
+}

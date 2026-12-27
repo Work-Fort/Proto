@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Acting for someone else: a service (Flow) calls another service on behalf of
+// a person or an agent. There are three contexts, and each call takes exactly
+// one of them:
+//
+//   DelegatedPreviewContext    read-only previews, before anything exists
+//   DelegatedExecutionContext  the steps of one confirmed provisioning run:
+//                              changes, status reads, cancel and cleanup
+//   WorkflowActionContext      later actions of a work item (publish a branch,
+//                              open or update a pull request, merge)
+//
+// A context says who is acting. It is a claim, never a proof and never a
+// permission. The receiving service, on every call, retries and resumes
+// included:
+//
+//   1. Authenticates the immediate caller itself (for example service-flow by
+//      its client certificate). Nothing in the body names or changes the caller.
+//   2. Derives the caller, the tenant or team and the operation on its side. No
+//      message carries an idempotency scope, and a body that tries is not
+//      trusted.
+//   3. Checks that the caller holds an explicit permission to delegate this
+//      operation in this scope. A wildcard, an administrator role or a shared
+//      bundle doesn't give it.
+//   4. Checks that the target project belongs to the team of the context. This
+//      applies when the call names a project that exists. A call that creates one
+//      checks its parent, the team.
+//   5. Checks what the acting principal may do now, by its own policy. Rights
+//      from the time of the preview or of the first try don't count, and the
+//      caller's own rights are never used in their place.
+//   6. Records both identities in its audit log. For provisioning, the person is
+//      the creator of the resource, not the calling service.
+//
+// Teams are real. team_id is always the ID of a team that exists in Hive: there
+// are no reserved IDs and no audience is made up for a team that doesn't exist
+// yet. A person creates a new team in Hive first (ProvisionTeamRequest).
+//
+// Other services learn of teams and projects from Hive's directory, so one that
+// was just created can be missing there. A service that doesn't find a team_id
+// or project_id refreshes the directory once. If it is still missing, the answer
+// is UNAVAILABLE (503) and the caller tries again. It is not DELEGATION_DENIED,
+// and membership is never assumed.
+//
+// It refuses with DELEGATION_DENIED (403) when any check fails or, except for
+// that case, can't be done, and with INVALID_CONTEXT (400) when a required field is empty or the
+// call takes another context. A preview context on a call that changes anything
+// is always refused.
+//
+// Fail closed on older services. An older service ignores fields it doesn't
+// know, so a context added to an existing call would be dropped and the call
+// would run with the caller's rights. Delegated calls therefore have routes of
+// their own, which an older service answers with 404 or 405. A caller takes that
+// as "not supported" and never falls back to the route without a context. A
+// service that serves these routes lists "workfort.common.v1.delegation" in
+// ServiceManifest.capabilities.
+//
+// Principals are opaque. Compare issuer and subject exactly and together: the
+// same subject from another issuer is somebody else.
+
+// DelegatedPreviewContext names the person a read-only preview is for. All
+// fields are required. There is no plan or run yet.
+message DelegatedPreviewContext {
+  // Issuer of the person's identity, exactly as in their token.
+  string actor_issuer = 1;
+  // Opaque subject at that issuer.
+  string actor_subject = 2;
+  // Hive team ID.
+  string team_id = 3;
+}
+
+// DelegatedExecutionContext names the person whose confirmed plan runs, and the
+// step that makes the call. All fields are required. Only for provisioning:
+// later actions of a work item use WorkflowActionContext.
+message DelegatedExecutionContext {
+  // Issuer of the person's identity, exactly as in their token.
+  string actor_issuer = 1;
+  // Opaque subject at that issuer.
+  string actor_subject = 2;
+  // Hive team ID.
+  string team_id = 3;
+  // The plan the person confirmed.
+  string plan_id = 4;
+  // The run that consumed the plan.
+  string run_id = 5;
+  // Stable key of the logical step. It stays the same when the step is retried.
+  string step_id = 6;
+}
+
+// ActingPrincipalKind says what kind of principal acts.
+enum ActingPrincipalKind {
+  // Refused.
+  ACTING_PRINCIPAL_KIND_UNSPECIFIED = 0;
+  // A person, who started this very action.
+  ACTING_PRINCIPAL_KIND_HUMAN = 1;
+  // An agent, for example a Lead that publishes under standing consent.
+  ACTING_PRINCIPAL_KIND_AGENT = 2;
+}
+
+// WorkflowActionContext names who does one action of a work item, after the
+// project was set up. It has no plan, run or step. All fields are required.
+//
+// The actor is whoever acts now. A Lead that publishes under standing consent
+// is the actor itself, not the person who set the project up or gave the
+// consent. The receiving service checks actor_kind against what it knows of the
+// principal, so an agent can't pass as a person.
+message WorkflowActionContext {
+  // Issuer of the actor's identity.
+  string actor_issuer = 1;
+  // Opaque subject at that issuer.
+  string actor_subject = 2;
+  ActingPrincipalKind actor_kind = 3;
+  // Hive team ID.
+  string team_id = 4;
+  // Workflow instance and work item the action belongs to.
+  string instance_id = 5;
+  string work_item_id = 6;
+  // This action. It stays the same when the action is retried.
+  string action_id = 7;
+  WorkflowActionTarget target = 8;
+  // Revision of the policy that allows the action: the publication policy for
+  // publishing, the merge policy for a merge. The action is refused with
+  // POLICY_REVISION_STALE (409) when it isn't the current one. A JSON string in
+  // ProtoJSON.
+  int64 policy_revision = 9;
+}
+
+// WorkflowActionTarget pins exactly what an action works on. Names and branches
+// can move, so repositories are matched by immutable ID and commits by SHA.
+message WorkflowActionTarget {
+  // Open name of the forge that has the repository (for example "combine" or
+  // "github"). Required.
+  string provider = 1;
+  // Immutable ID of the repository at that provider, never its name. Required.
+  string repo_id = 2;
+  // Pull request number. Required for an action on an existing pull request,
+  // and unset before there is one.
+  optional int64 pr_number = 3;
+  // Branch the action changes or merges into. Required.
+  string base_ref = 4;
+  // Full SHA of the commit that was reviewed. A moved head is refused with
+  // HEAD_CHANGED (409). Required.
+  string expected_head_sha = 5;
+}

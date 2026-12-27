@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// MergePolicy says who may merge into the main branch of a repository.
+//
+// It is a ceiling, never a grant. Flow and Combine both enforce it, each by
+// itself and on every way to change the branch: a workflow transition, a direct
+// merge call, a merge on the upstream forge, and a push or publish to the main
+// branch. A caller also needs the usual rights, and no right goes over the
+// ceiling: neither forge:merge nor pr:merge, nor an administrator role, passes
+// MERGE_POLICY_HUMAN_ONLY or MERGE_POLICY_UPSTREAM_ONLY.
+//
+// Combine's own sync, which copies what the upstream already has into the
+// repository, is not a write in this sense: it goes on under every policy.
+//
+// It is separate from the publication policy (Flow), which says what may leave
+// the fort. Neither one implies the other.
+enum MergePolicy {
+  // No policy was set. Only valid on resources from before policies existed,
+  // where the usual rights decide. Refused when a policy is set or a repository
+  // is provisioned. Readers take a value they don't know as "nobody may merge".
+  MERGE_POLICY_UNSPECIFIED = 0;
+  // A Lead with the right to merge may merge after review and once the required
+  // checks passed.
+  MERGE_POLICY_LEAD_APPROVES = 1;
+  // Only a person with the right to merge may start the merge: signed in
+  // directly, or as the actor of a WorkflowActionContext with
+  // ACTING_PRINCIPAL_KIND_HUMAN, the exact head and the policy revision. An
+  // agent can't merge by naming a person who reviewed or approved earlier.
+  MERGE_POLICY_HUMAN_ONLY = 2;
+  // The maintainers of the upstream repository decide. Every merge and every
+  // push to the upstream's branches is refused; the result is only
+  // followed, and synced in.
+  MERGE_POLICY_UPSTREAM_ONLY = 3;
+}

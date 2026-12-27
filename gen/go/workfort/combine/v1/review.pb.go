@@ -352,9 +352,13 @@ type MergePullRequestRequest struct {
 	// "merge", "squash" or "rebase". Required.
 	MergeMethod string `protobuf:"bytes,1,opt,name=merge_method,json=mergeMethod,proto3" json:"merge_method,omitempty"`
 	// Commit message. Empty: written by Combine.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	// Full SHA the head must still be at. Required with MERGE_POLICY_HUMAN_ONLY.
+	// The merge policy applies to this call as to any other
+	// (workfort/common/v1/merge_policy.proto).
+	ExpectedHeadSha *string `protobuf:"bytes,3,opt,name=expected_head_sha,json=expectedHeadSha,proto3,oneof" json:"expected_head_sha,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *MergePullRequestRequest) Reset() {
@@ -397,6 +401,13 @@ func (x *MergePullRequestRequest) GetMergeMethod() string {
 func (x *MergePullRequestRequest) GetMessage() string {
 	if x != nil {
 		return x.Message
+	}
+	return ""
+}
+
+func (x *MergePullRequestRequest) GetExpectedHeadSha() string {
+	if x != nil && x.ExpectedHeadSha != nil {
+		return *x.ExpectedHeadSha
 	}
 	return ""
 }
@@ -773,10 +784,12 @@ const file_workfort_combine_v1_review_proto_rawDesc = "" +
 	"\tis_binary\x18\x06 \x01(\bR\bisBinary\x12!\n" +
 	"\fis_truncated\x18\a \x01(\bR\visTruncated\"Z\n" +
 	"\x1cListPullRequestFilesResponse\x12:\n" +
-	"\x05files\x18\x01 \x03(\v2$.workfort.combine.v1.PullRequestFileR\x05files\"V\n" +
+	"\x05files\x18\x01 \x03(\v2$.workfort.combine.v1.PullRequestFileR\x05files\"\x9d\x01\n" +
 	"\x17MergePullRequestRequest\x12!\n" +
 	"\fmerge_method\x18\x01 \x01(\tR\vmergeMethod\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\x8d\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12/\n" +
+	"\x11expected_head_sha\x18\x03 \x01(\tH\x00R\x0fexpectedHeadSha\x88\x01\x01B\x14\n" +
+	"\x12_expected_head_sha\"\x8d\x01\n" +
 	"\x1eSubmitPullRequestReviewRequest\x12\x14\n" +
 	"\x05state\x18\x01 \x01(\tR\x05state\x12\x12\n" +
 	"\x04body\x18\x02 \x01(\tR\x04body\x12A\n" +
@@ -864,6 +877,7 @@ func file_workfort_combine_v1_review_proto_init() {
 	}
 	file_workfort_combine_v1_browse_proto_init()
 	file_workfort_combine_v1_repo_api_proto_init()
+	file_workfort_combine_v1_review_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

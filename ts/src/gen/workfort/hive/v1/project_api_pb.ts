@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/project_api.proto.
  */
 export const file_workfort_hive_v1_project_api: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxItIBCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0IkkKFExpc3RQcm9qZWN0c1Jlc3BvbnNlEjEKCHByb2plY3RzGAEgAygLMh8ud29ya2ZvcnQuaGl2ZS52MS5Qcm9qZWN0UmVjb3JkIjUKFENyZWF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCSJFChRVcGRhdGVQcm9qZWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB3RlYW1faWQYAiABKAkSDgoGbWVtb3J5GAMgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIoQCCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhwKD3NoYXJrZmluX2hhbmRsZRgHIAEoCUgAiAEBQhIKEF9zaGFya2Zpbl9oYW5kbGUiSQoUTGlzdFByb2plY3RzUmVzcG9uc2USMQoIcHJvamVjdHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLlByb2plY3RSZWNvcmQiNQoUQ3JlYXRlUHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJIkUKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCRIOCgZtZW1vcnkYAyABKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * ProjectRecord is a project.
@@ -56,6 +56,14 @@ export type ProjectRecord = Message<"workfort.hive.v1.ProjectRecord"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 6 [json_name = "UpdatedAt"];
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Sharkfin mention handle of the project without the "@". Unset when it has
+   * none, or from a Hive that doesn't send it yet.
+   *
+   * @generated from field: optional string sharkfin_handle = 7;
+   */
+  sharkfinHandle?: string | undefined;
 };
 
 /**
