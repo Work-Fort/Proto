@@ -209,6 +209,12 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range notificationStreamSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range ceremonySamples() {
+		samples[name] = msg
+	}
+	for name, msg := range ceremonyOriginSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range armorySamples() {
 		samples[name] = msg
 	}

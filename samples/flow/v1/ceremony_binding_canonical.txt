@@ -1,0 +1,17 @@
+33:workfort.flow.ceremony-binding.v1
+6:fort-1
+12:cer_0a1b2c3d
+4:keys
+1:7
+16:service-delivery
+6:node-1
+5:rcp-1
+71:sha256:51ac0652823906b305c80f9f25d24e2985f973ea22093803b28d45544d6fd0a5
+19:install-credentials
+71:sha256:cbec1da66c098ef94bd7f68a09b0913ea9f9b084e1984aa7266202fb9d8cdc48
+22:https://id.example.com
+12:248289761001
+10:1797496800
+4:wi_1
+10:stp_unlock
+71:sha256:23bc3d769ae621d1ce80877e7d35d0314b72cd54f3fe3959cc9f776df0717a03

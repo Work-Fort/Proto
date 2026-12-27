@@ -19,6 +19,9 @@ impl serde::Serialize for ActionSummary {
         if self.due_soon_count.is_some() {
             len += 1;
         }
+        if self.ceremony_count.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ActionSummary", len)?;
         if let Some(v) = self.assigned_count.as_ref() {
             struct_ser.serialize_field("assigned_count", v)?;
@@ -31,6 +34,9 @@ impl serde::Serialize for ActionSummary {
         }
         if let Some(v) = self.due_soon_count.as_ref() {
             struct_ser.serialize_field("due_soon_count", v)?;
+        }
+        if let Some(v) = self.ceremony_count.as_ref() {
+            struct_ser.serialize_field("ceremony_count", v)?;
         }
         struct_ser.end()
     }
@@ -50,6 +56,8 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
             "totalCount",
             "due_soon_count",
             "dueSoonCount",
+            "ceremony_count",
+            "ceremonyCount",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -58,6 +66,7 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
             ApprovalCount,
             TotalCount,
             DueSoonCount,
+            CeremonyCount,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -84,6 +93,7 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
                             "approvalCount" | "approval_count" => Ok(GeneratedField::ApprovalCount),
                             "totalCount" | "total_count" => Ok(GeneratedField::TotalCount),
                             "dueSoonCount" | "due_soon_count" => Ok(GeneratedField::DueSoonCount),
+                            "ceremonyCount" | "ceremony_count" => Ok(GeneratedField::CeremonyCount),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -107,6 +117,7 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
                 let mut approval_count__ = None;
                 let mut total_count__ = None;
                 let mut due_soon_count__ = None;
+                let mut ceremony_count__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AssignedCount => {
@@ -141,6 +152,14 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::CeremonyCount => {
+                            if ceremony_count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyCount"));
+                            }
+                            ceremony_count__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -151,6 +170,7 @@ impl<'de> serde::Deserialize<'de> for ActionSummary {
                     approval_count: approval_count__,
                     total_count: total_count__,
                     due_soon_count: due_soon_count__,
+                    ceremony_count: ceremony_count__,
                 })
             }
         }
@@ -3863,6 +3883,102 @@ impl<'de> serde::Deserialize<'de> for BoardStep {
         deserializer.deserialize_struct("workfort.flow.v1.BoardStep", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CancelCeremonyRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CancelCeremonyRequest", len)?;
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CancelCeremonyRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "request_id",
+            "requestId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RequestId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CancelCeremonyRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CancelCeremonyRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CancelCeremonyRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut request_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CancelCeremonyRequest {
+                    request_id: request_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CancelCeremonyRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CancelProjectProvisioningRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -4052,6 +4168,1534 @@ impl<'de> serde::Deserialize<'de> for CancelProjectProvisioningResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.CancelProjectProvisioningResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyBinding {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.fort_id.is_empty() {
+            len += 1;
+        }
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            len += 1;
+        }
+        if self.ceremony_registration_revision != 0 {
+            len += 1;
+        }
+        if !self.delivery_service_id.is_empty() {
+            len += 1;
+        }
+        if !self.target_node_id.is_empty() {
+            len += 1;
+        }
+        if !self.recipient_id.is_empty() {
+            len += 1;
+        }
+        if !self.recipient_key_fingerprint.is_empty() {
+            len += 1;
+        }
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        if !self.source_revision_digest.is_empty() {
+            len += 1;
+        }
+        if !self.operator_issuer.is_empty() {
+            len += 1;
+        }
+        if !self.operator_subject.is_empty() {
+            len += 1;
+        }
+        if self.expires_at.is_some() {
+            len += 1;
+        }
+        if !self.linked_work_item_id.is_empty() {
+            len += 1;
+        }
+        if !self.linked_gate_step_id.is_empty() {
+            len += 1;
+        }
+        if !self.linked_gate_revision.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyBinding", len)?;
+        if !self.fort_id.is_empty() {
+            struct_ser.serialize_field("fort_id", &self.fort_id)?;
+        }
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            struct_ser.serialize_field("ceremony_origin_id", &self.ceremony_origin_id)?;
+        }
+        if self.ceremony_registration_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ceremony_registration_revision", ToString::to_string(&self.ceremony_registration_revision).as_str())?;
+        }
+        if !self.delivery_service_id.is_empty() {
+            struct_ser.serialize_field("delivery_service_id", &self.delivery_service_id)?;
+        }
+        if !self.target_node_id.is_empty() {
+            struct_ser.serialize_field("target_node_id", &self.target_node_id)?;
+        }
+        if !self.recipient_id.is_empty() {
+            struct_ser.serialize_field("recipient_id", &self.recipient_id)?;
+        }
+        if !self.recipient_key_fingerprint.is_empty() {
+            struct_ser.serialize_field("recipient_key_fingerprint", &self.recipient_key_fingerprint)?;
+        }
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        if !self.source_revision_digest.is_empty() {
+            struct_ser.serialize_field("source_revision_digest", &self.source_revision_digest)?;
+        }
+        if !self.operator_issuer.is_empty() {
+            struct_ser.serialize_field("operator_issuer", &self.operator_issuer)?;
+        }
+        if !self.operator_subject.is_empty() {
+            struct_ser.serialize_field("operator_subject", &self.operator_subject)?;
+        }
+        if let Some(v) = self.expires_at.as_ref() {
+            struct_ser.serialize_field("expires_at", v)?;
+        }
+        if !self.linked_work_item_id.is_empty() {
+            struct_ser.serialize_field("linked_work_item_id", &self.linked_work_item_id)?;
+        }
+        if !self.linked_gate_step_id.is_empty() {
+            struct_ser.serialize_field("linked_gate_step_id", &self.linked_gate_step_id)?;
+        }
+        if !self.linked_gate_revision.is_empty() {
+            struct_ser.serialize_field("linked_gate_revision", &self.linked_gate_revision)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyBinding {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "fort_id",
+            "fortId",
+            "request_id",
+            "requestId",
+            "ceremony_origin_id",
+            "ceremonyOriginId",
+            "ceremony_registration_revision",
+            "ceremonyRegistrationRevision",
+            "delivery_service_id",
+            "deliveryServiceId",
+            "target_node_id",
+            "targetNodeId",
+            "recipient_id",
+            "recipientId",
+            "recipient_key_fingerprint",
+            "recipientKeyFingerprint",
+            "action",
+            "source_revision_digest",
+            "sourceRevisionDigest",
+            "operator_issuer",
+            "operatorIssuer",
+            "operator_subject",
+            "operatorSubject",
+            "expires_at",
+            "expiresAt",
+            "linked_work_item_id",
+            "linkedWorkItemId",
+            "linked_gate_step_id",
+            "linkedGateStepId",
+            "linked_gate_revision",
+            "linkedGateRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            FortId,
+            RequestId,
+            CeremonyOriginId,
+            CeremonyRegistrationRevision,
+            DeliveryServiceId,
+            TargetNodeId,
+            RecipientId,
+            RecipientKeyFingerprint,
+            Action,
+            SourceRevisionDigest,
+            OperatorIssuer,
+            OperatorSubject,
+            ExpiresAt,
+            LinkedWorkItemId,
+            LinkedGateStepId,
+            LinkedGateRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "fortId" | "fort_id" => Ok(GeneratedField::FortId),
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            "ceremonyOriginId" | "ceremony_origin_id" => Ok(GeneratedField::CeremonyOriginId),
+                            "ceremonyRegistrationRevision" | "ceremony_registration_revision" => Ok(GeneratedField::CeremonyRegistrationRevision),
+                            "deliveryServiceId" | "delivery_service_id" => Ok(GeneratedField::DeliveryServiceId),
+                            "targetNodeId" | "target_node_id" => Ok(GeneratedField::TargetNodeId),
+                            "recipientId" | "recipient_id" => Ok(GeneratedField::RecipientId),
+                            "recipientKeyFingerprint" | "recipient_key_fingerprint" => Ok(GeneratedField::RecipientKeyFingerprint),
+                            "action" => Ok(GeneratedField::Action),
+                            "sourceRevisionDigest" | "source_revision_digest" => Ok(GeneratedField::SourceRevisionDigest),
+                            "operatorIssuer" | "operator_issuer" => Ok(GeneratedField::OperatorIssuer),
+                            "operatorSubject" | "operator_subject" => Ok(GeneratedField::OperatorSubject),
+                            "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
+                            "linkedWorkItemId" | "linked_work_item_id" => Ok(GeneratedField::LinkedWorkItemId),
+                            "linkedGateStepId" | "linked_gate_step_id" => Ok(GeneratedField::LinkedGateStepId),
+                            "linkedGateRevision" | "linked_gate_revision" => Ok(GeneratedField::LinkedGateRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyBinding;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyBinding")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyBinding, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut fort_id__ = None;
+                let mut request_id__ = None;
+                let mut ceremony_origin_id__ = None;
+                let mut ceremony_registration_revision__ = None;
+                let mut delivery_service_id__ = None;
+                let mut target_node_id__ = None;
+                let mut recipient_id__ = None;
+                let mut recipient_key_fingerprint__ = None;
+                let mut action__ = None;
+                let mut source_revision_digest__ = None;
+                let mut operator_issuer__ = None;
+                let mut operator_subject__ = None;
+                let mut expires_at__ = None;
+                let mut linked_work_item_id__ = None;
+                let mut linked_gate_step_id__ = None;
+                let mut linked_gate_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::FortId => {
+                            if fort_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fortId"));
+                            }
+                            fort_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyOriginId => {
+                            if ceremony_origin_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyOriginId"));
+                            }
+                            ceremony_origin_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyRegistrationRevision => {
+                            if ceremony_registration_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyRegistrationRevision"));
+                            }
+                            ceremony_registration_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::DeliveryServiceId => {
+                            if delivery_service_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("deliveryServiceId"));
+                            }
+                            delivery_service_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetNodeId => {
+                            if target_node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetNodeId"));
+                            }
+                            target_node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RecipientId => {
+                            if recipient_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recipientId"));
+                            }
+                            recipient_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RecipientKeyFingerprint => {
+                            if recipient_key_fingerprint__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recipientKeyFingerprint"));
+                            }
+                            recipient_key_fingerprint__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SourceRevisionDigest => {
+                            if source_revision_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sourceRevisionDigest"));
+                            }
+                            source_revision_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorIssuer => {
+                            if operator_issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorIssuer"));
+                            }
+                            operator_issuer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorSubject => {
+                            if operator_subject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorSubject"));
+                            }
+                            operator_subject__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpiresAt => {
+                            if expires_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expiresAt"));
+                            }
+                            expires_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::LinkedWorkItemId => {
+                            if linked_work_item_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedWorkItemId"));
+                            }
+                            linked_work_item_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LinkedGateStepId => {
+                            if linked_gate_step_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedGateStepId"));
+                            }
+                            linked_gate_step_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LinkedGateRevision => {
+                            if linked_gate_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedGateRevision"));
+                            }
+                            linked_gate_revision__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyBinding {
+                    fort_id: fort_id__.unwrap_or_default(),
+                    request_id: request_id__.unwrap_or_default(),
+                    ceremony_origin_id: ceremony_origin_id__.unwrap_or_default(),
+                    ceremony_registration_revision: ceremony_registration_revision__.unwrap_or_default(),
+                    delivery_service_id: delivery_service_id__.unwrap_or_default(),
+                    target_node_id: target_node_id__.unwrap_or_default(),
+                    recipient_id: recipient_id__.unwrap_or_default(),
+                    recipient_key_fingerprint: recipient_key_fingerprint__.unwrap_or_default(),
+                    action: action__.unwrap_or_default(),
+                    source_revision_digest: source_revision_digest__.unwrap_or_default(),
+                    operator_issuer: operator_issuer__.unwrap_or_default(),
+                    operator_subject: operator_subject__.unwrap_or_default(),
+                    expires_at: expires_at__,
+                    linked_work_item_id: linked_work_item_id__.unwrap_or_default(),
+                    linked_gate_step_id: linked_gate_step_id__.unwrap_or_default(),
+                    linked_gate_revision: linked_gate_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyBinding", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyClaim {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.claim_id.is_empty() {
+            len += 1;
+        }
+        if self.claimed_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyClaim", len)?;
+        if !self.claim_id.is_empty() {
+            struct_ser.serialize_field("claim_id", &self.claim_id)?;
+        }
+        if let Some(v) = self.claimed_at.as_ref() {
+            struct_ser.serialize_field("claimed_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyClaim {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "claim_id",
+            "claimId",
+            "claimed_at",
+            "claimedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ClaimId,
+            ClaimedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "claimId" | "claim_id" => Ok(GeneratedField::ClaimId),
+                            "claimedAt" | "claimed_at" => Ok(GeneratedField::ClaimedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyClaim;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyClaim")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyClaim, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut claim_id__ = None;
+                let mut claimed_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ClaimId => {
+                            if claim_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claimId"));
+                            }
+                            claim_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ClaimedAt => {
+                            if claimed_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claimedAt"));
+                            }
+                            claimed_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyClaim {
+                    claim_id: claim_id__.unwrap_or_default(),
+                    claimed_at: claimed_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyClaim", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyError {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.code != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyError", len)?;
+        if self.code != 0 {
+            let v = CeremonyErrorCode::try_from(self.code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.code)))?;
+            struct_ser.serialize_field("code", &v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyError {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "code",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Code,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "code" => Ok(GeneratedField::Code),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyError;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyError")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyError, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut code__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Code => {
+                            if code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("code"));
+                            }
+                            code__ = Some(map_.next_value::<CeremonyErrorCode>()? as i32);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyError {
+                    code: code__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyError", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyErrorCode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CEREMONY_ERROR_CODE_UNSPECIFIED",
+            Self::PrfUnsupported => "CEREMONY_ERROR_CODE_PRF_UNSUPPORTED",
+            Self::Cancelled => "CEREMONY_ERROR_CODE_CANCELLED",
+            Self::WrongKey => "CEREMONY_ERROR_CODE_WRONG_KEY",
+            Self::Expired => "CEREMONY_ERROR_CODE_EXPIRED",
+            Self::BindingMismatch => "CEREMONY_ERROR_CODE_BINDING_MISMATCH",
+            Self::OriginMismatch => "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH",
+            Self::ReplayRejected => "CEREMONY_ERROR_CODE_REPLAY_REJECTED",
+            Self::RecipientUnready => "CEREMONY_ERROR_CODE_RECIPIENT_UNREADY",
+            Self::ClaimConflict => "CEREMONY_ERROR_CODE_CLAIM_CONFLICT",
+            Self::StaleRegistration => "CEREMONY_ERROR_CODE_STALE_REGISTRATION",
+            Self::UnauthorizedService => "CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE",
+            Self::UnauthorizedOperator => "CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR",
+            Self::DeliveryFailed => "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+            Self::UnknownOutcome => "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyErrorCode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CEREMONY_ERROR_CODE_UNSPECIFIED",
+            "CEREMONY_ERROR_CODE_PRF_UNSUPPORTED",
+            "CEREMONY_ERROR_CODE_CANCELLED",
+            "CEREMONY_ERROR_CODE_WRONG_KEY",
+            "CEREMONY_ERROR_CODE_EXPIRED",
+            "CEREMONY_ERROR_CODE_BINDING_MISMATCH",
+            "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH",
+            "CEREMONY_ERROR_CODE_REPLAY_REJECTED",
+            "CEREMONY_ERROR_CODE_RECIPIENT_UNREADY",
+            "CEREMONY_ERROR_CODE_CLAIM_CONFLICT",
+            "CEREMONY_ERROR_CODE_STALE_REGISTRATION",
+            "CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE",
+            "CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR",
+            "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+            "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyErrorCode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CEREMONY_ERROR_CODE_UNSPECIFIED" => Ok(CeremonyErrorCode::Unspecified),
+                    "CEREMONY_ERROR_CODE_PRF_UNSUPPORTED" => Ok(CeremonyErrorCode::PrfUnsupported),
+                    "CEREMONY_ERROR_CODE_CANCELLED" => Ok(CeremonyErrorCode::Cancelled),
+                    "CEREMONY_ERROR_CODE_WRONG_KEY" => Ok(CeremonyErrorCode::WrongKey),
+                    "CEREMONY_ERROR_CODE_EXPIRED" => Ok(CeremonyErrorCode::Expired),
+                    "CEREMONY_ERROR_CODE_BINDING_MISMATCH" => Ok(CeremonyErrorCode::BindingMismatch),
+                    "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH" => Ok(CeremonyErrorCode::OriginMismatch),
+                    "CEREMONY_ERROR_CODE_REPLAY_REJECTED" => Ok(CeremonyErrorCode::ReplayRejected),
+                    "CEREMONY_ERROR_CODE_RECIPIENT_UNREADY" => Ok(CeremonyErrorCode::RecipientUnready),
+                    "CEREMONY_ERROR_CODE_CLAIM_CONFLICT" => Ok(CeremonyErrorCode::ClaimConflict),
+                    "CEREMONY_ERROR_CODE_STALE_REGISTRATION" => Ok(CeremonyErrorCode::StaleRegistration),
+                    "CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE" => Ok(CeremonyErrorCode::UnauthorizedService),
+                    "CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR" => Ok(CeremonyErrorCode::UnauthorizedOperator),
+                    "CEREMONY_ERROR_CODE_DELIVERY_FAILED" => Ok(CeremonyErrorCode::DeliveryFailed),
+                    "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME" => Ok(CeremonyErrorCode::UnknownOutcome),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyHandoff {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.transaction_id.is_empty() {
+            len += 1;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            len += 1;
+        }
+        if self.ceremony_registration_revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyHandoff", len)?;
+        if !self.transaction_id.is_empty() {
+            struct_ser.serialize_field("transaction_id", &self.transaction_id)?;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            struct_ser.serialize_field("ceremony_origin_id", &self.ceremony_origin_id)?;
+        }
+        if self.ceremony_registration_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ceremony_registration_revision", ToString::to_string(&self.ceremony_registration_revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyHandoff {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "transaction_id",
+            "transactionId",
+            "ceremony_origin_id",
+            "ceremonyOriginId",
+            "ceremony_registration_revision",
+            "ceremonyRegistrationRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            TransactionId,
+            CeremonyOriginId,
+            CeremonyRegistrationRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "transactionId" | "transaction_id" => Ok(GeneratedField::TransactionId),
+                            "ceremonyOriginId" | "ceremony_origin_id" => Ok(GeneratedField::CeremonyOriginId),
+                            "ceremonyRegistrationRevision" | "ceremony_registration_revision" => Ok(GeneratedField::CeremonyRegistrationRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyHandoff;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyHandoff")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyHandoff, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut transaction_id__ = None;
+                let mut ceremony_origin_id__ = None;
+                let mut ceremony_registration_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::TransactionId => {
+                            if transaction_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("transactionId"));
+                            }
+                            transaction_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyOriginId => {
+                            if ceremony_origin_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyOriginId"));
+                            }
+                            ceremony_origin_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyRegistrationRevision => {
+                            if ceremony_registration_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyRegistrationRevision"));
+                            }
+                            ceremony_registration_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyHandoff {
+                    transaction_id: transaction_id__.unwrap_or_default(),
+                    ceremony_origin_id: ceremony_origin_id__.unwrap_or_default(),
+                    ceremony_registration_revision: ceremony_registration_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyHandoff", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyReceipt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        if !self.claim_id.is_empty() {
+            len += 1;
+        }
+        if !self.subject_digest.is_empty() {
+            len += 1;
+        }
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if self.error_code != 0 {
+            len += 1;
+        }
+        if !self.recipient_id.is_empty() {
+            len += 1;
+        }
+        if !self.installed_revision.is_empty() {
+            len += 1;
+        }
+        if self.recorded_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyReceipt", len)?;
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        if !self.claim_id.is_empty() {
+            struct_ser.serialize_field("claim_id", &self.claim_id)?;
+        }
+        if !self.subject_digest.is_empty() {
+            struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        if self.outcome != 0 {
+            let v = CeremonyState::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if self.error_code != 0 {
+            let v = CeremonyErrorCode::try_from(self.error_code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.error_code)))?;
+            struct_ser.serialize_field("error_code", &v)?;
+        }
+        if !self.recipient_id.is_empty() {
+            struct_ser.serialize_field("recipient_id", &self.recipient_id)?;
+        }
+        if !self.installed_revision.is_empty() {
+            struct_ser.serialize_field("installed_revision", &self.installed_revision)?;
+        }
+        if let Some(v) = self.recorded_at.as_ref() {
+            struct_ser.serialize_field("recorded_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyReceipt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "request_id",
+            "requestId",
+            "claim_id",
+            "claimId",
+            "subject_digest",
+            "subjectDigest",
+            "outcome",
+            "error_code",
+            "errorCode",
+            "recipient_id",
+            "recipientId",
+            "installed_revision",
+            "installedRevision",
+            "recorded_at",
+            "recordedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RequestId,
+            ClaimId,
+            SubjectDigest,
+            Outcome,
+            ErrorCode,
+            RecipientId,
+            InstalledRevision,
+            RecordedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            "claimId" | "claim_id" => Ok(GeneratedField::ClaimId),
+                            "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "errorCode" | "error_code" => Ok(GeneratedField::ErrorCode),
+                            "recipientId" | "recipient_id" => Ok(GeneratedField::RecipientId),
+                            "installedRevision" | "installed_revision" => Ok(GeneratedField::InstalledRevision),
+                            "recordedAt" | "recorded_at" => Ok(GeneratedField::RecordedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyReceipt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyReceipt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyReceipt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut request_id__ = None;
+                let mut claim_id__ = None;
+                let mut subject_digest__ = None;
+                let mut outcome__ = None;
+                let mut error_code__ = None;
+                let mut recipient_id__ = None;
+                let mut installed_revision__ = None;
+                let mut recorded_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ClaimId => {
+                            if claim_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claimId"));
+                            }
+                            claim_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectDigest => {
+                            if subject_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectDigest"));
+                            }
+                            subject_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<CeremonyState>()? as i32);
+                        }
+                        GeneratedField::ErrorCode => {
+                            if error_code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("errorCode"));
+                            }
+                            error_code__ = Some(map_.next_value::<CeremonyErrorCode>()? as i32);
+                        }
+                        GeneratedField::RecipientId => {
+                            if recipient_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recipientId"));
+                            }
+                            recipient_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InstalledRevision => {
+                            if installed_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("installedRevision"));
+                            }
+                            installed_revision__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RecordedAt => {
+                            if recorded_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recordedAt"));
+                            }
+                            recorded_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyReceipt {
+                    request_id: request_id__.unwrap_or_default(),
+                    claim_id: claim_id__.unwrap_or_default(),
+                    subject_digest: subject_digest__.unwrap_or_default(),
+                    outcome: outcome__.unwrap_or_default(),
+                    error_code: error_code__.unwrap_or_default(),
+                    recipient_id: recipient_id__.unwrap_or_default(),
+                    installed_revision: installed_revision__.unwrap_or_default(),
+                    recorded_at: recorded_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyReceipt", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.binding.is_some() {
+            len += 1;
+        }
+        if !self.subject_digest.is_empty() {
+            len += 1;
+        }
+        if self.state != 0 {
+            len += 1;
+        }
+        if self.error_code != 0 {
+            len += 1;
+        }
+        if self.requester.is_some() {
+            len += 1;
+        }
+        if self.handoff.is_some() {
+            len += 1;
+        }
+        if self.claim.is_some() {
+            len += 1;
+        }
+        if self.receipt.is_some() {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        if self.updated_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyRequest", len)?;
+        if let Some(v) = self.binding.as_ref() {
+            struct_ser.serialize_field("binding", v)?;
+        }
+        if !self.subject_digest.is_empty() {
+            struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        if self.state != 0 {
+            let v = CeremonyState::try_from(self.state)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.state)))?;
+            struct_ser.serialize_field("state", &v)?;
+        }
+        if self.error_code != 0 {
+            let v = CeremonyErrorCode::try_from(self.error_code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.error_code)))?;
+            struct_ser.serialize_field("error_code", &v)?;
+        }
+        if let Some(v) = self.requester.as_ref() {
+            struct_ser.serialize_field("requester", v)?;
+        }
+        if let Some(v) = self.handoff.as_ref() {
+            struct_ser.serialize_field("handoff", v)?;
+        }
+        if let Some(v) = self.claim.as_ref() {
+            struct_ser.serialize_field("claim", v)?;
+        }
+        if let Some(v) = self.receipt.as_ref() {
+            struct_ser.serialize_field("receipt", v)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        if let Some(v) = self.updated_at.as_ref() {
+            struct_ser.serialize_field("updated_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "binding",
+            "subject_digest",
+            "subjectDigest",
+            "state",
+            "error_code",
+            "errorCode",
+            "requester",
+            "handoff",
+            "claim",
+            "receipt",
+            "created_at",
+            "createdAt",
+            "updated_at",
+            "updatedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Binding,
+            SubjectDigest,
+            State,
+            ErrorCode,
+            Requester,
+            Handoff,
+            Claim,
+            Receipt,
+            CreatedAt,
+            UpdatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "binding" => Ok(GeneratedField::Binding),
+                            "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "state" => Ok(GeneratedField::State),
+                            "errorCode" | "error_code" => Ok(GeneratedField::ErrorCode),
+                            "requester" => Ok(GeneratedField::Requester),
+                            "handoff" => Ok(GeneratedField::Handoff),
+                            "claim" => Ok(GeneratedField::Claim),
+                            "receipt" => Ok(GeneratedField::Receipt),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut binding__ = None;
+                let mut subject_digest__ = None;
+                let mut state__ = None;
+                let mut error_code__ = None;
+                let mut requester__ = None;
+                let mut handoff__ = None;
+                let mut claim__ = None;
+                let mut receipt__ = None;
+                let mut created_at__ = None;
+                let mut updated_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Binding => {
+                            if binding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("binding"));
+                            }
+                            binding__ = map_.next_value()?;
+                        }
+                        GeneratedField::SubjectDigest => {
+                            if subject_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectDigest"));
+                            }
+                            subject_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::State => {
+                            if state__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("state"));
+                            }
+                            state__ = Some(map_.next_value::<CeremonyState>()? as i32);
+                        }
+                        GeneratedField::ErrorCode => {
+                            if error_code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("errorCode"));
+                            }
+                            error_code__ = Some(map_.next_value::<CeremonyErrorCode>()? as i32);
+                        }
+                        GeneratedField::Requester => {
+                            if requester__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requester"));
+                            }
+                            requester__ = map_.next_value()?;
+                        }
+                        GeneratedField::Handoff => {
+                            if handoff__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("handoff"));
+                            }
+                            handoff__ = map_.next_value()?;
+                        }
+                        GeneratedField::Claim => {
+                            if claim__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claim"));
+                            }
+                            claim__ = map_.next_value()?;
+                        }
+                        GeneratedField::Receipt => {
+                            if receipt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("receipt"));
+                            }
+                            receipt__ = map_.next_value()?;
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::UpdatedAt => {
+                            if updated_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updatedAt"));
+                            }
+                            updated_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyRequest {
+                    binding: binding__,
+                    subject_digest: subject_digest__.unwrap_or_default(),
+                    state: state__.unwrap_or_default(),
+                    error_code: error_code__.unwrap_or_default(),
+                    requester: requester__,
+                    handoff: handoff__,
+                    claim: claim__,
+                    receipt: receipt__,
+                    created_at: created_at__,
+                    updated_at: updated_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyState {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CEREMONY_STATE_UNSPECIFIED",
+            Self::Pending => "CEREMONY_STATE_PENDING",
+            Self::InProgress => "CEREMONY_STATE_IN_PROGRESS",
+            Self::Ready => "CEREMONY_STATE_READY",
+            Self::Failed => "CEREMONY_STATE_FAILED",
+            Self::Expired => "CEREMONY_STATE_EXPIRED",
+            Self::Cancelled => "CEREMONY_STATE_CANCELLED",
+            Self::UnknownOutcome => "CEREMONY_STATE_UNKNOWN_OUTCOME",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyState {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CEREMONY_STATE_UNSPECIFIED",
+            "CEREMONY_STATE_PENDING",
+            "CEREMONY_STATE_IN_PROGRESS",
+            "CEREMONY_STATE_READY",
+            "CEREMONY_STATE_FAILED",
+            "CEREMONY_STATE_EXPIRED",
+            "CEREMONY_STATE_CANCELLED",
+            "CEREMONY_STATE_UNKNOWN_OUTCOME",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyState;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CEREMONY_STATE_UNSPECIFIED" => Ok(CeremonyState::Unspecified),
+                    "CEREMONY_STATE_PENDING" => Ok(CeremonyState::Pending),
+                    "CEREMONY_STATE_IN_PROGRESS" => Ok(CeremonyState::InProgress),
+                    "CEREMONY_STATE_READY" => Ok(CeremonyState::Ready),
+                    "CEREMONY_STATE_FAILED" => Ok(CeremonyState::Failed),
+                    "CEREMONY_STATE_EXPIRED" => Ok(CeremonyState::Expired),
+                    "CEREMONY_STATE_CANCELLED" => Ok(CeremonyState::Cancelled),
+                    "CEREMONY_STATE_UNKNOWN_OUTCOME" => Ok(CeremonyState::UnknownOutcome),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CeremonyStatusChanged {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.r#type.is_empty() {
+            len += 1;
+        }
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        if self.state != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CeremonyStatusChanged", len)?;
+        if !self.r#type.is_empty() {
+            struct_ser.serialize_field("type", &self.r#type)?;
+        }
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        if self.state != 0 {
+            let v = CeremonyState::try_from(self.state)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.state)))?;
+            struct_ser.serialize_field("state", &v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CeremonyStatusChanged {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "type",
+            "request_id",
+            "requestId",
+            "state",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Type,
+            RequestId,
+            State,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "type" => Ok(GeneratedField::Type),
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            "state" => Ok(GeneratedField::State),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CeremonyStatusChanged;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CeremonyStatusChanged")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CeremonyStatusChanged, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut r#type__ = None;
+                let mut request_id__ = None;
+                let mut state__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Type => {
+                            if r#type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("type"));
+                            }
+                            r#type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::State => {
+                            if state__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("state"));
+                            }
+                            state__ = Some(map_.next_value::<CeremonyState>()? as i32);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CeremonyStatusChanged {
+                    r#type: r#type__.unwrap_or_default(),
+                    request_id: request_id__.unwrap_or_default(),
+                    state: state__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CeremonyStatusChanged", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ChannelChoice {
@@ -4676,6 +6320,249 @@ impl<'de> serde::Deserialize<'de> for CheckWorkerResourcesResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.CheckWorkerResourcesResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ClaimCeremonyRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        if !self.claim_id.is_empty() {
+            len += 1;
+        }
+        if !self.subject_digest.is_empty() {
+            len += 1;
+        }
+        if !self.operator_issuer.is_empty() {
+            len += 1;
+        }
+        if !self.operator_subject.is_empty() {
+            len += 1;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            len += 1;
+        }
+        if self.ceremony_registration_revision != 0 {
+            len += 1;
+        }
+        if !self.origin.is_empty() {
+            len += 1;
+        }
+        if !self.rp_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ClaimCeremonyRequest", len)?;
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        if !self.claim_id.is_empty() {
+            struct_ser.serialize_field("claim_id", &self.claim_id)?;
+        }
+        if !self.subject_digest.is_empty() {
+            struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        if !self.operator_issuer.is_empty() {
+            struct_ser.serialize_field("operator_issuer", &self.operator_issuer)?;
+        }
+        if !self.operator_subject.is_empty() {
+            struct_ser.serialize_field("operator_subject", &self.operator_subject)?;
+        }
+        if !self.ceremony_origin_id.is_empty() {
+            struct_ser.serialize_field("ceremony_origin_id", &self.ceremony_origin_id)?;
+        }
+        if self.ceremony_registration_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ceremony_registration_revision", ToString::to_string(&self.ceremony_registration_revision).as_str())?;
+        }
+        if !self.origin.is_empty() {
+            struct_ser.serialize_field("origin", &self.origin)?;
+        }
+        if !self.rp_id.is_empty() {
+            struct_ser.serialize_field("rp_id", &self.rp_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ClaimCeremonyRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "request_id",
+            "requestId",
+            "claim_id",
+            "claimId",
+            "subject_digest",
+            "subjectDigest",
+            "operator_issuer",
+            "operatorIssuer",
+            "operator_subject",
+            "operatorSubject",
+            "ceremony_origin_id",
+            "ceremonyOriginId",
+            "ceremony_registration_revision",
+            "ceremonyRegistrationRevision",
+            "origin",
+            "rp_id",
+            "rpId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RequestId,
+            ClaimId,
+            SubjectDigest,
+            OperatorIssuer,
+            OperatorSubject,
+            CeremonyOriginId,
+            CeremonyRegistrationRevision,
+            Origin,
+            RpId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            "claimId" | "claim_id" => Ok(GeneratedField::ClaimId),
+                            "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "operatorIssuer" | "operator_issuer" => Ok(GeneratedField::OperatorIssuer),
+                            "operatorSubject" | "operator_subject" => Ok(GeneratedField::OperatorSubject),
+                            "ceremonyOriginId" | "ceremony_origin_id" => Ok(GeneratedField::CeremonyOriginId),
+                            "ceremonyRegistrationRevision" | "ceremony_registration_revision" => Ok(GeneratedField::CeremonyRegistrationRevision),
+                            "origin" => Ok(GeneratedField::Origin),
+                            "rpId" | "rp_id" => Ok(GeneratedField::RpId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ClaimCeremonyRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ClaimCeremonyRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ClaimCeremonyRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut request_id__ = None;
+                let mut claim_id__ = None;
+                let mut subject_digest__ = None;
+                let mut operator_issuer__ = None;
+                let mut operator_subject__ = None;
+                let mut ceremony_origin_id__ = None;
+                let mut ceremony_registration_revision__ = None;
+                let mut origin__ = None;
+                let mut rp_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ClaimId => {
+                            if claim_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claimId"));
+                            }
+                            claim_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectDigest => {
+                            if subject_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectDigest"));
+                            }
+                            subject_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorIssuer => {
+                            if operator_issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorIssuer"));
+                            }
+                            operator_issuer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorSubject => {
+                            if operator_subject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorSubject"));
+                            }
+                            operator_subject__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyOriginId => {
+                            if ceremony_origin_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyOriginId"));
+                            }
+                            ceremony_origin_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CeremonyRegistrationRevision => {
+                            if ceremony_registration_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyRegistrationRevision"));
+                            }
+                            ceremony_registration_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Origin => {
+                            if origin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("origin"));
+                            }
+                            origin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RpId => {
+                            if rp_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rpId"));
+                            }
+                            rp_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ClaimCeremonyRequest {
+                    request_id: request_id__.unwrap_or_default(),
+                    claim_id: claim_id__.unwrap_or_default(),
+                    subject_digest: subject_digest__.unwrap_or_default(),
+                    operator_issuer: operator_issuer__.unwrap_or_default(),
+                    operator_subject: operator_subject__.unwrap_or_default(),
+                    ceremony_origin_id: ceremony_origin_id__.unwrap_or_default(),
+                    ceremony_registration_revision: ceremony_registration_revision__.unwrap_or_default(),
+                    origin: origin__.unwrap_or_default(),
+                    rp_id: rp_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ClaimCeremonyRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CloseWorkItemPullRequestRequest {
@@ -6501,6 +8388,280 @@ impl<'de> serde::Deserialize<'de> for ConfirmProjectStepResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.ConfirmProjectStepResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CreateCeremonyRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ceremony_origin_id.is_empty() {
+            len += 1;
+        }
+        if !self.target_node_id.is_empty() {
+            len += 1;
+        }
+        if !self.recipient_id.is_empty() {
+            len += 1;
+        }
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        if !self.source_revision_digest.is_empty() {
+            len += 1;
+        }
+        if !self.operator_issuer.is_empty() {
+            len += 1;
+        }
+        if !self.operator_subject.is_empty() {
+            len += 1;
+        }
+        if self.ttl.is_some() {
+            len += 1;
+        }
+        if !self.linked_work_item_id.is_empty() {
+            len += 1;
+        }
+        if !self.linked_gate_step_id.is_empty() {
+            len += 1;
+        }
+        if !self.linked_gate_revision.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CreateCeremonyRequest", len)?;
+        if !self.ceremony_origin_id.is_empty() {
+            struct_ser.serialize_field("ceremony_origin_id", &self.ceremony_origin_id)?;
+        }
+        if !self.target_node_id.is_empty() {
+            struct_ser.serialize_field("target_node_id", &self.target_node_id)?;
+        }
+        if !self.recipient_id.is_empty() {
+            struct_ser.serialize_field("recipient_id", &self.recipient_id)?;
+        }
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        if !self.source_revision_digest.is_empty() {
+            struct_ser.serialize_field("source_revision_digest", &self.source_revision_digest)?;
+        }
+        if !self.operator_issuer.is_empty() {
+            struct_ser.serialize_field("operator_issuer", &self.operator_issuer)?;
+        }
+        if !self.operator_subject.is_empty() {
+            struct_ser.serialize_field("operator_subject", &self.operator_subject)?;
+        }
+        if let Some(v) = self.ttl.as_ref() {
+            struct_ser.serialize_field("ttl", v)?;
+        }
+        if !self.linked_work_item_id.is_empty() {
+            struct_ser.serialize_field("linked_work_item_id", &self.linked_work_item_id)?;
+        }
+        if !self.linked_gate_step_id.is_empty() {
+            struct_ser.serialize_field("linked_gate_step_id", &self.linked_gate_step_id)?;
+        }
+        if !self.linked_gate_revision.is_empty() {
+            struct_ser.serialize_field("linked_gate_revision", &self.linked_gate_revision)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateCeremonyRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ceremony_origin_id",
+            "ceremonyOriginId",
+            "target_node_id",
+            "targetNodeId",
+            "recipient_id",
+            "recipientId",
+            "action",
+            "source_revision_digest",
+            "sourceRevisionDigest",
+            "operator_issuer",
+            "operatorIssuer",
+            "operator_subject",
+            "operatorSubject",
+            "ttl",
+            "linked_work_item_id",
+            "linkedWorkItemId",
+            "linked_gate_step_id",
+            "linkedGateStepId",
+            "linked_gate_revision",
+            "linkedGateRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            CeremonyOriginId,
+            TargetNodeId,
+            RecipientId,
+            Action,
+            SourceRevisionDigest,
+            OperatorIssuer,
+            OperatorSubject,
+            Ttl,
+            LinkedWorkItemId,
+            LinkedGateStepId,
+            LinkedGateRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ceremonyOriginId" | "ceremony_origin_id" => Ok(GeneratedField::CeremonyOriginId),
+                            "targetNodeId" | "target_node_id" => Ok(GeneratedField::TargetNodeId),
+                            "recipientId" | "recipient_id" => Ok(GeneratedField::RecipientId),
+                            "action" => Ok(GeneratedField::Action),
+                            "sourceRevisionDigest" | "source_revision_digest" => Ok(GeneratedField::SourceRevisionDigest),
+                            "operatorIssuer" | "operator_issuer" => Ok(GeneratedField::OperatorIssuer),
+                            "operatorSubject" | "operator_subject" => Ok(GeneratedField::OperatorSubject),
+                            "ttl" => Ok(GeneratedField::Ttl),
+                            "linkedWorkItemId" | "linked_work_item_id" => Ok(GeneratedField::LinkedWorkItemId),
+                            "linkedGateStepId" | "linked_gate_step_id" => Ok(GeneratedField::LinkedGateStepId),
+                            "linkedGateRevision" | "linked_gate_revision" => Ok(GeneratedField::LinkedGateRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateCeremonyRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CreateCeremonyRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateCeremonyRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ceremony_origin_id__ = None;
+                let mut target_node_id__ = None;
+                let mut recipient_id__ = None;
+                let mut action__ = None;
+                let mut source_revision_digest__ = None;
+                let mut operator_issuer__ = None;
+                let mut operator_subject__ = None;
+                let mut ttl__ = None;
+                let mut linked_work_item_id__ = None;
+                let mut linked_gate_step_id__ = None;
+                let mut linked_gate_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::CeremonyOriginId => {
+                            if ceremony_origin_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonyOriginId"));
+                            }
+                            ceremony_origin_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetNodeId => {
+                            if target_node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetNodeId"));
+                            }
+                            target_node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RecipientId => {
+                            if recipient_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recipientId"));
+                            }
+                            recipient_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SourceRevisionDigest => {
+                            if source_revision_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sourceRevisionDigest"));
+                            }
+                            source_revision_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorIssuer => {
+                            if operator_issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorIssuer"));
+                            }
+                            operator_issuer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OperatorSubject => {
+                            if operator_subject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("operatorSubject"));
+                            }
+                            operator_subject__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Ttl => {
+                            if ttl__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ttl"));
+                            }
+                            ttl__ = map_.next_value()?;
+                        }
+                        GeneratedField::LinkedWorkItemId => {
+                            if linked_work_item_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedWorkItemId"));
+                            }
+                            linked_work_item_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LinkedGateStepId => {
+                            if linked_gate_step_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedGateStepId"));
+                            }
+                            linked_gate_step_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LinkedGateRevision => {
+                            if linked_gate_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("linkedGateRevision"));
+                            }
+                            linked_gate_revision__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateCeremonyRequest {
+                    ceremony_origin_id: ceremony_origin_id__.unwrap_or_default(),
+                    target_node_id: target_node_id__.unwrap_or_default(),
+                    recipient_id: recipient_id__.unwrap_or_default(),
+                    action: action__.unwrap_or_default(),
+                    source_revision_digest: source_revision_digest__.unwrap_or_default(),
+                    operator_issuer: operator_issuer__.unwrap_or_default(),
+                    operator_subject: operator_subject__.unwrap_or_default(),
+                    ttl: ttl__,
+                    linked_work_item_id: linked_work_item_id__.unwrap_or_default(),
+                    linked_gate_step_id: linked_gate_step_id__.unwrap_or_default(),
+                    linked_gate_revision: linked_gate_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CreateCeremonyRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CreateDelegatedHoldRequest {
@@ -15732,6 +17893,119 @@ impl<'de> serde::Deserialize<'de> for ListBoardsResponse {
         deserializer.deserialize_struct("workfort.flow.v1.ListBoardsResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ListCeremoniesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ceremonies.is_empty() {
+            len += 1;
+        }
+        if !self.next_page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ListCeremoniesResponse", len)?;
+        if !self.ceremonies.is_empty() {
+            struct_ser.serialize_field("ceremonies", &self.ceremonies)?;
+        }
+        if !self.next_page_token.is_empty() {
+            struct_ser.serialize_field("next_page_token", &self.next_page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListCeremoniesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ceremonies",
+            "next_page_token",
+            "nextPageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Ceremonies,
+            NextPageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ceremonies" => Ok(GeneratedField::Ceremonies),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListCeremoniesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ListCeremoniesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListCeremoniesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ceremonies__ = None;
+                let mut next_page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Ceremonies => {
+                            if ceremonies__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ceremonies"));
+                            }
+                            ceremonies__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListCeremoniesResponse {
+                    ceremonies: ceremonies__.unwrap_or_default(),
+                    next_page_token: next_page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ListCeremoniesResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ListFlowApiKeysResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -24217,6 +26491,231 @@ impl<'de> serde::Deserialize<'de> for PullRequestText {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.PullRequestText", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RecordCeremonyReceiptRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.claim_id.is_empty() {
+            len += 1;
+        }
+        if !self.subject_digest.is_empty() {
+            len += 1;
+        }
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if self.error_code != 0 {
+            len += 1;
+        }
+        if !self.recipient_id.is_empty() {
+            len += 1;
+        }
+        if !self.installed_revision.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.RecordCeremonyReceiptRequest", len)?;
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.claim_id.is_empty() {
+            struct_ser.serialize_field("claim_id", &self.claim_id)?;
+        }
+        if !self.subject_digest.is_empty() {
+            struct_ser.serialize_field("subject_digest", &self.subject_digest)?;
+        }
+        if self.outcome != 0 {
+            let v = CeremonyState::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if self.error_code != 0 {
+            let v = CeremonyErrorCode::try_from(self.error_code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.error_code)))?;
+            struct_ser.serialize_field("error_code", &v)?;
+        }
+        if !self.recipient_id.is_empty() {
+            struct_ser.serialize_field("recipient_id", &self.recipient_id)?;
+        }
+        if !self.installed_revision.is_empty() {
+            struct_ser.serialize_field("installed_revision", &self.installed_revision)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RecordCeremonyReceiptRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "request_id",
+            "requestId",
+            "idempotency_key",
+            "idempotencyKey",
+            "claim_id",
+            "claimId",
+            "subject_digest",
+            "subjectDigest",
+            "outcome",
+            "error_code",
+            "errorCode",
+            "recipient_id",
+            "recipientId",
+            "installed_revision",
+            "installedRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RequestId,
+            IdempotencyKey,
+            ClaimId,
+            SubjectDigest,
+            Outcome,
+            ErrorCode,
+            RecipientId,
+            InstalledRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "claimId" | "claim_id" => Ok(GeneratedField::ClaimId),
+                            "subjectDigest" | "subject_digest" => Ok(GeneratedField::SubjectDigest),
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "errorCode" | "error_code" => Ok(GeneratedField::ErrorCode),
+                            "recipientId" | "recipient_id" => Ok(GeneratedField::RecipientId),
+                            "installedRevision" | "installed_revision" => Ok(GeneratedField::InstalledRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RecordCeremonyReceiptRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.RecordCeremonyReceiptRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RecordCeremonyReceiptRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut request_id__ = None;
+                let mut idempotency_key__ = None;
+                let mut claim_id__ = None;
+                let mut subject_digest__ = None;
+                let mut outcome__ = None;
+                let mut error_code__ = None;
+                let mut recipient_id__ = None;
+                let mut installed_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ClaimId => {
+                            if claim_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claimId"));
+                            }
+                            claim_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectDigest => {
+                            if subject_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectDigest"));
+                            }
+                            subject_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<CeremonyState>()? as i32);
+                        }
+                        GeneratedField::ErrorCode => {
+                            if error_code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("errorCode"));
+                            }
+                            error_code__ = Some(map_.next_value::<CeremonyErrorCode>()? as i32);
+                        }
+                        GeneratedField::RecipientId => {
+                            if recipient_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("recipientId"));
+                            }
+                            recipient_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InstalledRevision => {
+                            if installed_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("installedRevision"));
+                            }
+                            installed_revision__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RecordCeremonyReceiptRequest {
+                    request_id: request_id__.unwrap_or_default(),
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    claim_id: claim_id__.unwrap_or_default(),
+                    subject_digest: subject_digest__.unwrap_or_default(),
+                    outcome: outcome__.unwrap_or_default(),
+                    error_code: error_code__.unwrap_or_default(),
+                    recipient_id: recipient_id__.unwrap_or_default(),
+                    installed_revision: installed_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.RecordCeremonyReceiptRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for RefreshProjectStepConfirmationRequest {

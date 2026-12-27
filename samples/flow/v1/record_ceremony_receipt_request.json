@@ -1,0 +1,1 @@
+{"request_id":"cer_0a1b2c3d","idempotency_key":"rcp_6a7b","claim_id":"clm_4e5f","subject_digest":"v1:sha256:314ebc18dc104552ceeec06b97a6b1bc108f14db718995f77c37d7181815858e","outcome":"CEREMONY_STATE_READY","recipient_id":"rcp-1","installed_revision":"sha256:cbec1da66c098ef94bd7f68a09b0913ea9f9b084e1984aa7266202fb9d8cdc48"}

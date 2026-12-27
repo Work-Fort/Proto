@@ -5,6 +5,7 @@ package workfort.pylon.v1;
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "workfort/common/v1/webhook.proto";
+import "workfort/pylon/v1/ceremony_origin.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
@@ -69,6 +70,12 @@ message ServiceEntry {
 // project_id but never have to filter for access.
 message ServiceList {
   repeated ServiceEntry services = 1;
+  // Every registered ceremony origin of the fort (ceremony_origin.proto), read
+  // from Pylon's database for each request, for every authenticated caller: a
+  // person or a service. Pylon never takes one from a service's
+  // /ui/health, and /api/discovery doesn't have them. Omitted when there are
+  // none.
+  repeated CeremonyOrigin ceremony_origins = 2;
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.

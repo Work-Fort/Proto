@@ -167,6 +167,20 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/update_my_preferences_response.json` | `workfort.flow.v1.UpdateMyPreferencesResponse` |
 | `flow/v1/action_summary.json` | `workfort.flow.v1.ActionSummary` (`GET /v1/me/action-summary`: no window, so no `due_soon_count`) |
 | `flow/v1/action_summary_window.json` | `workfort.flow.v1.ActionSummary` (a window is set and nothing is due within it) |
+| `flow/v1/action_summary_ceremonies.json` | `workfort.flow.v1.ActionSummary` (no items, one hardware-key ceremony to confirm) |
+| `flow/v1/ceremony_binding.json` | `workfort.flow.v1.CeremonyBinding` (linked to a gate) |
+| `flow/v1/ceremony_binding_canonical.txt` | The exact bytes that `subject_digest` of that binding is the SHA-256 of |
+| `flow/v1/ceremony_handoff.json` | `workfort.flow.v1.CeremonyHandoff` (part of a pending `CeremonyRequest`) |
+| `flow/v1/create_ceremony_request.json` | `workfort.flow.v1.CreateCeremonyRequest` (`POST /v1/ceremonies`) |
+| `flow/v1/ceremony_request_pending.json` | `workfort.flow.v1.CeremonyRequest` (`201`, with the handoff) |
+| `flow/v1/ceremony_request_ready.json` | `workfort.flow.v1.CeremonyRequest` (`GET /v1/ceremonies/{id}`, claimed and delivered) |
+| `flow/v1/ceremony_request_failed.json` | `workfort.flow.v1.CeremonyRequest` (failed before a claim, `PRF_UNSUPPORTED`) |
+| `flow/v1/list_ceremonies_response.json` | `workfort.flow.v1.ListCeremoniesResponse` (`GET /v1/ceremonies`, with a next page) |
+| `flow/v1/cancel_ceremony_request.json` | `workfort.flow.v1.CancelCeremonyRequest` (`POST /v1/ceremonies/{id}/cancel`) |
+| `flow/v1/claim_ceremony_request.json` | `workfort.flow.v1.ClaimCeremonyRequest` (`POST /v1/ceremonies/{id}/claim`) |
+| `flow/v1/record_ceremony_receipt_request.json` | `workfort.flow.v1.RecordCeremonyReceiptRequest` (`POST /v1/ceremonies/{id}/receipt`, `READY`) |
+| `flow/v1/ceremony_error.json` | `workfort.flow.v1.CeremonyError` (`409`, `CLAIM_CONFLICT`) |
+| `flow/v1/ceremony_status_changed.json` | `workfort.flow.v1.CeremonyStatusChanged` (frame of `GET /v1/notifications/subscribe`) |
 | `flow/v1/notification_badge.json` | `workfort.flow.v1.NotificationBadge` (a frame of the `GET /v1/notifications/subscribe` WebSocket stream) |
 | `flow/v1/notification_badge_zero.json` | `workfort.flow.v1.NotificationBadge` (nothing needs action: `count` is still sent) |
 | `flow/v1/notification_keepalive_ping.json` | `workfort.flow.v1.NotificationKeepalive` (Flow → client) |
@@ -275,6 +289,15 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/pylon_health_minimal.json` | `workfort.pylon.v1.PylonHealth` (healthy, without version or services) |
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `pylon/v1/service_list_route.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one project service the caller may launch, with `route_id`, and one without) |
+| `pylon/v1/service_list_ceremony_origins.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, with a registered ceremony origin) |
+| `pylon/v1/list_ceremony_origins_response.json` | `workfort.pylon.v1.ListCeremonyOriginsResponse` (`GET /api/admin/ceremony-origins`) |
+| `pylon/v1/get_ceremony_origin_response.json` | `workfort.pylon.v1.GetCeremonyOriginResponse` (`GET /api/admin/ceremony-origins/{id}`) |
+| `pylon/v1/create_ceremony_origin_request.json` | `workfort.pylon.v1.CreateCeremonyOriginRequest` (`POST /api/admin/ceremony-origins`) |
+| `pylon/v1/create_ceremony_origin_response.json` | `workfort.pylon.v1.CreateCeremonyOriginResponse` (`201`) |
+| `pylon/v1/update_ceremony_origin_request.json` | `workfort.pylon.v1.UpdateCeremonyOriginRequest` (`PUT /api/admin/ceremony-origins/{id}`, based on revision 7) |
+| `pylon/v1/update_ceremony_origin_response.json` | `workfort.pylon.v1.UpdateCeremonyOriginResponse` (now revision 8) |
+| `pylon/v1/delete_ceremony_origin_request.json` | `workfort.pylon.v1.DeleteCeremonyOriginRequest` (`DELETE /api/admin/ceremony-origins/{id}`) |
+| `pylon/v1/ceremony_origin_error.json` | `workfort.pylon.v1.CeremonyOriginError` (`400`, the RP ID isn't the host name) |
 | `hive/v1/team_directory.json` | `workfort.hive.v1.TeamDirectory` (`GET /v1/directory/teams`: a team with projects and one without) |
 | `hive/v1/list_runtime_images_response.json` | `workfort.hive.v1.ListRuntimeImagesResponse` (`GET /v1/runtime-images`) |
 | `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |

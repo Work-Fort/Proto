@@ -1,0 +1,1 @@
+{"request_id":"cer_0a1b2c3d","claim_id":"clm_4e5f","subject_digest":"v1:sha256:314ebc18dc104552ceeec06b97a6b1bc108f14db718995f77c37d7181815858e","operator_issuer":"https://id.example.com","operator_subject":"248289761001","ceremony_origin_id":"keys","ceremony_registration_revision":"7","origin":"https://keys.fort.example","rp_id":"keys.fort.example"}

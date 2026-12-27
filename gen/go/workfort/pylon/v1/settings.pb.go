@@ -150,7 +150,9 @@ type PatchSettingsRequest struct {
 	// it repeats the stored value. Can't be set while public_url is empty.
 	AppDomain *string `protobuf:"bytes,5,opt,name=app_domain,json=appDomain,proto3,oneof" json:"app_domain,omitempty"`
 	// See Settings.public_url. Super admins only, unless it repeats the stored
-	// value. "" removes it, which Pylon refuses while app_domain is set.
+	// value. "" removes it, which Pylon refuses while app_domain is set, and while
+	// a ceremony origin is registered that needs it (ceremony_origin.proto,
+	// "Isolation").
 	PublicUrl     *string `protobuf:"bytes,6,opt,name=public_url,json=publicUrl,proto3,oneof" json:"public_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -135,7 +135,9 @@ export type PatchSettingsRequest = Message<"workfort.pylon.v1.PatchSettingsReque
 
   /**
    * See Settings.public_url. Super admins only, unless it repeats the stored
-   * value. "" removes it, which Pylon refuses while app_domain is set.
+   * value. "" removes it, which Pylon refuses while app_domain is set, and while
+   * a ceremony origin is registered that needs it (ceremony_origin.proto,
+   * "Isolation").
    *
    * @generated from field: optional string public_url = 6;
    */

@@ -46,7 +46,13 @@ type ActionSummary struct {
 	// due_at <= now + badge_due_within. Overdue items are therefore included.
 	// due_at is free-form (WorkItemRow.due_at): one that can't be read as a time
 	// counts as no due_at, so an item is never hidden by a malformed value.
-	DueSoonCount  *int32 `protobuf:"varint,4,opt,name=due_soon_count,json=dueSoonCount,proto3,oneof" json:"due_soon_count,omitempty"`
+	DueSoonCount *int32 `protobuf:"varint,4,opt,name=due_soon_count,json=dueSoonCount,proto3,oneof" json:"due_soon_count,omitempty"`
+	// Hardware-key ceremonies (ceremony.proto) in state PENDING whose intended
+	// operator is the user, as far as the user may read them. Not part of
+	// total_count or due_soon_count, and so not of the badge: a ceremony doesn't
+	// need a work item. Optional so 0 is still sent; missing from a Flow without
+	// ceremonies.
+	CeremonyCount *int32 `protobuf:"varint,5,opt,name=ceremony_count,json=ceremonyCount,proto3,oneof" json:"ceremony_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -109,21 +115,30 @@ func (x *ActionSummary) GetDueSoonCount() int32 {
 	return 0
 }
 
+func (x *ActionSummary) GetCeremonyCount() int32 {
+	if x != nil && x.CeremonyCount != nil {
+		return *x.CeremonyCount
+	}
+	return 0
+}
+
 var File_workfort_flow_v1_action_summary_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_action_summary_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/flow/v1/action_summary.proto\x12\x10workfort.flow.v1\"\x81\x02\n" +
+	"%workfort/flow/v1/action_summary.proto\x12\x10workfort.flow.v1\"\xc0\x02\n" +
 	"\rActionSummary\x12*\n" +
 	"\x0eassigned_count\x18\x01 \x01(\x05H\x00R\rassignedCount\x88\x01\x01\x12*\n" +
 	"\x0eapproval_count\x18\x02 \x01(\x05H\x01R\rapprovalCount\x88\x01\x01\x12$\n" +
 	"\vtotal_count\x18\x03 \x01(\x05H\x02R\n" +
 	"totalCount\x88\x01\x01\x12)\n" +
-	"\x0edue_soon_count\x18\x04 \x01(\x05H\x03R\fdueSoonCount\x88\x01\x01B\x11\n" +
+	"\x0edue_soon_count\x18\x04 \x01(\x05H\x03R\fdueSoonCount\x88\x01\x01\x12*\n" +
+	"\x0eceremony_count\x18\x05 \x01(\x05H\x04R\rceremonyCount\x88\x01\x01B\x11\n" +
 	"\x0f_assigned_countB\x11\n" +
 	"\x0f_approval_countB\x0e\n" +
 	"\f_total_countB\x11\n" +
-	"\x0f_due_soon_countB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"\x0f_due_soon_countB\x11\n" +
+	"\x0f_ceremony_countB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_action_summary_proto_rawDescOnce sync.Once

@@ -1,0 +1,566 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Hardware-key ceremonies: a person confirms one exact action with a hardware
+// key, on an origin of its own, and a delivery service then carries the action
+// out at one recipient. Flow owns the request and its state. It never sees the
+// ceremony itself: no secret, key output, assertion or encrypted payload has a
+// field here, and none may be put in another field. Bodies are snake_case
+// ProtoJSON.
+//
+// REST (Flow), always with the caller's own sign-in or mTLS identity. {id} is
+// CeremonyBinding.request_id:
+//
+//   POST /v1/ceremonies               CreateCeremonyRequest
+//                                       -> CeremonyRequest (201)
+//   GET  /v1/ceremonies               -> ListCeremoniesResponse
+//        ?state=pending&page_size=50&page_token=...  (all optional; state is a
+//        CeremonyState in lowercase, without its prefix)
+//   GET  /v1/ceremonies/{id}          -> CeremonyRequest
+//   POST /v1/ceremonies/{id}/cancel   CancelCeremonyRequest
+//                                       -> CeremonyRequest
+//   POST /v1/ceremonies/{id}/claim    ClaimCeremonyRequest
+//                                       -> CeremonyRequest
+//   POST /v1/ceremonies/{id}/receipt  RecordCeremonyReceiptRequest
+//                                       -> CeremonyRequest
+//
+// Who may call
+// ------------
+//   - Create: a caller with the right to ask for the action. A linked gate or
+//     work item isn't needed, so an operator can start one directly. Linking a
+//     gate takes a right of its own for that gate: neither reading the work item
+//     nor asking for the action is enough.
+//   - Read: the requester, the intended operator, the bound delivery service
+//     and whoever else Flow's policy allows. Lists, counts
+//     (ActionSummary.ceremony_count) and stream frames (CeremonyStatusChanged)
+//     are filtered by the same rule. A ceremony the caller may not read gets
+//     404, like one that doesn't exist.
+//   - Cancel: the requester or the intended operator.
+//   - Claim and receipt: only the service whose authenticated identity is
+//     exactly CeremonyBinding.delivery_service_id, with a right that names this
+//     capability. No wildcard, agent or bootstrap right is enough.
+//
+// What may be asked for
+// ---------------------
+// That each part is registered isn't enough: the parts must belong together.
+// Flow decides that from its own records, never from the request:
+//
+//   - A linked gate has an expectation that Flow keeps: the action, target_node_id
+//     and recipient_id, the source_revision_digest, and the profile that may
+//     carry it out, which is the operators, the delivery service and the ceremony
+//     origin. The request must match all of it exactly. The right gate at the
+//     right revision doesn't allow another action, recipient or source, not even
+//     one that the caller could ask for without the gate. A gate without an
+//     expectation can't be linked.
+//   - Every request, linked or direct, must also match the registered policy for
+//     the action at that recipient: which delivery service, ceremony origin and
+//     operators it allows. An origin that is registered in Pylon isn't allowed for
+//     every recipient or delivery service. Without a policy, nothing is allowed.
+//
+// A difference in the origin gets ORIGIN_MISMATCH, in the operator
+// UNAUTHORIZED_OPERATOR, and in anything else BINDING_MISMATCH. Flow checks this
+// on create and again on claim and on a READY receipt.
+//
+// Order of events
+// ---------------
+//   1. Create. Flow resolves the operator to exactly one person, reads the
+//      ceremony origin from Pylon, checks what may be asked for and stores the
+//      immutable CeremonyBinding with its subject_digest. Only then does it answer
+//      with a CeremonyHandoff.
+//   2. The app shell (Scope) opens the ceremony origin; see CeremonyHandoff.
+//   3. The delivery service reads the request, runs the ceremony on its origin
+//      and checks the operator and the hardware key.
+//   4. Claim, after that check and immediately before dispatch. The delivery
+//      service dispatches only after a 200 for its own claim, at most once, and
+//      only after the checks under "Dispatch".
+//   5. The recipient checks the delivery itself and installs the action once per
+//      request_id, whatever it is sent again; see "Dispatch".
+//   6. Receipt. In one atomic step, READY is recorded and unblocks the linked
+//      gate, once.
+//
+// States
+// ------
+//   from         to               by
+//   PENDING      IN_PROGRESS      the one claim that wins
+//   PENDING      CANCELLED        cancel
+//   PENDING      EXPIRED          the time ran out (expires_at)
+//   PENDING      FAILED           a receipt for a ceremony that failed before a
+//                                 claim, or a binding that is no longer current
+//   IN_PROGRESS  READY            a receipt of the winning claim
+//   IN_PROGRESS  FAILED           a receipt of the winning claim: it is certain
+//                                 that nothing was installed
+//   IN_PROGRESS  UNKNOWN_OUTCOME  a receipt of the winning claim that can't tell,
+//                                 the time ran out (expires_at), or a binding
+//                                 that is no longer current
+//
+// All other states are final. READY never follows PENDING directly. Claim and
+// cancel race on one atomic step, so exactly one of them wins.
+//
+// UNKNOWN_OUTCOME says that the action may have been carried out. It never means
+// that it was undone. The linked gate stays blocked and no later receipt changes
+// that: a person compares the recipient with the request first, and then starts
+// a new ceremony if one is needed.
+//
+// Current bindings
+// ----------------
+// A binding is current while its ceremony origin is still registered in Pylon
+// with the same revision, the recipient's key and the delivery service are still
+// the registered ones, the linked gate, if any, is still at the same revision,
+// and everything under "What may be asked for" still holds. Flow checks this on
+// create, on claim and on a READY receipt. It reads the origin live, from Pylon's
+// authenticated GET /api/services (ServiceList.ceremony_origins), and never from
+// a cache, a browser or the caller. If Pylon can't be reached, Flow answers 503
+// and nothing changes.
+//
+// The atomic steps are atomic in Flow only. They lock nothing in Pylon, at the
+// delivery service or at the recipient: a registration can change right after
+// Flow read it, also between a claim and its answer. That is why the delivery
+// service and the recipient check again.
+//
+// Dispatch
+// --------
+// A claim that won isn't a lasting permission to dispatch. Immediately before it
+// dispatches, however the service learned that it won, it checks that:
+//
+//   - it knows for certain that no dispatch of this request has started, from a
+//     record that it writes durably before it starts one;
+//   - expires_at hasn't passed;
+//   - the ceremony origin still has the bound revision, read live from Pylon;
+//   - the recipient, its key and node are still the bound ones, and the service
+//     and the operator may still carry out this action there.
+//
+// If one of the last three fails, or can't be checked, it doesn't dispatch. It
+// then reports FAILED with DELIVERY_FAILED, because nothing was dispatched. Once
+// expires_at has passed, that comes too late: the request is UNKNOWN_OUTCOME.
+// The linked gate stays blocked either way.
+//
+// The recipient relies on nobody else's check. It refuses a delivery, also the
+// first one for a request_id, and installs nothing if expires_at has passed, if
+// target_node_id or recipient_id isn't its own, if recipient_key_fingerprint
+// isn't that of its current key, or if it has seen the request_id before.
+//
+// Lost answers
+// ------------
+// A caller that got no answer reads GET /v1/ceremonies/{id} and never assumes
+// one. After a claim: state IN_PROGRESS with the caller's own claim_id says that
+// it won back then. That is history, not a new permission: the service dispatches
+// only if all checks under "Dispatch" pass now. If it can't tell whether a
+// dispatch started, it never dispatches again: it asks the recipient what it has
+// installed for the request_id, and reports UNKNOWN_OUTCOME if that doesn't
+// settle it. A receipt can be sent again unchanged; see
+// RecordCeremonyReceiptRequest.idempotency_key.
+//
+// Refusals
+// --------
+// Checks run in this order: identity and right of the caller, identical replay
+// of a receipt, fields against the binding, state, current binding and time. A
+// refused call changes nothing, except that a request found to be expired or no
+// longer current moves on as listed under "States".
+//
+// 409 and 403 have a CeremonyError body, except that a caller who may not ask for
+// the action, link the gate or cancel gets a 403 with a Problem body:
+//
+//   code                  HTTP  meaning
+//   UNAUTHORIZED_SERVICE  403   the caller isn't the bound delivery service or
+//                               lacks the right
+//   UNAUTHORIZED_OPERATOR 403   the operator isn't exactly one person of a
+//                               trusted issuer who may confirm the action, or
+//                               isn't the bound one
+//   BINDING_MISMATCH      409   a field differs from the binding, from what the
+//                               linked gate expects or from what the policy
+//                               allows, or the linked gate is no longer at the
+//                               bound revision
+//   ORIGIN_MISMATCH       409   the origin or RP ID of the ceremony isn't the
+//                               registered one, or the origin is registered but
+//                               not allowed for this gate, recipient or delivery
+//                               service
+//   STALE_REGISTRATION    409   the ceremony origin or the recipient isn't
+//                               registered, or a registration or key changed
+//   EXPIRED               409   the time ran out, also when Flow has already
+//                               ended the request for that reason
+//   CLAIM_CONFLICT        409   the state doesn't allow the call: another claim
+//                               won, a cancel came too late, or a receipt has no
+//                               matching winning claim
+//   REPLAY_REJECTED       409   the idempotency_key was used for another body, or
+//                               another receipt was already recorded
+//
+// Other refusals have a workfort.common.v1.Problem body: 400 for a missing or
+// malformed field, 401, 404 and 503. Unlike most readers, Flow refuses a request
+// body with a key it doesn't know (400), so that nothing secret or free-form is
+// accepted by accident. Such a Problem is generic: title and status only. It
+// repeats neither the key nor its value, because both are text that the caller
+// chose, and Flow doesn't log them either.
+//
+// Subject digest
+// --------------
+// CeremonyRequest.subject_digest is "v1:sha256:" and the lowercase hex SHA-256
+// of the canonical form of the CeremonyBinding. The canonical form is a
+// sequence of fields. Each field is written as
+//
+//     <n>:<bytes>\n
+//
+// where <bytes> is the value in UTF-8, <n> is its length in bytes (not
+// characters) and \n is one line feed (0x0A), also after the last field.
+// Numbers, <n> included, are ASCII decimal without sign or leading zeros. An
+// empty string is "0:\n". The fields are, in order:
+//
+//   1. the literal "workfort.flow.ceremony-binding.v1"
+//   2. every field of CeremonyBinding, in the order of the field numbers, also
+//      when it is empty. expires_at is the number of whole seconds since
+//      1970-01-01T00:00:00Z.
+//
+// Values are hashed exactly as given, with no Unicode normalization, trimming or
+// case change. A field added to CeremonyBinding later isn't covered by "v1": it
+// needs a new version, with its own literal, so existing digests never change
+// meaning. A reader refuses a version it doesn't know.
+//
+// contract-tests/ceremonies.json has fixed examples in "subject_digests", and
+// samples/flow/v1/ceremony_binding_canonical.txt the exact bytes of one.
+//
+// The digest binds a request to its content. It authenticates nobody and proves
+// nothing: a digest, a deep link, a browser callback, a stream frame or an
+// approval of the work item is never evidence that the action was delivered.
+
+// CeremonyState is where a ceremony is in its life. See "States" at the top of
+// this file.
+enum CeremonyState {
+  CEREMONY_STATE_UNSPECIFIED = 0;
+  // Waiting for the operator. Nothing was dispatched.
+  CEREMONY_STATE_PENDING = 1;
+  // One claim won; the action may be on its way.
+  CEREMONY_STATE_IN_PROGRESS = 2;
+  // The recipient has the action. The only state that unblocks a linked gate.
+  CEREMONY_STATE_READY = 3;
+  // Ended without the action being installed.
+  CEREMONY_STATE_FAILED = 4;
+  // The time ran out before a claim.
+  CEREMONY_STATE_EXPIRED = 5;
+  // Cancelled before a claim.
+  CEREMONY_STATE_CANCELLED = 6;
+  // The action may or may not have been installed. Stays blocked until a person
+  // has compared both sides.
+  CEREMONY_STATE_UNKNOWN_OUTCOME = 7;
+}
+
+// CeremonyErrorCode says why a ceremony ended without READY, or why a call was
+// refused. The list is closed and there is no text beside it: apps show their
+// own translated text for each code. A reader treats a code it doesn't know as
+// a failure without a known reason.
+enum CeremonyErrorCode {
+  CEREMONY_ERROR_CODE_UNSPECIFIED = 0;
+  // The browser or the hardware key lacks the PRF extension. There is no weaker
+  // fallback.
+  CEREMONY_ERROR_CODE_PRF_UNSUPPORTED = 1;
+  // The operator cancelled at the ceremony, or the browser reported a
+  // cancellation, a timeout or a wrong key without saying which.
+  CEREMONY_ERROR_CODE_CANCELLED = 2;
+  // Another hardware key was used. Only when that is certain; otherwise
+  // CANCELLED.
+  CEREMONY_ERROR_CODE_WRONG_KEY = 3;
+  CEREMONY_ERROR_CODE_EXPIRED = 4;
+  CEREMONY_ERROR_CODE_BINDING_MISMATCH = 5;
+  CEREMONY_ERROR_CODE_ORIGIN_MISMATCH = 6;
+  CEREMONY_ERROR_CODE_REPLAY_REJECTED = 7;
+  // The recipient answered that it can't take the action now, and installed
+  // nothing.
+  CEREMONY_ERROR_CODE_RECIPIENT_UNREADY = 8;
+  CEREMONY_ERROR_CODE_CLAIM_CONFLICT = 9;
+  CEREMONY_ERROR_CODE_STALE_REGISTRATION = 10;
+  CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE = 11;
+  CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR = 12;
+  // Delivery failed and it is certain that nothing was installed: the recipient
+  // confirmed it, or the delivery service never started to dispatch.
+  CEREMONY_ERROR_CODE_DELIVERY_FAILED = 13;
+  // Nobody can tell whether the action was installed. Goes with state
+  // UNKNOWN_OUTCOME.
+  CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME = 14;
+}
+
+// CeremonyBinding is exactly what the operator confirms and what is delivered.
+// Flow fills it in once, on create, and never changes it. Any change of what it
+// refers to makes the request useless instead of updating it (see "Current
+// bindings" at the top of this file). subject_digest covers every field.
+//
+// Every field is required unless noted.
+message CeremonyBinding {
+  // The fort the request belongs to.
+  string fort_id = 1;
+  // ID of the request, chosen by Flow, never reused: [A-Za-z0-9_-]+. The
+  // recipient installs at most once per request_id.
+  string request_id = 2;
+  // The registered ceremony origin: workfort.pylon.v1.CeremonyOrigin.id.
+  string ceremony_origin_id = 3;
+  // CeremonyOrigin.revision when the request was made. Pylon never reuses a
+  // revision, so it also pins the origin's address and RP ID. A JSON string in
+  // ProtoJSON.
+  int64 ceremony_registration_revision = 4;
+  // Identity of the only service that may claim the request and report on it.
+  // Flow takes it from the recipient's registration.
+  string delivery_service_id = 5;
+  // Node the action is for.
+  string target_node_id = 6;
+  // Registered recipient on that node.
+  string recipient_id = 7;
+  // Fingerprint of the recipient's registered public key. Flow takes it from the
+  // recipient's registration.
+  string recipient_key_fingerprint = 8;
+  // Open lowercase name of the action. Flow doesn't interpret it.
+  string action = 9;
+  // Digest of the exact source revision to install, opaque to Flow. Never a
+  // branch, tag or other movable name, and never the content itself.
+  string source_revision_digest = 10;
+  // Exact "iss" of the intended operator's verified OIDC token, compared
+  // character by character (a trailing slash counts). The operator is always a
+  // person, and can be someone else than CeremonyRequest.requester.
+  string operator_issuer = 11;
+  // Exact raw "sub" at that issuer, without any prefix added by a service. Never
+  // looked up without its issuer.
+  string operator_subject = 12;
+  // Deadline for the claim and for a READY receipt, by Flow's clock. Whole
+  // seconds.
+  google.protobuf.Timestamp expires_at = 13;
+  // Work item whose gate waits for this ceremony. The three linked_ fields are
+  // set together, or all empty for a ceremony started without a work item.
+  string linked_work_item_id = 14;
+  // Gate step of that work item.
+  string linked_gate_step_id = 15;
+  // Opaque revision of that gate, set by Flow: it changes whenever the item
+  // enters the gate again, or the subject of the gate or what it expects changes.
+  string linked_gate_revision = 16;
+}
+
+// CeremonyHandoff is all that the app shell (Scope) needs to open the ceremony.
+// It carries no URL, no secret and no authority: whoever has it still has to
+// sign in and to pass the ceremony.
+//
+// To open it, the app shell:
+//   1. reads ceremony_origins from Pylon's authenticated GET /api/services and
+//      takes the entry with this ID. It stops if there is none or its revision
+//      differs (STALE_REGISTRATION);
+//   2. checks that the entry's origin is https, that its rp_id is exactly the
+//      host name of the origin, and that this host isn't the app shell's own. A
+//      different port on the same host isn't isolated: cookies ignore ports;
+//   3. opens
+//        <origin>/.well-known/workfort/ceremony/<transaction_id>
+//      at the top level or in the system browser, with nothing added: no query,
+//      fragment or return address. It refuses a transaction_id with any other
+//      character than [A-Za-z0-9_-].
+//
+// Coming back, by a deep link, by window focus or after a restart, proves
+// nothing. The app shell keeps only transaction_id and reads
+// GET /v1/ceremonies/{transaction_id} for the state.
+message CeremonyHandoff {
+  // Opaque: [A-Za-z0-9_-]+. Always the same as CeremonyBinding.request_id, so
+  // that the state can be read after a restart.
+  string transaction_id = 1;
+  // As in CeremonyBinding.
+  string ceremony_origin_id = 2;
+  // As in CeremonyBinding. A JSON string in ProtoJSON.
+  int64 ceremony_registration_revision = 3;
+}
+
+// CeremonyRequest is one ceremony, as Flow has it now. It is the only authority
+// on its state. Every field is set by Flow.
+message CeremonyRequest {
+  CeremonyBinding binding = 1;
+  // Versioned digest of binding. See "Subject digest" at the top of this file.
+  string subject_digest = 2;
+  CeremonyState state = 3;
+  // Why the ceremony ended. Set with FAILED, EXPIRED, CANCELLED and
+  // UNKNOWN_OUTCOME only; with the last three it is the code of the same name.
+  CeremonyErrorCode error_code = 4;
+  // Who made the request, from the sign-in. Not covered by subject_digest, and
+  // never a stand-in for the operator in binding.
+  workfort.common.v1.ActorRef requester = 5;
+  // Set while state is PENDING only.
+  CeremonyHandoff handoff = 6;
+  // The claim that won. Unset until there is one. Says what happened, and never
+  // permits a dispatch by itself; see "Dispatch" at the top of this file.
+  CeremonyClaim claim = 7;
+  // The recorded receipt. Unset until there is one, so also when Flow itself
+  // ended the ceremony.
+  CeremonyReceipt receipt = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // Time of the last state change.
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// CeremonyClaim is the one claim that won.
+message CeremonyClaim {
+  // ClaimCeremonyRequest.claim_id.
+  string claim_id = 1;
+  // Flow's clock.
+  google.protobuf.Timestamp claimed_at = 2;
+}
+
+// CeremonyReceipt is what the delivery service reported, as Flow recorded it.
+message CeremonyReceipt {
+  // As in CeremonyBinding.
+  string request_id = 1;
+  // The winning claim. Empty when the ceremony failed before a claim.
+  string claim_id = 2;
+  // As in CeremonyRequest.
+  string subject_digest = 3;
+  // READY, FAILED or UNKNOWN_OUTCOME.
+  CeremonyState outcome = 4;
+  // Set unless outcome is READY.
+  CeremonyErrorCode error_code = 5;
+  // As in CeremonyBinding.
+  string recipient_id = 6;
+  // Digest of the source revision that the recipient runs now. Set with READY
+  // only, and then the same as CeremonyBinding.source_revision_digest.
+  string installed_revision = 7;
+  // Flow's clock.
+  google.protobuf.Timestamp recorded_at = 8;
+}
+
+// CreateCeremonyRequest is the body of POST /v1/ceremonies.
+//
+// It names registered things only. The address and RP ID of the origin, its
+// revision, the delivery service and the recipient's key are not in it on
+// purpose: Flow takes them from the registrations. The requester comes from the
+// sign-in. An answer that got lost can't be sent again safely: look for the
+// request in GET /v1/ceremonies first. A second one is a separate ceremony.
+//
+// Flow accepts the combination only as described in "What may be asked for" at
+// the top of this file. It checks the registrations first.
+message CreateCeremonyRequest {
+  // workfort.pylon.v1.CeremonyOrigin.id. Required. STALE_REGISTRATION when
+  // Pylon has no such origin, ORIGIN_MISMATCH when it has but the origin isn't
+  // allowed here.
+  string ceremony_origin_id = 1;
+  // Required.
+  string target_node_id = 2;
+  // Required. STALE_REGISTRATION when that node has no such recipient.
+  string recipient_id = 3;
+  // Open lowercase name of the action. Required.
+  string action = 4;
+  // See CeremonyBinding. Required.
+  string source_revision_digest = 5;
+  // The person who has to confirm, also when that is the caller. Both are
+  // required (400 otherwise); see CeremonyBinding. UNAUTHORIZED_OPERATOR unless
+  // Flow finds exactly one person for the pair who may confirm the action.
+  // "urn:workfort:hive:agents", which stands for the agents of a fort, is always
+  // refused.
+  string operator_issuer = 6;
+  string operator_subject = 7;
+  // How long the request may live. Optional: Flow has a default, and shortens a
+  // longer one to its own limit. The answer has the deadline.
+  google.protobuf.Duration ttl = 8;
+  // Gate that waits for the ceremony. Set all three or none. The caller needs the
+  // right to link it. BINDING_MISMATCH when the item isn't at that gate, the
+  // revision isn't the current one or the gate expects something else.
+  string linked_work_item_id = 9;
+  string linked_gate_step_id = 10;
+  string linked_gate_revision = 11;
+}
+
+// ListCeremoniesResponse is the body of GET /v1/ceremonies: the ceremonies that
+// the caller may read, newest first.
+message ListCeremoniesResponse {
+  repeated CeremonyRequest ceremonies = 1;
+  // Pass it as page_token to read the next page. Empty on the last page.
+  string next_page_token = 2;
+}
+
+// CancelCeremonyRequest is the body of POST /v1/ceremonies/{id}/cancel. It wins
+// only while the state is PENDING: CLAIM_CONFLICT afterwards. A cancel never
+// stops or undoes an action that was claimed.
+message CancelCeremonyRequest {
+  // Required, and must be the one in the path (BINDING_MISMATCH).
+  string request_id = 1;
+}
+
+// ClaimCeremonyRequest is the body of POST /v1/ceremonies/{id}/claim. Only the
+// bound delivery service sends it, after it has checked the hardware key for
+// this very request, and immediately before it dispatches the action.
+//
+// Flow reads the origin live from Pylon. Then, in one atomic step of its own, it
+// checks the service, the operator, the digest, the current binding, the time and
+// state PENDING, and records the claim. This isn't a lock on Pylon; see "Current
+// bindings" and "Dispatch" at the top of this file. Every other claim gets
+// CLAIM_CONFLICT, also the same one sent again: read GET /v1/ceremonies/{id} to
+// see who won.
+//
+// All fields are required.
+message ClaimCeremonyRequest {
+  // Must be the one in the path (BINDING_MISMATCH).
+  string request_id = 1;
+  // Chosen by the service: random and new for each claim, so that it recognizes
+  // its own claim if the answer got lost.
+  string claim_id = 2;
+  // As the service computed it from the binding that it showed and checked.
+  string subject_digest = 3;
+  // The person the service verified at the ceremony, not a copy of the binding.
+  // Exact "iss" and raw "sub", as in CeremonyBinding. UNAUTHORIZED_OPERATOR
+  // unless it is the bound one.
+  string operator_issuer = 4;
+  string operator_subject = 5;
+  // The registration the ceremony ran under. BINDING_MISMATCH when it isn't the
+  // bound one, STALE_REGISTRATION when that is no longer the current one.
+  string ceremony_origin_id = 6;
+  // A JSON string in ProtoJSON.
+  int64 ceremony_registration_revision = 7;
+  // The exact origin and RP ID the service verified in the hardware key's
+  // answer, each on its own. Flow only compares them with the registration
+  // (ORIGIN_MISMATCH).
+  string origin = 8;
+  string rp_id = 9;
+}
+
+// RecordCeremonyReceiptRequest is the body of POST /v1/ceremonies/{id}/receipt.
+// Only the bound delivery service sends it. It has no free text on purpose.
+//
+//   outcome          state        claim_id     installed_revision  error_code
+//   READY            IN_PROGRESS  the winning  the bound source    unset
+//                                              revision digest
+//   FAILED           PENDING      empty        empty               why the
+//                                                                  ceremony failed
+//   FAILED           IN_PROGRESS  the winning  empty               RECIPIENT_UNREADY
+//                                                                  or
+//                                                                  DELIVERY_FAILED
+//   UNKNOWN_OUTCOME  IN_PROGRESS  the winning  empty               UNKNOWN_OUTCOME
+//
+// FAILED before a claim ends the request and authorizes no dispatch. Its
+// error_code is one of PRF_UNSUPPORTED, CANCELLED, WRONG_KEY, BINDING_MISMATCH
+// and ORIGIN_MISMATCH. FAILED after a claim needs the recipient's word that it
+// installed nothing, or the service's own certainty that it never started to
+// dispatch (DELIVERY_FAILED); without either, the outcome is UNKNOWN_OUTCOME.
+//
+// Flow refuses every new receipt after expires_at (EXPIRED): the request is then
+// EXPIRED, or UNKNOWN_OUTCOME if it was claimed. A READY receipt whose binding is
+// no longer current is refused too, and moves the request to UNKNOWN_OUTCOME.
+message RecordCeremonyReceiptRequest {
+  // Must be the one in the path (BINDING_MISMATCH). Required.
+  string request_id = 1;
+  // Chosen by the service for this receipt, and unique for that service only.
+  // Required. The same key with the same body returns the recorded request (200)
+  // and changes nothing, also after the deadline. The same key with another
+  // body, or another receipt after one was recorded, gets REPLAY_REJECTED.
+  string idempotency_key = 2;
+  // See the table above. CLAIM_CONFLICT when it isn't the winning claim, and
+  // when READY or UNKNOWN_OUTCOME comes without a claim.
+  string claim_id = 3;
+  // Required (BINDING_MISMATCH).
+  string subject_digest = 4;
+  // READY, FAILED or UNKNOWN_OUTCOME; 400 for anything else. Required.
+  CeremonyState outcome = 5;
+  CeremonyErrorCode error_code = 6;
+  // Required (BINDING_MISMATCH).
+  string recipient_id = 7;
+  // As the recipient reported it (BINDING_MISMATCH).
+  string installed_revision = 8;
+}
+
+// CeremonyError is the body of a call that was refused with 403 or 409. It has a
+// code only. Read GET /v1/ceremonies/{id} for the state.
+message CeremonyError {
+  CeremonyErrorCode code = 1;
+}

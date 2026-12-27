@@ -48,6 +48,14 @@ describe("delegated hold vectors", () => {
   it.each(load("delegated_holds.json"))("$id", checkSteps);
 });
 
+describe("ceremony vectors", () => {
+  it.each(load("ceremonies.json"))("$id", checkSteps);
+});
+
+describe("ceremony origin vectors", () => {
+  it.each(load("ceremony_origins.json"))("$id", checkSteps);
+});
+
 describe("project provisioning vectors", () => {
   it.each(load("project_provisioning.json"))("$id", checkSteps);
 
