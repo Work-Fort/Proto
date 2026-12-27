@@ -5,7 +5,7 @@ use workfort_proto::wire::{from_wire_json, to_wire_json, to_wire_value};
 use workfort_proto::workfort::adjutant::v1::{RunnerControlStatus, RunnerInterrupt, RunnerRelease};
 use workfort_proto::workfort::common::v1::agent_attempt::Attempt;
 use workfort_proto::workfort::flow::v1::{
-    ActiveHoldResponse, CreateHoldRequest, DelegatedCreateHoldRequest, DelegatedReleaseHoldRequest,
+    ActiveHoldResponse, CreateHoldRequest, CreateDelegatedHoldRequest, ReleaseDelegatedHoldRequest,
     Hold, HoldConflict, HoldEvent, ReleaseHoldRequest,
 };
 use workfort_proto::workfort::nexus::v1::{HoldVmRequest, ReleaseVmRequest, VmEvent, VmRef};
@@ -69,10 +69,10 @@ fn flow_holds() {
 
 #[test]
 fn delegated_flow_holds() {
-    let create: DelegatedCreateHoldRequest = sample("flow/v1/delegated_create_hold_request.json");
-    assert_eq!(create.actor.unwrap().issuer, "https://id.example.com");
-    let release: DelegatedReleaseHoldRequest =
-        sample("flow/v1/delegated_release_hold_request.json");
+    let create: CreateDelegatedHoldRequest = sample("flow/v1/create_delegated_hold_request.json");
+    assert_eq!(create.actor.unwrap().actor_issuer, "https://id.example.com");
+    let release: ReleaseDelegatedHoldRequest =
+        sample("flow/v1/release_delegated_hold_request.json");
     assert_eq!(
         (release.hold_id.as_str(), release.generation),
         ("hld_0a1b2c3d", 3)

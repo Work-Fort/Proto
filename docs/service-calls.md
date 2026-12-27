@@ -290,8 +290,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/audit/_diag/by-workflow/{id}` | None: only for Flow's own end-to-end tests |
 | GET | `/v1/boards` | bare array of `Board` |
 | POST | `/v1/config/deployed` | `MarkConfigDeployedRequest` → `MarkConfigDeployedResponse` |
-| POST | `/v1/delegated/holds` | `DelegatedCreateHoldRequest` → `Hold`. Older Flows don't have it: `404` or `405`, never a retry on `/v1/holds` |
-| POST | `/v1/delegated/holds/{id}/release` | `DelegatedReleaseHoldRequest` → `Hold`, or `HoldConflict` (409). As above |
+| POST | `/v1/delegated/holds` | `CreateDelegatedHoldRequest` → `Hold`. Older Flows don't have it: `404` or `405`, never a retry on `/v1/holds` |
+| POST | `/v1/delegated/holds/{id}/release` | `ReleaseDelegatedHoldRequest` → `Hold`, or `HoldConflict` (409). As above |
 | GET | `/v1/health` | `FlowHealth` |
 | GET | `/v1/holds` | `ActiveHoldResponse` |
 | POST | `/v1/holds` | `CreateHoldRequest` → `Hold` |

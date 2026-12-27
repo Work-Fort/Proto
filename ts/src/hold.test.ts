@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   ActiveHoldResponseSchema,
   CreateHoldRequestSchema,
-  DelegatedCreateHoldRequestSchema,
-  DelegatedReleaseHoldRequestSchema,
+  CreateDelegatedHoldRequestSchema,
+  ReleaseDelegatedHoldRequestSchema,
   HoldConflictSchema,
   HoldEventSchema,
   HoldSchema,
@@ -28,8 +28,8 @@ const read = <D extends DescMessage>(schema: D, name: string) =>
 
 const cases: [DescMessage, string][] = [
   [CreateHoldRequestSchema, "flow/v1/create_hold_request_delegated.json"],
-  [DelegatedCreateHoldRequestSchema, "flow/v1/delegated_create_hold_request.json"],
-  [DelegatedReleaseHoldRequestSchema, "flow/v1/delegated_release_hold_request.json"],
+  [CreateDelegatedHoldRequestSchema, "flow/v1/create_delegated_hold_request.json"],
+  [ReleaseDelegatedHoldRequestSchema, "flow/v1/release_delegated_hold_request.json"],
   [HoldSchema, "flow/v1/hold_released_delegated.json"],
   [HoldSchema, "flow/v1/hold_paused_unconfirmed.json"],
   [HoldSchema, "flow/v1/hold_released.json"],

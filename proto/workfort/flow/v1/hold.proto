@@ -26,10 +26,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //                                      "active": false when there is none)
 //   POST /v1/holds/{hold_id}/release   ReleaseHoldRequest -> Hold, or 409
 //                                      HoldConflict when generation is stale
-//   POST /v1/delegated/holds           DelegatedCreateHoldRequest -> Hold (201
+//   POST /v1/delegated/holds           CreateDelegatedHoldRequest -> Hold (201
 //                                      or 200, as for POST /v1/holds)
 //   POST /v1/delegated/holds/{hold_id}/release
-//                                      DelegatedReleaseHoldRequest -> Hold, or
+//                                      ReleaseDelegatedHoldRequest -> Hold, or
 //                                      409 HoldConflict when generation is stale
 //
 // A person calls the first two POST routes directly. A service that acts for a
@@ -37,6 +37,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // which name the person by verified issuer and subject. Flow checks the
 // service's own right to delegate that operation and the person's own right to
 // do it, on retries too. The GET routes give no right to hold or release.
+//
+// Only a 201 creates a hold. A 200 returns the hold that is already open on the
+// target, which someone else may have asked for, maybe through another service or
+// directly. Flow checks the rights of the new request first, as for a 201, and
+// then returns the stored hold unchanged: its actor (without an issuer if it has
+// none), delegate, reason and generation stay those of the request that created
+// it, never those of the new one.
 //
 // Refusals of the /v1/delegated routes, with a workfort.common.v1.Problem body
 // unless noted. None of them changes a hold:
@@ -72,12 +79,15 @@ message Hold {
   // "paused_unconfirmed" (Nexus paused the VM before the runner confirmed),
   // "released".
   string state = 4;
-  // Person who asked for the hold. For a hold from POST /v1/delegated/holds,
-  // subject and issuer are the verified pair of DelegatedCreateHoldRequest.actor,
-  // unchanged. Older records have no issuer and never get a guessed one.
+  // Person whose request created the hold. For a hold created (201) by
+  // POST /v1/delegated/holds, subject and issuer are the verified actor_subject
+  // and actor_issuer of that request, unchanged. A later request that gets this
+  // hold back (200) never changes it. Older records have no issuer and never get
+  // a guessed one.
   workfort.common.v1.ActorRef actor = 5;
   // Service that acted for the actor (for example Sharkfin), when delegated.
-  // Unset when the actor called Flow directly.
+  // Unset when the actor called Flow directly. Like actor, it is never changed
+  // by a later request.
   workfort.common.v1.ActorRef delegate = 6;
   // Human-readable reason given by the actor.
   string reason = 7;
@@ -90,8 +100,8 @@ message Hold {
   // Set once released.
   google.protobuf.Timestamp released_at = 11;
   // Person who released it (and the delegate, if any). After a delegated
-  // release, subject and issuer are the verified pair of
-  // DelegatedReleaseHoldRequest.actor, as for actor.
+  // release, subject and issuer are the verified actor_subject and
+  // actor_issuer of ReleaseDelegatedHoldRequest.actor.
   workfort.common.v1.ActorRef released_by = 12;
   workfort.common.v1.ActorRef released_delegate = 13;
   // Delivery to the runner.
@@ -134,7 +144,7 @@ message HoldDelivery {
 
 // CreateHoldRequest is the body of POST /v1/holds, for people who call Flow
 // directly. Agent and service identities are refused. A service that acts for a
-// person sends DelegatedCreateHoldRequest instead.
+// person sends CreateDelegatedHoldRequest instead.
 message CreateHoldRequest {
   // "agent" or "worker".
   string target_kind = 1;
@@ -148,7 +158,7 @@ message CreateHoldRequest {
 
 // ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release, for people
 // who call Flow directly. A service that acts for a person sends
-// DelegatedReleaseHoldRequest instead.
+// ReleaseDelegatedHoldRequest instead.
 message ReleaseHoldRequest {
   // The hold's current generation. Any other value is refused with 409.
   uint32 generation = 1;
@@ -173,29 +183,30 @@ message DelegatedHoldActor {
   // additional one that Flow trusts. Refused when empty, so a sign-in without an
   // issuer (Passport) can't be delegated, and when it is
   // "urn:workfort:hive:agents", which stands for the agents of a fort.
-  string issuer = 1;
+  string actor_issuer = 1;
   // Exact raw "sub" at that issuer. The service keeps it from the verified token,
   // before it adds any prefix or namespace of its own, and never rebuilds it by
   // removing one.
-  string subject = 2;
+  string actor_subject = 2;
 }
 
-// DelegatedCreateHoldRequest is the body of POST /v1/delegated/holds, sent by a
+// CreateDelegatedHoldRequest is the body of POST /v1/delegated/holds, sent by a
 // service that acts for a person.
-message DelegatedCreateHoldRequest {
+message CreateDelegatedHoldRequest {
   // "agent" or "worker". Required.
   string target_kind = 1;
   // Exact ID of that agent or worker, never a name. Required.
   string target_id = 2;
   string reason = 3;
-  // The person who asked for the hold. Required.
+  // The person who asks for the hold. Required. Recorded only when this request
+  // creates the hold (201), not when one is already open (200).
   DelegatedHoldActor actor = 4;
 }
 
-// DelegatedReleaseHoldRequest is the body of
+// ReleaseDelegatedHoldRequest is the body of
 // POST /v1/delegated/holds/{hold_id}/release, sent by a service that acts for a
 // person. Flow takes the target from the stored hold.
-message DelegatedReleaseHoldRequest {
+message ReleaseDelegatedHoldRequest {
   // The stored hold's ID. Required, and must be the one in the path: any other
   // value is refused with 400 and releases neither hold.
   string hold_id = 1;

@@ -6503,6 +6503,154 @@ impl<'de> serde::Deserialize<'de> for ConfirmProjectStepResponse {
         deserializer.deserialize_struct("workfort.flow.v1.ConfirmProjectStepResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CreateDelegatedHoldRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.target_kind.is_empty() {
+            len += 1;
+        }
+        if !self.target_id.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        if self.actor.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.CreateDelegatedHoldRequest", len)?;
+        if !self.target_kind.is_empty() {
+            struct_ser.serialize_field("target_kind", &self.target_kind)?;
+        }
+        if !self.target_id.is_empty() {
+            struct_ser.serialize_field("target_id", &self.target_id)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        if let Some(v) = self.actor.as_ref() {
+            struct_ser.serialize_field("actor", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateDelegatedHoldRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "target_kind",
+            "targetKind",
+            "target_id",
+            "targetId",
+            "reason",
+            "actor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            TargetKind,
+            TargetId,
+            Reason,
+            Actor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "targetKind" | "target_kind" => Ok(GeneratedField::TargetKind),
+                            "targetId" | "target_id" => Ok(GeneratedField::TargetId),
+                            "reason" => Ok(GeneratedField::Reason),
+                            "actor" => Ok(GeneratedField::Actor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateDelegatedHoldRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.CreateDelegatedHoldRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateDelegatedHoldRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut target_kind__ = None;
+                let mut target_id__ = None;
+                let mut reason__ = None;
+                let mut actor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::TargetKind => {
+                            if target_kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetKind"));
+                            }
+                            target_kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetId => {
+                            if target_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetId"));
+                            }
+                            target_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actor"));
+                            }
+                            actor__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateDelegatedHoldRequest {
+                    target_kind: target_kind__.unwrap_or_default(),
+                    target_id: target_id__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                    actor: actor__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.CreateDelegatedHoldRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CreateFlowApiKeyRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -9143,154 +9291,6 @@ impl<'de> serde::Deserialize<'de> for CreateWorkflowTemplateRequest {
         deserializer.deserialize_struct("workfort.flow.v1.CreateWorkflowTemplateRequest", FIELDS, GeneratedVisitor)
     }
 }
-impl serde::Serialize for DelegatedCreateHoldRequest {
-    #[allow(deprecated)]
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        use serde::ser::SerializeStruct;
-        let mut len = 0;
-        if !self.target_kind.is_empty() {
-            len += 1;
-        }
-        if !self.target_id.is_empty() {
-            len += 1;
-        }
-        if !self.reason.is_empty() {
-            len += 1;
-        }
-        if self.actor.is_some() {
-            len += 1;
-        }
-        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.DelegatedCreateHoldRequest", len)?;
-        if !self.target_kind.is_empty() {
-            struct_ser.serialize_field("target_kind", &self.target_kind)?;
-        }
-        if !self.target_id.is_empty() {
-            struct_ser.serialize_field("target_id", &self.target_id)?;
-        }
-        if !self.reason.is_empty() {
-            struct_ser.serialize_field("reason", &self.reason)?;
-        }
-        if let Some(v) = self.actor.as_ref() {
-            struct_ser.serialize_field("actor", v)?;
-        }
-        struct_ser.end()
-    }
-}
-impl<'de> serde::Deserialize<'de> for DelegatedCreateHoldRequest {
-    #[allow(deprecated)]
-    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        const FIELDS: &[&str] = &[
-            "target_kind",
-            "targetKind",
-            "target_id",
-            "targetId",
-            "reason",
-            "actor",
-        ];
-
-        #[allow(clippy::enum_variant_names)]
-        enum GeneratedField {
-            TargetKind,
-            TargetId,
-            Reason,
-            Actor,
-            __SkipField__,
-        }
-        impl<'de> serde::Deserialize<'de> for GeneratedField {
-            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
-            where
-                D: serde::Deserializer<'de>,
-            {
-                struct GeneratedVisitor;
-
-                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-                    type Value = GeneratedField;
-
-                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                        write!(formatter, "expected one of: {:?}", &FIELDS)
-                    }
-
-                    #[allow(unused_variables)]
-                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
-                    where
-                        E: serde::de::Error,
-                    {
-                        match value {
-                            "targetKind" | "target_kind" => Ok(GeneratedField::TargetKind),
-                            "targetId" | "target_id" => Ok(GeneratedField::TargetId),
-                            "reason" => Ok(GeneratedField::Reason),
-                            "actor" => Ok(GeneratedField::Actor),
-                            _ => Ok(GeneratedField::__SkipField__),
-                        }
-                    }
-                }
-                deserializer.deserialize_identifier(GeneratedVisitor)
-            }
-        }
-        struct GeneratedVisitor;
-        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-            type Value = DelegatedCreateHoldRequest;
-
-            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                formatter.write_str("struct workfort.flow.v1.DelegatedCreateHoldRequest")
-            }
-
-            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DelegatedCreateHoldRequest, V::Error>
-                where
-                    V: serde::de::MapAccess<'de>,
-            {
-                let mut target_kind__ = None;
-                let mut target_id__ = None;
-                let mut reason__ = None;
-                let mut actor__ = None;
-                while let Some(k) = map_.next_key()? {
-                    match k {
-                        GeneratedField::TargetKind => {
-                            if target_kind__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("targetKind"));
-                            }
-                            target_kind__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::TargetId => {
-                            if target_id__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("targetId"));
-                            }
-                            target_id__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Reason => {
-                            if reason__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("reason"));
-                            }
-                            reason__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Actor => {
-                            if actor__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("actor"));
-                            }
-                            actor__ = map_.next_value()?;
-                        }
-                        GeneratedField::__SkipField__ => {
-                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
-                        }
-                    }
-                }
-                Ok(DelegatedCreateHoldRequest {
-                    target_kind: target_kind__.unwrap_or_default(),
-                    target_id: target_id__.unwrap_or_default(),
-                    reason: reason__.unwrap_or_default(),
-                    actor: actor__,
-                })
-            }
-        }
-        deserializer.deserialize_struct("workfort.flow.v1.DelegatedCreateHoldRequest", FIELDS, GeneratedVisitor)
-    }
-}
 impl serde::Serialize for DelegatedHoldActor {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -9299,18 +9299,18 @@ impl serde::Serialize for DelegatedHoldActor {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
-        if !self.issuer.is_empty() {
+        if !self.actor_issuer.is_empty() {
             len += 1;
         }
-        if !self.subject.is_empty() {
+        if !self.actor_subject.is_empty() {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.DelegatedHoldActor", len)?;
-        if !self.issuer.is_empty() {
-            struct_ser.serialize_field("issuer", &self.issuer)?;
+        if !self.actor_issuer.is_empty() {
+            struct_ser.serialize_field("actor_issuer", &self.actor_issuer)?;
         }
-        if !self.subject.is_empty() {
-            struct_ser.serialize_field("subject", &self.subject)?;
+        if !self.actor_subject.is_empty() {
+            struct_ser.serialize_field("actor_subject", &self.actor_subject)?;
         }
         struct_ser.end()
     }
@@ -9322,14 +9322,16 @@ impl<'de> serde::Deserialize<'de> for DelegatedHoldActor {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
-            "issuer",
-            "subject",
+            "actor_issuer",
+            "actorIssuer",
+            "actor_subject",
+            "actorSubject",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
-            Issuer,
-            Subject,
+            ActorIssuer,
+            ActorSubject,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -9352,8 +9354,8 @@ impl<'de> serde::Deserialize<'de> for DelegatedHoldActor {
                         E: serde::de::Error,
                     {
                         match value {
-                            "issuer" => Ok(GeneratedField::Issuer),
-                            "subject" => Ok(GeneratedField::Subject),
+                            "actorIssuer" | "actor_issuer" => Ok(GeneratedField::ActorIssuer),
+                            "actorSubject" | "actor_subject" => Ok(GeneratedField::ActorSubject),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -9373,21 +9375,21 @@ impl<'de> serde::Deserialize<'de> for DelegatedHoldActor {
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                let mut issuer__ = None;
-                let mut subject__ = None;
+                let mut actor_issuer__ = None;
+                let mut actor_subject__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
-                        GeneratedField::Issuer => {
-                            if issuer__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("issuer"));
+                        GeneratedField::ActorIssuer => {
+                            if actor_issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actorIssuer"));
                             }
-                            issuer__ = Some(map_.next_value()?);
+                            actor_issuer__ = Some(map_.next_value()?);
                         }
-                        GeneratedField::Subject => {
-                            if subject__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("subject"));
+                        GeneratedField::ActorSubject => {
+                            if actor_subject__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actorSubject"));
                             }
-                            subject__ = Some(map_.next_value()?);
+                            actor_subject__ = Some(map_.next_value()?);
                         }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
@@ -9395,144 +9397,12 @@ impl<'de> serde::Deserialize<'de> for DelegatedHoldActor {
                     }
                 }
                 Ok(DelegatedHoldActor {
-                    issuer: issuer__.unwrap_or_default(),
-                    subject: subject__.unwrap_or_default(),
+                    actor_issuer: actor_issuer__.unwrap_or_default(),
+                    actor_subject: actor_subject__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.DelegatedHoldActor", FIELDS, GeneratedVisitor)
-    }
-}
-impl serde::Serialize for DelegatedReleaseHoldRequest {
-    #[allow(deprecated)]
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        use serde::ser::SerializeStruct;
-        let mut len = 0;
-        if !self.hold_id.is_empty() {
-            len += 1;
-        }
-        if self.generation != 0 {
-            len += 1;
-        }
-        if self.actor.is_some() {
-            len += 1;
-        }
-        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.DelegatedReleaseHoldRequest", len)?;
-        if !self.hold_id.is_empty() {
-            struct_ser.serialize_field("hold_id", &self.hold_id)?;
-        }
-        if self.generation != 0 {
-            struct_ser.serialize_field("generation", &self.generation)?;
-        }
-        if let Some(v) = self.actor.as_ref() {
-            struct_ser.serialize_field("actor", v)?;
-        }
-        struct_ser.end()
-    }
-}
-impl<'de> serde::Deserialize<'de> for DelegatedReleaseHoldRequest {
-    #[allow(deprecated)]
-    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        const FIELDS: &[&str] = &[
-            "hold_id",
-            "holdId",
-            "generation",
-            "actor",
-        ];
-
-        #[allow(clippy::enum_variant_names)]
-        enum GeneratedField {
-            HoldId,
-            Generation,
-            Actor,
-            __SkipField__,
-        }
-        impl<'de> serde::Deserialize<'de> for GeneratedField {
-            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
-            where
-                D: serde::Deserializer<'de>,
-            {
-                struct GeneratedVisitor;
-
-                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-                    type Value = GeneratedField;
-
-                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                        write!(formatter, "expected one of: {:?}", &FIELDS)
-                    }
-
-                    #[allow(unused_variables)]
-                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
-                    where
-                        E: serde::de::Error,
-                    {
-                        match value {
-                            "holdId" | "hold_id" => Ok(GeneratedField::HoldId),
-                            "generation" => Ok(GeneratedField::Generation),
-                            "actor" => Ok(GeneratedField::Actor),
-                            _ => Ok(GeneratedField::__SkipField__),
-                        }
-                    }
-                }
-                deserializer.deserialize_identifier(GeneratedVisitor)
-            }
-        }
-        struct GeneratedVisitor;
-        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-            type Value = DelegatedReleaseHoldRequest;
-
-            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                formatter.write_str("struct workfort.flow.v1.DelegatedReleaseHoldRequest")
-            }
-
-            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DelegatedReleaseHoldRequest, V::Error>
-                where
-                    V: serde::de::MapAccess<'de>,
-            {
-                let mut hold_id__ = None;
-                let mut generation__ = None;
-                let mut actor__ = None;
-                while let Some(k) = map_.next_key()? {
-                    match k {
-                        GeneratedField::HoldId => {
-                            if hold_id__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("holdId"));
-                            }
-                            hold_id__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Generation => {
-                            if generation__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("generation"));
-                            }
-                            generation__ = 
-                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
-                            ;
-                        }
-                        GeneratedField::Actor => {
-                            if actor__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("actor"));
-                            }
-                            actor__ = map_.next_value()?;
-                        }
-                        GeneratedField::__SkipField__ => {
-                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
-                        }
-                    }
-                }
-                Ok(DelegatedReleaseHoldRequest {
-                    hold_id: hold_id__.unwrap_or_default(),
-                    generation: generation__.unwrap_or_default(),
-                    actor: actor__,
-                })
-            }
-        }
-        deserializer.deserialize_struct("workfort.flow.v1.DelegatedReleaseHoldRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for EmptyRepositorySource {
@@ -24686,6 +24556,138 @@ impl<'de> serde::Deserialize<'de> for RejectWorkItemRequest {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.RejectWorkItemRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ReleaseDelegatedHoldRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.hold_id.is_empty() {
+            len += 1;
+        }
+        if self.generation != 0 {
+            len += 1;
+        }
+        if self.actor.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.ReleaseDelegatedHoldRequest", len)?;
+        if !self.hold_id.is_empty() {
+            struct_ser.serialize_field("hold_id", &self.hold_id)?;
+        }
+        if self.generation != 0 {
+            struct_ser.serialize_field("generation", &self.generation)?;
+        }
+        if let Some(v) = self.actor.as_ref() {
+            struct_ser.serialize_field("actor", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ReleaseDelegatedHoldRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "hold_id",
+            "holdId",
+            "generation",
+            "actor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            HoldId,
+            Generation,
+            Actor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "holdId" | "hold_id" => Ok(GeneratedField::HoldId),
+                            "generation" => Ok(GeneratedField::Generation),
+                            "actor" => Ok(GeneratedField::Actor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ReleaseDelegatedHoldRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.ReleaseDelegatedHoldRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ReleaseDelegatedHoldRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut hold_id__ = None;
+                let mut generation__ = None;
+                let mut actor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::HoldId => {
+                            if hold_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holdId"));
+                            }
+                            hold_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Generation => {
+                            if generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("generation"));
+                            }
+                            generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Actor => {
+                            if actor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actor"));
+                            }
+                            actor__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ReleaseDelegatedHoldRequest {
+                    hold_id: hold_id__.unwrap_or_default(),
+                    generation: generation__.unwrap_or_default(),
+                    actor: actor__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.ReleaseDelegatedHoldRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ReleaseHoldRequest {

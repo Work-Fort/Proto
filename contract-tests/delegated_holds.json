@@ -18,14 +18,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -65,13 +65,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -139,14 +139,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -183,13 +183,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -238,6 +238,261 @@
       ]
     },
     {
+      "id": "delegated-hold-already-open",
+      "title": "A hold that is already open keeps who asked for it",
+      "services": [
+        "flow",
+        "sharkfin"
+      ],
+      "given": [
+        "Flow trusts https://id.example.com (primary) and https://login.example.org/ (additional). service-sharkfin may delegate both holds and releases.",
+        "person-1 is 248289761001 at https://id.example.com and may hold and release agt-1.",
+        "person-2 is 248289761001 at https://login.example.org/: the same subject as person-1, but someone else.",
+        "person-2 may hold and release agt-1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "POST /v1/delegated/holds",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
+          "request": {
+            "target_kind": "agent",
+            "target_id": "agt-1",
+            "reason": "looping",
+            "actor": {
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001",
+                "issuer": "https://id.example.com"
+              },
+              "delegate": {
+                "id": "svc-sharkfin",
+                "username": "service-sharkfin",
+                "kind": "service"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "POST /v1/delegated/holds",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
+          "request": {
+            "target_kind": "agent",
+            "target_id": "agt-1",
+            "reason": "also looks stuck to me",
+            "actor": {
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
+            }
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001",
+                "issuer": "https://id.example.com"
+              },
+              "delegate": {
+                "id": "svc-sharkfin",
+                "username": "service-sharkfin",
+                "kind": "service"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            },
+            "effects": [
+              "Flow checked that person-2 may hold agt-1, and service-sharkfin may delegate it, before it answered.",
+              "hld-1 is unchanged: person-1 is still its actor, with the same issuer, delegate, reason and generation. No second hold is made."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "GET /v1/holds/hld-1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001",
+                "issuer": "https://id.example.com"
+              },
+              "delegate": {
+                "id": "svc-sharkfin",
+                "username": "service-sharkfin",
+                "kind": "service"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "delegated-hold-already-open-older-record",
+      "title": "An open hold from before the issuer is returned without one",
+      "services": [
+        "flow",
+        "sharkfin"
+      ],
+      "given": [
+        "Flow trusts https://id.example.com (primary) and https://login.example.org/ (additional). service-sharkfin may delegate both holds and releases.",
+        "person-1 is 248289761001 at https://id.example.com and may hold and release agt-1.",
+        "hld-1 is an open hold on agt-1 with generation 1, from before ActorRef had an issuer. person-1 asked Flow for it directly."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "GET /v1/holds/hld-1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "POST /v1/delegated/holds",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
+          "request": {
+            "target_kind": "agent",
+            "target_id": "agt-1",
+            "reason": "still looping",
+            "actor": {
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
+            }
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            },
+            "effects": [
+              "Flow checked the rights of person-1 and service-sharkfin before it answered.",
+              "hld-1 is unchanged: actor gets no issuer, though the subject is the same, and there is still no delegate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-sharkfin",
+          "route": "GET /v1/holds/hld-1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.Hold",
+            "response": {
+              "hold_id": "hld-1",
+              "generation": 1,
+              "target": {
+                "kind": "agent",
+                "id": "agt-1"
+              },
+              "state": "accepted",
+              "actor": {
+                "id": "usr-1",
+                "username": "person-1",
+                "kind": "user",
+                "subject": "248289761001"
+              },
+              "reason": "looping",
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z",
+              "origin": "flow"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "delegated-issuer-collision",
       "title": "The same subject at two issuers is two people",
       "services": [
@@ -254,14 +509,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -281,14 +536,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -325,13 +580,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -350,13 +605,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -421,13 +676,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-2",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -446,12 +701,12 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -485,13 +740,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -550,7 +805,7 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-3",
@@ -572,13 +827,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-3",
             "reason": "looping",
             "actor": {
-              "subject": "248289761001"
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -597,13 +852,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-3",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com"
+              "actor_issuer": "https://id.example.com"
             }
           },
           "expect": {
@@ -622,7 +877,7 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1
@@ -643,12 +898,12 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "subject": "248289761001"
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -667,12 +922,12 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com"
+              "actor_issuer": "https://id.example.com"
             }
           },
           "expect": {
@@ -705,14 +960,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "worker",
             "target_id": "wkr-1",
             "reason": "looping",
             "actor": {
-              "issuer": "urn:workfort:hive:agents",
-              "subject": "agt-2"
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "agt-2"
             }
           },
           "expect": {
@@ -731,13 +986,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "urn:workfort:hive:agents",
-              "subject": "agt-2"
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "agt-2"
             }
           },
           "expect": {
@@ -769,14 +1024,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com/",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -795,14 +1050,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://login.example.org",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -821,14 +1076,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://other.example.net",
-              "subject": "248289761001"
+              "actor_issuer": "https://other.example.net",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -862,14 +1117,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "ext:248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "ext:248289761001"
             }
           },
           "expect": {
@@ -889,14 +1144,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://login.example.org/",
-              "subject": "248289761001"
+              "actor_issuer": "https://login.example.org/",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -949,14 +1204,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -989,14 +1244,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1033,13 +1288,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1071,14 +1326,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1119,14 +1374,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "agent",
             "target_id": "agt-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1145,13 +1400,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1183,14 +1438,14 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds",
-          "request_type": "workfort.flow.v1.DelegatedCreateHoldRequest",
+          "request_type": "workfort.flow.v1.CreateDelegatedHoldRequest",
           "request": {
             "target_kind": "worker",
             "target_id": "wkr-1",
             "reason": "looping",
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1205,13 +1460,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {
@@ -1460,13 +1715,13 @@
           "kind": "call",
           "caller": "service-sharkfin",
           "route": "POST /v1/delegated/holds/hld-1/release",
-          "request_type": "workfort.flow.v1.DelegatedReleaseHoldRequest",
+          "request_type": "workfort.flow.v1.ReleaseDelegatedHoldRequest",
           "request": {
             "hold_id": "hld-1",
             "generation": 1,
             "actor": {
-              "issuer": "https://id.example.com",
-              "subject": "248289761001"
+              "actor_issuer": "https://id.example.com",
+              "actor_subject": "248289761001"
             }
           },
           "expect": {

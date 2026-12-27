@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/hold.proto.
  */
 export const file_workfort_flow_v1_hold: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9mbG93L3YxL2hvbGQucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEi8QQKBEhvbGQSDwoHaG9sZF9pZBgBIAEoCRISCgpnZW5lcmF0aW9uGAIgASgNEiwKBnRhcmdldBgDIAEoCzIcLndvcmtmb3J0LmZsb3cudjEuSG9sZFRhcmdldBINCgVzdGF0ZRgEIAEoCRIrCgVhY3RvchgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCghkZWxlZ2F0ZRgGIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIOCgZyZWFzb24YByABKAkSMQoHYXR0ZW1wdBgIIAEoCzIgLndvcmtmb3J0LmNvbW1vbi52MS5BZ2VudEF0dGVtcHQSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVsZWFzZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjEKC3JlbGVhc2VkX2J5GAwgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEjcKEXJlbGVhc2VkX2RlbGVnYXRlGA0gASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEi4KBnJ1bm5lchgOIAEoCzIeLndvcmtmb3J0LmZsb3cudjEuSG9sZERlbGl2ZXJ5EioKAnZtGA8gASgLMh4ud29ya2ZvcnQuZmxvdy52MS5Ib2xkRGVsaXZlcnkSDgoGb3JpZ2luGBAgASgJIiYKCkhvbGRUYXJnZXQSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCSKWAQoMSG9sZERlbGl2ZXJ5Eg4KBnN0YXR1cxgBIAEoCRIOCgZkZXRhaWwYAiABKAkSLgoKdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoSdm1faG9sZF9nZW5lcmF0aW9uGAQgASgNSACIAQFCFQoTX3ZtX2hvbGRfZ2VuZXJhdGlvbiJ4ChFDcmVhdGVIb2xkUmVxdWVzdBITCgt0YXJnZXRfa2luZBgBIAEoCRIRCgl0YXJnZXRfaWQYAiABKAkSDgoGcmVhc29uGAMgASgJEisKBWFjdG9yGAQgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmIlUKElJlbGVhc2VIb2xkUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgNEisKBWFjdG9yGAIgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmIjUKEkRlbGVnYXRlZEhvbGRBY3RvchIOCgZpc3N1ZXIYASABKAkSDwoHc3ViamVjdBgCIAEoCSKJAQoaRGVsZWdhdGVkQ3JlYXRlSG9sZFJlcXVlc3QSEwoLdGFyZ2V0X2tpbmQYASABKAkSEQoJdGFyZ2V0X2lkGAIgASgJEg4KBnJlYXNvbhgDIAEoCRIzCgVhY3RvchgEIAEoCzIkLndvcmtmb3J0LmZsb3cudjEuRGVsZWdhdGVkSG9sZEFjdG9yIncKG0RlbGVnYXRlZFJlbGVhc2VIb2xkUmVxdWVzdBIPCgdob2xkX2lkGAEgASgJEhIKCmdlbmVyYXRpb24YAiABKA0SMwoFYWN0b3IYAyABKAsyJC53b3JrZm9ydC5mbG93LnYxLkRlbGVnYXRlZEhvbGRBY3RvciJaChJBY3RpdmVIb2xkUmVzcG9uc2USEwoGYWN0aXZlGAEgASgISACIAQESJAoEaG9sZBgCIAEoCzIWLndvcmtmb3J0LmZsb3cudjEuSG9sZEIJCgdfYWN0aXZlIkIKDEhvbGRDb25mbGljdBIMCgRjb2RlGAEgASgJEiQKBGhvbGQYAiABKAsyFi53b3JrZm9ydC5mbG93LnYxLkhvbGQipQEKCUhvbGRFdmVudBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIkCgRob2xkGAIgASgLMhYud29ya2ZvcnQuZmxvdy52MS5Ib2xkEhYKDnByZXZpb3VzX3N0YXRlGAMgASgJEi0KCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_common_v1_attempt, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
+  fileDesc("Cht3b3JrZm9ydC9mbG93L3YxL2hvbGQucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEi8QQKBEhvbGQSDwoHaG9sZF9pZBgBIAEoCRISCgpnZW5lcmF0aW9uGAIgASgNEiwKBnRhcmdldBgDIAEoCzIcLndvcmtmb3J0LmZsb3cudjEuSG9sZFRhcmdldBINCgVzdGF0ZRgEIAEoCRIrCgVhY3RvchgFIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIuCghkZWxlZ2F0ZRgGIAEoCzIcLndvcmtmb3J0LmNvbW1vbi52MS5BY3RvclJlZhIOCgZyZWFzb24YByABKAkSMQoHYXR0ZW1wdBgIIAEoCzIgLndvcmtmb3J0LmNvbW1vbi52MS5BZ2VudEF0dGVtcHQSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVsZWFzZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjEKC3JlbGVhc2VkX2J5GAwgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEjcKEXJlbGVhc2VkX2RlbGVnYXRlGA0gASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEi4KBnJ1bm5lchgOIAEoCzIeLndvcmtmb3J0LmZsb3cudjEuSG9sZERlbGl2ZXJ5EioKAnZtGA8gASgLMh4ud29ya2ZvcnQuZmxvdy52MS5Ib2xkRGVsaXZlcnkSDgoGb3JpZ2luGBAgASgJIiYKCkhvbGRUYXJnZXQSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCSKWAQoMSG9sZERlbGl2ZXJ5Eg4KBnN0YXR1cxgBIAEoCRIOCgZkZXRhaWwYAiABKAkSLgoKdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoSdm1faG9sZF9nZW5lcmF0aW9uGAQgASgNSACIAQFCFQoTX3ZtX2hvbGRfZ2VuZXJhdGlvbiJ4ChFDcmVhdGVIb2xkUmVxdWVzdBITCgt0YXJnZXRfa2luZBgBIAEoCRIRCgl0YXJnZXRfaWQYAiABKAkSDgoGcmVhc29uGAMgASgJEisKBWFjdG9yGAQgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmIlUKElJlbGVhc2VIb2xkUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgNEisKBWFjdG9yGAIgASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmIkEKEkRlbGVnYXRlZEhvbGRBY3RvchIUCgxhY3Rvcl9pc3N1ZXIYASABKAkSFQoNYWN0b3Jfc3ViamVjdBgCIAEoCSKJAQoaQ3JlYXRlRGVsZWdhdGVkSG9sZFJlcXVlc3QSEwoLdGFyZ2V0X2tpbmQYASABKAkSEQoJdGFyZ2V0X2lkGAIgASgJEg4KBnJlYXNvbhgDIAEoCRIzCgVhY3RvchgEIAEoCzIkLndvcmtmb3J0LmZsb3cudjEuRGVsZWdhdGVkSG9sZEFjdG9yIncKG1JlbGVhc2VEZWxlZ2F0ZWRIb2xkUmVxdWVzdBIPCgdob2xkX2lkGAEgASgJEhIKCmdlbmVyYXRpb24YAiABKA0SMwoFYWN0b3IYAyABKAsyJC53b3JrZm9ydC5mbG93LnYxLkRlbGVnYXRlZEhvbGRBY3RvciJaChJBY3RpdmVIb2xkUmVzcG9uc2USEwoGYWN0aXZlGAEgASgISACIAQESJAoEaG9sZBgCIAEoCzIWLndvcmtmb3J0LmZsb3cudjEuSG9sZEIJCgdfYWN0aXZlIkIKDEhvbGRDb25mbGljdBIMCgRjb2RlGAEgASgJEiQKBGhvbGQYAiABKAsyFi53b3JrZm9ydC5mbG93LnYxLkhvbGQipQEKCUhvbGRFdmVudBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIkCgRob2xkGAIgASgLMhYud29ya2ZvcnQuZmxvdy52MS5Ib2xkEhYKDnByZXZpb3VzX3N0YXRlGAMgASgJEi0KCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_common_v1_attempt, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
 
 /**
  * Hold is one hold record.
@@ -60,9 +60,11 @@ export type Hold = Message<"workfort.flow.v1.Hold"> & {
   state: string;
 
   /**
-   * Person who asked for the hold. For a hold from POST /v1/delegated/holds,
-   * subject and issuer are the verified pair of DelegatedCreateHoldRequest.actor,
-   * unchanged. Older records have no issuer and never get a guessed one.
+   * Person whose request created the hold. For a hold created (201) by
+   * POST /v1/delegated/holds, subject and issuer are the verified actor_subject
+   * and actor_issuer of that request, unchanged. A later request that gets this
+   * hold back (200) never changes it. Older records have no issuer and never get
+   * a guessed one.
    *
    * @generated from field: workfort.common.v1.ActorRef actor = 5;
    */
@@ -70,7 +72,8 @@ export type Hold = Message<"workfort.flow.v1.Hold"> & {
 
   /**
    * Service that acted for the actor (for example Sharkfin), when delegated.
-   * Unset when the actor called Flow directly.
+   * Unset when the actor called Flow directly. Like actor, it is never changed
+   * by a later request.
    *
    * @generated from field: workfort.common.v1.ActorRef delegate = 6;
    */
@@ -112,8 +115,8 @@ export type Hold = Message<"workfort.flow.v1.Hold"> & {
 
   /**
    * Person who released it (and the delegate, if any). After a delegated
-   * release, subject and issuer are the verified pair of
-   * DelegatedReleaseHoldRequest.actor, as for actor.
+   * release, subject and issuer are the verified actor_subject and
+   * actor_issuer of ReleaseDelegatedHoldRequest.actor.
    *
    * @generated from field: workfort.common.v1.ActorRef released_by = 12;
    */
@@ -235,7 +238,7 @@ export const HoldDeliverySchema: GenMessage<HoldDelivery> = /*@__PURE__*/
 /**
  * CreateHoldRequest is the body of POST /v1/holds, for people who call Flow
  * directly. Agent and service identities are refused. A service that acts for a
- * person sends DelegatedCreateHoldRequest instead.
+ * person sends CreateDelegatedHoldRequest instead.
  *
  * @generated from message workfort.flow.v1.CreateHoldRequest
  */
@@ -277,7 +280,7 @@ export const CreateHoldRequestSchema: GenMessage<CreateHoldRequest> = /*@__PURE_
 /**
  * ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release, for people
  * who call Flow directly. A service that acts for a person sends
- * DelegatedReleaseHoldRequest instead.
+ * ReleaseDelegatedHoldRequest instead.
  *
  * @generated from message workfort.flow.v1.ReleaseHoldRequest
  */
@@ -327,18 +330,18 @@ export type DelegatedHoldActor = Message<"workfort.flow.v1.DelegatedHoldActor"> 
    * issuer (Passport) can't be delegated, and when it is
    * "urn:workfort:hive:agents", which stands for the agents of a fort.
    *
-   * @generated from field: string issuer = 1;
+   * @generated from field: string actor_issuer = 1;
    */
-  issuer: string;
+  actorIssuer: string;
 
   /**
    * Exact raw "sub" at that issuer. The service keeps it from the verified token,
    * before it adds any prefix or namespace of its own, and never rebuilds it by
    * removing one.
    *
-   * @generated from field: string subject = 2;
+   * @generated from field: string actor_subject = 2;
    */
-  subject: string;
+  actorSubject: string;
 };
 
 /**
@@ -349,12 +352,12 @@ export const DelegatedHoldActorSchema: GenMessage<DelegatedHoldActor> = /*@__PUR
   messageDesc(file_workfort_flow_v1_hold, 5);
 
 /**
- * DelegatedCreateHoldRequest is the body of POST /v1/delegated/holds, sent by a
+ * CreateDelegatedHoldRequest is the body of POST /v1/delegated/holds, sent by a
  * service that acts for a person.
  *
- * @generated from message workfort.flow.v1.DelegatedCreateHoldRequest
+ * @generated from message workfort.flow.v1.CreateDelegatedHoldRequest
  */
-export type DelegatedCreateHoldRequest = Message<"workfort.flow.v1.DelegatedCreateHoldRequest"> & {
+export type CreateDelegatedHoldRequest = Message<"workfort.flow.v1.CreateDelegatedHoldRequest"> & {
   /**
    * "agent" or "worker". Required.
    *
@@ -375,7 +378,8 @@ export type DelegatedCreateHoldRequest = Message<"workfort.flow.v1.DelegatedCrea
   reason: string;
 
   /**
-   * The person who asked for the hold. Required.
+   * The person who asks for the hold. Required. Recorded only when this request
+   * creates the hold (201), not when one is already open (200).
    *
    * @generated from field: workfort.flow.v1.DelegatedHoldActor actor = 4;
    */
@@ -383,20 +387,20 @@ export type DelegatedCreateHoldRequest = Message<"workfort.flow.v1.DelegatedCrea
 };
 
 /**
- * Describes the message workfort.flow.v1.DelegatedCreateHoldRequest.
- * Use `create(DelegatedCreateHoldRequestSchema)` to create a new message.
+ * Describes the message workfort.flow.v1.CreateDelegatedHoldRequest.
+ * Use `create(CreateDelegatedHoldRequestSchema)` to create a new message.
  */
-export const DelegatedCreateHoldRequestSchema: GenMessage<DelegatedCreateHoldRequest> = /*@__PURE__*/
+export const CreateDelegatedHoldRequestSchema: GenMessage<CreateDelegatedHoldRequest> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_hold, 6);
 
 /**
- * DelegatedReleaseHoldRequest is the body of
+ * ReleaseDelegatedHoldRequest is the body of
  * POST /v1/delegated/holds/{hold_id}/release, sent by a service that acts for a
  * person. Flow takes the target from the stored hold.
  *
- * @generated from message workfort.flow.v1.DelegatedReleaseHoldRequest
+ * @generated from message workfort.flow.v1.ReleaseDelegatedHoldRequest
  */
-export type DelegatedReleaseHoldRequest = Message<"workfort.flow.v1.DelegatedReleaseHoldRequest"> & {
+export type ReleaseDelegatedHoldRequest = Message<"workfort.flow.v1.ReleaseDelegatedHoldRequest"> & {
   /**
    * The stored hold's ID. Required, and must be the one in the path: any other
    * value is refused with 400 and releases neither hold.
@@ -423,10 +427,10 @@ export type DelegatedReleaseHoldRequest = Message<"workfort.flow.v1.DelegatedRel
 };
 
 /**
- * Describes the message workfort.flow.v1.DelegatedReleaseHoldRequest.
- * Use `create(DelegatedReleaseHoldRequestSchema)` to create a new message.
+ * Describes the message workfort.flow.v1.ReleaseDelegatedHoldRequest.
+ * Use `create(ReleaseDelegatedHoldRequestSchema)` to create a new message.
  */
-export const DelegatedReleaseHoldRequestSchema: GenMessage<DelegatedReleaseHoldRequest> = /*@__PURE__*/
+export const ReleaseDelegatedHoldRequestSchema: GenMessage<ReleaseDelegatedHoldRequest> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_hold, 7);
 
 /**

@@ -40,12 +40,15 @@ type Hold struct {
 	// "paused_unconfirmed" (Nexus paused the VM before the runner confirmed),
 	// "released".
 	State string `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
-	// Person who asked for the hold. For a hold from POST /v1/delegated/holds,
-	// subject and issuer are the verified pair of DelegatedCreateHoldRequest.actor,
-	// unchanged. Older records have no issuer and never get a guessed one.
+	// Person whose request created the hold. For a hold created (201) by
+	// POST /v1/delegated/holds, subject and issuer are the verified actor_subject
+	// and actor_issuer of that request, unchanged. A later request that gets this
+	// hold back (200) never changes it. Older records have no issuer and never get
+	// a guessed one.
 	Actor *v1.ActorRef `protobuf:"bytes,5,opt,name=actor,proto3" json:"actor,omitempty"`
 	// Service that acted for the actor (for example Sharkfin), when delegated.
-	// Unset when the actor called Flow directly.
+	// Unset when the actor called Flow directly. Like actor, it is never changed
+	// by a later request.
 	Delegate *v1.ActorRef `protobuf:"bytes,6,opt,name=delegate,proto3" json:"delegate,omitempty"`
 	// Human-readable reason given by the actor.
 	Reason string `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"`
@@ -58,8 +61,8 @@ type Hold struct {
 	// Set once released.
 	ReleasedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=released_at,json=releasedAt,proto3" json:"released_at,omitempty"`
 	// Person who released it (and the delegate, if any). After a delegated
-	// release, subject and issuer are the verified pair of
-	// DelegatedReleaseHoldRequest.actor, as for actor.
+	// release, subject and issuer are the verified actor_subject and
+	// actor_issuer of ReleaseDelegatedHoldRequest.actor.
 	ReleasedBy       *v1.ActorRef `protobuf:"bytes,12,opt,name=released_by,json=releasedBy,proto3" json:"released_by,omitempty"`
 	ReleasedDelegate *v1.ActorRef `protobuf:"bytes,13,opt,name=released_delegate,json=releasedDelegate,proto3" json:"released_delegate,omitempty"`
 	// Delivery to the runner.
@@ -354,7 +357,7 @@ func (x *HoldDelivery) GetVmHoldGeneration() uint32 {
 
 // CreateHoldRequest is the body of POST /v1/holds, for people who call Flow
 // directly. Agent and service identities are refused. A service that acts for a
-// person sends DelegatedCreateHoldRequest instead.
+// person sends CreateDelegatedHoldRequest instead.
 type CreateHoldRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "agent" or "worker".
@@ -429,7 +432,7 @@ func (x *CreateHoldRequest) GetActor() *v1.ActorRef {
 
 // ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release, for people
 // who call Flow directly. A service that acts for a person sends
-// DelegatedReleaseHoldRequest instead.
+// ReleaseDelegatedHoldRequest instead.
 type ReleaseHoldRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The hold's current generation. Any other value is refused with 409.
@@ -502,11 +505,11 @@ type DelegatedHoldActor struct {
 	// additional one that Flow trusts. Refused when empty, so a sign-in without an
 	// issuer (Passport) can't be delegated, and when it is
 	// "urn:workfort:hive:agents", which stands for the agents of a fort.
-	Issuer string `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	ActorIssuer string `protobuf:"bytes,1,opt,name=actor_issuer,json=actorIssuer,proto3" json:"actor_issuer,omitempty"`
 	// Exact raw "sub" at that issuer. The service keeps it from the verified token,
 	// before it adds any prefix or namespace of its own, and never rebuilds it by
 	// removing one.
-	Subject       string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	ActorSubject  string `protobuf:"bytes,2,opt,name=actor_subject,json=actorSubject,proto3" json:"actor_subject,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -541,49 +544,50 @@ func (*DelegatedHoldActor) Descriptor() ([]byte, []int) {
 	return file_workfort_flow_v1_hold_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *DelegatedHoldActor) GetIssuer() string {
+func (x *DelegatedHoldActor) GetActorIssuer() string {
 	if x != nil {
-		return x.Issuer
+		return x.ActorIssuer
 	}
 	return ""
 }
 
-func (x *DelegatedHoldActor) GetSubject() string {
+func (x *DelegatedHoldActor) GetActorSubject() string {
 	if x != nil {
-		return x.Subject
+		return x.ActorSubject
 	}
 	return ""
 }
 
-// DelegatedCreateHoldRequest is the body of POST /v1/delegated/holds, sent by a
+// CreateDelegatedHoldRequest is the body of POST /v1/delegated/holds, sent by a
 // service that acts for a person.
-type DelegatedCreateHoldRequest struct {
+type CreateDelegatedHoldRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "agent" or "worker". Required.
 	TargetKind string `protobuf:"bytes,1,opt,name=target_kind,json=targetKind,proto3" json:"target_kind,omitempty"`
 	// Exact ID of that agent or worker, never a name. Required.
 	TargetId string `protobuf:"bytes,2,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
 	Reason   string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
-	// The person who asked for the hold. Required.
+	// The person who asks for the hold. Required. Recorded only when this request
+	// creates the hold (201), not when one is already open (200).
 	Actor         *DelegatedHoldActor `protobuf:"bytes,4,opt,name=actor,proto3" json:"actor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DelegatedCreateHoldRequest) Reset() {
-	*x = DelegatedCreateHoldRequest{}
+func (x *CreateDelegatedHoldRequest) Reset() {
+	*x = CreateDelegatedHoldRequest{}
 	mi := &file_workfort_flow_v1_hold_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DelegatedCreateHoldRequest) String() string {
+func (x *CreateDelegatedHoldRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DelegatedCreateHoldRequest) ProtoMessage() {}
+func (*CreateDelegatedHoldRequest) ProtoMessage() {}
 
-func (x *DelegatedCreateHoldRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateDelegatedHoldRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_workfort_flow_v1_hold_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -595,43 +599,43 @@ func (x *DelegatedCreateHoldRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DelegatedCreateHoldRequest.ProtoReflect.Descriptor instead.
-func (*DelegatedCreateHoldRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateDelegatedHoldRequest.ProtoReflect.Descriptor instead.
+func (*CreateDelegatedHoldRequest) Descriptor() ([]byte, []int) {
 	return file_workfort_flow_v1_hold_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *DelegatedCreateHoldRequest) GetTargetKind() string {
+func (x *CreateDelegatedHoldRequest) GetTargetKind() string {
 	if x != nil {
 		return x.TargetKind
 	}
 	return ""
 }
 
-func (x *DelegatedCreateHoldRequest) GetTargetId() string {
+func (x *CreateDelegatedHoldRequest) GetTargetId() string {
 	if x != nil {
 		return x.TargetId
 	}
 	return ""
 }
 
-func (x *DelegatedCreateHoldRequest) GetReason() string {
+func (x *CreateDelegatedHoldRequest) GetReason() string {
 	if x != nil {
 		return x.Reason
 	}
 	return ""
 }
 
-func (x *DelegatedCreateHoldRequest) GetActor() *DelegatedHoldActor {
+func (x *CreateDelegatedHoldRequest) GetActor() *DelegatedHoldActor {
 	if x != nil {
 		return x.Actor
 	}
 	return nil
 }
 
-// DelegatedReleaseHoldRequest is the body of
+// ReleaseDelegatedHoldRequest is the body of
 // POST /v1/delegated/holds/{hold_id}/release, sent by a service that acts for a
 // person. Flow takes the target from the stored hold.
-type DelegatedReleaseHoldRequest struct {
+type ReleaseDelegatedHoldRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The stored hold's ID. Required, and must be the one in the path: any other
 	// value is refused with 400 and releases neither hold.
@@ -646,20 +650,20 @@ type DelegatedReleaseHoldRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DelegatedReleaseHoldRequest) Reset() {
-	*x = DelegatedReleaseHoldRequest{}
+func (x *ReleaseDelegatedHoldRequest) Reset() {
+	*x = ReleaseDelegatedHoldRequest{}
 	mi := &file_workfort_flow_v1_hold_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DelegatedReleaseHoldRequest) String() string {
+func (x *ReleaseDelegatedHoldRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DelegatedReleaseHoldRequest) ProtoMessage() {}
+func (*ReleaseDelegatedHoldRequest) ProtoMessage() {}
 
-func (x *DelegatedReleaseHoldRequest) ProtoReflect() protoreflect.Message {
+func (x *ReleaseDelegatedHoldRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_workfort_flow_v1_hold_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -671,26 +675,26 @@ func (x *DelegatedReleaseHoldRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DelegatedReleaseHoldRequest.ProtoReflect.Descriptor instead.
-func (*DelegatedReleaseHoldRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ReleaseDelegatedHoldRequest.ProtoReflect.Descriptor instead.
+func (*ReleaseDelegatedHoldRequest) Descriptor() ([]byte, []int) {
 	return file_workfort_flow_v1_hold_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *DelegatedReleaseHoldRequest) GetHoldId() string {
+func (x *ReleaseDelegatedHoldRequest) GetHoldId() string {
 	if x != nil {
 		return x.HoldId
 	}
 	return ""
 }
 
-func (x *DelegatedReleaseHoldRequest) GetGeneration() uint32 {
+func (x *ReleaseDelegatedHoldRequest) GetGeneration() uint32 {
 	if x != nil {
 		return x.Generation
 	}
 	return 0
 }
 
-func (x *DelegatedReleaseHoldRequest) GetActor() *DelegatedHoldActor {
+func (x *ReleaseDelegatedHoldRequest) GetActor() *DelegatedHoldActor {
 	if x != nil {
 		return x.Actor
 	}
@@ -930,17 +934,17 @@ const file_workfort_flow_v1_hold_proto_rawDesc = "" +
 	"\n" +
 	"generation\x18\x01 \x01(\rR\n" +
 	"generation\x122\n" +
-	"\x05actor\x18\x02 \x01(\v2\x1c.workfort.common.v1.ActorRefR\x05actor\"F\n" +
-	"\x12DelegatedHoldActor\x12\x16\n" +
-	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
-	"\asubject\x18\x02 \x01(\tR\asubject\"\xae\x01\n" +
-	"\x1aDelegatedCreateHoldRequest\x12\x1f\n" +
+	"\x05actor\x18\x02 \x01(\v2\x1c.workfort.common.v1.ActorRefR\x05actor\"\\\n" +
+	"\x12DelegatedHoldActor\x12!\n" +
+	"\factor_issuer\x18\x01 \x01(\tR\vactorIssuer\x12#\n" +
+	"\ractor_subject\x18\x02 \x01(\tR\factorSubject\"\xae\x01\n" +
+	"\x1aCreateDelegatedHoldRequest\x12\x1f\n" +
 	"\vtarget_kind\x18\x01 \x01(\tR\n" +
 	"targetKind\x12\x1b\n" +
 	"\ttarget_id\x18\x02 \x01(\tR\btargetId\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12:\n" +
 	"\x05actor\x18\x04 \x01(\v2$.workfort.flow.v1.DelegatedHoldActorR\x05actor\"\x92\x01\n" +
-	"\x1bDelegatedReleaseHoldRequest\x12\x17\n" +
+	"\x1bReleaseDelegatedHoldRequest\x12\x17\n" +
 	"\ahold_id\x18\x01 \x01(\tR\x06holdId\x12\x1e\n" +
 	"\n" +
 	"generation\x18\x02 \x01(\rR\n" +
@@ -979,8 +983,8 @@ var file_workfort_flow_v1_hold_proto_goTypes = []any{
 	(*CreateHoldRequest)(nil),           // 3: workfort.flow.v1.CreateHoldRequest
 	(*ReleaseHoldRequest)(nil),          // 4: workfort.flow.v1.ReleaseHoldRequest
 	(*DelegatedHoldActor)(nil),          // 5: workfort.flow.v1.DelegatedHoldActor
-	(*DelegatedCreateHoldRequest)(nil),  // 6: workfort.flow.v1.DelegatedCreateHoldRequest
-	(*DelegatedReleaseHoldRequest)(nil), // 7: workfort.flow.v1.DelegatedReleaseHoldRequest
+	(*CreateDelegatedHoldRequest)(nil),  // 6: workfort.flow.v1.CreateDelegatedHoldRequest
+	(*ReleaseDelegatedHoldRequest)(nil), // 7: workfort.flow.v1.ReleaseDelegatedHoldRequest
 	(*ActiveHoldResponse)(nil),          // 8: workfort.flow.v1.ActiveHoldResponse
 	(*HoldConflict)(nil),                // 9: workfort.flow.v1.HoldConflict
 	(*HoldEvent)(nil),                   // 10: workfort.flow.v1.HoldEvent
@@ -1004,8 +1008,8 @@ var file_workfort_flow_v1_hold_proto_depIdxs = []int32{
 	13, // 11: workfort.flow.v1.HoldDelivery.updated_at:type_name -> google.protobuf.Timestamp
 	11, // 12: workfort.flow.v1.CreateHoldRequest.actor:type_name -> workfort.common.v1.ActorRef
 	11, // 13: workfort.flow.v1.ReleaseHoldRequest.actor:type_name -> workfort.common.v1.ActorRef
-	5,  // 14: workfort.flow.v1.DelegatedCreateHoldRequest.actor:type_name -> workfort.flow.v1.DelegatedHoldActor
-	5,  // 15: workfort.flow.v1.DelegatedReleaseHoldRequest.actor:type_name -> workfort.flow.v1.DelegatedHoldActor
+	5,  // 14: workfort.flow.v1.CreateDelegatedHoldRequest.actor:type_name -> workfort.flow.v1.DelegatedHoldActor
+	5,  // 15: workfort.flow.v1.ReleaseDelegatedHoldRequest.actor:type_name -> workfort.flow.v1.DelegatedHoldActor
 	0,  // 16: workfort.flow.v1.ActiveHoldResponse.hold:type_name -> workfort.flow.v1.Hold
 	0,  // 17: workfort.flow.v1.HoldConflict.hold:type_name -> workfort.flow.v1.Hold
 	14, // 18: workfort.flow.v1.HoldEvent.meta:type_name -> workfort.common.v1.EventMeta

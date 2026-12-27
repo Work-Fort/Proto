@@ -25,7 +25,7 @@ const (
 var (
 	sampleKaz       = &commonv1.ActorRef{Id: "usr_1", Username: "kaz", Kind: "user"}
 	sampleSharkfin  = &commonv1.ActorRef{Id: "svc_sharkfin", Username: "sharkfin", Kind: "service"}
-	sampleHoldActor = &flowv1.DelegatedHoldActor{Issuer: "https://id.example.com", Subject: "248289761001"}
+	sampleHoldActor = &flowv1.DelegatedHoldActor{ActorIssuer: "https://id.example.com", ActorSubject: "248289761001"}
 	sampleWorker    = &commonv1.AgentAttempt{Attempt: &commonv1.AgentAttempt_Worker{
 		Worker: &commonv1.WorkerAttempt{SpawnAttemptId: "spa_9c8d7e6f", VmId: sampleVMID}}}
 	sampleAgent = &commonv1.AgentAttempt{Attempt: &commonv1.AgentAttempt_Agent{
@@ -85,10 +85,10 @@ func holdSamples() map[string]proto.Message {
 	delegated := proto.Clone(released).(*flowv1.Hold)
 	delegated.HoldId, delegated.Generation = "hld_3d4e5f60", 2
 	delegated.Actor = &commonv1.ActorRef{Id: "usr_1", Username: "kaz", Kind: "user",
-		Subject: sampleHoldActor.GetSubject(), Issuer: &sampleHoldActor.Issuer}
+		Subject: sampleHoldActor.GetActorSubject(), Issuer: &sampleHoldActor.ActorIssuer}
 	delegated.Delegate = sampleSharkfin
 	delegated.ReleasedBy = &commonv1.ActorRef{Id: "usr_2", Username: "robin", Kind: "user",
-		Subject: sampleHoldActor.GetSubject(), Issuer: proto.String("https://login.example.org/")}
+		Subject: sampleHoldActor.GetActorSubject(), Issuer: proto.String("https://login.example.org/")}
 	delegated.ReleasedDelegate = sampleSharkfin
 	vmHold := &nexusv1.VmHold{Held: true, Generation: 7, HoldId: sampleHoldID,
 		Reason: "deleting files outside its repository", Principal: "flow"}
@@ -99,11 +99,11 @@ func holdSamples() map[string]proto.Message {
 			TargetKind: "worker", TargetId: "wkr_wi_1234abcd",
 			Reason: "deleting files outside its repository", Actor: sampleKaz,
 		},
-		"flow/v1/delegated_create_hold_request.json": &flowv1.DelegatedCreateHoldRequest{
+		"flow/v1/create_delegated_hold_request.json": &flowv1.CreateDelegatedHoldRequest{
 			TargetKind: "worker", TargetId: "wkr_wi_1234abcd",
 			Reason: "deleting files outside its repository", Actor: sampleHoldActor,
 		},
-		"flow/v1/delegated_release_hold_request.json": &flowv1.DelegatedReleaseHoldRequest{
+		"flow/v1/release_delegated_hold_request.json": &flowv1.ReleaseDelegatedHoldRequest{
 			HoldId: sampleHoldID, Generation: 3, Actor: sampleHoldActor,
 		},
 		"flow/v1/hold_released_delegated.json":   delegated,
