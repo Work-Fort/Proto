@@ -254,10 +254,19 @@ type WorkflowActionContext struct {
 	// This action. It stays the same when the action is retried.
 	ActionId string                `protobuf:"bytes,7,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"`
 	Target   *WorkflowActionTarget `protobuf:"bytes,8,opt,name=target,proto3" json:"target,omitempty"`
-	// Revision of the policy that allows the action: the publication policy for
-	// publishing, the merge policy for a merge. The action is refused with
-	// POLICY_REVISION_STALE (409) when it isn't the current one. A JSON string in
-	// ProtoJSON.
+	// Revision of the policy that allows the action. Which policy that is, and who
+	// checks it, depends on the action:
+	//
+	//	publishing  Flow's publication policy. Flow checks the revision before it
+	//	            calls. The service that publishes can't know it, so it only
+	//	            records it and never refuses because of it. It checks
+	//	            expected_grant_revision of the request instead.
+	//	a merge     The merge policy that the service that merges (Combine) has for
+	//	            the repository. That service checks the revision, and refuses
+	//	            with POLICY_REVISION_STALE (409) when it isn't the current one.
+	//	            Flow checks its own merge policy by itself.
+	//
+	// A JSON string in ProtoJSON.
 	PolicyRevision int64 `protobuf:"varint,9,opt,name=policy_revision,json=policyRevision,proto3" json:"policy_revision,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

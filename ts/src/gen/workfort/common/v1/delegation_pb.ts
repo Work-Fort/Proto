@@ -169,10 +169,19 @@ export type WorkflowActionContext = Message<"workfort.common.v1.WorkflowActionCo
   target?: WorkflowActionTarget | undefined;
 
   /**
-   * Revision of the policy that allows the action: the publication policy for
-   * publishing, the merge policy for a merge. The action is refused with
-   * POLICY_REVISION_STALE (409) when it isn't the current one. A JSON string in
-   * ProtoJSON.
+   * Revision of the policy that allows the action. Which policy that is, and who
+   * checks it, depends on the action:
+   *
+   *   publishing  Flow's publication policy. Flow checks the revision before it
+   *               calls. The service that publishes can't know it, so it only
+   *               records it and never refuses because of it. It checks
+   *               expected_grant_revision of the request instead.
+   *   a merge     The merge policy that the service that merges (Combine) has for
+   *               the repository. That service checks the revision, and refuses
+   *               with POLICY_REVISION_STALE (409) when it isn't the current one.
+   *               Flow checks its own merge policy by itself.
+   *
+   * A JSON string in ProtoJSON.
    *
    * @generated from field: int64 policy_revision = 9;
    */

@@ -126,14 +126,20 @@ message ProvisionRepoRequest {
   string project_id = 4;
   // Required.
   workfort.common.v1.MergePolicy merge_policy = 5;
-  // The audience digest the person confirmed. If it changed, refused with
-  // CONFIRMATION_REQUIRED.
+  // The audience digest the person confirmed, for requested_audience. If it
+  // changed, or is that of another audience, refused with CONFIRMATION_REQUIRED.
   string expected_audience_digest = 6;
   // Pending grant of the person of the context. Required with repo.upstream, and
   // then it must allow FORGE_GRANT_ACTION_CREATE_REPOSITORY for exactly that
   // namespace and name. Bound to the repository in the transaction that creates
   // it.
   string forge_grant_id = 7;
+  // The audience the repository gets, which expected_audience_digest is of.
+  // Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
+  // AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
+  // AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
+  // two need it to be true, and the wider ones need it to be false.
+  workfort.common.v1.AudienceScope requested_audience = 8;
 }
 
 // ProvisionRepoResponse is its answer.

@@ -538,7 +538,8 @@ export enum ProvisioningErrorCode {
   HEAD_CHANGED = 15,
 
   /**
-   * 409. The policy_revision is not the current one.
+   * 409. The policy_revision of a merge, or the expected_revision of a policy that
+   * is being set, is not the current one.
    *
    * @generated from enum value: PROVISIONING_ERROR_CODE_POLICY_REVISION_STALE = 16;
    */

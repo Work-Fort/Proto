@@ -522,16 +522,22 @@ type ProvisionRepoRequest struct {
 	ProjectId string `protobuf:"bytes,4,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// Required.
 	MergePolicy v1.MergePolicy `protobuf:"varint,5,opt,name=merge_policy,json=mergePolicy,proto3,enum=workfort.common.v1.MergePolicy" json:"merge_policy,omitempty"`
-	// The audience digest the person confirmed. If it changed, refused with
-	// CONFIRMATION_REQUIRED.
+	// The audience digest the person confirmed, for requested_audience. If it
+	// changed, or is that of another audience, refused with CONFIRMATION_REQUIRED.
 	ExpectedAudienceDigest string `protobuf:"bytes,6,opt,name=expected_audience_digest,json=expectedAudienceDigest,proto3" json:"expected_audience_digest,omitempty"`
 	// Pending grant of the person of the context. Required with repo.upstream, and
 	// then it must allow FORGE_GRANT_ACTION_CREATE_REPOSITORY for exactly that
 	// namespace and name. Bound to the repository in the transaction that creates
 	// it.
-	ForgeGrantId  string `protobuf:"bytes,7,opt,name=forge_grant_id,json=forgeGrantId,proto3" json:"forge_grant_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ForgeGrantId string `protobuf:"bytes,7,opt,name=forge_grant_id,json=forgeGrantId,proto3" json:"forge_grant_id,omitempty"`
+	// The audience the repository gets, which expected_audience_digest is of.
+	// Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
+	// AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
+	// AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
+	// two need it to be true, and the wider ones need it to be false.
+	RequestedAudience v1.AudienceScope `protobuf:"varint,8,opt,name=requested_audience,json=requestedAudience,proto3,enum=workfort.common.v1.AudienceScope" json:"requested_audience,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ProvisionRepoRequest) Reset() {
@@ -611,6 +617,13 @@ func (x *ProvisionRepoRequest) GetForgeGrantId() string {
 		return x.ForgeGrantId
 	}
 	return ""
+}
+
+func (x *ProvisionRepoRequest) GetRequestedAudience() v1.AudienceScope {
+	if x != nil {
+		return x.RequestedAudience
+	}
+	return v1.AudienceScope(0)
 }
 
 // ProvisionRepoResponse is its answer.
@@ -1876,7 +1889,7 @@ const file_workfort_combine_v1_repo_provisioning_proto_rawDesc = "" +
 	"canPublish\x12J\n" +
 	"\x0fblocked_reasons\x18\x06 \x03(\v2!.workfort.common.v1.BlockedReasonR\x0eblockedReasons\x12@\n" +
 	"\vforge_grant\x18\a \x01(\v2\x1f.workfort.combine.v1.ForgeGrantR\n" +
-	"forgeGrant\"\x87\x03\n" +
+	"forgeGrant\"\xd9\x03\n" +
 	"\x14ProvisionRepoRequest\x12G\n" +
 	"\acontext\x18\x01 \x01(\v2-.workfort.common.v1.DelegatedExecutionContextR\acontext\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12:\n" +
@@ -1885,7 +1898,8 @@ const file_workfort_combine_v1_repo_provisioning_proto_rawDesc = "" +
 	"project_id\x18\x04 \x01(\tR\tprojectId\x12B\n" +
 	"\fmerge_policy\x18\x05 \x01(\x0e2\x1f.workfort.common.v1.MergePolicyR\vmergePolicy\x128\n" +
 	"\x18expected_audience_digest\x18\x06 \x01(\tR\x16expectedAudienceDigest\x12$\n" +
-	"\x0eforge_grant_id\x18\a \x01(\tR\fforgeGrantId\"\xe6\x01\n" +
+	"\x0eforge_grant_id\x18\a \x01(\tR\fforgeGrantId\x12P\n" +
+	"\x12requested_audience\x18\b \x01(\x0e2!.workfort.common.v1.AudienceScopeR\x11requestedAudience\"\xe6\x01\n" +
 	"\x15ProvisionRepoResponse\x12-\n" +
 	"\x04repo\x18\x01 \x01(\v2\x19.workfort.combine.v1.RepoR\x04repo\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x03R\brevision\x12@\n" +
@@ -2060,41 +2074,42 @@ var file_workfort_combine_v1_repo_provisioning_proto_depIdxs = []int32{
 	29, // 11: workfort.combine.v1.ProvisionRepoRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
 	30, // 12: workfort.combine.v1.ProvisionRepoRequest.repo:type_name -> workfort.combine.v1.CreateRepoRequest
 	24, // 13: workfort.combine.v1.ProvisionRepoRequest.merge_policy:type_name -> workfort.common.v1.MergePolicy
-	31, // 14: workfort.combine.v1.ProvisionRepoResponse.repo:type_name -> workfort.combine.v1.Repo
-	32, // 15: workfort.combine.v1.ProvisionRepoResponse.retained:type_name -> workfort.common.v1.RetainedResource
-	28, // 16: workfort.combine.v1.ProvisionRepoResponse.forge_grant:type_name -> workfort.combine.v1.ForgeGrant
-	29, // 17: workfort.combine.v1.StartImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	24, // 18: workfort.combine.v1.StartImportRequest.merge_policy:type_name -> workfort.common.v1.MergePolicy
-	1,  // 19: workfort.combine.v1.StartImportRequest.contribution:type_name -> workfort.combine.v1.RepoContribution
-	23, // 20: workfort.combine.v1.StartImportRequest.requested_audience:type_name -> workfort.common.v1.AudienceScope
-	8,  // 21: workfort.combine.v1.StartImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
-	0,  // 22: workfort.combine.v1.ImportOperation.state:type_name -> workfort.combine.v1.ImportState
-	33, // 23: workfort.combine.v1.ImportOperation.error:type_name -> workfort.common.v1.ProvisioningError
-	31, // 24: workfort.combine.v1.ImportOperation.repo:type_name -> workfort.combine.v1.Repo
-	32, // 25: workfort.combine.v1.ImportOperation.retained:type_name -> workfort.common.v1.RetainedResource
-	34, // 26: workfort.combine.v1.ImportOperation.created_at:type_name -> google.protobuf.Timestamp
-	34, // 27: workfort.combine.v1.ImportOperation.updated_at:type_name -> google.protobuf.Timestamp
-	34, // 28: workfort.combine.v1.ImportOperation.staged_until:type_name -> google.protobuf.Timestamp
-	34, // 29: workfort.combine.v1.ImportOperation.staged_disposed_at:type_name -> google.protobuf.Timestamp
-	28, // 30: workfort.combine.v1.ImportOperation.forge_grant:type_name -> workfort.combine.v1.ForgeGrant
-	29, // 31: workfort.combine.v1.GetImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	8,  // 32: workfort.combine.v1.GetImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
-	29, // 33: workfort.combine.v1.CancelImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	8,  // 34: workfort.combine.v1.CancelImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
-	29, // 35: workfort.combine.v1.ResumeImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	23, // 36: workfort.combine.v1.ResumeImportRequest.requested_audience:type_name -> workfort.common.v1.AudienceScope
-	8,  // 37: workfort.combine.v1.ResumeImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
-	29, // 38: workfort.combine.v1.ProvisionRepoWebhookRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	35, // 39: workfort.combine.v1.ProvisionRepoWebhookRequest.webhook:type_name -> workfort.combine.v1.CreateRepoWebhookRequest
-	36, // 40: workfort.combine.v1.ProvisionRepoWebhookResponse.webhook:type_name -> workfort.combine.v1.RepoWebhook
-	29, // 41: workfort.combine.v1.ConditionalDeleteRepoRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	32, // 42: workfort.combine.v1.ConditionalDeleteRepoResponse.retained:type_name -> workfort.common.v1.RetainedResource
-	29, // 43: workfort.combine.v1.ConditionalDeleteRepoWebhookRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	23, // 14: workfort.combine.v1.ProvisionRepoRequest.requested_audience:type_name -> workfort.common.v1.AudienceScope
+	31, // 15: workfort.combine.v1.ProvisionRepoResponse.repo:type_name -> workfort.combine.v1.Repo
+	32, // 16: workfort.combine.v1.ProvisionRepoResponse.retained:type_name -> workfort.common.v1.RetainedResource
+	28, // 17: workfort.combine.v1.ProvisionRepoResponse.forge_grant:type_name -> workfort.combine.v1.ForgeGrant
+	29, // 18: workfort.combine.v1.StartImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	24, // 19: workfort.combine.v1.StartImportRequest.merge_policy:type_name -> workfort.common.v1.MergePolicy
+	1,  // 20: workfort.combine.v1.StartImportRequest.contribution:type_name -> workfort.combine.v1.RepoContribution
+	23, // 21: workfort.combine.v1.StartImportRequest.requested_audience:type_name -> workfort.common.v1.AudienceScope
+	8,  // 22: workfort.combine.v1.StartImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
+	0,  // 23: workfort.combine.v1.ImportOperation.state:type_name -> workfort.combine.v1.ImportState
+	33, // 24: workfort.combine.v1.ImportOperation.error:type_name -> workfort.common.v1.ProvisioningError
+	31, // 25: workfort.combine.v1.ImportOperation.repo:type_name -> workfort.combine.v1.Repo
+	32, // 26: workfort.combine.v1.ImportOperation.retained:type_name -> workfort.common.v1.RetainedResource
+	34, // 27: workfort.combine.v1.ImportOperation.created_at:type_name -> google.protobuf.Timestamp
+	34, // 28: workfort.combine.v1.ImportOperation.updated_at:type_name -> google.protobuf.Timestamp
+	34, // 29: workfort.combine.v1.ImportOperation.staged_until:type_name -> google.protobuf.Timestamp
+	34, // 30: workfort.combine.v1.ImportOperation.staged_disposed_at:type_name -> google.protobuf.Timestamp
+	28, // 31: workfort.combine.v1.ImportOperation.forge_grant:type_name -> workfort.combine.v1.ForgeGrant
+	29, // 32: workfort.combine.v1.GetImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	8,  // 33: workfort.combine.v1.GetImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
+	29, // 34: workfort.combine.v1.CancelImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	8,  // 35: workfort.combine.v1.CancelImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
+	29, // 36: workfort.combine.v1.ResumeImportRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	23, // 37: workfort.combine.v1.ResumeImportRequest.requested_audience:type_name -> workfort.common.v1.AudienceScope
+	8,  // 38: workfort.combine.v1.ResumeImportResponse.operation:type_name -> workfort.combine.v1.ImportOperation
+	29, // 39: workfort.combine.v1.ProvisionRepoWebhookRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	35, // 40: workfort.combine.v1.ProvisionRepoWebhookRequest.webhook:type_name -> workfort.combine.v1.CreateRepoWebhookRequest
+	36, // 41: workfort.combine.v1.ProvisionRepoWebhookResponse.webhook:type_name -> workfort.combine.v1.RepoWebhook
+	29, // 42: workfort.combine.v1.ConditionalDeleteRepoRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	32, // 43: workfort.combine.v1.ConditionalDeleteRepoResponse.retained:type_name -> workfort.common.v1.RetainedResource
+	29, // 44: workfort.combine.v1.ConditionalDeleteRepoWebhookRequest.context:type_name -> workfort.common.v1.DelegatedExecutionContext
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_repo_provisioning_proto_init() }

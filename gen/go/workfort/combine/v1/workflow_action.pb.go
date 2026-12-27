@@ -115,7 +115,7 @@ type PublishForkBranchRequest struct {
 	RepoId       string `protobuf:"bytes,3,opt,name=repo_id,json=repoId,proto3" json:"repo_id,omitempty"`
 	SourceBranch string `protobuf:"bytes,4,opt,name=source_branch,json=sourceBranch,proto3" json:"source_branch,omitempty"`
 	// Active grant with FORGE_GRANT_ACTION_PUSH_BRANCH. The actor doesn't have to
-	// be its owner: the publication policy says who may use it.
+	// be its owner: ForgeGrant.user_eligibility says who may use it.
 	PublishGrantId string `protobuf:"bytes,5,opt,name=publish_grant_id,json=publishGrantId,proto3" json:"publish_grant_id,omitempty"`
 	// Full SHA the remote branch must still be at. Unset: fast-forward only, or a
 	// new branch.
@@ -968,6 +968,13 @@ func (x *WorkflowMergeResponse) GetMergePolicyRevision() int64 {
 // after Flow accepted the revocation. Flow stops its own dispatch at once, stores
 // the revocation, and repeats this call with the same key until the state is
 // SUCCEEDED. It doesn't report the consent as fully revoked before that.
+//
+// Flow checks the person's right to revoke when it accepts the revocation, and
+// stores the command with the grant it is for. Every retry names that same grant,
+// never one that replaced it. Combine still authenticates Flow, and checks its
+// permission to delegate this and that the team, repository and grant belong
+// together. The difference is only for taking rights away: giving a grant or using
+// one always needs the rights of now.
 type RevokeForgePublicationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The person who revoked the consent. All are required.

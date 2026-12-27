@@ -3415,8 +3415,8 @@ pub struct ProvisionRepoRequest {
     /// Required.
     #[prost(enumeration="super::super::common::v1::MergePolicy", tag="5")]
     pub merge_policy: i32,
-    /// The audience digest the person confirmed. If it changed, refused with
-    /// CONFIRMATION_REQUIRED.
+    /// The audience digest the person confirmed, for requested_audience. If it
+    /// changed, or is that of another audience, refused with CONFIRMATION_REQUIRED.
     #[prost(string, tag="6")]
     pub expected_audience_digest: ::prost::alloc::string::String,
     /// Pending grant of the person of the context. Required with repo.upstream, and
@@ -3425,6 +3425,13 @@ pub struct ProvisionRepoRequest {
     /// it.
     #[prost(string, tag="7")]
     pub forge_grant_id: ::prost::alloc::string::String,
+    /// The audience the repository gets, which expected_audience_digest is of.
+    /// Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
+    /// AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
+    /// AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
+    /// two need it to be true, and the wider ones need it to be false.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="8")]
+    pub requested_audience: i32,
 }
 /// ProvisionRepoResponse is its answer.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -5395,7 +5402,7 @@ pub struct PublishForkBranchRequest {
     #[prost(string, tag="4")]
     pub source_branch: ::prost::alloc::string::String,
     /// Active grant with FORGE_GRANT_ACTION_PUSH_BRANCH. The actor doesn't have to
-    /// be its owner: the publication policy says who may use it.
+    /// be its owner: ForgeGrant.user_eligibility says who may use it.
     #[prost(string, tag="5")]
     pub publish_grant_id: ::prost::alloc::string::String,
     /// Full SHA the remote branch must still be at. Unset: fast-forward only, or a
@@ -5590,6 +5597,13 @@ pub struct WorkflowMergeResponse {
 /// after Flow accepted the revocation. Flow stops its own dispatch at once, stores
 /// the revocation, and repeats this call with the same key until the state is
 /// SUCCEEDED. It doesn't report the consent as fully revoked before that.
+///
+/// Flow checks the person's right to revoke when it accepts the revocation, and
+/// stores the command with the grant it is for. Every retry names that same grant,
+/// never one that replaced it. Combine still authenticates Flow, and checks its
+/// permission to delegate this and that the team, repository and grant belong
+/// together. The difference is only for taking rights away: giving a grant or using
+/// one always needs the rights of now.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RevokeForgePublicationRequest {
     /// The person who revoked the consent. All are required.

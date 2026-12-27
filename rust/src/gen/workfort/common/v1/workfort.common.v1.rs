@@ -269,10 +269,19 @@ pub struct WorkflowActionContext {
     pub action_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag="8")]
     pub target: ::core::option::Option<WorkflowActionTarget>,
-    /// Revision of the policy that allows the action: the publication policy for
-    /// publishing, the merge policy for a merge. The action is refused with
-    /// POLICY_REVISION_STALE (409) when it isn't the current one. A JSON string in
-    /// ProtoJSON.
+    /// Revision of the policy that allows the action. Which policy that is, and who
+    /// checks it, depends on the action:
+    ///
+    ///    publishing  Flow's publication policy. Flow checks the revision before it
+    ///                calls. The service that publishes can't know it, so it only
+    ///                records it and never refuses because of it. It checks
+    ///                expected_grant_revision of the request instead.
+    ///    a merge     The merge policy that the service that merges (Combine) has for
+    ///                the repository. That service checks the revision, and refuses
+    ///                with POLICY_REVISION_STALE (409) when it isn't the current one.
+    ///                Flow checks its own merge policy by itself.
+    ///
+    /// A JSON string in ProtoJSON.
     #[prost(int64, tag="9")]
     pub policy_revision: i64,
 }
@@ -819,7 +828,8 @@ pub enum ProvisioningErrorCode {
     /// 409. The head is not the commit that was reviewed, or the remote branch is
     /// not where the request expects it.
     HeadChanged = 15,
-    /// 409. The policy_revision is not the current one.
+    /// 409. The policy_revision of a merge, or the expected_revision of a policy that
+    /// is being set, is not the current one.
     PolicyRevisionStale = 16,
     /// 403. The merge policy doesn't allow this, whatever the caller's rights.
     MergePolicyDenied = 17,

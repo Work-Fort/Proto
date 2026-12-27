@@ -26440,6 +26440,9 @@ impl serde::Serialize for ProvisionRepoRequest {
         if !self.forge_grant_id.is_empty() {
             len += 1;
         }
+        if self.requested_audience != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.ProvisionRepoRequest", len)?;
         if let Some(v) = self.context.as_ref() {
             struct_ser.serialize_field("context", v)?;
@@ -26464,6 +26467,11 @@ impl serde::Serialize for ProvisionRepoRequest {
         if !self.forge_grant_id.is_empty() {
             struct_ser.serialize_field("forge_grant_id", &self.forge_grant_id)?;
         }
+        if self.requested_audience != 0 {
+            let v = super::super::common::v1::AudienceScope::try_from(self.requested_audience)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.requested_audience)))?;
+            struct_ser.serialize_field("requested_audience", &v)?;
+        }
         struct_ser.end()
     }
 }
@@ -26486,6 +26494,8 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
             "expectedAudienceDigest",
             "forge_grant_id",
             "forgeGrantId",
+            "requested_audience",
+            "requestedAudience",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26497,6 +26507,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
             MergePolicy,
             ExpectedAudienceDigest,
             ForgeGrantId,
+            RequestedAudience,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26526,6 +26537,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
                             "mergePolicy" | "merge_policy" => Ok(GeneratedField::MergePolicy),
                             "expectedAudienceDigest" | "expected_audience_digest" => Ok(GeneratedField::ExpectedAudienceDigest),
                             "forgeGrantId" | "forge_grant_id" => Ok(GeneratedField::ForgeGrantId),
+                            "requestedAudience" | "requested_audience" => Ok(GeneratedField::RequestedAudience),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26552,6 +26564,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
                 let mut merge_policy__ = None;
                 let mut expected_audience_digest__ = None;
                 let mut forge_grant_id__ = None;
+                let mut requested_audience__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Context => {
@@ -26596,6 +26609,12 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
                             }
                             forge_grant_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::RequestedAudience => {
+                            if requested_audience__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestedAudience"));
+                            }
+                            requested_audience__ = Some(map_.next_value::<super::super::common::v1::AudienceScope>()? as i32);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26609,6 +26628,7 @@ impl<'de> serde::Deserialize<'de> for ProvisionRepoRequest {
                     merge_policy: merge_policy__.unwrap_or_default(),
                     expected_audience_digest: expected_audience_digest__.unwrap_or_default(),
                     forge_grant_id: forge_grant_id__.unwrap_or_default(),
+                    requested_audience: requested_audience__.unwrap_or_default(),
                 })
             }
         }

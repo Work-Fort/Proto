@@ -217,7 +217,8 @@ const (
 	// 409. The head is not the commit that was reviewed, or the remote branch is
 	// not where the request expects it.
 	ProvisioningErrorCode_PROVISIONING_ERROR_CODE_HEAD_CHANGED ProvisioningErrorCode = 15
-	// 409. The policy_revision is not the current one.
+	// 409. The policy_revision of a merge, or the expected_revision of a policy that
+	// is being set, is not the current one.
 	ProvisioningErrorCode_PROVISIONING_ERROR_CODE_POLICY_REVISION_STALE ProvisioningErrorCode = 16
 	// 403. The merge policy doesn't allow this, whatever the caller's rights.
 	ProvisioningErrorCode_PROVISIONING_ERROR_CODE_MERGE_POLICY_DENIED ProvisioningErrorCode = 17

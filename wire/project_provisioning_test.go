@@ -389,6 +389,7 @@ func TestProvisioningVectors(t *testing.T) {
 		"grant-revision-stale", "grant-owner-only", "queued-write-checked-again",
 		"publication-revoked-sync-stays", "merge-grant-no-way-around-human-only", "merge-forge-needs-grant",
 		"first-push", "first-push-race", "first-push-never-to-a-fork", "repo-trunk-push-refused",
+		"repo-audience-digest", "repo-audience-refused",
 		"cleanup-emptied-is-still-used", "cleanup-refused-keeps-certificate", "cleanup-dev-before-lead",
 		"cleanup-project-kept-for-archived-channel", "agent-handle-of-new-project", "agent-runtime-over-policy",
 	} {
@@ -454,6 +455,7 @@ func checkComplete(t *testing.T, m proto.Message) {
 	fields := r.Descriptor().Fields()
 	required := []protoreflect.Name{
 		"idempotency_key", "expected_idempotency_key", "expected_revision", "expected_audience_digest",
+		"requested_audience",
 	}
 	// A merge in Combine itself needs no grant.
 	if m, is := m.(*combinev1.WorkflowMergeRequest); !is || m.GetForgeGrantId() != "" {
