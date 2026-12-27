@@ -862,6 +862,162 @@ func (x *ListDocumentRevisionsResponse) GetNextBefore() int32 {
 	return 0
 }
 
+// DocumentAttachment is the metadata of a file attached to a document. The
+// bytes have their own route.
+type DocumentAttachment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Opaque attachment ID ("att_...").
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Document that the file is attached to ("doc_...").
+	DocumentId string `protobuf:"bytes,2,opt,name=document_id,json=documentId,proto3" json:"document_id,omitempty"`
+	// Sanitized base name, without a path.
+	Filename string `protobuf:"bytes,3,opt,name=filename,proto3" json:"filename,omitempty"`
+	// MIME type.
+	ContentType string `protobuf:"bytes,4,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	// Size in bytes. A JSON string in ProtoJSON; readers accept a number.
+	SizeBytes int64 `protobuf:"varint,5,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	// SHA-256 digest of the stored bytes, in lowercase hex.
+	Sha256 string `protobuf:"bytes,6,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	// Canonical actor who uploaded the file; empty when unknown.
+	CreatedBy     string                 `protobuf:"bytes,7,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentAttachment) Reset() {
+	*x = DocumentAttachment{}
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentAttachment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentAttachment) ProtoMessage() {}
+
+func (x *DocumentAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentAttachment.ProtoReflect.Descriptor instead.
+func (*DocumentAttachment) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DocumentAttachment) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetDocumentId() string {
+	if x != nil {
+		return x.DocumentId
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetSizeBytes() int64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *DocumentAttachment) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+func (x *DocumentAttachment) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// ListDocumentAttachmentsResponse is the answer of GET
+// /v1/documents/{id}/attachments.
+type ListDocumentAttachmentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Oldest first. Left out of ProtoJSON when the document has none.
+	Attachments   []*DocumentAttachment `protobuf:"bytes,1,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDocumentAttachmentsResponse) Reset() {
+	*x = ListDocumentAttachmentsResponse{}
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDocumentAttachmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDocumentAttachmentsResponse) ProtoMessage() {}
+
+func (x *ListDocumentAttachmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDocumentAttachmentsResponse.ProtoReflect.Descriptor instead.
+func (*ListDocumentAttachmentsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListDocumentAttachmentsResponse) GetAttachments() []*DocumentAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
 // PurgeDocumentRevisionsRequest is the body of POST
 // /v1/document-revisions/purge. It removes the title and content of old
 // versions for good. Set exactly one rule: before, keep_last or revisions.
@@ -886,7 +1042,7 @@ type PurgeDocumentRevisionsRequest struct {
 
 func (x *PurgeDocumentRevisionsRequest) Reset() {
 	*x = PurgeDocumentRevisionsRequest{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[9]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -898,7 +1054,7 @@ func (x *PurgeDocumentRevisionsRequest) String() string {
 func (*PurgeDocumentRevisionsRequest) ProtoMessage() {}
 
 func (x *PurgeDocumentRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[9]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -911,7 +1067,7 @@ func (x *PurgeDocumentRevisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurgeDocumentRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*PurgeDocumentRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PurgeDocumentRevisionsRequest) GetTarget() *DocumentPurgeTarget {
@@ -975,7 +1131,7 @@ type DocumentPurgeTarget struct {
 
 func (x *DocumentPurgeTarget) Reset() {
 	*x = DocumentPurgeTarget{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[10]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -987,7 +1143,7 @@ func (x *DocumentPurgeTarget) String() string {
 func (*DocumentPurgeTarget) ProtoMessage() {}
 
 func (x *DocumentPurgeTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[10]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1000,7 +1156,7 @@ func (x *DocumentPurgeTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DocumentPurgeTarget.ProtoReflect.Descriptor instead.
 func (*DocumentPurgeTarget) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DocumentPurgeTarget) GetDocument() string {
@@ -1060,7 +1216,7 @@ type PurgeDocumentRevisionsResponse struct {
 
 func (x *PurgeDocumentRevisionsResponse) Reset() {
 	*x = PurgeDocumentRevisionsResponse{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[11]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1072,7 +1228,7 @@ func (x *PurgeDocumentRevisionsResponse) String() string {
 func (*PurgeDocumentRevisionsResponse) ProtoMessage() {}
 
 func (x *PurgeDocumentRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[11]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1085,7 +1241,7 @@ func (x *PurgeDocumentRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurgeDocumentRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*PurgeDocumentRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PurgeDocumentRevisionsResponse) GetDocuments() int32 {
@@ -1123,7 +1279,7 @@ type ListDeletedDocumentsResponse struct {
 
 func (x *ListDeletedDocumentsResponse) Reset() {
 	*x = ListDeletedDocumentsResponse{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[12]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1135,7 +1291,7 @@ func (x *ListDeletedDocumentsResponse) String() string {
 func (*ListDeletedDocumentsResponse) ProtoMessage() {}
 
 func (x *ListDeletedDocumentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[12]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1148,7 +1304,7 @@ func (x *ListDeletedDocumentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeletedDocumentsResponse.ProtoReflect.Descriptor instead.
 func (*ListDeletedDocumentsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListDeletedDocumentsResponse) GetDocuments() []*DeletedDocument {
@@ -1191,7 +1347,7 @@ type DeletedDocument struct {
 
 func (x *DeletedDocument) Reset() {
 	*x = DeletedDocument{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[13]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1203,7 +1359,7 @@ func (x *DeletedDocument) String() string {
 func (*DeletedDocument) ProtoMessage() {}
 
 func (x *DeletedDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[13]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1216,7 +1372,7 @@ func (x *DeletedDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletedDocument.ProtoReflect.Descriptor instead.
 func (*DeletedDocument) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DeletedDocument) GetDocumentId() string {
@@ -1308,7 +1464,7 @@ type AgentLoadedDocuments struct {
 
 func (x *AgentLoadedDocuments) Reset() {
 	*x = AgentLoadedDocuments{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[14]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1320,7 +1476,7 @@ func (x *AgentLoadedDocuments) String() string {
 func (*AgentLoadedDocuments) ProtoMessage() {}
 
 func (x *AgentLoadedDocuments) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[14]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1333,7 +1489,7 @@ func (x *AgentLoadedDocuments) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentLoadedDocuments.ProtoReflect.Descriptor instead.
 func (*AgentLoadedDocuments) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{14}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AgentLoadedDocuments) GetAgentId() string {
@@ -1388,7 +1544,7 @@ type LoadedDocument struct {
 
 func (x *LoadedDocument) Reset() {
 	*x = LoadedDocument{}
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[15]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1400,7 +1556,7 @@ func (x *LoadedDocument) String() string {
 func (*LoadedDocument) ProtoMessage() {}
 
 func (x *LoadedDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[15]
+	mi := &file_workfort_hive_v1_document_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1413,7 +1569,7 @@ func (x *LoadedDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadedDocument.ProtoReflect.Descriptor instead.
 func (*LoadedDocument) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{15}
+	return file_workfort_hive_v1_document_api_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *LoadedDocument) GetDocumentId() string {
@@ -1538,7 +1694,22 @@ const file_workfort_hive_v1_document_api_proto_rawDesc = "" +
 	"\x1dListDocumentRevisionsResponse\x12G\n" +
 	"\trevisions\x18\x01 \x03(\v2).workfort.hive.v1.DocumentRevisionSummaryR\tRevisions\x12\x1f\n" +
 	"\vnext_before\x18\x02 \x01(\x05R\n" +
-	"NextBefore\"\x91\x02\n" +
+	"NextBefore\"\x95\x02\n" +
+	"\x12DocumentAttachment\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vdocument_id\x18\x02 \x01(\tR\n" +
+	"documentId\x12\x1a\n" +
+	"\bfilename\x18\x03 \x01(\tR\bfilename\x12!\n" +
+	"\fcontent_type\x18\x04 \x01(\tR\vcontentType\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x05 \x01(\x03R\tsizeBytes\x12\x16\n" +
+	"\x06sha256\x18\x06 \x01(\tR\x06sha256\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\a \x01(\tR\tcreatedBy\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"i\n" +
+	"\x1fListDocumentAttachmentsResponse\x12F\n" +
+	"\vattachments\x18\x01 \x03(\v2$.workfort.hive.v1.DocumentAttachmentR\vattachments\"\x91\x02\n" +
 	"\x1dPurgeDocumentRevisionsRequest\x12=\n" +
 	"\x06target\x18\x01 \x01(\v2%.workfort.hive.v1.DocumentPurgeTargetR\x06target\x122\n" +
 	"\x06before\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x06before\x12 \n" +
@@ -1606,50 +1777,54 @@ func file_workfort_hive_v1_document_api_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_document_api_proto_rawDescData
 }
 
-var file_workfort_hive_v1_document_api_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_workfort_hive_v1_document_api_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_workfort_hive_v1_document_api_proto_goTypes = []any{
-	(*DocumentRecord)(nil),                 // 0: workfort.hive.v1.DocumentRecord
-	(*MemorySource)(nil),                   // 1: workfort.hive.v1.MemorySource
-	(*ListDocumentsResponse)(nil),          // 2: workfort.hive.v1.ListDocumentsResponse
-	(*WriteDocumentRequest)(nil),           // 3: workfort.hive.v1.WriteDocumentRequest
-	(*SearchDocumentsResponse)(nil),        // 4: workfort.hive.v1.SearchDocumentsResponse
-	(*DocumentSearchResult)(nil),           // 5: workfort.hive.v1.DocumentSearchResult
-	(*DocumentRevisionSummary)(nil),        // 6: workfort.hive.v1.DocumentRevisionSummary
-	(*DocumentRevision)(nil),               // 7: workfort.hive.v1.DocumentRevision
-	(*ListDocumentRevisionsResponse)(nil),  // 8: workfort.hive.v1.ListDocumentRevisionsResponse
-	(*PurgeDocumentRevisionsRequest)(nil),  // 9: workfort.hive.v1.PurgeDocumentRevisionsRequest
-	(*DocumentPurgeTarget)(nil),            // 10: workfort.hive.v1.DocumentPurgeTarget
-	(*PurgeDocumentRevisionsResponse)(nil), // 11: workfort.hive.v1.PurgeDocumentRevisionsResponse
-	(*ListDeletedDocumentsResponse)(nil),   // 12: workfort.hive.v1.ListDeletedDocumentsResponse
-	(*DeletedDocument)(nil),                // 13: workfort.hive.v1.DeletedDocument
-	(*AgentLoadedDocuments)(nil),           // 14: workfort.hive.v1.AgentLoadedDocuments
-	(*LoadedDocument)(nil),                 // 15: workfort.hive.v1.LoadedDocument
-	(*timestamppb.Timestamp)(nil),          // 16: google.protobuf.Timestamp
+	(*DocumentRecord)(nil),                  // 0: workfort.hive.v1.DocumentRecord
+	(*MemorySource)(nil),                    // 1: workfort.hive.v1.MemorySource
+	(*ListDocumentsResponse)(nil),           // 2: workfort.hive.v1.ListDocumentsResponse
+	(*WriteDocumentRequest)(nil),            // 3: workfort.hive.v1.WriteDocumentRequest
+	(*SearchDocumentsResponse)(nil),         // 4: workfort.hive.v1.SearchDocumentsResponse
+	(*DocumentSearchResult)(nil),            // 5: workfort.hive.v1.DocumentSearchResult
+	(*DocumentRevisionSummary)(nil),         // 6: workfort.hive.v1.DocumentRevisionSummary
+	(*DocumentRevision)(nil),                // 7: workfort.hive.v1.DocumentRevision
+	(*ListDocumentRevisionsResponse)(nil),   // 8: workfort.hive.v1.ListDocumentRevisionsResponse
+	(*DocumentAttachment)(nil),              // 9: workfort.hive.v1.DocumentAttachment
+	(*ListDocumentAttachmentsResponse)(nil), // 10: workfort.hive.v1.ListDocumentAttachmentsResponse
+	(*PurgeDocumentRevisionsRequest)(nil),   // 11: workfort.hive.v1.PurgeDocumentRevisionsRequest
+	(*DocumentPurgeTarget)(nil),             // 12: workfort.hive.v1.DocumentPurgeTarget
+	(*PurgeDocumentRevisionsResponse)(nil),  // 13: workfort.hive.v1.PurgeDocumentRevisionsResponse
+	(*ListDeletedDocumentsResponse)(nil),    // 14: workfort.hive.v1.ListDeletedDocumentsResponse
+	(*DeletedDocument)(nil),                 // 15: workfort.hive.v1.DeletedDocument
+	(*AgentLoadedDocuments)(nil),            // 16: workfort.hive.v1.AgentLoadedDocuments
+	(*LoadedDocument)(nil),                  // 17: workfort.hive.v1.LoadedDocument
+	(*timestamppb.Timestamp)(nil),           // 18: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_document_api_proto_depIdxs = []int32{
 	1,  // 0: workfort.hive.v1.DocumentRecord.promoted_from:type_name -> workfort.hive.v1.MemorySource
-	16, // 1: workfort.hive.v1.DocumentRecord.created_at:type_name -> google.protobuf.Timestamp
-	16, // 2: workfort.hive.v1.DocumentRecord.updated_at:type_name -> google.protobuf.Timestamp
+	18, // 1: workfort.hive.v1.DocumentRecord.created_at:type_name -> google.protobuf.Timestamp
+	18, // 2: workfort.hive.v1.DocumentRecord.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: workfort.hive.v1.ListDocumentsResponse.documents:type_name -> workfort.hive.v1.DocumentRecord
 	5,  // 4: workfort.hive.v1.SearchDocumentsResponse.items:type_name -> workfort.hive.v1.DocumentSearchResult
-	16, // 5: workfort.hive.v1.DocumentSearchResult.updated_at:type_name -> google.protobuf.Timestamp
-	16, // 6: workfort.hive.v1.DocumentRevisionSummary.created_at:type_name -> google.protobuf.Timestamp
-	16, // 7: workfort.hive.v1.DocumentRevisionSummary.purged_at:type_name -> google.protobuf.Timestamp
-	16, // 8: workfort.hive.v1.DocumentRevision.created_at:type_name -> google.protobuf.Timestamp
-	16, // 9: workfort.hive.v1.DocumentRevision.purged_at:type_name -> google.protobuf.Timestamp
+	18, // 5: workfort.hive.v1.DocumentSearchResult.updated_at:type_name -> google.protobuf.Timestamp
+	18, // 6: workfort.hive.v1.DocumentRevisionSummary.created_at:type_name -> google.protobuf.Timestamp
+	18, // 7: workfort.hive.v1.DocumentRevisionSummary.purged_at:type_name -> google.protobuf.Timestamp
+	18, // 8: workfort.hive.v1.DocumentRevision.created_at:type_name -> google.protobuf.Timestamp
+	18, // 9: workfort.hive.v1.DocumentRevision.purged_at:type_name -> google.protobuf.Timestamp
 	6,  // 10: workfort.hive.v1.ListDocumentRevisionsResponse.revisions:type_name -> workfort.hive.v1.DocumentRevisionSummary
-	10, // 11: workfort.hive.v1.PurgeDocumentRevisionsRequest.target:type_name -> workfort.hive.v1.DocumentPurgeTarget
-	16, // 12: workfort.hive.v1.PurgeDocumentRevisionsRequest.before:type_name -> google.protobuf.Timestamp
-	13, // 13: workfort.hive.v1.ListDeletedDocumentsResponse.documents:type_name -> workfort.hive.v1.DeletedDocument
-	16, // 14: workfort.hive.v1.DeletedDocument.deleted_at:type_name -> google.protobuf.Timestamp
-	16, // 15: workfort.hive.v1.AgentLoadedDocuments.at:type_name -> google.protobuf.Timestamp
-	16, // 16: workfort.hive.v1.AgentLoadedDocuments.recorded_at:type_name -> google.protobuf.Timestamp
-	15, // 17: workfort.hive.v1.AgentLoadedDocuments.documents:type_name -> workfort.hive.v1.LoadedDocument
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	18, // 11: workfort.hive.v1.DocumentAttachment.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 12: workfort.hive.v1.ListDocumentAttachmentsResponse.attachments:type_name -> workfort.hive.v1.DocumentAttachment
+	12, // 13: workfort.hive.v1.PurgeDocumentRevisionsRequest.target:type_name -> workfort.hive.v1.DocumentPurgeTarget
+	18, // 14: workfort.hive.v1.PurgeDocumentRevisionsRequest.before:type_name -> google.protobuf.Timestamp
+	15, // 15: workfort.hive.v1.ListDeletedDocumentsResponse.documents:type_name -> workfort.hive.v1.DeletedDocument
+	18, // 16: workfort.hive.v1.DeletedDocument.deleted_at:type_name -> google.protobuf.Timestamp
+	18, // 17: workfort.hive.v1.AgentLoadedDocuments.at:type_name -> google.protobuf.Timestamp
+	18, // 18: workfort.hive.v1.AgentLoadedDocuments.recorded_at:type_name -> google.protobuf.Timestamp
+	17, // 19: workfort.hive.v1.AgentLoadedDocuments.documents:type_name -> workfort.hive.v1.LoadedDocument
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_document_api_proto_init() }
@@ -1658,14 +1833,14 @@ func file_workfort_hive_v1_document_api_proto_init() {
 		return
 	}
 	file_workfort_hive_v1_document_api_proto_msgTypes[3].OneofWrappers = []any{}
-	file_workfort_hive_v1_document_api_proto_msgTypes[9].OneofWrappers = []any{}
+	file_workfort_hive_v1_document_api_proto_msgTypes[11].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_document_api_proto_rawDesc), len(file_workfort_hive_v1_document_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

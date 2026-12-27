@@ -36,6 +36,12 @@ func hiveDocumentSamples() map[string]proto.Message {
 			},
 			NextBefore: 2,
 		},
+		"hive/v1/list_document_attachments_response.json": &hivev1.ListDocumentAttachmentsResponse{
+			Attachments: []*hivev1.DocumentAttachment{
+				{Id: "att_1", DocumentId: "doc_1", Filename: "diagram.png", ContentType: "image/png", SizeBytes: 5, Sha256: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", CreatedBy: "sample-dev", CreatedAt: timestamppb.New(firedAt)},
+				{Id: "att_2", DocumentId: "doc_1", Filename: "empty.txt", ContentType: "text/plain", Sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", CreatedAt: timestamppb.New(firedAt)},
+			},
+		},
 		"hive/v1/memory_counts.json": &hivev1.MemoryCounts{Levels: []*hivev1.MemoryLevelCount{
 			{Level: "org", Access: "all", Always: 2, Reference: 1},
 			{Level: "team", Access: "some", Always: 1, Owners: []*hivev1.MemoryOwnerCount{{Id: "tm_1", Always: 1}}},
@@ -74,6 +80,10 @@ func TestHiveDocumentBodies(t *testing.T) {
 		{"loaded documents", `{"AgentID":"agt_1","At":` + at + `,"RecordedAt":` + at + `,"Documents":[{"DocumentID":"doc_1","Number":1,"Kind":"role","Title":"T","HasContent":true}],"Hidden":2}`,
 			&hivev1.AgentLoadedDocuments{},
 			`{"agent_id":"agt_1","at":` + at + `,"recorded_at":` + at + `,"documents":[{"document_id":"doc_1","number":1,"kind":"role","title":"T","has_content":true}],"hidden":2}`},
+		{"attachment, size as a number", `{"id":"att_1","document_id":"doc_1","filename":"a.txt","content_type":"text/plain","size_bytes":5,"sha256":"ab","created_by":"","created_at":` + at + `}`,
+			&hivev1.DocumentAttachment{},
+			`{"id":"att_1","document_id":"doc_1","filename":"a.txt","content_type":"text/plain","size_bytes":"5","sha256":"ab","created_at":` + at + `}`},
+		{"no attachments", `{"attachments":[]}`, &hivev1.ListDocumentAttachmentsResponse{}, `{}`},
 		{"purge", `{"target":{"agent":"agt_1"},"keep_last":1,"reason":"R","dry_run":true}`,
 			&hivev1.PurgeDocumentRevisionsRequest{}, `{"target":{"agent":"agt_1"},"keep_last":1,"reason":"R","dry_run":true}`},
 		{"purge, keep_last 0 stays visible", `{"target":{"org":true},"keep_last":0}`,

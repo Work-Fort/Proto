@@ -1654,6 +1654,17 @@ pub struct SignInSettings {
 //    POST   /v1/documents/{id}/revisions/{number}/restore
 //                                                 no request body
 //                                                 -> DocumentRecord
+//    GET    /v1/documents/{id}/attachments        -> ListDocumentAttachmentsResponse
+//    POST   /v1/documents/{id}/attachments        multipart/form-data, the file in
+//                                                 the part "file"
+//                                                 -> DocumentAttachment (201)
+//    GET    /v1/documents/{id}/attachments/{att_id}
+//                                                 -> the raw bytes, not JSON, with
+//                                                 Content-Type and
+//                                                 Content-Disposition; ?inline=1
+//                                                 shows the file inline
+//    DELETE /v1/documents/{id}/attachments/{att_id}
+//                                                 no bodies (204)
 //    POST   /v1/document-revisions/purge          PurgeDocumentRevisionsRequest
 //                                                 -> PurgeDocumentRevisionsResponse
 //    GET    /v1/memory/{id}                       -> DocumentRecord
@@ -1867,6 +1878,42 @@ pub struct ListDocumentRevisionsResponse {
     /// Pass as `before` to get the next page; 0 on the last page.
     #[prost(int32, tag="2")]
     pub next_before: i32,
+}
+/// DocumentAttachment is the metadata of a file attached to a document. The
+/// bytes have their own route.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DocumentAttachment {
+    /// Opaque attachment ID ("att_...").
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Document that the file is attached to ("doc_...").
+    #[prost(string, tag="2")]
+    pub document_id: ::prost::alloc::string::String,
+    /// Sanitized base name, without a path.
+    #[prost(string, tag="3")]
+    pub filename: ::prost::alloc::string::String,
+    /// MIME type.
+    #[prost(string, tag="4")]
+    pub content_type: ::prost::alloc::string::String,
+    /// Size in bytes. A JSON string in ProtoJSON; readers accept a number.
+    #[prost(int64, tag="5")]
+    pub size_bytes: i64,
+    /// SHA-256 digest of the stored bytes, in lowercase hex.
+    #[prost(string, tag="6")]
+    pub sha256: ::prost::alloc::string::String,
+    /// Canonical actor who uploaded the file; empty when unknown.
+    #[prost(string, tag="7")]
+    pub created_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListDocumentAttachmentsResponse is the answer of GET
+/// /v1/documents/{id}/attachments.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDocumentAttachmentsResponse {
+    /// Oldest first. Left out of ProtoJSON when the document has none.
+    #[prost(message, repeated, tag="1")]
+    pub attachments: ::prost::alloc::vec::Vec<DocumentAttachment>,
 }
 /// PurgeDocumentRevisionsRequest is the body of POST
 /// /v1/document-revisions/purge. It removes the title and content of old

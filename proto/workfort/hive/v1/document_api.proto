@@ -24,6 +24,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   POST   /v1/documents/{id}/revisions/{number}/restore
 //                                                no request body
 //                                                -> DocumentRecord
+//   GET    /v1/documents/{id}/attachments        -> ListDocumentAttachmentsResponse
+//   POST   /v1/documents/{id}/attachments        multipart/form-data, the file in
+//                                                the part "file"
+//                                                -> DocumentAttachment (201)
+//   GET    /v1/documents/{id}/attachments/{att_id}
+//                                                -> the raw bytes, not JSON, with
+//                                                Content-Type and
+//                                                Content-Disposition; ?inline=1
+//                                                shows the file inline
+//   DELETE /v1/documents/{id}/attachments/{att_id}
+//                                                no bodies (204)
 //   POST   /v1/document-revisions/purge          PurgeDocumentRevisionsRequest
 //                                                -> PurgeDocumentRevisionsResponse
 //   GET    /v1/memory/{id}                       -> DocumentRecord
@@ -180,6 +191,33 @@ message ListDocumentRevisionsResponse {
   repeated DocumentRevisionSummary revisions = 1 [json_name = "Revisions"];
   // Pass as `before` to get the next page; 0 on the last page.
   int32 next_before = 2 [json_name = "NextBefore"];
+}
+
+// DocumentAttachment is the metadata of a file attached to a document. The
+// bytes have their own route.
+message DocumentAttachment {
+  // Opaque attachment ID ("att_...").
+  string id = 1;
+  // Document that the file is attached to ("doc_...").
+  string document_id = 2;
+  // Sanitized base name, without a path.
+  string filename = 3;
+  // MIME type.
+  string content_type = 4;
+  // Size in bytes. A JSON string in ProtoJSON; readers accept a number.
+  int64 size_bytes = 5;
+  // SHA-256 digest of the stored bytes, in lowercase hex.
+  string sha256 = 6;
+  // Canonical actor who uploaded the file; empty when unknown.
+  string created_by = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// ListDocumentAttachmentsResponse is the answer of GET
+// /v1/documents/{id}/attachments.
+message ListDocumentAttachmentsResponse {
+  // Oldest first. Left out of ProtoJSON when the document has none.
+  repeated DocumentAttachment attachments = 1;
 }
 
 // PurgeDocumentRevisionsRequest is the body of POST
