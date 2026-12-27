@@ -1,0 +1,1 @@
+{"error":{"code":"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION","message":"lease generation 7 is not current","device_id":"rdev_1","lease_id":"l1","lease_generation":"7"}}

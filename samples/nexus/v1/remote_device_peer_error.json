@@ -1,0 +1,1 @@
+{"code":"REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH","message":"vm-1 was restarted","device_id":"rdev_1","lease_id":"l1","lease_generation":"7","vm_id":"vm-1","vm_instance_id":"run-1"}

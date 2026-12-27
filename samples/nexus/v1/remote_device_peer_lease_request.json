@@ -1,0 +1,1 @@
+{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"request":{"vm_id":"vm-1","ttl_sec":3600},"oidc_authorization":"Bearer example"}
