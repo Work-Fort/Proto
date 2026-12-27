@@ -571,6 +571,14 @@ impl BrowserCheckState {
 //      registered ceremony origin. That call answers with the error type of its
 //      own API.
 //
+// Pylon can only compare with the app shell's host if it knows it. While
+// public_url is unset, Pylon refuses to create or update a ceremony origin with
+// public_url_required. The one exception is an install with built-in local
+// sign-in that knows the app shell's origin from another trusted setting, never
+// from a request: it compares with that one instead, and skips no check. As long
+// as a ceremony origin is registered, the last trusted app shell origin can't be
+// removed: a PATCH /api/admin/settings that would do so gets 409 with AdminError.
+//
 // Error codes
 // -----------
 // Errors carry CeremonyOriginError with one of these codes (open strings, more
@@ -584,6 +592,8 @@ impl BrowserCheckState {
 //    not_found                404   no ceremony origin with this ID
 //    ceremony_origin_exists   409   a ceremony origin with this ID exists
 //    origin_conflict          409   the host is in use; see "Isolation"
+//    public_url_required      409   the app shell's host isn't known; see
+//                                   "Isolation"
 //    stale_revision           409   expected_revision isn't the current revision
 
 /// CeremonyOrigin is one registered origin.
@@ -667,6 +677,10 @@ pub struct UpdateCeremonyOriginResponse {
 }
 /// DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
 /// is in the path. Requests that are bound to it stop working.
+///
+/// It is a JSON body, although the method is DELETE. Without a body, for
+/// example because a proxy dropped it, expected_revision is missing: Pylon answers
+/// stale_revision and deletes nothing.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteCeremonyOriginRequest {
     /// As in UpdateCeremonyOriginRequest. Required. A JSON string in ProtoJSON.
@@ -2925,7 +2939,9 @@ pub struct PatchSettingsRequest {
     #[prost(string, optional, tag="5")]
     pub app_domain: ::core::option::Option<::prost::alloc::string::String>,
     /// See Settings.public_url. Super admins only, unless it repeats the stored
-    /// value. "" removes it, which Pylon refuses while app_domain is set.
+    /// value. "" removes it, which Pylon refuses while app_domain is set, and while
+    /// a ceremony origin is registered that needs it (ceremony_origin.proto,
+    /// "Isolation").
     #[prost(string, optional, tag="6")]
     pub public_url: ::core::option::Option<::prost::alloc::string::String>,
 }

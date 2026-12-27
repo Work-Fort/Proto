@@ -145,7 +145,7 @@ export type CeremonyBinding = Message<"workfort.flow.v1.CeremonyBinding"> & {
 
   /**
    * Opaque revision of that gate, set by Flow: it changes whenever the item
-   * enters the gate again or the subject of the gate changes.
+   * enters the gate again, or the subject of the gate or what it expects changes.
    *
    * @generated from field: string linked_gate_revision = 16;
    */
@@ -262,7 +262,8 @@ export type CeremonyRequest = Message<"workfort.flow.v1.CeremonyRequest"> & {
   handoff?: CeremonyHandoff | undefined;
 
   /**
-   * The claim that won. Unset until there is one.
+   * The claim that won. Unset until there is one. Says what happened, and never
+   * permits a dispatch by itself; see "Dispatch" at the top of this file.
    *
    * @generated from field: workfort.flow.v1.CeremonyClaim claim = 7;
    */
@@ -404,12 +405,16 @@ export const CeremonyReceiptSchema: GenMessage<CeremonyReceipt> = /*@__PURE__*/
  * sign-in. An answer that got lost can't be sent again safely: look for the
  * request in GET /v1/ceremonies first. A second one is a separate ceremony.
  *
+ * Flow accepts the combination only as described in "What may be asked for" at
+ * the top of this file. It checks the registrations first.
+ *
  * @generated from message workfort.flow.v1.CreateCeremonyRequest
  */
 export type CreateCeremonyRequest = Message<"workfort.flow.v1.CreateCeremonyRequest"> & {
   /**
    * workfort.pylon.v1.CeremonyOrigin.id. Required. STALE_REGISTRATION when
-   * Pylon has no such origin.
+   * Pylon has no such origin, ORIGIN_MISMATCH when it has but the origin isn't
+   * allowed here.
    *
    * @generated from field: string ceremony_origin_id = 1;
    */
@@ -468,8 +473,9 @@ export type CreateCeremonyRequest = Message<"workfort.flow.v1.CreateCeremonyRequ
   ttl?: Duration | undefined;
 
   /**
-   * Gate that waits for the ceremony. Set all three or none. BINDING_MISMATCH
-   * when the item isn't at that gate or the revision isn't the current one.
+   * Gate that waits for the ceremony. Set all three or none. The caller needs the
+   * right to link it. BINDING_MISMATCH when the item isn't at that gate, the
+   * revision isn't the current one or the gate expects something else.
    *
    * @generated from field: string linked_work_item_id = 9;
    */
@@ -548,10 +554,12 @@ export const CancelCeremonyRequestSchema: GenMessage<CancelCeremonyRequest> = /*
  * bound delivery service sends it, after it has checked the hardware key for
  * this very request, and immediately before it dispatches the action.
  *
- * In one atomic step, Flow checks the service, the operator, the digest, the
- * origin (live from Pylon), the time and state PENDING, and records the claim.
- * Every other claim gets CLAIM_CONFLICT, also the same one sent again: read
- * GET /v1/ceremonies/{id} to see who won.
+ * Flow reads the origin live from Pylon. Then, in one atomic step of its own, it
+ * checks the service, the operator, the digest, the current binding, the time and
+ * state PENDING, and records the claim. This isn't a lock on Pylon; see "Current
+ * bindings" and "Dispatch" at the top of this file. Every other claim gets
+ * CLAIM_CONFLICT, also the same one sent again: read GET /v1/ceremonies/{id} to
+ * see who won.
  *
  * All fields are required.
  *
@@ -648,7 +656,8 @@ export const ClaimCeremonyRequestSchema: GenMessage<ClaimCeremonyRequest> = /*@_
  * FAILED before a claim ends the request and authorizes no dispatch. Its
  * error_code is one of PRF_UNSUPPORTED, CANCELLED, WRONG_KEY, BINDING_MISMATCH
  * and ORIGIN_MISMATCH. FAILED after a claim needs the recipient's word that it
- * installed nothing; without it, the outcome is UNKNOWN_OUTCOME.
+ * installed nothing, or the service's own certainty that it never started to
+ * dispatch (DELIVERY_FAILED); without either, the outcome is UNKNOWN_OUTCOME.
  *
  * Flow refuses every new receipt after expires_at (EXPIRED): the request is then
  * EXPIRED, or UNKNOWN_OUTCOME if it was claimed. A READY receipt whose binding is
@@ -899,7 +908,8 @@ export enum CeremonyErrorCode {
   UNAUTHORIZED_OPERATOR = 12,
 
   /**
-   * Delivery failed and the recipient confirmed that it installed nothing.
+   * Delivery failed and it is certain that nothing was installed: the recipient
+   * confirmed it, or the delivery service never started to dispatch.
    *
    * @generated from enum value: CEREMONY_ERROR_CODE_DELIVERY_FAILED = 13;
    */

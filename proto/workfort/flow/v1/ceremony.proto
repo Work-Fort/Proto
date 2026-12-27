@@ -34,7 +34,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // Who may call
 // ------------
 //   - Create: a caller with the right to ask for the action. A linked gate or
-//     work item isn't needed, so an operator can start one directly.
+//     work item isn't needed, so an operator can start one directly. Linking a
+//     gate takes a right of its own for that gate: neither reading the work item
+//     nor asking for the action is enough.
 //   - Read: the requester, the intended operator, the bound delivery service
 //     and whoever else Flow's policy allows. Lists, counts
 //     (ActionSummary.ceremony_count) and stream frames (CeremonyStatusChanged)
@@ -45,19 +47,43 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //     exactly CeremonyBinding.delivery_service_id, with a right that names this
 //     capability. No wildcard, agent or bootstrap right is enough.
 //
+// What may be asked for
+// ---------------------
+// That each part is registered isn't enough: the parts must belong together.
+// Flow decides that from its own records, never from the request:
+//
+//   - A linked gate has an expectation that Flow keeps: the action, target_node_id
+//     and recipient_id, the source_revision_digest, and the profile that may
+//     carry it out, which is the operators, the delivery service and the ceremony
+//     origin. The request must match all of it exactly. The right gate at the
+//     right revision doesn't allow another action, recipient or source, not even
+//     one that the caller could ask for without the gate. A gate without an
+//     expectation can't be linked.
+//   - Every request, linked or direct, must also match the registered policy for
+//     the action at that recipient: which delivery service, ceremony origin and
+//     operators it allows. An origin that is registered in Pylon isn't allowed for
+//     every recipient or delivery service. Without a policy, nothing is allowed.
+//
+// A difference in the origin gets ORIGIN_MISMATCH, in the operator
+// UNAUTHORIZED_OPERATOR, and in anything else BINDING_MISMATCH. Flow checks this
+// on create and again on claim and on a READY receipt.
+//
 // Order of events
 // ---------------
 //   1. Create. Flow resolves the operator to exactly one person, reads the
-//      ceremony origin from Pylon and stores the immutable CeremonyBinding with
-//      its subject_digest. Only then does it answer with a CeremonyHandoff.
+//      ceremony origin from Pylon, checks what may be asked for and stores the
+//      immutable CeremonyBinding with its subject_digest. Only then does it answer
+//      with a CeremonyHandoff.
 //   2. The app shell (Scope) opens the ceremony origin; see CeremonyHandoff.
 //   3. The delivery service reads the request, runs the ceremony on its origin
 //      and checks the operator and the hardware key.
 //   4. Claim, after that check and immediately before dispatch. The delivery
-//      service dispatches only after a 200 for its own claim.
-//   5. The recipient installs the action once per request_id, whatever it is
-//      sent again.
-//   6. Receipt. READY unblocks the linked gate, once.
+//      service dispatches only after a 200 for its own claim, at most once, and
+//      only after the checks under "Dispatch".
+//   5. The recipient checks the delivery itself and installs the action once per
+//      request_id, whatever it is sent again; see "Dispatch".
+//   6. Receipt. In one atomic step, READY is recorded and unblocks the linked
+//      gate, once.
 //
 // States
 // ------
@@ -68,8 +94,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   PENDING      FAILED           a receipt for a ceremony that failed before a
 //                                 claim, or a binding that is no longer current
 //   IN_PROGRESS  READY            a receipt of the winning claim
-//   IN_PROGRESS  FAILED           a receipt of the winning claim: the recipient
-//                                 confirmed that it installed nothing
+//   IN_PROGRESS  FAILED           a receipt of the winning claim: it is certain
+//                                 that nothing was installed
 //   IN_PROGRESS  UNKNOWN_OUTCOME  a receipt of the winning claim that can't tell,
 //                                 the time ran out (expires_at), or a binding
 //                                 that is no longer current
@@ -86,19 +112,50 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // ----------------
 // A binding is current while its ceremony origin is still registered in Pylon
 // with the same revision, the recipient's key and the delivery service are still
-// the registered ones, and the linked gate, if any, is still at the same
-// revision. Flow checks this on create, on claim and on a READY receipt. It
-// reads the origin live, from Pylon's authenticated GET /api/services
-// (ServiceList.ceremony_origins), and never from a cache, a browser or the
-// caller. If Pylon can't be reached, Flow answers 503 and nothing changes.
+// the registered ones, the linked gate, if any, is still at the same revision,
+// and everything under "What may be asked for" still holds. Flow checks this on
+// create, on claim and on a READY receipt. It reads the origin live, from Pylon's
+// authenticated GET /api/services (ServiceList.ceremony_origins), and never from
+// a cache, a browser or the caller. If Pylon can't be reached, Flow answers 503
+// and nothing changes.
+//
+// The atomic steps are atomic in Flow only. They lock nothing in Pylon, at the
+// delivery service or at the recipient: a registration can change right after
+// Flow read it, also between a claim and its answer. That is why the delivery
+// service and the recipient check again.
+//
+// Dispatch
+// --------
+// A claim that won isn't a lasting permission to dispatch. Immediately before it
+// dispatches, however the service learned that it won, it checks that:
+//
+//   - it knows for certain that no dispatch of this request has started, from a
+//     record that it writes durably before it starts one;
+//   - expires_at hasn't passed;
+//   - the ceremony origin still has the bound revision, read live from Pylon;
+//   - the recipient, its key and node are still the bound ones, and the service
+//     and the operator may still carry out this action there.
+//
+// If one of the last three fails, or can't be checked, it doesn't dispatch. It
+// then reports FAILED with DELIVERY_FAILED, because nothing was dispatched. Once
+// expires_at has passed, that comes too late: the request is UNKNOWN_OUTCOME.
+// The linked gate stays blocked either way.
+//
+// The recipient relies on nobody else's check. It refuses a delivery, also the
+// first one for a request_id, and installs nothing if expires_at has passed, if
+// target_node_id or recipient_id isn't its own, if recipient_key_fingerprint
+// isn't that of its current key, or if it has seen the request_id before.
 //
 // Lost answers
 // ------------
 // A caller that got no answer reads GET /v1/ceremonies/{id} and never assumes
-// one. After a claim: state IN_PROGRESS with the caller's own claim_id means
-// that it won. If the delivery service can't tell whether it already dispatched,
-// it doesn't dispatch again and reports UNKNOWN_OUTCOME. A receipt can be sent
-// again unchanged; see RecordCeremonyReceiptRequest.idempotency_key.
+// one. After a claim: state IN_PROGRESS with the caller's own claim_id says that
+// it won back then. That is history, not a new permission: the service dispatches
+// only if all checks under "Dispatch" pass now. If it can't tell whether a
+// dispatch started, it never dispatches again: it asks the recipient what it has
+// installed for the request_id, and reports UNKNOWN_OUTCOME if that doesn't
+// settle it. A receipt can be sent again unchanged; see
+// RecordCeremonyReceiptRequest.idempotency_key.
 //
 // Refusals
 // --------
@@ -107,7 +164,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // refused call changes nothing, except that a request found to be expired or no
 // longer current moves on as listed under "States".
 //
-// 409 and 403 have a CeremonyError body:
+// 409 and 403 have a CeremonyError body, except that a caller who may not ask for
+// the action, link the gate or cancel gets a 403 with a Problem body:
 //
 //   code                  HTTP  meaning
 //   UNAUTHORIZED_SERVICE  403   the caller isn't the bound delivery service or
@@ -115,10 +173,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   UNAUTHORIZED_OPERATOR 403   the operator isn't exactly one person of a
 //                               trusted issuer who may confirm the action, or
 //                               isn't the bound one
-//   BINDING_MISMATCH      409   a field differs from the binding, or the linked
-//                               gate is no longer at the bound revision
+//   BINDING_MISMATCH      409   a field differs from the binding, from what the
+//                               linked gate expects or from what the policy
+//                               allows, or the linked gate is no longer at the
+//                               bound revision
 //   ORIGIN_MISMATCH       409   the origin or RP ID of the ceremony isn't the
-//                               registered one
+//                               registered one, or the origin is registered but
+//                               not allowed for this gate, recipient or delivery
+//                               service
 //   STALE_REGISTRATION    409   the ceremony origin or the recipient isn't
 //                               registered, or a registration or key changed
 //   EXPIRED               409   the time ran out, also when Flow has already
@@ -132,8 +194,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // Other refusals have a workfort.common.v1.Problem body: 400 for a missing or
 // malformed field, 401, 404 and 503. Unlike most readers, Flow refuses a request
 // body with a key it doesn't know (400), so that nothing secret or free-form is
-// accepted by accident. Such a Problem names the key and never repeats its
-// value: ProblemError.value stays unset.
+// accepted by accident. Such a Problem is generic: title and status only. It
+// repeats neither the key nor its value, because both are text that the caller
+// chose, and Flow doesn't log them either.
 //
 // Subject digest
 // --------------
@@ -212,7 +275,8 @@ enum CeremonyErrorCode {
   CEREMONY_ERROR_CODE_STALE_REGISTRATION = 10;
   CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE = 11;
   CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR = 12;
-  // Delivery failed and the recipient confirmed that it installed nothing.
+  // Delivery failed and it is certain that nothing was installed: the recipient
+  // confirmed it, or the delivery service never started to dispatch.
   CEREMONY_ERROR_CODE_DELIVERY_FAILED = 13;
   // Nobody can tell whether the action was installed. Goes with state
   // UNKNOWN_OUTCOME.
@@ -268,7 +332,7 @@ message CeremonyBinding {
   // Gate step of that work item.
   string linked_gate_step_id = 15;
   // Opaque revision of that gate, set by Flow: it changes whenever the item
-  // enters the gate again or the subject of the gate changes.
+  // enters the gate again, or the subject of the gate or what it expects changes.
   string linked_gate_revision = 16;
 }
 
@@ -317,7 +381,8 @@ message CeremonyRequest {
   workfort.common.v1.ActorRef requester = 5;
   // Set while state is PENDING only.
   CeremonyHandoff handoff = 6;
-  // The claim that won. Unset until there is one.
+  // The claim that won. Unset until there is one. Says what happened, and never
+  // permits a dispatch by itself; see "Dispatch" at the top of this file.
   CeremonyClaim claim = 7;
   // The recorded receipt. Unset until there is one, so also when Flow itself
   // ended the ceremony.
@@ -363,9 +428,13 @@ message CeremonyReceipt {
 // purpose: Flow takes them from the registrations. The requester comes from the
 // sign-in. An answer that got lost can't be sent again safely: look for the
 // request in GET /v1/ceremonies first. A second one is a separate ceremony.
+//
+// Flow accepts the combination only as described in "What may be asked for" at
+// the top of this file. It checks the registrations first.
 message CreateCeremonyRequest {
   // workfort.pylon.v1.CeremonyOrigin.id. Required. STALE_REGISTRATION when
-  // Pylon has no such origin.
+  // Pylon has no such origin, ORIGIN_MISMATCH when it has but the origin isn't
+  // allowed here.
   string ceremony_origin_id = 1;
   // Required.
   string target_node_id = 2;
@@ -385,8 +454,9 @@ message CreateCeremonyRequest {
   // How long the request may live. Optional: Flow has a default, and shortens a
   // longer one to its own limit. The answer has the deadline.
   google.protobuf.Duration ttl = 8;
-  // Gate that waits for the ceremony. Set all three or none. BINDING_MISMATCH
-  // when the item isn't at that gate or the revision isn't the current one.
+  // Gate that waits for the ceremony. Set all three or none. The caller needs the
+  // right to link it. BINDING_MISMATCH when the item isn't at that gate, the
+  // revision isn't the current one or the gate expects something else.
   string linked_work_item_id = 9;
   string linked_gate_step_id = 10;
   string linked_gate_revision = 11;
@@ -412,10 +482,12 @@ message CancelCeremonyRequest {
 // bound delivery service sends it, after it has checked the hardware key for
 // this very request, and immediately before it dispatches the action.
 //
-// In one atomic step, Flow checks the service, the operator, the digest, the
-// origin (live from Pylon), the time and state PENDING, and records the claim.
-// Every other claim gets CLAIM_CONFLICT, also the same one sent again: read
-// GET /v1/ceremonies/{id} to see who won.
+// Flow reads the origin live from Pylon. Then, in one atomic step of its own, it
+// checks the service, the operator, the digest, the current binding, the time and
+// state PENDING, and records the claim. This isn't a lock on Pylon; see "Current
+// bindings" and "Dispatch" at the top of this file. Every other claim gets
+// CLAIM_CONFLICT, also the same one sent again: read GET /v1/ceremonies/{id} to
+// see who won.
 //
 // All fields are required.
 message ClaimCeremonyRequest {
@@ -459,7 +531,8 @@ message ClaimCeremonyRequest {
 // FAILED before a claim ends the request and authorizes no dispatch. Its
 // error_code is one of PRF_UNSUPPORTED, CANCELLED, WRONG_KEY, BINDING_MISMATCH
 // and ORIGIN_MISMATCH. FAILED after a claim needs the recipient's word that it
-// installed nothing; without it, the outcome is UNKNOWN_OUTCOME.
+// installed nothing, or the service's own certainty that it never started to
+// dispatch (DELIVERY_FAILED); without either, the outcome is UNKNOWN_OUTCOME.
 //
 // Flow refuses every new receipt after expires_at (EXPIRED): the request is then
 // EXPIRED, or UNKNOWN_OUTCOME if it was claimed. A READY receipt whose binding is

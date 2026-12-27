@@ -295,6 +295,11 @@ func TestCeremonyVectors(t *testing.T) {
 		"ceremony-ready-binding-changed", "ceremony-recipient-unready", "ceremony-receipt-contradicts-itself",
 		"ceremony-unknown-outcome", "ceremony-unknown-keys-refused", "ceremony-no-other-evidence", "ceremony-visibility",
 		"ceremony-status-after-restart",
+		// The review of what a request may ask for, and of lost claims.
+		"ceremony-gate-other-action", "ceremony-gate-link-right", "ceremony-origin-not-allowed", "ceremony-direct-not-allowed",
+		"ceremony-policy-changed-before-claim", "ceremony-policy-changed-before-ready",
+		"ceremony-claim-answer-lost-registration-changed", "ceremony-claim-answer-lost-expired",
+		"ceremony-recipient-checks-delivery",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
@@ -335,7 +340,7 @@ func (run *ceremonyRun) check(t *testing.T, i int, s contractStep) {
 			t.Errorf("step %d: %s has status %d, want %d", i, code, s.Expect.HTTPStatus, want)
 		}
 	case *commonv1.Problem:
-		if !slices.Contains([]int{400, 401, 404, 503}, s.Expect.HTTPStatus) || int(r.GetStatus()) != s.Expect.HTTPStatus {
+		if !slices.Contains([]int{400, 401, 403, 404, 503}, s.Expect.HTTPStatus) || int(r.GetStatus()) != s.Expect.HTTPStatus {
 			t.Errorf("step %d: a Problem with status %d", i, s.Expect.HTTPStatus)
 		}
 	default:
@@ -349,6 +354,10 @@ func (run *ceremonyRun) check(t *testing.T, i int, s contractStep) {
 			"receipt": &flowv1.RecordCeremonyReceiptRequest{}}[verb]
 		if s.Expect.HTTPStatus != 400 || m == nil || protojson.Unmarshal(s.Request, m) == nil {
 			t.Errorf("step %d: a body without a type must have an unknown key and get 400", i)
+		}
+		// Neither the key nor its value comes back, so the answer is generic.
+		if !proto.Equal(body, &commonv1.Problem{Title: "Bad Request", Status: 400}) {
+			t.Errorf("step %d: an unknown key gets %v", i, body)
 		}
 		return
 	}
@@ -385,7 +394,7 @@ func (run *ceremonyRun) check(t *testing.T, i int, s contractStep) {
 			if r.GetOperatorIssuer() == agentIssuer {
 				refused(errOperator)
 			}
-			refused(errNone, errOperator, errStale, errBinding)
+			refused(errNone, errOperator, errStale, errBinding, errOrigin)
 			if answer == nil {
 				return
 			}
@@ -425,7 +434,7 @@ func (run *ceremonyRun) check(t *testing.T, i int, s contractStep) {
 			} else if r.GetOrigin() != "https://keys.fort.example" || r.GetRpId() != "keys.fort.example" {
 				refused(errOrigin)
 			} else if run.event {
-				refused(errNone, errStale, errBinding, errExpired)
+				refused(errNone, errStale, errBinding, errOrigin, errOperator, errExpired)
 			} else {
 				refused(errNone)
 			}
@@ -462,7 +471,7 @@ func (run *ceremonyRun) check(t *testing.T, i int, s contractStep) {
 				state == cerPending && r.GetOutcome() != cerFailed {
 				refused(errClaim)
 			} else if run.event {
-				refused(errNone, errStale, errBinding, errExpired)
+				refused(errNone, errStale, errBinding, errOrigin, errOperator, errExpired)
 			} else {
 				refused(errNone)
 			}

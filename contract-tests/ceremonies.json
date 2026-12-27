@@ -80,7 +80,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -436,7 +437,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -625,7 +627,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -787,7 +790,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -949,7 +953,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1110,7 +1115,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1303,7 +1309,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1450,7 +1457,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1644,7 +1652,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1873,7 +1882,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -1993,7 +2003,7 @@
         },
         {
           "kind": "event",
-          "description": "service-delivery loses the answer before it dispatched."
+          "description": "The answer to the claim gets lost. service-delivery has no record that a dispatch started."
         },
         {
           "kind": "call",
@@ -2038,8 +2048,9 @@
               "updated_at": "2026-12-27T09:02:00Z"
             },
             "effects": [
-              "The claim is its own, and it knows that it hasn't dispatched: it dispatches cer_1 once.",
-              "If it couldn't tell, it would report UNKNOWN_OUTCOME instead."
+              "The claim is its own, but that is history: it permits no dispatch by itself.",
+              "It has no record of a dispatch, and the deadline, the registrations and its own right pass its checks now: it dispatches cer_1 once.",
+              "If it couldn't tell whether a dispatch started, it would never dispatch again: it would ask rcp-1, and report UNKNOWN_OUTCOME if that doesn't settle it."
             ]
           }
         },
@@ -2053,6 +2064,792 @@
       ]
     },
     {
+      "id": "ceremony-claim-answer-lost-registration-changed",
+      "title": "A claim that won permits no dispatch after the registration changed",
+      "services": [
+        "flow",
+        "pylon",
+        "delivery-service"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/claim",
+          "request_type": "workfort.flow.v1.ClaimCeremonyRequest",
+          "request": {
+            "request_id": "cer_1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ceremony_origin_id": "keys",
+            "ceremony_registration_revision": "7",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The answer to the claim gets lost. service-delivery has no record that a dispatch started."
+        },
+        {
+          "kind": "event",
+          "description": "A super admin moves the origin keys in Pylon to https://keys2.fort.example: revision 8.",
+          "effects": [
+            "Flow's claim didn't lock Pylon, so this succeeds."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            },
+            "effects": [
+              "The claim is its own, but that is history: it permits no dispatch by itself."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys2.fort.example",
+                  "rp_id": "keys2.fort.example",
+                  "revision": "8",
+                  "created_at": "2026-12-20T09:00:00Z",
+                  "updated_at": "2026-12-27T09:02:30Z"
+                }
+              ]
+            },
+            "effects": [
+              "service-delivery sees revision 8 instead of 7 and doesn't dispatch.",
+              "rcp-1 installs nothing."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/receipt",
+          "request_type": "workfort.flow.v1.RecordCeremonyReceiptRequest",
+          "request": {
+            "request_id": "cer_1",
+            "idempotency_key": "rcp-key-1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "outcome": "CEREMONY_STATE_FAILED",
+            "error_code": "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+            "recipient_id": "rcp-1"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_FAILED",
+              "error_code": "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "receipt": {
+                "request_id": "cer_1",
+                "claim_id": "clm_1",
+                "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+                "outcome": "CEREMONY_STATE_FAILED",
+                "error_code": "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+                "recipient_id": "rcp-1",
+                "recorded_at": "2026-12-27T09:03:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:03:00Z"
+            },
+            "effects": [
+              "It never dispatched, so it is certain that nothing was installed."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_FAILED",
+              "error_code": "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "receipt": {
+                "request_id": "cer_1",
+                "claim_id": "clm_1",
+                "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+                "outcome": "CEREMONY_STATE_FAILED",
+                "error_code": "CEREMONY_ERROR_CODE_DELIVERY_FAILED",
+                "recipient_id": "rcp-1",
+                "recorded_at": "2026-12-27T09:03:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:03:00Z"
+            },
+            "effects": [
+              "The gate of wi_1 stays blocked."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-claim-answer-lost-expired",
+      "title": "A claim that won permits no dispatch after the deadline",
+      "services": [
+        "flow",
+        "delivery-service"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/claim",
+          "request_type": "workfort.flow.v1.ClaimCeremonyRequest",
+          "request": {
+            "request_id": "cer_1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ceremony_origin_id": "keys",
+            "ceremony_registration_revision": "7",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The answer to the claim gets lost. service-delivery has no record that a dispatch started."
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            },
+            "effects": [
+              "The claim is its own, but that is history: it permits no dispatch by itself."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Flow's clock and that of service-delivery pass 2026-12-27T09:10:00Z before the dispatch.",
+          "effects": [
+            "service-delivery checks the deadline immediately before the dispatch, and doesn't dispatch.",
+            "rcp-1 installs nothing."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_UNKNOWN_OUTCOME",
+              "error_code": "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:10:00Z"
+            },
+            "effects": [
+              "The gate of wi_1 stays blocked."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-recipient-checks-delivery",
+      "title": "The recipient refuses a wrong or late delivery, also the first one",
+      "services": [
+        "delivery-service"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/claim",
+          "request_type": "workfort.flow.v1.ClaimCeremonyRequest",
+          "request": {
+            "request_id": "cer_1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ceremony_origin_id": "keys",
+            "ceremony_registration_revision": "7",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "A delivery of cer_1 for node-2 reaches rcp-1. It is the first one.",
+          "effects": [
+            "rcp-1 installs nothing."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "A delivery of cer_1 for rcp-2 reaches rcp-1.",
+          "effects": [
+            "rcp-1 installs nothing."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "A delivery of cer_1 with the fingerprint of a key that rcp-1 has replaced reaches rcp-1.",
+          "effects": [
+            "rcp-1 installs nothing."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "The right delivery of cer_1 reaches rcp-1 for the first time after 2026-12-27T09:10:00Z.",
+          "effects": [
+            "rcp-1 installs nothing."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_UNKNOWN_OUTCOME",
+              "error_code": "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:10:00Z"
+            },
+            "effects": [
+              "The gate of wi_1 stays blocked."
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "ceremony-stale-discovery",
       "title": "An app shell with another revision doesn't open the ceremony",
       "services": [
@@ -2062,7 +2859,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2167,7 +2965,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2241,7 +3040,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2388,7 +3188,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2555,7 +3356,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2698,7 +3500,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -2864,6 +3667,740 @@
       ]
     },
     {
+      "id": "ceremony-gate-other-action",
+      "title": "The right gate at the right revision doesn't allow another action or source",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service.",
+        "The policy also allows rotate-credentials for rcp-1, with any source revision, and install-credentials for the registered recipient rcp-2 on node-1, both with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "rotate-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_BINDING_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created.",
+              "The gate of wi_1 stays blocked, and nothing is linked to it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:50919c96385c1a465fc966bf20ed78abd9fafa24db41ee721ae33e59e7a03913",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_BINDING_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created.",
+              "The gate of wi_1 stays blocked, and nothing is linked to it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-2",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_BINDING_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created.",
+              "The gate of wi_1 stays blocked, and nothing is linked to it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "rotate-credentials",
+            "source_revision_digest": "sha256:50919c96385c1a465fc966bf20ed78abd9fafa24db41ee721ae33e59e7a03913",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_3",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "rotate-credentials",
+                "source_revision_digest": "sha256:50919c96385c1a465fc966bf20ed78abd9fafa24db41ee721ae33e59e7a03913",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z"
+              },
+              "subject_digest": "v1:sha256:f2a11f7a3679fcf7bb62a6617cc5c6d10ee4302772126904f74c39187657a1a4",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_3",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            },
+            "effects": [
+              "Permitted on its own, and linked to no gate."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-gate-link-right",
+      "title": "Linking a gate takes the right to link that gate",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service.",
+        "person-3 may read wi_1 and may ask for install-credentials, but may not link its gate."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-3",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.Problem",
+            "response": {
+              "title": "Forbidden",
+              "status": 403
+            },
+            "effects": [
+              "No ceremony is created.",
+              "The gate of wi_1 stays blocked, and nothing is linked to it."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-not-allowed",
+      "title": "A registered origin isn't allowed for every recipient and delivery service",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service.",
+        "Pylon also has the ceremony origin more: https://more.fort.example, RP ID more.fort.example, revision 5. No gate and no policy allows it for rcp-1 or service-delivery."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-20T09:00:00Z",
+                  "updated_at": "2026-12-20T09:00:00Z"
+                },
+                {
+                  "id": "more",
+                  "origin": "https://more.fort.example",
+                  "rp_id": "more.fort.example",
+                  "revision": "5",
+                  "created_at": "2026-12-19T09:00:00Z",
+                  "updated_at": "2026-12-19T09:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "more",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created and no handoff given.",
+              "The gate of wi_1 stays blocked, and nothing is linked to it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "more",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH"
+            },
+            "effects": [
+              "The same without a gate."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-direct-not-allowed",
+      "title": "A direct request needs a policy that allows the action at the recipient",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service.",
+        "Recipient rcp-2 on node-1 is registered too. No policy allows erase-credentials, or anything for rcp-2."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "erase-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_BINDING_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-2",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_BINDING_MISMATCH"
+            },
+            "effects": [
+              "No ceremony is created."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-policy-changed-before-claim",
+      "title": "What is allowed is checked again on claim",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "An administrator changes the policy: the origin keys is no longer allowed for rcp-1. The registrations and the gate stay the same."
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/claim",
+          "request_type": "workfort.flow.v1.ClaimCeremonyRequest",
+          "request": {
+            "request_id": "cer_1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ceremony_origin_id": "keys",
+            "ceremony_registration_revision": "7",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_FAILED",
+              "error_code": "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            },
+            "effects": [
+              "The gate of wi_1 stays blocked."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-policy-changed-before-ready",
+      "title": "What is allowed is checked again on READY",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
+        "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
+        "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2",
+          "route": "POST /v1/ceremonies",
+          "request_type": "workfort.flow.v1.CreateCeremonyRequest",
+          "request": {
+            "ceremony_origin_id": "keys",
+            "target_node_id": "node-1",
+            "recipient_id": "rcp-1",
+            "action": "install-credentials",
+            "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ttl": "600s",
+            "linked_work_item_id": "wi_1",
+            "linked_gate_step_id": "stp_unlock",
+            "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_PENDING",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "handoff": {
+                "transaction_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/claim",
+          "request_type": "workfort.flow.v1.ClaimCeremonyRequest",
+          "request": {
+            "request_id": "cer_1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "operator_issuer": "https://id.example.com",
+            "operator_subject": "248289761001",
+            "ceremony_origin_id": "keys",
+            "ceremony_registration_revision": "7",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_IN_PROGRESS",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:02:00Z"
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "An administrator changes the policy: the origin keys is no longer allowed for rcp-1. The registrations and the gate stay the same."
+        },
+        {
+          "kind": "call",
+          "caller": "service-delivery",
+          "route": "POST /v1/ceremonies/cer_1/receipt",
+          "request_type": "workfort.flow.v1.RecordCeremonyReceiptRequest",
+          "request": {
+            "request_id": "cer_1",
+            "idempotency_key": "rcp-key-1",
+            "claim_id": "clm_1",
+            "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+            "outcome": "CEREMONY_STATE_READY",
+            "recipient_id": "rcp-1",
+            "installed_revision": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.flow.v1.CeremonyError",
+            "response": {
+              "code": "CEREMONY_ERROR_CODE_ORIGIN_MISMATCH"
+            },
+            "effects": [
+              "The gate of wi_1 stays blocked."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /v1/ceremonies/cer_1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.CeremonyRequest",
+            "response": {
+              "binding": {
+                "fort_id": "fort-1",
+                "request_id": "cer_1",
+                "ceremony_origin_id": "keys",
+                "ceremony_registration_revision": "7",
+                "delivery_service_id": "service-delivery",
+                "target_node_id": "node-1",
+                "recipient_id": "rcp-1",
+                "recipient_key_fingerprint": "sha256:0585a15c3cf22425084434159372bccd6e0805f63945ba7f6dabcbfe174f91e9",
+                "action": "install-credentials",
+                "source_revision_digest": "sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df",
+                "operator_issuer": "https://id.example.com",
+                "operator_subject": "248289761001",
+                "expires_at": "2026-12-27T09:10:00Z",
+                "linked_work_item_id": "wi_1",
+                "linked_gate_step_id": "stp_unlock",
+                "linked_gate_revision": "sha256:3b067a2ace73129a6c9243b31fba0e1182fe4dc38192e1ad3c70309623d93930"
+              },
+              "subject_digest": "v1:sha256:8575c973cb889c0cac02480d75c52b8d0ab6889af0deecd18bc6ff5b9ef751e1",
+              "state": "CEREMONY_STATE_UNKNOWN_OUTCOME",
+              "error_code": "CEREMONY_ERROR_CODE_UNKNOWN_OUTCOME",
+              "requester": {
+                "id": "usr-2",
+                "username": "person-2",
+                "kind": "user",
+                "subject": "248289761002",
+                "issuer": "https://id.example.com"
+              },
+              "claim": {
+                "claim_id": "clm_1",
+                "claimed_at": "2026-12-27T09:02:00Z"
+              },
+              "created_at": "2026-12-27T09:00:00Z",
+              "updated_at": "2026-12-27T09:03:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "ceremony-pylon-unreachable",
       "title": "Without Pylon's live answer nothing is claimed",
       "services": [
@@ -2873,7 +4410,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3028,7 +4566,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3201,7 +4740,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3408,7 +4948,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3581,7 +5122,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3654,7 +5196,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -3757,7 +5300,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -4104,7 +5648,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -4438,7 +5983,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -4703,7 +6249,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -4871,7 +6418,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -5078,7 +6626,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -5283,7 +6832,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -5505,7 +7055,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -5711,7 +7262,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -6008,7 +7560,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -6092,7 +7645,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6118,7 +7671,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6146,7 +7699,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6176,7 +7729,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6204,7 +7757,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6232,7 +7785,7 @@
               "status": 400
             },
             "effects": [
-              "The answer and the logs don't repeat the value."
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6262,7 +7815,8 @@
               "status": 400
             },
             "effects": [
-              "A client can't name an address."
+              "A client can't name an address.",
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6292,7 +7846,8 @@
               "status": 400
             },
             "effects": [
-              "A client can't name a key."
+              "A client can't name a key.",
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6322,7 +7877,8 @@
               "status": 400
             },
             "effects": [
-              "A client can't name the delivery service."
+              "A client can't name the delivery service.",
+              "The answer and the logs repeat neither the unknown key nor its value."
             ]
           }
         },
@@ -6387,7 +7943,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -6537,7 +8094,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {
@@ -6719,7 +8277,8 @@
         "Pylon has the ceremony origin keys: https://keys.fort.example, RP ID keys.fort.example, revision 7.",
         "Recipient rcp-1 on node-1 is registered with its key and with service-delivery as its delivery service.",
         "person-1 is 248289761001 at https://id.example.com and may confirm install-credentials. person-2 may ask for it.",
-        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z."
+        "wi_1 waits at the gate stp_unlock. Flow's clock is 2026-12-27T09:00:00Z.",
+        "wi_1's gate expects install-credentials for rcp-1 on node-1 with the source revision sha256:0470f17376c00f347b06040ec2ccbc0622d59a07bf2a8fd5ad5d4059cf0400df, confirmed by person-1 at the origin keys and delivered by service-delivery. person-2 may link it. The policy allows install-credentials for rcp-1 with the same operator, origin and service."
       ],
       "steps": [
         {

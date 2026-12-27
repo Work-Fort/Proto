@@ -430,6 +430,10 @@ func (x *UpdateCeremonyOriginResponse) GetCeremonyOrigin() *CeremonyOrigin {
 
 // DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
 // is in the path. Requests that are bound to it stop working.
+//
+// It is a JSON body, although the method is DELETE. Without a body, for
+// example because a proxy dropped it, expected_revision is missing: Pylon answers
+// stale_revision and deletes nothing.
 type DeleteCeremonyOriginRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// As in UpdateCeremonyOriginRequest. Required. A JSON string in ProtoJSON.

@@ -126,7 +126,8 @@ const (
 	CeremonyErrorCode_CEREMONY_ERROR_CODE_STALE_REGISTRATION    CeremonyErrorCode = 10
 	CeremonyErrorCode_CEREMONY_ERROR_CODE_UNAUTHORIZED_SERVICE  CeremonyErrorCode = 11
 	CeremonyErrorCode_CEREMONY_ERROR_CODE_UNAUTHORIZED_OPERATOR CeremonyErrorCode = 12
-	// Delivery failed and the recipient confirmed that it installed nothing.
+	// Delivery failed and it is certain that nothing was installed: the recipient
+	// confirmed it, or the delivery service never started to dispatch.
 	CeremonyErrorCode_CEREMONY_ERROR_CODE_DELIVERY_FAILED CeremonyErrorCode = 13
 	// Nobody can tell whether the action was installed. Goes with state
 	// UNKNOWN_OUTCOME.
@@ -248,7 +249,7 @@ type CeremonyBinding struct {
 	// Gate step of that work item.
 	LinkedGateStepId string `protobuf:"bytes,15,opt,name=linked_gate_step_id,json=linkedGateStepId,proto3" json:"linked_gate_step_id,omitempty"`
 	// Opaque revision of that gate, set by Flow: it changes whenever the item
-	// enters the gate again or the subject of the gate changes.
+	// enters the gate again, or the subject of the gate or what it expects changes.
 	LinkedGateRevision string `protobuf:"bytes,16,opt,name=linked_gate_revision,json=linkedGateRevision,proto3" json:"linked_gate_revision,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -496,7 +497,8 @@ type CeremonyRequest struct {
 	Requester *v1.ActorRef `protobuf:"bytes,5,opt,name=requester,proto3" json:"requester,omitempty"`
 	// Set while state is PENDING only.
 	Handoff *CeremonyHandoff `protobuf:"bytes,6,opt,name=handoff,proto3" json:"handoff,omitempty"`
-	// The claim that won. Unset until there is one.
+	// The claim that won. Unset until there is one. Says what happened, and never
+	// permits a dispatch by itself; see "Dispatch" at the top of this file.
 	Claim *CeremonyClaim `protobuf:"bytes,7,opt,name=claim,proto3" json:"claim,omitempty"`
 	// The recorded receipt. Unset until there is one, so also when Flow itself
 	// ended the ceremony.
@@ -780,10 +782,14 @@ func (x *CeremonyReceipt) GetRecordedAt() *timestamppb.Timestamp {
 // purpose: Flow takes them from the registrations. The requester comes from the
 // sign-in. An answer that got lost can't be sent again safely: look for the
 // request in GET /v1/ceremonies first. A second one is a separate ceremony.
+//
+// Flow accepts the combination only as described in "What may be asked for" at
+// the top of this file. It checks the registrations first.
 type CreateCeremonyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// workfort.pylon.v1.CeremonyOrigin.id. Required. STALE_REGISTRATION when
-	// Pylon has no such origin.
+	// Pylon has no such origin, ORIGIN_MISMATCH when it has but the origin isn't
+	// allowed here.
 	CeremonyOriginId string `protobuf:"bytes,1,opt,name=ceremony_origin_id,json=ceremonyOriginId,proto3" json:"ceremony_origin_id,omitempty"`
 	// Required.
 	TargetNodeId string `protobuf:"bytes,2,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
@@ -803,8 +809,9 @@ type CreateCeremonyRequest struct {
 	// How long the request may live. Optional: Flow has a default, and shortens a
 	// longer one to its own limit. The answer has the deadline.
 	Ttl *durationpb.Duration `protobuf:"bytes,8,opt,name=ttl,proto3" json:"ttl,omitempty"`
-	// Gate that waits for the ceremony. Set all three or none. BINDING_MISMATCH
-	// when the item isn't at that gate or the revision isn't the current one.
+	// Gate that waits for the ceremony. Set all three or none. The caller needs the
+	// right to link it. BINDING_MISMATCH when the item isn't at that gate, the
+	// revision isn't the current one or the gate expects something else.
 	LinkedWorkItemId   string `protobuf:"bytes,9,opt,name=linked_work_item_id,json=linkedWorkItemId,proto3" json:"linked_work_item_id,omitempty"`
 	LinkedGateStepId   string `protobuf:"bytes,10,opt,name=linked_gate_step_id,json=linkedGateStepId,proto3" json:"linked_gate_step_id,omitempty"`
 	LinkedGateRevision string `protobuf:"bytes,11,opt,name=linked_gate_revision,json=linkedGateRevision,proto3" json:"linked_gate_revision,omitempty"`
@@ -1026,10 +1033,12 @@ func (x *CancelCeremonyRequest) GetRequestId() string {
 // bound delivery service sends it, after it has checked the hardware key for
 // this very request, and immediately before it dispatches the action.
 //
-// In one atomic step, Flow checks the service, the operator, the digest, the
-// origin (live from Pylon), the time and state PENDING, and records the claim.
-// Every other claim gets CLAIM_CONFLICT, also the same one sent again: read
-// GET /v1/ceremonies/{id} to see who won.
+// Flow reads the origin live from Pylon. Then, in one atomic step of its own, it
+// checks the service, the operator, the digest, the current binding, the time and
+// state PENDING, and records the claim. This isn't a lock on Pylon; see "Current
+// bindings" and "Dispatch" at the top of this file. Every other claim gets
+// CLAIM_CONFLICT, also the same one sent again: read GET /v1/ceremonies/{id} to
+// see who won.
 //
 // All fields are required.
 type ClaimCeremonyRequest struct {
@@ -1169,7 +1178,8 @@ func (x *ClaimCeremonyRequest) GetRpId() string {
 // FAILED before a claim ends the request and authorizes no dispatch. Its
 // error_code is one of PRF_UNSUPPORTED, CANCELLED, WRONG_KEY, BINDING_MISMATCH
 // and ORIGIN_MISMATCH. FAILED after a claim needs the recipient's word that it
-// installed nothing; without it, the outcome is UNKNOWN_OUTCOME.
+// installed nothing, or the service's own certainty that it never started to
+// dispatch (DELIVERY_FAILED); without either, the outcome is UNKNOWN_OUTCOME.
 //
 // Flow refuses every new receipt after expires_at (EXPIRED): the request is then
 // EXPIRED, or UNKNOWN_OUTCOME if it was claimed. A READY receipt whose binding is

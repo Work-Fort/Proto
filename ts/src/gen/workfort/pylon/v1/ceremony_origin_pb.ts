@@ -221,6 +221,10 @@ export const UpdateCeremonyOriginResponseSchema: GenMessage<UpdateCeremonyOrigin
  * DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
  * is in the path. Requests that are bound to it stop working.
  *
+ * It is a JSON body, although the method is DELETE. Without a body, for
+ * example because a proxy dropped it, expected_revision is missing: Pylon answers
+ * stale_revision and deletes nothing.
+ *
  * @generated from message workfort.pylon.v1.DeleteCeremonyOriginRequest
  */
 export type DeleteCeremonyOriginRequest = Message<"workfort.pylon.v1.DeleteCeremonyOriginRequest"> & {

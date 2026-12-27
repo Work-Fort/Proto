@@ -81,7 +81,7 @@ func ceremonyOriginInvalid(id, origin, rpID string) string {
 
 var ceremonyOriginStatus = map[string]int{
 	"invalid_ceremony_origin": 400, "forbidden": 403, "not_found": 404,
-	"ceremony_origin_exists": 409, "origin_conflict": 409, "stale_revision": 409,
+	"ceremony_origin_exists": 409, "origin_conflict": 409, "public_url_required": 409, "stale_revision": 409,
 }
 
 // TestCeremonyOriginVectors checks the vectors against the types and the rules
@@ -143,7 +143,14 @@ func TestCeremonyOriginVectors(t *testing.T) {
 					same(r.GetCeremonyOrigin())
 				}
 				id := strings.TrimPrefix(s.Route[strings.Index(s.Route, " ")+1:], admin+"/")
-				if s.RequestType == "" || !strings.Contains(s.Route, admin) {
+				if !strings.Contains(s.Route, admin) || strings.HasPrefix(s.Route, "GET ") {
+					continue
+				}
+				if s.RequestType == "" {
+					// Only a DELETE can lose its body. It then deletes nothing.
+					if !strings.HasPrefix(s.Route, "DELETE ") || s.Request != nil || s.Caller != "admin-1" || now[id] == nil || code != "stale_revision" {
+						t.Errorf("step %d: %s without a body gets %q", i, s.Route, code)
+					}
 					continue
 				}
 				// Writes: the code that the request itself calls for.
@@ -172,7 +179,7 @@ func TestCeremonyOriginVectors(t *testing.T) {
 					want = "not_found"
 				case expected >= 0 && now[id2].GetRevision() != expected:
 					want = "stale_revision"
-				case code == "origin_conflict":
+				case (code == "origin_conflict" || code == "public_url_required") && !strings.HasPrefix(s.Route, "DELETE "):
 					want = code
 				}
 				if code != want || field != wantField {
@@ -194,7 +201,8 @@ func TestCeremonyOriginVectors(t *testing.T) {
 		"ceremony-origin-register", "ceremony-origin-stale-revision", "ceremony-origin-recreated", "ceremony-origin-one-counter",
 		"ceremony-origin-rp-id", "ceremony-origin-not-canonical", "ceremony-origin-id", "ceremony-origin-host-in-use",
 		"ceremony-origin-host-taken-later", "ceremony-origin-self-asserted", "ceremony-origin-super-admin-only",
-		"ceremony-origin-not-found",
+		"ceremony-origin-not-found", "ceremony-origin-public-url-required", "ceremony-origin-public-url-kept",
+		"ceremony-origin-local-sign-in",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
