@@ -392,6 +392,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_stream_open_response_refused.json` | `workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse` (text frame that answers the stream open; refused, no `ok`) |
 | `nexus/v1/remote_device_peer_stream_close.json` | `workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame` (optional text frame before a bridged stream closes, sent by either side) |
 | `nexus/v1/remote_device_peer_error.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes) |
+| `nexus/v1/remote_device_endpoints_empty.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; the empty snapshot written before boot) |
+| `nexus/v1/remote_device_endpoints.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; two leases, the second without an expiry) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

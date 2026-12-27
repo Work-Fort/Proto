@@ -152,6 +152,7 @@ export * from "./gen/workfort/nexus/v1/network_api_pb.js";
 export * from "./gen/workfort/nexus/v1/device_api_pb.js";
 export * from "./gen/workfort/nexus/v1/remote_device_tunnel_pb.js";
 export * from "./gen/workfort/nexus/v1/remote_device_peer_pb.js";
+export * from "./gen/workfort/nexus/v1/remote_device_endpoints_pb.js";
 export * from "./gen/workfort/nexus/v1/image_api_pb.js";
 export * from "./gen/workfort/nexus/v1/template_api_pb.js";
 export * from "./gen/workfort/adjutant/v1/events_pb.js";

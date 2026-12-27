@@ -6972,6 +6972,63 @@ pub struct ReconcileFinding {
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
 }
+/// RemoteDeviceEndpointSnapshot is the ProtoJSON file written atomically by the
+/// VM host into a VM's private read-only runtime directory
+/// (/run/nexus/remote-devices/endpoints.json).
+///
+/// Contract rules:
+///    - Discovery only, never authorization. On revoke, expiry, or tunnel loss,
+///      Nexus closes active streams, the gateway listener, and the firewall rule
+///      independently of file delivery or guest tooling.
+///    - The VM host is the sole writer (covering both local leases and cross-node
+///      bridged leases). Nexus mounts the private directory (never a single-file
+///      inode), initializes an empty snapshot before boot (revision 1), publishes
+///      only committed leases, and writes atomically (temp file + rename).
+///    - Full replacement: every snapshot carries the complete active set for this
+///      VM run; an empty endpoints list clears all managed devices while keeping
+///      the file present.
+///    - Within one VM run, Nexus never gives an endpoint to another lease: a stale
+///      client could not tell the two apart.
+///    - Readers reconcile at startup, on changes, and on expiry, with bounded
+///      periodic rereads (inotify does not fire across Kata virtiofs). Readers
+///      validate kind and literal "<gateway>:<port>", invoke tooling without a
+///      shell, disconnect only managed endpoints on removal/invalid state, and
+///      never fall back to stale startup environment variables once snapshot
+///      discovery is active.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RemoteDeviceEndpointSnapshot {
+    /// Unique live VM run instance ID (changes on every VM start, restart, or
+    /// recreate). Used to serialize updates and reject stale callbacks.
+    #[prost(string, tag="1")]
+    pub vm_instance_id: ::prost::alloc::string::String,
+    /// Strictly monotonic revision within this VM run (starts at 1 for the empty
+    /// pre-boot snapshot and increments by 1 on every published change). 0, also
+    /// when the key is missing, is invalid. A JSON string in ProtoJSON ("1").
+    #[prost(uint64, tag="2")]
+    pub revision: u64,
+    /// Complete set of currently committed active remote-device leases for this
+    /// VM run. Empty clears all managed endpoints. ProtoJSON leaves an empty list
+    /// out, so a missing key means empty.
+    #[prost(message, repeated, tag="3")]
+    pub endpoints: ::prost::alloc::vec::Vec<RemoteDeviceEndpoint>,
+}
+/// RemoteDeviceEndpoint describes one committed remote-device lease reachable
+/// from inside the VM. Contains no keys, tokens, owner identities, or raw
+/// device serials.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoteDeviceEndpoint {
+    #[prost(string, tag="1")]
+    pub lease_id: ::prost::alloc::string::String,
+    /// Lowercase device kind, for example "adb".
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    /// Literal "<gateway>:<port>" on this VM's CNI gateway.
+    #[prost(string, tag="3")]
+    pub endpoint: ::prost::alloc::string::String,
+    /// RFC 3339 UTC lease expiry timestamp; empty when unbounded.
+    #[prost(string, tag="4")]
+    pub expires_at: ::prost::alloc::string::String,
+}
 /// Structured error returned by internal peer remote-device HTTP routes and
 /// rejected WebSocket stream-open handshakes.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
