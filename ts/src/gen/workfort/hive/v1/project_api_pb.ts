@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/project_api.proto.
  */
 export const file_workfort_hive_v1_project_api: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIoQCCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhwKD3NoYXJrZmluX2hhbmRsZRgHIAEoCUgAiAEBQhIKEF9zaGFya2Zpbl9oYW5kbGUiSQoUTGlzdFByb2plY3RzUmVzcG9uc2USMQoIcHJvamVjdHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLlByb2plY3RSZWNvcmQiNQoUQ3JlYXRlUHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJIkUKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCRIOCgZtZW1vcnkYAyABKAkiVAoUUHJvamVjdExlYWRzUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIWCg5sZWFkX2FnZW50X2lkcxgCIAMoCRIQCghyZXZpc2lvbhgDIAEoAyJLChZTZXRQcm9qZWN0TGVhZHNSZXF1ZXN0EhYKDmxlYWRfYWdlbnRfaWRzGAEgAygJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAIgASgDQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIoQCCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhwKD3NoYXJrZmluX2hhbmRsZRgHIAEoCUgAiAEBQhIKEF9zaGFya2Zpbl9oYW5kbGUiSQoUTGlzdFByb2plY3RzUmVzcG9uc2USMQoIcHJvamVjdHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLlByb2plY3RSZWNvcmQiNQoUQ3JlYXRlUHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJIkUKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCRIOCgZtZW1vcnkYAyABKAkiVAoUUHJvamVjdExlYWRzUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIWCg5sZWFkX2FnZW50X2lkcxgCIAMoCRIQCghyZXZpc2lvbhgDIAEoAyJeChZTZXRQcm9qZWN0TGVhZHNSZXF1ZXN0EhYKDmxlYWRfYWdlbnRfaWRzGAEgAygJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAIgASgDEhEKCWNsZWFyX2FsbBgDIAEoCEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * ProjectRecord is a project.
@@ -164,7 +164,8 @@ export const UpdateProjectRequestSchema: GenMessage<UpdateProjectRequest> = /*@_
  */
 export type ProjectLeadsResponse = Message<"workfort.hive.v1.ProjectLeadsResponse"> & {
   /**
-   * Hive project ID, also when the path has the name.
+   * Immutable Hive project ID ("prj_..."), also when the path of the GET has the
+   * name. Use it for the PUT.
    *
    * @generated from field: string project_id = 1;
    */
@@ -179,7 +180,8 @@ export type ProjectLeadsResponse = Message<"workfort.hive.v1.ProjectLeadsRespons
 
   /**
    * From 1, also for a project that never had a Lead. Every change of the Leads
-   * raises it, whatever caused the change. Separate from the revision of the
+   * raises it, whatever caused the change, and so does every move of the project to
+   * another team, also when lead_agent_ids is empty. It never goes down. Separate from the revision of the
    * project (ProvisionProjectResponse.revision), which a change of the Leads
    * doesn't raise. A JSON string in ProtoJSON.
    *
@@ -200,14 +202,20 @@ export const ProjectLeadsResponseSchema: GenMessage<ProjectLeadsResponse> = /*@_
  * explicit right to manage project Leads on the team that owns the project. When
  * it is refused, nothing changes.
  *
+ * {id} must be the immutable project ID ("prj_..."), as in
+ * ProjectLeadsResponse.project_id. Hive answers 400 to a name, also to the current
+ * name of a project, and never looks it up: the name can belong to another project
+ * since the GET, and expected_revision doesn't show that, because both can have the
+ * same revision.
+ *
  * @generated from message workfort.hive.v1.SetProjectLeadsRequest
  */
 export type SetProjectLeadsRequest = Message<"workfort.hive.v1.SetProjectLeadsRequest"> & {
   /**
-   * Agent IDs. Replaces all Leads. An empty list removes them, and is left out of
-   * ProtoJSON, so a missing list removes them too. Each must be an active, eligible
-   * agent of the team that owns the project, and an agent that calls can't add
-   * itself.
+   * Agent IDs. Replaces all Leads. Each must be an active, eligible agent of the
+   * team that owns the project, and an agent that calls can't add itself. Empty and
+   * missing are the same in ProtoJSON, so an empty list alone is refused with 400:
+   * see clear_all.
    *
    * @generated from field: repeated string lead_agent_ids = 1;
    */
@@ -223,6 +231,15 @@ export type SetProjectLeadsRequest = Message<"workfort.hive.v1.SetProjectLeadsRe
    * @generated from field: int64 expected_revision = 2;
    */
   expectedRevision: bigint;
+
+  /**
+   * Removes all Leads. Required for that, with lead_agent_ids empty. 400 when it is
+   * true and lead_agent_ids isn't empty, and when it is false or missing and
+   * lead_agent_ids is empty. expected_revision is required here too.
+   *
+   * @generated from field: bool clear_all = 3;
+   */
+  clearAll: boolean;
 };
 
 /**

@@ -36498,6 +36498,9 @@ impl serde::Serialize for SetProjectLeadsRequest {
         if self.expected_revision != 0 {
             len += 1;
         }
+        if self.clear_all {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.SetProjectLeadsRequest", len)?;
         if !self.lead_agent_ids.is_empty() {
             struct_ser.serialize_field("lead_agent_ids", &self.lead_agent_ids)?;
@@ -36506,6 +36509,9 @@ impl serde::Serialize for SetProjectLeadsRequest {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("expected_revision", ToString::to_string(&self.expected_revision).as_str())?;
+        }
+        if self.clear_all {
+            struct_ser.serialize_field("clear_all", &self.clear_all)?;
         }
         struct_ser.end()
     }
@@ -36521,12 +36527,15 @@ impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
             "leadAgentIds",
             "expected_revision",
             "expectedRevision",
+            "clear_all",
+            "clearAll",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             LeadAgentIds,
             ExpectedRevision,
+            ClearAll,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -36551,6 +36560,7 @@ impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
                         match value {
                             "leadAgentIds" | "lead_agent_ids" => Ok(GeneratedField::LeadAgentIds),
                             "expectedRevision" | "expected_revision" => Ok(GeneratedField::ExpectedRevision),
+                            "clearAll" | "clear_all" => Ok(GeneratedField::ClearAll),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -36572,6 +36582,7 @@ impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
             {
                 let mut lead_agent_ids__ = None;
                 let mut expected_revision__ = None;
+                let mut clear_all__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeadAgentIds => {
@@ -36588,6 +36599,12 @@ impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::ClearAll => {
+                            if clear_all__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("clearAll"));
+                            }
+                            clear_all__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -36596,6 +36613,7 @@ impl<'de> serde::Deserialize<'de> for SetProjectLeadsRequest {
                 Ok(SetProjectLeadsRequest {
                     lead_agent_ids: lead_agent_ids__.unwrap_or_default(),
                     expected_revision: expected_revision__.unwrap_or_default(),
+                    clear_all: clear_all__.unwrap_or_default(),
                 })
             }
         }

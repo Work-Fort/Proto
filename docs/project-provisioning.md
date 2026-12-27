@@ -86,13 +86,20 @@ The rules are in [`hive/v1/project_api.proto`](../proto/workfort/hive/v1/project
   twice: `project_lead_assignment_supported` in the preview before it sends
   anything, and `project_lead_assigned` in the answer. If the second check fails,
   the step fails, and the ordinary agent is cleaned up or reported as retained.
-- **Later:** `GET` and `PUT /v1/projects/{id}/leads`. The `PUT` needs the revision
-  that the edit is based on, so a stale edit can't bring back a removed Lead.
+- **Staying current:** every change of the Leads changes `TeamDirectory.etag`. Ask
+  with `If-None-Match` right before acting. Without a 304 or a new directory from
+  that call, refuse: never use an allow from a cached directory.
+- **Later:** `GET` and `PUT /v1/projects/{id}/leads`. The `PUT` takes only the
+  immutable project ID, which the `GET` returns: a name can belong to another
+  project by then. It needs the revision that the edit is based on, so a stale edit
+  can't bring back a removed Lead. Removing all Leads needs `clear_all`, because an
+  empty list looks like a missing one.
 - **Who may assign:** only someone with the explicit right to manage project Leads
   on the owning team. Creating projects or agents doesn't include it, and an agent
   can't assign itself.
 - **When it ends:** the agent is disabled, deleted or leaves the team, or the
-  project moves to another team. Undoing any of these doesn't restore it.
+  project moves to another team. Undoing any of these doesn't restore it. A move
+  raises the revision of the Leads even when there are none.
 
 ## Two checks before anything is published
 
@@ -109,7 +116,9 @@ an emptied repository or channel stays. The service checks and fences the resour
 in one transaction before it revokes or removes anything outside, so a refused
 cleanup has no effect at all. A run cleans up in reverse order (Dev before Lead,
 agents before the project), and the Hive project stays while anything refers to
-it, archived channels included.
+it, archived channels included. It also stays while it has a Lead, and for good
+once somebody edited its Leads. Only an assignment that the run made itself, and
+that ended with the cleanup of its agent, doesn't count.
 
 ## Contract vectors
 
@@ -126,7 +135,8 @@ vector has:
 | `steps` | In order: a `call` with its expected answer, a `message` that arrives, or an `event` that happens in between |
 | `effects` | What must be true afterwards. Test these too: an answer alone doesn't show that nothing was created |
 
-`unknown_enum_value` marks a request with an enum value that doesn't exist. All
+`unknown_enum_value` marks a request with an enum value that doesn't exist.
+`if_none_match` is the `If-None-Match` header of a call. All
 IDs, hosts and tokens are made up.
 
 The tests here check that every body is exactly the type it names, in Go,

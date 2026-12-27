@@ -201,6 +201,7 @@ func TestProjectLeadFields(t *testing.T) {
 		{&hivev1.ProvisionAgentResponse{}, "project_lead_assigned", 3},
 		{&hivev1.ProjectLeadsResponse{}, "revision", 3},
 		{&hivev1.SetProjectLeadsRequest{}, "expected_revision", 2},
+		{&hivev1.SetProjectLeadsRequest{}, "clear_all", 3},
 		{&flowv1.AgentChoice{}, "is_project_lead", 5},
 	} {
 		r := c.msg.ProtoReflect()
@@ -288,6 +289,7 @@ type contractStep struct {
 	RequestType      string          `json:"request_type"`
 	Request          json.RawMessage `json:"request"`
 	UnknownEnumValue bool            `json:"unknown_enum_value"`
+	IfNoneMatch      string          `json:"if_none_match"`
 	Expect           *struct {
 		HTTPStatus   int             `json:"http_status"`
 		ResponseType string          `json:"response_type"`
@@ -429,6 +431,9 @@ func TestProvisioningVectors(t *testing.T) {
 		"lead-assignment-needs-own-right", "lead-no-self-assignment", "lead-set-stale-revision",
 		"lead-replay-restores-nothing", "lead-of-sibling-project-denied", "lead-ends-with-project-move",
 		"lead-ends-with-team-membership", "lead-ends-when-disabled",
+		"lead-set-needs-project-id", "lead-clear-needs-clear-all", "lead-revision-advances-on-empty-move",
+		"lead-cleanup-same-run", "lead-cleanup-kept-after-edit", "lead-removed-changes-etag",
+		"lead-directory-unavailable",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
@@ -464,6 +469,14 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			if ok {
 				checkComplete(t, m)
 			}
+			if r, is := m.(*hivev1.SetProjectLeadsRequest); is && ok {
+				if !strings.HasPrefix(s.Route, "PUT /v1/projects/prj_") {
+					t.Errorf("step %d: %s changes Leads without a project ID", i, s.Route)
+				}
+				if r.GetClearAll() != (len(r.GetLeadAgentIds()) == 0) {
+					t.Errorf("step %d: clear_all is %v with %d Leads", i, r.GetClearAll(), len(r.GetLeadAgentIds()))
+				}
+			}
 		}
 		if s.Expect.ResponseType == "" {
 			if ok || (s.Expect.HTTPStatus != 404 && s.Expect.HTTPStatus != 405) {
@@ -472,6 +485,9 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			return
 		}
 		m := decodeStrict(t, s.Expect.ResponseType, s.Expect.Response)
+		if d, is := m.(*hivev1.TeamDirectory); is && d.GetEtag() == s.IfNoneMatch {
+			t.Errorf("step %d: a directory with the ETag of If-None-Match is a 304", i)
+		}
 		if e, is := m.(*commonv1.ProvisioningError); is {
 			if want := provisioningStatus[e.Code]; want != s.Expect.HTTPStatus {
 				t.Errorf("step %d: %s has status %d, want %d", i, e.Code, s.Expect.HTTPStatus, want)

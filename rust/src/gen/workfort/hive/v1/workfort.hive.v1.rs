@@ -978,7 +978,8 @@ pub struct CreatePermissionRequest {
 }
 // Projects (source: Hive internal/daemon/rest_projects.go).
 //
-// REST (Hive); {id} is a project's ID or name:
+// REST (Hive); {id} is a project's ID or name, except in PUT .../leads, which takes
+// only the ID:
 //    GET    /v1/projects       -> bare array of ProjectRecord
 //    POST   /v1/projects       CreateProjectRequest -> ProjectRecord
 //    GET    /v1/projects/{id}  -> ProjectRecord
@@ -987,6 +988,7 @@ pub struct CreatePermissionRequest {
 //    GET    /v1/projects/{id}/leads  -> ProjectLeadsResponse
 //    PUT    /v1/projects/{id}/leads  SetProjectLeadsRequest
 //                                    -> ProjectLeadsResponse
+//                                    {id} must be the immutable ID ("prj_...")
 //
 // The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
 // arrays").
@@ -1006,12 +1008,14 @@ pub struct CreatePermissionRequest {
 //    What ends it     Removing it here, disabling or deleting the agent, the agent
 //                     leaving the team, and moving the project to another team.
 //                     The change that causes it removes the assignment in the same
-//                     transaction and raises the revision. Enabling the agent,
+//                     transaction and raises the revision. A move raises it even
+//                     when the project has no Leads. Enabling the agent,
 //                     adding it to the team or moving the project back doesn't
 //                     restore it: it takes a new assignment.
 //
 // A service that relies on an assignment reads DirectoryProject.lead_agent_ids
-// when it acts, also for a write that was queued before. An older Hive answers 404
+// when it acts, also for a write that was queued before. Every change of the Leads
+// changes TeamDirectory.etag. An older Hive answers 404
 // on /leads. One that has all of this lists "workfort.hive.v1.project_leads" in
 // ServiceManifest.capabilities.
 
@@ -1073,14 +1077,16 @@ pub struct UpdateProjectRequest {
 /// Leads of the project now.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ProjectLeadsResponse {
-    /// Hive project ID, also when the path has the name.
+    /// Immutable Hive project ID ("prj_..."), also when the path of the GET has the
+    /// name. Use it for the PUT.
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
     /// Agent IDs. Left out of ProtoJSON when the project has no Leads.
     #[prost(string, repeated, tag="2")]
     pub lead_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// From 1, also for a project that never had a Lead. Every change of the Leads
-    /// raises it, whatever caused the change. Separate from the revision of the
+    /// raises it, whatever caused the change, and so does every move of the project to
+    /// another team, also when lead_agent_ids is empty. It never goes down. Separate from the revision of the
     /// project (ProvisionProjectResponse.revision), which a change of the Leads
     /// doesn't raise. A JSON string in ProtoJSON.
     #[prost(int64, tag="3")]
@@ -1089,12 +1095,18 @@ pub struct ProjectLeadsResponse {
 /// SetProjectLeadsRequest is the body of PUT /v1/projects/{id}/leads. It needs the
 /// explicit right to manage project Leads on the team that owns the project. When
 /// it is refused, nothing changes.
+///
+/// {id} must be the immutable project ID ("prj_..."), as in
+/// ProjectLeadsResponse.project_id. Hive answers 400 to a name, also to the current
+/// name of a project, and never looks it up: the name can belong to another project
+/// since the GET, and expected_revision doesn't show that, because both can have the
+/// same revision.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetProjectLeadsRequest {
-    /// Agent IDs. Replaces all Leads. An empty list removes them, and is left out of
-    /// ProtoJSON, so a missing list removes them too. Each must be an active, eligible
-    /// agent of the team that owns the project, and an agent that calls can't add
-    /// itself.
+    /// Agent IDs. Replaces all Leads. Each must be an active, eligible agent of the
+    /// team that owns the project, and an agent that calls can't add itself. Empty and
+    /// missing are the same in ProtoJSON, so an empty list alone is refused with 400:
+    /// see clear_all.
     #[prost(string, repeated, tag="1")]
     pub lead_agent_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// ProjectLeadsResponse.revision that the edit is based on. Required: 0 or
@@ -1104,6 +1116,11 @@ pub struct SetProjectLeadsRequest {
     /// in ProtoJSON.
     #[prost(int64, tag="2")]
     pub expected_revision: i64,
+    /// Removes all Leads. Required for that, with lead_agent_ids empty. 400 when it is
+    /// true and lead_agent_ids isn't empty, and when it is false or missing and
+    /// lead_agent_ids is empty. expected_revision is required here too.
+    #[prost(bool, tag="3")]
+    pub clear_all: bool,
 }
 // Changes to roles (source: Hive internal/daemon/rest_types.go and
 // rest_role_lock.go). RoleRecord is in agent_api.proto, the documents of a role
@@ -2027,7 +2044,9 @@ pub struct AgentDrive {
 /// used for good: it was awake, reported a runtime state or an applied profile,
 /// held a lease, led another agent, or had memory, a handoff or a replacement. An
 /// agent it led that the same run created, and that was removed before, doesn't
-/// count: so remove the Dev before the Lead.
+/// count: so remove the Dev before the Lead. Its assignment as a project Lead from
+/// ProvisionAgentRequest.is_project_lead doesn't count either, and ends in the
+/// transaction that fences the agent.
 ///
 /// The order matters. In one transaction Hive checks expected_idempotency_key,
 /// expected_revision and that the agent was never used, and fences it: it can't be
@@ -2075,6 +2094,13 @@ pub struct ConditionalDeleteAgentResponse {
 /// it was never used or changed. The first agent, memory entry or document marks it
 /// as used for good, except agents of the same run that conditional cleanup
 /// removed. New uses are fenced in the transaction that removes it.
+///
+/// Project Leads: a project that has a Lead now is never removed. Every successful
+/// PUT /v1/projects/{id}/leads marks it as used for good, also when it cleared the
+/// Leads or they were cleared since. Only an assignment that the same run made with
+/// ProvisionAgentRequest.is_project_lead, and that ended when conditional cleanup
+/// removed its agent, doesn't count. Otherwise the answer is RESOURCE_IN_USE:
+/// changing the Leads doesn't raise expected_revision.
 ///
 /// Hive can't see who refers to the project elsewhere. So Flow calls this only when
 /// it knows that no repository, import, board or channel of any service does.
@@ -5037,6 +5063,17 @@ pub struct UpdateTaskRequest {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TeamDirectory {
     /// Opaque version; compare for equality only.
+    ///
+    /// Any change of the Leads of any project (DirectoryProject.lead_agent_ids) must
+    /// change it: assigning, removing, disabling or deleting the agent, the agent
+    /// leaving the team, and moving the project. It changes in the same transaction,
+    /// so once a Lead is removed, If-None-Match with an earlier value that had it
+    /// never gets a 304.
+    ///
+    /// A service that relies on lead_agent_ids asks again with If-None-Match right
+    /// before it acts, also for queued work. Only a 304 or a new directory from that
+    /// call counts. When it can't get either, it refuses, and never uses an allow from
+    /// a cached directory.
     #[prost(string, tag="1")]
     pub etag: ::prost::alloc::string::String,
     /// Live teams ordered by slug. Left out of ProtoJSON when empty.

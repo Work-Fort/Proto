@@ -1308,7 +1308,9 @@ func (x *AgentDrive) GetCreateRevision() int64 {
 // used for good: it was awake, reported a runtime state or an applied profile,
 // held a lease, led another agent, or had memory, a handoff or a replacement. An
 // agent it led that the same run created, and that was removed before, doesn't
-// count: so remove the Dev before the Lead.
+// count: so remove the Dev before the Lead. Its assignment as a project Lead from
+// ProvisionAgentRequest.is_project_lead doesn't count either, and ends in the
+// transaction that fences the agent.
 //
 // The order matters. In one transaction Hive checks expected_idempotency_key,
 // expected_revision and that the agent was never used, and fences it: it can't be
@@ -1476,6 +1478,13 @@ func (x *ConditionalDeleteAgentResponse) GetState() v1.ProvisioningStepState {
 // it was never used or changed. The first agent, memory entry or document marks it
 // as used for good, except agents of the same run that conditional cleanup
 // removed. New uses are fenced in the transaction that removes it.
+//
+// Project Leads: a project that has a Lead now is never removed. Every successful
+// PUT /v1/projects/{id}/leads marks it as used for good, also when it cleared the
+// Leads or they were cleared since. Only an assignment that the same run made with
+// ProvisionAgentRequest.is_project_lead, and that ended when conditional cleanup
+// removed its agent, doesn't count. Otherwise the answer is RESOURCE_IN_USE:
+// changing the Leads doesn't raise expected_revision.
 //
 // Hive can't see who refers to the project elsewhere. So Flow calls this only when
 // it knows that no repository, import, board or channel of any service does.

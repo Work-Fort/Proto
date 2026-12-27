@@ -27,6 +27,17 @@ const (
 type TeamDirectory struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque version; compare for equality only.
+	//
+	// Any change of the Leads of any project (DirectoryProject.lead_agent_ids) must
+	// change it: assigning, removing, disabling or deleting the agent, the agent
+	// leaving the team, and moving the project. It changes in the same transaction,
+	// so once a Lead is removed, If-None-Match with an earlier value that had it
+	// never gets a 304.
+	//
+	// A service that relies on lead_agent_ids asks again with If-None-Match right
+	// before it acts, also for queued work. Only a 304 or a new directory from that
+	// call counts. When it can't get either, it refuses, and never uses an allow from
+	// a cached directory.
 	Etag string `protobuf:"bytes,1,opt,name=etag,proto3" json:"etag,omitempty"`
 	// Live teams ordered by slug. Left out of ProtoJSON when empty.
 	Teams []*DirectoryTeam `protobuf:"bytes,2,rep,name=teams,proto3" json:"teams,omitempty"`

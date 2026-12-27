@@ -290,12 +290,14 @@ func (x *UpdateProjectRequest) GetMemory() string {
 // Leads of the project now.
 type ProjectLeadsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Hive project ID, also when the path has the name.
+	// Immutable Hive project ID ("prj_..."), also when the path of the GET has the
+	// name. Use it for the PUT.
 	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// Agent IDs. Left out of ProtoJSON when the project has no Leads.
 	LeadAgentIds []string `protobuf:"bytes,2,rep,name=lead_agent_ids,json=leadAgentIds,proto3" json:"lead_agent_ids,omitempty"`
 	// From 1, also for a project that never had a Lead. Every change of the Leads
-	// raises it, whatever caused the change. Separate from the revision of the
+	// raises it, whatever caused the change, and so does every move of the project to
+	// another team, also when lead_agent_ids is empty. It never goes down. Separate from the revision of the
 	// project (ProvisionProjectResponse.revision), which a change of the Leads
 	// doesn't raise. A JSON string in ProtoJSON.
 	Revision      int64 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
@@ -357,12 +359,18 @@ func (x *ProjectLeadsResponse) GetRevision() int64 {
 // SetProjectLeadsRequest is the body of PUT /v1/projects/{id}/leads. It needs the
 // explicit right to manage project Leads on the team that owns the project. When
 // it is refused, nothing changes.
+//
+// {id} must be the immutable project ID ("prj_..."), as in
+// ProjectLeadsResponse.project_id. Hive answers 400 to a name, also to the current
+// name of a project, and never looks it up: the name can belong to another project
+// since the GET, and expected_revision doesn't show that, because both can have the
+// same revision.
 type SetProjectLeadsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Agent IDs. Replaces all Leads. An empty list removes them, and is left out of
-	// ProtoJSON, so a missing list removes them too. Each must be an active, eligible
-	// agent of the team that owns the project, and an agent that calls can't add
-	// itself.
+	// Agent IDs. Replaces all Leads. Each must be an active, eligible agent of the
+	// team that owns the project, and an agent that calls can't add itself. Empty and
+	// missing are the same in ProtoJSON, so an empty list alone is refused with 400:
+	// see clear_all.
 	LeadAgentIds []string `protobuf:"bytes,1,rep,name=lead_agent_ids,json=leadAgentIds,proto3" json:"lead_agent_ids,omitempty"`
 	// ProjectLeadsResponse.revision that the edit is based on. Required: 0 or
 	// missing is refused. 409 when it isn't the current one, so that a stale edit
@@ -370,8 +378,12 @@ type SetProjectLeadsRequest struct {
 	// decide again; never resend the old list with the new revision. A JSON string
 	// in ProtoJSON.
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Removes all Leads. Required for that, with lead_agent_ids empty. 400 when it is
+	// true and lead_agent_ids isn't empty, and when it is false or missing and
+	// lead_agent_ids is empty. expected_revision is required here too.
+	ClearAll      bool `protobuf:"varint,3,opt,name=clear_all,json=clearAll,proto3" json:"clear_all,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SetProjectLeadsRequest) Reset() {
@@ -418,6 +430,13 @@ func (x *SetProjectLeadsRequest) GetExpectedRevision() int64 {
 	return 0
 }
 
+func (x *SetProjectLeadsRequest) GetClearAll() bool {
+	if x != nil {
+		return x.ClearAll
+	}
+	return false
+}
+
 var File_workfort_hive_v1_project_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_project_api_proto_rawDesc = "" +
@@ -447,10 +466,11 @@ const file_workfort_hive_v1_project_api_proto_rawDesc = "" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12$\n" +
 	"\x0elead_agent_ids\x18\x02 \x03(\tR\fleadAgentIds\x12\x1a\n" +
-	"\brevision\x18\x03 \x01(\x03R\brevision\"k\n" +
+	"\brevision\x18\x03 \x01(\x03R\brevision\"\x88\x01\n" +
 	"\x16SetProjectLeadsRequest\x12$\n" +
 	"\x0elead_agent_ids\x18\x01 \x03(\tR\fleadAgentIds\x12+\n" +
-	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevisionB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x12\x1b\n" +
+	"\tclear_all\x18\x03 \x01(\bR\bclearAllB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_project_api_proto_rawDescOnce sync.Once
