@@ -3454,6 +3454,9 @@ pub struct PublicationApproval {
     #[prost(string, tag="7")]
     pub content_sha256: ::prost::alloc::string::String,
     /// Who approved: a person, or a Lead under standing consent.
+    /// The approved_by_kind, approved_by_issuer and approved_by_subject triple
+    /// follows the actor identity rules of WorkflowActionContext. This records the
+    /// approver, not necessarily the later executor; it grants no new rights.
     #[prost(string, tag="8")]
     pub approved_by_issuer: ::prost::alloc::string::String,
     #[prost(string, tag="9")]
