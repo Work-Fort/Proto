@@ -34,7 +34,8 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_FORBIDDEN RemoteDevicePeerErrorCode = 2
 	// 404. No such remote device, or the caller may not see it.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND RemoteDevicePeerErrorCode = 3
-	// 404. No such live target VM.
+	// 404. No such live target VM, or no live reservation for the attach target. Also
+	// for a hot-lend to a VM that is prepared but not activated.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND RemoteDevicePeerErrorCode = 4
 	// 409. More than one node, the local one included, claims the device. Only
 	// before the cutover to replicated ownership.
@@ -46,7 +47,8 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND RemoteDevicePeerErrorCode = 7
 	// 409. The lease_id or lease_generation is not the current one.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION RemoteDevicePeerErrorCode = 8
-	// 409. The VM is not the run the lease is bound to.
+	// 409. The VM is not the run, or the job not the attempt, that the lease is bound
+	// to.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH RemoteDevicePeerErrorCode = 9
 	// The bridge_token is wrong.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN RemoteDevicePeerErrorCode = 10
@@ -65,6 +67,9 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED RemoteDevicePeerErrorCode = 15
 	// 409. The lease projection revision no longer matches the current row.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION RemoteDevicePeerErrorCode = 16
+	// 409. The request_id of an attach was used with other inputs, or its lease or
+	// reservation has ended.
+	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT RemoteDevicePeerErrorCode = 17
 )
 
 // Enum value maps for RemoteDevicePeerErrorCode.
@@ -87,6 +92,7 @@ var (
 		14: "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
 		15: "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
 		16: "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
+		17: "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT",
 	}
 	RemoteDevicePeerErrorCode_value = map[string]int32{
 		"REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED":               0,
@@ -106,6 +112,7 @@ var (
 		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH":  14,
 		"REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED":             15,
 		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION": 16,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT":       17,
 	}
 )
 
@@ -257,7 +264,8 @@ type PeerCallerIdentity struct {
 	Email      string   `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Groups     []string `protobuf:"bytes,4,rep,name=groups,proto3" json:"groups,omitempty"`
 	// Cluster node ID of the ingress peer (origin C) that authenticated this
-	// caller. Verified against the transport peer identity at Node A.
+	// caller. Verified against the transport peer identity at Node A. On
+	// /{id}/attach that peer is Node B, so it equals target_node_id.
 	OriginNodeId string `protobuf:"bytes,5,opt,name=origin_node_id,json=originNodeId,proto3" json:"origin_node_id,omitempty"`
 	// Credential-level scope restrictions (for example API key capability or
 	// resource scopes) that must be preserved across forwarding; unknown or
@@ -671,7 +679,453 @@ func (x *ResolveRemoteDevicePeerVmResponse) GetVmNodeId() string {
 	return ""
 }
 
+// One run of a VM as a lease target. Both fields are required.
+type PeerAttachVMTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	VmId  string                 `protobuf:"bytes,1,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
+	// Changes on every VM start, restart and recreate.
+	VmInstanceId  string `protobuf:"bytes,2,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerAttachVMTarget) Reset() {
+	*x = PeerAttachVMTarget{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerAttachVMTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerAttachVMTarget) ProtoMessage() {}
+
+func (x *PeerAttachVMTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerAttachVMTarget.ProtoReflect.Descriptor instead.
+func (*PeerAttachVMTarget) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PeerAttachVMTarget) GetVmId() string {
+	if x != nil {
+		return x.VmId
+	}
+	return ""
+}
+
+func (x *PeerAttachVMTarget) GetVmInstanceId() string {
+	if x != nil {
+		return x.VmInstanceId
+	}
+	return ""
+}
+
+// One execution of a job as a lease target. Both fields are required: job_id alone
+// would also match a later execution of the job.
+type PeerAttachJobTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	AttemptId     string                 `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerAttachJobTarget) Reset() {
+	*x = PeerAttachJobTarget{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerAttachJobTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerAttachJobTarget) ProtoMessage() {}
+
+func (x *PeerAttachJobTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerAttachJobTarget.ProtoReflect.Descriptor instead.
+func (*PeerAttachJobTarget) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PeerAttachJobTarget) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *PeerAttachJobTarget) GetAttemptId() string {
+	if x != nil {
+		return x.AttemptId
+	}
+	return ""
+}
+
+// What a lease is bound to: exactly one VM run or one job attempt. Without a
+// target it is invalid. It never carries a network address; see "Lease target"
+// above.
+type PeerRemoteDeviceTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Target:
+	//
+	//	*PeerRemoteDeviceTarget_Vm
+	//	*PeerRemoteDeviceTarget_Job
+	Target        isPeerRemoteDeviceTarget_Target `protobuf_oneof:"target"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerRemoteDeviceTarget) Reset() {
+	*x = PeerRemoteDeviceTarget{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerRemoteDeviceTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerRemoteDeviceTarget) ProtoMessage() {}
+
+func (x *PeerRemoteDeviceTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerRemoteDeviceTarget.ProtoReflect.Descriptor instead.
+func (*PeerRemoteDeviceTarget) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PeerRemoteDeviceTarget) GetTarget() isPeerRemoteDeviceTarget_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *PeerRemoteDeviceTarget) GetVm() *PeerAttachVMTarget {
+	if x != nil {
+		if x, ok := x.Target.(*PeerRemoteDeviceTarget_Vm); ok {
+			return x.Vm
+		}
+	}
+	return nil
+}
+
+func (x *PeerRemoteDeviceTarget) GetJob() *PeerAttachJobTarget {
+	if x != nil {
+		if x, ok := x.Target.(*PeerRemoteDeviceTarget_Job); ok {
+			return x.Job
+		}
+	}
+	return nil
+}
+
+type isPeerRemoteDeviceTarget_Target interface {
+	isPeerRemoteDeviceTarget_Target()
+}
+
+type PeerRemoteDeviceTarget_Vm struct {
+	Vm *PeerAttachVMTarget `protobuf:"bytes,1,opt,name=vm,proto3,oneof"`
+}
+
+type PeerRemoteDeviceTarget_Job struct {
+	Job *PeerAttachJobTarget `protobuf:"bytes,2,opt,name=job,proto3,oneof"`
+}
+
+func (*PeerRemoteDeviceTarget_Vm) isPeerRemoteDeviceTarget_Target() {}
+
+func (*PeerRemoteDeviceTarget_Job) isPeerRemoteDeviceTarget_Target() {}
+
+// Body of POST /v1/peer/remote-devices/{id}/attach (VM Node B -> Device Node A).
+// Leases the device to a VM or job that Node B is creating. See "Attach" above.
+//
+// Authorization. Node A always checks device:use in Hive for worker_principal on
+// expected_owner's device, also when caller owns the device: owning it is never a
+// bypass here. When worker_principal is not caller.subject, caller also needs
+// explicit authority to act for that worker; the caller's own device:use does not
+// give it. Either failure is 403 FORBIDDEN. Nexus applies the same rules when Node A
+// and Node B are the same node and no peer call is made.
+//
+// Atomic checks. In one step with taking the lease, Node A compares the device with
+// expected_owner, expected_registration_epoch, expected_kind and expected_serial.
+// Another epoch is 409 STALE_REGISTRATION_EPOCH; another owner, kind or serial is
+// 404 DEVICE_NOT_FOUND.
+//
+// Idempotency. Node A durably binds request_id to (transport peer, caller,
+// worker_principal, target, device ID, expected_registration_epoch, expected_owner,
+// expected_kind, expected_serial) before it sends the bridge create, and keeps it
+// after the lease has ended. An empty expected_serial is bound as empty, so a repeat
+// that names one has other inputs.
+//   - Node A checks the authorization above again on every repeat, against the current
+//     policy, before it answers anything about the lease. When it fails, the answer is
+//     403 FORBIDDEN, never the lease. Node B then does not activate the target and ends
+//     the lease.
+//   - The same request_id with the same inputs returns the original lease while it is
+//     active, with its current expiry.
+//   - Only the first request sets the duration. ttl_sec is not a bound input: a repeat
+//     never extends or shortens the lease, whatever ttl_sec it has.
+//   - With other inputs it is 409 REQUEST_ID_CONFLICT.
+//   - Once the lease was released or has expired, or its reservation was cancelled,
+//     it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
+//   - While the reservation is still pending, Node A waits for its outcome or answers
+//     503 UNAVAILABLE. It never makes a second reservation.
+//
+// When an answer is lost, its outcome is unknown. Node B then repeats the call with
+// the same request_id, never with a new one.
+type PeerAttachRemoteDeviceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Caller that asked for the VM or job, authenticated by Node B itself:
+	// origin_node_id must equal target_node_id and the transport peer (403
+	// UNAUTHORIZED_PEER otherwise). Kept apart from worker_principal.
+	Caller *PeerCallerIdentity `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
+	// Required. Validated principal that the VM or job runs as.
+	WorkerPrincipal string `protobuf:"bytes,2,opt,name=worker_principal,json=workerPrincipal,proto3" json:"worker_principal,omitempty"`
+	// Required. The device's owner as Node B resolved it.
+	ExpectedOwner string `protobuf:"bytes,3,opt,name=expected_owner,json=expectedOwner,proto3" json:"expected_owner,omitempty"`
+	// Registration epoch from Node B's quorum read. Required non-zero after the
+	// cutover.
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,4,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	// Required. Kind of the selector.
+	ExpectedKind string `protobuf:"bytes,5,opt,name=expected_kind,json=expectedKind,proto3" json:"expected_kind,omitempty"`
+	// Serial of the selector; empty when the selector names none.
+	ExpectedSerial string `protobuf:"bytes,6,opt,name=expected_serial,json=expectedSerial,proto3" json:"expected_serial,omitempty"`
+	// Required. Node B's cluster node ID, verified against the transport peer cert and
+	// equal to caller.origin_node_id.
+	TargetNodeId string `protobuf:"bytes,7,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
+	// Required. The target that Node B has prepared.
+	Target *PeerRemoteDeviceTarget `protobuf:"bytes,8,opt,name=target,proto3" json:"target,omitempty"`
+	// Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
+	// LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION. Only the
+	// first request with a request_id sets it.
+	TtlSec int64 `protobuf:"varint,9,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
+	// Required. Stable ID of this one device attachment within the VM run or job
+	// attempt; another device of the same target has another one.
+	RequestId     string `protobuf:"bytes,10,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerAttachRemoteDeviceRequest) Reset() {
+	*x = PeerAttachRemoteDeviceRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerAttachRemoteDeviceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerAttachRemoteDeviceRequest) ProtoMessage() {}
+
+func (x *PeerAttachRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerAttachRemoteDeviceRequest.ProtoReflect.Descriptor instead.
+func (*PeerAttachRemoteDeviceRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetCaller() *PeerCallerIdentity {
+	if x != nil {
+		return x.Caller
+	}
+	return nil
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetWorkerPrincipal() string {
+	if x != nil {
+		return x.WorkerPrincipal
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetExpectedOwner() string {
+	if x != nil {
+		return x.ExpectedOwner
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetExpectedKind() string {
+	if x != nil {
+		return x.ExpectedKind
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetExpectedSerial() string {
+	if x != nil {
+		return x.ExpectedSerial
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetTargetNodeId() string {
+	if x != nil {
+		return x.TargetNodeId
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetTtlSec() int64 {
+	if x != nil {
+		return x.TtlSec
+	}
+	return 0
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Answer of POST /v1/peer/remote-devices/{id}/attach. Sent only once Node A has
+// committed the lease, so it proves the commit to Node B; see "Commit and activation"
+// above for when it is lost.
+type PeerAttachRemoteDeviceResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	LeaseId         string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	LeaseGeneration uint64                 `protobuf:"varint,2,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
+	DeviceId        string                 `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Listener address on Node B, as Node B answered it to the bridge create.
+	Endpoint string `protobuf:"bytes,4,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	// RFC 3339 UTC.
+	ExpiresAt     string `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerAttachRemoteDeviceResponse) Reset() {
+	*x = PeerAttachRemoteDeviceResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerAttachRemoteDeviceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerAttachRemoteDeviceResponse) ProtoMessage() {}
+
+func (x *PeerAttachRemoteDeviceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerAttachRemoteDeviceResponse.ProtoReflect.Descriptor instead.
+func (*PeerAttachRemoteDeviceResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetLeaseId() string {
+	if x != nil {
+		return x.LeaseId
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetLeaseGeneration() uint64 {
+	if x != nil {
+		return x.LeaseGeneration
+	}
+	return 0
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
 // Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+// Only for lending a device to a VM that already runs; the attach of a VM or job
+// that is being created is /{id}/attach. A VM that is prepared but not activated is
+// 404 VM_NOT_FOUND here.
 type PeerLeaseRemoteDeviceRequest struct {
 	state   protoimpl.MessageState    `protogen:"open.v1"`
 	Caller  *PeerCallerIdentity       `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
@@ -690,7 +1144,7 @@ type PeerLeaseRemoteDeviceRequest struct {
 
 func (x *PeerLeaseRemoteDeviceRequest) Reset() {
 	*x = PeerLeaseRemoteDeviceRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -702,7 +1156,7 @@ func (x *PeerLeaseRemoteDeviceRequest) String() string {
 func (*PeerLeaseRemoteDeviceRequest) ProtoMessage() {}
 
 func (x *PeerLeaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -715,7 +1169,7 @@ func (x *PeerLeaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PeerLeaseRemoteDeviceRequest.ProtoReflect.Descriptor instead.
 func (*PeerLeaseRemoteDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{7}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PeerLeaseRemoteDeviceRequest) GetCaller() *PeerCallerIdentity {
@@ -766,7 +1220,7 @@ type PeerExtendRemoteDeviceLeaseRequest struct {
 
 func (x *PeerExtendRemoteDeviceLeaseRequest) Reset() {
 	*x = PeerExtendRemoteDeviceLeaseRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[8]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -778,7 +1232,7 @@ func (x *PeerExtendRemoteDeviceLeaseRequest) String() string {
 func (*PeerExtendRemoteDeviceLeaseRequest) ProtoMessage() {}
 
 func (x *PeerExtendRemoteDeviceLeaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[8]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -791,7 +1245,7 @@ func (x *PeerExtendRemoteDeviceLeaseRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use PeerExtendRemoteDeviceLeaseRequest.ProtoReflect.Descriptor instead.
 func (*PeerExtendRemoteDeviceLeaseRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{8}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PeerExtendRemoteDeviceLeaseRequest) GetCaller() *PeerCallerIdentity {
@@ -849,7 +1303,7 @@ type PeerUnleaseRemoteDeviceRequest struct {
 
 func (x *PeerUnleaseRemoteDeviceRequest) Reset() {
 	*x = PeerUnleaseRemoteDeviceRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[9]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -861,7 +1315,7 @@ func (x *PeerUnleaseRemoteDeviceRequest) String() string {
 func (*PeerUnleaseRemoteDeviceRequest) ProtoMessage() {}
 
 func (x *PeerUnleaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[9]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -874,7 +1328,7 @@ func (x *PeerUnleaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PeerUnleaseRemoteDeviceRequest.ProtoReflect.Descriptor instead.
 func (*PeerUnleaseRemoteDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{9}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PeerUnleaseRemoteDeviceRequest) GetCaller() *PeerCallerIdentity {
@@ -949,13 +1403,16 @@ type CreateRemoteDevicePeerBridgeRequest struct {
 	// Registration epoch the lease belongs to. Node B fences the bridge with it and
 	// lease_generation together. Required non-zero after the cutover.
 	RegistrationEpoch uint64 `protobuf:"varint,13,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,14,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateRemoteDevicePeerBridgeRequest) Reset() {
 	*x = CreateRemoteDevicePeerBridgeRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[10]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -967,7 +1424,7 @@ func (x *CreateRemoteDevicePeerBridgeRequest) String() string {
 func (*CreateRemoteDevicePeerBridgeRequest) ProtoMessage() {}
 
 func (x *CreateRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[10]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -980,7 +1437,7 @@ func (x *CreateRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreateRemoteDevicePeerBridgeRequest.ProtoReflect.Descriptor instead.
 func (*CreateRemoteDevicePeerBridgeRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{10}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateRemoteDevicePeerBridgeRequest) GetLeaseId() string {
@@ -1074,7 +1531,15 @@ func (x *CreateRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
-// Answer of POST /v1/peer/remote-devices/bridges.
+func (x *CreateRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+// Answer of POST /v1/peer/remote-devices/bridges. For a job target vm_id,
+// vm_instance_id and vm_owner are empty.
 type CreateRemoteDevicePeerBridgeResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId         string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
@@ -1082,7 +1547,9 @@ type CreateRemoteDevicePeerBridgeResponse struct {
 	VmId            string                 `protobuf:"bytes,3,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmInstanceId    string                 `protobuf:"bytes,4,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	VmOwner         string                 `protobuf:"bytes,5,opt,name=vm_owner,json=vmOwner,proto3" json:"vm_owner,omitempty"`
-	// Node B's CNI gateway listener address (vm.Gateway:<port>).
+	// Node B's listener address: on the VM's CNI gateway (vm.Gateway:<port>), or for a
+	// job the one that only the attempt's own network namespace reaches. Never the
+	// host's loopback; see "Isolation" above.
 	Endpoint string `protobuf:"bytes,6,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// RFC 3339 UTC expiry confirmed by Node B.
 	ExpiresAt string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
@@ -1094,7 +1561,7 @@ type CreateRemoteDevicePeerBridgeResponse struct {
 
 func (x *CreateRemoteDevicePeerBridgeResponse) Reset() {
 	*x = CreateRemoteDevicePeerBridgeResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[11]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1106,7 +1573,7 @@ func (x *CreateRemoteDevicePeerBridgeResponse) String() string {
 func (*CreateRemoteDevicePeerBridgeResponse) ProtoMessage() {}
 
 func (x *CreateRemoteDevicePeerBridgeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[11]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1119,7 +1586,7 @@ func (x *CreateRemoteDevicePeerBridgeResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CreateRemoteDevicePeerBridgeResponse.ProtoReflect.Descriptor instead.
 func (*CreateRemoteDevicePeerBridgeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{11}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateRemoteDevicePeerBridgeResponse) GetLeaseId() string {
@@ -1180,8 +1647,10 @@ func (x *CreateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
 
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
-// caller and verifies (registration_epoch, lease_generation, vm_id,
-// vm_instance_id) atomically.
+// caller, for a job the authorization of the job, and verifies (registration_epoch,
+// lease_generation, vm_id, vm_instance_id) atomically. Only extends a committed
+// lease: it is no proof of the commit and activates nothing; see "Commit and
+// activation" above.
 type UpdateRemoteDevicePeerBridgeRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1193,13 +1662,16 @@ type UpdateRemoteDevicePeerBridgeRequest struct {
 	Caller *PeerCallerIdentity `protobuf:"bytes,5,opt,name=caller,proto3" json:"caller,omitempty"`
 	// Registration epoch the lease belongs to. Required non-zero after the cutover.
 	RegistrationEpoch uint64 `protobuf:"varint,6,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,7,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateRemoteDevicePeerBridgeRequest) Reset() {
 	*x = UpdateRemoteDevicePeerBridgeRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[12]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1211,7 +1683,7 @@ func (x *UpdateRemoteDevicePeerBridgeRequest) String() string {
 func (*UpdateRemoteDevicePeerBridgeRequest) ProtoMessage() {}
 
 func (x *UpdateRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[12]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1224,7 +1696,7 @@ func (x *UpdateRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdateRemoteDevicePeerBridgeRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRemoteDevicePeerBridgeRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{12}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateRemoteDevicePeerBridgeRequest) GetLeaseGeneration() uint64 {
@@ -1269,6 +1741,13 @@ func (x *UpdateRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *UpdateRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 // Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
 type UpdateRemoteDevicePeerBridgeResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -1284,7 +1763,7 @@ type UpdateRemoteDevicePeerBridgeResponse struct {
 
 func (x *UpdateRemoteDevicePeerBridgeResponse) Reset() {
 	*x = UpdateRemoteDevicePeerBridgeResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[13]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1296,7 +1775,7 @@ func (x *UpdateRemoteDevicePeerBridgeResponse) String() string {
 func (*UpdateRemoteDevicePeerBridgeResponse) ProtoMessage() {}
 
 func (x *UpdateRemoteDevicePeerBridgeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[13]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1309,7 +1788,7 @@ func (x *UpdateRemoteDevicePeerBridgeResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use UpdateRemoteDevicePeerBridgeResponse.ProtoReflect.Descriptor instead.
 func (*UpdateRemoteDevicePeerBridgeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{13}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UpdateRemoteDevicePeerBridgeResponse) GetLeaseId() string {
@@ -1363,13 +1842,16 @@ type DeleteRemoteDevicePeerBridgeRequest struct {
 	Reason          string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	// Registration epoch the lease belongs to. Required non-zero after the cutover.
 	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,6,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeleteRemoteDevicePeerBridgeRequest) Reset() {
 	*x = DeleteRemoteDevicePeerBridgeRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[14]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1381,7 +1863,7 @@ func (x *DeleteRemoteDevicePeerBridgeRequest) String() string {
 func (*DeleteRemoteDevicePeerBridgeRequest) ProtoMessage() {}
 
 func (x *DeleteRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[14]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1394,7 +1876,7 @@ func (x *DeleteRemoteDevicePeerBridgeRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use DeleteRemoteDevicePeerBridgeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRemoteDevicePeerBridgeRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{14}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeleteRemoteDevicePeerBridgeRequest) GetLeaseGeneration() uint64 {
@@ -1432,12 +1914,22 @@ func (x *DeleteRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *DeleteRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 // Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
 // (Node B -> Node A). Called by Node B before EVERY new bind (not only on
 // cold start) to confirm Node A still holds an unexpired pending or active
 // reservation for this exact epoch, lease generation and VM instance (blocking
-// delayed first delivery of a create A already cancelled). Pinned to the stored
-// vm_node_id. Node B does not bind when this call fails or gets no answer.
+// delayed first delivery of a create A already cancelled). Node B also calls it to
+// learn whether Node A committed the lease, when the answer of /{id}/attach was lost.
+// It changes nothing at Node A, so it is safe to repeat. Pinned to the stored
+// vm_node_id. Node B neither binds nor activates when this call fails or gets no
+// answer.
 type ConfirmRemoteDevicePeerLeaseRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1448,13 +1940,16 @@ type ConfirmRemoteDevicePeerLeaseRequest struct {
 	BridgeToken     string                 `protobuf:"bytes,6,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
 	// Registration epoch the lease belongs to. Required non-zero after the cutover.
 	RegistrationEpoch uint64 `protobuf:"varint,7,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,8,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseRequest) Reset() {
 	*x = ConfirmRemoteDevicePeerLeaseRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[15]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1466,7 +1961,7 @@ func (x *ConfirmRemoteDevicePeerLeaseRequest) String() string {
 func (*ConfirmRemoteDevicePeerLeaseRequest) ProtoMessage() {}
 
 func (x *ConfirmRemoteDevicePeerLeaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[15]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1479,7 +1974,7 @@ func (x *ConfirmRemoteDevicePeerLeaseRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ConfirmRemoteDevicePeerLeaseRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmRemoteDevicePeerLeaseRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{15}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseRequest) GetLeaseGeneration() uint64 {
@@ -1531,11 +2026,18 @@ func (x *ConfirmRemoteDevicePeerLeaseRequest) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *ConfirmRemoteDevicePeerLeaseRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 // Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
 type ConfirmRemoteDevicePeerLeaseResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// True only for that exact unexpired reservation, pending or active. Node B
-	// binds only when it is true.
+	// binds only when it is true. It does not say that the lease is committed.
 	Active bool `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
 	// RFC 3339 UTC expiry of the reservation.
 	ExpiresAt string `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
@@ -1543,13 +2045,18 @@ type ConfirmRemoteDevicePeerLeaseResponse struct {
 	Error *RemoteDevicePeerError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
 	// Registration epoch of the request.
 	RegistrationEpoch uint64 `protobuf:"varint,4,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// True only when Node A has durably committed that exact lease and it has neither
+	// ended nor expired; active is then true as well. False while the reservation is
+	// pending. Node B activates an attach target only on this or the 200 of
+	// /{id}/attach.
+	Committed     bool `protobuf:"varint,5,opt,name=committed,proto3" json:"committed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseResponse) Reset() {
 	*x = ConfirmRemoteDevicePeerLeaseResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[16]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1561,7 +2068,7 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) String() string {
 func (*ConfirmRemoteDevicePeerLeaseResponse) ProtoMessage() {}
 
 func (x *ConfirmRemoteDevicePeerLeaseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[16]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1574,7 +2081,7 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ConfirmRemoteDevicePeerLeaseResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmRemoteDevicePeerLeaseResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{16}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseResponse) GetActive() bool {
@@ -1605,8 +2112,16 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *ConfirmRemoteDevicePeerLeaseResponse) GetCommitted() bool {
+	if x != nil {
+		return x.Committed
+	}
+	return false
+}
+
 // Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
-// fail-closed teardown notification on VM stop/crash/delete or local expiry).
+// fail-closed teardown notification on VM stop/crash/delete, end of the job attempt,
+// an attach target that is not activated, or local expiry).
 // Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
 // token.
 type NotifyRemoteDevicePeerLeaseEndedRequest struct {
@@ -1618,13 +2133,16 @@ type NotifyRemoteDevicePeerLeaseEndedRequest struct {
 	Reason          string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
 	// Registration epoch the lease belongs to. Required non-zero after the cutover.
 	RegistrationEpoch uint64 `protobuf:"varint,6,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,7,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *NotifyRemoteDevicePeerLeaseEndedRequest) Reset() {
 	*x = NotifyRemoteDevicePeerLeaseEndedRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[17]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1636,7 +2154,7 @@ func (x *NotifyRemoteDevicePeerLeaseEndedRequest) String() string {
 func (*NotifyRemoteDevicePeerLeaseEndedRequest) ProtoMessage() {}
 
 func (x *NotifyRemoteDevicePeerLeaseEndedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[17]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1649,7 +2167,7 @@ func (x *NotifyRemoteDevicePeerLeaseEndedRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use NotifyRemoteDevicePeerLeaseEndedRequest.ProtoReflect.Descriptor instead.
 func (*NotifyRemoteDevicePeerLeaseEndedRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{17}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetLeaseGeneration() uint64 {
@@ -1694,17 +2212,39 @@ func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetRegistrationEpoch() uint64 
 	return 0
 }
 
+func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetTarget() *PeerRemoteDeviceTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 // First JSON text frame sent by Node B on WebSocket
 // GET /v1/peer/remote-devices/leases/{lease_id}/stream.
 // Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
-// is still pending.
+// is still pending; for an attached device Node B sends it only after it has
+// activated the target.
+//
+// It has no target. That is safe only because the pinned peer, bridge_token and
+// (lease_id, lease_generation, registration_epoch) together resolve to exactly one
+// lease, whose one VM run or job attempt never changes. Node A checks all of them and
+// takes the target from its own record of the lease:
+//   - For a VM, vm_id and vm_instance_id are required, also for a lease made with
+//     /{id}/attach, and must equal the recorded ones. An empty one is refused with
+//     VALIDATION, another one with VM_INSTANCE_MISMATCH.
+//   - For a job both are empty; one that is not is refused with VALIDATION.
+//
+// An empty vm_id or vm_instance_id is never a wildcard: it matches no VM, and Node A
+// never looks up a lease by the remaining fields because of it.
 type RemoteDevicePeerStreamOpenRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId         string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
 	LeaseGeneration uint64                 `protobuf:"varint,2,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	DeviceId        string                 `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	VmId            string                 `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
-	VmInstanceId    string                 `protobuf:"bytes,5,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
+	// Empty only for the lease of a job attempt; never a wildcard.
+	VmId string `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
+	// Empty only for the lease of a job attempt; never a wildcard.
+	VmInstanceId string `protobuf:"bytes,5,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	// Node B's cluster node ID, verified against Node B's transport peer cert.
 	VmNodeId    string `protobuf:"bytes,6,opt,name=vm_node_id,json=vmNodeId,proto3" json:"vm_node_id,omitempty"`
 	BridgeToken string `protobuf:"bytes,7,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
@@ -1716,7 +2256,7 @@ type RemoteDevicePeerStreamOpenRequest struct {
 
 func (x *RemoteDevicePeerStreamOpenRequest) Reset() {
 	*x = RemoteDevicePeerStreamOpenRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[18]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1728,7 +2268,7 @@ func (x *RemoteDevicePeerStreamOpenRequest) String() string {
 func (*RemoteDevicePeerStreamOpenRequest) ProtoMessage() {}
 
 func (x *RemoteDevicePeerStreamOpenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[18]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1741,7 +2281,7 @@ func (x *RemoteDevicePeerStreamOpenRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RemoteDevicePeerStreamOpenRequest.ProtoReflect.Descriptor instead.
 func (*RemoteDevicePeerStreamOpenRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{18}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RemoteDevicePeerStreamOpenRequest) GetLeaseId() string {
@@ -1815,7 +2355,7 @@ type RemoteDevicePeerStreamOpenResponse struct {
 
 func (x *RemoteDevicePeerStreamOpenResponse) Reset() {
 	*x = RemoteDevicePeerStreamOpenResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[19]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1827,7 +2367,7 @@ func (x *RemoteDevicePeerStreamOpenResponse) String() string {
 func (*RemoteDevicePeerStreamOpenResponse) ProtoMessage() {}
 
 func (x *RemoteDevicePeerStreamOpenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[19]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1840,7 +2380,7 @@ func (x *RemoteDevicePeerStreamOpenResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use RemoteDevicePeerStreamOpenResponse.ProtoReflect.Descriptor instead.
 func (*RemoteDevicePeerStreamOpenResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{19}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RemoteDevicePeerStreamOpenResponse) GetOk() bool {
@@ -1876,7 +2416,7 @@ type RemoteDevicePeerStreamCloseFrame struct {
 
 func (x *RemoteDevicePeerStreamCloseFrame) Reset() {
 	*x = RemoteDevicePeerStreamCloseFrame{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[20]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1888,7 +2428,7 @@ func (x *RemoteDevicePeerStreamCloseFrame) String() string {
 func (*RemoteDevicePeerStreamCloseFrame) ProtoMessage() {}
 
 func (x *RemoteDevicePeerStreamCloseFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[20]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1901,7 +2441,7 @@ func (x *RemoteDevicePeerStreamCloseFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDevicePeerStreamCloseFrame.ProtoReflect.Descriptor instead.
 func (*RemoteDevicePeerStreamCloseFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{20}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RemoteDevicePeerStreamCloseFrame) GetReason() string {
@@ -1956,7 +2496,7 @@ type ClaimRemoteDeviceOwnershipRequest struct {
 
 func (x *ClaimRemoteDeviceOwnershipRequest) Reset() {
 	*x = ClaimRemoteDeviceOwnershipRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1968,7 +2508,7 @@ func (x *ClaimRemoteDeviceOwnershipRequest) String() string {
 func (*ClaimRemoteDeviceOwnershipRequest) ProtoMessage() {}
 
 func (x *ClaimRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1981,7 +2521,7 @@ func (x *ClaimRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ClaimRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
 func (*ClaimRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{21}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ClaimRemoteDeviceOwnershipRequest) GetDeviceKey() string {
@@ -2080,7 +2620,7 @@ type ClaimRemoteDeviceOwnershipResponse struct {
 
 func (x *ClaimRemoteDeviceOwnershipResponse) Reset() {
 	*x = ClaimRemoteDeviceOwnershipResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2092,7 +2632,7 @@ func (x *ClaimRemoteDeviceOwnershipResponse) String() string {
 func (*ClaimRemoteDeviceOwnershipResponse) ProtoMessage() {}
 
 func (x *ClaimRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2105,7 +2645,7 @@ func (x *ClaimRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ClaimRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
 func (*ClaimRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{22}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ClaimRemoteDeviceOwnershipResponse) GetDeviceKey() string {
@@ -2165,7 +2705,7 @@ type RenewRemoteDeviceOwnershipRequest struct {
 
 func (x *RenewRemoteDeviceOwnershipRequest) Reset() {
 	*x = RenewRemoteDeviceOwnershipRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2177,7 +2717,7 @@ func (x *RenewRemoteDeviceOwnershipRequest) String() string {
 func (*RenewRemoteDeviceOwnershipRequest) ProtoMessage() {}
 
 func (x *RenewRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2190,7 +2730,7 @@ func (x *RenewRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RenewRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
 func (*RenewRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{23}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *RenewRemoteDeviceOwnershipRequest) GetDeviceKey() string {
@@ -2256,7 +2796,7 @@ type RenewRemoteDeviceOwnershipResponse struct {
 
 func (x *RenewRemoteDeviceOwnershipResponse) Reset() {
 	*x = RenewRemoteDeviceOwnershipResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2268,7 +2808,7 @@ func (x *RenewRemoteDeviceOwnershipResponse) String() string {
 func (*RenewRemoteDeviceOwnershipResponse) ProtoMessage() {}
 
 func (x *RenewRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2281,7 +2821,7 @@ func (x *RenewRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use RenewRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
 func (*RenewRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{24}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RenewRemoteDeviceOwnershipResponse) GetDeviceKey() string {
@@ -2334,7 +2874,7 @@ type ReleaseRemoteDeviceOwnershipRequest struct {
 
 func (x *ReleaseRemoteDeviceOwnershipRequest) Reset() {
 	*x = ReleaseRemoteDeviceOwnershipRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2346,7 +2886,7 @@ func (x *ReleaseRemoteDeviceOwnershipRequest) String() string {
 func (*ReleaseRemoteDeviceOwnershipRequest) ProtoMessage() {}
 
 func (x *ReleaseRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2359,7 +2899,7 @@ func (x *ReleaseRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ReleaseRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{25}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ReleaseRemoteDeviceOwnershipRequest) GetDeviceKey() string {
@@ -2419,7 +2959,7 @@ type ReleaseRemoteDeviceOwnershipResponse struct {
 
 func (x *ReleaseRemoteDeviceOwnershipResponse) Reset() {
 	*x = ReleaseRemoteDeviceOwnershipResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2431,7 +2971,7 @@ func (x *ReleaseRemoteDeviceOwnershipResponse) String() string {
 func (*ReleaseRemoteDeviceOwnershipResponse) ProtoMessage() {}
 
 func (x *ReleaseRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2444,7 +2984,7 @@ func (x *ReleaseRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ReleaseRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{26}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ReleaseRemoteDeviceOwnershipResponse) GetDeviceKey() string {
@@ -2501,7 +3041,7 @@ type SyncRemoteDeviceLeaseProjectionRequest struct {
 
 func (x *SyncRemoteDeviceLeaseProjectionRequest) Reset() {
 	*x = SyncRemoteDeviceLeaseProjectionRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2513,7 +3053,7 @@ func (x *SyncRemoteDeviceLeaseProjectionRequest) String() string {
 func (*SyncRemoteDeviceLeaseProjectionRequest) ProtoMessage() {}
 
 func (x *SyncRemoteDeviceLeaseProjectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2526,7 +3066,7 @@ func (x *SyncRemoteDeviceLeaseProjectionRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use SyncRemoteDeviceLeaseProjectionRequest.ProtoReflect.Descriptor instead.
 func (*SyncRemoteDeviceLeaseProjectionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{27}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SyncRemoteDeviceLeaseProjectionRequest) GetDeviceKey() string {
@@ -2592,7 +3132,7 @@ type SyncRemoteDeviceLeaseProjectionResponse struct {
 
 func (x *SyncRemoteDeviceLeaseProjectionResponse) Reset() {
 	*x = SyncRemoteDeviceLeaseProjectionResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2604,7 +3144,7 @@ func (x *SyncRemoteDeviceLeaseProjectionResponse) String() string {
 func (*SyncRemoteDeviceLeaseProjectionResponse) ProtoMessage() {}
 
 func (x *SyncRemoteDeviceLeaseProjectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2617,7 +3157,7 @@ func (x *SyncRemoteDeviceLeaseProjectionResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use SyncRemoteDeviceLeaseProjectionResponse.ProtoReflect.Descriptor instead.
 func (*SyncRemoteDeviceLeaseProjectionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{28}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SyncRemoteDeviceLeaseProjectionResponse) GetDeviceKey() string {
@@ -2670,7 +3210,7 @@ type RecordRemoteDeviceCoverageRequest struct {
 
 func (x *RecordRemoteDeviceCoverageRequest) Reset() {
 	*x = RecordRemoteDeviceCoverageRequest{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +3222,7 @@ func (x *RecordRemoteDeviceCoverageRequest) String() string {
 func (*RecordRemoteDeviceCoverageRequest) ProtoMessage() {}
 
 func (x *RecordRemoteDeviceCoverageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +3235,7 @@ func (x *RecordRemoteDeviceCoverageRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RecordRemoteDeviceCoverageRequest.ProtoReflect.Descriptor instead.
 func (*RecordRemoteDeviceCoverageRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{29}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RecordRemoteDeviceCoverageRequest) GetNodeId() string {
@@ -2731,7 +3271,7 @@ type RecordRemoteDeviceCoverageResponse struct {
 
 func (x *RecordRemoteDeviceCoverageResponse) Reset() {
 	*x = RecordRemoteDeviceCoverageResponse{}
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2743,7 +3283,7 @@ func (x *RecordRemoteDeviceCoverageResponse) String() string {
 func (*RecordRemoteDeviceCoverageResponse) ProtoMessage() {}
 
 func (x *RecordRemoteDeviceCoverageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2756,7 +3296,7 @@ func (x *RecordRemoteDeviceCoverageResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use RecordRemoteDeviceCoverageResponse.ProtoReflect.Descriptor instead.
 func (*RecordRemoteDeviceCoverageResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{30}
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RecordRemoteDeviceCoverageResponse) GetNodeId() string {
@@ -2824,7 +3364,38 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x0evm_instance_id\x18\x02 \x01(\tR\fvmInstanceId\x12\x19\n" +
 	"\bvm_owner\x18\x03 \x01(\tR\avmOwner\x12\x1c\n" +
 	"\n" +
-	"vm_node_id\x18\x04 \x01(\tR\bvmNodeId\"\x93\x02\n" +
+	"vm_node_id\x18\x04 \x01(\tR\bvmNodeId\"O\n" +
+	"\x12PeerAttachVMTarget\x12\x13\n" +
+	"\x05vm_id\x18\x01 \x01(\tR\x04vmId\x12$\n" +
+	"\x0evm_instance_id\x18\x02 \x01(\tR\fvmInstanceId\"K\n" +
+	"\x13PeerAttachJobTarget\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x1d\n" +
+	"\n" +
+	"attempt_id\x18\x02 \x01(\tR\tattemptId\"\x97\x01\n" +
+	"\x16PeerRemoteDeviceTarget\x127\n" +
+	"\x02vm\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerAttachVMTargetH\x00R\x02vm\x12:\n" +
+	"\x03job\x18\x02 \x01(\v2&.workfort.nexus.v1.PeerAttachJobTargetH\x00R\x03jobB\b\n" +
+	"\x06target\"\xdf\x03\n" +
+	"\x1dPeerAttachRemoteDeviceRequest\x12=\n" +
+	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12)\n" +
+	"\x10worker_principal\x18\x02 \x01(\tR\x0fworkerPrincipal\x12%\n" +
+	"\x0eexpected_owner\x18\x03 \x01(\tR\rexpectedOwner\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x04 \x01(\x04R\x19expectedRegistrationEpoch\x12#\n" +
+	"\rexpected_kind\x18\x05 \x01(\tR\fexpectedKind\x12'\n" +
+	"\x0fexpected_serial\x18\x06 \x01(\tR\x0eexpectedSerial\x12$\n" +
+	"\x0etarget_node_id\x18\a \x01(\tR\ftargetNodeId\x12A\n" +
+	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\x12\x17\n" +
+	"\attl_sec\x18\t \x01(\x03R\x06ttlSec\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\n" +
+	" \x01(\tR\trequestId\"\xbe\x01\n" +
+	"\x1ePeerAttachRemoteDeviceResponse\x12\x19\n" +
+	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
+	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
+	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\x12\x1a\n" +
+	"\bendpoint\x18\x04 \x01(\tR\bendpoint\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x05 \x01(\tR\texpiresAt\"\x93\x02\n" +
 	"\x1cPeerLeaseRemoteDeviceRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12E\n" +
 	"\arequest\x18\x02 \x01(\v2+.workfort.nexus.v1.LeaseRemoteDeviceRequestR\arequest\x12-\n" +
@@ -2841,7 +3412,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\blease_id\x18\x02 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x03 \x01(\x04R\x0fleaseGeneration\x12\x16\n" +
 	"\x06reason\x18\x04 \x01(\tR\x06reason\x12>\n" +
-	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\x82\x04\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\xc5\x04\n" +
 	"#CreateRemoteDevicePeerBridgeRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
@@ -2858,7 +3429,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\v \x01(\tR\texpiresAt\x12=\n" +
 	"\x06caller\x18\f \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
-	"\x12registration_epoch\x18\r \x01(\x04R\x11registrationEpoch\"\xac\x02\n" +
+	"\x12registration_epoch\x18\r \x01(\x04R\x11registrationEpoch\x12A\n" +
+	"\x06target\x18\x0e \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xac\x02\n" +
 	"$CreateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
@@ -2868,7 +3440,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\bendpoint\x18\x06 \x01(\tR\bendpoint\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\a \x01(\tR\texpiresAt\x12-\n" +
-	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\x98\x02\n" +
+	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\xdb\x02\n" +
 	"#UpdateRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
@@ -2876,20 +3448,22 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12=\n" +
 	"\x06caller\x18\x05 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
-	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\"\xe0\x01\n" +
+	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\x12A\n" +
+	"\x06target\x18\a \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xe0\x01\n" +
 	"$UpdateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12-\n" +
-	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\xd2\x01\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x95\x02\n" +
 	"#DeleteRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x16\n" +
 	"\x06reason\x18\x04 \x01(\tR\x06reason\x12-\n" +
-	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x98\x02\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\x12A\n" +
+	"\x06target\x18\x06 \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xdb\x02\n" +
 	"#ConfirmRemoteDevicePeerLeaseRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x13\n" +
@@ -2898,20 +3472,23 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\n" +
 	"vm_node_id\x18\x05 \x01(\tR\bvmNodeId\x12!\n" +
 	"\fbridge_token\x18\x06 \x01(\tR\vbridgeToken\x12-\n" +
-	"\x12registration_epoch\x18\a \x01(\x04R\x11registrationEpoch\"\xcc\x01\n" +
+	"\x12registration_epoch\x18\a \x01(\x04R\x11registrationEpoch\x12A\n" +
+	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xea\x01\n" +
 	"$ConfirmRemoteDevicePeerLeaseResponse\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12>\n" +
 	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\x12-\n" +
-	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\"\xf9\x01\n" +
+	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\x12\x1c\n" +
+	"\tcommitted\x18\x05 \x01(\bR\tcommitted\"\xbc\x02\n" +
 	"'NotifyRemoteDevicePeerLeaseEndedRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12!\n" +
 	"\fbridge_token\x18\x04 \x01(\tR\vbridgeToken\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12-\n" +
-	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\"\xb1\x02\n" +
+	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\x12A\n" +
+	"\x06target\x18\a \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xb1\x02\n" +
 	"!RemoteDevicePeerStreamOpenRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
@@ -3007,7 +3584,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1d\n" +
 	"\n" +
 	"cutover_id\x18\x02 \x01(\tR\tcutoverId\x12(\n" +
-	"\x10covered_at_index\x18\x03 \x01(\x04R\x0ecoveredAtIndex*\xf8\x06\n" +
+	"\x10covered_at_index\x18\x03 \x01(\x04R\x0ecoveredAtIndex*\xaf\a\n" +
 	"\x19RemoteDevicePeerErrorCode\x12-\n" +
 	")REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED\x10\x00\x123\n" +
 	"/REMOTE_DEVICE_PEER_ERROR_CODE_UNAUTHORIZED_PEER\x10\x01\x12+\n" +
@@ -3026,7 +3603,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	")REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE\x10\r\x12:\n" +
 	"6REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH\x10\x0e\x12/\n" +
 	"+REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED\x10\x0f\x12;\n" +
-	"7REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION\x10\x10B=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"7REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION\x10\x10\x125\n" +
+	"1REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT\x10\x11B=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_remote_device_peer_proto_rawDescOnce sync.Once
@@ -3041,7 +3619,7 @@ func file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_nexus_v1_remote_device_peer_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_nexus_v1_remote_device_peer_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_workfort_nexus_v1_remote_device_peer_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(RemoteDevicePeerErrorCode)(0),                  // 0: workfort.nexus.v1.RemoteDevicePeerErrorCode
 	(*RemoteDevicePeerError)(nil),                   // 1: workfort.nexus.v1.RemoteDevicePeerError
@@ -3051,56 +3629,70 @@ var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(*QueryLocalRemoteDevicesResponse)(nil),         // 5: workfort.nexus.v1.QueryLocalRemoteDevicesResponse
 	(*ResolveRemoteDevicePeerVmRequest)(nil),        // 6: workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest
 	(*ResolveRemoteDevicePeerVmResponse)(nil),       // 7: workfort.nexus.v1.ResolveRemoteDevicePeerVmResponse
-	(*PeerLeaseRemoteDeviceRequest)(nil),            // 8: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest
-	(*PeerExtendRemoteDeviceLeaseRequest)(nil),      // 9: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest
-	(*PeerUnleaseRemoteDeviceRequest)(nil),          // 10: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest
-	(*CreateRemoteDevicePeerBridgeRequest)(nil),     // 11: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest
-	(*CreateRemoteDevicePeerBridgeResponse)(nil),    // 12: workfort.nexus.v1.CreateRemoteDevicePeerBridgeResponse
-	(*UpdateRemoteDevicePeerBridgeRequest)(nil),     // 13: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest
-	(*UpdateRemoteDevicePeerBridgeResponse)(nil),    // 14: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeResponse
-	(*DeleteRemoteDevicePeerBridgeRequest)(nil),     // 15: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest
-	(*ConfirmRemoteDevicePeerLeaseRequest)(nil),     // 16: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest
-	(*ConfirmRemoteDevicePeerLeaseResponse)(nil),    // 17: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse
-	(*NotifyRemoteDevicePeerLeaseEndedRequest)(nil), // 18: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest
-	(*RemoteDevicePeerStreamOpenRequest)(nil),       // 19: workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest
-	(*RemoteDevicePeerStreamOpenResponse)(nil),      // 20: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse
-	(*RemoteDevicePeerStreamCloseFrame)(nil),        // 21: workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame
-	(*ClaimRemoteDeviceOwnershipRequest)(nil),       // 22: workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest
-	(*ClaimRemoteDeviceOwnershipResponse)(nil),      // 23: workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse
-	(*RenewRemoteDeviceOwnershipRequest)(nil),       // 24: workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest
-	(*RenewRemoteDeviceOwnershipResponse)(nil),      // 25: workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse
-	(*ReleaseRemoteDeviceOwnershipRequest)(nil),     // 26: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest
-	(*ReleaseRemoteDeviceOwnershipResponse)(nil),    // 27: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse
-	(*SyncRemoteDeviceLeaseProjectionRequest)(nil),  // 28: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest
-	(*SyncRemoteDeviceLeaseProjectionResponse)(nil), // 29: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse
-	(*RecordRemoteDeviceCoverageRequest)(nil),       // 30: workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
-	(*RecordRemoteDeviceCoverageResponse)(nil),      // 31: workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
-	(*RemoteDevice)(nil),                            // 32: workfort.nexus.v1.RemoteDevice
-	(*LeaseRemoteDeviceRequest)(nil),                // 33: workfort.nexus.v1.LeaseRemoteDeviceRequest
-	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 34: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	(*RemoteDeviceLease)(nil),                       // 35: workfort.nexus.v1.RemoteDeviceLease
+	(*PeerAttachVMTarget)(nil),                      // 8: workfort.nexus.v1.PeerAttachVMTarget
+	(*PeerAttachJobTarget)(nil),                     // 9: workfort.nexus.v1.PeerAttachJobTarget
+	(*PeerRemoteDeviceTarget)(nil),                  // 10: workfort.nexus.v1.PeerRemoteDeviceTarget
+	(*PeerAttachRemoteDeviceRequest)(nil),           // 11: workfort.nexus.v1.PeerAttachRemoteDeviceRequest
+	(*PeerAttachRemoteDeviceResponse)(nil),          // 12: workfort.nexus.v1.PeerAttachRemoteDeviceResponse
+	(*PeerLeaseRemoteDeviceRequest)(nil),            // 13: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest
+	(*PeerExtendRemoteDeviceLeaseRequest)(nil),      // 14: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest
+	(*PeerUnleaseRemoteDeviceRequest)(nil),          // 15: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest
+	(*CreateRemoteDevicePeerBridgeRequest)(nil),     // 16: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest
+	(*CreateRemoteDevicePeerBridgeResponse)(nil),    // 17: workfort.nexus.v1.CreateRemoteDevicePeerBridgeResponse
+	(*UpdateRemoteDevicePeerBridgeRequest)(nil),     // 18: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest
+	(*UpdateRemoteDevicePeerBridgeResponse)(nil),    // 19: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeResponse
+	(*DeleteRemoteDevicePeerBridgeRequest)(nil),     // 20: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest
+	(*ConfirmRemoteDevicePeerLeaseRequest)(nil),     // 21: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest
+	(*ConfirmRemoteDevicePeerLeaseResponse)(nil),    // 22: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse
+	(*NotifyRemoteDevicePeerLeaseEndedRequest)(nil), // 23: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest
+	(*RemoteDevicePeerStreamOpenRequest)(nil),       // 24: workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest
+	(*RemoteDevicePeerStreamOpenResponse)(nil),      // 25: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse
+	(*RemoteDevicePeerStreamCloseFrame)(nil),        // 26: workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame
+	(*ClaimRemoteDeviceOwnershipRequest)(nil),       // 27: workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest
+	(*ClaimRemoteDeviceOwnershipResponse)(nil),      // 28: workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse
+	(*RenewRemoteDeviceOwnershipRequest)(nil),       // 29: workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest
+	(*RenewRemoteDeviceOwnershipResponse)(nil),      // 30: workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse
+	(*ReleaseRemoteDeviceOwnershipRequest)(nil),     // 31: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest
+	(*ReleaseRemoteDeviceOwnershipResponse)(nil),    // 32: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse
+	(*SyncRemoteDeviceLeaseProjectionRequest)(nil),  // 33: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest
+	(*SyncRemoteDeviceLeaseProjectionResponse)(nil), // 34: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse
+	(*RecordRemoteDeviceCoverageRequest)(nil),       // 35: workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
+	(*RecordRemoteDeviceCoverageResponse)(nil),      // 36: workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
+	(*RemoteDevice)(nil),                            // 37: workfort.nexus.v1.RemoteDevice
+	(*LeaseRemoteDeviceRequest)(nil),                // 38: workfort.nexus.v1.LeaseRemoteDeviceRequest
+	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 39: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*RemoteDeviceLease)(nil),                       // 40: workfort.nexus.v1.RemoteDeviceLease
 }
 var file_workfort_nexus_v1_remote_device_peer_proto_depIdxs = []int32{
 	0,  // 0: workfort.nexus.v1.RemoteDevicePeerError.code:type_name -> workfort.nexus.v1.RemoteDevicePeerErrorCode
 	2,  // 1: workfort.nexus.v1.QueryLocalRemoteDevicesRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	32, // 2: workfort.nexus.v1.LocalRemoteDeviceRecord.device:type_name -> workfort.nexus.v1.RemoteDevice
+	37, // 2: workfort.nexus.v1.LocalRemoteDeviceRecord.device:type_name -> workfort.nexus.v1.RemoteDevice
 	4,  // 3: workfort.nexus.v1.QueryLocalRemoteDevicesResponse.devices:type_name -> workfort.nexus.v1.LocalRemoteDeviceRecord
 	2,  // 4: workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 5: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	33, // 6: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
-	2,  // 7: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	34, // 8: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	2,  // 9: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 10: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 11: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	1,  // 12: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	1,  // 13: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	35, // 14: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	8,  // 5: workfort.nexus.v1.PeerRemoteDeviceTarget.vm:type_name -> workfort.nexus.v1.PeerAttachVMTarget
+	9,  // 6: workfort.nexus.v1.PeerRemoteDeviceTarget.job:type_name -> workfort.nexus.v1.PeerAttachJobTarget
+	2,  // 7: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 8: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	2,  // 9: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	38, // 10: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
+	2,  // 11: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	39, // 12: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	2,  // 13: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	2,  // 14: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 15: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	2,  // 16: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 17: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 18: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 19: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 20: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	10, // 21: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 22: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	40, // 23: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_remote_device_peer_proto_init() }
@@ -3109,13 +3701,17 @@ func file_workfort_nexus_v1_remote_device_peer_proto_init() {
 		return
 	}
 	file_workfort_nexus_v1_vm_api_proto_init()
+	file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[9].OneofWrappers = []any{
+		(*PeerRemoteDeviceTarget_Vm)(nil),
+		(*PeerRemoteDeviceTarget_Job)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_remote_device_peer_proto_rawDesc), len(file_workfort_nexus_v1_remote_device_peer_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   31,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
