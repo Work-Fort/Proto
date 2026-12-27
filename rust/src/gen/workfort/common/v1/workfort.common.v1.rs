@@ -144,6 +144,261 @@ pub struct SlashCommandAnswer {
     #[prost(bool, optional, tag="3")]
     pub shareable: ::core::option::Option<bool>,
 }
+// Acting for someone else: a service (Flow) calls another service on behalf of
+// a person or an agent. There are three contexts, and each call takes exactly
+// one of them:
+//
+//    DelegatedPreviewContext    read-only previews, before anything exists
+//    DelegatedExecutionContext  the steps of one confirmed provisioning run:
+//                               changes, status reads, cancel and cleanup
+//    WorkflowActionContext      later actions of a work item (publish a branch,
+//                               open or update a pull request, merge)
+//
+// A context says who is acting. It is a claim, never a proof and never a
+// permission. The receiving service, on every call, retries and resumes
+// included:
+//
+//    1. Authenticates the immediate caller itself (for example service-flow by
+//       its client certificate). Nothing in the body names or changes the caller.
+//    2. Derives the caller, the tenant or team and the operation on its side. No
+//       message carries an idempotency scope, and a body that tries is not
+//       trusted.
+//    3. Checks that the caller holds an explicit permission to delegate this
+//       operation in this scope. A wildcard, an administrator role or a shared
+//       bundle doesn't give it.
+//    4. Checks that the target project belongs to the team of the context. This
+//       applies when the call names a project that exists. A call that creates one
+//       checks its parent, the team.
+//    5. Checks what the acting principal may do now, by its own policy. Rights
+//       from the time of the preview or of the first try don't count, and the
+//       caller's own rights are never used in their place.
+//    6. Records both identities in its audit log. For provisioning, the person is
+//       the creator of the resource, not the calling service.
+//
+// Teams are real. team_id is always the ID of a team that exists in Hive: there
+// are no reserved IDs and no audience is made up for a team that doesn't exist
+// yet. A person creates a new team in Hive first (ProvisionTeamRequest).
+//
+// Other services learn of teams and projects from Hive's directory, so one that
+// was just created can be missing there. A service that doesn't find a team_id
+// or project_id refreshes the directory once. If it is still missing, the answer
+// is UNAVAILABLE (503) and the caller tries again. It is not DELEGATION_DENIED,
+// and membership is never assumed.
+//
+// It refuses with DELEGATION_DENIED (403) when any check fails or, except for
+// that case, can't be done, and with INVALID_CONTEXT (400) when a required field is empty or the
+// call takes another context. A preview context on a call that changes anything
+// is always refused.
+//
+// Fail closed on older services. An older service ignores fields it doesn't
+// know, so a context added to an existing call would be dropped and the call
+// would run with the caller's rights. Delegated calls therefore have routes of
+// their own, which an older service answers with 404 or 405. A caller takes that
+// as "not supported" and never falls back to the route without a context. A
+// service that serves these routes lists "workfort.common.v1.delegation" in
+// ServiceManifest.capabilities.
+//
+// Principals are opaque. Compare issuer and subject exactly and together: the
+// same subject from another issuer is somebody else.
+
+/// DelegatedPreviewContext names the person a read-only preview is for. All
+/// fields are required. There is no plan or run yet.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedPreviewContext {
+    /// Issuer of the person's identity, exactly as in their token.
+    #[prost(string, tag="1")]
+    pub actor_issuer: ::prost::alloc::string::String,
+    /// Opaque subject at that issuer.
+    #[prost(string, tag="2")]
+    pub actor_subject: ::prost::alloc::string::String,
+    /// Hive team ID.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// DelegatedExecutionContext names the person whose confirmed plan runs, and the
+/// step that makes the call. All fields are required. Only for provisioning:
+/// later actions of a work item use WorkflowActionContext.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedExecutionContext {
+    /// Issuer of the person's identity, exactly as in their token.
+    #[prost(string, tag="1")]
+    pub actor_issuer: ::prost::alloc::string::String,
+    /// Opaque subject at that issuer.
+    #[prost(string, tag="2")]
+    pub actor_subject: ::prost::alloc::string::String,
+    /// Hive team ID.
+    #[prost(string, tag="3")]
+    pub team_id: ::prost::alloc::string::String,
+    /// The plan the person confirmed.
+    #[prost(string, tag="4")]
+    pub plan_id: ::prost::alloc::string::String,
+    /// The run that consumed the plan.
+    #[prost(string, tag="5")]
+    pub run_id: ::prost::alloc::string::String,
+    /// Stable key of the logical step. It stays the same when the step is retried.
+    #[prost(string, tag="6")]
+    pub step_id: ::prost::alloc::string::String,
+}
+/// WorkflowActionContext names who does one action of a work item, after the
+/// project was set up. It has no plan, run or step. All fields are required.
+///
+/// The actor is whoever acts now. A Lead that publishes under standing consent
+/// is the actor itself, not the person who set the project up or gave the
+/// consent. The receiving service checks actor_kind against what it knows of the
+/// principal, so an agent can't pass as a person.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkflowActionContext {
+    /// Issuer of the actor's identity.
+    #[prost(string, tag="1")]
+    pub actor_issuer: ::prost::alloc::string::String,
+    /// Opaque subject at that issuer.
+    #[prost(string, tag="2")]
+    pub actor_subject: ::prost::alloc::string::String,
+    #[prost(enumeration="ActingPrincipalKind", tag="3")]
+    pub actor_kind: i32,
+    /// Hive team ID.
+    #[prost(string, tag="4")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Workflow instance and work item the action belongs to.
+    #[prost(string, tag="5")]
+    pub instance_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub work_item_id: ::prost::alloc::string::String,
+    /// This action. It stays the same when the action is retried.
+    #[prost(string, tag="7")]
+    pub action_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub target: ::core::option::Option<WorkflowActionTarget>,
+    /// Revision of the policy that allows the action. Which policy that is, and who
+    /// checks it, depends on the action:
+    ///
+    ///    publishing  Flow's publication policy. Flow checks the revision before it
+    ///                calls. The service that publishes can't know it, so it only
+    ///                records it and never refuses because of it. It checks
+    ///                expected_grant_revision of the request instead.
+    ///    a merge     The merge policy that the service that merges (Combine) has for
+    ///                the repository. That service checks the revision, and refuses
+    ///                with POLICY_REVISION_STALE (409) when it isn't the current one.
+    ///                Flow checks its own merge policy by itself.
+    ///
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="9")]
+    pub policy_revision: i64,
+}
+/// WorkflowActionTarget pins exactly what an action works on. Names and branches
+/// can move, so repositories are matched by immutable ID and commits by SHA.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkflowActionTarget {
+    /// Open name of the forge that has the repository (for example "combine" or
+    /// "github"). Required.
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID of the repository at that provider, never its name. Required.
+    #[prost(string, tag="2")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Pull request number. Required for an action on an existing pull request,
+    /// and unset before there is one.
+    #[prost(int64, optional, tag="3")]
+    pub pr_number: ::core::option::Option<i64>,
+    /// Branch the action changes or merges into. Required.
+    #[prost(string, tag="4")]
+    pub base_ref: ::prost::alloc::string::String,
+    /// Full SHA of the commit that was reviewed. A moved head is refused with
+    /// HEAD_CHANGED (409). Required.
+    #[prost(string, tag="5")]
+    pub expected_head_sha: ::prost::alloc::string::String,
+}
+/// ActingPrincipalKind says what kind of principal acts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ActingPrincipalKind {
+    /// Refused.
+    Unspecified = 0,
+    /// A person, who started this very action.
+    Human = 1,
+    /// An agent, for example a Lead that publishes under standing consent.
+    Agent = 2,
+}
+impl ActingPrincipalKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ACTING_PRINCIPAL_KIND_UNSPECIFIED",
+            Self::Human => "ACTING_PRINCIPAL_KIND_HUMAN",
+            Self::Agent => "ACTING_PRINCIPAL_KIND_AGENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ACTING_PRINCIPAL_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "ACTING_PRINCIPAL_KIND_HUMAN" => Some(Self::Human),
+            "ACTING_PRINCIPAL_KIND_AGENT" => Some(Self::Agent),
+            _ => None,
+        }
+    }
+}
+/// MergePolicy says who may merge into the main branch of a repository.
+///
+/// It is a ceiling, never a grant. Flow and Combine both enforce it, each by
+/// itself and on every way to change the branch: a workflow transition, a direct
+/// merge call, a merge on the upstream forge, and a push or publish to the main
+/// branch. A caller also needs the usual rights, and no right goes over the
+/// ceiling: neither forge:merge nor pr:merge, nor an administrator role, passes
+/// MERGE_POLICY_HUMAN_ONLY or MERGE_POLICY_UPSTREAM_ONLY.
+///
+/// Combine's own sync, which copies what the upstream already has into the
+/// repository, is not a write in this sense: it goes on under every policy.
+///
+/// It is separate from the publication policy (Flow), which says what may leave
+/// the fort. Neither one implies the other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MergePolicy {
+    /// No policy was set. Only valid on resources from before policies existed,
+    /// where the usual rights decide. Refused when a policy is set or a repository
+    /// is provisioned. Readers take a value they don't know as "nobody may merge".
+    Unspecified = 0,
+    /// A Lead with the right to merge may merge after review and once the required
+    /// checks passed.
+    LeadApproves = 1,
+    /// Only a person with the right to merge may start the merge: signed in
+    /// directly, or as the actor of a WorkflowActionContext with
+    /// ACTING_PRINCIPAL_KIND_HUMAN, the exact head and the policy revision. An
+    /// agent can't merge by naming a person who reviewed or approved earlier.
+    HumanOnly = 2,
+    /// The maintainers of the upstream repository decide. Every merge and every
+    /// push to the upstream's branches is refused; the result is only
+    /// followed, and synced in.
+    UpstreamOnly = 3,
+}
+impl MergePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MERGE_POLICY_UNSPECIFIED",
+            Self::LeadApproves => "MERGE_POLICY_LEAD_APPROVES",
+            Self::HumanOnly => "MERGE_POLICY_HUMAN_ONLY",
+            Self::UpstreamOnly => "MERGE_POLICY_UPSTREAM_ONLY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MERGE_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "MERGE_POLICY_LEAD_APPROVES" => Some(Self::LeadApproves),
+            "MERGE_POLICY_HUMAN_ONLY" => Some(Self::HumanOnly),
+            "MERGE_POLICY_UPSTREAM_ONLY" => Some(Self::UpstreamOnly),
+            _ => None,
+        }
+    }
+}
 /// Notification is a frame on the `/notifications/subscribe` WebSocket stream.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Notification {
@@ -243,6 +498,502 @@ pub struct ProblemError {
     /// The refused value, as sent.
     #[prost(message, optional, tag="3")]
     pub value: ::core::option::Option<::pbjson_types::Value>,
+}
+/// ProvisioningError is the body of every refused call on the routes that take
+/// one of the contexts in delegation.proto, on conditional cleanup routes, and on
+/// the other provisioning routes that name it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisioningError {
+    #[prost(enumeration="ProvisioningErrorCode", tag="1")]
+    pub code: i32,
+    /// Readable explanation, safe to show. Never holds a secret, or the owner of a
+    /// resource the caller can't read.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// With OPERATION_IN_PROGRESS and OUTCOME_UNKNOWN: the operation to read or
+    /// reconcile.
+    #[prost(string, tag="3")]
+    pub operation_id: ::prost::alloc::string::String,
+    /// With HEAD_CHANGED: the head now, or that of the remote branch, if the actor
+    /// may read it.
+    #[prost(string, tag="4")]
+    pub current_head_sha: ::prost::alloc::string::String,
+}
+/// RetainedResource is something a failed or cancelled operation left behind, for
+/// a person to look at.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetainedResource {
+    /// Service that has it (for example "combine"), or an outside forge ("github").
+    #[prost(string, tag="1")]
+    pub service: ::prost::alloc::string::String,
+    /// Open kind (for example "repository", "webhook", "channel", "drive").
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub id: ::prost::alloc::string::String,
+    /// Empty when the reader may not see it.
+    #[prost(string, tag="4")]
+    pub name: ::prost::alloc::string::String,
+    /// Link to open it. Empty when there is none.
+    #[prost(string, tag="5")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(enumeration="RetentionReason", tag="6")]
+    pub reason: i32,
+    /// Readable detail, safe to show.
+    #[prost(string, tag="7")]
+    pub detail: ::prost::alloc::string::String,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="8")]
+    pub create_revision: i64,
+}
+/// EffectiveAudience says who can really see a resource, by the rules of the
+/// service that has it. It holds counts, not names, so it works for large teams.
+/// A preview counts the agents and members the plan would add. Flow creates those
+/// before the resources they can see, so the digest at execution is the one that
+/// was confirmed unless something else changed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EffectiveAudience {
+    #[prost(enumeration="AudienceScope", tag="1")]
+    pub scope: i32,
+    /// Opaque digest of the audience and the rules behind it. Compare for equality
+    /// only: a different digest at execution means the audience drifted, and the
+    /// person must confirm again.
+    #[prost(string, tag="2")]
+    pub digest: ::prost::alloc::string::String,
+    /// Readable, safe to show.
+    #[prost(string, tag="3")]
+    pub summary: ::prost::alloc::string::String,
+    #[prost(uint32, tag="4")]
+    pub human_count: u32,
+    #[prost(uint32, tag="5")]
+    pub agent_count: u32,
+}
+/// BlockedReason is why something can't be provisioned as asked. A service
+/// blocks; it never quietly gives less isolation than was asked for.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BlockedReason {
+    /// Open lowercase code (for example "name_taken", "missing_right",
+    /// "isolation_unsupported", "enrollment_unavailable").
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Readable, safe to show.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Request field it is about. Empty when it is not about one.
+    #[prost(string, tag="3")]
+    pub field: ::prost::alloc::string::String,
+}
+/// ProvisionedResource is something a step created or adopted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionedResource {
+    /// Service that has it (for example "hive").
+    #[prost(string, tag="1")]
+    pub service: ::prost::alloc::string::String,
+    /// Open kind (for example "project", "agent", "repository").
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub name: ::prost::alloc::string::String,
+    /// Link to open it.
+    #[prost(string, tag="5")]
+    pub url: ::prost::alloc::string::String,
+    /// Revision from the creation, for conditional cleanup. A JSON string in
+    /// ProtoJSON.
+    #[prost(int64, tag="6")]
+    pub create_revision: i64,
+    #[prost(message, optional, tag="7")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+// What the services share when a project is provisioned: states, errors, the
+// resources a failed or cancelled run leaves behind, and what a preview says.
+//
+// Idempotency keys
+//
+// Every request that changes something has an idempotency_key, required and at
+// most 128 characters. The receiving service derives the replay key itself:
+//
+//    (authenticated caller, actor_issuer, actor_subject, tenant or team,
+//     operation, idempotency_key)
+//
+// and stores with it a hash of the normalized request, the status, the ID of
+// the resource or operation, and the revision the resource had when it was
+// created. It stores them in the transaction that creates the resource, or
+// reserves the key before any effect outside the database.
+//
+//    Same key, same request     The original result, with the revision from the
+//                               creation, after the actor was authorized again.
+//                               For an operation that still runs, its ID, as a
+//                               success. Nothing runs a second time.
+//    Same key, other request    IDEMPOTENCY_CONFLICT. An error of this request
+//                               only: the original operation doesn't change.
+//    Name taken by something    RESOURCE_NAME_TAKEN. Never an adoption, and the
+//    else                       answer doesn't say who has it.
+//    Outcome not known          OUTCOME_UNKNOWN. Reconcile; never create again.
+//
+// Secret inputs (fields marked "SECRET") stay out of the hash, logs, traces,
+// events and stored requests. A replay never returns a credential or an
+// enrollment token.
+//
+// Conditional cleanup
+//
+// Cancelling a run may remove what the run created, if nobody used or changed
+// it. Each service has a separate operation for that, on a route of its own, so
+// that an older service can't take it for an unconditional DELETE. Each takes
+// the exact resource ID and:
+//
+//    expected_idempotency_key  the key of the call that created the resource
+//    expected_revision         the revision that call returned, never one that
+//                              was read later: that could accept somebody's edits
+//
+// The service checks that the key created this very resource, that the revision
+// is still the same, and that the resource was never used. That is always
+// checked: no field turns it off.
+//
+// "Never used" only goes one way. The first use sets a lasting mark, and nothing
+// takes it back: not emptying the resource, removing an attachment or a
+// reference, or a member who leaves. What the same run created inside a
+// resource, and conditional cleanup removed again, is not a use. So a run cleans
+// up in the reverse order of creation.
+//
+// The checks and a fence against any new use happen in one transaction, before
+// anything else: before a certificate is revoked, and before a drive or anything
+// outside the database is removed. Whoever comes first wins: a use before the
+// fence keeps the resource, a use after it is refused. When nothing has to be
+// retired outside, the removal is part of that transaction.
+//
+// If a check fails the answer is 409 (RESOURCE_CHANGED or RESOURCE_IN_USE) and
+// nothing changes: no fence stays, and nothing was revoked. The caller then keeps the resource and reports it as a
+// RetainedResource, as it does when the service answers 404 or 405 because it
+// doesn't know the operation. It never falls back to DELETE.
+//
+// A resource that others refer to by ID stays as long as they do. In particular,
+// Flow keeps and reports the Hive project of a run when any repository, import,
+// board or channel that refers to it survives, archived channels included, and
+// also when it can't be sure that none does.
+
+/// ProvisioningRunState is the state of a provisioning run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ProvisioningRunState {
+    Unspecified = 0,
+    /// Recorded, nothing started yet.
+    Pending = 1,
+    Running = 2,
+    /// Needs the person, for example to sign in again or to confirm a change.
+    WaitingForUser = 3,
+    /// Stopped with some steps done and others failed. Steps can be retried.
+    Partial = 4,
+    /// No new step starts; steps in flight are being reconciled.
+    CancelRequested = 5,
+    /// Final.
+    Succeeded = 6,
+    /// Final.
+    Failed = 7,
+    /// Final. What could not be removed is listed as retained.
+    Cancelled = 8,
+}
+impl ProvisioningRunState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PROVISIONING_RUN_STATE_UNSPECIFIED",
+            Self::Pending => "PROVISIONING_RUN_STATE_PENDING",
+            Self::Running => "PROVISIONING_RUN_STATE_RUNNING",
+            Self::WaitingForUser => "PROVISIONING_RUN_STATE_WAITING_FOR_USER",
+            Self::Partial => "PROVISIONING_RUN_STATE_PARTIAL",
+            Self::CancelRequested => "PROVISIONING_RUN_STATE_CANCEL_REQUESTED",
+            Self::Succeeded => "PROVISIONING_RUN_STATE_SUCCEEDED",
+            Self::Failed => "PROVISIONING_RUN_STATE_FAILED",
+            Self::Cancelled => "PROVISIONING_RUN_STATE_CANCELLED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PROVISIONING_RUN_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PROVISIONING_RUN_STATE_PENDING" => Some(Self::Pending),
+            "PROVISIONING_RUN_STATE_RUNNING" => Some(Self::Running),
+            "PROVISIONING_RUN_STATE_WAITING_FOR_USER" => Some(Self::WaitingForUser),
+            "PROVISIONING_RUN_STATE_PARTIAL" => Some(Self::Partial),
+            "PROVISIONING_RUN_STATE_CANCEL_REQUESTED" => Some(Self::CancelRequested),
+            "PROVISIONING_RUN_STATE_SUCCEEDED" => Some(Self::Succeeded),
+            "PROVISIONING_RUN_STATE_FAILED" => Some(Self::Failed),
+            "PROVISIONING_RUN_STATE_CANCELLED" => Some(Self::Cancelled),
+            _ => None,
+        }
+    }
+}
+/// ProvisioningStepState is the state of one step, or of an operation that a
+/// step waits for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ProvisioningStepState {
+    Unspecified = 0,
+    Pending = 1,
+    Running = 2,
+    Succeeded = 3,
+    /// May be retried with the same step key.
+    FailedRetryable = 4,
+    FailedPermanent = 5,
+    /// It may have happened. It must be reconciled and never started afresh.
+    UnknownOutcome = 6,
+    Cancelled = 7,
+    /// Needs the person, for example to confirm a changed audience. Never retried
+    /// by itself. The run is WAITING_FOR_USER.
+    WaitingForUser = 8,
+}
+impl ProvisioningStepState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PROVISIONING_STEP_STATE_UNSPECIFIED",
+            Self::Pending => "PROVISIONING_STEP_STATE_PENDING",
+            Self::Running => "PROVISIONING_STEP_STATE_RUNNING",
+            Self::Succeeded => "PROVISIONING_STEP_STATE_SUCCEEDED",
+            Self::FailedRetryable => "PROVISIONING_STEP_STATE_FAILED_RETRYABLE",
+            Self::FailedPermanent => "PROVISIONING_STEP_STATE_FAILED_PERMANENT",
+            Self::UnknownOutcome => "PROVISIONING_STEP_STATE_UNKNOWN_OUTCOME",
+            Self::Cancelled => "PROVISIONING_STEP_STATE_CANCELLED",
+            Self::WaitingForUser => "PROVISIONING_STEP_STATE_WAITING_FOR_USER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PROVISIONING_STEP_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PROVISIONING_STEP_STATE_PENDING" => Some(Self::Pending),
+            "PROVISIONING_STEP_STATE_RUNNING" => Some(Self::Running),
+            "PROVISIONING_STEP_STATE_SUCCEEDED" => Some(Self::Succeeded),
+            "PROVISIONING_STEP_STATE_FAILED_RETRYABLE" => Some(Self::FailedRetryable),
+            "PROVISIONING_STEP_STATE_FAILED_PERMANENT" => Some(Self::FailedPermanent),
+            "PROVISIONING_STEP_STATE_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
+            "PROVISIONING_STEP_STATE_CANCELLED" => Some(Self::Cancelled),
+            "PROVISIONING_STEP_STATE_WAITING_FOR_USER" => Some(Self::WaitingForUser),
+            _ => None,
+        }
+    }
+}
+/// ProvisioningErrorCode says why a call was refused, or why a step failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ProvisioningErrorCode {
+    /// Not a valid answer. Readers take it, and a value they don't know, as a
+    /// permanent failure.
+    Unspecified = 0,
+    /// 409. The key was used for a different request. The original operation is not
+    /// changed.
+    IdempotencyConflict = 1,
+    /// 409. The name belongs to another resource. Never says to whom.
+    ResourceNameTaken = 2,
+    /// 409. An operation that excludes this one still runs. A replay of the running
+    /// operation itself is a success, not this error.
+    OperationInProgress = 3,
+    /// 409. It is not known whether the operation took effect. It needs
+    /// reconciliation, never a new create.
+    OutcomeUnknown = 4,
+    /// 422. The source could not be read without credentials.
+    SourceNotPublic = 5,
+    /// 422. The import_ref can't be used. The same answer whether it expired, was
+    /// used, was withdrawn, belongs to someone else or never existed.
+    ImportRefInvalid = 6,
+    /// 400. A required field of the context is empty, or the call takes another
+    /// context.
+    InvalidContext = 7,
+    /// 403. The caller may not delegate this, the actor may not do it now, or the
+    /// project belongs to another team. Doesn't say which.
+    DelegationDenied = 8,
+    /// 409. Conditional cleanup: another key created the resource, or it changed
+    /// since.
+    ResourceChanged = 9,
+    /// 409. Conditional cleanup: the resource is or was used.
+    ResourceInUse = 10,
+    /// 409. The plan expired before it was started. A replay of a start that
+    /// succeeded is not refused.
+    PlanExpired = 11,
+    /// 409. Another request already started this plan.
+    PlanConsumed = 12,
+    /// 409. The audience, target, identity, visibility or grant revision is no
+    /// longer what the person confirmed. They must confirm again.
+    ConfirmationRequired = 13,
+    /// 422. The requested audience is missing, unknown or can't be enforced.
+    AudienceUnsupported = 14,
+    /// 409. The head is not the commit that was reviewed, or the remote branch is
+    /// not where the request expects it.
+    HeadChanged = 15,
+    /// 409. The policy_revision of a merge, or the expected_revision of a policy that
+    /// is being set, is not the current one.
+    PolicyRevisionStale = 16,
+    /// 403. The merge policy doesn't allow this, whatever the caller's rights.
+    MergePolicyDenied = 17,
+    /// 403. Consent to publish was never given or was revoked, or the forge grant is
+    /// missing, not active, or doesn't cover the action, the target or the actor.
+    ConsentMissing = 18,
+    /// 503. The service can't do this now, for example because the node has no
+    /// enrollment identity, or the directory doesn't have the team or project yet.
+    Unavailable = 19,
+    /// 422. It is over a limit of size, count or time. The same request fails again.
+    LimitExceeded = 20,
+}
+impl ProvisioningErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PROVISIONING_ERROR_CODE_UNSPECIFIED",
+            Self::IdempotencyConflict => "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+            Self::ResourceNameTaken => "PROVISIONING_ERROR_CODE_RESOURCE_NAME_TAKEN",
+            Self::OperationInProgress => "PROVISIONING_ERROR_CODE_OPERATION_IN_PROGRESS",
+            Self::OutcomeUnknown => "PROVISIONING_ERROR_CODE_OUTCOME_UNKNOWN",
+            Self::SourceNotPublic => "PROVISIONING_ERROR_CODE_SOURCE_NOT_PUBLIC",
+            Self::ImportRefInvalid => "PROVISIONING_ERROR_CODE_IMPORT_REF_INVALID",
+            Self::InvalidContext => "PROVISIONING_ERROR_CODE_INVALID_CONTEXT",
+            Self::DelegationDenied => "PROVISIONING_ERROR_CODE_DELEGATION_DENIED",
+            Self::ResourceChanged => "PROVISIONING_ERROR_CODE_RESOURCE_CHANGED",
+            Self::ResourceInUse => "PROVISIONING_ERROR_CODE_RESOURCE_IN_USE",
+            Self::PlanExpired => "PROVISIONING_ERROR_CODE_PLAN_EXPIRED",
+            Self::PlanConsumed => "PROVISIONING_ERROR_CODE_PLAN_CONSUMED",
+            Self::ConfirmationRequired => "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED",
+            Self::AudienceUnsupported => "PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED",
+            Self::HeadChanged => "PROVISIONING_ERROR_CODE_HEAD_CHANGED",
+            Self::PolicyRevisionStale => "PROVISIONING_ERROR_CODE_POLICY_REVISION_STALE",
+            Self::MergePolicyDenied => "PROVISIONING_ERROR_CODE_MERGE_POLICY_DENIED",
+            Self::ConsentMissing => "PROVISIONING_ERROR_CODE_CONSENT_MISSING",
+            Self::Unavailable => "PROVISIONING_ERROR_CODE_UNAVAILABLE",
+            Self::LimitExceeded => "PROVISIONING_ERROR_CODE_LIMIT_EXCEEDED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PROVISIONING_ERROR_CODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT" => Some(Self::IdempotencyConflict),
+            "PROVISIONING_ERROR_CODE_RESOURCE_NAME_TAKEN" => Some(Self::ResourceNameTaken),
+            "PROVISIONING_ERROR_CODE_OPERATION_IN_PROGRESS" => Some(Self::OperationInProgress),
+            "PROVISIONING_ERROR_CODE_OUTCOME_UNKNOWN" => Some(Self::OutcomeUnknown),
+            "PROVISIONING_ERROR_CODE_SOURCE_NOT_PUBLIC" => Some(Self::SourceNotPublic),
+            "PROVISIONING_ERROR_CODE_IMPORT_REF_INVALID" => Some(Self::ImportRefInvalid),
+            "PROVISIONING_ERROR_CODE_INVALID_CONTEXT" => Some(Self::InvalidContext),
+            "PROVISIONING_ERROR_CODE_DELEGATION_DENIED" => Some(Self::DelegationDenied),
+            "PROVISIONING_ERROR_CODE_RESOURCE_CHANGED" => Some(Self::ResourceChanged),
+            "PROVISIONING_ERROR_CODE_RESOURCE_IN_USE" => Some(Self::ResourceInUse),
+            "PROVISIONING_ERROR_CODE_PLAN_EXPIRED" => Some(Self::PlanExpired),
+            "PROVISIONING_ERROR_CODE_PLAN_CONSUMED" => Some(Self::PlanConsumed),
+            "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED" => Some(Self::ConfirmationRequired),
+            "PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED" => Some(Self::AudienceUnsupported),
+            "PROVISIONING_ERROR_CODE_HEAD_CHANGED" => Some(Self::HeadChanged),
+            "PROVISIONING_ERROR_CODE_POLICY_REVISION_STALE" => Some(Self::PolicyRevisionStale),
+            "PROVISIONING_ERROR_CODE_MERGE_POLICY_DENIED" => Some(Self::MergePolicyDenied),
+            "PROVISIONING_ERROR_CODE_CONSENT_MISSING" => Some(Self::ConsentMissing),
+            "PROVISIONING_ERROR_CODE_UNAVAILABLE" => Some(Self::Unavailable),
+            "PROVISIONING_ERROR_CODE_LIMIT_EXCEEDED" => Some(Self::LimitExceeded),
+            _ => None,
+        }
+    }
+}
+/// RetentionReason says why a resource was kept.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetentionReason {
+    Unspecified = 0,
+    /// It changed since the run created it.
+    Changed = 1,
+    /// It is or was used, or something that stays refers to it, or that can't be
+    /// ruled out.
+    InUse = 2,
+    /// The service has no conditional cleanup for it.
+    CleanupUnsupported = 3,
+    /// Never removed: imported content, resources that existed before, teams, and
+    /// repositories on another forge.
+    NeverRemoved = 4,
+    /// It is not known whether it exists or was removed.
+    OutcomeUnknown = 5,
+    /// Its credential could not be confirmed as revoked.
+    RevocationUnconfirmed = 6,
+    /// The actor or the caller may no longer remove it.
+    NotAuthorized = 7,
+}
+impl RetentionReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETENTION_REASON_UNSPECIFIED",
+            Self::Changed => "RETENTION_REASON_CHANGED",
+            Self::InUse => "RETENTION_REASON_IN_USE",
+            Self::CleanupUnsupported => "RETENTION_REASON_CLEANUP_UNSUPPORTED",
+            Self::NeverRemoved => "RETENTION_REASON_NEVER_REMOVED",
+            Self::OutcomeUnknown => "RETENTION_REASON_OUTCOME_UNKNOWN",
+            Self::RevocationUnconfirmed => "RETENTION_REASON_REVOCATION_UNCONFIRMED",
+            Self::NotAuthorized => "RETENTION_REASON_NOT_AUTHORIZED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETENTION_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETENTION_REASON_CHANGED" => Some(Self::Changed),
+            "RETENTION_REASON_IN_USE" => Some(Self::InUse),
+            "RETENTION_REASON_CLEANUP_UNSUPPORTED" => Some(Self::CleanupUnsupported),
+            "RETENTION_REASON_NEVER_REMOVED" => Some(Self::NeverRemoved),
+            "RETENTION_REASON_OUTCOME_UNKNOWN" => Some(Self::OutcomeUnknown),
+            "RETENTION_REASON_REVOCATION_UNCONFIRMED" => Some(Self::RevocationUnconfirmed),
+            "RETENTION_REASON_NOT_AUTHORIZED" => Some(Self::NotAuthorized),
+            _ => None,
+        }
+    }
+}
+/// AudienceScope is how far a resource can be seen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AudienceScope {
+    /// Not a choice: refused in requests.
+    Unspecified = 0,
+    /// Only named members.
+    Members = 1,
+    /// Everyone in the team, also in its other projects.
+    Team = 2,
+    /// Everyone signed in to the fort.
+    Fort = 3,
+    /// Anyone, without signing in.
+    Public = 4,
+}
+impl AudienceScope {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "AUDIENCE_SCOPE_UNSPECIFIED",
+            Self::Members => "AUDIENCE_SCOPE_MEMBERS",
+            Self::Team => "AUDIENCE_SCOPE_TEAM",
+            Self::Fort => "AUDIENCE_SCOPE_FORT",
+            Self::Public => "AUDIENCE_SCOPE_PUBLIC",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AUDIENCE_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "AUDIENCE_SCOPE_MEMBERS" => Some(Self::Members),
+            "AUDIENCE_SCOPE_TEAM" => Some(Self::Team),
+            "AUDIENCE_SCOPE_FORT" => Some(Self::Fort),
+            "AUDIENCE_SCOPE_PUBLIC" => Some(Self::Public),
+            _ => None,
+        }
+    }
 }
 /// ActorRef identifies who performed an action (a person, an agent or a
 /// service). All IDs are opaque strings.

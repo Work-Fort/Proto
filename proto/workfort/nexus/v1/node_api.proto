@@ -6,6 +6,7 @@ import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "workfort/nexus/v1/build_group_api.proto";
 import "workfort/nexus/v1/cluster_api.proto";
+import "workfort/nexus/v1/drive_credential_api.proto";
 import "workfort/nexus/v1/job_api.proto";
 import "workfort/nexus/v1/queue_api.proto";
 import "workfort/nexus/v1/vm_settings_api.proto";
@@ -50,6 +51,8 @@ message NodeStatus {
   map<string, NodeRdmaObservation> rdma_observations = 10;
   repeated BuildGroupSummary build_groups = 11;
   GossipState gossip = 12;
+  // Unset from a Nexus that can't enroll drive credentials.
+  CsrIssuerCapability csr_issuer = 13;
 }
 
 // NodeLendStatus says whether a workstation lends its desktop's memory to jobs.

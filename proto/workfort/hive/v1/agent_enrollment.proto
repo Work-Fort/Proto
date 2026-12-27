@@ -1,0 +1,226 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/delegation.proto";
+import "workfort/hive/v1/project_provisioning.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Certificates for agents (ENROLLMENT_MODE_HOST_CSR_ENROLL). Hive decides who an
+// agent is and has the certificate signed; Nexus makes the private key on the
+// node and keeps it there; Flow sees only the status.
+//
+//   Flow  -> Hive   EnrollAgentIdentityRequest
+//   Hive  -> Nexus  workfort.nexus.v1.EnrollDriveCredentialRequest, with a
+//                   single-use token
+//   Nexus -> Hive   SignAgentEnrollmentCSRRequest, later
+//                   RenewAgentCertificateRequest
+//
+// REST (Hive). Refused calls answer workfort.common.v1.ProvisioningError:
+//   POST /v1/provisioning/agents/{agent_id}/enrollment
+//          EnrollAgentIdentityRequest -> EnrollAgentIdentityResponse
+//   POST /v1/provisioning/enrollments/{enrollment_id}/status
+//          GetAgentEnrollmentRequest -> GetAgentEnrollmentResponse
+//   POST /v1/provisioning/enrollments/{enrollment_id}/revoke
+//          RevokeAgentEnrollmentRequest -> RevokeAgentEnrollmentResponse
+//   POST /v1/node-enrollment/sign
+//          SignAgentEnrollmentCSRRequest -> SignAgentEnrollmentCSRResponse
+//   POST /v1/node-enrollment/renew
+//          RenewAgentCertificateRequest -> RenewAgentCertificateResponse
+//
+// Node identity. The node-enrollment routes accept only a client certificate
+// made for one node's enrollment, with no other rights. Hive takes the node from
+// its issuer and SAN, and refuses a request whose node_id differs. A shared
+// Nexus certificate is refused, and so is a node named only in the body. In the
+// other direction Hive sends a token only to the peer it verified as that node.
+// Names of node certificates are reserved: no agent can get one. Until this is
+// set up and verified, HOST_CSR_ENROLL is reported as unavailable.
+//
+// Signing. Hive never has the CA's key: it asks a configured CA. Before it asks,
+// it stores the enrollment, the fingerprint of the CSR, its operation ID at the
+// CA and the latest time a certificate could expire, and marks the token as
+// used. It checks on every signing and renewal that the agent is enabled and
+// still assigned to this node. The CA has a hard maximum lifetime and refuses to
+// renew directly, so a renewal always passes Hive.
+//
+// Lost answers. The same enrollment, node, agent, drive and CSR fingerprint get the
+// certificate that was already issued; a second one is never issued for them.
+// When Hive can't learn from the CA whether it issued one, the enrollment
+// becomes AGENT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME: nothing more is signed for the
+// agent until an operator reconciles it or the latest possible expiry passed.
+//
+// Revocation. Revoking first fences signing and renewal, then has the CA revoke,
+// and doesn't need the old node. A certificate revoked at the CA can still be
+// accepted by a service, and a session it opened outlives even its expiry. So the
+// agent stays fenced (reactivation_blocked) until every service that relies on
+// it refuses the old certificate and has closed its sessions, or until every
+// certificate has expired and those sessions are closed. Expiry alone is not
+// enough.
+
+// AgentEnrollmentStatus is the state of an enrollment.
+enum AgentEnrollmentStatus {
+  AGENT_ENROLLMENT_STATUS_UNSPECIFIED = 0;
+  AGENT_ENROLLMENT_STATUS_PENDING = 1;
+  AGENT_ENROLLMENT_STATUS_ENROLLED = 2;
+  // A certificate may have been issued. No other is issued until this is
+  // reconciled.
+  AGENT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME = 3;
+  AGENT_ENROLLMENT_STATUS_FAILED = 4;
+  // Fenced: nothing is signed or renewed. The CA or a service that relies on the
+  // certificate has not confirmed yet.
+  AGENT_ENROLLMENT_STATUS_REVOCATION_PENDING = 5;
+  AGENT_ENROLLMENT_STATUS_REVOKED = 6;
+  // A person has to place the credential (ENROLLMENT_MODE_MANUAL).
+  AGENT_ENROLLMENT_STATUS_WAITING_FOR_USER = 7;
+}
+
+// AgentEnrollment is the public state of an enrollment. It never holds a key, a
+// certificate or a token.
+message AgentEnrollment {
+  string enrollment_id = 1;
+  string agent_id = 2;
+  AgentEnrollmentStatus status = 3;
+  EnrollmentMode mode = 4;
+  // SHA-256 of the DER certificate, lowercase hex. Empty before there is one, and
+  // without a certificate (LOCAL_API_KEY).
+  string cert_sha256 = 5;
+  google.protobuf.Timestamp cert_not_after = 6;
+  // Nexus drive that has the credential. Empty with LOCAL_API_KEY and MANUAL.
+  string secrets_drive_id = 7;
+  // A JSON string in ProtoJSON.
+  int64 revision = 8;
+  // The agent can't be enrolled or woken again yet: an old certificate or a
+  // session it opened may still be accepted.
+  bool reactivation_blocked = 9;
+  // Readable reason for the status, safe to show.
+  string detail = 10;
+  // Lowercase hex. Empty like cert_sha256.
+  string cert_serial = 11;
+  // Nexus node the enrollment is bound to. Empty with LOCAL_API_KEY and MANUAL.
+  string node_id = 12;
+}
+
+// EnrollAgentIdentityRequest enrolls an agent, in the mode that Hive has. The
+// answer may still be PENDING.
+//
+// With HOST_CSR_ENROLL Hive binds the enrollment to WakeSpec.node_id of the agent.
+// It refuses with INVALID_CONTEXT when that is empty, or when
+// WakeSpec.secrets_drive isn't secrets_drive_id. With LOCAL_API_KEY the agent
+// becomes ENROLLED, and Hive puts the key in its place itself: no answer to Flow
+// ever has it. With MANUAL the status is WAITING_FOR_USER.
+message EnrollAgentIdentityRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  string agent_id = 3;
+  // Drive from ProvisionAgentRuntimeResponse with the role "secrets". Required
+  // with HOST_CSR_ENROLL, empty with the other modes.
+  string secrets_drive_id = 4;
+}
+
+// EnrollAgentIdentityResponse is its answer. A replay returns the state now, and
+// never a token.
+message EnrollAgentIdentityResponse {
+  AgentEnrollment enrollment = 1;
+}
+
+// GetAgentEnrollmentRequest reads an enrollment.
+message GetAgentEnrollmentRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string enrollment_id = 2;
+}
+
+// GetAgentEnrollmentResponse is its answer.
+message GetAgentEnrollmentResponse {
+  AgentEnrollment enrollment = 1;
+}
+
+// RevokeAgentEnrollmentRequest ends an enrollment, whether the agent was used or
+// not. To clean up after a cancelled run, use ConditionalDeleteAgentRequest
+// instead: it checks first and then revokes by itself, so it can't take the
+// certificate of an agent that somebody uses.
+message RevokeAgentEnrollmentRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  string enrollment_id = 3;
+}
+
+// RevokeAgentEnrollmentResponse is its answer. Unless the status is REVOKED, keep
+// the drive and report it.
+message RevokeAgentEnrollmentResponse {
+  AgentEnrollment enrollment = 1;
+}
+
+// SignAgentEnrollmentCSRRequest asks Hive to have a first certificate signed. The
+// token is bound to every other field but csr_pem and csr_fingerprint.
+message SignAgentEnrollmentCSRRequest {
+  // SECRET: the single-use token from EnrollDriveCredentialRequest. Never log or
+  // store it. It may be empty only to get the answer of a signing that Hive
+  // recorded already, for exactly the same enrollment_id, node (as
+  // authenticated), agent_id, drive_id and csr_fingerprint. Nothing is ever newly
+  // signed without it: then DELEGATION_DENIED.
+  string enrollment_token = 1 [debug_redact = true];
+  string enrollment_id = 2;
+  // Must be the node of the client certificate.
+  string node_id = 3;
+  string agent_id = 4;
+  string drive_id = 5;
+  // PKCS#10 request as PEM. Its subject and SANs must be exactly those of the
+  // enrollment; anything more is refused.
+  string csr_pem = 6;
+  // SHA-256 of the DER request, lowercase hex.
+  string csr_fingerprint = 7;
+}
+
+// IssuedAgentCertificate is a certificate for the node to install. All of it is
+// public.
+message IssuedAgentCertificate {
+  // The certificate and its intermediates.
+  string certificate_pem = 1;
+  // The CA certificates to trust.
+  string ca_pem = 2;
+  // Lowercase hex.
+  string cert_serial = 3;
+  // SHA-256 of the DER certificate, lowercase hex.
+  string cert_sha256 = 4;
+  google.protobuf.Timestamp not_before = 5;
+  google.protobuf.Timestamp not_after = 6;
+  // Hive's operation at the CA. The same for every answer about this
+  // certificate.
+  string issuer_operation_id = 7;
+}
+
+// SignAgentEnrollmentCSRResponse is its answer.
+message SignAgentEnrollmentCSRResponse {
+  string enrollment_id = 1;
+  // ENROLLED with the certificate, or UNKNOWN_OUTCOME without one.
+  AgentEnrollmentStatus status = 2;
+  IssuedAgentCertificate certificate = 3;
+}
+
+// RenewAgentCertificateRequest asks for the next certificate of an enrollment.
+// After a lost answer of a CA that can't look up an operation, the status becomes
+// UNKNOWN_OUTCOME, as for a first signing: no other certificate is issued, and
+// the current one stays valid until it expires.
+message RenewAgentCertificateRequest {
+  string enrollment_id = 1;
+  // Must be the node of the client certificate.
+  string node_id = 2;
+  string agent_id = 3;
+  string drive_id = 4;
+  // As in SignAgentEnrollmentCSRRequest, with the same subject and SANs.
+  string csr_pem = 5;
+  string csr_fingerprint = 6;
+  // The certificate to replace. The same serial and CSR get the same new
+  // certificate again.
+  string current_cert_serial = 7;
+}
+
+// RenewAgentCertificateResponse is its answer. The node stops renewing when Hive
+// refuses with DELEGATION_DENIED, or answers any status but ENROLLED.
+message RenewAgentCertificateResponse {
+  string enrollment_id = 1;
+  AgentEnrollmentStatus status = 2;
+  IssuedAgentCertificate certificate = 3;
+}

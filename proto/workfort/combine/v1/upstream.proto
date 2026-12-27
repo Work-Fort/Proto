@@ -73,6 +73,15 @@ message UpstreamEvent {
   // Branch a pull request merges into (its base); `branch` is its head. Set
   // for `type` "pull_request" events, empty for other types.
   string target_branch = 26;
+  // Immutable ID of upstream_repo at the forge. For a pull request, `source`,
+  // this and `number` identify it: match by all three, never by branch or by
+  // repository name. Empty from a Combine that doesn't send it yet.
+  string upstream_repo_id = 27;
+  // Immutable ID of head_repo. Empty when the fork is gone or not known.
+  string head_repo_id = 28;
+  // Commit on the target branch, for a merged pull request. With a squash or a
+  // rebase it differs from every commit of the pull request.
+  string merge_sha = 29;
 }
 
 // UpstreamEventPage is one page of a repository's upstream event feed.

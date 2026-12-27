@@ -10459,6 +10459,542 @@ impl<'de> serde::Deserialize<'de> for ClusterVmName {
         deserializer.deserialize_struct("workfort.nexus.v1.ClusterVmName", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ConditionalDeleteDriveRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            len += 1;
+        }
+        if self.expected_revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConditionalDeleteDriveRequest", len)?;
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            struct_ser.serialize_field("expected_idempotency_key", &self.expected_idempotency_key)?;
+        }
+        if self.expected_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("expected_revision", ToString::to_string(&self.expected_revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalDeleteDriveRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "idempotency_key",
+            "idempotencyKey",
+            "drive_id",
+            "driveId",
+            "expected_idempotency_key",
+            "expectedIdempotencyKey",
+            "expected_revision",
+            "expectedRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IdempotencyKey,
+            DriveId,
+            ExpectedIdempotencyKey,
+            ExpectedRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "expectedIdempotencyKey" | "expected_idempotency_key" => Ok(GeneratedField::ExpectedIdempotencyKey),
+                            "expectedRevision" | "expected_revision" => Ok(GeneratedField::ExpectedRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalDeleteDriveRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ConditionalDeleteDriveRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalDeleteDriveRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut idempotency_key__ = None;
+                let mut drive_id__ = None;
+                let mut expected_idempotency_key__ = None;
+                let mut expected_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedIdempotencyKey => {
+                            if expected_idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedIdempotencyKey"));
+                            }
+                            expected_idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedRevision => {
+                            if expected_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedRevision"));
+                            }
+                            expected_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalDeleteDriveRequest {
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    expected_idempotency_key: expected_idempotency_key__.unwrap_or_default(),
+                    expected_revision: expected_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ConditionalDeleteDriveRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ConditionalDeleteDriveResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if self.already_removed {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConditionalDeleteDriveResponse", len)?;
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if self.already_removed {
+            struct_ser.serialize_field("already_removed", &self.already_removed)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalDeleteDriveResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "drive_id",
+            "driveId",
+            "already_removed",
+            "alreadyRemoved",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DriveId,
+            AlreadyRemoved,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "alreadyRemoved" | "already_removed" => Ok(GeneratedField::AlreadyRemoved),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalDeleteDriveResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ConditionalDeleteDriveResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalDeleteDriveResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut drive_id__ = None;
+                let mut already_removed__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AlreadyRemoved => {
+                            if already_removed__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("alreadyRemoved"));
+                            }
+                            already_removed__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalDeleteDriveResponse {
+                    drive_id: drive_id__.unwrap_or_default(),
+                    already_removed: already_removed__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ConditionalDeleteDriveResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ConditionalDeleteVmRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.vm_id.is_empty() {
+            len += 1;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            len += 1;
+        }
+        if self.expected_revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConditionalDeleteVmRequest", len)?;
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.vm_id.is_empty() {
+            struct_ser.serialize_field("vm_id", &self.vm_id)?;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            struct_ser.serialize_field("expected_idempotency_key", &self.expected_idempotency_key)?;
+        }
+        if self.expected_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("expected_revision", ToString::to_string(&self.expected_revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalDeleteVmRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "idempotency_key",
+            "idempotencyKey",
+            "vm_id",
+            "vmId",
+            "expected_idempotency_key",
+            "expectedIdempotencyKey",
+            "expected_revision",
+            "expectedRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IdempotencyKey,
+            VmId,
+            ExpectedIdempotencyKey,
+            ExpectedRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "vmId" | "vm_id" => Ok(GeneratedField::VmId),
+                            "expectedIdempotencyKey" | "expected_idempotency_key" => Ok(GeneratedField::ExpectedIdempotencyKey),
+                            "expectedRevision" | "expected_revision" => Ok(GeneratedField::ExpectedRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalDeleteVmRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ConditionalDeleteVmRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalDeleteVmRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut idempotency_key__ = None;
+                let mut vm_id__ = None;
+                let mut expected_idempotency_key__ = None;
+                let mut expected_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VmId => {
+                            if vm_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmId"));
+                            }
+                            vm_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedIdempotencyKey => {
+                            if expected_idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedIdempotencyKey"));
+                            }
+                            expected_idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedRevision => {
+                            if expected_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedRevision"));
+                            }
+                            expected_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalDeleteVmRequest {
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    vm_id: vm_id__.unwrap_or_default(),
+                    expected_idempotency_key: expected_idempotency_key__.unwrap_or_default(),
+                    expected_revision: expected_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ConditionalDeleteVmRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ConditionalDeleteVmResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.vm_id.is_empty() {
+            len += 1;
+        }
+        if self.already_removed {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConditionalDeleteVmResponse", len)?;
+        if !self.vm_id.is_empty() {
+            struct_ser.serialize_field("vm_id", &self.vm_id)?;
+        }
+        if self.already_removed {
+            struct_ser.serialize_field("already_removed", &self.already_removed)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalDeleteVmResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "vm_id",
+            "vmId",
+            "already_removed",
+            "alreadyRemoved",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            VmId,
+            AlreadyRemoved,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "vmId" | "vm_id" => Ok(GeneratedField::VmId),
+                            "alreadyRemoved" | "already_removed" => Ok(GeneratedField::AlreadyRemoved),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalDeleteVmResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ConditionalDeleteVmResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalDeleteVmResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut vm_id__ = None;
+                let mut already_removed__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::VmId => {
+                            if vm_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmId"));
+                            }
+                            vm_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AlreadyRemoved => {
+                            if already_removed__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("alreadyRemoved"));
+                            }
+                            already_removed__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalDeleteVmResponse {
+                    vm_id: vm_id__.unwrap_or_default(),
+                    already_removed: already_removed__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ConditionalDeleteVmResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ConfirmRemoteDevicePeerLeaseRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -11477,6 +12013,9 @@ impl serde::Serialize for CreateDriveRequest {
         if !self.tags.is_empty() {
             len += 1;
         }
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CreateDriveRequest", len)?;
         if !self.owner.is_empty() {
             struct_ser.serialize_field("owner", &self.owner)?;
@@ -11492,6 +12031,9 @@ impl serde::Serialize for CreateDriveRequest {
         }
         if !self.tags.is_empty() {
             struct_ser.serialize_field("tags", &self.tags)?;
+        }
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
         }
         struct_ser.end()
     }
@@ -11509,6 +12051,8 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
             "mount_path",
             "mountPath",
             "tags",
+            "idempotency_key",
+            "idempotencyKey",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11518,6 +12062,7 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
             Size,
             MountPath,
             Tags,
+            IdempotencyKey,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -11545,6 +12090,7 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
                             "size" => Ok(GeneratedField::Size),
                             "mountPath" | "mount_path" => Ok(GeneratedField::MountPath),
                             "tags" => Ok(GeneratedField::Tags),
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -11569,6 +12115,7 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
                 let mut size__ = None;
                 let mut mount_path__ = None;
                 let mut tags__ = None;
+                let mut idempotency_key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Owner => {
@@ -11601,6 +12148,12 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
                             }
                             tags__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -11612,10 +12165,127 @@ impl<'de> serde::Deserialize<'de> for CreateDriveRequest {
                     size: size__.unwrap_or_default(),
                     mount_path: mount_path__.unwrap_or_default(),
                     tags: tags__.unwrap_or_default(),
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.CreateDriveRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CreateDriveResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.drive.is_some() {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CreateDriveResponse", len)?;
+        if let Some(v) = self.drive.as_ref() {
+            struct_ser.serialize_field("drive", v)?;
+        }
+        if self.revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateDriveResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "drive",
+            "revision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Drive,
+            Revision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "drive" => Ok(GeneratedField::Drive),
+                            "revision" => Ok(GeneratedField::Revision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateDriveResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.CreateDriveResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateDriveResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut drive__ = None;
+                let mut revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Drive => {
+                            if drive__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drive"));
+                            }
+                            drive__ = map_.next_value()?;
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateDriveResponse {
+                    drive: drive__,
+                    revision: revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.CreateDriveResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CreateDriveSnapshotRequest {
@@ -13478,6 +14148,9 @@ impl serde::Serialize for CreateVmRequest {
         if !self.endpoints.is_empty() {
             len += 1;
         }
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CreateVmRequest", len)?;
         if !self.owner.is_empty() {
             struct_ser.serialize_field("owner", &self.owner)?;
@@ -13590,6 +14263,9 @@ impl serde::Serialize for CreateVmRequest {
         if !self.endpoints.is_empty() {
             struct_ser.serialize_field("endpoints", &self.endpoints)?;
         }
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
         struct_ser.end()
     }
 }
@@ -13658,6 +14334,8 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
             "project_id",
             "projectId",
             "endpoints",
+            "idempotency_key",
+            "idempotencyKey",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13699,6 +14377,7 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
             SecretFilesOnRestart,
             ProjectId,
             Endpoints,
+            IdempotencyKey,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -13758,6 +14437,7 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
                             "secretFilesOnRestart" | "secret_files_on_restart" => Ok(GeneratedField::SecretFilesOnRestart),
                             "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
                             "endpoints" => Ok(GeneratedField::Endpoints),
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -13814,6 +14494,7 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
                 let mut secret_files_on_restart__ = None;
                 let mut project_id__ = None;
                 let mut endpoints__ = None;
+                let mut idempotency_key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Owner => {
@@ -14061,6 +14742,12 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
                             }
                             endpoints__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -14104,10 +14791,127 @@ impl<'de> serde::Deserialize<'de> for CreateVmRequest {
                     secret_files_on_restart: secret_files_on_restart__.unwrap_or_default(),
                     project_id: project_id__.unwrap_or_default(),
                     endpoints: endpoints__.unwrap_or_default(),
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.CreateVmRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CreateVmResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.vm.is_some() {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CreateVmResponse", len)?;
+        if let Some(v) = self.vm.as_ref() {
+            struct_ser.serialize_field("vm", v)?;
+        }
+        if self.revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CreateVmResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "vm",
+            "revision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Vm,
+            Revision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "vm" => Ok(GeneratedField::Vm),
+                            "revision" => Ok(GeneratedField::Revision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CreateVmResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.CreateVmResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CreateVmResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut vm__ = None;
+                let mut revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Vm => {
+                            if vm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vm"));
+                            }
+                            vm__ = map_.next_value()?;
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CreateVmResponse {
+                    vm: vm__,
+                    revision: revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.CreateVmResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CreateVmSnapshotRequest {
@@ -14601,6 +15405,137 @@ impl<'de> serde::Deserialize<'de> for CreateWebhookSubscriptionResponse {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.CreateWebhookSubscriptionResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CsrIssuerCapability {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.available {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.unavailable_reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CsrIssuerCapability", len)?;
+        if self.available {
+            struct_ser.serialize_field("available", &self.available)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.unavailable_reason.is_empty() {
+            struct_ser.serialize_field("unavailable_reason", &self.unavailable_reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "available",
+            "node_id",
+            "nodeId",
+            "unavailable_reason",
+            "unavailableReason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Available,
+            NodeId,
+            UnavailableReason,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "available" => Ok(GeneratedField::Available),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "unavailableReason" | "unavailable_reason" => Ok(GeneratedField::UnavailableReason),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CsrIssuerCapability;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.CsrIssuerCapability")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CsrIssuerCapability, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut available__ = None;
+                let mut node_id__ = None;
+                let mut unavailable_reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Available => {
+                            if available__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("available"));
+                            }
+                            available__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UnavailableReason => {
+                            if unavailable_reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unavailableReason"));
+                            }
+                            unavailable_reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CsrIssuerCapability {
+                    available: available__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    unavailable_reason: unavailable_reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.CsrIssuerCapability", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for CurrentLease {
@@ -16807,6 +17742,348 @@ impl<'de> serde::Deserialize<'de> for DriveAttachment {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.DriveAttachment", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DriveCredential {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if self.status != 0 {
+            len += 1;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            len += 1;
+        }
+        if !self.cert_serial.is_empty() {
+            len += 1;
+        }
+        if !self.cert_sha256.is_empty() {
+            len += 1;
+        }
+        if self.not_before.is_some() {
+            len += 1;
+        }
+        if self.not_after.is_some() {
+            len += 1;
+        }
+        if self.last_renewed_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.DriveCredential", len)?;
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if self.status != 0 {
+            let v = DriveCredentialStatus::try_from(self.status)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.status)))?;
+            struct_ser.serialize_field("status", &v)?;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            struct_ser.serialize_field("csr_fingerprint", &self.csr_fingerprint)?;
+        }
+        if !self.cert_serial.is_empty() {
+            struct_ser.serialize_field("cert_serial", &self.cert_serial)?;
+        }
+        if !self.cert_sha256.is_empty() {
+            struct_ser.serialize_field("cert_sha256", &self.cert_sha256)?;
+        }
+        if let Some(v) = self.not_before.as_ref() {
+            struct_ser.serialize_field("not_before", v)?;
+        }
+        if let Some(v) = self.not_after.as_ref() {
+            struct_ser.serialize_field("not_after", v)?;
+        }
+        if let Some(v) = self.last_renewed_at.as_ref() {
+            struct_ser.serialize_field("last_renewed_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DriveCredential {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "drive_id",
+            "driveId",
+            "enrollment_id",
+            "enrollmentId",
+            "node_id",
+            "nodeId",
+            "status",
+            "csr_fingerprint",
+            "csrFingerprint",
+            "cert_serial",
+            "certSerial",
+            "cert_sha256",
+            "certSha256",
+            "not_before",
+            "notBefore",
+            "not_after",
+            "notAfter",
+            "last_renewed_at",
+            "lastRenewedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DriveId,
+            EnrollmentId,
+            NodeId,
+            Status,
+            CsrFingerprint,
+            CertSerial,
+            CertSha256,
+            NotBefore,
+            NotAfter,
+            LastRenewedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "status" => Ok(GeneratedField::Status),
+                            "csrFingerprint" | "csr_fingerprint" => Ok(GeneratedField::CsrFingerprint),
+                            "certSerial" | "cert_serial" => Ok(GeneratedField::CertSerial),
+                            "certSha256" | "cert_sha256" => Ok(GeneratedField::CertSha256),
+                            "notBefore" | "not_before" => Ok(GeneratedField::NotBefore),
+                            "notAfter" | "not_after" => Ok(GeneratedField::NotAfter),
+                            "lastRenewedAt" | "last_renewed_at" => Ok(GeneratedField::LastRenewedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DriveCredential;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.DriveCredential")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DriveCredential, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut drive_id__ = None;
+                let mut enrollment_id__ = None;
+                let mut node_id__ = None;
+                let mut status__ = None;
+                let mut csr_fingerprint__ = None;
+                let mut cert_serial__ = None;
+                let mut cert_sha256__ = None;
+                let mut not_before__ = None;
+                let mut not_after__ = None;
+                let mut last_renewed_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value::<DriveCredentialStatus>()? as i32);
+                        }
+                        GeneratedField::CsrFingerprint => {
+                            if csr_fingerprint__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrFingerprint"));
+                            }
+                            csr_fingerprint__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CertSerial => {
+                            if cert_serial__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certSerial"));
+                            }
+                            cert_serial__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CertSha256 => {
+                            if cert_sha256__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certSha256"));
+                            }
+                            cert_sha256__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NotBefore => {
+                            if not_before__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notBefore"));
+                            }
+                            not_before__ = map_.next_value()?;
+                        }
+                        GeneratedField::NotAfter => {
+                            if not_after__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notAfter"));
+                            }
+                            not_after__ = map_.next_value()?;
+                        }
+                        GeneratedField::LastRenewedAt => {
+                            if last_renewed_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastRenewedAt"));
+                            }
+                            last_renewed_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(DriveCredential {
+                    drive_id: drive_id__.unwrap_or_default(),
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    status: status__.unwrap_or_default(),
+                    csr_fingerprint: csr_fingerprint__.unwrap_or_default(),
+                    cert_serial: cert_serial__.unwrap_or_default(),
+                    cert_sha256: cert_sha256__.unwrap_or_default(),
+                    not_before: not_before__,
+                    not_after: not_after__,
+                    last_renewed_at: last_renewed_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.DriveCredential", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DriveCredentialStatus {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "DRIVE_CREDENTIAL_STATUS_UNSPECIFIED",
+            Self::Pending => "DRIVE_CREDENTIAL_STATUS_PENDING",
+            Self::Enrolled => "DRIVE_CREDENTIAL_STATUS_ENROLLED",
+            Self::UnknownOutcome => "DRIVE_CREDENTIAL_STATUS_UNKNOWN_OUTCOME",
+            Self::Failed => "DRIVE_CREDENTIAL_STATUS_FAILED",
+            Self::Retired => "DRIVE_CREDENTIAL_STATUS_RETIRED",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for DriveCredentialStatus {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "DRIVE_CREDENTIAL_STATUS_UNSPECIFIED",
+            "DRIVE_CREDENTIAL_STATUS_PENDING",
+            "DRIVE_CREDENTIAL_STATUS_ENROLLED",
+            "DRIVE_CREDENTIAL_STATUS_UNKNOWN_OUTCOME",
+            "DRIVE_CREDENTIAL_STATUS_FAILED",
+            "DRIVE_CREDENTIAL_STATUS_RETIRED",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DriveCredentialStatus;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "DRIVE_CREDENTIAL_STATUS_UNSPECIFIED" => Ok(DriveCredentialStatus::Unspecified),
+                    "DRIVE_CREDENTIAL_STATUS_PENDING" => Ok(DriveCredentialStatus::Pending),
+                    "DRIVE_CREDENTIAL_STATUS_ENROLLED" => Ok(DriveCredentialStatus::Enrolled),
+                    "DRIVE_CREDENTIAL_STATUS_UNKNOWN_OUTCOME" => Ok(DriveCredentialStatus::UnknownOutcome),
+                    "DRIVE_CREDENTIAL_STATUS_FAILED" => Ok(DriveCredentialStatus::Failed),
+                    "DRIVE_CREDENTIAL_STATUS_RETIRED" => Ok(DriveCredentialStatus::Retired),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }
 impl serde::Serialize for DriveSnapshot {
@@ -19885,6 +21162,341 @@ impl<'de> serde::Deserialize<'de> for EngineWorkerConfig {
         deserializer.deserialize_struct("workfort.nexus.v1.EngineWorkerConfig", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for EnrollDriveCredentialRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.principal_id.is_empty() {
+            len += 1;
+        }
+        if !self.subject_common_name.is_empty() {
+            len += 1;
+        }
+        if !self.dns_sans.is_empty() {
+            len += 1;
+        }
+        if !self.uri_sans.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.EnrollDriveCredentialRequest", len)?;
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.principal_id.is_empty() {
+            struct_ser.serialize_field("principal_id", &self.principal_id)?;
+        }
+        if !self.subject_common_name.is_empty() {
+            struct_ser.serialize_field("subject_common_name", &self.subject_common_name)?;
+        }
+        if !self.dns_sans.is_empty() {
+            struct_ser.serialize_field("dns_sans", &self.dns_sans)?;
+        }
+        if !self.uri_sans.is_empty() {
+            struct_ser.serialize_field("uri_sans", &self.uri_sans)?;
+        }
+        if !self.enrollment_token.is_empty() {
+            struct_ser.serialize_field("enrollment_token", &self.enrollment_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "idempotency_key",
+            "idempotencyKey",
+            "drive_id",
+            "driveId",
+            "enrollment_id",
+            "enrollmentId",
+            "node_id",
+            "nodeId",
+            "principal_id",
+            "principalId",
+            "subject_common_name",
+            "subjectCommonName",
+            "dns_sans",
+            "dnsSans",
+            "uri_sans",
+            "uriSans",
+            "enrollment_token",
+            "enrollmentToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IdempotencyKey,
+            DriveId,
+            EnrollmentId,
+            NodeId,
+            PrincipalId,
+            SubjectCommonName,
+            DnsSans,
+            UriSans,
+            EnrollmentToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "principalId" | "principal_id" => Ok(GeneratedField::PrincipalId),
+                            "subjectCommonName" | "subject_common_name" => Ok(GeneratedField::SubjectCommonName),
+                            "dnsSans" | "dns_sans" => Ok(GeneratedField::DnsSans),
+                            "uriSans" | "uri_sans" => Ok(GeneratedField::UriSans),
+                            "enrollmentToken" | "enrollment_token" => Ok(GeneratedField::EnrollmentToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = EnrollDriveCredentialRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.EnrollDriveCredentialRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<EnrollDriveCredentialRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut idempotency_key__ = None;
+                let mut drive_id__ = None;
+                let mut enrollment_id__ = None;
+                let mut node_id__ = None;
+                let mut principal_id__ = None;
+                let mut subject_common_name__ = None;
+                let mut dns_sans__ = None;
+                let mut uri_sans__ = None;
+                let mut enrollment_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PrincipalId => {
+                            if principal_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("principalId"));
+                            }
+                            principal_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SubjectCommonName => {
+                            if subject_common_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("subjectCommonName"));
+                            }
+                            subject_common_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DnsSans => {
+                            if dns_sans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("dnsSans"));
+                            }
+                            dns_sans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UriSans => {
+                            if uri_sans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("uriSans"));
+                            }
+                            uri_sans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentToken => {
+                            if enrollment_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentToken"));
+                            }
+                            enrollment_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(EnrollDriveCredentialRequest {
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    principal_id: principal_id__.unwrap_or_default(),
+                    subject_common_name: subject_common_name__.unwrap_or_default(),
+                    dns_sans: dns_sans__.unwrap_or_default(),
+                    uri_sans: uri_sans__.unwrap_or_default(),
+                    enrollment_token: enrollment_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.EnrollDriveCredentialRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for EnrollDriveCredentialResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.credential.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.EnrollDriveCredentialResponse", len)?;
+        if let Some(v) = self.credential.as_ref() {
+            struct_ser.serialize_field("credential", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "credential",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Credential,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "credential" => Ok(GeneratedField::Credential),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = EnrollDriveCredentialResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.EnrollDriveCredentialResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<EnrollDriveCredentialResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut credential__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Credential => {
+                            if credential__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("credential"));
+                            }
+                            credential__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(EnrollDriveCredentialResponse {
+                    credential: credential__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.EnrollDriveCredentialResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for EvacuateNodeRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -20833,6 +22445,215 @@ impl<'de> serde::Deserialize<'de> for FirewallRule {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.FirewallRule", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetDriveCredentialStatusRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.GetDriveCredentialStatusRequest", len)?;
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetDriveCredentialStatusRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "drive_id",
+            "driveId",
+            "enrollment_id",
+            "enrollmentId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DriveId,
+            EnrollmentId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetDriveCredentialStatusRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.GetDriveCredentialStatusRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetDriveCredentialStatusRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut drive_id__ = None;
+                let mut enrollment_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetDriveCredentialStatusRequest {
+                    drive_id: drive_id__.unwrap_or_default(),
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.GetDriveCredentialStatusRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetDriveCredentialStatusResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.credential.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.GetDriveCredentialStatusResponse", len)?;
+        if let Some(v) = self.credential.as_ref() {
+            struct_ser.serialize_field("credential", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetDriveCredentialStatusResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "credential",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Credential,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "credential" => Ok(GeneratedField::Credential),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetDriveCredentialStatusResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.GetDriveCredentialStatusResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetDriveCredentialStatusResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut credential__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Credential => {
+                            if credential__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("credential"));
+                            }
+                            credential__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetDriveCredentialStatusResponse {
+                    credential: credential__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.GetDriveCredentialStatusResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for GossipEntry {
@@ -46740,6 +48561,9 @@ impl serde::Serialize for NodeStatus {
         if self.gossip.is_some() {
             len += 1;
         }
+        if self.csr_issuer.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.NodeStatus", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -46777,6 +48601,9 @@ impl serde::Serialize for NodeStatus {
         if let Some(v) = self.gossip.as_ref() {
             struct_ser.serialize_field("gossip", v)?;
         }
+        if let Some(v) = self.csr_issuer.as_ref() {
+            struct_ser.serialize_field("csr_issuer", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -46805,6 +48632,8 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
             "build_groups",
             "buildGroups",
             "gossip",
+            "csr_issuer",
+            "csrIssuer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -46821,6 +48650,7 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
             RdmaObservations,
             BuildGroups,
             Gossip,
+            CsrIssuer,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -46855,6 +48685,7 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
                             "rdmaObservations" | "rdma_observations" => Ok(GeneratedField::RdmaObservations),
                             "buildGroups" | "build_groups" => Ok(GeneratedField::BuildGroups),
                             "gossip" => Ok(GeneratedField::Gossip),
+                            "csrIssuer" | "csr_issuer" => Ok(GeneratedField::CsrIssuer),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -46886,6 +48717,7 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
                 let mut rdma_observations__ = None;
                 let mut build_groups__ = None;
                 let mut gossip__ = None;
+                let mut csr_issuer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -46962,6 +48794,12 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
                             }
                             gossip__ = map_.next_value()?;
                         }
+                        GeneratedField::CsrIssuer => {
+                            if csr_issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrIssuer"));
+                            }
+                            csr_issuer__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -46980,6 +48818,7 @@ impl<'de> serde::Deserialize<'de> for NodeStatus {
                     rdma_observations: rdma_observations__.unwrap_or_default(),
                     build_groups: build_groups__.unwrap_or_default(),
                     gossip: gossip__,
+                    csr_issuer: csr_issuer__,
                 })
             }
         }
@@ -62890,6 +64729,233 @@ impl<'de> serde::Deserialize<'de> for ResumeJobResponse {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.ResumeJobResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RetireDriveCredentialRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.RetireDriveCredentialRequest", len)?;
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RetireDriveCredentialRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "idempotency_key",
+            "idempotencyKey",
+            "drive_id",
+            "driveId",
+            "enrollment_id",
+            "enrollmentId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IdempotencyKey,
+            DriveId,
+            EnrollmentId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RetireDriveCredentialRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.RetireDriveCredentialRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RetireDriveCredentialRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut idempotency_key__ = None;
+                let mut drive_id__ = None;
+                let mut enrollment_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RetireDriveCredentialRequest {
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.RetireDriveCredentialRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RetireDriveCredentialResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.credential.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.RetireDriveCredentialResponse", len)?;
+        if let Some(v) = self.credential.as_ref() {
+            struct_ser.serialize_field("credential", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RetireDriveCredentialResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "credential",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Credential,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "credential" => Ok(GeneratedField::Credential),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RetireDriveCredentialResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.RetireDriveCredentialResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RetireDriveCredentialResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut credential__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Credential => {
+                            if credential__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("credential"));
+                            }
+                            credential__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RetireDriveCredentialResponse {
+                    credential: credential__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.RetireDriveCredentialResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for RevokeNexusApiKeyResponse {

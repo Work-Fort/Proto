@@ -2637,6 +2637,8 @@ pub struct MilestoneLinks {
 //    (absent)    workfort.common.v1.Notification
 //    "dismiss"   workfort.common.v1.NotificationDismissed
 //    "badge"     NotificationBadge
+//    "project_provisioning"
+//                ProjectProvisioningProgressEvent (project_provisioning.proto)
 //    "ping"      NotificationKeepalive
 //    "pong"      NotificationKeepalive (client to Flow)
 //
@@ -3082,6 +3084,9 @@ pub struct FlowProject {
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(message, optional, tag="10")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Hive project this one belongs to, by ID. Empty when it isn't bound to one.
+    #[prost(string, tag="11")]
+    pub hive_project_id: ::prost::alloc::string::String,
 }
 /// ListFlowProjectsResponse is the wrapper that GET /v1/projects moves to.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3297,6 +3302,1003 @@ pub struct UpdateVocabularyRequest {
     /// is a ListValue.
     #[prost(message, optional, tag="5")]
     pub events: ::core::option::Option<::pbjson_types::ListValue>,
+}
+/// PublicationPolicy is what may leave the fort for one workflow instance. It is
+/// evaluated again before each push and before each time a pull request is opened
+/// or changed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublicationPolicy {
+    /// Changes with every change of the policy, a revocation included. A JSON
+    /// string in ProtoJSON.
+    #[prost(int64, tag="1")]
+    pub revision: i64,
+    #[prost(enumeration="PublicationApprovalMode", tag="2")]
+    pub approval_mode: i32,
+    /// Unset: nothing may be published.
+    #[prost(message, optional, tag="3")]
+    pub target: ::core::option::Option<PublicationTarget>,
+    /// Combine's ID of the grant to publish with. Not a credential.
+    #[prost(string, tag="4")]
+    pub publish_grant_id: ::prost::alloc::string::String,
+    /// Who gave the standing consent. Empty without one.
+    #[prost(string, tag="5")]
+    pub consented_by_issuer: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub consented_by_subject: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="7")]
+    pub consented_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Set once the consent was revoked: approval_mode is then HUMAN_EACH_CHANGE, and
+    /// Flow starts nothing more under it.
+    #[prost(message, optional, tag="8")]
+    pub consent_revoked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Set once Combine confirmed that the grant can't publish any more. While
+    /// consent_revoked_at is set and this isn't, the revocation is not complete:
+    /// Flow repeats it, and shows it as pending.
+    #[prost(message, optional, tag="9")]
+    pub revocation_confirmed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Revision of the grant that was confirmed. Flow sends it with every write, and
+    /// Combine compares it. A JSON string in ProtoJSON.
+    #[prost(int64, tag="10")]
+    pub publish_grant_revision: i64,
+}
+/// PublicationTarget pins where changes go. If Combine finds that any of it
+/// changed (a transfer, another account, another visibility), nothing is
+/// published until a person confirms again.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublicationTarget {
+    /// Open forge name (for example "github").
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    /// Immutable ID of the repository that pull requests go to.
+    #[prost(string, tag="2")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    /// Immutable ID of the repository that branches are pushed to. Empty: the
+    /// upstream itself, for a repository the team manages.
+    #[prost(string, tag="3")]
+    pub fork_repo_id: ::prost::alloc::string::String,
+    /// Combine verified that this is a fork of the upstream. Required with
+    /// fork_repo_id.
+    #[prost(bool, tag="4")]
+    pub fork_verified: bool,
+    /// Branch pull requests go to.
+    #[prost(string, tag="5")]
+    pub upstream_base_ref: ::prost::alloc::string::String,
+    /// Verified account that publishes.
+    #[prost(string, tag="6")]
+    pub publishing_account_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub publishing_account_login: ::prost::alloc::string::String,
+    /// Open visibility of the upstream when it was confirmed: "private", "internal"
+    /// or "public".
+    #[prost(string, tag="8")]
+    pub visibility: ::prost::alloc::string::String,
+    /// Current names, only to show.
+    #[prost(string, tag="9")]
+    pub upstream_name: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub fork_name: ::prost::alloc::string::String,
+    /// Like visibility, of the fork. Empty without one.
+    #[prost(string, tag="11")]
+    pub fork_visibility: ::prost::alloc::string::String,
+}
+/// SetPublicationPolicyRequest replaces the policy.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetPublicationPolicyRequest {
+    /// The revision that was read, 0 when none was ever set. Always sent.
+    /// Otherwise refused with POLICY_REVISION_STALE.
+    #[prost(int64, optional, tag="1")]
+    pub expected_revision: ::core::option::Option<i64>,
+    #[prost(enumeration="PublicationApprovalMode", tag="2")]
+    pub approval_mode: i32,
+    #[prost(message, optional, tag="3")]
+    pub target: ::core::option::Option<PublicationTarget>,
+    #[prost(string, tag="4")]
+    pub publish_grant_id: ::prost::alloc::string::String,
+    /// Required with publish_grant_id. See PublicationPolicy.publish_grant_revision.
+    #[prost(int64, tag="5")]
+    pub publish_grant_revision: i64,
+}
+/// RevokePublicationConsentRequest ends the standing consent at once. It takes no
+/// revision, so it can't fail because of another change. Flow stores the
+/// revocation, starts nothing more, and has Combine take the rights to publish
+/// out of the grant. Syncing goes on. To publish again, a person makes a new grant.
+/// The answer can come before Combine confirmed
+/// (PublicationPolicy.revocation_confirmed_at).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RevokePublicationConsentRequest {
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// InstanceMergePolicy is the merge policy Flow enforces for an instance.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InstanceMergePolicy {
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="1")]
+    pub merge_policy: i32,
+    /// A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// SetInstanceMergePolicyRequest changes it. Combine has a policy of its own for
+/// the repository; the stricter of both applies.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetInstanceMergePolicyRequest {
+    /// Required.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="1")]
+    pub merge_policy: i32,
+    /// As in SetPublicationPolicyRequest.
+    #[prost(int64, optional, tag="2")]
+    pub expected_revision: ::core::option::Option<i64>,
+}
+/// PublicationApproval binds an approval to exactly what was reviewed. It is void
+/// as soon as any of it differs, for example when the branch has a new commit.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublicationApproval {
+    /// Full SHA.
+    #[prost(string, tag="1")]
+    pub head_sha: ::prost::alloc::string::String,
+    /// Branch that is pushed, and the one the pull request goes to.
+    #[prost(string, tag="2")]
+    pub head_branch: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub base_ref: ::prost::alloc::string::String,
+    /// PublicationPolicy.revision.
+    #[prost(int64, tag="4")]
+    pub policy_revision: i64,
+    /// The exact text of the pull request. Flow never adds internal links, logs or
+    /// task context to it.
+    #[prost(string, tag="5")]
+    pub pr_title: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub pr_body: ::prost::alloc::string::String,
+    /// SHA-256 as lowercase hex over the UTF-8 title, one line feed, and the body.
+    #[prost(string, tag="7")]
+    pub content_sha256: ::prost::alloc::string::String,
+    /// Who approved: a person, or a Lead under standing consent.
+    #[prost(string, tag="8")]
+    pub approved_by_issuer: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub approved_by_subject: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::ActingPrincipalKind", tag="10")]
+    pub approved_by_kind: i32,
+    #[prost(message, optional, tag="11")]
+    pub approved_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// This commit may become the first one of the default branch of a new, empty
+    /// repository. Approved explicitly, for this head_sha only, and never when
+    /// publishing to a fork.
+    #[prost(bool, tag="12")]
+    pub create_default_branch: bool,
+}
+/// WorkItemPublication is the publication of a work item's change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkItemPublication {
+    #[prost(string, tag="1")]
+    pub work_item_id: ::prost::alloc::string::String,
+    #[prost(enumeration="PublicationState", tag="2")]
+    pub state: i32,
+    /// Unset while it waits for one.
+    #[prost(message, optional, tag="3")]
+    pub approval: ::core::option::Option<PublicationApproval>,
+    /// Set once the branch was pushed.
+    #[prost(string, tag="4")]
+    pub published_sha: ::prost::alloc::string::String,
+    /// The pull request. Later events are matched by all three, never by branch.
+    #[prost(string, tag="5")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub upstream_repo_id: ::prost::alloc::string::String,
+    /// A JSON string in ProtoJSON. Unset until it was opened.
+    #[prost(int64, optional, tag="7")]
+    pub pr_number: ::core::option::Option<i64>,
+    #[prost(string, tag="8")]
+    pub pr_url: ::prost::alloc::string::String,
+    /// Commit on the upstream branch once merged. It can differ from published_sha.
+    #[prost(string, tag="9")]
+    pub merge_sha: ::prost::alloc::string::String,
+    /// Why it stopped, readable and safe to show.
+    #[prost(string, tag="10")]
+    pub detail: ::prost::alloc::string::String,
+}
+// What may leave the fort, and who may merge. Two separate policies: neither one
+// gives or implies the other. Flow has no credentials for any forge and doesn't
+// poll one: it asks Combine for everything.
+//
+// REST (Flow). Refused calls answer workfort.common.v1.ProvisioningError. The
+// changes are made by a person, signed in directly:
+//    GET  /v1/instances/{id}/publication-policy         -> PublicationPolicy
+//    PUT  /v1/instances/{id}/publication-policy         SetPublicationPolicyRequest
+//                                                       -> PublicationPolicy
+//    POST /v1/instances/{id}/publication-policy/revoke  RevokePublicationConsentRequest
+//                                                       -> PublicationPolicy
+//    GET  /v1/instances/{id}/merge-policy               -> InstanceMergePolicy
+//    PUT  /v1/instances/{id}/merge-policy               SetInstanceMergePolicyRequest
+//                                                       -> InstanceMergePolicy
+//    GET  /v1/items/{id}/publication                    -> WorkItemPublication
+
+/// PublicationApprovalMode says who has to approve before something is published.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PublicationApprovalMode {
+    /// Read as PUBLICATION_APPROVAL_MODE_HUMAN_EACH_CHANGE.
+    Unspecified = 0,
+    /// The default: nothing is published by itself. A person approves each change.
+    HumanEachChange = 1,
+    /// Standing consent: a Lead that reviewed the exact change may publish it. The
+    /// Lead then acts as itself. Only a person can choose this, explicitly, and
+    /// they can revoke it at any time. It is never inferred from an import or from
+    /// being able to publish.
+    LeadReviewed = 2,
+}
+impl PublicationApprovalMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PUBLICATION_APPROVAL_MODE_UNSPECIFIED",
+            Self::HumanEachChange => "PUBLICATION_APPROVAL_MODE_HUMAN_EACH_CHANGE",
+            Self::LeadReviewed => "PUBLICATION_APPROVAL_MODE_LEAD_REVIEWED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PUBLICATION_APPROVAL_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PUBLICATION_APPROVAL_MODE_HUMAN_EACH_CHANGE" => Some(Self::HumanEachChange),
+            "PUBLICATION_APPROVAL_MODE_LEAD_REVIEWED" => Some(Self::LeadReviewed),
+            _ => None,
+        }
+    }
+}
+/// PublicationState is how far the publication of a change got.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PublicationState {
+    Unspecified = 0,
+    /// Waits for the approval of this exact change.
+    WaitingForApproval = 1,
+    /// Approved; nothing left the fort yet.
+    Approved = 2,
+    /// "Branch published, PR not opened": opening it failed, or consent was revoked
+    /// in between. The branch stays.
+    BranchPublishedPrNotOpened = 3,
+    PrOpen = 4,
+    /// Merged by whatever method, as Combine's upstream event says.
+    Merged = 5,
+    /// Closed without a merge.
+    Closed = 6,
+    /// It is not known whether the last operation took effect.
+    UnknownOutcome = 7,
+}
+impl PublicationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PUBLICATION_STATE_UNSPECIFIED",
+            Self::WaitingForApproval => "PUBLICATION_STATE_WAITING_FOR_APPROVAL",
+            Self::Approved => "PUBLICATION_STATE_APPROVED",
+            Self::BranchPublishedPrNotOpened => "PUBLICATION_STATE_BRANCH_PUBLISHED_PR_NOT_OPENED",
+            Self::PrOpen => "PUBLICATION_STATE_PR_OPEN",
+            Self::Merged => "PUBLICATION_STATE_MERGED",
+            Self::Closed => "PUBLICATION_STATE_CLOSED",
+            Self::UnknownOutcome => "PUBLICATION_STATE_UNKNOWN_OUTCOME",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PUBLICATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PUBLICATION_STATE_WAITING_FOR_APPROVAL" => Some(Self::WaitingForApproval),
+            "PUBLICATION_STATE_APPROVED" => Some(Self::Approved),
+            "PUBLICATION_STATE_BRANCH_PUBLISHED_PR_NOT_OPENED" => Some(Self::BranchPublishedPrNotOpened),
+            "PUBLICATION_STATE_PR_OPEN" => Some(Self::PrOpen),
+            "PUBLICATION_STATE_MERGED" => Some(Self::Merged),
+            "PUBLICATION_STATE_CLOSED" => Some(Self::Closed),
+            "PUBLICATION_STATE_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
+            _ => None,
+        }
+    }
+}
+// Setting up a new or imported project across the services: preview it, confirm
+// it, run it, and follow, retry or cancel the run. A run belongs to the person
+// who started it and doesn't need a board.
+//
+// REST (Flow). A person calls these, signed in directly. Refused calls answer
+// workfort.common.v1.ProvisioningError:
+//    POST /v1/project-plans                         PlanProjectRequest
+//                                                   -> PlanProjectResponse (201)
+//    POST /v1/project-provisionings                 StartProjectProvisioningRequest
+//                                                   -> StartProjectProvisioningResponse
+//    GET  /v1/project-provisionings                 ListProjectProvisioningsRequest
+//                                                   (query)
+//                                                   -> ListProjectProvisioningsResponse
+//    GET  /v1/project-provisionings/{run_id}        -> GetProjectProvisioningResponse
+//    POST /v1/project-provisionings/{run_id}/steps/{step_id}/retry
+//                                                   RetryProjectStepRequest
+//                                                   -> RetryProjectStepResponse
+//    POST /v1/project-provisionings/{run_id}/steps/{step_id}/confirmation
+//                                                   RefreshProjectStepConfirmationRequest
+//                                                   -> RefreshProjectStepConfirmationResponse (201)
+//    POST /v1/project-provisionings/{run_id}/steps/{step_id}/confirm
+//                                                   ConfirmProjectStepRequest
+//                                                   -> ConfirmProjectStepResponse
+//    POST /v1/project-provisionings/{run_id}/cancel CancelProjectProvisioningRequest
+//                                                   -> CancelProjectProvisioningResponse
+//
+// Flow's own part of a run, called like the other services
+// (workfort/common/v1/delegation.proto). An older Flow answers 404:
+//    POST /v1/provisioning/projects                 ProvisionFlowProjectRequest
+//                                                   -> ProvisionFlowProjectResponse
+//    POST /v1/provisioning/instances                ProvisionWorkflowInstanceRequest
+//                                                   -> ProvisionWorkflowInstanceResponse
+//    POST /v1/provisioning/projects/{id}/conditional-delete
+//                                                   ConditionalDeleteFlowProjectRequest
+//                                                   -> ConditionalDeleteFlowProjectResponse
+//    POST /v1/provisioning/instances/{id}/conditional-delete
+//                                                   ConditionalDeleteWorkflowInstanceRequest
+//                                                   -> ConditionalDeleteWorkflowInstanceResponse
+//
+// Plans. A plan holds the choices, the audience and the policies that the person
+// saw. Starting it uses it up in the transaction that records the run, so two
+// clicks with two keys can't start two runs: the second gets PLAN_CONSUMED. The
+// same client_request_id gives the run that exists, after authorization, also
+// when the plan has expired since; expiry only stops a new start. Flow checks
+// the person's rights and the audience again when it starts and before each
+// step. If something the person confirmed changed, it refuses with
+// CONFIRMATION_REQUIRED, or a running run waits for the person.
+//
+// Runs. Each step has one stable step_id. A retry or a cancel has a key of its
+// own and keeps the step_id, so the other services see the same step. A step
+// with an unknown outcome is reconciled and never started afresh. Cancelling
+// starts no new step, reconciles those in flight, removes what was never used in
+// the reverse order of creation, and lists the rest. The Hive project is kept
+// and listed when a repository, import, board or channel that refers to it
+// survives, an archived channel included, or when Flow can't be sure.
+//
+// Waiting for the person. A step whose confirmed input is no longer right is
+// WAITING_FOR_USER, and nothing retries it by itself. The person asks for a new
+// preview of that step (RefreshProjectStepConfirmationRequest) and accepts it
+// (ConfirmProjectStepRequest). RetryProjectStepRequest is only for trying again
+// with the same input. After the confirmation the step goes on under its
+// step_id:
+//    - An import that waits with staged content is resumed in Combine
+//      (ResumeImportRequest). It is the same operation, and nothing is fetched
+//      again.
+//    - Anything else that was refused before it had an effect is sent again with
+//      the new input and a new idempotency_key, because the request differs.
+//    - A replacement import_ref starts another import with a new
+//      idempotency_key, but only after Combine said that the earlier one failed,
+//      was cancelled or expired, and that its staged content is gone. While its
+//      outcome is unknown, no replacement is accepted.
+//
+// Teams. The team exists before the plan: the person creates a new one in Hive
+// directly. It stays when the run fails or is cancelled.
+//
+// No secret is ever part of a plan, a run or an event.
+
+/// PlanProjectRequest asks for a plan. Nothing is created.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanProjectRequest {
+    #[prost(message, optional, tag="1")]
+    pub choices: ::core::option::Option<ProjectChoices>,
+}
+/// ProjectChoices is what the person chose.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectChoices {
+    /// Hive team ID, of a team that exists. Required.
+    #[prost(string, tag="1")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Name of the project in Hive: lowercase letters, digits and inner "-", at
+    /// most 64.
+    #[prost(string, tag="3")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub description: ::prost::alloc::string::String,
+    /// Unset: the project has no repository.
+    #[prost(message, optional, tag="5")]
+    pub repository: ::core::option::Option<RepositoryChoice>,
+    /// Unset: no channel.
+    #[prost(message, optional, tag="6")]
+    pub channel: ::core::option::Option<ChannelChoice>,
+    /// Unset: no board.
+    #[prost(message, optional, tag="7")]
+    pub board: ::core::option::Option<BoardChoice>,
+    #[prost(message, repeated, tag="8")]
+    pub agents: ::prost::alloc::vec::Vec<AgentChoice>,
+}
+/// RepositoryChoice is the repository of the project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RepositoryChoice {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. A client offers AUDIENCE_SCOPE_TEAM first, which is a private
+    /// repository, and wider ones only where Combine can enforce them.
+    /// AUDIENCE_SCOPE_MEMBERS is not supported as long as a repository can't name its
+    /// members: the plan is blocked with "isolation_unsupported", and Combine refuses
+    /// it with AUDIENCE_UNSUPPORTED. It never becomes AUDIENCE_SCOPE_TEAM instead.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="5")]
+    pub audience: i32,
+    /// Required.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="6")]
+    pub merge_policy: i32,
+    /// Unset: nothing may be published. MERGE_POLICY_UPSTREAM_ONLY is required when
+    /// the target has a fork_repo_id.
+    #[prost(message, optional, tag="7")]
+    pub publication_target: ::core::option::Option<PublicationTarget>,
+    #[prost(enumeration="PublicationApprovalMode", tag="8")]
+    pub publication_approval_mode: i32,
+    /// Combine's ID of the pending grant that the person made there directly.
+    /// Required to create a repository on the forge (EmptyRepositorySource.upstream)
+    /// or to publish. Not a credential, and not consent: that is
+    /// publication_approval_mode.
+    #[prost(string, tag="9")]
+    pub forge_grant_id: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(oneof="repository_choice::Source", tags="2, 3, 4")]
+    pub source: ::core::option::Option<repository_choice::Source>,
+}
+/// Nested message and enum types in `RepositoryChoice`.
+pub mod repository_choice {
+    /// Required.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Source {
+        #[prost(message, tag="2")]
+        Empty(super::EmptyRepositorySource),
+        /// HTTPS URL without credentials, readable by anyone.
+        #[prost(string, tag="3")]
+        PublicUrl(::prost::alloc::string::String),
+        /// Reference the person got from Combine directly. Never a token.
+        #[prost(string, tag="4")]
+        ImportRef(::prost::alloc::string::String),
+    }
+}
+/// EmptyRepositorySource is a new repository without content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EmptyRepositorySource {
+    /// Also create this repository (OWNER/REPO) on GitHub. Empty: don't. It is
+    /// never removed again. RepositoryChoice.forge_grant_id must be for exactly this
+    /// owner and name.
+    #[prost(string, tag="1")]
+    pub upstream: ::prost::alloc::string::String,
+}
+/// ChannelChoice is the chat channel of the project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ChannelChoice {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required: MEMBERS, TEAM or FORT.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="2")]
+    pub audience: i32,
+    /// Mention handle without the "@". Empty for none.
+    #[prost(string, tag="3")]
+    pub handle: ::prost::alloc::string::String,
+    /// The exact members with AUDIENCE_SCOPE_MEMBERS, as Sharkfin user names; the
+    /// person is always one. Refused with the other scopes. May name agents of this
+    /// plan.
+    #[prost(string, repeated, tag="4")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// BoardChoice is the workflow instance of the project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardChoice {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Template ID or key.
+    #[prost(string, tag="2")]
+    pub template_id: ::prost::alloc::string::String,
+}
+/// AgentChoice is an agent of the project. It stays asleep until it is needed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentChoice {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Hive role ID.
+    #[prost(string, tag="3")]
+    pub role_id: ::prost::alloc::string::String,
+    /// Unset: the default of the team, or else of the fort.
+    #[prost(message, optional, tag="4")]
+    pub runtime: ::core::option::Option<RuntimeDefaults>,
+}
+/// RuntimeDefaults names a configured runtime. It refers to credentials and never
+/// holds one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuntimeDefaults {
+    /// Hive profile.
+    #[prost(string, tag="1")]
+    pub profile_ref: ::prost::alloc::string::String,
+    /// Bare name of the inference credential.
+    #[prost(string, tag="2")]
+    pub credential_ref: ::prost::alloc::string::String,
+    /// Account pool. Empty: the profile's.
+    #[prost(string, tag="3")]
+    pub pool: ::prost::alloc::string::String,
+}
+/// PlanProjectResponse is the plan to confirm.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanProjectResponse {
+    /// Bound to the person, the team, the choices and the audience.
+    #[prost(string, tag="1")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// As Flow understood them, with defaults filled in. This is what is confirmed.
+    #[prost(message, optional, tag="3")]
+    pub choices: ::core::option::Option<ProjectChoices>,
+    /// Of the project as a whole: the widest of its components. It counts the agents
+    /// and members that the plan adds.
+    #[prost(message, optional, tag="4")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    #[prost(message, repeated, tag="5")]
+    pub components: ::prost::alloc::vec::Vec<ComponentPlan>,
+    /// False if any part is blocked. The plan can't be started then.
+    #[prost(bool, tag="6")]
+    pub can_start: bool,
+    /// Reasons that aren't about one component.
+    #[prost(message, repeated, tag="7")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+}
+/// ComponentPlan is one part of a plan.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComponentPlan {
+    /// Unique in the plan, and the step_id of the run's step.
+    #[prost(string, tag="1")]
+    pub component_id: ::prost::alloc::string::String,
+    /// Service that provisions it (for example "combine").
+    #[prost(string, tag="2")]
+    pub service: ::prost::alloc::string::String,
+    /// Open kind (for example "repository", "channel", "board", "agent").
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(enumeration="ComponentAvailability", tag="5")]
+    pub availability: i32,
+    #[prost(message, optional, tag="6")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    /// component_id of those that must be done first.
+    #[prost(string, repeated, tag="7")]
+    pub depends_on: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag="8")]
+    pub conflicts: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+    #[prost(message, repeated, tag="9")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+    /// Something a person has to do later, for example place a credential. Empty:
+    /// nothing.
+    #[prost(string, tag="10")]
+    pub manual_action: ::prost::alloc::string::String,
+    /// For a repository: the person's forge account could publish there now, as
+    /// Combine says. A capability, never consent.
+    #[prost(bool, tag="11")]
+    pub can_publish: bool,
+}
+/// StartProjectProvisioningRequest confirms and starts a plan.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StartProjectProvisioningRequest {
+    #[prost(string, tag="1")]
+    pub plan_id: ::prost::alloc::string::String,
+    /// Key of this start, made by the client. Required, at most 128 characters.
+    #[prost(string, tag="2")]
+    pub client_request_id: ::prost::alloc::string::String,
+}
+/// StartProjectProvisioningResponse is its answer: 201 for a new run, 200 for one
+/// that exists.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartProjectProvisioningResponse {
+    #[prost(message, optional, tag="1")]
+    pub run: ::core::option::Option<ProjectProvisioningRun>,
+}
+/// ProjectProvisioningRun is a run.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectProvisioningRun {
+    #[prost(string, tag="1")]
+    pub run_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub client_request_id: ::prost::alloc::string::String,
+    /// Hive IDs. project_id is empty until the project exists.
+    #[prost(string, tag="4")]
+    pub team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub project_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::ProvisioningRunState", tag="7")]
+    pub state: i32,
+    #[prost(message, repeated, tag="8")]
+    pub steps: ::prost::alloc::vec::Vec<ProjectProvisioningStep>,
+    /// What a failed or cancelled run left behind.
+    #[prost(message, repeated, tag="9")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+    /// Version of the last change, from 1. See ProjectProvisioningProgressEvent. A
+    /// JSON string in ProtoJSON.
+    #[prost(int64, tag="10")]
+    pub event_version: i64,
+    /// With WAITING_FOR_USER: what the person has to do, readable.
+    #[prost(string, tag="11")]
+    pub waiting_reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="12")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="13")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset until the state is final.
+    #[prost(message, optional, tag="14")]
+    pub finished_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ProjectProvisioningStep is a step of a run.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectProvisioningStep {
+    /// Stable for the run, also when it is retried. The same as
+    /// ComponentPlan.component_id.
+    #[prost(string, tag="1")]
+    pub step_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub service: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(enumeration="super::super::common::v1::ProvisioningStepState", tag="5")]
+    pub state: i32,
+    /// From 1. 0 before the first.
+    #[prost(uint32, tag="6")]
+    pub attempt: u32,
+    /// Set once it succeeded, with a link to open it.
+    #[prost(message, repeated, tag="7")]
+    pub resources: ::prost::alloc::vec::Vec<super::super::common::v1::ProvisionedResource>,
+    /// Of the last attempt, while it is not repaired.
+    #[prost(message, optional, tag="8")]
+    pub error: ::core::option::Option<super::super::common::v1::ProvisioningError>,
+    /// step_id of those that must be done first.
+    #[prost(string, repeated, tag="9")]
+    pub depends_on: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// 0 to 100. Unset when not known.
+    #[prost(uint32, optional, tag="10")]
+    pub progress_percent: ::core::option::Option<u32>,
+    #[prost(message, optional, tag="11")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Changes with every change of the step. A JSON string in ProtoJSON.
+    #[prost(int64, tag="12")]
+    pub revision: i64,
+}
+/// GetProjectProvisioningResponse is the answer of GET
+/// /v1/project-provisionings/{run_id}. Refused when the caller may not read the
+/// run now.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetProjectProvisioningResponse {
+    #[prost(message, optional, tag="1")]
+    pub run: ::core::option::Option<ProjectProvisioningRun>,
+}
+/// ListProjectProvisioningsRequest is the query of GET
+/// /v1/project-provisionings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListProjectProvisioningsRequest {
+    /// 1 to 100. 0 means 20.
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    /// From the previous page.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Only runs that are not final.
+    #[prost(bool, tag="3")]
+    pub active_only: bool,
+}
+/// ListProjectProvisioningsResponse is a page of the caller's own runs, newest
+/// first. Runs the caller may no longer read are left out.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListProjectProvisioningsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub runs: ::prost::alloc::vec::Vec<ProjectProvisioningRun>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// RetryProjectStepRequest retries a step that is FAILED_RETRYABLE, with the same
+/// input. A step whose outcome is unknown is reconciled first. A step that is
+/// WAITING_FOR_USER is refused with CONFIRMATION_REQUIRED.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetryProjectStepRequest {
+    /// Key of this retry. The step keeps its step_id.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// RetryProjectStepResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetryProjectStepResponse {
+    #[prost(message, optional, tag="1")]
+    pub run: ::core::option::Option<ProjectProvisioningRun>,
+}
+/// ProjectStepInputs is the input of a step that the person may change while it
+/// waits for them. Everything else stays as confirmed in the plan.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProjectStepInputs {
+    /// Audience of the repository or channel. Required for those. For a repository
+    /// see RepositoryChoice.audience: AUDIENCE_SCOPE_MEMBERS is refused with
+    /// AUDIENCE_UNSUPPORTED.
+    #[prost(enumeration="super::super::common::v1::AudienceScope", tag="1")]
+    pub audience: i32,
+    /// See ChannelChoice.members. The whole list.
+    #[prost(string, repeated, tag="2")]
+    pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// A new reference from Combine, in place of one that was used by an import that
+    /// ended without a repository. Empty: none. Refused with
+    /// OPERATION_IN_PROGRESS while that import runs, waits, or still has staged
+    /// content, and with OUTCOME_UNKNOWN while its outcome is unknown.
+    #[prost(string, tag="3")]
+    pub replacement_import_ref: ::prost::alloc::string::String,
+}
+/// RefreshProjectStepConfirmationRequest asks for a new preview of a step that is
+/// WAITING_FOR_USER. The step doesn't change, and nothing is sent to another
+/// service but previews and reads.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RefreshProjectStepConfirmationRequest {
+    /// Key of this request.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Unset: the input stays the same, and only its effect is looked at again.
+    #[prost(message, optional, tag="2")]
+    pub proposed_inputs: ::core::option::Option<ProjectStepInputs>,
+}
+/// RefreshProjectStepConfirmationResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RefreshProjectStepConfirmationResponse {
+    #[prost(message, optional, tag="1")]
+    pub confirmation: ::core::option::Option<ProjectStepConfirmation>,
+}
+/// ProjectStepConfirmation is what the person has to accept. It is bound to the
+/// person, the run, the step, step_revision, the proposed input and the audience.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectStepConfirmation {
+    #[prost(string, tag="1")]
+    pub confirmation_id: ::prost::alloc::string::String,
+    /// A few minutes after it was made, and never after the staged content of an
+    /// import is removed.
+    #[prost(message, optional, tag="2")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(string, tag="3")]
+    pub run_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub step_id: ::prost::alloc::string::String,
+    /// ProjectProvisioningStep.revision that it is for. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub step_revision: i64,
+    /// Complete, also when the request had none.
+    #[prost(message, optional, tag="6")]
+    pub proposed_inputs: ::core::option::Option<ProjectStepInputs>,
+    /// As it is now, with the digest that is confirmed.
+    #[prost(message, optional, tag="7")]
+    pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
+    /// Anything here means it can't be confirmed.
+    #[prost(message, repeated, tag="8")]
+    pub blocked_reasons: ::prost::alloc::vec::Vec<super::super::common::v1::BlockedReason>,
+}
+/// ConfirmProjectStepRequest accepts a confirmation. Flow accepts it once, in the
+/// transaction that lets the step go on. It is refused with CONFIRMATION_REQUIRED
+/// when it expired, was used by another request, belongs to another person, run or
+/// step, or when the step or the audience changed since. The person then asks for
+/// a new one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConfirmProjectStepRequest {
+    /// Key of this request. A replay gives the run as it is now.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub confirmation_id: ::prost::alloc::string::String,
+}
+/// ConfirmProjectStepResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ConfirmProjectStepResponse {
+    #[prost(message, optional, tag="1")]
+    pub run: ::core::option::Option<ProjectProvisioningRun>,
+}
+/// CancelProjectProvisioningRequest cancels a run.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelProjectProvisioningRequest {
+    /// Key of this cancel.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// CancelProjectProvisioningResponse is its answer. The state is
+/// CANCEL_REQUESTED until every step in flight is reconciled.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelProjectProvisioningResponse {
+    #[prost(message, optional, tag="1")]
+    pub run: ::core::option::Option<ProjectProvisioningRun>,
+}
+/// ProjectProvisioningProgressEvent is a frame on Flow's notification stream
+/// (notification_stream.proto), sent only to those who may read the run at that
+/// moment. Each has the next event_version of its run. When a client misses one,
+/// or connects again, it reads the run (GetProjectProvisioningResponse), goes on
+/// from its event_version, and ignores older events.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProjectProvisioningProgressEvent {
+    /// Frame discriminator, always "project_provisioning".
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub run_id: ::prost::alloc::string::String,
+    /// One more than the event before, from 1. A JSON string in ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub event_version: i64,
+    #[prost(enumeration="super::super::common::v1::ProvisioningRunState", tag="4")]
+    pub state: i32,
+    /// Only the steps that changed, each complete, with its resource links.
+    #[prost(message, repeated, tag="5")]
+    pub changed_steps: ::prost::alloc::vec::Vec<ProjectProvisioningStep>,
+    /// All that is left behind so far.
+    #[prost(message, repeated, tag="6")]
+    pub retained: ::prost::alloc::vec::Vec<super::super::common::v1::RetainedResource>,
+    /// See ProjectProvisioningRun.waiting_reason.
+    #[prost(string, tag="7")]
+    pub waiting_reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub occurred_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ProvisionFlowProjectRequest creates a Flow project for a Hive project.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionFlowProjectRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Hive project ID, which must belong to the team of the context. Never matched
+    /// by name.
+    #[prost(string, tag="3")]
+    pub hive_project_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub project: ::core::option::Option<CreateFlowProjectRequest>,
+}
+/// ProvisionFlowProjectResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProvisionFlowProjectResponse {
+    #[prost(message, optional, tag="1")]
+    pub project: ::core::option::Option<FlowProject>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ProvisionWorkflowInstanceRequest creates a board. No work starts by itself
+/// until the run succeeded.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionWorkflowInstanceRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// As in ProvisionFlowProjectRequest.
+    #[prost(string, tag="3")]
+    pub hive_project_id: ::prost::alloc::string::String,
+    /// team_id must be the context's.
+    #[prost(message, optional, tag="4")]
+    pub instance: ::core::option::Option<CreateWorkflowInstanceRequest>,
+    /// Unset: the default of the team, or else of the fort.
+    #[prost(message, optional, tag="5")]
+    pub runtime: ::core::option::Option<RuntimeDefaults>,
+    /// Required when the board has a repository.
+    #[prost(enumeration="super::super::common::v1::MergePolicy", tag="6")]
+    pub merge_policy: i32,
+    /// As confirmed in the plan. Leave revision and the consented_ fields empty:
+    /// Flow takes them from the context.
+    #[prost(message, optional, tag="7")]
+    pub publication_policy: ::core::option::Option<PublicationPolicy>,
+}
+/// ProvisionWorkflowInstanceResponse is its answer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ProvisionWorkflowInstanceResponse {
+    #[prost(message, optional, tag="1")]
+    pub instance: ::core::option::Option<WorkflowInstance>,
+    /// Revision from the creation. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+    #[prost(message, optional, tag="3")]
+    pub publication_policy: ::core::option::Option<PublicationPolicy>,
+    #[prost(message, optional, tag="4")]
+    pub merge_policy: ::core::option::Option<InstanceMergePolicy>,
+}
+/// ConditionalDeleteFlowProjectRequest removes a Flow project that a run created,
+/// if it was never used or changed. The first instance or bot marks it as used for
+/// good, except an instance of the same run that conditional cleanup removed. New
+/// uses are fenced in the transaction that removes it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteFlowProjectRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Key of the ProvisionFlowProjectRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionFlowProjectResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteFlowProjectResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteFlowProjectResponse {
+    #[prost(string, tag="1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
+/// ConditionalDeleteWorkflowInstanceRequest removes a board that a run created, if
+/// it was never used or changed. The first work item marks it as used for good,
+/// also when it is deleted again. New work items are fenced in the transaction that
+/// removes the board.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteWorkflowInstanceRequest {
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<super::super::common::v1::DelegatedExecutionContext>,
+    /// Key of this cleanup.
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// Key of the ProvisionWorkflowInstanceRequest that created it.
+    #[prost(string, tag="4")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// ProvisionWorkflowInstanceResponse.revision. Required. A JSON string in
+    /// ProtoJSON.
+    #[prost(int64, tag="5")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteWorkflowInstanceResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteWorkflowInstanceResponse {
+    #[prost(string, tag="1")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
+/// ComponentAvailability says whether a component can be provisioned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComponentAvailability {
+    Unspecified = 0,
+    Available = 1,
+    /// The service isn't there or can't be reached.
+    Unavailable = 2,
+    /// The service is too old for this.
+    Unsupported = 3,
+    /// It works, and blocked_reasons says why not as asked.
+    Blocked = 4,
+}
+impl ComponentAvailability {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPONENT_AVAILABILITY_UNSPECIFIED",
+            Self::Available => "COMPONENT_AVAILABILITY_AVAILABLE",
+            Self::Unavailable => "COMPONENT_AVAILABILITY_UNAVAILABLE",
+            Self::Unsupported => "COMPONENT_AVAILABILITY_UNSUPPORTED",
+            Self::Blocked => "COMPONENT_AVAILABILITY_BLOCKED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPONENT_AVAILABILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPONENT_AVAILABILITY_AVAILABLE" => Some(Self::Available),
+            "COMPONENT_AVAILABILITY_UNAVAILABLE" => Some(Self::Unavailable),
+            "COMPONENT_AVAILABILITY_UNSUPPORTED" => Some(Self::Unsupported),
+            "COMPONENT_AVAILABILITY_BLOCKED" => Some(Self::Blocked),
+            _ => None,
+        }
+    }
 }
 // Flow's local agent runtime, which Hive calls to start and stop persistent
 // agents: POST /v1/runtime/agents/{id}/start and .../stop.

@@ -12,6 +12,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   (absent)    workfort.common.v1.Notification
 //   "dismiss"   workfort.common.v1.NotificationDismissed
 //   "badge"     NotificationBadge
+//   "project_provisioning"
+//               ProjectProvisioningProgressEvent (project_provisioning.proto)
 //   "ping"      NotificationKeepalive
 //   "pong"      NotificationKeepalive (client to Flow)
 //

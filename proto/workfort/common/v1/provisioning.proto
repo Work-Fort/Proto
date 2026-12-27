@@ -1,0 +1,287 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// What the services share when a project is provisioned: states, errors, the
+// resources a failed or cancelled run leaves behind, and what a preview says.
+//
+// Idempotency keys
+//
+// Every request that changes something has an idempotency_key, required and at
+// most 128 characters. The receiving service derives the replay key itself:
+//
+//   (authenticated caller, actor_issuer, actor_subject, tenant or team,
+//    operation, idempotency_key)
+//
+// and stores with it a hash of the normalized request, the status, the ID of
+// the resource or operation, and the revision the resource had when it was
+// created. It stores them in the transaction that creates the resource, or
+// reserves the key before any effect outside the database.
+//
+//   Same key, same request     The original result, with the revision from the
+//                              creation, after the actor was authorized again.
+//                              For an operation that still runs, its ID, as a
+//                              success. Nothing runs a second time.
+//   Same key, other request    IDEMPOTENCY_CONFLICT. An error of this request
+//                              only: the original operation doesn't change.
+//   Name taken by something    RESOURCE_NAME_TAKEN. Never an adoption, and the
+//   else                       answer doesn't say who has it.
+//   Outcome not known          OUTCOME_UNKNOWN. Reconcile; never create again.
+//
+// Secret inputs (fields marked "SECRET") stay out of the hash, logs, traces,
+// events and stored requests. A replay never returns a credential or an
+// enrollment token.
+//
+// Conditional cleanup
+//
+// Cancelling a run may remove what the run created, if nobody used or changed
+// it. Each service has a separate operation for that, on a route of its own, so
+// that an older service can't take it for an unconditional DELETE. Each takes
+// the exact resource ID and:
+//
+//   expected_idempotency_key  the key of the call that created the resource
+//   expected_revision         the revision that call returned, never one that
+//                             was read later: that could accept somebody's edits
+//
+// The service checks that the key created this very resource, that the revision
+// is still the same, and that the resource was never used. That is always
+// checked: no field turns it off.
+//
+// "Never used" only goes one way. The first use sets a lasting mark, and nothing
+// takes it back: not emptying the resource, removing an attachment or a
+// reference, or a member who leaves. What the same run created inside a
+// resource, and conditional cleanup removed again, is not a use. So a run cleans
+// up in the reverse order of creation.
+//
+// The checks and a fence against any new use happen in one transaction, before
+// anything else: before a certificate is revoked, and before a drive or anything
+// outside the database is removed. Whoever comes first wins: a use before the
+// fence keeps the resource, a use after it is refused. When nothing has to be
+// retired outside, the removal is part of that transaction.
+//
+// If a check fails the answer is 409 (RESOURCE_CHANGED or RESOURCE_IN_USE) and
+// nothing changes: no fence stays, and nothing was revoked. The caller then keeps the resource and reports it as a
+// RetainedResource, as it does when the service answers 404 or 405 because it
+// doesn't know the operation. It never falls back to DELETE.
+//
+// A resource that others refer to by ID stays as long as they do. In particular,
+// Flow keeps and reports the Hive project of a run when any repository, import,
+// board or channel that refers to it survives, archived channels included, and
+// also when it can't be sure that none does.
+
+// ProvisioningRunState is the state of a provisioning run.
+enum ProvisioningRunState {
+  PROVISIONING_RUN_STATE_UNSPECIFIED = 0;
+  // Recorded, nothing started yet.
+  PROVISIONING_RUN_STATE_PENDING = 1;
+  PROVISIONING_RUN_STATE_RUNNING = 2;
+  // Needs the person, for example to sign in again or to confirm a change.
+  PROVISIONING_RUN_STATE_WAITING_FOR_USER = 3;
+  // Stopped with some steps done and others failed. Steps can be retried.
+  PROVISIONING_RUN_STATE_PARTIAL = 4;
+  // No new step starts; steps in flight are being reconciled.
+  PROVISIONING_RUN_STATE_CANCEL_REQUESTED = 5;
+  // Final.
+  PROVISIONING_RUN_STATE_SUCCEEDED = 6;
+  // Final.
+  PROVISIONING_RUN_STATE_FAILED = 7;
+  // Final. What could not be removed is listed as retained.
+  PROVISIONING_RUN_STATE_CANCELLED = 8;
+}
+
+// ProvisioningStepState is the state of one step, or of an operation that a
+// step waits for.
+enum ProvisioningStepState {
+  PROVISIONING_STEP_STATE_UNSPECIFIED = 0;
+  PROVISIONING_STEP_STATE_PENDING = 1;
+  PROVISIONING_STEP_STATE_RUNNING = 2;
+  PROVISIONING_STEP_STATE_SUCCEEDED = 3;
+  // May be retried with the same step key.
+  PROVISIONING_STEP_STATE_FAILED_RETRYABLE = 4;
+  PROVISIONING_STEP_STATE_FAILED_PERMANENT = 5;
+  // It may have happened. It must be reconciled and never started afresh.
+  PROVISIONING_STEP_STATE_UNKNOWN_OUTCOME = 6;
+  PROVISIONING_STEP_STATE_CANCELLED = 7;
+  // Needs the person, for example to confirm a changed audience. Never retried
+  // by itself. The run is WAITING_FOR_USER.
+  PROVISIONING_STEP_STATE_WAITING_FOR_USER = 8;
+}
+
+// ProvisioningErrorCode says why a call was refused, or why a step failed.
+enum ProvisioningErrorCode {
+  // Not a valid answer. Readers take it, and a value they don't know, as a
+  // permanent failure.
+  PROVISIONING_ERROR_CODE_UNSPECIFIED = 0;
+  // 409. The key was used for a different request. The original operation is not
+  // changed.
+  PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT = 1;
+  // 409. The name belongs to another resource. Never says to whom.
+  PROVISIONING_ERROR_CODE_RESOURCE_NAME_TAKEN = 2;
+  // 409. An operation that excludes this one still runs. A replay of the running
+  // operation itself is a success, not this error.
+  PROVISIONING_ERROR_CODE_OPERATION_IN_PROGRESS = 3;
+  // 409. It is not known whether the operation took effect. It needs
+  // reconciliation, never a new create.
+  PROVISIONING_ERROR_CODE_OUTCOME_UNKNOWN = 4;
+  // 422. The source could not be read without credentials.
+  PROVISIONING_ERROR_CODE_SOURCE_NOT_PUBLIC = 5;
+  // 422. The import_ref can't be used. The same answer whether it expired, was
+  // used, was withdrawn, belongs to someone else or never existed.
+  PROVISIONING_ERROR_CODE_IMPORT_REF_INVALID = 6;
+  // 400. A required field of the context is empty, or the call takes another
+  // context.
+  PROVISIONING_ERROR_CODE_INVALID_CONTEXT = 7;
+  // 403. The caller may not delegate this, the actor may not do it now, or the
+  // project belongs to another team. Doesn't say which.
+  PROVISIONING_ERROR_CODE_DELEGATION_DENIED = 8;
+  // 409. Conditional cleanup: another key created the resource, or it changed
+  // since.
+  PROVISIONING_ERROR_CODE_RESOURCE_CHANGED = 9;
+  // 409. Conditional cleanup: the resource is or was used.
+  PROVISIONING_ERROR_CODE_RESOURCE_IN_USE = 10;
+  // 409. The plan expired before it was started. A replay of a start that
+  // succeeded is not refused.
+  PROVISIONING_ERROR_CODE_PLAN_EXPIRED = 11;
+  // 409. Another request already started this plan.
+  PROVISIONING_ERROR_CODE_PLAN_CONSUMED = 12;
+  // 409. The audience, target, identity, visibility or grant revision is no
+  // longer what the person confirmed. They must confirm again.
+  PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED = 13;
+  // 422. The requested audience is missing, unknown or can't be enforced.
+  PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED = 14;
+  // 409. The head is not the commit that was reviewed, or the remote branch is
+  // not where the request expects it.
+  PROVISIONING_ERROR_CODE_HEAD_CHANGED = 15;
+  // 409. The policy_revision of a merge, or the expected_revision of a policy that
+  // is being set, is not the current one.
+  PROVISIONING_ERROR_CODE_POLICY_REVISION_STALE = 16;
+  // 403. The merge policy doesn't allow this, whatever the caller's rights.
+  PROVISIONING_ERROR_CODE_MERGE_POLICY_DENIED = 17;
+  // 403. Consent to publish was never given or was revoked, or the forge grant is
+  // missing, not active, or doesn't cover the action, the target or the actor.
+  PROVISIONING_ERROR_CODE_CONSENT_MISSING = 18;
+  // 503. The service can't do this now, for example because the node has no
+  // enrollment identity, or the directory doesn't have the team or project yet.
+  PROVISIONING_ERROR_CODE_UNAVAILABLE = 19;
+  // 422. It is over a limit of size, count or time. The same request fails again.
+  PROVISIONING_ERROR_CODE_LIMIT_EXCEEDED = 20;
+}
+
+// ProvisioningError is the body of every refused call on the routes that take
+// one of the contexts in delegation.proto, on conditional cleanup routes, and on
+// the other provisioning routes that name it.
+message ProvisioningError {
+  ProvisioningErrorCode code = 1;
+  // Readable explanation, safe to show. Never holds a secret, or the owner of a
+  // resource the caller can't read.
+  string message = 2;
+  // With OPERATION_IN_PROGRESS and OUTCOME_UNKNOWN: the operation to read or
+  // reconcile.
+  string operation_id = 3;
+  // With HEAD_CHANGED: the head now, or that of the remote branch, if the actor
+  // may read it.
+  string current_head_sha = 4;
+}
+
+// RetentionReason says why a resource was kept.
+enum RetentionReason {
+  RETENTION_REASON_UNSPECIFIED = 0;
+  // It changed since the run created it.
+  RETENTION_REASON_CHANGED = 1;
+  // It is or was used, or something that stays refers to it, or that can't be
+  // ruled out.
+  RETENTION_REASON_IN_USE = 2;
+  // The service has no conditional cleanup for it.
+  RETENTION_REASON_CLEANUP_UNSUPPORTED = 3;
+  // Never removed: imported content, resources that existed before, teams, and
+  // repositories on another forge.
+  RETENTION_REASON_NEVER_REMOVED = 4;
+  // It is not known whether it exists or was removed.
+  RETENTION_REASON_OUTCOME_UNKNOWN = 5;
+  // Its credential could not be confirmed as revoked.
+  RETENTION_REASON_REVOCATION_UNCONFIRMED = 6;
+  // The actor or the caller may no longer remove it.
+  RETENTION_REASON_NOT_AUTHORIZED = 7;
+}
+
+// RetainedResource is something a failed or cancelled operation left behind, for
+// a person to look at.
+message RetainedResource {
+  // Service that has it (for example "combine"), or an outside forge ("github").
+  string service = 1;
+  // Open kind (for example "repository", "webhook", "channel", "drive").
+  string kind = 2;
+  string id = 3;
+  // Empty when the reader may not see it.
+  string name = 4;
+  // Link to open it. Empty when there is none.
+  string url = 5;
+  RetentionReason reason = 6;
+  // Readable detail, safe to show.
+  string detail = 7;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 create_revision = 8;
+}
+
+// AudienceScope is how far a resource can be seen.
+enum AudienceScope {
+  // Not a choice: refused in requests.
+  AUDIENCE_SCOPE_UNSPECIFIED = 0;
+  // Only named members.
+  AUDIENCE_SCOPE_MEMBERS = 1;
+  // Everyone in the team, also in its other projects.
+  AUDIENCE_SCOPE_TEAM = 2;
+  // Everyone signed in to the fort.
+  AUDIENCE_SCOPE_FORT = 3;
+  // Anyone, without signing in.
+  AUDIENCE_SCOPE_PUBLIC = 4;
+}
+
+// EffectiveAudience says who can really see a resource, by the rules of the
+// service that has it. It holds counts, not names, so it works for large teams.
+// A preview counts the agents and members the plan would add. Flow creates those
+// before the resources they can see, so the digest at execution is the one that
+// was confirmed unless something else changed.
+message EffectiveAudience {
+  AudienceScope scope = 1;
+  // Opaque digest of the audience and the rules behind it. Compare for equality
+  // only: a different digest at execution means the audience drifted, and the
+  // person must confirm again.
+  string digest = 2;
+  // Readable, safe to show.
+  string summary = 3;
+  uint32 human_count = 4;
+  uint32 agent_count = 5;
+}
+
+// BlockedReason is why something can't be provisioned as asked. A service
+// blocks; it never quietly gives less isolation than was asked for.
+message BlockedReason {
+  // Open lowercase code (for example "name_taken", "missing_right",
+  // "isolation_unsupported", "enrollment_unavailable").
+  string code = 1;
+  // Readable, safe to show.
+  string message = 2;
+  // Request field it is about. Empty when it is not about one.
+  string field = 3;
+}
+
+// ProvisionedResource is something a step created or adopted.
+message ProvisionedResource {
+  // Service that has it (for example "hive").
+  string service = 1;
+  // Open kind (for example "project", "agent", "repository").
+  string kind = 2;
+  string id = 3;
+  string name = 4;
+  // Link to open it.
+  string url = 5;
+  // Revision from the creation, for conditional cleanup. A JSON string in
+  // ProtoJSON.
+  int64 create_revision = 6;
+  google.protobuf.Timestamp created_at = 7;
+}

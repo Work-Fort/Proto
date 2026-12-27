@@ -58,6 +58,25 @@ message CreateChannelRequest {
   // Label people see for a top-level channel; name stays its address. Empty
   // means none. Refused with a parent: a sub-channel's comes from its name.
   string display_name = 6;
+  // Who may read the channel, apart from the team it is grouped under. Required
+  // in a ProvisionChannelRequest, where public must be unset. Unspecified
+  // elsewhere: public decides.
+  ChannelAudienceMode audience_mode = 7;
+  // Hive project the channel belongs to. Empty for none.
+  string project_id = 8;
+}
+
+// ChannelAudienceMode says who may read a channel. It is enforced from the
+// moment the channel exists: there is never a wider audience in between.
+enum ChannelAudienceMode {
+  // Refused in a ProvisionChannelRequest, as is any unknown value.
+  CHANNEL_AUDIENCE_MODE_UNSPECIFIED = 0;
+  // Only its members.
+  CHANNEL_AUDIENCE_MODE_MEMBERS = 1;
+  // The members of the Hive team, as they are now.
+  CHANNEL_AUDIENCE_MODE_TEAM = 2;
+  // Everyone signed in to the fort.
+  CHANNEL_AUDIENCE_MODE_FORT = 3;
 }
 
 // CreateChannelResponse is its answer.

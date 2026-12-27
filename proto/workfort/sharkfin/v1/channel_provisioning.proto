@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/provisioning.proto";
+import "workfort/sharkfin/v1/rest_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Channels that Flow provisions for a person. The rules for contexts,
+// idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto.
+//
+// REST (Sharkfin). An older Sharkfin answers 404 on all of these. Unlike the
+// other channel calls, refused ones answer
+// workfort.common.v1.ProvisioningError:
+//   POST /api/v1/provisioning/channels/preview
+//          PreviewChannelProvisioningRequest
+//          -> PreviewChannelProvisioningResponse
+//   POST /api/v1/provisioning/channels
+//          ProvisionChannelRequest -> ProvisionChannelResponse (201)
+//   POST /api/v1/provisioning/channels/{channel_uuid}/conditional-archive
+//          ConditionalArchiveChannelRequest
+//          -> ConditionalArchiveChannelResponse
+//
+// Sharkfin archives and never deletes a channel.
+
+// PreviewChannelProvisioningRequest asks what would happen, and changes nothing.
+message PreviewChannelProvisioningRequest {
+  workfort.common.v1.DelegatedPreviewContext context = 1;
+  string name = 2;
+  // Required.
+  ChannelAudienceMode audience_mode = 3;
+  // The exact members with CHANNEL_AUDIENCE_MODE_MEMBERS, as in
+  // CreateChannelRequest.members; the person is always one. Refused with the other
+  // modes. Agents the plan would create can be named.
+  repeated string members = 4;
+  // IDs of the agents the plan would add to the team. With
+  // CHANNEL_AUDIENCE_MODE_TEAM they count in the audience.
+  repeated string planned_agent_ids = 5;
+}
+
+// PreviewChannelProvisioningResponse is the answer, by the person's own rights.
+message PreviewChannelProvisioningResponse {
+  // Nobody has the name.
+  bool name_available = 1;
+  workfort.common.v1.EffectiveAudience audience = 2;
+  // The modes this Sharkfin can enforce for the person.
+  repeated ChannelAudienceMode supported_audience_modes = 3;
+  // Anything here means it can't be provisioned as asked.
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 4;
+}
+
+// ProvisionChannelRequest creates a channel. The person of the context is
+// recorded as its creator.
+message ProvisionChannelRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // audience_mode is required and public must be unset. team only groups the
+  // channel; with CHANNEL_AUDIENCE_MODE_TEAM the audience is the team of the
+  // context. members are those of the preview. project_id must belong to that
+  // team. parent must be empty: a run creates no sub-channels.
+  CreateChannelRequest channel = 3;
+  // The audience digest the person confirmed. Required. If it changed, refused
+  // with CONFIRMATION_REQUIRED, and there is no channel.
+  string expected_audience_digest = 4;
+}
+
+// ProvisionChannelResponse is its answer.
+message ProvisionChannelResponse {
+  CreateChannelResponse channel = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+  ChannelAudienceMode audience_mode = 3;
+  string project_id = 4;
+}
+
+// ConditionalArchiveChannelRequest archives a channel that a run created, if
+// it was never used or changed. The first message, sub-channel or attachment (one
+// that is still being uploaded counts), and any member who joined after the
+// creation, marks it as used for good: deleting the message or leaving again
+// changes nothing. New uses are fenced in the transaction that archives it.
+//
+// The archived channel still refers to its project, so Flow keeps the project.
+message ConditionalArchiveChannelRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  // UUID, never a name or an alias. If it differs from the one in the path, refused
+  // with INVALID_CONTEXT.
+  string channel_uuid = 3;
+  // Key of the ProvisionChannelRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionChannelResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalArchiveChannelResponse is its answer.
+message ConditionalArchiveChannelResponse {
+  string channel_uuid = 1;
+  // It was archived already.
+  bool already_archived = 2;
+}

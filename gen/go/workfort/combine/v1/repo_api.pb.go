@@ -33,7 +33,8 @@ type ApiError struct {
 	// settings.proto. Browsing (browse.proto), structured diffs and GET
 	// /api/v1/pulls: "forbidden", "not_found", "ref_not_found", "path_not_found",
 	// "not_a_file", "no_merge_base", "invalid_request", "timeout" or "internal".
-	// Other calls send none.
+	// Every call that merges or changes the main branch: "merge_policy_denied"
+	// (workfort/common/v1/merge_policy.proto). Other calls send none.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// With head_sha_mismatch: the pull request's head now.
 	HeadSha string `protobuf:"bytes,3,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`

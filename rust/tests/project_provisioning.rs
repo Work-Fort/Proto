@@ -1,0 +1,70 @@
+//! The vectors of the project provisioning contract
+//! (contract-tests/project_provisioning.json), read as the types they name.
+
+use serde::{de::DeserializeOwned, Serialize};
+use serde_json::Value;
+use workfort_proto::wire::{from_wire_json, to_wire_json};
+use workfort_proto::workfort;
+
+/// Reads a body and checks that it is written back unchanged, so that a field
+/// that is unknown here fails.
+fn check<T: Serialize + DeserializeOwned>(body: &Value) {
+    let msg: T = from_wire_json(&body.to_string()).unwrap();
+    // Rust writes UTC timestamps as "+00:00", the vectors as "Z".
+    let got = to_wire_json(&msg).unwrap().replace("+00:00\"", "Z\"");
+    assert_eq!(&serde_json::from_str::<Value>(&got).unwrap(), body);
+}
+
+macro_rules! check_as {
+    ($name:expr, $body:expr, { $($pkg:ident: $($typ:ident),+;)+ }) => {
+        match $name {
+            $($(concat!("workfort.", stringify!($pkg), ".v1.", stringify!($typ)) => {
+                check::<workfort::$pkg::v1::$typ>($body)
+            })+)+
+            other => panic!("{other} is missing in this test"),
+        }
+    };
+}
+
+fn check_named(name: &str, body: &Value) {
+    // prost writes CSR as Csr.
+    check_as!(name.replace("CSR", "Csr").as_str(), body, {
+        combine: ApiError, CancelImportRequest, CancelImportResponse, ConditionalDeleteRepoRequest, CreateForgeGrantRequest, CreateForgeGrantResponse, CreateImportSourceRequest, CreateImportSourceResponse, CreateUpstreamPullRequestRequest, CreateUpstreamPullRequestResponse, DeleteImportSourceResponse, GetForgeOperationRequest, GetForgeOperationResponse, GetImportRequest, GetImportResponse, MergePullRequestRequest, MergeUpstreamPullRequestRequest, PreviewRepoProvisioningRequest, PreviewRepoProvisioningResponse, ProvisionRepoRequest, ProvisionRepoResponse, PublishForkBranchRequest, PublishForkBranchResponse, ResumeImportRequest, ResumeImportResponse, RevokeForgePublicationRequest, RevokeForgePublicationResponse, StartImportRequest, StartImportResponse, UpstreamEvent, WorkflowMergeRequest, WorkflowMergeResponse;
+        common: Problem, ProvisioningError;
+        flow: ConfirmProjectStepRequest, ConfirmProjectStepResponse, GetProjectProvisioningResponse, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
+        hive: ConditionalDeleteAgentRequest, ConditionalDeleteAgentResponse, ConditionalDeleteProjectRequest, ConditionalDeleteProjectResponse, GetAgentEnrollmentRequest, GetAgentEnrollmentResponse, PreviewProjectProvisioningRequest, PreviewProjectProvisioningResponse, ProvisionAgentRequest, ProvisionAgentResponse, ProvisionAgentRuntimeRequest, ProvisionProjectRequest, ProvisionProjectResponse, ProvisionTeamRequest, ProvisionTeamResponse, RenewAgentCertificateRequest, SignAgentEnrollmentCsrRequest, SignAgentEnrollmentCsrResponse;
+        nexus: ConditionalDeleteDriveRequest, EnrollDriveCredentialRequest;
+        sharkfin: ConditionalArchiveChannelRequest, ConditionalArchiveChannelResponse, PreviewChannelProvisioningRequest, PreviewChannelProvisioningResponse, ProvisionChannelRequest, ProvisionChannelResponse;
+    });
+}
+
+#[test]
+fn vectors() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../contract-tests/project_provisioning.json"
+    );
+    let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let mut bodies = 0;
+    for vector in doc["vectors"].as_array().unwrap() {
+        for step in vector["steps"].as_array().unwrap() {
+            // A value that doesn't exist: only servers have to handle it.
+            let unknown = step["unknown_enum_value"] == true;
+            for (typ, body, skip) in [
+                (&step["request_type"], &step["request"], unknown),
+                (&step["message_type"], &step["message"], false),
+                (
+                    &step["expect"]["response_type"],
+                    &step["expect"]["response"],
+                    false,
+                ),
+            ] {
+                if let (Some(typ), false) = (typ.as_str(), skip) {
+                    check_named(typ, body);
+                    bodies += 1;
+                }
+            }
+        }
+    }
+    assert!(bodies > 100, "only {bodies} bodies");
+}

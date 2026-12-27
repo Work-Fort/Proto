@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/combine/v1/upstream.proto.
  */
 export const file_workfort_combine_v1_upstream: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9jb21iaW5lL3YxL3Vwc3RyZWFtLnByb3RvEhN3b3JrZm9ydC5jb21iaW5lLnYxIqAFCg1VcHN0cmVhbUV2ZW50EisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEgoKAmlkGAIgASgJEgsKA3NlcRgDIAEoAxIOCgZzb3VyY2UYBCABKAkSDAoEcmVwbxgFIAEoCRIVCg11cHN0cmVhbV9yZXBvGAYgASgJEgwKBHR5cGUYByABKAkSDgoGYWN0aW9uGAggASgJEg4KBnJlc3VsdBgJIAEoCRIvCgtvY2N1cnJlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVjb3JkZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGJhY2tmaWxsGAwgASgIEg0KBWFjdG9yGA0gASgJEhoKEmF1dGhvcl9hc3NvY2lhdGlvbhgOIAEoCRILCgN1cmwYDyABKAkSDQoFdGl0bGUYECABKAkSEgoKY29tbWl0X3NoYRgRIAEoCRIOCgZicmFuY2gYEiABKAkSEQoJaGVhZF9yZXBvGBMgASgJEg4KBm51bWJlchgUIAEoDRIOCgZydW5faWQYFSABKAkSEwoLcnVuX2F0dGVtcHQYFiABKA0SCwoDdGFnGBcgASgJEj4KBmxhYmVscxgYIAMoCzIuLndvcmtmb3J0LmNvbWJpbmUudjEuVXBzdHJlYW1FdmVudC5MYWJlbHNFbnRyeRIsCgtmb3JnZV9leHRyYRgZIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSFQoNdGFyZ2V0X2JyYW5jaBgaIAEoCRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIqYBChFVcHN0cmVhbUV2ZW50UGFnZRIyCgZldmVudHMYASADKAsyIi53b3JrZm9ydC5jb21iaW5lLnYxLlVwc3RyZWFtRXZlbnQSDwoHZmVlZF9pZBgCIAEoCRISCgpuZXh0X2FmdGVyGAMgASgDEhIKCm9sZGVzdF9zZXEYBCABKAMSEgoKbGF0ZXN0X3NlcRgFIAEoAxIQCghoYXNfbW9yZRgGIAEoCEJBWj9naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tYmluZS92MTtjb21iaW5ldjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
+  fileDesc("CiJ3b3JrZm9ydC9jb21iaW5lL3YxL3Vwc3RyZWFtLnByb3RvEhN3b3JrZm9ydC5jb21iaW5lLnYxIuMFCg1VcHN0cmVhbUV2ZW50EisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEgoKAmlkGAIgASgJEgsKA3NlcRgDIAEoAxIOCgZzb3VyY2UYBCABKAkSDAoEcmVwbxgFIAEoCRIVCg11cHN0cmVhbV9yZXBvGAYgASgJEgwKBHR5cGUYByABKAkSDgoGYWN0aW9uGAggASgJEg4KBnJlc3VsdBgJIAEoCRIvCgtvY2N1cnJlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVjb3JkZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGJhY2tmaWxsGAwgASgIEg0KBWFjdG9yGA0gASgJEhoKEmF1dGhvcl9hc3NvY2lhdGlvbhgOIAEoCRILCgN1cmwYDyABKAkSDQoFdGl0bGUYECABKAkSEgoKY29tbWl0X3NoYRgRIAEoCRIOCgZicmFuY2gYEiABKAkSEQoJaGVhZF9yZXBvGBMgASgJEg4KBm51bWJlchgUIAEoDRIOCgZydW5faWQYFSABKAkSEwoLcnVuX2F0dGVtcHQYFiABKA0SCwoDdGFnGBcgASgJEj4KBmxhYmVscxgYIAMoCzIuLndvcmtmb3J0LmNvbWJpbmUudjEuVXBzdHJlYW1FdmVudC5MYWJlbHNFbnRyeRIsCgtmb3JnZV9leHRyYRgZIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSFQoNdGFyZ2V0X2JyYW5jaBgaIAEoCRIYChB1cHN0cmVhbV9yZXBvX2lkGBsgASgJEhQKDGhlYWRfcmVwb19pZBgcIAEoCRIRCgltZXJnZV9zaGEYHSABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKmAQoRVXBzdHJlYW1FdmVudFBhZ2USMgoGZXZlbnRzGAEgAygLMiIud29ya2ZvcnQuY29tYmluZS52MS5VcHN0cmVhbUV2ZW50Eg8KB2ZlZWRfaWQYAiABKAkSEgoKbmV4dF9hZnRlchgDIAEoAxISCgpvbGRlc3Rfc2VxGAQgASgDEhIKCmxhdGVzdF9zZXEYBSABKAMSEAoIaGFzX21vcmUYBiABKAhCQVo/Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbWJpbmUvdjE7Y29tYmluZXYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_webhook]);
 
 /**
  * UpstreamEvent is one normalized event observed on an upstream forge
@@ -203,6 +203,30 @@ export type UpstreamEvent = Message<"workfort.combine.v1.UpstreamEvent"> & {
    * @generated from field: string target_branch = 26;
    */
   targetBranch: string;
+
+  /**
+   * Immutable ID of upstream_repo at the forge. For a pull request, `source`,
+   * this and `number` identify it: match by all three, never by branch or by
+   * repository name. Empty from a Combine that doesn't send it yet.
+   *
+   * @generated from field: string upstream_repo_id = 27;
+   */
+  upstreamRepoId: string;
+
+  /**
+   * Immutable ID of head_repo. Empty when the fork is gone or not known.
+   *
+   * @generated from field: string head_repo_id = 28;
+   */
+  headRepoId: string;
+
+  /**
+   * Commit on the target branch, for a merged pull request. With a squash or a
+   * rebase it differs from every commit of the pull request.
+   *
+   * @generated from field: string merge_sha = 29;
+   */
+  mergeSha: string;
 };
 
 /**

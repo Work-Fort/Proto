@@ -33,7 +33,8 @@ export type ApiError = Message<"workfort.combine.v1.ApiError"> & {
    * settings.proto. Browsing (browse.proto), structured diffs and GET
    * /api/v1/pulls: "forbidden", "not_found", "ref_not_found", "path_not_found",
    * "not_a_file", "no_merge_base", "invalid_request", "timeout" or "internal".
-   * Other calls send none.
+   * Every call that merges or changes the main branch: "merge_policy_denied"
+   * (workfort/common/v1/merge_policy.proto). Other calls send none.
    *
    * @generated from field: string code = 2;
    */

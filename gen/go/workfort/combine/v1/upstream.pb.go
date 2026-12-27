@@ -84,7 +84,16 @@ type UpstreamEvent struct {
 	ForgeExtra *structpb.Struct `protobuf:"bytes,25,opt,name=forge_extra,json=forgeExtra,proto3" json:"forge_extra,omitempty"`
 	// Branch a pull request merges into (its base); `branch` is its head. Set
 	// for `type` "pull_request" events, empty for other types.
-	TargetBranch  string `protobuf:"bytes,26,opt,name=target_branch,json=targetBranch,proto3" json:"target_branch,omitempty"`
+	TargetBranch string `protobuf:"bytes,26,opt,name=target_branch,json=targetBranch,proto3" json:"target_branch,omitempty"`
+	// Immutable ID of upstream_repo at the forge. For a pull request, `source`,
+	// this and `number` identify it: match by all three, never by branch or by
+	// repository name. Empty from a Combine that doesn't send it yet.
+	UpstreamRepoId string `protobuf:"bytes,27,opt,name=upstream_repo_id,json=upstreamRepoId,proto3" json:"upstream_repo_id,omitempty"`
+	// Immutable ID of head_repo. Empty when the fork is gone or not known.
+	HeadRepoId string `protobuf:"bytes,28,opt,name=head_repo_id,json=headRepoId,proto3" json:"head_repo_id,omitempty"`
+	// Commit on the target branch, for a merged pull request. With a squash or a
+	// rebase it differs from every commit of the pull request.
+	MergeSha      string `protobuf:"bytes,29,opt,name=merge_sha,json=mergeSha,proto3" json:"merge_sha,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -301,6 +310,27 @@ func (x *UpstreamEvent) GetTargetBranch() string {
 	return ""
 }
 
+func (x *UpstreamEvent) GetUpstreamRepoId() string {
+	if x != nil {
+		return x.UpstreamRepoId
+	}
+	return ""
+}
+
+func (x *UpstreamEvent) GetHeadRepoId() string {
+	if x != nil {
+		return x.HeadRepoId
+	}
+	return ""
+}
+
+func (x *UpstreamEvent) GetMergeSha() string {
+	if x != nil {
+		return x.MergeSha
+	}
+	return ""
+}
+
 // UpstreamEventPage is one page of a repository's upstream event feed.
 type UpstreamEventPage struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -395,7 +425,7 @@ var File_workfort_combine_v1_upstream_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_upstream_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/combine/v1/upstream.proto\x12\x13workfort.combine.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x94\a\n" +
+	"\"workfort/combine/v1/upstream.proto\x12\x13workfort.combine.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\xfd\a\n" +
 	"\rUpstreamEvent\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x10\n" +
@@ -428,7 +458,11 @@ const file_workfort_combine_v1_upstream_proto_rawDesc = "" +
 	"\x06labels\x18\x18 \x03(\v2..workfort.combine.v1.UpstreamEvent.LabelsEntryR\x06labels\x128\n" +
 	"\vforge_extra\x18\x19 \x01(\v2\x17.google.protobuf.StructR\n" +
 	"forgeExtra\x12#\n" +
-	"\rtarget_branch\x18\x1a \x01(\tR\ftargetBranch\x1a9\n" +
+	"\rtarget_branch\x18\x1a \x01(\tR\ftargetBranch\x12(\n" +
+	"\x10upstream_repo_id\x18\x1b \x01(\tR\x0eupstreamRepoId\x12 \n" +
+	"\fhead_repo_id\x18\x1c \x01(\tR\n" +
+	"headRepoId\x12\x1b\n" +
+	"\tmerge_sha\x18\x1d \x01(\tR\bmergeSha\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe0\x01\n" +

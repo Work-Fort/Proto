@@ -1,0 +1,311 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/provisioning.proto";
+import "workfort/hive/v1/agent_admin.proto";
+import "workfort/hive/v1/agent_api.proto";
+import "workfort/hive/v1/project_api.proto";
+import "workfort/hive/v1/role_api.proto";
+import "workfort/hive/v1/team_api.proto";
+import "workfort/hive/v1/wake.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Projects, teams, roles and agents that Flow provisions for a person. The
+// rules for contexts, idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto. Enrolling an agent
+// is in agent_enrollment.proto.
+//
+// REST (Hive). An older Hive answers 404 on all of these. Refused calls answer
+// workfort.common.v1.ProvisioningError:
+//   POST /v1/provisioning/preview       PreviewProjectProvisioningRequest
+//                                       -> PreviewProjectProvisioningResponse
+//   POST /v1/provisioning/projects      ProvisionProjectRequest
+//                                       -> ProvisionProjectResponse
+//   POST /v1/provisioning/roles         ProvisionRoleRequest
+//                                       -> ProvisionRoleResponse
+//   POST /v1/provisioning/agents        ProvisionAgentRequest
+//                                       -> ProvisionAgentResponse
+//   POST /v1/provisioning/agents/{agent_id}/runtime
+//                                       ProvisionAgentRuntimeRequest
+//                                       -> ProvisionAgentRuntimeResponse
+//   POST /v1/provisioning/agents/{agent_id}/conditional-delete
+//                                       ConditionalDeleteAgentRequest
+//                                       -> ConditionalDeleteAgentResponse
+//   POST /v1/provisioning/projects/{project_id}/conditional-delete
+//                                       ConditionalDeleteProjectRequest
+//                                       -> ConditionalDeleteProjectResponse
+//
+// A person calls this one directly, signed in as themselves, before there is a
+// plan. Flow never does:
+//   POST /v1/provisioning/teams         ProvisionTeamRequest
+//                                       -> ProvisionTeamResponse
+//
+// Creates answer 201, also when they replay an earlier result. Teams and roles
+// have no conditional cleanup: they are kept and reported. Clean up in the
+// reverse order: an agent before the agent that leads it (Dev before Lead), and
+// agents before their project.
+
+// EnrollmentMode says how a new agent gets its credential.
+enum EnrollmentMode {
+  ENROLLMENT_MODE_UNSPECIFIED = 0;
+  // An API key on this machine (a fort on one host).
+  ENROLLMENT_MODE_LOCAL_API_KEY = 1;
+  // The node that has the agent's secrets drive makes the key, and Hive has the
+  // certificate signed (agent_enrollment.proto).
+  ENROLLMENT_MODE_HOST_CSR_ENROLL = 2;
+  // A person places the credential. The agent isn't ready until then.
+  ENROLLMENT_MODE_MANUAL = 3;
+}
+
+// PreviewProjectProvisioningRequest asks what would happen, and changes nothing.
+message PreviewProjectProvisioningRequest {
+  workfort.common.v1.DelegatedPreviewContext context = 1;
+  // Name of the project (see ProjectRecord.name).
+  string project_name = 2;
+  // Handle without the "@". Empty for none.
+  string sharkfin_handle = 3;
+  // They count in the audience.
+  repeated PlannedAgent agents = 4;
+  // The audience the person asked for.
+  workfort.common.v1.AudienceScope requested_audience = 5;
+}
+
+// PlannedAgent is an agent that would be created.
+message PlannedAgent {
+  string agent_id = 1;
+  string name = 2;
+  // Role ID.
+  string role_id = 3;
+  string tool_set = 4;
+}
+
+// PreviewProjectProvisioningResponse is the answer, by the person's own rights.
+message PreviewProjectProvisioningResponse {
+  // How new agents would be enrolled here, as configured and working now.
+  EnrollmentMode enrollment_mode = 1;
+  RuntimeReadiness runtime = 2;
+  // Who would see the project and its memory. Today that is the whole team.
+  workfort.common.v1.EffectiveAudience audience = 3;
+  // Names, IDs and handles that are taken. Doesn't say by whom.
+  repeated workfort.common.v1.BlockedReason conflicts = 4;
+  // Anything here means it can't be provisioned as asked.
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 5;
+  repeated PlannedAgentReadiness agents = 6;
+}
+
+// RuntimeReadiness says whether the default runtime for the team's agents, from
+// the team or else the fort, can be used.
+message RuntimeReadiness {
+  // "team" or "fort": where the default comes from. Empty: there is none.
+  string source = 1;
+  // Bare name of the inference credential. Never its value.
+  string credential_ref = 2;
+  bool credential_available = 3;
+  bool image_available = 4;
+  // The account pool has room for another agent.
+  bool pool_available = 5;
+}
+
+// PlannedAgentReadiness says whether a planned agent would work without anybody
+// doing something more.
+message PlannedAgentReadiness {
+  string agent_id = 1;
+  // Never true with ENROLLMENT_MODE_MANUAL.
+  bool ready = 2;
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 3;
+}
+
+// ProvisionTeamRequest creates a team. The person is signed in directly and needs
+// team:manage for the whole fort. Hive makes the ID. In the same transaction the
+// person becomes the first member, so there is never a team without anybody.
+// There is no context: the replay key is (person, operation, idempotency_key).
+// The team belongs to no run, and stays when a run is cancelled.
+message ProvisionTeamRequest {
+  string idempotency_key = 1;
+  CreateTeamRequest team = 2;
+}
+
+// ProvisionTeamResponse is its answer. The team can be used in a plan at once.
+message ProvisionTeamResponse {
+  TeamRecord team = 1;
+  // The person.
+  TeamMember first_member = 2;
+}
+
+// ProvisionProjectRequest creates a project in the team of the context.
+message ProvisionProjectRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // team_id must be the context's.
+  CreateProjectRequest project = 3;
+  // Handle without the "@". Unset for none. See
+  // DirectoryProject.sharkfin_handle.
+  optional string sharkfin_handle = 4;
+  // See DirectoryProject.eligible_holder_agent_ids. Only agents that exist and
+  // belong to the team. For an agent that is created later in the run, use
+  // ProvisionAgentRequest.can_hold_project_handle.
+  repeated string eligible_holder_agent_ids = 5;
+}
+
+// ProvisionProjectResponse is its answer.
+message ProvisionProjectResponse {
+  // With sharkfin_handle, when one was asked for.
+  ProjectRecord project = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ProvisionRoleRequest creates a role that the team of the context owns.
+message ProvisionRoleRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // owner_team_id must be the context's.
+  CreateRoleRequest role = 3;
+}
+
+// ProvisionRoleResponse is its answer.
+message ProvisionRoleResponse {
+  RoleRecord role = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ProvisionAgentRequest creates an agent, asleep and without a VM.
+message ProvisionAgentRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // team_id must be the context's, and nexus_vm_id empty.
+  CreateAgentRequest agent = 3;
+  // Hive project ID. It must belong to the team of the context. Leave
+  // agent.project empty: it holds a name, which can change.
+  string project_id = 4;
+  // Roles, assigned in the same transaction. Leave agent_id empty in each.
+  repeated AgentRoleAssignment roles = 5;
+  // Adds the agent to DirectoryProject.eligible_holder_agent_ids of project_id, in
+  // the same transaction. Needs project_id.
+  bool can_hold_project_handle = 6;
+}
+
+// ProvisionAgentResponse is its answer.
+message ProvisionAgentResponse {
+  AgentRecord agent = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ProvisionAgentRuntimeRequest creates an agent's drives on Nexus and its wake
+// spec, and leaves the agent asleep. For each drive Hive derives a key of its
+// own from idempotency_key and the drive's role, so a retry can't create a
+// second drive.
+//
+// Hive fills what is missing from the runtime default of the team, or else the
+// fort, and holds the whole wake spec to the limits of the profile and the
+// policy. It refuses with DELEGATION_DENIED, before any drive exists, when
+// allow_root, runs_as or shares aren't allowed for this team, or when node_url or
+// node_id isn't an approved node.
+message ProvisionAgentRuntimeRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  string agent_id = 3;
+  repeated AgentDriveSpec drives = 4;
+  // Leave state_drive, secrets_drive and drives empty: Hive fills them with the
+  // drives it creates.
+  PutWakeSpecRequest wake_spec = 5;
+}
+
+// AgentDriveSpec is a drive to create for an agent.
+message AgentDriveSpec {
+  // "state", "secrets" or another lowercase name, unique in the request.
+  string role = 1;
+  // For example "10G".
+  string size = 2;
+  string mount_path = 3;
+}
+
+// ProvisionAgentRuntimeResponse is its answer.
+message ProvisionAgentRuntimeResponse {
+  WakeSpec wake_spec = 1;
+  // Revision of the wake spec from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+  repeated AgentDrive drives = 3;
+}
+
+// AgentDrive is a drive that was created for an agent.
+message AgentDrive {
+  // See AgentDriveSpec.role.
+  string role = 1;
+  // Nexus drive ID.
+  string drive_id = 2;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 create_revision = 3;
+}
+
+// ConditionalDeleteAgentRequest removes an agent that a run created, with its
+// wake spec and drives, if it was never used or changed. Any of these marks it as
+// used for good: it was awake, reported a runtime state or an applied profile,
+// held a lease, led another agent, or had memory, a handoff or a replacement. An
+// agent it led that the same run created, and that was removed before, doesn't
+// count: so remove the Dev before the Lead.
+//
+// The order matters. In one transaction Hive checks expected_idempotency_key,
+// expected_revision and that the agent was never used, and fences it: it can't be
+// woken, leased or enrolled any more. Only then are renewal stopped, the
+// certificate revoked and the drives removed. A refused cleanup never revokes a
+// certificate, so it can't cut off an agent that works.
+//
+// Revoking can take a while. Until it is confirmed, the state is RUNNING and the
+// agent and its drives stay.
+message ConditionalDeleteAgentRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  string agent_id = 3;
+  // Key of the ProvisionAgentRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionAgentResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteAgentResponse is its answer.
+message ConditionalDeleteAgentResponse {
+  string agent_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+  // Drives that had to stay.
+  repeated workfort.common.v1.RetainedResource retained = 3;
+  // SUCCEEDED: the agent is gone. RUNNING: it is fenced, and the revocation isn't
+  // confirmed; repeat the call with the same key for the state now. If the run
+  // ends before that, Flow reports the agent with
+  // RETENTION_REASON_REVOCATION_UNCONFIRMED.
+  workfort.common.v1.ProvisioningStepState state = 4;
+}
+
+// ConditionalDeleteProjectRequest removes a project that a run created, if
+// it was never used or changed. The first agent, memory entry or document marks it
+// as used for good, except agents of the same run that conditional cleanup
+// removed. New uses are fenced in the transaction that removes it.
+//
+// Hive can't see who refers to the project elsewhere. So Flow calls this only when
+// it knows that no repository, import, board or channel of any service does.
+// Otherwise, also with an archived channel or when a service can't be asked, the
+// project is kept and reported with RETENTION_REASON_IN_USE.
+message ConditionalDeleteProjectRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  string project_id = 3;
+  // Key of the ProvisionProjectRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionProjectResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteProjectResponse is its answer.
+message ConditionalDeleteProjectResponse {
+  string project_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}

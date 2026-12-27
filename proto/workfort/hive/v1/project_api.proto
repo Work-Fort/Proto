@@ -30,6 +30,9 @@ message ProjectRecord {
   string memory = 4;
   google.protobuf.Timestamp created_at = 5 [json_name = "CreatedAt"];
   google.protobuf.Timestamp updated_at = 6 [json_name = "UpdatedAt"];
+  // Sharkfin mention handle of the project without the "@". Unset when it has
+  // none, or from a Hive that doesn't send it yet.
+  optional string sharkfin_handle = 7;
 }
 
 // ListProjectsResponse is the wrapper that GET /v1/projects moves to.

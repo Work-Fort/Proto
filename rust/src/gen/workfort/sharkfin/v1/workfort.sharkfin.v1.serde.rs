@@ -5410,6 +5410,83 @@ impl<'de> serde::Deserialize<'de> for ChannelArchived {
         deserializer.deserialize_struct("workfort.sharkfin.v1.ChannelArchived", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ChannelAudienceMode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CHANNEL_AUDIENCE_MODE_UNSPECIFIED",
+            Self::Members => "CHANNEL_AUDIENCE_MODE_MEMBERS",
+            Self::Team => "CHANNEL_AUDIENCE_MODE_TEAM",
+            Self::Fort => "CHANNEL_AUDIENCE_MODE_FORT",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for ChannelAudienceMode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CHANNEL_AUDIENCE_MODE_UNSPECIFIED",
+            "CHANNEL_AUDIENCE_MODE_MEMBERS",
+            "CHANNEL_AUDIENCE_MODE_TEAM",
+            "CHANNEL_AUDIENCE_MODE_FORT",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ChannelAudienceMode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CHANNEL_AUDIENCE_MODE_UNSPECIFIED" => Ok(ChannelAudienceMode::Unspecified),
+                    "CHANNEL_AUDIENCE_MODE_MEMBERS" => Ok(ChannelAudienceMode::Members),
+                    "CHANNEL_AUDIENCE_MODE_TEAM" => Ok(ChannelAudienceMode::Team),
+                    "CHANNEL_AUDIENCE_MODE_FORT" => Ok(ChannelAudienceMode::Fort),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ChannelMessage {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -8308,6 +8385,291 @@ impl<'de> serde::Deserialize<'de> for ClientCapabilities {
         deserializer.deserialize_struct("workfort.sharkfin.v1.ClientCapabilities", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ConditionalArchiveChannelRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.context.is_some() {
+            len += 1;
+        }
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.channel_uuid.is_empty() {
+            len += 1;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            len += 1;
+        }
+        if self.expected_revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ConditionalArchiveChannelRequest", len)?;
+        if let Some(v) = self.context.as_ref() {
+            struct_ser.serialize_field("context", v)?;
+        }
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.channel_uuid.is_empty() {
+            struct_ser.serialize_field("channel_uuid", &self.channel_uuid)?;
+        }
+        if !self.expected_idempotency_key.is_empty() {
+            struct_ser.serialize_field("expected_idempotency_key", &self.expected_idempotency_key)?;
+        }
+        if self.expected_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("expected_revision", ToString::to_string(&self.expected_revision).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalArchiveChannelRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "context",
+            "idempotency_key",
+            "idempotencyKey",
+            "channel_uuid",
+            "channelUuid",
+            "expected_idempotency_key",
+            "expectedIdempotencyKey",
+            "expected_revision",
+            "expectedRevision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Context,
+            IdempotencyKey,
+            ChannelUuid,
+            ExpectedIdempotencyKey,
+            ExpectedRevision,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "context" => Ok(GeneratedField::Context),
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "channelUuid" | "channel_uuid" => Ok(GeneratedField::ChannelUuid),
+                            "expectedIdempotencyKey" | "expected_idempotency_key" => Ok(GeneratedField::ExpectedIdempotencyKey),
+                            "expectedRevision" | "expected_revision" => Ok(GeneratedField::ExpectedRevision),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalArchiveChannelRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ConditionalArchiveChannelRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalArchiveChannelRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut context__ = None;
+                let mut idempotency_key__ = None;
+                let mut channel_uuid__ = None;
+                let mut expected_idempotency_key__ = None;
+                let mut expected_revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Context => {
+                            if context__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("context"));
+                            }
+                            context__ = map_.next_value()?;
+                        }
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ChannelUuid => {
+                            if channel_uuid__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channelUuid"));
+                            }
+                            channel_uuid__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedIdempotencyKey => {
+                            if expected_idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedIdempotencyKey"));
+                            }
+                            expected_idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedRevision => {
+                            if expected_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedRevision"));
+                            }
+                            expected_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalArchiveChannelRequest {
+                    context: context__,
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    channel_uuid: channel_uuid__.unwrap_or_default(),
+                    expected_idempotency_key: expected_idempotency_key__.unwrap_or_default(),
+                    expected_revision: expected_revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ConditionalArchiveChannelRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ConditionalArchiveChannelResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.channel_uuid.is_empty() {
+            len += 1;
+        }
+        if self.already_archived {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ConditionalArchiveChannelResponse", len)?;
+        if !self.channel_uuid.is_empty() {
+            struct_ser.serialize_field("channel_uuid", &self.channel_uuid)?;
+        }
+        if self.already_archived {
+            struct_ser.serialize_field("already_archived", &self.already_archived)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConditionalArchiveChannelResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "channel_uuid",
+            "channelUuid",
+            "already_archived",
+            "alreadyArchived",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ChannelUuid,
+            AlreadyArchived,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "channelUuid" | "channel_uuid" => Ok(GeneratedField::ChannelUuid),
+                            "alreadyArchived" | "already_archived" => Ok(GeneratedField::AlreadyArchived),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConditionalArchiveChannelResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ConditionalArchiveChannelResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConditionalArchiveChannelResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut channel_uuid__ = None;
+                let mut already_archived__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ChannelUuid => {
+                            if channel_uuid__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channelUuid"));
+                            }
+                            channel_uuid__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AlreadyArchived => {
+                            if already_archived__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("alreadyArchived"));
+                            }
+                            already_archived__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ConditionalArchiveChannelResponse {
+                    channel_uuid: channel_uuid__.unwrap_or_default(),
+                    already_archived: already_archived__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ConditionalArchiveChannelResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CreateAttachmentShareRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -8675,6 +9037,12 @@ impl serde::Serialize for CreateChannelRequest {
         if !self.display_name.is_empty() {
             len += 1;
         }
+        if self.audience_mode != 0 {
+            len += 1;
+        }
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CreateChannelRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -8694,6 +9062,14 @@ impl serde::Serialize for CreateChannelRequest {
         if !self.display_name.is_empty() {
             struct_ser.serialize_field("display_name", &self.display_name)?;
         }
+        if self.audience_mode != 0 {
+            let v = ChannelAudienceMode::try_from(self.audience_mode)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.audience_mode)))?;
+            struct_ser.serialize_field("audience_mode", &v)?;
+        }
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
         struct_ser.end()
     }
 }
@@ -8711,6 +9087,10 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
             "team",
             "display_name",
             "displayName",
+            "audience_mode",
+            "audienceMode",
+            "project_id",
+            "projectId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8721,6 +9101,8 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
             Members,
             Team,
             DisplayName,
+            AudienceMode,
+            ProjectId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -8749,6 +9131,8 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                             "members" => Ok(GeneratedField::Members),
                             "team" => Ok(GeneratedField::Team),
                             "displayName" | "display_name" => Ok(GeneratedField::DisplayName),
+                            "audienceMode" | "audience_mode" => Ok(GeneratedField::AudienceMode),
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -8774,6 +9158,8 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                 let mut members__ = None;
                 let mut team__ = None;
                 let mut display_name__ = None;
+                let mut audience_mode__ = None;
+                let mut project_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -8812,6 +9198,18 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                             }
                             display_name__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::AudienceMode => {
+                            if audience_mode__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("audienceMode"));
+                            }
+                            audience_mode__ = Some(map_.next_value::<ChannelAudienceMode>()? as i32);
+                        }
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -8824,6 +9222,8 @@ impl<'de> serde::Deserialize<'de> for CreateChannelRequest {
                     members: members__.unwrap_or_default(),
                     team: team__.unwrap_or_default(),
                     display_name: display_name__.unwrap_or_default(),
+                    audience_mode: audience_mode__.unwrap_or_default(),
+                    project_id: project_id__.unwrap_or_default(),
                 })
             }
         }
@@ -18547,6 +18947,628 @@ impl<'de> serde::Deserialize<'de> for PresenceMessageNotice {
             }
         }
         deserializer.deserialize_struct("workfort.sharkfin.v1.PresenceMessageNotice", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PreviewChannelProvisioningRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.context.is_some() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if self.audience_mode != 0 {
+            len += 1;
+        }
+        if !self.members.is_empty() {
+            len += 1;
+        }
+        if !self.planned_agent_ids.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.PreviewChannelProvisioningRequest", len)?;
+        if let Some(v) = self.context.as_ref() {
+            struct_ser.serialize_field("context", v)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.audience_mode != 0 {
+            let v = ChannelAudienceMode::try_from(self.audience_mode)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.audience_mode)))?;
+            struct_ser.serialize_field("audience_mode", &v)?;
+        }
+        if !self.members.is_empty() {
+            struct_ser.serialize_field("members", &self.members)?;
+        }
+        if !self.planned_agent_ids.is_empty() {
+            struct_ser.serialize_field("planned_agent_ids", &self.planned_agent_ids)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PreviewChannelProvisioningRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "context",
+            "name",
+            "audience_mode",
+            "audienceMode",
+            "members",
+            "planned_agent_ids",
+            "plannedAgentIds",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Context,
+            Name,
+            AudienceMode,
+            Members,
+            PlannedAgentIds,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "context" => Ok(GeneratedField::Context),
+                            "name" => Ok(GeneratedField::Name),
+                            "audienceMode" | "audience_mode" => Ok(GeneratedField::AudienceMode),
+                            "members" => Ok(GeneratedField::Members),
+                            "plannedAgentIds" | "planned_agent_ids" => Ok(GeneratedField::PlannedAgentIds),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PreviewChannelProvisioningRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.PreviewChannelProvisioningRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PreviewChannelProvisioningRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut context__ = None;
+                let mut name__ = None;
+                let mut audience_mode__ = None;
+                let mut members__ = None;
+                let mut planned_agent_ids__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Context => {
+                            if context__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("context"));
+                            }
+                            context__ = map_.next_value()?;
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AudienceMode => {
+                            if audience_mode__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("audienceMode"));
+                            }
+                            audience_mode__ = Some(map_.next_value::<ChannelAudienceMode>()? as i32);
+                        }
+                        GeneratedField::Members => {
+                            if members__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("members"));
+                            }
+                            members__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PlannedAgentIds => {
+                            if planned_agent_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("plannedAgentIds"));
+                            }
+                            planned_agent_ids__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PreviewChannelProvisioningRequest {
+                    context: context__,
+                    name: name__.unwrap_or_default(),
+                    audience_mode: audience_mode__.unwrap_or_default(),
+                    members: members__.unwrap_or_default(),
+                    planned_agent_ids: planned_agent_ids__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.PreviewChannelProvisioningRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PreviewChannelProvisioningResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.name_available {
+            len += 1;
+        }
+        if self.audience.is_some() {
+            len += 1;
+        }
+        if !self.supported_audience_modes.is_empty() {
+            len += 1;
+        }
+        if !self.blocked_reasons.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.PreviewChannelProvisioningResponse", len)?;
+        if self.name_available {
+            struct_ser.serialize_field("name_available", &self.name_available)?;
+        }
+        if let Some(v) = self.audience.as_ref() {
+            struct_ser.serialize_field("audience", v)?;
+        }
+        if !self.supported_audience_modes.is_empty() {
+            let v = self.supported_audience_modes.iter().cloned().map(|v| {
+                ChannelAudienceMode::try_from(v)
+                    .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", v)))
+                }).collect::<std::result::Result<Vec<_>, _>>()?;
+            struct_ser.serialize_field("supported_audience_modes", &v)?;
+        }
+        if !self.blocked_reasons.is_empty() {
+            struct_ser.serialize_field("blocked_reasons", &self.blocked_reasons)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PreviewChannelProvisioningResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name_available",
+            "nameAvailable",
+            "audience",
+            "supported_audience_modes",
+            "supportedAudienceModes",
+            "blocked_reasons",
+            "blockedReasons",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            NameAvailable,
+            Audience,
+            SupportedAudienceModes,
+            BlockedReasons,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "nameAvailable" | "name_available" => Ok(GeneratedField::NameAvailable),
+                            "audience" => Ok(GeneratedField::Audience),
+                            "supportedAudienceModes" | "supported_audience_modes" => Ok(GeneratedField::SupportedAudienceModes),
+                            "blockedReasons" | "blocked_reasons" => Ok(GeneratedField::BlockedReasons),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PreviewChannelProvisioningResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.PreviewChannelProvisioningResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PreviewChannelProvisioningResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name_available__ = None;
+                let mut audience__ = None;
+                let mut supported_audience_modes__ = None;
+                let mut blocked_reasons__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::NameAvailable => {
+                            if name_available__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nameAvailable"));
+                            }
+                            name_available__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Audience => {
+                            if audience__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("audience"));
+                            }
+                            audience__ = map_.next_value()?;
+                        }
+                        GeneratedField::SupportedAudienceModes => {
+                            if supported_audience_modes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("supportedAudienceModes"));
+                            }
+                            supported_audience_modes__ = Some(map_.next_value::<Vec<ChannelAudienceMode>>()?.into_iter().map(|x| x as i32).collect());
+                        }
+                        GeneratedField::BlockedReasons => {
+                            if blocked_reasons__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("blockedReasons"));
+                            }
+                            blocked_reasons__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PreviewChannelProvisioningResponse {
+                    name_available: name_available__.unwrap_or_default(),
+                    audience: audience__,
+                    supported_audience_modes: supported_audience_modes__.unwrap_or_default(),
+                    blocked_reasons: blocked_reasons__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.PreviewChannelProvisioningResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ProvisionChannelRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.context.is_some() {
+            len += 1;
+        }
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if self.channel.is_some() {
+            len += 1;
+        }
+        if !self.expected_audience_digest.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ProvisionChannelRequest", len)?;
+        if let Some(v) = self.context.as_ref() {
+            struct_ser.serialize_field("context", v)?;
+        }
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if let Some(v) = self.channel.as_ref() {
+            struct_ser.serialize_field("channel", v)?;
+        }
+        if !self.expected_audience_digest.is_empty() {
+            struct_ser.serialize_field("expected_audience_digest", &self.expected_audience_digest)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ProvisionChannelRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "context",
+            "idempotency_key",
+            "idempotencyKey",
+            "channel",
+            "expected_audience_digest",
+            "expectedAudienceDigest",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Context,
+            IdempotencyKey,
+            Channel,
+            ExpectedAudienceDigest,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "context" => Ok(GeneratedField::Context),
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "channel" => Ok(GeneratedField::Channel),
+                            "expectedAudienceDigest" | "expected_audience_digest" => Ok(GeneratedField::ExpectedAudienceDigest),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ProvisionChannelRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ProvisionChannelRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ProvisionChannelRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut context__ = None;
+                let mut idempotency_key__ = None;
+                let mut channel__ = None;
+                let mut expected_audience_digest__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Context => {
+                            if context__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("context"));
+                            }
+                            context__ = map_.next_value()?;
+                        }
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = map_.next_value()?;
+                        }
+                        GeneratedField::ExpectedAudienceDigest => {
+                            if expected_audience_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedAudienceDigest"));
+                            }
+                            expected_audience_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ProvisionChannelRequest {
+                    context: context__,
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    channel: channel__,
+                    expected_audience_digest: expected_audience_digest__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ProvisionChannelRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ProvisionChannelResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.channel.is_some() {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        if self.audience_mode != 0 {
+            len += 1;
+        }
+        if !self.project_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ProvisionChannelResponse", len)?;
+        if let Some(v) = self.channel.as_ref() {
+            struct_ser.serialize_field("channel", v)?;
+        }
+        if self.revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("revision", ToString::to_string(&self.revision).as_str())?;
+        }
+        if self.audience_mode != 0 {
+            let v = ChannelAudienceMode::try_from(self.audience_mode)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.audience_mode)))?;
+            struct_ser.serialize_field("audience_mode", &v)?;
+        }
+        if !self.project_id.is_empty() {
+            struct_ser.serialize_field("project_id", &self.project_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ProvisionChannelResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "channel",
+            "revision",
+            "audience_mode",
+            "audienceMode",
+            "project_id",
+            "projectId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Channel,
+            Revision,
+            AudienceMode,
+            ProjectId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "channel" => Ok(GeneratedField::Channel),
+                            "revision" => Ok(GeneratedField::Revision),
+                            "audienceMode" | "audience_mode" => Ok(GeneratedField::AudienceMode),
+                            "projectId" | "project_id" => Ok(GeneratedField::ProjectId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ProvisionChannelResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ProvisionChannelResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ProvisionChannelResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut channel__ = None;
+                let mut revision__ = None;
+                let mut audience_mode__ = None;
+                let mut project_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = map_.next_value()?;
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::AudienceMode => {
+                            if audience_mode__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("audienceMode"));
+                            }
+                            audience_mode__ = Some(map_.next_value::<ChannelAudienceMode>()? as i32);
+                        }
+                        GeneratedField::ProjectId => {
+                            if project_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectId"));
+                            }
+                            project_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ProvisionChannelResponse {
+                    channel: channel__,
+                    revision: revision__.unwrap_or_default(),
+                    audience_mode: audience_mode__.unwrap_or_default(),
+                    project_id: project_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ProvisionChannelResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PublishedMetadata {

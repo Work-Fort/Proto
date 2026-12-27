@@ -78,9 +78,11 @@ type CreateVmRequest struct {
 	// Hive project the VM belongs to, beside owner.
 	ProjectId string `protobuf:"bytes,36,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// Endpoints the VM declares. Nexus ignores their address.
-	Endpoints     []*VmEndpoint `protobuf:"bytes,37,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Endpoints []*VmEndpoint `protobuf:"bytes,37,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+	// Required on POST /v1/keyed/vms and refused elsewhere (keyed_create_api.proto).
+	IdempotencyKey string `protobuf:"bytes,38,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateVmRequest) Reset() {
@@ -370,6 +372,13 @@ func (x *CreateVmRequest) GetEndpoints() []*VmEndpoint {
 		return x.Endpoints
 	}
 	return nil
+}
+
+func (x *CreateVmRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
 }
 
 // VmDns is a VM's DNS configuration.
@@ -2555,10 +2564,13 @@ type CreateDriveRequest struct {
 	// For example "10G".
 	Size string `protobuf:"bytes,3,opt,name=size,proto3" json:"size,omitempty"`
 	// Mount path inside the VM.
-	MountPath     string   `protobuf:"bytes,4,opt,name=mount_path,json=mountPath,proto3" json:"mount_path,omitempty"`
-	Tags          []string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MountPath string   `protobuf:"bytes,4,opt,name=mount_path,json=mountPath,proto3" json:"mount_path,omitempty"`
+	Tags      []string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Required on POST /v1/keyed/drives and refused elsewhere
+	// (keyed_create_api.proto).
+	IdempotencyKey string `protobuf:"bytes,6,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateDriveRequest) Reset() {
@@ -2624,6 +2636,13 @@ func (x *CreateDriveRequest) GetTags() []string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *CreateDriveRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
 }
 
 // CloneDriveRequest is the body of POST /v1/drives/clone.
@@ -3533,7 +3552,7 @@ var File_workfort_nexus_v1_vm_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1aworkfort/nexus/v1/vm.proto\"\x8b\f\n" +
+	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1aworkfort/nexus/v1/vm.proto\"\xb4\f\n" +
 	"\x0fCreateVmRequest\x12\x14\n" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3577,7 +3596,8 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x17secret_files_on_restart\x18# \x01(\tR\x14secretFilesOnRestart\x12\x1d\n" +
 	"\n" +
 	"project_id\x18$ \x01(\tR\tprojectId\x12;\n" +
-	"\tendpoints\x18% \x03(\v2\x1d.workfort.nexus.v1.VmEndpointR\tendpoints\x1a9\n" +
+	"\tendpoints\x18% \x03(\v2\x1d.workfort.nexus.v1.VmEndpointR\tendpoints\x12'\n" +
+	"\x0fidempotency_key\x18& \x01(\tR\x0eidempotencyKey\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a6\n" +
@@ -3786,14 +3806,15 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12\x17\n" +
 	"\attl_sec\x18\x02 \x01(\x05R\x06ttlSec\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\tR\texpiresAt\"\x85\x01\n" +
+	"expires_at\x18\x03 \x01(\tR\texpiresAt\"\xae\x01\n" +
 	"\x12CreateDriveRequest\x12\x14\n" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04size\x18\x03 \x01(\tR\x04size\x12\x1d\n" +
 	"\n" +
 	"mount_path\x18\x04 \x01(\tR\tmountPath\x12\x12\n" +
-	"\x04tags\x18\x05 \x03(\tR\x04tags\"\xca\x01\n" +
+	"\x04tags\x18\x05 \x03(\tR\x04tags\x12'\n" +
+	"\x0fidempotency_key\x18\x06 \x01(\tR\x0eidempotencyKey\"\xca\x01\n" +
 	"\x11CloneDriveRequest\x12*\n" +
 	"\x11source_volume_ref\x18\x01 \x01(\tR\x0fsourceVolumeRef\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +

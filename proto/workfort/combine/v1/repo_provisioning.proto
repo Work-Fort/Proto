@@ -1,0 +1,387 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/import_source.proto";
+import "workfort/combine/v1/repo.proto";
+import "workfort/combine/v1/webhook_api.proto";
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/merge_policy.proto";
+import "workfort/common/v1/provisioning.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Repositories, imports and webhooks that Flow provisions for a person. The
+// rules for contexts, idempotency keys and conditional cleanup are in
+// workfort/common/v1/delegation.proto and provisioning.proto.
+//
+// REST (Combine). An older Combine answers 404 on all of these. Refused calls
+// answer workfort.common.v1.ProvisioningError. {repo_id} is Repo.id:
+//   POST /api/v1/provisioning/preview    PreviewRepoProvisioningRequest
+//                                        -> PreviewRepoProvisioningResponse
+//   POST /api/v1/provisioning/repos      ProvisionRepoRequest
+//                                        -> ProvisionRepoResponse (201)
+//   POST /api/v1/provisioning/imports    StartImportRequest
+//                                        -> StartImportResponse (202)
+//   POST /api/v1/provisioning/imports/{operation_id}/status
+//                                        GetImportRequest -> GetImportResponse
+//   POST /api/v1/provisioning/imports/{operation_id}/cancel
+//                                        CancelImportRequest
+//                                        -> CancelImportResponse
+//   POST /api/v1/provisioning/imports/{operation_id}/resume
+//                                        ResumeImportRequest
+//                                        -> ResumeImportResponse (200)
+//   POST /api/v1/provisioning/webhooks   ProvisionRepoWebhookRequest
+//                                        -> ProvisionRepoWebhookResponse (201)
+//   POST /api/v1/provisioning/repos/{repo_id}/conditional-delete
+//                                        ConditionalDeleteRepoRequest
+//                                        -> ConditionalDeleteRepoResponse
+//   POST /api/v1/provisioning/webhooks/{webhook_id}/conditional-delete
+//                                        ConditionalDeleteRepoWebhookRequest
+//                                        -> ConditionalDeleteRepoWebhookResponse
+
+// RepoContribution pins the two repositories of a project that is contributed to
+// through a fork: changes come from the upstream, branches go to the fork, and
+// pull requests go to the upstream. Repositories are matched by ID only. Combine
+// checks before every write that the fork still belongs to the upstream and that
+// owner and visibility are unchanged; if not, it refuses with
+// CONFIRMATION_REQUIRED.
+message RepoContribution {
+  // Open forge name of both.
+  string provider = 1;
+  // Immutable ID: sync, events and pull request base.
+  string upstream_repo_id = 2;
+  // Immutable ID: branch pushes. Never guessed from an account name.
+  string fork_repo_id = 3;
+  // Branch pull requests go to.
+  string upstream_base_ref = 4;
+  // The fields below are Combine's answer and are ignored in requests.
+  string upstream_name = 5;
+  string fork_name = 6;
+  RepoVisibility upstream_visibility = 7;
+  RepoVisibility fork_visibility = 8;
+  // The forge says that this is a fork of the upstream.
+  bool fork_verified = 9;
+  // Account that publishes.
+  string publishing_account_id = 10;
+  string publishing_account_login = 11;
+  // A JSON string in ProtoJSON.
+  int64 revision = 12;
+}
+
+// PreviewRepoProvisioningRequest asks what would happen, and changes nothing.
+message PreviewRepoProvisioningRequest {
+  workfort.common.v1.DelegatedPreviewContext context = 1;
+  // Name of the new repository.
+  string name = 2;
+  // Unset for an empty repository.
+  oneof source {
+    // See StartImportRequest.public_url.
+    string public_url = 3;
+    // See StartImportRequest.import_ref. A preview doesn't use it up.
+    string import_ref = 4;
+  }
+  // Set to contribute through a fork.
+  RepoContribution contribution = 5;
+  // Hive project ID, when it exists already.
+  string project_id = 6;
+  // AUDIENCE_SCOPE_MEMBERS is blocked with the code "isolation_unsupported": a
+  // repository can't name its members. It is never previewed as
+  // AUDIENCE_SCOPE_TEAM instead.
+  workfort.common.v1.AudienceScope requested_audience = 7;
+  workfort.common.v1.MergePolicy merge_policy = 8;
+  // Grant for the repository on the forge, of the person of the context. Required
+  // to create one there. A preview doesn't use it up.
+  string forge_grant_id = 9;
+  // IDs of the agents the plan would add to the team. They count in the audience.
+  repeated string planned_agent_ids = 10;
+}
+
+// PreviewRepoProvisioningResponse is the answer, by the person's own rights.
+message PreviewRepoProvisioningResponse {
+  bool name_available = 1;
+  // Unset when requested_audience is blocked.
+  workfort.common.v1.EffectiveAudience audience = 2;
+  // Unset for an empty repository. For a public_url it has no account, and
+  // can_publish is false.
+  ImportSourceInfo source = 3;
+  // As verified.
+  RepoContribution contribution = 4;
+  // The person's account could publish there now. A capability, never consent.
+  bool can_publish = 5;
+  // Anything here means it can't be provisioned as asked.
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 6;
+  // As it is now. Unset without forge_grant_id.
+  ForgeGrant forge_grant = 7;
+}
+
+// ProvisionRepoRequest creates a repository. The person of the context is its
+// creator.
+message ProvisionRepoRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // private must be true unless the plan has a wider audience. allow_trunk_push
+  // and allow_trunk_force_push are refused with MERGE_POLICY_DENIED: they would go
+  // around the merge policy. With upstream, Combine creates that repository on the forge with the
+  // grant of forge_grant_id, never with a token of the server.
+  CreateRepoRequest repo = 3;
+  // Hive project ID. It must belong to the team of the context.
+  string project_id = 4;
+  // Required.
+  workfort.common.v1.MergePolicy merge_policy = 5;
+  // The audience digest the person confirmed, for requested_audience. If it
+  // changed, or is that of another audience, refused with CONFIRMATION_REQUIRED.
+  string expected_audience_digest = 6;
+  // Pending grant of the person of the context. Required with repo.upstream, and
+  // then it must allow FORGE_GRANT_ACTION_CREATE_REPOSITORY for exactly that
+  // namespace and name. Bound to the repository in the transaction that creates
+  // it.
+  string forge_grant_id = 7;
+  // The audience the repository gets, which expected_audience_digest is of.
+  // Required: repo.private alone doesn't say it. Refused with
+  // AUDIENCE_UNSUPPORTED, whatever the digest:
+  //   - a missing or unknown one;
+  //   - AUDIENCE_SCOPE_MEMBERS, also with repo.private, as long as a repository
+  //     can't name its members. It never becomes AUDIENCE_SCOPE_TEAM instead;
+  //   - one that conflicts with repo.private: AUDIENCE_SCOPE_TEAM needs it to be
+  //     true, and the wider ones need it to be false;
+  //   - a wider one that Combine can't enforce.
+  workfort.common.v1.AudienceScope requested_audience = 8;
+}
+
+// ProvisionRepoResponse is its answer.
+message ProvisionRepoResponse {
+  Repo repo = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+  // A repository on another forge that was created and can't be removed by
+  // Combine.
+  repeated workfort.common.v1.RetainedResource retained = 3;
+  // The grant, now bound. Unset without one.
+  ForgeGrant forge_grant = 4;
+}
+
+// StartImportRequest starts an import into a new repository and answers at once.
+// Imported code is never run.
+message StartImportRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // Required.
+  oneof source {
+    // HTTPS URL without credentials. Combine reads it anonymously, never with a
+    // credential it has, and refuses with SOURCE_NOT_PUBLIC if that fails.
+    string public_url = 3;
+    // From CreateImportSourceResponse, of the person of the context. Any that
+    // can't be used gives IMPORT_REF_INVALID.
+    string import_ref = 4;
+  }
+  // Name of the new repository.
+  string name = 5;
+  string description = 6;
+  // Hive project ID. It must belong to the team of the context.
+  string project_id = 7;
+  // Required. MERGE_POLICY_UPSTREAM_ONLY with contribution.
+  workfort.common.v1.MergePolicy merge_policy = 8;
+  RepoContribution contribution = 9;
+  // The audience digest the person confirmed. If it changed already, the start is
+  // refused with CONFIRMATION_REQUIRED. It is checked again in the moment the
+  // content becomes visible: if it changed by then, the content stays private and
+  // the import waits (IMPORT_STATE_WAITING_FOR_CONFIRMATION).
+  string expected_audience_digest = 10;
+  // The audience the repository gets, which the digest is of. Required.
+  // AUDIENCE_SCOPE_TEAM makes it private. AUDIENCE_SCOPE_MEMBERS is refused with
+  // AUDIENCE_UNSUPPORTED, as in ProvisionRepoRequest, and then nothing is
+  // fetched. There is no other question or approval for an import.
+  workfort.common.v1.AudienceScope requested_audience = 11;
+  // Pending grant of the person of the context, to sync or publish later.
+  // Reserved by the start and bound to the repository in the transaction that
+  // creates it. Empty for none.
+  string forge_grant_id = 12;
+}
+
+// StartImportResponse is its answer. A replay gives the same operation, whatever
+// state it is in.
+message StartImportResponse {
+  ImportOperation operation = 1;
+}
+
+// ImportState is the state of an import.
+//
+// Publishing, a cancel, the withdrawal of the import_ref and the expiry of staged
+// content exclude each other: each of them decides in one transaction, and the
+// first one wins. Once an import is PUBLISHED, nothing deletes the repository.
+// Once it is CANCELLED or EXPIRED, nothing makes the staged content visible.
+enum ImportState {
+  // Readers take it, and a value they don't know, as UNKNOWN_OUTCOME.
+  IMPORT_STATE_UNSPECIFIED = 0;
+  IMPORT_STATE_PENDING = 1;
+  IMPORT_STATE_RUNNING = 2;
+  // The content is fetched, and nobody can see it: the audience changed. Waits
+  // for ResumeImportRequest until staged_until. In Flow the step is then
+  // WAITING_FOR_USER, not FAILED_RETRYABLE: nothing retries it by itself.
+  IMPORT_STATE_WAITING_FOR_CONFIRMATION = 3;
+  // Final. The repository exists and is visible to its audience.
+  IMPORT_STATE_PUBLISHED = 4;
+  // Final. error says why.
+  IMPORT_STATE_FAILED = 5;
+  // It is being reconciled. No other import may take its place.
+  IMPORT_STATE_UNKNOWN_OUTCOME = 6;
+  // Final.
+  IMPORT_STATE_CANCELLED = 7;
+  // Final. Nobody confirmed in time.
+  IMPORT_STATE_EXPIRED = 8;
+}
+
+// ImportOperation is an import. It survives a restart.
+//
+// Another import for the same step may start only when this one is FAILED,
+// CANCELLED or EXPIRED and has staged_disposed_at. It then has another
+// idempotency_key, and another import_ref if it had one.
+message ImportOperation {
+  string operation_id = 1;
+  ImportState state = 2;
+  // Open lowercase phase (for example "fetching", "checking", "publishing").
+  string phase = 3;
+  // JSON strings in ProtoJSON. total_bytes is unset while it is not known.
+  int64 received_bytes = 4;
+  optional int64 total_bytes = 5;
+  // Set once it failed, and with CONFIRMATION_REQUIRED while it waits.
+  workfort.common.v1.ProvisioningError error = 6;
+  // Set once it is published.
+  Repo repo = 7;
+  // Revision of the repository from the creation. A JSON string in ProtoJSON.
+  int64 revision = 8;
+  repeated workfort.common.v1.RetainedResource retained = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  // While it waits for a confirmation: when the staged content is removed, at most
+  // 24 hours after the fetch finished. Resuming doesn't extend it.
+  google.protobuf.Timestamp staged_until = 12;
+  // When it was confirmed that no staged content is left. Unset before, and for a
+  // published import.
+  google.protobuf.Timestamp staged_disposed_at = 13;
+  // The grant, once bound. Unset without one.
+  ForgeGrant forge_grant = 14;
+}
+
+// GetImportRequest reads an import.
+message GetImportRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string operation_id = 2;
+}
+
+// GetImportResponse is its answer.
+message GetImportResponse {
+  ImportOperation operation = 1;
+}
+
+// CancelImportRequest stops an import, also one that waits. Content that isn't
+// visible yet is removed. A cancel that comes after publication changes nothing:
+// the repository stays and is reported.
+message CancelImportRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cancel, not of the import.
+  string idempotency_key = 2;
+  string operation_id = 3;
+}
+
+// CancelImportResponse is its answer. The state may still be RUNNING.
+message CancelImportResponse {
+  ImportOperation operation = 1;
+}
+
+// ResumeImportRequest publishes the staged content of an import that waits for a
+// confirmation, to the audience that the person confirmed now. It is the same
+// operation: the source is never fetched again, and the token is gone.
+//
+// The context must have the actor, run and step of the import, and the
+// destination is the import's: else INVALID_CONTEXT or DELEGATION_DENIED. In the
+// transaction that makes the content visible, Combine checks again that the
+// person may create the repository there and that the audience still has the
+// confirmed digest. If it changed once more, the call is refused with
+// CONFIRMATION_REQUIRED and the import goes on waiting.
+message ResumeImportRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this resume, not of the import.
+  string idempotency_key = 2;
+  string operation_id = 3;
+  // As in StartImportRequest, newly confirmed. Both are required. With
+  // AUDIENCE_SCOPE_MEMBERS the call is refused with AUDIENCE_UNSUPPORTED, and the
+  // import goes on waiting.
+  workfort.common.v1.AudienceScope requested_audience = 4;
+  string expected_audience_digest = 5;
+}
+
+// ResumeImportResponse is its answer: the import as it is now. Look at the state:
+// a resume that lost to a cancel or the expiry shows CANCELLED or EXPIRED, and
+// published nothing. A replay, or a resume of an import that is published
+// already, shows PUBLISHED.
+message ResumeImportResponse {
+  ImportOperation operation = 1;
+}
+
+// ProvisionRepoWebhookRequest adds a webhook to a repository that is already set
+// up.
+message ProvisionRepoWebhookRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // Repo.id.
+  string repo_id = 3;
+  CreateRepoWebhookRequest webhook = 4;
+}
+
+// ProvisionRepoWebhookResponse is its answer.
+message ProvisionRepoWebhookResponse {
+  RepoWebhook webhook = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ConditionalDeleteRepoRequest removes an empty repository that a run created, if
+// it was never used or changed. The first push, issue or pull request, and any
+// webhook but the run's own, marks it as used for good: deleting the branch,
+// issue or webhook again changes nothing. Pushes and other uses are fenced before
+// anything is removed. An imported repository is never removed.
+message ConditionalDeleteRepoRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  // Repo.id, never a name.
+  string repo_id = 3;
+  // Key of the ProvisionRepoRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionRepoResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteRepoResponse is its answer.
+message ConditionalDeleteRepoResponse {
+  string repo_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+  // The repository on another forge, which stays.
+  repeated workfort.common.v1.RetainedResource retained = 3;
+}
+
+// ConditionalDeleteRepoWebhookRequest removes a webhook that a run created, if
+// its settings were never changed. Setting them back doesn't undo a change.
+// Deliveries don't count as a use.
+message ConditionalDeleteRepoWebhookRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  // RepoWebhook.id. A JSON string in ProtoJSON.
+  int64 webhook_id = 3;
+  // Key of the ProvisionRepoWebhookRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionRepoWebhookResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteRepoWebhookResponse is its answer.
+message ConditionalDeleteRepoWebhookResponse {
+  int64 webhook_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}

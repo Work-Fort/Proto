@@ -1,0 +1,304 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Importing a repository with a person's own access to the source, and the
+// lasting access a person gave Combine to an upstream forge.
+//
+// REST (Combine). The person calls these directly, signed in as themselves.
+// Flow never does, and never sees a token: it gets only the import_ref. Refused
+// calls answer workfort.common.v1.ProvisioningError:
+//   POST   /api/v1/import-sources       CreateImportSourceRequest
+//                                       -> CreateImportSourceResponse (201)
+//   DELETE /api/v1/import-sources/{import_ref}
+//                                       -> DeleteImportSourceResponse
+//   POST   /api/v1/forge-grants         CreateForgeGrantRequest
+//                                       -> CreateForgeGrantResponse (201)
+//   GET    /api/v1/forge-grants         -> ListForgeGrantsResponse
+//   POST   /api/v1/forge-grants/{grant_id}/revoke
+//                                       RevokeForgeGrantRequest
+//                                       -> RevokeForgeGrantResponse
+//
+// Whoever can read the source with their own token and may create a repository at
+// the destination can import it. There is no other check, approver or consent,
+// and the usual project settings apply: private by default. Access of the server
+// itself never counts. Importing gives no right to push back: that needs a
+// ForgeGrant and a publication policy.
+//
+// An import_ref is bound to the person, the verified forge account, the provider
+// and immutable source ID, and the destination team. It is for one import.
+// Starting that import claims it in the transaction that records the operation.
+// A replay is looked up, after authorization, before the reference is checked, so
+// it gives the operation also when the reference is used, expired or withdrawn,
+// and never fetches again. The token is deleted as soon as the fetch finished,
+// also when the import then waits for a confirmation. After a final failure a new
+// import needs a new reference.
+//
+// If the person loses their membership or access, Combine stops the sync or push,
+// ends the grants and removes the stored credentials. A grant never passes to
+// somebody else: another person connects with their own access.
+//
+// Grants. For every use of a grant, Combine checks by itself, and again when a
+// queued write runs, that the grant is active, has the revision the caller
+// expects, allows the action, may be used by the actor, and is for exactly this
+// repository. Flow's check of the publication policy doesn't replace that, and
+// the other way round. If any of it can't be shown, nothing is written. Being
+// allowed to use a grant never passes a merge policy: with
+// MERGE_POLICY_HUMAN_ONLY a Lead can't merge with it.
+
+// CreateImportSourceRequest is the body of POST /api/v1/import-sources.
+message CreateImportSourceRequest {
+  // HTTPS URL without credentials, on a forge origin that is configured here.
+  // Any other origin is refused before the token is used, and the token is never
+  // sent to another one, redirects included.
+  string source_url = 1;
+  // SECRET: the person's token for the forge. Write-only: never returned,
+  // logged, traced, or part of a stored request.
+  string token = 2 [debug_redact = true];
+  // Hive team ID that the repository will belong to.
+  string team_id = 3;
+}
+
+// CreateImportSourceResponse is its answer. There is no replay: another call
+// makes another reference.
+message CreateImportSourceResponse {
+  // Opaque. Useless to anybody but this person.
+  string import_ref = 1;
+  // At most one hour after creation. A limit for starting the import only.
+  google.protobuf.Timestamp expires_at = 2;
+  ImportSourceInfo source = 3;
+}
+
+// ImportSourceInfo is what Combine verified about a source.
+message ImportSourceInfo {
+  // Open forge name (for example "github").
+  string provider = 1;
+  // Immutable ID of the repository at the provider.
+  string source_repo_id = 2;
+  // Current name (for example "Work-Fort/Proto"). It can change.
+  string source_name = 3;
+  RepoVisibility visibility = 4;
+  // Account the token belongs to, as the forge says.
+  string account_id = 5;
+  string account_login = 6;
+  // The account could push to the source now. A capability, never consent.
+  bool can_publish = 7;
+  string default_branch = 8;
+}
+
+// RepoVisibility is who can see a repository on its forge.
+enum RepoVisibility {
+  REPO_VISIBILITY_UNSPECIFIED = 0;
+  REPO_VISIBILITY_PRIVATE = 1;
+  // Everyone in the forge's organization or enterprise.
+  REPO_VISIBILITY_INTERNAL = 2;
+  REPO_VISIBILITY_PUBLIC = 3;
+}
+
+// DeleteImportSourceResponse is the answer of DELETE
+// /api/v1/import-sources/{import_ref}. The token is gone at once, the reference
+// can't be used any more, and an import with it that runs or waits for a
+// confirmation is cancelled, with its staged content removed. Content that is
+// visible already stays: the destination repository is never deleted.
+message DeleteImportSourceResponse {
+  // Import that was cancelled. Empty when none ran.
+  string cancelled_operation_id = 1;
+  // Content was visible at the destination already, and stays.
+  bool content_published = 2;
+  // Combine name of that repository.
+  string repo = 3;
+}
+
+// ForgeGrantAction is something a grant allows Combine to do on the forge.
+enum ForgeGrantAction {
+  FORGE_GRANT_ACTION_UNSPECIFIED = 0;
+  // Fetch from the repository again and again.
+  FORGE_GRANT_ACTION_SYNC = 1;
+  // Push branches.
+  FORGE_GRANT_ACTION_PUSH_BRANCH = 2;
+  // Open pull requests, and change their title and body.
+  FORGE_GRANT_ACTION_OPEN_PULL_REQUEST = 3;
+  // Merge pull requests. The merge policy still applies.
+  FORGE_GRANT_ACTION_MERGE = 4;
+  // Create the one repository named in the grant, and its default branch once
+  // (PublishForkBranchRequest.create_default_branch).
+  FORGE_GRANT_ACTION_CREATE_REPOSITORY = 5;
+}
+
+// ForgeGrantEligibility says for whom Combine may use a grant. The actor also
+// needs the usual rights.
+enum ForgeGrantEligibility {
+  // Refused in requests. Readers take it, and a value they don't know, as
+  // OWNER_ONLY.
+  FORGE_GRANT_ELIGIBILITY_UNSPECIFIED = 0;
+  // Only when its owner is the actor.
+  FORGE_GRANT_ELIGIBILITY_OWNER_ONLY = 1;
+  // Also when a Lead of the project is the actor.
+  FORGE_GRANT_ELIGIBILITY_PROJECT_LEADS = 2;
+}
+
+// ForgeGrantState is the state of a grant.
+enum ForgeGrantState {
+  FORGE_GRANT_STATE_UNSPECIFIED = 0;
+  // Not bound to a repository here yet. It can only be used in previews and to
+  // provision that repository.
+  FORGE_GRANT_STATE_PENDING = 1;
+  FORGE_GRANT_STATE_ACTIVE = 2;
+  // Its person ended it.
+  FORGE_GRANT_STATE_REVOKED = 3;
+  // Combine ended it: it was pending for too long, the person left the team or
+  // lost their access, or the repository changed its owner or visibility.
+  FORGE_GRANT_STATE_INVALIDATED = 4;
+}
+
+// CreateForgeGrantRequest is the body of POST /api/v1/forge-grants. The person
+// calls it directly, signed in as themselves, never through Flow.
+//
+// Without repo_id the grant is PENDING, for at most one hour, until a repository
+// is provisioned with it (forge_grant_id in ProvisionRepoRequest or
+// StartImportRequest). Starting that reserves the grant, so it doesn't expire
+// while an import runs or waits. The transaction that creates the repository
+// binds the grant to that project and repository and makes it ACTIVE. It is for
+// one repository only.
+message CreateForgeGrantRequest {
+  // Key of this create. The token isn't part of the stored request: a replay
+  // gives the first grant, whatever token it has.
+  string idempotency_key = 1;
+  // SECRET: the person's token for the forge. Write-only: never returned,
+  // logged, traced, or part of a stored request. Sent only to the forge of the
+  // target, which must be configured here, and not to a redirect elsewhere.
+  string token = 2 [debug_redact = true];
+  // Hive team ID, of a team that exists and that the person is a member of.
+  string team_id = 3;
+  // Required.
+  oneof target {
+    // HTTPS URL without credentials of an existing repository that the team
+    // manages.
+    string repository_url = 4;
+    // A repository that will be created on the forge.
+    NewForgeRepository new_repository = 5;
+    // Contributing through a fork.
+    ForkForgeTarget fork = 6;
+  }
+  // Required, without FORGE_GRANT_ACTION_UNSPECIFIED. CREATE_REPOSITORY only and
+  // always with new_repository. MERGE is refused with fork.
+  repeated ForgeGrantAction allowed_actions = 7;
+  // Required.
+  ForgeGrantEligibility user_eligibility = 8;
+  // Hive project ID, when it exists already. It must belong to the team.
+  string project_id = 9;
+  // Repo.id, to publish from a repository that exists here already. Needs
+  // project_id, and binds the grant at once.
+  string repo_id = 10;
+}
+
+// NewForgeRepository names a repository that doesn't exist yet. The grant is for
+// exactly this namespace and name, and once it was created, for its immutable ID.
+message NewForgeRepository {
+  // Origin of the forge without a path (for example "https://github.com").
+  string forge_url = 1;
+  // Account or organization.
+  string namespace = 2;
+  string name = 3;
+  // Required.
+  RepoVisibility visibility = 4;
+}
+
+// ForkForgeTarget names the two repositories of a contribution. Combine reads a
+// public upstream without a credential, and a private one with the token.
+message ForkForgeTarget {
+  // HTTPS URLs without credentials, on the same forge.
+  string upstream_url = 1;
+  string fork_url = 2;
+}
+
+// CreateForgeGrantResponse is its answer. It never has the token.
+message CreateForgeGrantResponse {
+  ForgeGrant grant = 1;
+}
+
+// ForgeGrantTarget is what a grant is for, as Combine verified it. Repositories
+// are matched by immutable ID; names are only to show, except for a repository
+// that doesn't exist yet.
+message ForgeGrantTarget {
+  // Open forge name (for example "github").
+  string provider = 1;
+  // Immutable ID of the repository that is written: the fork, or else the
+  // managed repository. Empty until a new one was created.
+  string forge_repo_id = 2;
+  // OWNER/REPO.
+  string name = 3;
+  RepoVisibility visibility = 4;
+  // Its default branch. For a fork, that of the upstream. Empty for a repository
+  // without a branch.
+  string default_branch = 5;
+  // Only for a fork: the repository pull requests go to, by immutable ID.
+  string upstream_repo_id = 6;
+  string upstream_name = 7;
+  RepoVisibility upstream_visibility = 8;
+  // The forge says that this is a fork of the upstream. Without it no grant is
+  // made for a fork.
+  bool fork_verified = 9;
+}
+
+// ForgeGrant is lasting access that one person gave Combine, for one target and
+// named actions. It is never shared between people, projects or the repositories
+// of one owner. This is what may be read about it; the credential is never
+// returned.
+message ForgeGrant {
+  string grant_id = 1;
+  // The person.
+  string owner_issuer = 2;
+  string owner_subject = 3;
+  // Verified account on the forge: the one that publishes.
+  string account_id = 4;
+  string account_login = 5;
+  // Hive team ID.
+  string team_id = 6;
+  // Hive project ID and Repo.id. Both are set once the grant is ACTIVE.
+  string project_id = 7;
+  string repo_id = 8;
+  ForgeGrantTarget target = 9;
+  // Without FORGE_GRANT_ACTION_UNSPECIFIED. Being able to read never implies an
+  // action. Actions can be taken away, never added.
+  repeated ForgeGrantAction allowed_actions = 10;
+  ForgeGrantEligibility user_eligibility = 11;
+  ForgeGrantState state = 12;
+  google.protobuf.Timestamp created_at = 13;
+  // Only while pending: when it ends unless it is used.
+  google.protobuf.Timestamp pending_until = 14;
+  // Unset while pending or active.
+  google.protobuf.Timestamp ended_at = 15;
+  // Readable, safe to show.
+  string ended_reason = 16;
+  // Changes when the grant is bound and with every change of its state, actions
+  // or target. A JSON string in ProtoJSON.
+  int64 revision = 17;
+}
+
+// ListForgeGrantsResponse is the answer of GET /api/v1/forge-grants: the
+// caller's own grants. Takes page_size and page_token in the query.
+message ListForgeGrantsResponse {
+  repeated ForgeGrant grants = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// RevokeForgeGrantRequest is the body of POST
+// /api/v1/forge-grants/{grant_id}/revoke: its owner ends the whole grant. It takes
+// effect at once, also for operations that are queued. To end only publishing,
+// see RevokeForgePublicationRequest (workflow_action.proto).
+message RevokeForgeGrantRequest {
+  string idempotency_key = 1;
+  // Readable, kept in ForgeGrant.ended_reason.
+  string reason = 2;
+}
+
+// RevokeForgeGrantResponse is its answer.
+message RevokeForgeGrantResponse {
+  ForgeGrant grant = 1;
+}

@@ -1423,6 +1423,9 @@ pub struct CreateVmRequest {
     /// Endpoints the VM declares. Nexus ignores their address.
     #[prost(message, repeated, tag="37")]
     pub endpoints: ::prost::alloc::vec::Vec<VmEndpoint>,
+    /// Required on POST /v1/keyed/vms and refused elsewhere (keyed_create_api.proto).
+    #[prost(string, tag="38")]
+    pub idempotency_key: ::prost::alloc::string::String,
 }
 /// VmDns is a VM's DNS configuration.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1963,6 +1966,10 @@ pub struct CreateDriveRequest {
     pub mount_path: ::prost::alloc::string::String,
     #[prost(string, repeated, tag="5")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Required on POST /v1/keyed/drives and refused elsewhere
+    /// (keyed_create_api.proto).
+    #[prost(string, tag="6")]
+    pub idempotency_key: ::prost::alloc::string::String,
 }
 /// CloneDriveRequest is the body of POST /v1/drives/clone.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -5941,6 +5948,182 @@ pub struct UnmountNfsResponse {
     #[prost(string, tag="1")]
     pub status: ::prost::alloc::string::String,
 }
+/// DriveCredential is the public state of a credential. It never holds a key, a
+/// certificate or a token.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DriveCredential {
+    #[prost(string, tag="1")]
+    pub drive_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(enumeration="DriveCredentialStatus", tag="4")]
+    pub status: i32,
+    /// SHA-256 of the DER signing request, lowercase hex.
+    #[prost(string, tag="5")]
+    pub csr_fingerprint: ::prost::alloc::string::String,
+    /// Lowercase hex. Empty before there is a certificate.
+    #[prost(string, tag="6")]
+    pub cert_serial: ::prost::alloc::string::String,
+    /// SHA-256 of the DER certificate, lowercase hex.
+    #[prost(string, tag="7")]
+    pub cert_sha256: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub not_before: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub not_after: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset: never renewed.
+    #[prost(message, optional, tag="10")]
+    pub last_renewed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// EnrollDriveCredentialRequest makes a key on a drive and has its certificate
+/// signed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrollDriveCredentialRequest {
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// The issuer's ID of the enrollment.
+    #[prost(string, tag="3")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// Node that must do this. Refused by any other.
+    #[prost(string, tag="4")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Principal the certificate is for: an opaque ID of the issuer. Nexus only sends
+    /// it back, as agent_id in SignAgentEnrollmentCSRRequest and
+    /// RenewAgentCertificateRequest when the issuer is Hive.
+    #[prost(string, tag="5")]
+    pub principal_id: ::prost::alloc::string::String,
+    /// Exact subject common name and SANs of the signing request.
+    #[prost(string, tag="6")]
+    pub subject_common_name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="7")]
+    pub dns_sans: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="8")]
+    pub uri_sans: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// SECRET: single-use token for the issuer, bound to the fields above. Kept in
+    /// memory only; never log, store or return it. Not part of the stored request.
+    #[prost(string, tag="9")]
+    pub enrollment_token: ::prost::alloc::string::String,
+}
+/// EnrollDriveCredentialResponse is its answer. It may still be PENDING.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrollDriveCredentialResponse {
+    #[prost(message, optional, tag="1")]
+    pub credential: ::core::option::Option<DriveCredential>,
+}
+/// GetDriveCredentialStatusRequest names a credential. The path has drive_id and
+/// the query enrollment_id.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetDriveCredentialStatusRequest {
+    #[prost(string, tag="1")]
+    pub drive_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub enrollment_id: ::prost::alloc::string::String,
+}
+/// GetDriveCredentialStatusResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetDriveCredentialStatusResponse {
+    #[prost(message, optional, tag="1")]
+    pub credential: ::core::option::Option<DriveCredential>,
+}
+/// RetireDriveCredentialRequest stops renewal on this node and removes the
+/// credential from the drive. It doesn't revoke the certificate: only its issuer
+/// can, and that doesn't need this node.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetireDriveCredentialRequest {
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub drive_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub enrollment_id: ::prost::alloc::string::String,
+}
+/// RetireDriveCredentialResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetireDriveCredentialResponse {
+    #[prost(message, optional, tag="1")]
+    pub credential: ::core::option::Option<DriveCredential>,
+}
+/// CsrIssuerCapability says whether this node can enroll drive credentials.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CsrIssuerCapability {
+    #[prost(bool, tag="1")]
+    pub available: bool,
+    /// The node its enrollment certificate is for, as verified.
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Open code when not available (for example "no_issuer",
+    /// "no_enrollment_certificate", "shared_certificate", "node_mismatch").
+    #[prost(string, tag="3")]
+    pub unavailable_reason: ::prost::alloc::string::String,
+}
+// Client credentials that a node makes and keeps on a drive. The private key is
+// made on the node and never leaves it: it is in no answer, log or replicated
+// state. The node sends only a signing request, to the issuer in its own
+// configuration; a caller can't name one.
+//
+// REST (Nexus). Refused calls answer workfort.common.v1.ProvisioningError:
+//    POST /v1/drives/{drive_id}/credential
+//           EnrollDriveCredentialRequest -> EnrollDriveCredentialResponse
+//    GET  /v1/drives/{drive_id}/credential?enrollment_id=
+//           GetDriveCredentialStatusRequest -> GetDriveCredentialStatusResponse
+//    POST /v1/drives/{drive_id}/credential/retire
+//           RetireDriveCredentialRequest -> RetireDriveCredentialResponse
+//
+// The node needs a client certificate made only for its own enrollment calls.
+// Without one, or with a shared one, CsrIssuerCapability.available is false and
+// enrolling is refused with UNAVAILABLE.
+//
+// Before it calls the issuer the node stores enrollment_id and the fingerprint
+// of its signing request. After a lost answer or a restart it asks again with
+// the same key and request, and never makes a second one. When the issuer can't
+// say whether it signed, the status is UNKNOWN_OUTCOME and the node stops. The
+// node renews the certificate by itself, and stops when the issuer refuses.
+
+/// DriveCredentialStatus is the state of a credential on a drive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DriveCredentialStatus {
+    Unspecified = 0,
+    Pending = 1,
+    Enrolled = 2,
+    UnknownOutcome = 3,
+    Failed = 4,
+    /// This node no longer renews or uses it. It may still be valid until its
+    /// issuer revokes it.
+    Retired = 5,
+}
+impl DriveCredentialStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DRIVE_CREDENTIAL_STATUS_UNSPECIFIED",
+            Self::Pending => "DRIVE_CREDENTIAL_STATUS_PENDING",
+            Self::Enrolled => "DRIVE_CREDENTIAL_STATUS_ENROLLED",
+            Self::UnknownOutcome => "DRIVE_CREDENTIAL_STATUS_UNKNOWN_OUTCOME",
+            Self::Failed => "DRIVE_CREDENTIAL_STATUS_FAILED",
+            Self::Retired => "DRIVE_CREDENTIAL_STATUS_RETIRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DRIVE_CREDENTIAL_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "DRIVE_CREDENTIAL_STATUS_PENDING" => Some(Self::Pending),
+            "DRIVE_CREDENTIAL_STATUS_ENROLLED" => Some(Self::Enrolled),
+            "DRIVE_CREDENTIAL_STATUS_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
+            "DRIVE_CREDENTIAL_STATUS_FAILED" => Some(Self::Failed),
+            "DRIVE_CREDENTIAL_STATUS_RETIRED" => Some(Self::Retired),
+            _ => None,
+        }
+    }
+}
 // Drive settings, drive snapshots and snapshot schedules (source: Nexus
 // internal/infra/httpapi/handler.go, drive_snapshots.go,
 // drive_snapshot_schedules.go and drive_snapshot_space.go). Drive and the other
@@ -6430,6 +6613,99 @@ pub struct OciArtifactFile {
     #[prost(string, tag="4")]
     pub data_base64: ::prost::alloc::string::String,
 }
+// Creating drives and VMs so that a repeated call can't create a second one, and
+// removing them again if they were never used. For any caller. The rules for
+// idempotency keys and conditional cleanup are in
+// workfort/common/v1/provisioning.proto. The caller acts for itself here, so the
+// replay key is (authenticated caller, owner, operation, idempotency_key).
+//
+// REST (Nexus). An older Nexus answers 404 on all of these: it would ignore a
+// key on POST /v1/drives and POST /v1/vms, so those refuse one. Refused calls
+// answer workfort.common.v1.ProvisioningError:
+//    POST /v1/keyed/drives  CreateDriveRequest -> CreateDriveResponse (201)
+//    POST /v1/keyed/vms     CreateVmRequest -> CreateVmResponse (201)
+//    POST /v1/keyed/drives/{drive_id}/conditional-delete
+//           ConditionalDeleteDriveRequest -> ConditionalDeleteDriveResponse
+//    POST /v1/keyed/vms/{vm_id}/conditional-delete
+//           ConditionalDeleteVmRequest -> ConditionalDeleteVmResponse
+//
+// The content of CreateVmRequest.secret_files is not part of the stored request,
+// so a replay with other content is not a conflict and returns the first VM.
+
+/// CreateDriveResponse is the answer of POST /v1/keyed/drives.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateDriveResponse {
+    #[prost(message, optional, tag="1")]
+    pub drive: ::core::option::Option<Drive>,
+    /// Revision from the creation, also in a replay. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// CreateVmResponse is the answer of POST /v1/keyed/vms.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateVmResponse {
+    #[prost(message, optional, tag="1")]
+    pub vm: ::core::option::Option<Vm>,
+    /// Revision from the creation, also in a replay. A JSON string in ProtoJSON.
+    #[prost(int64, tag="2")]
+    pub revision: i64,
+}
+/// ConditionalDeleteDriveRequest removes a drive if it was never used or changed.
+/// The first attachment, write, snapshot or clone marks it as used for good:
+/// detaching or emptying it changes nothing. A credential that
+/// EnrollDriveCredentialRequest installed doesn't count once it is retired. New
+/// uses are fenced before the storage is removed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteDriveRequest {
+    /// Key of this cleanup.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// ID, never a name.
+    #[prost(string, tag="2")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// Key of the CreateDriveRequest that created it.
+    #[prost(string, tag="3")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// CreateDriveResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteDriveResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteDriveResponse {
+    #[prost(string, tag="1")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
+/// ConditionalDeleteVmRequest removes a VM if it was never used or changed. The
+/// first start marks it as used for good. Starts are fenced before anything is
+/// removed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteVmRequest {
+    /// Key of this cleanup.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// ID, never a name.
+    #[prost(string, tag="2")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// Key of the CreateVmRequest that created it.
+    #[prost(string, tag="3")]
+    pub expected_idempotency_key: ::prost::alloc::string::String,
+    /// CreateVmResponse.revision. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub expected_revision: i64,
+}
+/// ConditionalDeleteVmResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConditionalDeleteVmResponse {
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// It was gone already.
+    #[prost(bool, tag="2")]
+    pub already_removed: bool,
+}
 // Virtual networks and VPN status (source: Nexus
 // internal/infra/httpapi/networks.go and internal/domain/network.go). {id} is
 // an ID or a name.
@@ -6774,6 +7050,9 @@ pub struct NodeStatus {
     pub build_groups: ::prost::alloc::vec::Vec<BuildGroupSummary>,
     #[prost(message, optional, tag="12")]
     pub gossip: ::core::option::Option<GossipState>,
+    /// Unset from a Nexus that can't enroll drive credentials.
+    #[prost(message, optional, tag="13")]
+    pub csr_issuer: ::core::option::Option<CsrIssuerCapability>,
 }
 /// NodeLendStatus says whether a workstation lends its desktop's memory to jobs.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

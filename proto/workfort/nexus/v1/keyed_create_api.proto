@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Creating drives and VMs so that a repeated call can't create a second one, and
+// removing them again if they were never used. For any caller. The rules for
+// idempotency keys and conditional cleanup are in
+// workfort/common/v1/provisioning.proto. The caller acts for itself here, so the
+// replay key is (authenticated caller, owner, operation, idempotency_key).
+//
+// REST (Nexus). An older Nexus answers 404 on all of these: it would ignore a
+// key on POST /v1/drives and POST /v1/vms, so those refuse one. Refused calls
+// answer workfort.common.v1.ProvisioningError:
+//   POST /v1/keyed/drives  CreateDriveRequest -> CreateDriveResponse (201)
+//   POST /v1/keyed/vms     CreateVmRequest -> CreateVmResponse (201)
+//   POST /v1/keyed/drives/{drive_id}/conditional-delete
+//          ConditionalDeleteDriveRequest -> ConditionalDeleteDriveResponse
+//   POST /v1/keyed/vms/{vm_id}/conditional-delete
+//          ConditionalDeleteVmRequest -> ConditionalDeleteVmResponse
+//
+// The content of CreateVmRequest.secret_files is not part of the stored request,
+// so a replay with other content is not a conflict and returns the first VM.
+
+// CreateDriveResponse is the answer of POST /v1/keyed/drives.
+message CreateDriveResponse {
+  Drive drive = 1;
+  // Revision from the creation, also in a replay. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// CreateVmResponse is the answer of POST /v1/keyed/vms.
+message CreateVmResponse {
+  Vm vm = 1;
+  // Revision from the creation, also in a replay. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ConditionalDeleteDriveRequest removes a drive if it was never used or changed.
+// The first attachment, write, snapshot or clone marks it as used for good:
+// detaching or emptying it changes nothing. A credential that
+// EnrollDriveCredentialRequest installed doesn't count once it is retired. New
+// uses are fenced before the storage is removed.
+message ConditionalDeleteDriveRequest {
+  // Key of this cleanup.
+  string idempotency_key = 1;
+  // ID, never a name.
+  string drive_id = 2;
+  // Key of the CreateDriveRequest that created it.
+  string expected_idempotency_key = 3;
+  // CreateDriveResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 4;
+}
+
+// ConditionalDeleteDriveResponse is its answer.
+message ConditionalDeleteDriveResponse {
+  string drive_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}
+
+// ConditionalDeleteVmRequest removes a VM if it was never used or changed. The
+// first start marks it as used for good. Starts are fenced before anything is
+// removed.
+message ConditionalDeleteVmRequest {
+  // Key of this cleanup.
+  string idempotency_key = 1;
+  // ID, never a name.
+  string vm_id = 2;
+  // Key of the CreateVmRequest that created it.
+  string expected_idempotency_key = 3;
+  // CreateVmResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 4;
+}
+
+// ConditionalDeleteVmResponse is its answer.
+message ConditionalDeleteVmResponse {
+  string vm_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}

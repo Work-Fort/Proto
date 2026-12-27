@@ -1,0 +1,289 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/combine/v1/import_source.proto";
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/merge_policy.proto";
+import "workfort/common/v1/provisioning.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Publishing and merging for a work item, after its project was set up. Flow
+// calls these for whoever acts (WorkflowActionContext); the rules are in
+// workfort/common/v1/delegation.proto and merge_policy.proto.
+//
+// REST (Combine). An older Combine answers 404 on all of these. Refused calls
+// answer workfort.common.v1.ProvisioningError. {repo_id} is Repo.id:
+//   POST /api/v1/workflow-actions/publish-branch
+//          PublishForkBranchRequest -> PublishForkBranchResponse
+//   POST /api/v1/workflow-actions/upstream-pull-requests
+//          CreateUpstreamPullRequestRequest
+//          -> CreateUpstreamPullRequestResponse
+//   POST /api/v1/workflow-actions/upstream-pull-requests/update
+//          UpdateUpstreamPullRequestRequest
+//          -> UpdateUpstreamPullRequestResponse
+//   POST /api/v1/workflow-actions/merge
+//          WorkflowMergeRequest -> WorkflowMergeResponse
+//   POST /api/v1/workflow-actions/revoke-publication
+//          RevokeForgePublicationRequest -> RevokeForgePublicationResponse
+//   POST /api/v1/workflow-actions/operations/{operation_id}/status
+//          GetForgeOperationRequest -> GetForgeOperationResponse
+//   GET  /api/v1/provisioning/repos/{repo_id}/merge-policy
+//          -> RepoMergePolicy
+//   PUT  /api/v1/provisioning/repos/{repo_id}/merge-policy
+//          SetRepoMergePolicyRequest -> RepoMergePolicy
+//   GET  /api/v1/provisioning/repos/{repo_id}/contribution
+//          -> RepoContribution (repo_provisioning.proto)
+//
+// Publishing a branch and opening a pull request are two operations, each with
+// its own key. If the second fails, or consent is revoked in between, the branch
+// stays and the result is "branch published, PR not opened". Before each one,
+// and before each merge on a forge, Combine checks the grant by itself
+// (import_source.proto, "Grants"): that it is active, its revision, its actions,
+// the actor and the exact target. It also checks the publishing account, its
+// rights on the forge and the exact head. A write that was queued is checked
+// again when it runs. Whatever can't be shown blocks the write. Refusals are
+// CONSENT_MISSING, or CONFIRMATION_REQUIRED when the grant has another revision.
+//
+// After a lost answer from the forge, Combine looks for what it recorded (head,
+// base, pull request number) before it does anything again. It never opens a
+// second pull request, and never merges a head that moved in between.
+
+// ForgeOperation is a durable operation on a forge.
+message ForgeOperation {
+  string operation_id = 1;
+  workfort.common.v1.ProvisioningStepState state = 2;
+  // Set once it failed.
+  workfort.common.v1.ProvisioningError error = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// PublishForkBranchRequest pushes one reviewed commit to a branch of the fork, or
+// of the managed upstream repository when there is no fork. context.target is
+// the repository and branch that is written: never the default branch, and never
+// the upstream's in contribution mode. The commit pushed is
+// target.expected_head_sha, not whatever the branch has now. The one exception for
+// the default branch is create_default_branch.
+message PublishForkBranchRequest {
+  workfort.common.v1.WorkflowActionContext context = 1;
+  string idempotency_key = 2;
+  // Repo.id of the Combine repository that has the commit.
+  string repo_id = 3;
+  string source_branch = 4;
+  // Active grant with FORGE_GRANT_ACTION_PUSH_BRANCH. The actor doesn't have to
+  // be its owner: ForgeGrant.user_eligibility says who may use it.
+  string publish_grant_id = 5;
+  // Full SHA the remote branch must still be at. Unset: fast-forward only, or a
+  // new branch.
+  optional string expected_remote_sha = 6;
+  // ForgeGrant.revision of publish_grant_id, as confirmed. Required. A JSON
+  // string in ProtoJSON.
+  int64 expected_grant_revision = 7;
+  // Creates the default branch (target.base_ref) of a repository that Combine
+  // created empty with this grant, which must also allow
+  // FORGE_GRANT_ACTION_CREATE_REPOSITORY. It is only set when the approval of
+  // exactly this SHA says so. The branch is created only if the repository has no
+  // branch yet, and never forced: if somebody was faster, refused with
+  // HEAD_CHANGED, unless the branch is at this SHA already. Refused with
+  // expected_remote_sha, and always in contribution mode (MERGE_POLICY_DENIED).
+  // The merge policy applies: with MERGE_POLICY_HUMAN_ONLY the actor must be the
+  // person who started this.
+  bool create_default_branch = 8;
+}
+
+// PublishForkBranchResponse is its answer.
+message PublishForkBranchResponse {
+  ForgeOperation operation = 1;
+  // Where it was pushed. Empty until it succeeded.
+  string provider = 2;
+  string forge_repo_id = 3;
+  string branch = 4;
+  string commit_sha = 5;
+}
+
+// CreateUpstreamPullRequestRequest opens a pull request. context.target is the
+// upstream repository and its base branch, without a pull request number.
+message CreateUpstreamPullRequestRequest {
+  workfort.common.v1.WorkflowActionContext context = 1;
+  string idempotency_key = 2;
+  // Repo.id of the Combine repository.
+  string repo_id = 3;
+  // Immutable ID of the repository that has the head branch: the fork, or the
+  // upstream itself.
+  string head_repo_id = 4;
+  // Its head must be target.expected_head_sha.
+  string head_branch = 5;
+  // Active grant with FORGE_GRANT_ACTION_OPEN_PULL_REQUEST.
+  string publish_grant_id = 6;
+  UpstreamPullRequestContent content = 7;
+  // As in PublishForkBranchRequest.
+  int64 expected_grant_revision = 8;
+}
+
+// UpstreamPullRequestContent is the text that leaves the fort, exactly as it was
+// approved. The caller never adds internal links, logs or task context to it.
+message UpstreamPullRequestContent {
+  string title = 1;
+  // Markdown.
+  string body = 2;
+  // SHA-256 as lowercase hex over the UTF-8 title, one line feed, and the body.
+  // Combine computes it again and refuses content that differs.
+  string content_sha256 = 3;
+}
+
+// CreateUpstreamPullRequestResponse is its answer.
+message CreateUpstreamPullRequestResponse {
+  ForgeOperation operation = 1;
+  // Unset until it was opened.
+  UpstreamPullRequestRef pull_request = 2;
+}
+
+// UpstreamPullRequestRef identifies a pull request on a forge. Match by
+// provider, upstream_repo_id and pr_number together, never by branch.
+message UpstreamPullRequestRef {
+  string provider = 1;
+  // Immutable ID.
+  string upstream_repo_id = 2;
+  // A JSON string in ProtoJSON.
+  int64 pr_number = 3;
+  string url = 4;
+  string head_sha = 5;
+  string base_ref = 6;
+}
+
+// UpdateUpstreamPullRequestRequest changes the title and body of a pull request.
+// context.target has its number.
+message UpdateUpstreamPullRequestRequest {
+  workfort.common.v1.WorkflowActionContext context = 1;
+  string idempotency_key = 2;
+  // Repo.id of the Combine repository.
+  string repo_id = 3;
+  // Active grant with FORGE_GRANT_ACTION_OPEN_PULL_REQUEST.
+  string publish_grant_id = 4;
+  UpstreamPullRequestContent content = 5;
+  // As in PublishForkBranchRequest.
+  int64 expected_grant_revision = 6;
+}
+
+// UpdateUpstreamPullRequestResponse is its answer.
+message UpdateUpstreamPullRequestResponse {
+  ForgeOperation operation = 1;
+  UpstreamPullRequestRef pull_request = 2;
+}
+
+// WorkflowMergeRequest merges the pull request in context.target, here or on the
+// upstream forge. With MERGE_POLICY_HUMAN_ONLY the actor must be the person who
+// started this merge. With MERGE_POLICY_UPSTREAM_ONLY it is always refused.
+message WorkflowMergeRequest {
+  workfort.common.v1.WorkflowActionContext context = 1;
+  string idempotency_key = 2;
+  // Repo.id of the Combine repository.
+  string repo_id = 3;
+  // "merge", "squash" or "rebase". Empty: the first the repository allows.
+  string merge_method = 4;
+  string commit_title = 5;
+  string commit_message = 6;
+  bool delete_branch = 7;
+  // Active grant with FORGE_GRANT_ACTION_MERGE that the actor may use. Required
+  // when the target is on another forge, and refused for a pull request of
+  // Combine itself. It never passes the merge policy.
+  string forge_grant_id = 8;
+  // ForgeGrant.revision, as confirmed. Required with forge_grant_id. A JSON
+  // string in ProtoJSON.
+  int64 expected_grant_revision = 9;
+}
+
+// WorkflowMergeResponse is its answer.
+message WorkflowMergeResponse {
+  ForgeOperation operation = 1;
+  // Empty until merged.
+  string merge_sha = 2;
+  // It was merged before, at the same head.
+  bool already_merged = 3;
+  // The policy that was applied.
+  workfort.common.v1.MergePolicy merge_policy = 4;
+  // A JSON string in ProtoJSON.
+  int64 merge_policy_revision = 5;
+}
+
+// RevokeForgePublicationRequest takes the rights to publish out of a grant, when a
+// person revoked the consent in Flow. The grant loses PUSH_BRANCH,
+// OPEN_PULL_REQUEST, MERGE and CREATE_REPOSITORY and gets a new revision; SYNC and
+// everything else stay. A grant without any action left is REVOKED.
+//
+// It isn't about one work item, so it has no WorkflowActionContext. The checks of
+// workfort/common/v1/delegation.proto apply to these fields, with one difference:
+// it only takes rights away, so it isn't refused because the person lost theirs
+// after Flow accepted the revocation. Flow stops its own dispatch at once, stores
+// the revocation, and repeats this call with the same key until the state is
+// SUCCEEDED. It doesn't report the consent as fully revoked before that.
+//
+// Flow checks the person's right to revoke when it accepts the revocation, and
+// stores the command with the grant it is for. Every retry names that same grant,
+// never one that replaced it. Combine still authenticates Flow, and checks its
+// permission to delegate this and that the team, repository and grant belong
+// together. The difference is only for taking rights away: giving a grant or using
+// one always needs the rights of now.
+message RevokeForgePublicationRequest {
+  // The person who revoked the consent. All are required.
+  string actor_issuer = 1;
+  string actor_subject = 2;
+  // Hive team ID.
+  string team_id = 3;
+  // Workflow instance whose publication policy was revoked.
+  string instance_id = 4;
+  string idempotency_key = 5;
+  // Repo.id of the Combine repository.
+  string repo_id = 6;
+  // The grant must be bound to that repository.
+  string forge_grant_id = 7;
+}
+
+// RevokeForgePublicationResponse is its answer. A replay shows the state now.
+message RevokeForgePublicationResponse {
+  // RUNNING: nothing new starts, but a write that was already sent to the forge
+  // isn't settled. SUCCEEDED: nothing can be published with the grant any more.
+  workfort.common.v1.ProvisioningStepState state = 1;
+  // With the actions that are left.
+  ForgeGrant grant = 2;
+}
+
+// GetForgeOperationRequest reads an operation, for example after a lost answer.
+message GetForgeOperationRequest {
+  workfort.common.v1.WorkflowActionContext context = 1;
+  string operation_id = 2;
+}
+
+// GetForgeOperationResponse is its answer.
+message GetForgeOperationResponse {
+  ForgeOperation operation = 1;
+  // What the operation did, once it succeeded.
+  oneof result {
+    PublishForkBranchResponse branch = 2;
+    UpstreamPullRequestRef pull_request = 3;
+    WorkflowMergeResponse merge = 4;
+  }
+}
+
+// RepoMergePolicy is the merge policy Combine enforces for a repository.
+message RepoMergePolicy {
+  string repo_id = 1;
+  workfort.common.v1.MergePolicy merge_policy = 2;
+  // A JSON string in ProtoJSON.
+  int64 revision = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+// SetRepoMergePolicyRequest changes the policy. A person who administers the
+// repository calls it directly: there is no way to do it for somebody else.
+message SetRepoMergePolicyRequest {
+  // Required. Other than MERGE_POLICY_UPSTREAM_ONLY is refused in contribution
+  // mode.
+  workfort.common.v1.MergePolicy merge_policy = 1;
+  // The current revision, 0 when none was ever set. Always sent. Otherwise
+  // refused with POLICY_REVISION_STALE.
+  optional int64 expected_revision = 2;
+}

@@ -1,0 +1,532 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/delegation.proto";
+import "workfort/common/v1/merge_policy.proto";
+import "workfort/common/v1/provisioning.proto";
+import "workfort/flow/v1/instance.proto";
+import "workfort/flow/v1/project.proto";
+import "workfort/flow/v1/publication.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Setting up a new or imported project across the services: preview it, confirm
+// it, run it, and follow, retry or cancel the run. A run belongs to the person
+// who started it and doesn't need a board.
+//
+// REST (Flow). A person calls these, signed in directly. Refused calls answer
+// workfort.common.v1.ProvisioningError:
+//   POST /v1/project-plans                         PlanProjectRequest
+//                                                  -> PlanProjectResponse (201)
+//   POST /v1/project-provisionings                 StartProjectProvisioningRequest
+//                                                  -> StartProjectProvisioningResponse
+//   GET  /v1/project-provisionings                 ListProjectProvisioningsRequest
+//                                                  (query)
+//                                                  -> ListProjectProvisioningsResponse
+//   GET  /v1/project-provisionings/{run_id}        -> GetProjectProvisioningResponse
+//   POST /v1/project-provisionings/{run_id}/steps/{step_id}/retry
+//                                                  RetryProjectStepRequest
+//                                                  -> RetryProjectStepResponse
+//   POST /v1/project-provisionings/{run_id}/steps/{step_id}/confirmation
+//                                                  RefreshProjectStepConfirmationRequest
+//                                                  -> RefreshProjectStepConfirmationResponse (201)
+//   POST /v1/project-provisionings/{run_id}/steps/{step_id}/confirm
+//                                                  ConfirmProjectStepRequest
+//                                                  -> ConfirmProjectStepResponse
+//   POST /v1/project-provisionings/{run_id}/cancel CancelProjectProvisioningRequest
+//                                                  -> CancelProjectProvisioningResponse
+//
+// Flow's own part of a run, called like the other services
+// (workfort/common/v1/delegation.proto). An older Flow answers 404:
+//   POST /v1/provisioning/projects                 ProvisionFlowProjectRequest
+//                                                  -> ProvisionFlowProjectResponse
+//   POST /v1/provisioning/instances                ProvisionWorkflowInstanceRequest
+//                                                  -> ProvisionWorkflowInstanceResponse
+//   POST /v1/provisioning/projects/{id}/conditional-delete
+//                                                  ConditionalDeleteFlowProjectRequest
+//                                                  -> ConditionalDeleteFlowProjectResponse
+//   POST /v1/provisioning/instances/{id}/conditional-delete
+//                                                  ConditionalDeleteWorkflowInstanceRequest
+//                                                  -> ConditionalDeleteWorkflowInstanceResponse
+//
+// Plans. A plan holds the choices, the audience and the policies that the person
+// saw. Starting it uses it up in the transaction that records the run, so two
+// clicks with two keys can't start two runs: the second gets PLAN_CONSUMED. The
+// same client_request_id gives the run that exists, after authorization, also
+// when the plan has expired since; expiry only stops a new start. Flow checks
+// the person's rights and the audience again when it starts and before each
+// step. If something the person confirmed changed, it refuses with
+// CONFIRMATION_REQUIRED, or a running run waits for the person.
+//
+// Runs. Each step has one stable step_id. A retry or a cancel has a key of its
+// own and keeps the step_id, so the other services see the same step. A step
+// with an unknown outcome is reconciled and never started afresh. Cancelling
+// starts no new step, reconciles those in flight, removes what was never used in
+// the reverse order of creation, and lists the rest. The Hive project is kept
+// and listed when a repository, import, board or channel that refers to it
+// survives, an archived channel included, or when Flow can't be sure.
+//
+// Waiting for the person. A step whose confirmed input is no longer right is
+// WAITING_FOR_USER, and nothing retries it by itself. The person asks for a new
+// preview of that step (RefreshProjectStepConfirmationRequest) and accepts it
+// (ConfirmProjectStepRequest). RetryProjectStepRequest is only for trying again
+// with the same input. After the confirmation the step goes on under its
+// step_id:
+//   - An import that waits with staged content is resumed in Combine
+//     (ResumeImportRequest). It is the same operation, and nothing is fetched
+//     again.
+//   - Anything else that was refused before it had an effect is sent again with
+//     the new input and a new idempotency_key, because the request differs.
+//   - A replacement import_ref starts another import with a new
+//     idempotency_key, but only after Combine said that the earlier one failed,
+//     was cancelled or expired, and that its staged content is gone. While its
+//     outcome is unknown, no replacement is accepted.
+//
+// Teams. The team exists before the plan: the person creates a new one in Hive
+// directly. It stays when the run fails or is cancelled.
+//
+// No secret is ever part of a plan, a run or an event.
+
+// PlanProjectRequest asks for a plan. Nothing is created.
+message PlanProjectRequest {
+  ProjectChoices choices = 1;
+}
+
+// ProjectChoices is what the person chose.
+message ProjectChoices {
+  // Hive team ID, of a team that exists. Required.
+  string team_id = 1;
+  string display_name = 2;
+  // Name of the project in Hive: lowercase letters, digits and inner "-", at
+  // most 64.
+  string slug = 3;
+  string description = 4;
+  // Unset: the project has no repository.
+  RepositoryChoice repository = 5;
+  // Unset: no channel.
+  ChannelChoice channel = 6;
+  // Unset: no board.
+  BoardChoice board = 7;
+  repeated AgentChoice agents = 8;
+}
+
+// RepositoryChoice is the repository of the project.
+message RepositoryChoice {
+  string name = 1;
+  // Required.
+  oneof source {
+    EmptyRepositorySource empty = 2;
+    // HTTPS URL without credentials, readable by anyone.
+    string public_url = 3;
+    // Reference the person got from Combine directly. Never a token.
+    string import_ref = 4;
+  }
+  // Required. A client offers AUDIENCE_SCOPE_TEAM first, which is a private
+  // repository, and wider ones only where Combine can enforce them.
+  // AUDIENCE_SCOPE_MEMBERS is not supported as long as a repository can't name its
+  // members: the plan is blocked with "isolation_unsupported", and Combine refuses
+  // it with AUDIENCE_UNSUPPORTED. It never becomes AUDIENCE_SCOPE_TEAM instead.
+  workfort.common.v1.AudienceScope audience = 5;
+  // Required.
+  workfort.common.v1.MergePolicy merge_policy = 6;
+  // Unset: nothing may be published. MERGE_POLICY_UPSTREAM_ONLY is required when
+  // the target has a fork_repo_id.
+  PublicationTarget publication_target = 7;
+  PublicationApprovalMode publication_approval_mode = 8;
+  // Combine's ID of the pending grant that the person made there directly.
+  // Required to create a repository on the forge (EmptyRepositorySource.upstream)
+  // or to publish. Not a credential, and not consent: that is
+  // publication_approval_mode.
+  string forge_grant_id = 9;
+}
+
+// EmptyRepositorySource is a new repository without content.
+message EmptyRepositorySource {
+  // Also create this repository (OWNER/REPO) on GitHub. Empty: don't. It is
+  // never removed again. RepositoryChoice.forge_grant_id must be for exactly this
+  // owner and name.
+  string upstream = 1;
+}
+
+// ChannelChoice is the chat channel of the project.
+message ChannelChoice {
+  string name = 1;
+  // Required: MEMBERS, TEAM or FORT.
+  workfort.common.v1.AudienceScope audience = 2;
+  // Mention handle without the "@". Empty for none.
+  string handle = 3;
+  // The exact members with AUDIENCE_SCOPE_MEMBERS, as Sharkfin user names; the
+  // person is always one. Refused with the other scopes. May name agents of this
+  // plan.
+  repeated string members = 4;
+}
+
+// BoardChoice is the workflow instance of the project.
+message BoardChoice {
+  string name = 1;
+  // Template ID or key.
+  string template_id = 2;
+}
+
+// AgentChoice is an agent of the project. It stays asleep until it is needed.
+message AgentChoice {
+  string agent_id = 1;
+  string name = 2;
+  // Hive role ID.
+  string role_id = 3;
+  // Unset: the default of the team, or else of the fort.
+  RuntimeDefaults runtime = 4;
+}
+
+// RuntimeDefaults names a configured runtime. It refers to credentials and never
+// holds one.
+message RuntimeDefaults {
+  // Hive profile.
+  string profile_ref = 1;
+  // Bare name of the inference credential.
+  string credential_ref = 2;
+  // Account pool. Empty: the profile's.
+  string pool = 3;
+}
+
+// PlanProjectResponse is the plan to confirm.
+message PlanProjectResponse {
+  // Bound to the person, the team, the choices and the audience.
+  string plan_id = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  // As Flow understood them, with defaults filled in. This is what is confirmed.
+  ProjectChoices choices = 3;
+  // Of the project as a whole: the widest of its components. It counts the agents
+  // and members that the plan adds.
+  workfort.common.v1.EffectiveAudience audience = 4;
+  repeated ComponentPlan components = 5;
+  // False if any part is blocked. The plan can't be started then.
+  bool can_start = 6;
+  // Reasons that aren't about one component.
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 7;
+}
+
+// ComponentAvailability says whether a component can be provisioned.
+enum ComponentAvailability {
+  COMPONENT_AVAILABILITY_UNSPECIFIED = 0;
+  COMPONENT_AVAILABILITY_AVAILABLE = 1;
+  // The service isn't there or can't be reached.
+  COMPONENT_AVAILABILITY_UNAVAILABLE = 2;
+  // The service is too old for this.
+  COMPONENT_AVAILABILITY_UNSUPPORTED = 3;
+  // It works, and blocked_reasons says why not as asked.
+  COMPONENT_AVAILABILITY_BLOCKED = 4;
+}
+
+// ComponentPlan is one part of a plan.
+message ComponentPlan {
+  // Unique in the plan, and the step_id of the run's step.
+  string component_id = 1;
+  // Service that provisions it (for example "combine").
+  string service = 2;
+  // Open kind (for example "repository", "channel", "board", "agent").
+  string kind = 3;
+  string name = 4;
+  ComponentAvailability availability = 5;
+  workfort.common.v1.EffectiveAudience audience = 6;
+  // component_id of those that must be done first.
+  repeated string depends_on = 7;
+  repeated workfort.common.v1.BlockedReason conflicts = 8;
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 9;
+  // Something a person has to do later, for example place a credential. Empty:
+  // nothing.
+  string manual_action = 10;
+  // For a repository: the person's forge account could publish there now, as
+  // Combine says. A capability, never consent.
+  bool can_publish = 11;
+}
+
+// StartProjectProvisioningRequest confirms and starts a plan.
+message StartProjectProvisioningRequest {
+  string plan_id = 1;
+  // Key of this start, made by the client. Required, at most 128 characters.
+  string client_request_id = 2;
+}
+
+// StartProjectProvisioningResponse is its answer: 201 for a new run, 200 for one
+// that exists.
+message StartProjectProvisioningResponse {
+  ProjectProvisioningRun run = 1;
+}
+
+// ProjectProvisioningRun is a run.
+message ProjectProvisioningRun {
+  string run_id = 1;
+  string plan_id = 2;
+  string client_request_id = 3;
+  // Hive IDs. project_id is empty until the project exists.
+  string team_id = 4;
+  string project_id = 5;
+  string display_name = 6;
+  workfort.common.v1.ProvisioningRunState state = 7;
+  repeated ProjectProvisioningStep steps = 8;
+  // What a failed or cancelled run left behind.
+  repeated workfort.common.v1.RetainedResource retained = 9;
+  // Version of the last change, from 1. See ProjectProvisioningProgressEvent. A
+  // JSON string in ProtoJSON.
+  int64 event_version = 10;
+  // With WAITING_FOR_USER: what the person has to do, readable.
+  string waiting_reason = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+  // Unset until the state is final.
+  google.protobuf.Timestamp finished_at = 14;
+}
+
+// ProjectProvisioningStep is a step of a run.
+message ProjectProvisioningStep {
+  // Stable for the run, also when it is retried. The same as
+  // ComponentPlan.component_id.
+  string step_id = 1;
+  string service = 2;
+  string kind = 3;
+  string title = 4;
+  workfort.common.v1.ProvisioningStepState state = 5;
+  // From 1. 0 before the first.
+  uint32 attempt = 6;
+  // Set once it succeeded, with a link to open it.
+  repeated workfort.common.v1.ProvisionedResource resources = 7;
+  // Of the last attempt, while it is not repaired.
+  workfort.common.v1.ProvisioningError error = 8;
+  // step_id of those that must be done first.
+  repeated string depends_on = 9;
+  // 0 to 100. Unset when not known.
+  optional uint32 progress_percent = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  // Changes with every change of the step. A JSON string in ProtoJSON.
+  int64 revision = 12;
+}
+
+// GetProjectProvisioningResponse is the answer of GET
+// /v1/project-provisionings/{run_id}. Refused when the caller may not read the
+// run now.
+message GetProjectProvisioningResponse {
+  ProjectProvisioningRun run = 1;
+}
+
+// ListProjectProvisioningsRequest is the query of GET
+// /v1/project-provisionings.
+message ListProjectProvisioningsRequest {
+  // 1 to 100. 0 means 20.
+  int32 page_size = 1;
+  // From the previous page.
+  string page_token = 2;
+  // Only runs that are not final.
+  bool active_only = 3;
+}
+
+// ListProjectProvisioningsResponse is a page of the caller's own runs, newest
+// first. Runs the caller may no longer read are left out.
+message ListProjectProvisioningsResponse {
+  repeated ProjectProvisioningRun runs = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// RetryProjectStepRequest retries a step that is FAILED_RETRYABLE, with the same
+// input. A step whose outcome is unknown is reconciled first. A step that is
+// WAITING_FOR_USER is refused with CONFIRMATION_REQUIRED.
+message RetryProjectStepRequest {
+  // Key of this retry. The step keeps its step_id.
+  string idempotency_key = 1;
+}
+
+// RetryProjectStepResponse is its answer.
+message RetryProjectStepResponse {
+  ProjectProvisioningRun run = 1;
+}
+
+// ProjectStepInputs is the input of a step that the person may change while it
+// waits for them. Everything else stays as confirmed in the plan.
+message ProjectStepInputs {
+  // Audience of the repository or channel. Required for those. For a repository
+  // see RepositoryChoice.audience: AUDIENCE_SCOPE_MEMBERS is refused with
+  // AUDIENCE_UNSUPPORTED.
+  workfort.common.v1.AudienceScope audience = 1;
+  // See ChannelChoice.members. The whole list.
+  repeated string members = 2;
+  // A new reference from Combine, in place of one that was used by an import that
+  // ended without a repository. Empty: none. Refused with
+  // OPERATION_IN_PROGRESS while that import runs, waits, or still has staged
+  // content, and with OUTCOME_UNKNOWN while its outcome is unknown.
+  string replacement_import_ref = 3;
+}
+
+// RefreshProjectStepConfirmationRequest asks for a new preview of a step that is
+// WAITING_FOR_USER. The step doesn't change, and nothing is sent to another
+// service but previews and reads.
+message RefreshProjectStepConfirmationRequest {
+  // Key of this request.
+  string idempotency_key = 1;
+  // Unset: the input stays the same, and only its effect is looked at again.
+  ProjectStepInputs proposed_inputs = 2;
+}
+
+// RefreshProjectStepConfirmationResponse is its answer.
+message RefreshProjectStepConfirmationResponse {
+  ProjectStepConfirmation confirmation = 1;
+}
+
+// ProjectStepConfirmation is what the person has to accept. It is bound to the
+// person, the run, the step, step_revision, the proposed input and the audience.
+message ProjectStepConfirmation {
+  string confirmation_id = 1;
+  // A few minutes after it was made, and never after the staged content of an
+  // import is removed.
+  google.protobuf.Timestamp expires_at = 2;
+  string run_id = 3;
+  string step_id = 4;
+  // ProjectProvisioningStep.revision that it is for. A JSON string in ProtoJSON.
+  int64 step_revision = 5;
+  // Complete, also when the request had none.
+  ProjectStepInputs proposed_inputs = 6;
+  // As it is now, with the digest that is confirmed.
+  workfort.common.v1.EffectiveAudience audience = 7;
+  // Anything here means it can't be confirmed.
+  repeated workfort.common.v1.BlockedReason blocked_reasons = 8;
+}
+
+// ConfirmProjectStepRequest accepts a confirmation. Flow accepts it once, in the
+// transaction that lets the step go on. It is refused with CONFIRMATION_REQUIRED
+// when it expired, was used by another request, belongs to another person, run or
+// step, or when the step or the audience changed since. The person then asks for
+// a new one.
+message ConfirmProjectStepRequest {
+  // Key of this request. A replay gives the run as it is now.
+  string idempotency_key = 1;
+  string confirmation_id = 2;
+}
+
+// ConfirmProjectStepResponse is its answer.
+message ConfirmProjectStepResponse {
+  ProjectProvisioningRun run = 1;
+}
+
+// CancelProjectProvisioningRequest cancels a run.
+message CancelProjectProvisioningRequest {
+  // Key of this cancel.
+  string idempotency_key = 1;
+}
+
+// CancelProjectProvisioningResponse is its answer. The state is
+// CANCEL_REQUESTED until every step in flight is reconciled.
+message CancelProjectProvisioningResponse {
+  ProjectProvisioningRun run = 1;
+}
+
+// ProjectProvisioningProgressEvent is a frame on Flow's notification stream
+// (notification_stream.proto), sent only to those who may read the run at that
+// moment. Each has the next event_version of its run. When a client misses one,
+// or connects again, it reads the run (GetProjectProvisioningResponse), goes on
+// from its event_version, and ignores older events.
+message ProjectProvisioningProgressEvent {
+  // Frame discriminator, always "project_provisioning".
+  string type = 1;
+  string run_id = 2;
+  // One more than the event before, from 1. A JSON string in ProtoJSON.
+  int64 event_version = 3;
+  workfort.common.v1.ProvisioningRunState state = 4;
+  // Only the steps that changed, each complete, with its resource links.
+  repeated ProjectProvisioningStep changed_steps = 5;
+  // All that is left behind so far.
+  repeated workfort.common.v1.RetainedResource retained = 6;
+  // See ProjectProvisioningRun.waiting_reason.
+  string waiting_reason = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+}
+
+// ProvisionFlowProjectRequest creates a Flow project for a Hive project.
+message ProvisionFlowProjectRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // Hive project ID, which must belong to the team of the context. Never matched
+  // by name.
+  string hive_project_id = 3;
+  CreateFlowProjectRequest project = 4;
+}
+
+// ProvisionFlowProjectResponse is its answer.
+message ProvisionFlowProjectResponse {
+  FlowProject project = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// ProvisionWorkflowInstanceRequest creates a board. No work starts by itself
+// until the run succeeded.
+message ProvisionWorkflowInstanceRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  string idempotency_key = 2;
+  // As in ProvisionFlowProjectRequest.
+  string hive_project_id = 3;
+  // team_id must be the context's.
+  CreateWorkflowInstanceRequest instance = 4;
+  // Unset: the default of the team, or else of the fort.
+  RuntimeDefaults runtime = 5;
+  // Required when the board has a repository.
+  workfort.common.v1.MergePolicy merge_policy = 6;
+  // As confirmed in the plan. Leave revision and the consented_ fields empty:
+  // Flow takes them from the context.
+  PublicationPolicy publication_policy = 7;
+}
+
+// ProvisionWorkflowInstanceResponse is its answer.
+message ProvisionWorkflowInstanceResponse {
+  WorkflowInstance instance = 1;
+  // Revision from the creation. A JSON string in ProtoJSON.
+  int64 revision = 2;
+  PublicationPolicy publication_policy = 3;
+  InstanceMergePolicy merge_policy = 4;
+}
+
+// ConditionalDeleteFlowProjectRequest removes a Flow project that a run created,
+// if it was never used or changed. The first instance or bot marks it as used for
+// good, except an instance of the same run that conditional cleanup removed. New
+// uses are fenced in the transaction that removes it.
+message ConditionalDeleteFlowProjectRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  string project_id = 3;
+  // Key of the ProvisionFlowProjectRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionFlowProjectResponse.revision. Required. A JSON string in ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteFlowProjectResponse is its answer.
+message ConditionalDeleteFlowProjectResponse {
+  string project_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}
+
+// ConditionalDeleteWorkflowInstanceRequest removes a board that a run created, if
+// it was never used or changed. The first work item marks it as used for good,
+// also when it is deleted again. New work items are fenced in the transaction that
+// removes the board.
+message ConditionalDeleteWorkflowInstanceRequest {
+  workfort.common.v1.DelegatedExecutionContext context = 1;
+  // Key of this cleanup.
+  string idempotency_key = 2;
+  string instance_id = 3;
+  // Key of the ProvisionWorkflowInstanceRequest that created it.
+  string expected_idempotency_key = 4;
+  // ProvisionWorkflowInstanceResponse.revision. Required. A JSON string in
+  // ProtoJSON.
+  int64 expected_revision = 5;
+}
+
+// ConditionalDeleteWorkflowInstanceResponse is its answer.
+message ConditionalDeleteWorkflowInstanceResponse {
+  string instance_id = 1;
+  // It was gone already.
+  bool already_removed = 2;
+}

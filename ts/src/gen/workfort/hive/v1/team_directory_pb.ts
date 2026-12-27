@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_directory.proto.
  */
 export const file_workfort_hive_v1_team_directory: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIiwKEERpcmVjdG9yeVByb2plY3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJhChNEaXJlY3RvcnlUZWFtTWVtYmVyEgwKBGtpbmQYASABKAkSEQoJcHJpbmNpcGFsGAIgASgJEhAKCHVzZXJuYW1lGAMgASgJEhcKD2Nhbl9ob2xkX2hhbmRsZRgEIAEoCEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw");
+  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIoEBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCUISChBfc2hhcmtmaW5faGFuZGxlImEKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
 
 /**
  * TeamDirectory is the body of GET /v1/directory/teams. The same value is
@@ -128,6 +128,22 @@ export type DirectoryProject = Message<"workfort.hive.v1.DirectoryProject"> & {
    * @generated from field: string name = 2;
    */
   name: string;
+
+  /**
+   * Sharkfin mention handle of the project without the "@". Unset when the
+   * project has none, or from a Hive that doesn't send it yet.
+   *
+   * @generated from field: optional string sharkfin_handle = 3;
+   */
+  sharkfinHandle?: string | undefined;
+
+  /**
+   * IDs of the agents that may hold sharkfin_handle. Left out of ProtoJSON when
+   * empty: then nobody may.
+   *
+   * @generated from field: repeated string eligible_holder_agent_ids = 4;
+   */
+  eligibleHolderAgentIds: string[];
 };
 
 /**

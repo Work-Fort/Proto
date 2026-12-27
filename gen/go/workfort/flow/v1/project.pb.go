@@ -40,6 +40,8 @@ type FlowProject struct {
 	RetentionDays *int32                 `protobuf:"varint,8,opt,name=retention_days,json=retentionDays,proto3,oneof" json:"retention_days,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Hive project this one belongs to, by ID. Empty when it isn't bound to one.
+	HiveProjectId string `protobuf:"bytes,11,opt,name=hive_project_id,json=hiveProjectId,proto3" json:"hive_project_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -142,6 +144,13 @@ func (x *FlowProject) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *FlowProject) GetHiveProjectId() string {
+	if x != nil {
+		return x.HiveProjectId
+	}
+	return ""
 }
 
 // ListFlowProjectsResponse is the wrapper that GET /v1/projects moves to.
@@ -1176,7 +1185,7 @@ var File_workfort_flow_v1_project_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_project_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/flow/v1/project.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x03\n" +
+	"\x1eworkfort/flow/v1/project.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xab\x03\n" +
 	"\vFlowProject\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x12\n" +
@@ -1191,7 +1200,8 @@ const file_workfort_flow_v1_project_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x11\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12&\n" +
+	"\x0fhive_project_id\x18\v \x01(\tR\rhiveProjectIdB\x11\n" +
 	"\x0f_retention_days\"U\n" +
 	"\x18ListFlowProjectsResponse\x129\n" +
 	"\bprojects\x18\x01 \x03(\v2\x1d.workfort.flow.v1.FlowProjectR\bprojects\"\xc0\x02\n" +

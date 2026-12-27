@@ -51,6 +51,8 @@ message FlowProject {
   optional int32 retention_days = 8;
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp updated_at = 10;
+  // Hive project this one belongs to, by ID. Empty when it isn't bound to one.
+  string hive_project_id = 11;
 }
 
 // ListFlowProjectsResponse is the wrapper that GET /v1/projects moves to.

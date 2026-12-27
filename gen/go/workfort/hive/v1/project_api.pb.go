@@ -32,11 +32,14 @@ type ProjectRecord struct {
 	TeamId string `protobuf:"bytes,3,opt,name=team_id,json=TeamID,proto3" json:"team_id,omitempty"`
 	// "enabled" or "disabled". Disabled gives the project's agents no memory at
 	// any level.
-	Memory        string                 `protobuf:"bytes,4,opt,name=memory,proto3" json:"memory,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Memory    string                 `protobuf:"bytes,4,opt,name=memory,proto3" json:"memory,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
+	// Sharkfin mention handle of the project without the "@". Unset when it has
+	// none, or from a Hive that doesn't send it yet.
+	SharkfinHandle *string `protobuf:"bytes,7,opt,name=sharkfin_handle,json=sharkfinHandle,proto3,oneof" json:"sharkfin_handle,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ProjectRecord) Reset() {
@@ -109,6 +112,13 @@ func (x *ProjectRecord) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *ProjectRecord) GetSharkfinHandle() string {
+	if x != nil && x.SharkfinHandle != nil {
+		return *x.SharkfinHandle
+	}
+	return ""
 }
 
 // ListProjectsResponse is the wrapper that GET /v1/projects moves to.
@@ -280,7 +290,7 @@ var File_workfort_hive_v1_project_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_project_api_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/hive/v1/project_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xda\x01\n" +
+	"\"workfort/hive/v1/project_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\x02\n" +
 	"\rProjectRecord\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04Name\x12\x17\n" +
@@ -289,7 +299,9 @@ const file_workfort_hive_v1_project_api_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tCreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\"S\n" +
+	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\x12,\n" +
+	"\x0fsharkfin_handle\x18\a \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01B\x12\n" +
+	"\x10_sharkfin_handle\"S\n" +
 	"\x14ListProjectsResponse\x12;\n" +
 	"\bprojects\x18\x01 \x03(\v2\x1f.workfort.hive.v1.ProjectRecordR\bprojects\"C\n" +
 	"\x14CreateProjectRequest\x12\x12\n" +
@@ -336,6 +348,7 @@ func file_workfort_hive_v1_project_api_proto_init() {
 	if File_workfort_hive_v1_project_api_proto != nil {
 		return
 	}
+	file_workfort_hive_v1_project_api_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

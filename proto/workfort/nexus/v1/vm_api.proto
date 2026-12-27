@@ -67,6 +67,8 @@ message CreateVmRequest {
   string project_id = 36;
   // Endpoints the VM declares. Nexus ignores their address.
   repeated VmEndpoint endpoints = 37;
+  // Required on POST /v1/keyed/vms and refused elsewhere (keyed_create_api.proto).
+  string idempotency_key = 38;
 }
 
 // VmDns is a VM's DNS configuration.
@@ -459,6 +461,9 @@ message CreateDriveRequest {
   // Mount path inside the VM.
   string mount_path = 4;
   repeated string tags = 5;
+  // Required on POST /v1/keyed/drives and refused elsewhere
+  // (keyed_create_api.proto).
+  string idempotency_key = 6;
 }
 
 // CloneDriveRequest is the body of POST /v1/drives/clone.

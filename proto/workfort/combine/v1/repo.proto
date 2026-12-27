@@ -4,6 +4,7 @@ package workfort.combine.v1;
 
 import "google/protobuf/timestamp.proto";
 import "workfort/combine/v1/upstream_api.proto";
+import "workfort/common/v1/merge_policy.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
 
@@ -56,6 +57,17 @@ message Repo {
   bool upstream_allow_trunk_force_push = 21;
   // Only in the answers of both GET calls. Empty when it can't be read.
   string default_branch = 22;
+  // Immutable ID, a decimal number as a string: the same value as
+  // RepositoryInfo.id. Never used again for another repository, also after a
+  // delete. Compare it as text. Empty from a Combine that doesn't send it yet.
+  string id = 23;
+  // Hive project the repository belongs to. Empty for none. Unlike project_name,
+  // which is only a label.
+  string project_id = 24;
+  // Who may merge. Unset on repositories from before there were policies.
+  workfort.common.v1.MergePolicy merge_policy = 25;
+  // A JSON string in ProtoJSON. 0 when no policy was ever set.
+  int64 merge_policy_revision = 26;
 }
 
 // ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
