@@ -96,3 +96,17 @@ it("round-trips Nexus's remote device list, lease and extend bodies", () => {
     extend,
   );
 });
+
+it("round-trips ingest attribution per record", () => {
+  const body: JsonValue = {
+    messages: [
+      { id: "r1", attribution: { agent_id: "agt_1", flow_worker_run_id: "run_1" } },
+      { id: "r2", attribution: { runtime: "adjutant-acp" } },
+      { id: "r3" },
+    ],
+    limits: [{ code: "429", attribution: { turn_id: "turn_1" } }, { code: "429" }],
+  };
+  const batch = fromWireJson(IngestRequestSchema, body);
+  expect(batch.messages[2]?.attribution).toBeUndefined();
+  expect(toWireJson(IngestRequestSchema, batch)).toEqual(body);
+});
