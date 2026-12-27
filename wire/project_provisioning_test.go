@@ -496,7 +496,7 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			if want := provisioningStatus[e.Code]; want != s.Expect.HTTPStatus {
 				t.Errorf("step %d: %s has status %d, want %d", i, e.Code, s.Expect.HTTPStatus, want)
 			}
-		} else if ok == (s.Expect.ResponseType == "workfort.combine.v1.ApiError" || s.Expect.ResponseType == "workfort.common.v1.Problem") {
+		} else if ok == (s.Expect.ResponseType == "workfort.combine.v1.ApiError" || s.Expect.ResponseType == "workfort.common.v1.Problem" || s.Expect.ResponseType == "workfort.flow.v1.HoldConflict") {
 			t.Errorf("step %d: %s with status %d", i, s.Expect.ResponseType, s.Expect.HTTPStatus)
 		}
 	default:

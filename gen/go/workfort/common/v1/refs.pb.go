@@ -30,7 +30,13 @@ type ActorRef struct {
 	// Open actor kind (for example "user", "agent", "service").
 	Kind string `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
 	// Identity-provider subject.
-	Subject       string `protobuf:"bytes,4,opt,name=subject,proto3" json:"subject,omitempty"`
+	Subject string `protobuf:"bytes,4,opt,name=subject,proto3" json:"subject,omitempty"`
+	// Exact verified OIDC "iss" that subject belongs to. Provenance only: it says
+	// who a record is about. Unset when the writer didn't verify it, as in every
+	// record from before this field; never fill it in later with a guess. No
+	// service accepts an ActorRef in a request as delegated authority, with or
+	// without an issuer.
+	Issuer        *string `protobuf:"bytes,5,opt,name=issuer,proto3,oneof" json:"issuer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -89,6 +95,13 @@ func (x *ActorRef) GetKind() string {
 func (x *ActorRef) GetSubject() string {
 	if x != nil {
 		return x.Subject
+	}
+	return ""
+}
+
+func (x *ActorRef) GetIssuer() string {
+	if x != nil && x.Issuer != nil {
+		return *x.Issuer
 	}
 	return ""
 }
@@ -552,12 +565,14 @@ var File_workfort_common_v1_refs_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_refs_proto_rawDesc = "" +
 	"\n" +
-	"\x1dworkfort/common/v1/refs.proto\x12\x12workfort.common.v1\"d\n" +
+	"\x1dworkfort/common/v1/refs.proto\x12\x12workfort.common.v1\"\x8c\x01\n" +
 	"\bActorRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
 	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x18\n" +
-	"\asubject\x18\x04 \x01(\tR\asubject\"f\n" +
+	"\asubject\x18\x04 \x01(\tR\asubject\x12\x1b\n" +
+	"\x06issuer\x18\x05 \x01(\tH\x00R\x06issuer\x88\x01\x01B\t\n" +
+	"\a_issuer\"f\n" +
 	"\bAgentRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -635,6 +650,7 @@ func file_workfort_common_v1_refs_proto_init() {
 	if File_workfort_common_v1_refs_proto != nil {
 		return
 	}
+	file_workfort_common_v1_refs_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_common_v1_refs_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -5,7 +5,8 @@ use workfort_proto::wire::{from_wire_json, to_wire_json, to_wire_value};
 use workfort_proto::workfort::adjutant::v1::{RunnerControlStatus, RunnerInterrupt, RunnerRelease};
 use workfort_proto::workfort::common::v1::agent_attempt::Attempt;
 use workfort_proto::workfort::flow::v1::{
-    ActiveHoldResponse, CreateHoldRequest, Hold, HoldConflict, HoldEvent, ReleaseHoldRequest,
+    ActiveHoldResponse, CreateHoldRequest, CreateDelegatedHoldRequest, ReleaseDelegatedHoldRequest,
+    Hold, HoldConflict, HoldEvent, ReleaseHoldRequest,
 };
 use workfort_proto::workfort::nexus::v1::{HoldVmRequest, ReleaseVmRequest, VmEvent, VmRef};
 
@@ -64,6 +65,25 @@ fn flow_holds() {
     assert!(none.hold.is_none());
     let _: HoldConflict = sample("flow/v1/hold_conflict.json");
     let _: HoldEvent = sample("flow/v1/hold_event_released.json");
+}
+
+#[test]
+fn delegated_flow_holds() {
+    let create: CreateDelegatedHoldRequest = sample("flow/v1/create_delegated_hold_request.json");
+    assert_eq!(create.actor.unwrap().actor_issuer, "https://id.example.com");
+    let release: ReleaseDelegatedHoldRequest =
+        sample("flow/v1/release_delegated_hold_request.json");
+    assert_eq!(
+        (release.hold_id.as_str(), release.generation),
+        ("hld_0a1b2c3d", 3)
+    );
+    let hold: Hold = sample("flow/v1/hold_released_delegated.json");
+    let (held, freed) = (hold.actor.unwrap(), hold.released_by.unwrap());
+    assert_eq!(held.subject, freed.subject);
+    assert_ne!(held.issuer, freed.issuer);
+    // Older records have no issuer.
+    let old: Hold = sample("flow/v1/hold_released.json");
+    assert_eq!(old.actor.unwrap().issuer, None);
 }
 
 #[test]

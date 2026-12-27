@@ -14,9 +14,12 @@ interface Step {
   expect?: { response_type?: string; response?: JsonValue };
 }
 
-const { vectors } = JSON.parse(
-  readFileSync(new URL("../../contract-tests/project_provisioning.json", import.meta.url), "utf8"),
-) as { vectors: { id: string; steps: Step[] }[] };
+const load = (file: string) =>
+  (
+    JSON.parse(
+      readFileSync(new URL(`../../contract-tests/${file}`, import.meta.url), "utf8"),
+    ) as { vectors: { id: string; steps: Step[] }[] }
+  ).vectors;
 
 // Every message this package exports: a type that is missing in index.ts fails.
 const registry = createRegistry(
@@ -33,14 +36,20 @@ const check = (type: string, json: JsonValue) => {
   expect(proto.toWireJson(schema, fromJson(schema, json, { registry })), type).toEqual(json);
 };
 
+const checkSteps = ({ steps }: { steps: Step[] }) => {
+  for (const s of steps) {
+    if (s.request_type && !s.unknown_enum_value) check(s.request_type, s.request!);
+    if (s.message_type) check(s.message_type, s.message!);
+    if (s.expect?.response_type) check(s.expect.response_type, s.expect.response!);
+  }
+};
+
+describe("delegated hold vectors", () => {
+  it.each(load("delegated_holds.json"))("$id", checkSteps);
+});
+
 describe("project provisioning vectors", () => {
-  it.each(vectors)("$id", ({ steps }) => {
-    for (const s of steps) {
-      if (s.request_type && !s.unknown_enum_value) check(s.request_type, s.request!);
-      if (s.message_type) check(s.message_type, s.message!);
-      if (s.expect?.response_type) check(s.expect.response_type, s.expect.response!);
-    }
-  });
+  it.each(load("project_provisioning.json"))("$id", checkSteps);
 
   it("reads a policy or audience it doesn't get as unspecified, which is never permission", () => {
     expect(proto.MergePolicy.UNSPECIFIED).toBe(0);

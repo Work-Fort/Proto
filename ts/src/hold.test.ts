@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   ActiveHoldResponseSchema,
   CreateHoldRequestSchema,
+  CreateDelegatedHoldRequestSchema,
+  ReleaseDelegatedHoldRequestSchema,
   HoldConflictSchema,
   HoldEventSchema,
   HoldSchema,
@@ -26,6 +28,9 @@ const read = <D extends DescMessage>(schema: D, name: string) =>
 
 const cases: [DescMessage, string][] = [
   [CreateHoldRequestSchema, "flow/v1/create_hold_request_delegated.json"],
+  [CreateDelegatedHoldRequestSchema, "flow/v1/create_delegated_hold_request.json"],
+  [ReleaseDelegatedHoldRequestSchema, "flow/v1/release_delegated_hold_request.json"],
+  [HoldSchema, "flow/v1/hold_released_delegated.json"],
   [HoldSchema, "flow/v1/hold_paused_unconfirmed.json"],
   [HoldSchema, "flow/v1/hold_released.json"],
   [HoldSchema, "flow/v1/hold_nexus_origin.json"],
@@ -71,6 +76,13 @@ describe("agent holds", () => {
     expect(ev.hold?.generation).toBe(hold.vm?.vmHoldGeneration);
     const status = read(RunnerControlStatusSchema, "adjutant/v1/runner_control_status_quiesced.json");
     expect(status.attempt?.attempt.case).toBe("agent");
+  });
+
+  it("keeps the issuer next to the subject, and unset on older records", () => {
+    const hold = read(HoldSchema, "flow/v1/hold_released_delegated.json");
+    expect(hold.releasedBy?.subject).toBe(hold.actor?.subject);
+    expect(hold.releasedBy?.issuer).not.toBe(hold.actor?.issuer);
+    expect(read(HoldSchema, "flow/v1/hold_released.json").actor?.issuer).toBeUndefined();
   });
 
   it("records where a hold came from", () => {
