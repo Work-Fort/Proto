@@ -68,7 +68,9 @@ fn attach() {
     };
     assert_eq!(run.vm_instance_id, "run-1");
     let job: PeerAttachRemoteDeviceRequest = sample("attach_request_job");
-    assert_ne!(job.worker_principal, job.caller.unwrap().subject);
+    let caller = job.caller.unwrap();
+    assert_ne!(job.worker_principal, caller.subject);
+    assert_eq!(caller.origin_node_id, job.target_node_id);
     assert_job(job.target);
     let attached: PeerAttachRemoteDeviceResponse = sample("attach_response");
     assert_eq!(attached.lease_generation, 7);
@@ -96,6 +98,16 @@ fn bridges_of_a_job() {
     assert_job(confirm.target);
     let ended: NotifyRemoteDevicePeerLeaseEndedRequest = sample("lease_ended_request_job");
     assert_job(ended.target);
+}
+
+#[test]
+fn committed_or_pending() {
+    let pending: ConfirmRemoteDevicePeerLeaseResponse = sample("confirm_response");
+    assert!(pending.active && !pending.committed);
+    let committed: ConfirmRemoteDevicePeerLeaseResponse = sample("confirm_response_committed");
+    assert!(committed.active && committed.committed);
+    let open: RemoteDevicePeerStreamOpenRequest = sample("stream_open_request_job");
+    assert!(open.vm_id.is_empty() && open.vm_instance_id.is_empty());
 }
 
 #[test]

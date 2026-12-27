@@ -72,6 +72,7 @@ describe("remote device peer messages", () => {
     expect(vm.target?.target).toMatchObject({ case: "vm", value: { vmId: "vm-1", vmInstanceId: "run-1" } });
     const job = read(PeerAttachRemoteDeviceRequestSchema, "attach_request_job");
     expect(job.target?.target).toMatchObject({ case: "job", value: { jobId: "job-1", attemptId: "attempt-2" } });
+    for (const msg of [vm, job]) expect(msg.caller?.originNodeId).toBe(msg.targetNodeId);
     expect(job.workerPrincipal).not.toBe(job.caller?.subject);
     expect(job.ttlSec).toBe(3600n);
     expect(read(PeerAttachRemoteDeviceResponseSchema, "attach_response").leaseGeneration).toBe(7n);
@@ -91,6 +92,12 @@ describe("remote device peer messages", () => {
       expect(msg.target?.target.case).toBe("job");
       expect([msg.vmId, msg.vmInstanceId]).toEqual(["", ""]);
     }
+  });
+
+  it("tells a committed lease from a pending one", () => {
+    expect(read(ConfirmRemoteDevicePeerLeaseResponseSchema, "confirm_response")).toMatchObject({ active: true, committed: false });
+    expect(read(ConfirmRemoteDevicePeerLeaseResponseSchema, "confirm_response_committed").committed).toBe(true);
+    expect(read(RemoteDevicePeerStreamOpenRequestSchema, "stream_open_request_job").vmId).toBe("");
   });
 
   it("refuses a target with a VM and a job", () => {

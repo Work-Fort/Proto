@@ -1,1 +1,1 @@
-{"lease_generation":"7","expires_at":"2026-12-27T06:10:00Z","caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"registration_epoch":"3","target":{"job":{"job_id":"job-1","attempt_id":"attempt-2"}}}
+{"lease_generation":"7","expires_at":"2026-12-27T06:10:00Z","caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-b"},"registration_epoch":"3","target":{"job":{"job_id":"job-1","attempt_id":"attempt-2"}}}

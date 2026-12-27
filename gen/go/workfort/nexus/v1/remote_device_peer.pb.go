@@ -34,7 +34,8 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_FORBIDDEN RemoteDevicePeerErrorCode = 2
 	// 404. No such remote device, or the caller may not see it.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND RemoteDevicePeerErrorCode = 3
-	// 404. No such live target VM, or no live reservation for the attach target.
+	// 404. No such live target VM, or no live reservation for the attach target. Also
+	// for a hot-lend to a VM that is prepared but not activated.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND RemoteDevicePeerErrorCode = 4
 	// 409. More than one node, the local one included, claims the device. Only
 	// before the cutover to replicated ownership.
@@ -263,8 +264,8 @@ type PeerCallerIdentity struct {
 	Email      string   `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
 	Groups     []string `protobuf:"bytes,4,rep,name=groups,proto3" json:"groups,omitempty"`
 	// Cluster node ID of the ingress peer (origin C) that authenticated this
-	// caller. Verified against the transport peer identity at Node A, except on
-	// /{id}/attach, where target_node_id is.
+	// caller. Verified against the transport peer identity at Node A. On
+	// /{id}/attach that peer is Node B, so it equals target_node_id.
 	OriginNodeId string `protobuf:"bytes,5,opt,name=origin_node_id,json=originNodeId,proto3" json:"origin_node_id,omitempty"`
 	// Credential-level scope restrictions (for example API key capability or
 	// resource scopes) that must be preserved across forwarding; unknown or
@@ -887,10 +888,18 @@ func (*PeerRemoteDeviceTarget_Job) isPeerRemoteDeviceTarget_Target() {}
 // 404 DEVICE_NOT_FOUND.
 //
 // Idempotency. Node A durably binds request_id to (transport peer, caller,
-// worker_principal, target, device ID, expected_registration_epoch) before it sends
-// the bridge create, and keeps it after the lease has ended:
+// worker_principal, target, device ID, expected_registration_epoch, expected_owner,
+// expected_kind, expected_serial) before it sends the bridge create, and keeps it
+// after the lease has ended. An empty expected_serial is bound as empty, so a repeat
+// that names one has other inputs.
+//   - Node A checks the authorization above again on every repeat, against the current
+//     policy, before it answers anything about the lease. When it fails, the answer is
+//     403 FORBIDDEN, never the lease. Node B then does not activate the target and ends
+//     the lease.
 //   - The same request_id with the same inputs returns the original lease while it is
-//     active, with its current expiry. ttl_sec has no effect then.
+//     active, with its current expiry.
+//   - Only the first request sets the duration. ttl_sec is not a bound input: a repeat
+//     never extends or shortens the lease, whatever ttl_sec it has.
 //   - With other inputs it is 409 REQUEST_ID_CONFLICT.
 //   - Once the lease was released or has expired, or its reservation was cancelled,
 //     it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
@@ -901,8 +910,9 @@ func (*PeerRemoteDeviceTarget_Job) isPeerRemoteDeviceTarget_Target() {}
 // the same request_id, never with a new one.
 type PeerAttachRemoteDeviceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Authenticated caller that asked for the VM or job. Kept apart from
-	// worker_principal.
+	// Caller that asked for the VM or job, authenticated by Node B itself:
+	// origin_node_id must equal target_node_id and the transport peer (403
+	// UNAUTHORIZED_PEER otherwise). Kept apart from worker_principal.
 	Caller *PeerCallerIdentity `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
 	// Required. Validated principal that the VM or job runs as.
 	WorkerPrincipal string `protobuf:"bytes,2,opt,name=worker_principal,json=workerPrincipal,proto3" json:"worker_principal,omitempty"`
@@ -915,12 +925,14 @@ type PeerAttachRemoteDeviceRequest struct {
 	ExpectedKind string `protobuf:"bytes,5,opt,name=expected_kind,json=expectedKind,proto3" json:"expected_kind,omitempty"`
 	// Serial of the selector; empty when the selector names none.
 	ExpectedSerial string `protobuf:"bytes,6,opt,name=expected_serial,json=expectedSerial,proto3" json:"expected_serial,omitempty"`
-	// Required. Node B's cluster node ID, verified against the transport peer cert.
+	// Required. Node B's cluster node ID, verified against the transport peer cert and
+	// equal to caller.origin_node_id.
 	TargetNodeId string `protobuf:"bytes,7,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
 	// Required. The target that Node B has prepared.
 	Target *PeerRemoteDeviceTarget `protobuf:"bytes,8,opt,name=target,proto3" json:"target,omitempty"`
 	// Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
-	// LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION.
+	// LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION. Only the
+	// first request with a request_id sets it.
 	TtlSec int64 `protobuf:"varint,9,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
 	// Required. Stable ID of this one device attachment within the VM run or job
 	// attempt; another device of the same target has another one.
@@ -1029,7 +1041,9 @@ func (x *PeerAttachRemoteDeviceRequest) GetRequestId() string {
 	return ""
 }
 
-// Answer of POST /v1/peer/remote-devices/{id}/attach.
+// Answer of POST /v1/peer/remote-devices/{id}/attach. Sent only once Node A has
+// committed the lease, so it proves the commit to Node B; see "Commit and activation"
+// above for when it is lost.
 type PeerAttachRemoteDeviceResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId         string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
@@ -1110,7 +1124,8 @@ func (x *PeerAttachRemoteDeviceResponse) GetExpiresAt() string {
 
 // Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Only for lending a device to a VM that already runs; the attach of a VM or job
-// that is being created is /{id}/attach.
+// that is being created is /{id}/attach. A VM that is prepared but not activated is
+// 404 VM_NOT_FOUND here.
 type PeerLeaseRemoteDeviceRequest struct {
 	state   protoimpl.MessageState    `protogen:"open.v1"`
 	Caller  *PeerCallerIdentity       `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
@@ -1532,7 +1547,9 @@ type CreateRemoteDevicePeerBridgeResponse struct {
 	VmId            string                 `protobuf:"bytes,3,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmInstanceId    string                 `protobuf:"bytes,4,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	VmOwner         string                 `protobuf:"bytes,5,opt,name=vm_owner,json=vmOwner,proto3" json:"vm_owner,omitempty"`
-	// Node B's CNI gateway listener address (vm.Gateway:<port>).
+	// Node B's listener address: on the VM's CNI gateway (vm.Gateway:<port>), or for a
+	// job the one that only the attempt's own network namespace reaches. Never the
+	// host's loopback; see "Isolation" above.
 	Endpoint string `protobuf:"bytes,6,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// RFC 3339 UTC expiry confirmed by Node B.
 	ExpiresAt string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
@@ -1630,8 +1647,10 @@ func (x *CreateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
 
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
-// caller and verifies (registration_epoch, lease_generation, vm_id,
-// vm_instance_id) atomically.
+// caller, for a job the authorization of the job, and verifies (registration_epoch,
+// lease_generation, vm_id, vm_instance_id) atomically. Only extends a committed
+// lease: it is no proof of the commit and activates nothing; see "Commit and
+// activation" above.
 type UpdateRemoteDevicePeerBridgeRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1906,8 +1925,11 @@ func (x *DeleteRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarge
 // (Node B -> Node A). Called by Node B before EVERY new bind (not only on
 // cold start) to confirm Node A still holds an unexpired pending or active
 // reservation for this exact epoch, lease generation and VM instance (blocking
-// delayed first delivery of a create A already cancelled). Pinned to the stored
-// vm_node_id. Node B does not bind when this call fails or gets no answer.
+// delayed first delivery of a create A already cancelled). Node B also calls it to
+// learn whether Node A committed the lease, when the answer of /{id}/attach was lost.
+// It changes nothing at Node A, so it is safe to repeat. Pinned to the stored
+// vm_node_id. Node B neither binds nor activates when this call fails or gets no
+// answer.
 type ConfirmRemoteDevicePeerLeaseRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -2015,7 +2037,7 @@ func (x *ConfirmRemoteDevicePeerLeaseRequest) GetTarget() *PeerRemoteDeviceTarge
 type ConfirmRemoteDevicePeerLeaseResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// True only for that exact unexpired reservation, pending or active. Node B
-	// binds only when it is true.
+	// binds only when it is true. It does not say that the lease is committed.
 	Active bool `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
 	// RFC 3339 UTC expiry of the reservation.
 	ExpiresAt string `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
@@ -2023,8 +2045,13 @@ type ConfirmRemoteDevicePeerLeaseResponse struct {
 	Error *RemoteDevicePeerError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
 	// Registration epoch of the request.
 	RegistrationEpoch uint64 `protobuf:"varint,4,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// True only when Node A has durably committed that exact lease and it has neither
+	// ended nor expired; active is then true as well. False while the reservation is
+	// pending. Node B activates an attach target only on this or the 200 of
+	// /{id}/attach.
+	Committed     bool `protobuf:"varint,5,opt,name=committed,proto3" json:"committed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseResponse) Reset() {
@@ -2085,8 +2112,16 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *ConfirmRemoteDevicePeerLeaseResponse) GetCommitted() bool {
+	if x != nil {
+		return x.Committed
+	}
+	return false
+}
+
 // Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
-// fail-closed teardown notification on VM stop/crash/delete or local expiry).
+// fail-closed teardown notification on VM stop/crash/delete, end of the job attempt,
+// an attach target that is not activated, or local expiry).
 // Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
 // token.
 type NotifyRemoteDevicePeerLeaseEndedRequest struct {
@@ -2187,16 +2222,29 @@ func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetTarget() *PeerRemoteDeviceT
 // First JSON text frame sent by Node B on WebSocket
 // GET /v1/peer/remote-devices/leases/{lease_id}/stream.
 // Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
-// is still pending. For a VM target vm_id and vm_instance_id are those of the
-// target; for a job target they are empty, and lease_id, lease_generation and
-// registration_epoch identify the attempt, because a lease has only one.
+// is still pending; for an attached device Node B sends it only after it has
+// activated the target.
+//
+// It has no target. That is safe only because the pinned peer, bridge_token and
+// (lease_id, lease_generation, registration_epoch) together resolve to exactly one
+// lease, whose one VM run or job attempt never changes. Node A checks all of them and
+// takes the target from its own record of the lease:
+//   - For a VM, vm_id and vm_instance_id are required, also for a lease made with
+//     /{id}/attach, and must equal the recorded ones. An empty one is refused with
+//     VALIDATION, another one with VM_INSTANCE_MISMATCH.
+//   - For a job both are empty; one that is not is refused with VALIDATION.
+//
+// An empty vm_id or vm_instance_id is never a wildcard: it matches no VM, and Node A
+// never looks up a lease by the remaining fields because of it.
 type RemoteDevicePeerStreamOpenRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId         string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
 	LeaseGeneration uint64                 `protobuf:"varint,2,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	DeviceId        string                 `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	VmId            string                 `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
-	VmInstanceId    string                 `protobuf:"bytes,5,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
+	// Empty only for the lease of a job attempt; never a wildcard.
+	VmId string `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
+	// Empty only for the lease of a job attempt; never a wildcard.
+	VmInstanceId string `protobuf:"bytes,5,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	// Node B's cluster node ID, verified against Node B's transport peer cert.
 	VmNodeId    string `protobuf:"bytes,6,opt,name=vm_node_id,json=vmNodeId,proto3" json:"vm_node_id,omitempty"`
 	BridgeToken string `protobuf:"bytes,7,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
@@ -3425,13 +3473,14 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"vm_node_id\x18\x05 \x01(\tR\bvmNodeId\x12!\n" +
 	"\fbridge_token\x18\x06 \x01(\tR\vbridgeToken\x12-\n" +
 	"\x12registration_epoch\x18\a \x01(\x04R\x11registrationEpoch\x12A\n" +
-	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xcc\x01\n" +
+	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xea\x01\n" +
 	"$ConfirmRemoteDevicePeerLeaseResponse\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12>\n" +
 	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\x12-\n" +
-	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\"\xbc\x02\n" +
+	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\x12\x1c\n" +
+	"\tcommitted\x18\x05 \x01(\bR\tcommitted\"\xbc\x02\n" +
 	"'NotifyRemoteDevicePeerLeaseEndedRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +

@@ -413,6 +413,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_bridge_update_request_job.json` | `workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest` (body of `PATCH /v1/peer/remote-devices/bridges/{lease_id}`; attached job) |
 | `nexus/v1/remote_device_peer_bridge_delete_request_job.json` | `workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest` (body of `DELETE /v1/peer/remote-devices/bridges/{lease_id}`; attached job) |
 | `nexus/v1/remote_device_peer_confirm_request_job.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest` (body of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`; attached job) |
+| `nexus/v1/remote_device_peer_confirm_response_committed.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse` (answer of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`; the lease is committed, not only reserved) |
+| `nexus/v1/remote_device_peer_stream_open_request_job.json` | `workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest` (first text frame of the `/stream` WebSocket; attached job, so no `vm_id`) |
 | `nexus/v1/remote_device_peer_lease_ended_request_job.json` | `workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest` (body of `DELETE /v1/peer/remote-devices/leases/{lease_id}`; attached job) |
 | `nexus/v1/remote_device_peer_error_request_id_conflict.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of `POST /v1/peer/remote-devices/{id}/attach`; the lease of that `request_id` has ended) |
 | `nexus/v1/cluster_state_snapshot_remote_devices.json` | `workfort.nexus.v1.ClusterStateSnapshot` (the nodes' own snapshot, not the answer of `GET /v1/cluster/state`; an owned device and a tombstone) |

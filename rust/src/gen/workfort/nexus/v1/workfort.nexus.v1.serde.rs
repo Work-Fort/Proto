@@ -10708,6 +10708,9 @@ impl serde::Serialize for ConfirmRemoteDevicePeerLeaseResponse {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.committed {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse", len)?;
         if self.active {
             struct_ser.serialize_field("active", &self.active)?;
@@ -10722,6 +10725,9 @@ impl serde::Serialize for ConfirmRemoteDevicePeerLeaseResponse {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
+        }
+        if self.committed {
+            struct_ser.serialize_field("committed", &self.committed)?;
         }
         struct_ser.end()
     }
@@ -10739,6 +10745,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
             "error",
             "registration_epoch",
             "registrationEpoch",
+            "committed",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -10747,6 +10754,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
             ExpiresAt,
             Error,
             RegistrationEpoch,
+            Committed,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10773,6 +10781,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
                             "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
                             "error" => Ok(GeneratedField::Error),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "committed" => Ok(GeneratedField::Committed),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10796,6 +10805,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
                 let mut expires_at__ = None;
                 let mut error__ = None;
                 let mut registration_epoch__ = None;
+                let mut committed__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Active => {
@@ -10824,6 +10834,12 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Committed => {
+                            if committed__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("committed"));
+                            }
+                            committed__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10834,6 +10850,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseResponse {
                     expires_at: expires_at__.unwrap_or_default(),
                     error: error__,
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    committed: committed__.unwrap_or_default(),
                 })
             }
         }

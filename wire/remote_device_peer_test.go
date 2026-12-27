@@ -18,6 +18,11 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		Subject: "u-1", AuthMethod: "oidc", Email: "u1@example.com",
 		Groups: []string{"developers"}, OriginNodeId: "node-c",
 	}
+	// An attach comes from the node that authenticated the caller.
+	attachCaller := &nexusv1.PeerCallerIdentity{
+		Subject: "u-1", AuthMethod: "oidc", Email: "u1@example.com",
+		Groups: []string{"developers"}, OriginNodeId: "node-b",
+	}
 	keyCaller := &nexusv1.PeerCallerIdentity{
 		Subject: "agent-1", AuthMethod: "api_key", OriginNodeId: "node-c",
 		CredentialScopes: []string{"device:use"},
@@ -71,12 +76,12 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			OidcAuthorization: "Bearer example", ExpectedRegistrationEpoch: 3,
 		},
 		p + "attach_request_vm.json": &nexusv1.PeerAttachRemoteDeviceRequest{
-			Caller: caller, WorkerPrincipal: "u-1", ExpectedOwner: "u-1",
+			Caller: attachCaller, WorkerPrincipal: "u-1", ExpectedOwner: "u-1",
 			ExpectedRegistrationEpoch: 3, ExpectedKind: "adb", TargetNodeId: "node-b",
 			Target: vmTarget, RequestId: "attach-1",
 		},
 		p + "attach_request_job.json": &nexusv1.PeerAttachRemoteDeviceRequest{
-			Caller: caller, WorkerPrincipal: "agent-1", ExpectedOwner: "u-1",
+			Caller: attachCaller, WorkerPrincipal: "agent-1", ExpectedOwner: "u-1",
 			ExpectedRegistrationEpoch: 3, ExpectedKind: "adb", ExpectedSerial: "s1",
 			TargetNodeId: "node-b", Target: jobTarget, TtlSec: 3600, RequestId: "attach-2",
 		},
@@ -87,11 +92,11 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		p + "bridge_create_request_job.json": &nexusv1.CreateRemoteDevicePeerBridgeRequest{
 			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", DeviceKind: "adb",
 			DeviceSerial: "s1", DeviceOwner: "u-1", DeviceNodeId: "node-a",
-			BridgeToken: "example-token", ExpiresAt: "2026-12-27T05:10:00Z", Caller: caller,
+			BridgeToken: "example-token", ExpiresAt: "2026-12-27T05:10:00Z", Caller: attachCaller,
 			RegistrationEpoch: 3, Target: jobTarget,
 		},
 		p + "bridge_update_request_job.json": &nexusv1.UpdateRemoteDevicePeerBridgeRequest{
-			LeaseGeneration: 7, ExpiresAt: "2026-12-27T06:10:00Z", Caller: caller,
+			LeaseGeneration: 7, ExpiresAt: "2026-12-27T06:10:00Z", Caller: attachCaller,
 			RegistrationEpoch: 3, Target: jobTarget,
 		},
 		p + "bridge_delete_request_job.json": &nexusv1.DeleteRemoteDevicePeerBridgeRequest{
@@ -148,6 +153,9 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		p + "confirm_response.json": &nexusv1.ConfirmRemoteDevicePeerLeaseResponse{
 			Active: true, ExpiresAt: "2026-12-27T05:10:00Z", RegistrationEpoch: 3,
 		},
+		p + "confirm_response_committed.json": &nexusv1.ConfirmRemoteDevicePeerLeaseResponse{
+			Active: true, ExpiresAt: "2026-12-27T05:10:00Z", RegistrationEpoch: 3, Committed: true,
+		},
 		p + "confirm_response_stale.json": &nexusv1.ConfirmRemoteDevicePeerLeaseResponse{Error: stale},
 		p + "lease_ended_request.json": &nexusv1.NotifyRemoteDevicePeerLeaseEndedRequest{
 			LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1",
@@ -157,6 +165,10 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", VmId: "vm-1",
 			VmInstanceId: "run-1", VmNodeId: "node-b", BridgeToken: "example-token",
 			RegistrationEpoch: 3,
+		},
+		p + "stream_open_request_job.json": &nexusv1.RemoteDevicePeerStreamOpenRequest{
+			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", VmNodeId: "node-b",
+			BridgeToken: "example-token", RegistrationEpoch: 3,
 		},
 		p + "stream_open_response.json":         &nexusv1.RemoteDevicePeerStreamOpenResponse{Ok: true, StreamId: 1},
 		p + "stream_open_response_refused.json": &nexusv1.RemoteDevicePeerStreamOpenResponse{Error: stale},
@@ -338,6 +350,30 @@ func TestRemoteDevicePeerAttachFields(t *testing.T) {
 	}
 	if g := strings.Join(got, " "); g != want {
 		t.Errorf("got fields %q, want %q", g, want)
+	}
+}
+
+// The certificate of an attach proves one node only, so the caller's origin is the
+// target node.
+func TestRemoteDevicePeerAttachOrigin(t *testing.T) {
+	samples := remoteDevicePeerSamples()
+	for _, name := range []string{"attach_request_vm", "attach_request_job"} {
+		msg := samples["nexus/v1/remote_device_peer_"+name+".json"].(*nexusv1.PeerAttachRemoteDeviceRequest)
+		if got := msg.GetCaller().GetOriginNodeId(); got == "" || got != msg.TargetNodeId {
+			t.Errorf("%s: origin %q, want target node %q", name, got, msg.TargetNodeId)
+		}
+	}
+}
+
+// A pending reservation lets a node bind but does not read as committed, also from
+// a body without the field.
+func TestRemoteDevicePeerPendingIsNotCommitted(t *testing.T) {
+	var msg nexusv1.ConfirmRemoteDevicePeerLeaseResponse
+	if err := wire.Unmarshal([]byte(`{"active":true,"registration_epoch":"3"}`), &msg); err != nil {
+		t.Fatal(err)
+	}
+	if !msg.Active || msg.Committed {
+		t.Errorf("got active %v and committed %v, want only active", msg.Active, msg.Committed)
 	}
 }
 
