@@ -434,6 +434,9 @@ func TestProvisioningVectors(t *testing.T) {
 		"lead-set-needs-project-id", "lead-clear-needs-clear-all", "lead-revision-advances-on-empty-move",
 		"lead-cleanup-same-run", "lead-cleanup-kept-after-edit", "lead-removed-changes-etag",
 		"lead-directory-unavailable",
+		// Agents as actors (wi_2a67c26d).
+		"agent-issuer-wrong-kind", "agent-issuer-spoofed", "agent-issuer-unauthorized-delegator",
+		"agent-credential-restrictions-refused", "agent-identity-not-inferred", "agent-issuer-no-fallback",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
@@ -466,6 +469,7 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			}
 		} else if s.RequestType != "" {
 			m := decodeStrict(t, s.RequestType, s.Request)
+			checkActor(t, i, m, s.Expect.ResponseType, s.Expect.Response)
 			if ok {
 				checkComplete(t, m)
 			}
@@ -497,6 +501,40 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 		}
 	default:
 		t.Errorf("step %d: unknown kind %q", i, s.Kind)
+	}
+}
+
+// agentIssuer is WorkflowActionContext.actor_issuer of every agent.
+const agentIssuer = "urn:workfort:hive:agents"
+
+// checkActor checks that the issuer for agents goes with agents only, and that a
+// call that breaks this is refused with DELEGATION_DENIED.
+func checkActor(t *testing.T, i int, m proto.Message, responseType string, response json.RawMessage) {
+	t.Helper()
+	var matches bool
+	switch r := m.(type) {
+	case interface {
+		GetContext() *commonv1.WorkflowActionContext
+	}:
+		isAgent := r.GetContext().GetActorKind() == commonv1.ActingPrincipalKind_ACTING_PRINCIPAL_KIND_AGENT
+		matches = isAgent == (r.GetContext().GetActorIssuer() == agentIssuer)
+	case interface {
+		GetContext() *commonv1.DelegatedExecutionContext
+	}:
+		matches = r.GetContext().GetActorIssuer() != agentIssuer
+	case interface {
+		GetContext() *commonv1.DelegatedPreviewContext
+	}:
+		matches = r.GetContext().GetActorIssuer() != agentIssuer
+	default:
+		return
+	}
+	if matches {
+		return
+	}
+	refusal, is := decodeStrict(t, responseType, response).(*commonv1.ProvisioningError)
+	if !is || refusal.GetCode() != commonv1.ProvisioningErrorCode_PROVISIONING_ERROR_CODE_DELEGATION_DENIED {
+		t.Errorf("step %d: kind and issuer of the actor don't match, but it isn't refused with DELEGATION_DENIED", i)
 	}
 }
 

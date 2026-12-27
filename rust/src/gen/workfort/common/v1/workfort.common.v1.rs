@@ -246,14 +246,50 @@ pub struct DelegatedExecutionContext {
 /// is the actor itself, not the person who set the project up or gave the
 /// consent. The receiving service checks actor_kind against what it knows of the
 /// principal, so an agent can't pass as a person.
+///
+/// Kind and issuer go together:
+///
+///    ACTING_PRINCIPAL_KIND_HUMAN  actor_issuer and actor_subject are the exact
+///                                 verified "iss" and "sub" of the person's OIDC
+///                                 token.
+///    ACTING_PRINCIPAL_KIND_AGENT  actor_issuer is "urn:workfort:hive:agents" and
+///                                 actor_subject is the exact Hive agent ID.
+///
+/// "urn:workfort:hive:agents" stands for the agents of the Hive of this fort. It
+/// is the same whether the agent signed in with an mTLS client certificate or
+/// with a key that is bound to it, so a change of credential doesn't change the
+/// actor or its replay keys. It is a fixed value of this contract and never an
+/// OIDC claim: a token with it as "iss" is refused. The other two contexts name a
+/// person and never have it.
+///
+/// The calling service takes the agent ID only from the certificate or
+/// agent-bound key that it verified. It never infers an agent from the spelling of
+/// a login, a person's API key, the issuer text of a certificate, or a field that
+/// the client sent. It also enforces every restriction of that credential, for
+/// example the scopes of a key. This context doesn't carry them, so if the caller
+/// can't keep one across the call, it refuses the action and doesn't call.
+///
+/// The receiving service accepts "urn:workfort:hive:agents" only from a caller of
+/// the same fort that may delegate the operation. It looks up the agent in that
+/// fort's Hive: it must exist, be enabled, and have the project assignment that the
+/// action needs now. The kind stays part of the principal in the policy check.
+/// Any other pair of kind and issuer, an unknown agent, and a caller from another
+/// fort are refused with DELEGATION_DENIED (403).
+///
+/// There is no fallback between versions. A receiver never accepts an agent with
+/// an OIDC issuer, and a caller that is refused never sends the action again with
+/// another issuer or kind.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WorkflowActionContext {
-    /// Issuer of the actor's identity.
+    /// Issuer of the actor's identity, compared exactly. For an agent always
+    /// "urn:workfort:hive:agents"; for a person the "iss" of their verified token.
     #[prost(string, tag="1")]
     pub actor_issuer: ::prost::alloc::string::String,
-    /// Opaque subject at that issuer.
+    /// Opaque subject at that issuer. For an agent the exact Hive agent ID; for a
+    /// person the "sub" of their verified token.
     #[prost(string, tag="2")]
     pub actor_subject: ::prost::alloc::string::String,
+    /// Must match actor_issuer.
     #[prost(enumeration="ActingPrincipalKind", tag="3")]
     pub actor_kind: i32,
     /// Hive team ID.

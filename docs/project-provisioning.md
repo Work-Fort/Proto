@@ -35,6 +35,32 @@ contract. This page says where to find what, and how to test against it.
 | Plans, runs, policies, new teams, import sources, grants | None: the person is signed in directly | No |
 | Take the rights to publish out of a grant | None: `RevokeForgePublicationRequest` names the person and the instance | No |
 
+## Who acts: people and agents
+
+`WorkflowActionContext` names a person or an agent. The rules are in
+[`common/v1/delegation.proto`](../proto/workfort/common/v1/delegation.proto).
+
+| Actor | `actor_kind` | `actor_issuer` | `actor_subject` |
+| --- | --- | --- | --- |
+| Person | `ACTING_PRINCIPAL_KIND_HUMAN` | Exact verified OIDC `iss` | Exact verified OIDC `sub` |
+| Agent of this fort's Hive | `ACTING_PRINCIPAL_KIND_AGENT` | `urn:workfort:hive:agents` | Exact Hive agent ID |
+
+- **One value for agents:** the same for an mTLS client certificate and for a key
+  bound to the agent. It is local to the fort, never an OIDC claim, and works
+  without an OIDC provider.
+- **The caller (Flow)** takes the agent ID only from the credential it verified,
+  never from the spelling of a login, a person's API key, the issuer text of a
+  certificate or a field the client sent.
+- **Restricted credentials:** the context doesn't carry the restrictions of a
+  credential, for example the scopes of a key. The caller enforces them. If it
+  can't keep one across the call, it refuses the action and doesn't call.
+- **The receiver** accepts the value only from a caller of the same fort that may
+  delegate, and looks up in that fort's Hive that the agent is enabled and has the
+  project assignment now. Any other pair of kind and issuer is
+  `DELEGATION_DENIED`.
+- **Mixed versions:** no fallback. An agent with an OIDC issuer is refused, and a
+  refused caller doesn't try another issuer or kind.
+
 ## New routes, not new fields
 
 An older service ignores a field it doesn't know. With a context added to

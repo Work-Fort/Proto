@@ -870,7 +870,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -906,7 +906,8 @@
             },
             "effects": [
               "The audit log has lead-1 as the actor, not person-1 who gave the consent.",
-              "No plan, run or step is needed."
+              "No plan, run or step is needed.",
+              "The context is the same whether lead-1 signed in to Flow with its certificate or with its own key."
             ]
           }
         }
@@ -1585,7 +1586,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2118,7 +2119,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2173,7 +2174,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2238,7 +2239,7 @@
           "request_type": "workfort.combine.v1.CreateUpstreamPullRequestRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2321,7 +2322,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2378,7 +2379,7 @@
           "request_type": "workfort.combine.v1.CreateUpstreamPullRequestRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2438,7 +2439,7 @@
           "request_type": "workfort.combine.v1.CreateUpstreamPullRequestRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2493,7 +2494,7 @@
           "request_type": "workfort.combine.v1.CreateUpstreamPullRequestRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2676,7 +2677,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2746,7 +2747,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
               "team_id": "team-a",
@@ -2856,7 +2857,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -2964,7 +2965,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -3074,7 +3075,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -5936,7 +5937,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -5989,7 +5990,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6041,7 +6042,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6084,7 +6085,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6291,7 +6292,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6344,7 +6345,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6397,7 +6398,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6435,7 +6436,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6489,7 +6490,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6553,7 +6554,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -6609,7 +6610,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "lead-1",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8045,7 +8046,7 @@
           "request_type": "workfort.combine.v1.WorkflowMergeRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "comet-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8099,7 +8100,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8146,7 +8147,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8262,7 +8263,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8308,7 +8309,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8411,7 +8412,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -8457,7 +8458,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -9167,7 +9168,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -9258,7 +9259,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -9345,7 +9346,7 @@
           "request_type": "workfort.combine.v1.PublishForkBranchRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -9391,7 +9392,7 @@
           "request_type": "workfort.combine.v1.GetForgeOperationRequest",
           "request": {
             "context": {
-              "actor_issuer": "https://id.example.test",
+              "actor_issuer": "urn:workfort:hive:agents",
               "actor_subject": "orbit-lead",
               "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
               "team_id": "team-a",
@@ -9423,6 +9424,618 @@
             "effects": [
               "Nothing was pushed. The cached dir-2 is not used, though it has orbit-lead.",
               "A retry asks Hive again before it pushes."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-issuer-wrong-kind",
+      "title": "Kind and issuer of an actor have to match",
+      "services": [
+        "combine"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge.",
+        "person-1 is a person at https://id.example.test who may merge."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-1",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-1",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The agents' issuer never stands for a person."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "person-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-2",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-2",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged, though person-1 may merge as a person."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-3",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-3",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The ID of an agent at a person's issuer is not that agent."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-issuer-spoofed",
+      "title": "Only the exact issuer for agents names an agent",
+      "services": [
+        "combine"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-1",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-1",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The OIDC issuer isn't accepted for an agent, not even from an older caller."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "CN=Example Fort CA",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-2",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-2",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The name of a certificate authority is no issuer of agents."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://agents.example.test",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-3",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-3",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. An issuer that a client chose is not trusted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:Agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-4",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-4",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The issuer is compared exactly, without folding case."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-issuer-unauthorized-delegator",
+      "title": "The issuer for agents counts only from a delegator of the same fort",
+      "services": [
+        "combine"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge.",
+        "service-flow of this fort may delegate merges. service-other may not.",
+        "Another fort has its own service-flow, and an agent lead-9 that this fort's Hive doesn't know."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-flow of another fort",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-1",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-1",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. The other fort's agents have the same issuer, but its services can't delegate here."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-other, an administrator",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-2",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-2",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. An administrator role doesn't count as the permission to delegate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lead-1",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-3",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-3",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. An agent can't delegate to itself by sending a context."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-9",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-4",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-4",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Nothing was merged. Combine looks for the agent only in this fort's Hive."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-credential-restrictions-refused",
+      "title": "A restricted key never becomes the full rights of its agent",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge.",
+        "key-read is bound to lead-1 and allows only reading.",
+        "key-limited is bound to lead-1 and may merge, but has a restriction that Flow can't enforce for a merge in Combine."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "lead-1, with key-read",
+          "route": "POST /v1/items/wi-1/transition",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.Problem",
+            "response": {
+              "status": 403,
+              "detail": "This key doesn't allow a merge.",
+              "code": "credential_restricted"
+            },
+            "effects": [
+              "Flow doesn't call Combine, though lead-1 itself may merge."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lead-1, with key-limited",
+          "route": "POST /v1/items/wi-1/transition",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.Problem",
+            "response": {
+              "status": 403,
+              "detail": "A restriction of this key can't be kept for this action.",
+              "code": "credential_restricted"
+            },
+            "effects": [
+              "Flow doesn't call Combine. It never drops the restriction and goes on."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-identity-not-inferred",
+      "title": "An agent is known only by its own credential",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge.",
+        "person-2 is a person without the right to merge. Their login is spelled lead-1.",
+        "A certificate that isn't bound to an agent has lead-1 in the name of its issuer."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-2, with a personal API key",
+          "route": "POST /v1/items/wi-1/transition",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.Problem",
+            "response": {
+              "status": 403,
+              "detail": "You may not merge here.",
+              "code": "missing_right"
+            },
+            "effects": [
+              "Flow doesn't call Combine with lead-1 as the actor.",
+              "lead-1 in actor_agent_id or another field of the request changes nothing."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "the holder of that certificate",
+          "route": "POST /v1/items/wi-1/transition",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.Problem",
+            "response": {
+              "status": 403,
+              "detail": "You may not merge here.",
+              "code": "missing_right"
+            },
+            "effects": [
+              "Flow doesn't call Combine. The issuer text of a certificate names no agent."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-issuer-no-fallback",
+      "title": "A refused agent isn't sent again as somebody else",
+      "services": [
+        "flow"
+      ],
+      "given": [
+        "Repository 102 has MERGE_POLICY_LEAD_APPROVES, revision 2. Pull request 7 is reviewed and its checks passed.",
+        "lead-1 is an enabled agent in this fort's Hive and a Lead of the project. It may merge.",
+        "This Combine is older and doesn't know the issuer for agents."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/workflow-actions/merge",
+          "request_type": "workfort.combine.v1.WorkflowMergeRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "urn:workfort:hive:agents",
+              "actor_subject": "lead-1",
+              "actor_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+              "team_id": "team-a",
+              "instance_id": "ins-1",
+              "work_item_id": "wi-1",
+              "action_id": "act-merge-1",
+              "target": {
+                "provider": "combine",
+                "repo_id": "102",
+                "base_ref": "main",
+                "expected_head_sha": "1111111111111111111111111111111111111111",
+                "pr_number": "7"
+              },
+              "policy_revision": "2"
+            },
+            "idempotency_key": "k-merge-1",
+            "repo_id": "102",
+            "merge_method": "squash"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "The action fails, and Flow shows that it was refused.",
+              "Flow doesn't send it again with an OIDC issuer, as a person, with its own rights, or on a route without a context."
             ]
           }
         }
