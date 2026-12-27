@@ -407,6 +407,11 @@ func (x *ChatUser) GetAutocompleteHidden() bool {
 // SendMessageRequest its metadata is text, and it has no mentions and no
 // idempotency key. Of SendMessageResponse the reply has id, seq, channel and
 // unreadable_mentions, and the custom emojis and sticker.
+//
+// The reply has no body. Its custom_emoji_spans apply to the body as stored,
+// which Sharkfin may have changed, moving the offsets. Render them against
+// NewMessage.body or the message from history, never against the text that was
+// sent.
 type SocketSendMessageRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Channel string                 `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`

@@ -166,6 +166,11 @@ message ChatUser {
 // SendMessageRequest its metadata is text, and it has no mentions and no
 // idempotency key. Of SendMessageResponse the reply has id, seq, channel and
 // unreadable_mentions, and the custom emojis and sticker.
+//
+// The reply has no body. Its custom_emoji_spans apply to the body as stored,
+// which Sharkfin may have changed, moving the offsets. Render them against
+// NewMessage.body or the message from history, never against the text that was
+// sent.
 message SocketSendMessageRequest {
   string channel = 1;
   // GFM Markdown. Required unless there are attachments.

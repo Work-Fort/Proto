@@ -224,6 +224,11 @@ export const ChatUserSchema: GenMessage<ChatUser> = /*@__PURE__*/
  * idempotency key. Of SendMessageResponse the reply has id, seq, channel and
  * unreadable_mentions, and the custom emojis and sticker.
  *
+ * The reply has no body. Its custom_emoji_spans apply to the body as stored,
+ * which Sharkfin may have changed, moving the offsets. Render them against
+ * NewMessage.body or the message from history, never against the text that was
+ * sent.
+ *
  * @generated from message workfort.sharkfin.v1.SocketSendMessageRequest
  */
 export type SocketSendMessageRequest = Message<"workfort.sharkfin.v1.SocketSendMessageRequest"> & {

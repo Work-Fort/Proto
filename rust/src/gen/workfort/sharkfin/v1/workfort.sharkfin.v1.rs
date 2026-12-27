@@ -701,8 +701,9 @@ pub struct CustomMediaRef {
 /// Offsets count Unicode code points from 0 (Go runes, JavaScript
 /// Array.from(body)), not bytes, UTF-16 units or graphemes. They are half-open,
 /// [start, end), and apply to the exact stored GFM source, which is never
-/// normalized. In "🚀é :wave:" with a decomposed é (e + U+0301) the span of :wave:
-/// is [4, 10).
+/// normalized. In "🚀e\u0301 :wave:", where \u0301 is the escaped combining acute
+/// accent (U+0301), so e and accent are two code points, the span of :wave: is
+/// [4, 10).
 ///
 /// Spans are sorted by start, don't overlap and lie within the body. Each covers
 /// exactly :name:, colons included, in plain text: not in a code block, inline
@@ -3659,6 +3660,11 @@ pub struct ChatUser {
 /// SendMessageRequest its metadata is text, and it has no mentions and no
 /// idempotency key. Of SendMessageResponse the reply has id, seq, channel and
 /// unreadable_mentions, and the custom emojis and sticker.
+///
+/// The reply has no body. Its custom_emoji_spans apply to the body as stored,
+/// which Sharkfin may have changed, moving the offsets. Render them against
+/// NewMessage.body or the message from history, never against the text that was
+/// sent.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SocketSendMessageRequest {
     #[prost(string, tag="1")]
