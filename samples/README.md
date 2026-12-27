@@ -315,9 +315,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/virtual_network.json` | `workfort.nexus.v1.VirtualNetwork` (`GET /v1/networks/{id}`: with a port range rule) |
 | `nexus/v1/image_task.json` | `workfort.nexus.v1.ImageTask` (`GET /v1/images/tasks/{id}`: a finished sync from another node) |
 | `allot/v1/list_pools_response_estimated.json` | `workfort.allot.v1.ListPoolsResponse` (`GET /v1/pools`: a recommended pool with the provider's percentages, and one estimated from a token cap) |
-| `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (`POST /v1/holds` from a delegate naming the person) |
+| `flow/v1/create_hold_request_delegated.json` | `workfort.flow.v1.CreateHoldRequest` (legacy `POST /v1/holds` from a delegate; a Flow with the `/v1/delegated` routes refuses it) |
+| `flow/v1/delegated_create_hold_request.json` | `workfort.flow.v1.DelegatedCreateHoldRequest` (`POST /v1/delegated/holds`) |
+| `flow/v1/delegated_release_hold_request.json` | `workfort.flow.v1.DelegatedReleaseHoldRequest` (`POST /v1/delegated/holds/{hold_id}/release`) |
 | `flow/v1/hold_paused_unconfirmed.json` | `workfort.flow.v1.Hold` (worker; Nexus paused, runner unconfirmed) |
 | `flow/v1/hold_released.json` | `workfort.flow.v1.Hold` (agent; released) |
+| `flow/v1/hold_released_delegated.json` | `workfort.flow.v1.Hold` (held and released through a delegate by people of two issuers) |
 | `flow/v1/release_hold_request.json` | `workfort.flow.v1.ReleaseHoldRequest` (`POST /v1/holds/{hold_id}/release`) |
 | `flow/v1/active_hold_response.json` | `workfort.flow.v1.ActiveHoldResponse` (open hold) |
 | `flow/v1/active_hold_response_none.json` | `workfort.flow.v1.ActiveHoldResponse` (no hold: `active: false`, never 404) |

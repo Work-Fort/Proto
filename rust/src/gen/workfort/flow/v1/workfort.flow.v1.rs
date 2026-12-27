@@ -383,6 +383,30 @@ pub struct WorkItemGate {
 //                                       "active": false when there is none)
 //    POST /v1/holds/{hold_id}/release   ReleaseHoldRequest -> Hold, or 409
 //                                       HoldConflict when generation is stale
+//    POST /v1/delegated/holds           DelegatedCreateHoldRequest -> Hold (201
+//                                       or 200, as for POST /v1/holds)
+//    POST /v1/delegated/holds/{hold_id}/release
+//                                       DelegatedReleaseHoldRequest -> Hold, or
+//                                       409 HoldConflict when generation is stale
+//
+// A person calls the first two POST routes directly. A service that acts for a
+// person (a delegate, for example Sharkfin) uses only the /v1/delegated routes,
+// which name the person by verified issuer and subject. Flow checks the
+// service's own right to delegate that operation and the person's own right to
+// do it, on retries too. The GET routes give no right to hold or release.
+//
+// Refusals of the /v1/delegated routes, with a workfort.common.v1.Problem body
+// unless noted. None of them changes a hold:
+//    400  a required field is missing, or hold_id differs from the path
+//    403  the service may not delegate the operation, or the actor is not
+//         exactly one person of a trusted issuer who may do it
+//    409  stale generation or already released (HoldConflict)
+//
+// There is no fallback between versions. An older Flow has no /v1/delegated
+// routes and answers 404 or 405; the delegate then fails and never sends the
+// request again to /v1/holds with the legacy actor. A Flow that has them refuses
+// delegated holds and releases on the legacy routes, and over MCP.
+//
 // Events (Standard Webhooks): HoldEvent as "hold.<state>", for example
 // "hold.accepted", "hold.holding", "hold.quiesced", "hold.partial",
 // "hold.paused_unconfirmed", "hold.released".
@@ -410,7 +434,9 @@ pub struct Hold {
     /// "released".
     #[prost(string, tag="4")]
     pub state: ::prost::alloc::string::String,
-    /// Person who asked for the hold.
+    /// Person who asked for the hold. For a hold from POST /v1/delegated/holds,
+    /// subject and issuer are the verified pair of DelegatedCreateHoldRequest.actor,
+    /// unchanged. Older records have no issuer and never get a guessed one.
     #[prost(message, optional, tag="5")]
     pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
     /// Service that acted for the actor (for example Sharkfin), when delegated.
@@ -432,7 +458,9 @@ pub struct Hold {
     /// Set once released.
     #[prost(message, optional, tag="11")]
     pub released_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// Person who released it (and the delegate, if any).
+    /// Person who released it (and the delegate, if any). After a delegated
+    /// release, subject and issuer are the verified pair of
+    /// DelegatedReleaseHoldRequest.actor, as for actor.
     #[prost(message, optional, tag="12")]
     pub released_by: ::core::option::Option<super::super::common::v1::ActorRef>,
     #[prost(message, optional, tag="13")]
@@ -483,9 +511,9 @@ pub struct HoldDelivery {
     #[prost(uint32, optional, tag="4")]
     pub vm_hold_generation: ::core::option::Option<u32>,
 }
-/// CreateHoldRequest is the body of POST /v1/holds. Only people may hold;
-/// agent and service identities are refused, except a delegate service that
-/// names the person in actor (that person's own permission is checked too).
+/// CreateHoldRequest is the body of POST /v1/holds, for people who call Flow
+/// directly. Agent and service identities are refused. A service that acts for a
+/// person sends DelegatedCreateHoldRequest instead.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateHoldRequest {
     /// "agent" or "worker".
@@ -495,20 +523,83 @@ pub struct CreateHoldRequest {
     pub target_id: ::prost::alloc::string::String,
     #[prost(string, tag="3")]
     pub reason: ::prost::alloc::string::String,
-    /// The person a delegate service acts for. Only accepted from a delegate.
+    /// Legacy delegation; leave it unset. An ActorRef doesn't prove who the person
+    /// is, so a delegate must use POST /v1/delegated/holds. A Flow that has that
+    /// route refuses delegated holds here and over MCP.
     #[prost(message, optional, tag="4")]
     pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
 }
-/// ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release. Only
-/// people (or a delegate naming one) may release.
+/// ReleaseHoldRequest is the body of POST /v1/holds/{hold_id}/release, for people
+/// who call Flow directly. A service that acts for a person sends
+/// DelegatedReleaseHoldRequest instead.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseHoldRequest {
     /// The hold's current generation. Any other value is refused with 409.
     #[prost(uint32, tag="1")]
     pub generation: u32,
-    /// The person a delegate service acts for. Only accepted from a delegate.
+    /// Legacy delegation; leave it unset. A delegate must use
+    /// POST /v1/delegated/holds/{hold_id}/release. A Flow that has that route
+    /// refuses delegated releases here and over MCP.
     #[prost(message, optional, tag="2")]
     pub actor: ::core::option::Option<super::super::common::v1::ActorRef>,
+}
+/// DelegatedHoldActor is the person a delegate service acts for, exactly as the
+/// service verified them. Both fields are required, and it is always a person,
+/// never an agent or a service. It has no username, local ID or ActorRef on
+/// purpose: none of them proves who the person is.
+///
+/// Flow resolves the pair to exactly one person and checks that person's current
+/// rights. It refuses an issuer that it doesn't trust, and a pair that matches
+/// nobody or more than one person. It never looks up a subject without its
+/// issuer: two issuers may have the same subject for different people.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedHoldActor {
+    /// Exact "iss" of the person's verified OIDC token, compared character by
+    /// character (a trailing slash counts). It may be the primary issuer or any
+    /// additional one that Flow trusts. Refused when empty, so a sign-in without an
+    /// issuer (Passport) can't be delegated, and when it is
+    /// "urn:workfort:hive:agents", which stands for the agents of a fort.
+    #[prost(string, tag="1")]
+    pub issuer: ::prost::alloc::string::String,
+    /// Exact raw "sub" at that issuer. The service keeps it from the verified token,
+    /// before it adds any prefix or namespace of its own, and never rebuilds it by
+    /// removing one.
+    #[prost(string, tag="2")]
+    pub subject: ::prost::alloc::string::String,
+}
+/// DelegatedCreateHoldRequest is the body of POST /v1/delegated/holds, sent by a
+/// service that acts for a person.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedCreateHoldRequest {
+    /// "agent" or "worker". Required.
+    #[prost(string, tag="1")]
+    pub target_kind: ::prost::alloc::string::String,
+    /// Exact ID of that agent or worker, never a name. Required.
+    #[prost(string, tag="2")]
+    pub target_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+    /// The person who asked for the hold. Required.
+    #[prost(message, optional, tag="4")]
+    pub actor: ::core::option::Option<DelegatedHoldActor>,
+}
+/// DelegatedReleaseHoldRequest is the body of
+/// POST /v1/delegated/holds/{hold_id}/release, sent by a service that acts for a
+/// person. Flow takes the target from the stored hold.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedReleaseHoldRequest {
+    /// The stored hold's ID. Required, and must be the one in the path: any other
+    /// value is refused with 400 and releases neither hold.
+    #[prost(string, tag="1")]
+    pub hold_id: ::prost::alloc::string::String,
+    /// The hold's current generation. Required. Any other value is refused with
+    /// 409. A JSON number.
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+    /// The person who releases it, who may differ from the one who asked for the
+    /// hold. Required.
+    #[prost(message, optional, tag="3")]
+    pub actor: ::core::option::Option<DelegatedHoldActor>,
 }
 /// ActiveHoldResponse answers GET /v1/holds?target=<kind>:<id>&active=true.
 /// It is never a 404: without an open hold, active is false and hold unset.

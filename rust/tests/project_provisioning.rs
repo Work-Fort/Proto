@@ -1,5 +1,5 @@
-//! The vectors of the project provisioning contract
-//! (contract-tests/project_provisioning.json), read as the types they name.
+//! The contract vectors (contract-tests/project_provisioning.json and
+//! delegated_holds.json), read as the types they name.
 
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
@@ -31,19 +31,16 @@ fn check_named(name: &str, body: &Value) {
     check_as!(name.replace("CSR", "Csr").as_str(), body, {
         combine: ApiError, CancelImportRequest, CancelImportResponse, ConditionalDeleteRepoRequest, CreateForgeGrantRequest, CreateForgeGrantResponse, CreateImportSourceRequest, CreateImportSourceResponse, CreateUpstreamPullRequestRequest, CreateUpstreamPullRequestResponse, DeleteImportSourceResponse, GetForgeOperationRequest, GetForgeOperationResponse, GetImportRequest, GetImportResponse, MergePullRequestRequest, MergeUpstreamPullRequestRequest, PreviewRepoProvisioningRequest, PreviewRepoProvisioningResponse, ProvisionRepoRequest, ProvisionRepoResponse, PublishForkBranchRequest, PublishForkBranchResponse, ResumeImportRequest, ResumeImportResponse, RevokeForgePublicationRequest, RevokeForgePublicationResponse, StartImportRequest, StartImportResponse, UpstreamEvent, WorkflowMergeRequest, WorkflowMergeResponse;
         common: Problem, ProvisioningError;
-        flow: ConfirmProjectStepRequest, ConfirmProjectStepResponse, GetProjectProvisioningResponse, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
+        flow: ConfirmProjectStepRequest, ConfirmProjectStepResponse, CreateHoldRequest, DelegatedCreateHoldRequest, DelegatedReleaseHoldRequest, GetProjectProvisioningResponse, Hold, HoldConflict, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, ReleaseHoldRequest, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
         hive: ConditionalDeleteAgentRequest, ConditionalDeleteAgentResponse, ConditionalDeleteProjectRequest, ConditionalDeleteProjectResponse, GetAgentEnrollmentRequest, GetAgentEnrollmentResponse, PreviewProjectProvisioningRequest, PreviewProjectProvisioningResponse, ProjectLeadsResponse, ProvisionAgentRequest, ProvisionAgentResponse, ProvisionAgentRuntimeRequest, ProvisionProjectRequest, ProvisionProjectResponse, ProvisionTeamRequest, ProvisionTeamResponse, RenewAgentCertificateRequest, SetProjectLeadsRequest, SignAgentEnrollmentCsrRequest, SignAgentEnrollmentCsrResponse, TeamDirectory;
         nexus: ConditionalDeleteDriveRequest, EnrollDriveCredentialRequest;
         sharkfin: ConditionalArchiveChannelRequest, ConditionalArchiveChannelResponse, PreviewChannelProvisioningRequest, PreviewChannelProvisioningResponse, ProvisionChannelRequest, ProvisionChannelResponse;
     });
 }
 
-#[test]
-fn vectors() {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../contract-tests/project_provisioning.json"
-    );
+/// Checks every body of a file and returns how many there are.
+fn check_file(file: &str) -> usize {
+    let path = format!("{}/../contract-tests/{file}", env!("CARGO_MANIFEST_DIR"));
     let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let mut bodies = 0;
     for vector in doc["vectors"].as_array().unwrap() {
@@ -66,5 +63,17 @@ fn vectors() {
             }
         }
     }
+    bodies
+}
+
+#[test]
+fn vectors() {
+    let bodies = check_file("project_provisioning.json");
     assert!(bodies > 100, "only {bodies} bodies");
+}
+
+#[test]
+fn delegated_hold_vectors() {
+    let bodies = check_file("delegated_holds.json");
+    assert!(bodies > 40, "only {bodies} bodies");
 }

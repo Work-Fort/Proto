@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/refs.proto.
  */
 export const file_workfort_common_v1_refs: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9jb21tb24vdjEvcmVmcy5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIkcKCEFjdG9yUmVmEgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHc3ViamVjdBgEIAEoCSJJCghBZ2VudFJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhIKCnByb2plY3RfaWQYAyABKAkSDwoHcm9sZV9pZBgEIAEoCSI3CgpQcm9qZWN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHdGVhbV9pZBgDIAEoCSJBCgdSZXBvUmVmEgwKBG5hbWUYASABKAkSEAoIdXBzdHJlYW0YAiABKAkSFgoOZGVmYXVsdF9icmFuY2gYAyABKAkiNQoJQ29tbWl0UmVmEgsKA3NoYRgBIAEoCRIOCgZicmFuY2gYAiABKAkSCwoDdGFnGAMgASgJIiEKElJlc29sdmVSZWZzUmVxdWVzdBILCgNpZHMYASADKAkiogEKE1Jlc29sdmVSZWZzUmVzcG9uc2USPwoEcmVmcxgBIAMoCzIxLndvcmtmb3J0LmNvbW1vbi52MS5SZXNvbHZlUmVmc1Jlc3BvbnNlLlJlZnNFbnRyeRpKCglSZWZzRW50cnkSCwoDa2V5GAEgASgJEiwKBXZhbHVlGAIgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkVudGl0eVJlZjoCOAEikwEKCUVudGl0eVJlZhIKCgJpZBgBIAEoCRIMCgRraW5kGAIgASgJEg0KBXRpdGxlGAMgASgJEgsKA3VybBgEIAEoCRIOCgZzdGF0dXMYBSABKAkSEAoIc3VidGl0bGUYBiABKAkSDAoEdG9uZRgHIAEoCRIUCgdkaWFncmFtGAggASgJSACIAQFCCgoIX2RpYWdyYW1CP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbW1vbi92MTtjb21tb252MWIGcHJvdG8z");
+  fileDesc("Ch13b3JrZm9ydC9jb21tb24vdjEvcmVmcy5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxImcKCEFjdG9yUmVmEgoKAmlkGAEgASgJEhAKCHVzZXJuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHc3ViamVjdBgEIAEoCRITCgZpc3N1ZXIYBSABKAlIAIgBAUIJCgdfaXNzdWVyIkkKCEFnZW50UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEgoKcHJvamVjdF9pZBgDIAEoCRIPCgdyb2xlX2lkGAQgASgJIjcKClByb2plY3RSZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgd0ZWFtX2lkGAMgASgJIkEKB1JlcG9SZWYSDAoEbmFtZRgBIAEoCRIQCgh1cHN0cmVhbRgCIAEoCRIWCg5kZWZhdWx0X2JyYW5jaBgDIAEoCSI1CglDb21taXRSZWYSCwoDc2hhGAEgASgJEg4KBmJyYW5jaBgCIAEoCRILCgN0YWcYAyABKAkiIQoSUmVzb2x2ZVJlZnNSZXF1ZXN0EgsKA2lkcxgBIAMoCSKiAQoTUmVzb2x2ZVJlZnNSZXNwb25zZRI/CgRyZWZzGAEgAygLMjEud29ya2ZvcnQuY29tbW9uLnYxLlJlc29sdmVSZWZzUmVzcG9uc2UuUmVmc0VudHJ5GkoKCVJlZnNFbnRyeRILCgNrZXkYASABKAkSLAoFdmFsdWUYAiABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRW50aXR5UmVmOgI4ASKTAQoJRW50aXR5UmVmEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDQoFdGl0bGUYAyABKAkSCwoDdXJsGAQgASgJEg4KBnN0YXR1cxgFIAEoCRIQCghzdWJ0aXRsZRgGIAEoCRIMCgR0b25lGAcgASgJEhQKB2RpYWdyYW0YCCABKAlIAIgBAUIKCghfZGlhZ3JhbUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM");
 
 /**
  * ActorRef identifies who performed an action (a person, an agent or a
@@ -42,6 +42,17 @@ export type ActorRef = Message<"workfort.common.v1.ActorRef"> & {
    * @generated from field: string subject = 4;
    */
   subject: string;
+
+  /**
+   * Exact verified OIDC "iss" that subject belongs to. Provenance only: it says
+   * who a record is about. Unset when the writer didn't verify it, as in every
+   * record from before this field; never fill it in later with a guess. No
+   * service accepts an ActorRef in a request as delegated authority, with or
+   * without an issuer.
+   *
+   * @generated from field: optional string issuer = 5;
+   */
+  issuer?: string | undefined;
 };
 
 /**

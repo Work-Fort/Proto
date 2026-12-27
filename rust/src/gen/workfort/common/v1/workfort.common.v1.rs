@@ -1045,6 +1045,13 @@ pub struct ActorRef {
     /// Identity-provider subject.
     #[prost(string, tag="4")]
     pub subject: ::prost::alloc::string::String,
+    /// Exact verified OIDC "iss" that subject belongs to. Provenance only: it says
+    /// who a record is about. Unset when the writer didn't verify it, as in every
+    /// record from before this field; never fill it in later with a guess. No
+    /// service accepts an ActorRef in a request as delegated authority, with or
+    /// without an issuer.
+    #[prost(string, optional, tag="5")]
+    pub issuer: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// AgentRef identifies an agent (Hive).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

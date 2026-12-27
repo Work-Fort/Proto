@@ -306,9 +306,10 @@ type contractStep struct {
 	Effects []string `json:"effects"`
 }
 
-func loadContractVectors(t *testing.T) []contractVector {
+// loadContractVectors reads a file of contract-tests.
+func loadContractVectors(t *testing.T, file string) []contractVector {
 	t.Helper()
-	f, err := os.Open("../contract-tests/project_provisioning.json")
+	f, err := os.Open("../contract-tests/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -380,7 +381,7 @@ func TestProvisioningVectors(t *testing.T) {
 		t.Errorf("%d codes have a status, want %d", got, want)
 	}
 	seen := map[string]bool{}
-	for _, v := range loadContractVectors(t) {
+	for _, v := range loadContractVectors(t, "project_provisioning.json") {
 		if seen[v.ID] {
 			t.Errorf("%s is there twice", v.ID)
 		}
@@ -496,7 +497,7 @@ func checkContractStep(t *testing.T, i int, s contractStep) {
 			if want := provisioningStatus[e.Code]; want != s.Expect.HTTPStatus {
 				t.Errorf("step %d: %s has status %d, want %d", i, e.Code, s.Expect.HTTPStatus, want)
 			}
-		} else if ok == (s.Expect.ResponseType == "workfort.combine.v1.ApiError" || s.Expect.ResponseType == "workfort.common.v1.Problem") {
+		} else if ok == (s.Expect.ResponseType == "workfort.combine.v1.ApiError" || s.Expect.ResponseType == "workfort.common.v1.Problem" || s.Expect.ResponseType == "workfort.flow.v1.HoldConflict") {
 			t.Errorf("step %d: %s with status %d", i, s.Expect.ResponseType, s.Expect.HTTPStatus)
 		}
 	default:

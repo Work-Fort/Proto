@@ -93,6 +93,9 @@ impl serde::Serialize for ActorRef {
         if !self.subject.is_empty() {
             len += 1;
         }
+        if self.issuer.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.common.v1.ActorRef", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -105,6 +108,9 @@ impl serde::Serialize for ActorRef {
         }
         if !self.subject.is_empty() {
             struct_ser.serialize_field("subject", &self.subject)?;
+        }
+        if let Some(v) = self.issuer.as_ref() {
+            struct_ser.serialize_field("issuer", v)?;
         }
         struct_ser.end()
     }
@@ -120,6 +126,7 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
             "username",
             "kind",
             "subject",
+            "issuer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -128,6 +135,7 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
             Username,
             Kind,
             Subject,
+            Issuer,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -154,6 +162,7 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
                             "username" => Ok(GeneratedField::Username),
                             "kind" => Ok(GeneratedField::Kind),
                             "subject" => Ok(GeneratedField::Subject),
+                            "issuer" => Ok(GeneratedField::Issuer),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -177,6 +186,7 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
                 let mut username__ = None;
                 let mut kind__ = None;
                 let mut subject__ = None;
+                let mut issuer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -203,6 +213,12 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
                             }
                             subject__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Issuer => {
+                            if issuer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("issuer"));
+                            }
+                            issuer__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -213,6 +229,7 @@ impl<'de> serde::Deserialize<'de> for ActorRef {
                     username: username__.unwrap_or_default(),
                     kind: kind__.unwrap_or_default(),
                     subject: subject__.unwrap_or_default(),
+                    issuer: issuer__,
                 })
             }
         }

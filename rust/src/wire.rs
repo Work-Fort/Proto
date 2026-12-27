@@ -413,6 +413,7 @@ mod tests {
                 username: "kaz".into(),
                 kind: "user".into(),
                 subject: String::new(),
+                issuer: None,
             })
         );
         assert_eq!(msg.labels.get("z").map(String::as_str), Some("last"));
@@ -560,6 +561,7 @@ mod tests {
             username: "kaz".into(),
             kind: "user".into(),
             subject: String::new(),
+            issuer: None,
         };
         let repository = RepositoryInfo {
             id: "repo_1".into(),
