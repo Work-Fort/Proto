@@ -1,0 +1,373 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/vm_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// The internal contract between the nodes of one Nexus cluster for leasing a
+// remote device on one node to a VM on another. Only Nexus calls these routes;
+// clients use GET /v1/remote-devices and /v1/remote-devices/{id}/lease
+// (vm_api.proto), whose shapes do not change.
+//
+// Nodes: C (ingress) took the client's call, A (device node) holds the device's
+// tunnel and owns its lease, B (VM node) runs the VM. Any two may be the same
+// node, which then makes no peer call to itself.
+//
+//   route under /v1/peer/remote-devices     from -> to  request -> answer
+//   POST   /query                           C -> any    QueryLocalRemoteDevicesRequest -> QueryLocalRemoteDevicesResponse
+//   POST   /{id}/lease                      C -> A      PeerLeaseRemoteDeviceRequest -> RemoteDeviceLease
+//   PATCH  /{id}/lease                      C -> A      PeerExtendRemoteDeviceLeaseRequest -> RemoteDeviceLease
+//   DELETE /{id}/lease                      C -> A      PeerUnleaseRemoteDeviceRequest -> 204
+//   POST   /resolve-vm                      A -> B      ResolveRemoteDevicePeerVmRequest -> ResolveRemoteDevicePeerVmResponse
+//   POST   /bridges                         A -> B      CreateRemoteDevicePeerBridgeRequest -> CreateRemoteDevicePeerBridgeResponse
+//   PATCH  /bridges/{lease_id}              A -> B      UpdateRemoteDevicePeerBridgeRequest -> UpdateRemoteDevicePeerBridgeResponse
+//   DELETE /bridges/{lease_id}              A -> B      DeleteRemoteDevicePeerBridgeRequest -> 204
+//   POST   /leases/{lease_id}/confirm       B -> A      ConfirmRemoteDevicePeerLeaseRequest -> ConfirmRemoteDevicePeerLeaseResponse
+//   DELETE /leases/{lease_id}               B -> A      NotifyRemoteDevicePeerLeaseEndedRequest -> 204
+//   GET    /leases/{lease_id}/stream        B -> A      WebSocket, see "Streams"
+//
+// Errors are a RemoteDevicePeerError. Bodies are ProtoJSON written with the
+// wire helpers, so a uint64 lease_generation is a JSON string and an error code
+// is its full enum value name. Times are RFC 3339, UTC.
+//
+// Transport trust. Every route takes only a cluster peer's certificate; OIDC
+// users, agent certificates and API keys get 403 UNAUTHORIZED_PEER. The
+// certificate proves which node calls, never which user: the user is the
+// PeerCallerIdentity, authorized again by the receiving node.
+//   - C -> A: caller.origin_node_id must be the transport peer (C).
+//   - A -> B: device_node_id must be the transport peer (A). On create, B
+//     stores device_node_id and A stores vm_node_id.
+//   - After that each side is pinned to the stored opposite peer: B takes
+//     PATCH and DELETE /bridges/{lease_id} only from A, and A takes /confirm,
+//     /stream and DELETE /leases/{lease_id} only from B. Another cluster peer
+//     gets 403 UNAUTHORIZED_PEER.
+//
+// Single hop. A peer query answers from the node's own devices and is never
+// forwarded, so queries cannot loop.
+//
+// Fencing. Every lease has a lease_generation, strictly increasing per device
+// on A and kept across restarts of A, and is bound to one vm_instance_id, one
+// run of the VM. A call that names another generation or instance fails with
+// 409 and is never retried against, nor affects, the lease that replaced it.
+//
+// Bridge setup:
+//   1. A resolves the live VM on B (/resolve-vm).
+//   2. A durably advances its generation counter, pins vm_node_id (B) and
+//      records the pending reservation, all before it sends the create.
+//   3. A sends the create with the canonical vm_id and expected vm_instance_id.
+//   4. B checks both against the live VM and the generation against its durable
+//      high-water mark per (device_node_id, device_id).
+//   5. B calls /confirm before every new bind, not only after a cold start. The
+//      high-water mark alone cannot rule out the delayed first delivery of a
+//      newer create that A has already cancelled. A confirms only that exact
+//      unexpired reservation, pending or active.
+//   6. B binds the listener on the VM's CNI gateway, opens the firewall and
+//      answers. A then commits the lease; until then it refuses /stream.
+// When a step fails, B removes what it had set up of the listener and firewall
+// rule, and A releases the reservation and never confirms its generation again.
+//
+// Teardown. B checks the source IP of every accepted socket against the live VM
+// of that listener, also while the firewall admits other VMs. B removes the
+// listener and firewall rule by itself when the lease expires or the VM stops,
+// crashes or is deleted, whether or not it can reach A.
+//
+// Streams. For each accepted socket B opens the /stream WebSocket. Its first
+// text frame is a RemoteDevicePeerStreamOpenRequest and A's answering text frame
+// a RemoteDevicePeerStreamOpenResponse. When ok is true, binary frames then
+// carry the device's raw bytes both ways; they are opaque and have no type here.
+// Either side may send a RemoteDevicePeerStreamCloseFrame as a text frame before
+// it closes. A closes the streams of a lease when it ends.
+
+// RemoteDevicePeerErrorCode says why a peer route refused a call.
+enum RemoteDevicePeerErrorCode {
+  REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED = 0;
+  // 403. The transport peer is not a cluster node, or not the node this call is
+  // pinned to.
+  REMOTE_DEVICE_PEER_ERROR_CODE_UNAUTHORIZED_PEER = 1;
+  // 403. The forwarded caller may not do this, or a credential restriction
+  // cannot be enforced.
+  REMOTE_DEVICE_PEER_ERROR_CODE_FORBIDDEN = 2;
+  // 404. No such remote device, or the caller may not see it.
+  REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND = 3;
+  // 404. No such live target VM.
+  REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND = 4;
+  // 409. More than one node, the local one included, claims the device.
+  REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE = 5;
+  // 409. The device has another lease.
+  REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_LEASED = 6;
+  // No lease or bridge with this lease_id.
+  REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND = 7;
+  // 409. The lease_id or lease_generation is not the current one.
+  REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION = 8;
+  // 409. The VM is not the run the lease is bound to.
+  REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH = 9;
+  // The bridge_token is wrong.
+  REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN = 10;
+  // The lease or pending reservation has expired.
+  REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED = 11;
+  // The body is malformed or misses a required field.
+  REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION = 12;
+  // 503. A needed node did not answer, so ownership or state is unknown; the
+  // call fails closed.
+  REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE = 13;
+}
+
+// Structured error returned by internal peer remote-device HTTP routes and
+// rejected WebSocket stream-open handshakes.
+message RemoteDevicePeerError {
+  RemoteDevicePeerErrorCode code = 1;
+  string message = 2;
+  string device_id = 3;
+  string lease_id = 4;
+  uint64 lease_generation = 5;
+  string vm_id = 6;
+  string vm_instance_id = 7;
+}
+
+// Sanitized end-user or agent caller carried across a single peer hop after
+// ingress authentication. Peer mTLS authenticates node-to-node transport only,
+// never the user. Never carries bearer tokens, API keys, or peer tokens.
+//
+// Receiving nodes MUST:
+//   - Reject empty subject/auth_method or auth_method == "loopback" (never
+//     forward loopback privilege across peers).
+//   - Evaluate this identity against their Raft-replicated policy engine.
+//   - Enforce all credential_scopes restrictions alongside policy, denying
+//     closed (403 FORBIDDEN) if any restriction cannot be enforced.
+message PeerCallerIdentity {
+  string subject = 1;
+  // "oidc", "mtls", or "api_key". "loopback" is rejected on peer routes.
+  string auth_method = 2;
+  string email = 3;
+  repeated string groups = 4;
+  // Cluster node ID of the ingress peer (origin C) that authenticated this
+  // caller. Verified against the transport peer identity at Node A.
+  string origin_node_id = 5;
+  // Credential-level scope restrictions (for example API key capability or
+  // resource scopes) that must be preserved across forwarding; unknown or
+  // unenforced restrictions deny closed.
+  repeated string credential_scopes = 6;
+}
+
+// Body of POST /v1/peer/remote-devices/query (single-hop local-only query).
+message QueryLocalRemoteDevicesRequest {
+  PeerCallerIdentity caller = 1;
+  // Optional; when set, return only this locally connected device if visible.
+  string device_id = 2;
+}
+
+// One locally connected device visible to the caller, plus internal lease
+// fencing metadata for authorized mutation lookup (never exposed publicly).
+message LocalRemoteDeviceRecord {
+  RemoteDevice device = 1;
+  string owner_node_id = 2;
+  // Internal active lease ID (empty when free or caller lacks mutation access).
+  string active_lease_id = 3;
+  // Internal monotonic lease generation (0 when free or caller lacks access).
+  uint64 active_lease_generation = 4;
+}
+
+// Answer of POST /v1/peer/remote-devices/query.
+message QueryLocalRemoteDevicesResponse {
+  string node_id = 1;
+  repeated LocalRemoteDeviceRecord devices = 2;
+}
+
+// Body of POST /v1/peer/remote-devices/resolve-vm (Device Node A -> VM Node B).
+message ResolveRemoteDevicePeerVmRequest {
+  PeerCallerIdentity caller = 1;
+  // VM ID or name from the lease request, resolved locally against live VMs.
+  string vm_ref = 2;
+  // Node A's cluster node ID, verified against Node A's transport peer cert.
+  string device_node_id = 3;
+}
+
+// Answer of POST /v1/peer/remote-devices/resolve-vm.
+message ResolveRemoteDevicePeerVmResponse {
+  string vm_id = 1;
+  // Unique live VM run instance ID (changes on every VM start/restart/recreate).
+  string vm_instance_id = 2;
+  string vm_owner = 3;
+  string vm_node_id = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+message PeerLeaseRemoteDeviceRequest {
+  PeerCallerIdentity caller = 1;
+  LeaseRemoteDeviceRequest request = 2;
+  // Sensitive: original OIDC Authorization header forwarded ONLY on the
+  // ingress -> device-node authorizer path for external Hive device:use checks.
+  // Never stored, logged, or forwarded to VM host Node B.
+  string oidc_authorization = 3;
+}
+
+// Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+// Both expected_lease_id and expected_lease_generation are required (from the
+// pre-mutation local query) and compared atomically at Node A; mismatch returns
+// 409 STALE_GENERATION with no retry against a replacement lease.
+message PeerExtendRemoteDeviceLeaseRequest {
+  PeerCallerIdentity caller = 1;
+  ExtendRemoteDeviceLeaseRequest request = 2;
+  string expected_lease_id = 3;
+  uint64 expected_lease_generation = 4;
+}
+
+// Body of DELETE /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+// Both lease_id and lease_generation are required and compared atomically at
+// Node A; mismatch returns 409 STALE_GENERATION with no retry against a
+// replacement lease.
+message PeerUnleaseRemoteDeviceRequest {
+  PeerCallerIdentity caller = 1;
+  string lease_id = 2;
+  uint64 lease_generation = 3;
+  string reason = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
+// Sends canonical vm_id and expected vm_instance_id from live resolution (never
+// a re-resolvable name alone). Duplicate create is idempotent ONLY for an
+// identical active live binding; stale create after teardown or restart is
+// rejected before binding (409 STALE_GENERATION or VM_INSTANCE_MISMATCH). Node B
+// calls /confirm before every new bind.
+message CreateRemoteDevicePeerBridgeRequest {
+  string lease_id = 1;
+  // Strictly monotonic non-zero generation for this device's leases on Node A.
+  // Node A's counter survives restarts, and Node A records the pending
+  // reservation with it before sending this request.
+  uint64 lease_generation = 2;
+  string device_id = 3;
+  string device_kind = 4;
+  string device_serial = 5;
+  string device_owner = 6;
+  // Canonical VM ID resolved live on Node B.
+  string vm_id = 7;
+  // Expected live VM run instance ID; rejected with VM_INSTANCE_MISMATCH if
+  // the live VM does not match before binding.
+  string vm_instance_id = 8;
+  // Node A's cluster node ID, verified against Node A's transport peer cert
+  // and dialed via EndpointPool (never an arbitrary URL).
+  string device_node_id = 9;
+  // High-entropy per-lease secret checked in constant time on stream open and
+  // teardown notifications. Sensitive: never logged.
+  string bridge_token = 10;
+  // RFC 3339 UTC expiry timestamp arming Node B's fail-closed local timer.
+  string expires_at = 11;
+  // Sanitized caller (never carries bearer tokens) so Node B enforces live VM
+  // authorization before binding.
+  PeerCallerIdentity caller = 12;
+}
+
+// Answer of POST /v1/peer/remote-devices/bridges.
+message CreateRemoteDevicePeerBridgeResponse {
+  string lease_id = 1;
+  uint64 lease_generation = 2;
+  string vm_id = 3;
+  string vm_instance_id = 4;
+  string vm_owner = 5;
+  // Node B's CNI gateway listener address (vm.Gateway:<port>).
+  string endpoint = 6;
+  // RFC 3339 UTC expiry confirmed by Node B.
+  string expires_at = 7;
+}
+
+// Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
+// Pinned to stored device_node_id; Node B rechecks live VM authorization for
+// caller and verifies (lease_generation, vm_id, vm_instance_id) atomically.
+message UpdateRemoteDevicePeerBridgeRequest {
+  uint64 lease_generation = 1;
+  string vm_id = 2;
+  string vm_instance_id = 3;
+  // New RFC 3339 UTC expiry timestamp.
+  string expires_at = 4;
+  // Sanitized caller for live VM authorization recheck on extension.
+  PeerCallerIdentity caller = 5;
+}
+
+// Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
+message UpdateRemoteDevicePeerBridgeResponse {
+  string lease_id = 1;
+  uint64 lease_generation = 2;
+  string vm_instance_id = 3;
+  string expires_at = 4;
+}
+
+// Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
+// Pinned to stored device_node_id; delayed deletes with an older generation
+// or mismatched vm_instance_id are rejected and never tear down a replacement.
+message DeleteRemoteDevicePeerBridgeRequest {
+  uint64 lease_generation = 1;
+  string vm_id = 2;
+  string vm_instance_id = 3;
+  string reason = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
+// (Node B -> Node A). Called by Node B before EVERY new bind (not only on
+// cold start) to confirm Node A still holds an unexpired pending or active
+// reservation for this exact lease generation and VM instance (blocking
+// delayed first delivery of a create A already cancelled). Pinned to the stored
+// vm_node_id. Node B does not bind when this call fails or gets no answer.
+message ConfirmRemoteDevicePeerLeaseRequest {
+  uint64 lease_generation = 1;
+  string device_id = 2;
+  string vm_id = 3;
+  string vm_instance_id = 4;
+  string vm_node_id = 5;
+  string bridge_token = 6;
+}
+
+// Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
+message ConfirmRemoteDevicePeerLeaseResponse {
+  // True only for that exact unexpired reservation, pending or active. Node B
+  // binds only when it is true.
+  bool active = 1;
+  // RFC 3339 UTC expiry of the reservation.
+  string expires_at = 2;
+  // Why active is false.
+  RemoteDevicePeerError error = 3;
+}
+
+// Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
+// fail-closed teardown notification on VM stop/crash/delete or local expiry).
+// Pinned to stored vm_node_id and fenced by generation + vm_instance_id + token.
+message NotifyRemoteDevicePeerLeaseEndedRequest {
+  uint64 lease_generation = 1;
+  string vm_id = 2;
+  string vm_instance_id = 3;
+  string bridge_token = 4;
+  string reason = 5;
+}
+
+// First JSON text frame sent by Node B on WebSocket
+// GET /v1/peer/remote-devices/leases/{lease_id}/stream.
+// Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
+// is still pending.
+message RemoteDevicePeerStreamOpenRequest {
+  string lease_id = 1;
+  uint64 lease_generation = 2;
+  string device_id = 3;
+  string vm_id = 4;
+  string vm_instance_id = 5;
+  // Node B's cluster node ID, verified against Node B's transport peer cert.
+  string vm_node_id = 6;
+  string bridge_token = 7;
+}
+
+// Reply JSON text frame sent by Node A on WebSocket
+// GET /v1/peer/remote-devices/leases/{lease_id}/stream.
+// When ok is true, subsequent binary WebSocket frames carry raw opaque bytes.
+message RemoteDevicePeerStreamOpenResponse {
+  bool ok = 1;
+  uint32 stream_id = 2;
+  // Why ok is false.
+  RemoteDevicePeerError error = 3;
+}
+
+// Optional JSON text frame sent by either peer before closing a bridged stream.
+message RemoteDevicePeerStreamCloseFrame {
+  string reason = 1;
+  // "tcp", "bridge", or "client".
+  string side = 2;
+}

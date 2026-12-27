@@ -371,6 +371,27 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_stream_ready.json` | `workfort.nexus.v1.RemoteDeviceStreamReadyFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client) |
 | `nexus/v1/remote_device_stream_close.json` | `workfort.nexus.v1.RemoteDeviceStreamCloseFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by either side) |
 | `nexus/v1/remote_device_tunnel_error.json` | `workfort.nexus.v1.RemoteDeviceTunnelErrorFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
+| `nexus/v1/remote_device_peer_query_request.json` | `workfort.nexus.v1.QueryLocalRemoteDevicesRequest` (body of `POST /v1/peer/remote-devices/query`; one device, an API key caller with scopes) |
+| `nexus/v1/remote_device_peer_query_response.json` | `workfort.nexus.v1.QueryLocalRemoteDevicesResponse` (answer of `POST /v1/peer/remote-devices/query`; a leased and a free device) |
+| `nexus/v1/remote_device_peer_resolve_vm_request.json` | `workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest` (body of `POST /v1/peer/remote-devices/resolve-vm`) |
+| `nexus/v1/remote_device_peer_resolve_vm_response.json` | `workfort.nexus.v1.ResolveRemoteDevicePeerVmResponse` (answer of `POST /v1/peer/remote-devices/resolve-vm`) |
+| `nexus/v1/remote_device_peer_lease_request.json` | `workfort.nexus.v1.PeerLeaseRemoteDeviceRequest` (body of `POST /v1/peer/remote-devices/{id}/lease`; the only message with the caller's `Authorization` header) |
+| `nexus/v1/remote_device_peer_extend_request.json` | `workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest` (body of `PATCH /v1/peer/remote-devices/{id}/lease`) |
+| `nexus/v1/remote_device_peer_unlease_request.json` | `workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest` (body of `DELETE /v1/peer/remote-devices/{id}/lease`) |
+| `nexus/v1/remote_device_peer_bridge_create_request.json` | `workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest` (body of `POST /v1/peer/remote-devices/bridges`) |
+| `nexus/v1/remote_device_peer_bridge_create_response.json` | `workfort.nexus.v1.CreateRemoteDevicePeerBridgeResponse` (answer of `POST /v1/peer/remote-devices/bridges`) |
+| `nexus/v1/remote_device_peer_bridge_update_request.json` | `workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest` (body of `PATCH /v1/peer/remote-devices/bridges/{lease_id}`) |
+| `nexus/v1/remote_device_peer_bridge_update_response.json` | `workfort.nexus.v1.UpdateRemoteDevicePeerBridgeResponse` (answer of `PATCH /v1/peer/remote-devices/bridges/{lease_id}`) |
+| `nexus/v1/remote_device_peer_bridge_delete_request.json` | `workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest` (body of `DELETE /v1/peer/remote-devices/bridges/{lease_id}`) |
+| `nexus/v1/remote_device_peer_confirm_request.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest` (body of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`) |
+| `nexus/v1/remote_device_peer_confirm_response.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse` (answer of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`; confirmed) |
+| `nexus/v1/remote_device_peer_confirm_response_stale.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse` (answer of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`; cancelled create, no `active`) |
+| `nexus/v1/remote_device_peer_lease_ended_request.json` | `workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest` (body of `DELETE /v1/peer/remote-devices/leases/{lease_id}`) |
+| `nexus/v1/remote_device_peer_stream_open_request.json` | `workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest` (first text frame of the `GET /v1/peer/remote-devices/leases/{lease_id}/stream` WebSocket, sent by the VM's node) |
+| `nexus/v1/remote_device_peer_stream_open_response.json` | `workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse` (text frame that answers the stream open; accepted, binary frames follow) |
+| `nexus/v1/remote_device_peer_stream_open_response_refused.json` | `workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse` (text frame that answers the stream open; refused, no `ok`) |
+| `nexus/v1/remote_device_peer_stream_close.json` | `workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame` (optional text frame before a bridged stream closes, sent by either side) |
+| `nexus/v1/remote_device_peer_error.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

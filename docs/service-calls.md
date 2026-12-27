@@ -215,6 +215,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
+| Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, VM resolution, bridges, lease confirmation and end, stream handshake (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
 | Scope ↔ Scope's root service | local Unix socket for sudo approvals (Linux), one JSON object per line | `SudoApprovalRequestFrame`, `SudoApprovalAnswerFrame`, `SudoApprovalResolvedFrame`, `SudoApprovalFinishedFrame`, `SudoApprovalFinishedAckFrame`, `SudoApprovalDeviceKeyFrame`, `SudoApprovalSignFrame`, `SudoApprovalSignJobOffFrame`, `SudoApprovalSignedFrame`, `SudoApprovalErrorFrame` (`scope/v1/sudo_approval.proto`) | Defined; new here |
 | Scope's root service ↔ Scope (desktop, phone) | remote sudo approvals, carried by Flow as an item attachment (request) and as `ApprovalSignature.statement` | `RemoteApprovalRequest`, `RemoteApprovalStatement` (`scope/v1/remote_approval.proto`) | Defined; new here |
 | Scope's root service ↔ Scope (desktop, phone) | fixed jobs of another machine, carried by Flow: the state of each job, recent runs, and the signed statement that switches a job off | `FixedJobState`, `FixedJobRun`, `RemoteJobDisableStatement` (`scope/v1/remote_job.proto`) | Defined; new here |
@@ -233,7 +234,8 @@ Every registered route, read from the source on 2026-12-24: combine b8279bf, flo
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
-and Hive's `/v1/documents/{id}/attachments` routes, are newer: their types were added here first.
+Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
+and `/v1/peer/remote-devices/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -245,11 +247,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- | --- | --- |
 | Flow | 167 | 137 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
-| Nexus | 253 | 198 | 55 | 0 |
+| Nexus | 265 | 210 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 96 | 26 | 0 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 946 | 776 | 170 | 0 |
+| **All** | 958 | 788 | 170 | 0 |
 
 ### Flow
 
@@ -803,6 +805,17 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/node/taints` | `SetNodeTaintsRequest` → `MachineSchedule` |
 | GET | `/v1/node/telemetry` | `NodeTelemetry` |
 | POST | `/v1/notify/test` | `TestNotificationResponse` |
+| POST | `/v1/peer/remote-devices/bridges` | `CreateRemoteDevicePeerBridgeRequest` → `CreateRemoteDevicePeerBridgeResponse` |
+| PATCH | `/v1/peer/remote-devices/bridges/{lease_id}` | `UpdateRemoteDevicePeerBridgeRequest` → `UpdateRemoteDevicePeerBridgeResponse` |
+| DELETE | `/v1/peer/remote-devices/bridges/{lease_id}` | `DeleteRemoteDevicePeerBridgeRequest` |
+| DELETE | `/v1/peer/remote-devices/leases/{lease_id}` | `NotifyRemoteDevicePeerLeaseEndedRequest` |
+| POST | `/v1/peer/remote-devices/leases/{lease_id}/confirm` | `ConfirmRemoteDevicePeerLeaseRequest` → `ConfirmRemoteDevicePeerLeaseResponse` |
+| GET | `/v1/peer/remote-devices/leases/{lease_id}/stream` | `RemoteDevicePeerStreamOpenRequest`, `RemoteDevicePeerStreamOpenResponse`, `RemoteDevicePeerStreamCloseFrame` (WebSocket text frames; binary frames stay raw) |
+| POST | `/v1/peer/remote-devices/query` | `QueryLocalRemoteDevicesRequest` → `QueryLocalRemoteDevicesResponse` |
+| POST | `/v1/peer/remote-devices/resolve-vm` | `ResolveRemoteDevicePeerVmRequest` → `ResolveRemoteDevicePeerVmResponse` |
+| POST | `/v1/peer/remote-devices/{id}/lease` | `PeerLeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
+| PATCH | `/v1/peer/remote-devices/{id}/lease` | `PeerExtendRemoteDeviceLeaseRequest` → `RemoteDeviceLease` |
+| DELETE | `/v1/peer/remote-devices/{id}/lease` | `PeerUnleaseRemoteDeviceRequest` |
 | GET | `/v1/peers` | `ListPeersResponse` |
 | any | `/v1/peers/{name}/{rest...}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/prometheus/targets` | None: read by Prometheus service discovery |
@@ -821,6 +834,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/remote-devices` | `RemoteDeviceList` |
 | GET | `/v1/remote-devices/connect` | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (WebSocket text frames; binary frames stay raw: a 4-byte big-endian `stream_id`, then at most 256 KiB of data) |
 | POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
+| PATCH | `/v1/remote-devices/{id}/lease` | `ExtendRemoteDeviceLeaseRequest` → `RemoteDeviceLease` |
 | DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
 | GET | `/v1/resources` | bare array of `MachineResource` |
 | GET | `/v1/sd/prometheus` | None: read by Prometheus service discovery |

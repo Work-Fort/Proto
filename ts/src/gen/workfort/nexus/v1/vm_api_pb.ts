@@ -1137,7 +1137,9 @@ export const RemoteDeviceSelectorSchema: GenMessage<RemoteDeviceSelector> = /*@_
   messageDesc(file_workfort_nexus_v1_vm_api, 18);
 
 /**
- * RemoteDevice is a bridged device.
+ * RemoteDevice is a bridged device. It is connected to one node of the Nexus
+ * cluster, its owning node, and can be leased to a VM on any node. Which node
+ * that is, and the internal generation of its lease, are not reported.
  *
  * @generated from message workfort.nexus.v1.RemoteDevice
  */
@@ -1198,7 +1200,17 @@ export const RemoteDeviceSchema: GenMessage<RemoteDevice> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_vm_api, 19);
 
 /**
- * RemoteDeviceList is the answer of GET /v1/remote-devices.
+ * RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
+ * devices the caller may see, on every online node of the cluster.
+ *
+ * The node that takes the call asks each peer for its local devices in a single
+ * hop; a peer never asks further, so queries cannot loop. X-Nexus-Forwarded-By
+ * and X-Nexus-Via headers sent by a client are ignored.
+ *
+ * The caller's device visibility and policy apply on every node. Between nodes,
+ * mTLS authenticates the node and never the user. Loopback privilege is never
+ * forwarded, and the scope restrictions of the caller's credential are kept, or
+ * the call is denied when a node cannot enforce them.
  *
  * @generated from message workfort.nexus.v1.RemoteDeviceList
  */
@@ -1218,7 +1230,36 @@ export const RemoteDeviceListSchema: GenMessage<RemoteDeviceList> = /*@__PURE__*
 
 /**
  * RemoteDeviceLease is the use of a device by one VM or job. It is the answer
- * of POST and PATCH /v1/remote-devices/{id}/lease.
+ * of POST and PATCH /v1/remote-devices/{id}/lease. DELETE on the same path ends
+ * the lease and has no body.
+ *
+ * Any node takes these calls and routes them to the one node that owns {id},
+ * after checking itself and every peer. It never guesses an owner: two nodes
+ * that claim {id} are a 409, and a peer that cannot be asked is a 503, not a
+ * 404. The caller's device visibility and lease and VM authorization are checked
+ * along the whole way (ingress node, device node, VM node); mTLS between nodes
+ * authenticates only the node.
+ *
+ * The VM may run on another node than the device. Nexus then binds the lease to
+ * that run of the VM and bridges the device to a listener on the VM's node.
+ * Every socket accepted there must come from the leased VM's IP, whatever else
+ * the firewall admits at the time. The VM's node closes the listener and its
+ * firewall rule by itself when the lease expires or the VM stops, crashes or is
+ * deleted, also when it cannot reach the device's node.
+ *
+ * Each lease has its own internal generation. A PATCH or DELETE applies only to
+ * the lease and generation that Nexus found when it took the call. When that
+ * lease was since revoked or has expired, a delayed PATCH or DELETE, or a
+ * replayed create, fails with 409; it is not retried against the device's next
+ * lease and never changes it.
+ *
+ * Errors of all three calls:
+ *   403  the caller may not use the device, the lease or the VM
+ *   404  no such remote device, or no such target VM; the error says which
+ *   409  the device is already leased, the lease (lease_id or generation) is no
+ *        longer the current one, the VM is not the run the lease is bound to, or
+ *        more than one node claims the device
+ *   503  the device's owner is unknown because a peer could not be asked
  *
  * @generated from message workfort.nexus.v1.RemoteDeviceLease
  */
@@ -1259,6 +1300,9 @@ export type RemoteDeviceLease = Message<"workfort.nexus.v1.RemoteDeviceLease"> &
   expiresAt: string;
 
   /**
+   * Address the VM connects to, "<gateway>:<port>" on the CNI gateway of the
+   * node that runs the VM or job, also when the device is connected to another node.
+   *
    * @generated from field: string endpoint = 8;
    */
   endpoint: string;
@@ -1323,12 +1367,15 @@ export const RemoteDeviceStreamCloseSchema: GenMessage<RemoteDeviceStreamClose> 
 
 /**
  * LeaseRemoteDeviceRequest is the body of POST /v1/remote-devices/{id}/lease.
+ * The lease is exclusive. The device and the VM may be on different nodes of the
+ * cluster; see RemoteDeviceLease for routing, authorization and errors.
  *
  * @generated from message workfort.nexus.v1.LeaseRemoteDeviceRequest
  */
 export type LeaseRemoteDeviceRequest = Message<"workfort.nexus.v1.LeaseRemoteDeviceRequest"> & {
   /**
-   * The lease ends when this VM stops or is deleted.
+   * A live VM on any node. The lease is bound to its current run and ends when
+   * the VM stops, crashes or is deleted; a restarted VM needs a new lease.
    *
    * @generated from field: string vm_id = 1;
    */
@@ -1365,13 +1412,18 @@ export const LeaseRemoteDeviceRequestSchema: GenMessage<LeaseRemoteDeviceRequest
 
 /**
  * ExtendRemoteDeviceLeaseRequest is the body of PATCH
- * /v1/remote-devices/{id}/lease. It sets a new expiry.
+ * /v1/remote-devices/{id}/lease. It sets a new expiry. The caller's
+ * authorization for the live VM is checked again, and the lease, its generation
+ * and the run of the VM are compared in one step with the change: when any of
+ * them is no longer current the call fails with 409 and changes no lease. See
+ * RemoteDeviceLease for routing and errors.
  *
  * @generated from message workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
  */
 export type ExtendRemoteDeviceLeaseRequest = Message<"workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest"> & {
   /**
-   * Optional; 409 when it no longer names the device's lease.
+   * Optional; 409 when it no longer names the device's lease. Without it the
+   * call extends the lease that is current when Nexus takes the call.
    *
    * @generated from field: string lease_id = 1;
    */
