@@ -79,6 +79,12 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/forge_diff.json` | `workfort.combine.v1.ForgeDiff` (`GET /api/v1/repos/{repo}/forge/diff`: a match and a difference) |
 | `combine/v1/repo_webhook.json` | `workfort.combine.v1.RepoWebhook` (`GET /api/v1/repos/{repo}/webhooks/{id}`) |
 | `combine/v1/clean_up_web_bundles_response.json` | `workfort.combine.v1.CleanUpWebBundlesResponse` (`GET /api/v1/bundles/cleanup`: a dry run) |
+| `combine/v1/list_upstream_issues_response.json` | `workfort.combine.v1.ListUpstreamIssuesResponse` (`GET /api/v1/repos/{repo}/upstream/issues`: more pages follow) |
+| `combine/v1/upstream_issue.json` | `workfort.combine.v1.UpstreamIssue` (`GET /api/v1/repos/{repo}/upstream/issues/{number}`: closed, with a comment) |
+| `combine/v1/upstream_issue_comment.json` | `workfort.combine.v1.UpstreamIssueComment` (`POST /api/v1/repos/{repo}/upstream/issues/{number}/comments`, `201`) |
+| `combine/v1/comment_upstream_issue_request.json` | `workfort.combine.v1.CommentUpstreamIssueRequest` (`POST /api/v1/repos/{repo}/upstream/issues/{number}/comments`) |
+| `combine/v1/close_upstream_issue_request.json` | `workfort.combine.v1.CloseUpstreamIssueRequest` (`POST /api/v1/repos/{repo}/upstream/issues/{number}/close`) |
+| `combine/v1/reopen_upstream_issue_request.json` | `workfort.combine.v1.ReopenUpstreamIssueRequest` (`POST /api/v1/repos/{repo}/upstream/issues/{number}/reopen`) |
 | `combine/v1/combine_policy.json` | `workfort.combine.v1.CombinePolicy` (`GET /api/v1/policy`: both forms of a rule, an empty group, a bundle assignment and a test) |
 | `combine/v1/list_combine_policy_rules_response.json` | `workfort.combine.v1.ListCombinePolicyRulesResponse` (`GET /api/v1/policy/rules`: index `0` stays) |
 | `combine/v1/check_combine_policy_response_denied.json` | `workfort.combine.v1.CheckCombinePolicyResponse` (`POST /api/v1/policy/check`: denied, asked by an admin) |

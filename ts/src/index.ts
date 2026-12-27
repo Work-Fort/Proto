@@ -52,6 +52,7 @@ export * from "./gen/workfort/combine/v1/repo_api_pb.js";
 export * from "./gen/workfort/combine/v1/settings_pb.js";
 export * from "./gen/workfort/combine/v1/repo_pb.js";
 export * from "./gen/workfort/combine/v1/upstream_api_pb.js";
+export * from "./gen/workfort/combine/v1/upstream_issues_pb.js";
 export * from "./gen/workfort/combine/v1/browse_pb.js";
 export * from "./gen/workfort/combine/v1/review_pb.js";
 export * from "./gen/workfort/combine/v1/ci_pb.js";
