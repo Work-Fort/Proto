@@ -306,9 +306,9 @@ type contractStep struct {
 	Effects []string `json:"effects"`
 }
 
-func loadContractVectors(t *testing.T) []contractVector {
+func loadContractVectors(t *testing.T, name string) []contractVector {
 	t.Helper()
-	f, err := os.Open("../contract-tests/project_provisioning.json")
+	f, err := os.Open("../contract-tests/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -380,7 +380,7 @@ func TestProvisioningVectors(t *testing.T) {
 		t.Errorf("%d codes have a status, want %d", got, want)
 	}
 	seen := map[string]bool{}
-	for _, v := range loadContractVectors(t) {
+	for _, v := range loadContractVectors(t, "project_provisioning.json") {
 		if seen[v.ID] {
 			t.Errorf("%s is there twice", v.ID)
 		}

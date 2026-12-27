@@ -1,0 +1,3330 @@
+{
+  "version": 1,
+  "description": "Contract vectors for custom emojis and stickers. See proto/workfort/sharkfin/v1/custom_media.proto.",
+  "vectors": [
+    {
+      "id": "upload",
+      "title": "An upload names the fort scope explicitly and the answer doesn't say who uploaded it",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.CustomMediaAsset",
+            "response": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "wave",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_wave1/content",
+              "created_at": "2026-12-27T10:00:00Z"
+            },
+            "effects": [
+              "The request is multipart/form-data: the text parts, then a WebP file as the last part, file.",
+              "The stored file has no metadata."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.CustomMediaUpdated",
+          "message": {
+            "action": "created",
+            "asset": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "wave",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_wave1/content",
+              "created_at": "2026-12-27T10:00:00Z"
+            }
+          },
+          "effects": [
+            "Only connections whose user has emoji:use get custom_media.updated."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "party",
+            "alt_text": "Party parrot",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.CustomMediaAsset",
+            "response": {
+              "id": "cm_party1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "party",
+              "alt_text": "Party parrot",
+              "animated": true,
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_party1/content",
+              "still_url": "/api/v1/custom-media/cm_party1/still",
+              "created_at": "2026-12-27T10:00:00Z"
+            },
+            "effects": [
+              "The file is animated: the server made the image at still_url."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "upload-scope",
+      "title": "An upload with any scope but FORT, or with a team, is refused",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "Waving hand"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_TEAM",
+            "team_id": "team-a"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+            "team_id": "team-a"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_GALAXY"
+          },
+          "unknown_enum_value": true,
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "upload-limits",
+      "title": "The server enforces every limit on the file, whatever the client checked",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "max_assets is 3 and 2 assets are active, one of them wave."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "name": "blob",
+            "alt_text": "Blob",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "Not Valid",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA",
+              "message": "refused"
+            },
+            "effects": [
+              "The file is a PNG sent as image/webp.",
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 413,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE",
+              "message": "refused"
+            },
+            "effects": [
+              "The file has 262145 bytes. Sharkfin stops reading at the limit.",
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED",
+              "message": "refused"
+            },
+            "effects": [
+              "The image is 129 pixels wide.",
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED",
+              "message": "refused"
+            },
+            "effects": [
+              "The file has 101 frames.",
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_STICKER",
+            "name": "wave",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN",
+              "message": "refused"
+            },
+            "effects": [
+              "Emojis and stickers share their names.",
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Another upload makes 3 active assets."
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "Only the caller's permissions decide, from any network and with any issuer",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active.",
+        "eve is signed in without emoji:use."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "blob",
+            "alt_text": "Waving hand",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            },
+            "effects": [
+              "Nothing is stored and no event is sent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PATCH /api/v1/custom-media/cm_wave1",
+          "request_type": "workfort.sharkfin.v1.UpdateCustomMediaRequest",
+          "request": {
+            "name": "hello"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "DELETE /api/v1/custom-media/cm_wave1",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/admin/custom-media/audit",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "eve",
+          "route": "GET /api/v1/custom-media",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "eve",
+          "route": "GET /api/v1/custom-media/cm_wave1/content",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "eve",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "eve",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            },
+            "effects": [
+              "eve gets no custom_media.updated events."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Changing the limits needs the permission for server settings besides emoji:manage",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "GET /api/v1/admin/custom-media/limits",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.CustomMediaLimits",
+            "response": {
+              "emoji_max_bytes": "262144",
+              "emoji_max_dimension": 128,
+              "sticker_max_bytes": "2097152",
+              "sticker_max_dimension": 512,
+              "max_frames": 100,
+              "max_total_pixels": "16000000",
+              "max_assets": 1000
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "PUT /api/v1/admin/custom-media/limits",
+          "request_type": "workfort.sharkfin.v1.CustomMediaLimits",
+          "request": {
+            "emoji_max_bytes": "262144",
+            "emoji_max_dimension": 128,
+            "sticker_max_bytes": "2097152",
+            "sticker_max_dimension": 512,
+            "max_frames": 50,
+            "max_total_pixels": "16000000",
+            "max_assets": 1000
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "sam (emoji:manage, may change server settings)",
+          "route": "PUT /api/v1/admin/custom-media/limits",
+          "request_type": "workfort.sharkfin.v1.CustomMediaLimits",
+          "request": {
+            "max_frames": 50
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS",
+              "message": "refused"
+            },
+            "effects": [
+              "A PUT replaces all limits, so one that is left out is refused, not reset."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "sam (emoji:manage, may change server settings)",
+          "route": "PUT /api/v1/admin/custom-media/limits",
+          "request_type": "workfort.sharkfin.v1.CustomMediaLimits",
+          "request": {
+            "emoji_max_bytes": "262144",
+            "emoji_max_dimension": 128,
+            "sticker_max_bytes": "2097152",
+            "sticker_max_dimension": 512,
+            "max_frames": 50,
+            "max_total_pixels": "16000000",
+            "max_assets": 1000
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.CustomMediaLimits",
+            "response": {
+              "emoji_max_bytes": "262144",
+              "emoji_max_dimension": 128,
+              "sticker_max_bytes": "2097152",
+              "sticker_max_dimension": 512,
+              "max_frames": 50,
+              "max_total_pixels": "16000000",
+              "max_assets": 1000
+            },
+            "effects": [
+              "Assets with more frames stay as they are."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "span-code-points",
+      "title": "Offsets count Unicode code points of the unnormalized source",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "🚀é :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 4,
+                "end": 10,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": "🚀é :wave:",
+              "custom_emoji_spans": [
+                {
+                  "start": 4,
+                  "end": 10,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            },
+            "effects": [
+              "The body is e + U+0301, stored as sent. :wave: is at [4, 10) in code points, [5, 11) in UTF-16 units and [8, 14) in bytes."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.NewMessage",
+          "message": {
+            "id": "41",
+            "seq": "7",
+            "channel": "design",
+            "channel_type": "channel",
+            "from": "ada",
+            "from_type": "user",
+            "body": "🚀é :wave:",
+            "sent_at": "2026-12-27T10:00:00Z",
+            "notify": "none",
+            "custom_emoji_spans": [
+              {
+                "start": 4,
+                "end": 10,
+                "asset_id": "cm_wave1",
+                "fallback_name": "wave"
+              }
+            ],
+            "custom_emojis": [
+              {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": "🚀é :wave:",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "custom_emoji_spans": [
+                {
+                  "start": 4,
+                  "end": 10,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "🚀é :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 5,
+                "end": 11,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "UTF-16 offsets are refused."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "🚀é :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 8,
+                "end": 14,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Byte offsets are refused."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS send_message",
+          "request_type": "workfort.sharkfin.v1.SocketSendMessageRequest",
+          "request": {
+            "channel": "design",
+            "body": "🚀é :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 4,
+                "end": 10,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "42",
+              "seq": "8",
+              "channel": "design",
+              "custom_emoji_spans": [
+                {
+                  "start": 4,
+                  "end": 10,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "span-order",
+      "title": "Spans are sorted, don't overlap and lie within the body",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              },
+              {
+                "start": 11,
+                "end": 17,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "43",
+              "seq": "9",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": ":wave: and :wave:",
+              "custom_emoji_spans": [
+                {
+                  "end": 6,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                },
+                {
+                  "start": 11,
+                  "end": 17,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            },
+            "effects": [
+              "Both spans share one entry in custom_emojis."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 11,
+                "end": 17,
+                "asset_id": "cm_wave1"
+              },
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Not sorted.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              },
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "The same span twice overlaps.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 11,
+                "end": 18,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Ends after the body.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 6,
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Empty.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 1,
+                "end": 5,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Without the colons.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 7,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "One character too many.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS send_message",
+          "request_type": "workfort.sharkfin.v1.SocketSendMessageRequest",
+          "request": {
+            "channel": "design",
+            "body": ":wave: and :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 11,
+                "end": 17,
+                "asset_id": "cm_wave1"
+              },
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "On /ws this is an error frame with custom_media set, without an HTTP status."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.SocketError",
+          "message": {
+            "message": "refused",
+            "custom_media": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "span-plain-text",
+      "title": "A span in code or a link destination is refused",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "`:wave:`",
+            "custom_emoji_spans": [
+              {
+                "start": 1,
+                "end": 7,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Inline code.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "```\n:wave:\n```",
+            "custom_emoji_spans": [
+              {
+                "start": 4,
+                "end": 10,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Fenced code block.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "    :wave:",
+            "custom_emoji_spans": [
+              {
+                "start": 4,
+                "end": 10,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Indented code block.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "[docs](https://example.com/:wave:)",
+            "custom_emoji_spans": [
+              {
+                "start": 27,
+                "end": 33,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "Link destination.",
+              "No message is posted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "[:wave:](https://example.com/)",
+            "custom_emoji_spans": [
+              {
+                "start": 1,
+                "end": 7,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "44",
+              "seq": "10",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": "[:wave:](https://example.com/)",
+              "custom_emoji_spans": [
+                {
+                  "start": 1,
+                  "end": 7,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            },
+            "effects": [
+              "The text of a link is plain text."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "`:wave:` or :wave:"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "45",
+              "seq": "11",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": "`:wave:` or :wave:"
+            },
+            "effects": [
+              "Without spans it stays text. No reader binds it to an emoji."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "span-asset",
+      "title": "A span needs an active emoji with exactly the covered name",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) and the sticker cm_ship1 (ship-it) are active.",
+        "cm_old1 (old) is retired."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":hello:",
+            "custom_emoji_spans": [
+              {
+                "end": 7,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+              "message": "refused"
+            },
+            "effects": [
+              "The covered name isn't the asset's."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_none"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":ship-it:",
+            "custom_emoji_spans": [
+              {
+                "end": 9,
+                "asset_id": "cm_ship1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":old:",
+            "custom_emoji_spans": [
+              {
+                "end": 5,
+                "asset_id": "cm_old1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_wave1",
+                "fallback_name": "forged"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "46",
+              "seq": "12",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": ":wave:",
+              "custom_emoji_spans": [
+                {
+                  "end": 6,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            },
+            "effects": [
+              "Sharkfin sets fallback_name itself."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sticker",
+      "title": "A sticker is a message of its own with its :name: as the body, and never a reaction",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "The sticker cm_ship1 (ship-it) and the emoji cm_wave1 (wave) are active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":ship-it:",
+            "sticker_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "47",
+              "seq": "13",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "channel": "design",
+              "body": ":ship-it:",
+              "sticker": {
+                "id": "cm_ship1",
+                "kind": "CUSTOM_MEDIA_KIND_STICKER",
+                "name": "ship-it",
+                "alt_text": "Ship it",
+                "width": 512,
+                "height": 512,
+                "media_url": "/api/v1/custom-media/cm_ship1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.NewMessage",
+          "message": {
+            "id": "47",
+            "seq": "13",
+            "channel": "design",
+            "channel_type": "channel",
+            "from": "ada",
+            "from_type": "user",
+            "body": ":ship-it:",
+            "sent_at": "2026-12-27T10:00:00Z",
+            "notify": "none",
+            "sticker": {
+              "id": "cm_ship1",
+              "kind": "CUSTOM_MEDIA_KIND_STICKER",
+              "name": "ship-it",
+              "alt_text": "Ship it",
+              "width": 512,
+              "height": 512,
+              "media_url": "/api/v1/custom-media/cm_ship1/content"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS send_message",
+          "request_type": "workfort.sharkfin.v1.SocketSendMessageRequest",
+          "request": {
+            "channel": "design",
+            "body": ":ship-it:",
+            "sticker_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.SendMessageResponse",
+            "response": {
+              "id": "48",
+              "seq": "14",
+              "channel": "design",
+              "sticker": {
+                "id": "cm_ship1",
+                "kind": "CUSTOM_MEDIA_KIND_STICKER",
+                "name": "ship-it",
+                "alt_text": "Ship it",
+                "width": 512,
+                "height": 512,
+                "media_url": "/api/v1/custom-media/cm_ship1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": "look",
+            "sticker_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "sticker_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave:",
+            "sticker_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_ship1",
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "custom_emoji_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS reaction_add",
+          "request_type": "workfort.sharkfin.v1.ReactToMessageRequest",
+          "request": {
+            "channel": "design",
+            "seq": "7",
+            "custom_emoji_id": "cm_ship1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+              "message": "refused"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaction-routes",
+      "title": "Custom reactions have routes of their own, by ID",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "Message 7 (ID 41) has no reactions.",
+        "cm_wave1 (wave) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.ReactionChanged",
+          "message": {
+            "channel": "design",
+            "channel_type": "channel",
+            "message_id": "41",
+            "seq": "7",
+            "emoji": ":wave:",
+            "username": "ada",
+            "reactions": [
+              {
+                "emoji": ":wave:",
+                "count": 1,
+                "users": [
+                  "ada"
+                ],
+                "custom_emoji_id": "cm_wave1",
+                "custom_emoji": {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              }
+            ],
+            "custom_emoji_id": "cm_wave1",
+            "custom_emoji": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "name": "wave",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "media_url": "/api/v1/custom-media/cm_wave1/content"
+            }
+          },
+          "effects": [
+            "The type of the frame is reaction.added."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/messages/41/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "added": true,
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            },
+            "effects": [
+              "The reaction is there already: no event."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7/reactions",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ListReactionsResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "DELETE /api/v1/messages/41/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "changed": true,
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.ReactionChanged",
+          "message": {
+            "channel": "design",
+            "channel_type": "channel",
+            "message_id": "41",
+            "seq": "7",
+            "emoji": ":wave:",
+            "username": "ada",
+            "custom_emoji_id": "cm_wave1",
+            "custom_emoji": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "name": "wave",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "media_url": "/api/v1/custom-media/cm_wave1/content"
+            }
+          },
+          "effects": [
+            "The type of the frame is reaction.removed."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "toggle": true,
+            "custom_emoji_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS reaction_toggle",
+          "request_type": "workfort.sharkfin.v1.ReactToMessageRequest",
+          "request": {
+            "channel": "design",
+            "seq": "7",
+            "custom_emoji_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "changed": true,
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "DELETE /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_none",
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+              "message": "refused"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaction-selector",
+      "title": "A reaction names exactly one of emoji and custom_emoji_id",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "emoji": "👋",
+            "custom_emoji_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "toggle": true
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS reaction_add",
+          "request_type": "workfort.sharkfin.v1.ReactToMessageRequest",
+          "request": {
+            "message_id": "41",
+            "emoji": "👋",
+            "custom_emoji_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "WS reaction_remove",
+          "request_type": "workfort.sharkfin.v1.ReactToMessageRequest",
+          "request": {
+            "message_id": "41"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+              "message": "refused"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaction-alias",
+      "title": "The built-in alias :party: and a custom emoji named party never mix",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "Message 7 has no reactions.",
+        "The custom emoji cm_party1 (party) is active."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "emoji": ":party:"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": "🎉",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": "🎉",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              "The alias still means 🎉."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_party1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":party:",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": "🎉",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ]
+                },
+                {
+                  "emoji": ":party:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_party1",
+                  "custom_emoji": {
+                    "id": "cm_party1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "party",
+                    "alt_text": "Party parrot",
+                    "animated": true,
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_party1/content",
+                    "still_url": "/api/v1/custom-media/cm_party1/still"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_party1",
+              "custom_emoji": {
+                "id": "cm_party1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "party",
+                "alt_text": "Party parrot",
+                "animated": true,
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_party1/content",
+                "still_url": "/api/v1/custom-media/cm_party1/still"
+              }
+            },
+            "effects": [
+              "Two groups."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "DELETE /api/v1/channels/design/messages/7/reactions/:party:",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": "🎉",
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": ":party:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_party1",
+                  "custom_emoji": {
+                    "id": "cm_party1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "party",
+                    "alt_text": "Party parrot",
+                    "animated": true,
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_party1/content",
+                    "still_url": "/api/v1/custom-media/cm_party1/still"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              "Only 🎉 is gone."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rename",
+      "title": "A rename keeps every reference and the text that was sent",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "Message 7 is \":wave:\" with a span to cm_wave1.",
+        "ada reacted to it with cm_wave1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "PATCH /api/v1/custom-media/cm_wave1",
+          "request_type": "workfort.sharkfin.v1.UpdateCustomMediaRequest",
+          "request": {
+            "name": "hello"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.CustomMediaAsset",
+            "response": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "hello",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_wave1/content",
+              "created_at": "2026-12-27T10:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.CustomMediaUpdated",
+          "message": {
+            "action": "updated",
+            "asset": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "hello",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_wave1/content",
+              "created_at": "2026-12-27T10:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": ":wave:",
+              "reactions": [
+                {
+                  "emoji": ":hello:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "hello",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ],
+              "sent_at": "2026-12-27T10:00:00Z",
+              "custom_emoji_spans": [
+                {
+                  "end": 6,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "hello",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "media_url": "/api/v1/custom-media/cm_wave1/content"
+                }
+              ]
+            },
+            "effects": [
+              "Body and fallback_name keep the old name. The reference and the reaction show the new one."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "retire",
+      "title": "Retiring stops new use and image reads, and keeps old text",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active.",
+        "Message 7 is \":wave:\" with a span to cm_wave1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "DELETE /api/v1/custom-media/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.RetireCustomMediaResponse",
+            "response": {
+              "id": "cm_wave1",
+              "retired": true
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/ws)",
+          "message_type": "workfort.sharkfin.v1.CustomMediaUpdated",
+          "message": {
+            "action": "retired",
+            "asset": {
+              "id": "cm_wave1",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "wave",
+              "alt_text": "Waving hand",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "retired": true,
+              "created_at": "2026-12-27T10:00:00Z"
+            }
+          },
+          "effects": [
+            "The asset has no URLs. Clients drop its blob: URLs."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media/cm_wave1/content",
+          "if_none_match": "\"etag-1\"",
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            },
+            "effects": [
+              "No 304, although the ETag matches."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media/cm_wave1/still",
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages",
+          "request_type": "workfort.sharkfin.v1.SendMessageRequest",
+          "request": {
+            "body": ":wave:",
+            "custom_emoji_spans": [
+              {
+                "end": 6,
+                "asset_id": "cm_wave1"
+              }
+            ]
+          },
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "PATCH /api/v1/custom-media/cm_wave1",
+          "request_type": "workfort.sharkfin.v1.UpdateCustomMediaRequest",
+          "request": {
+            "name": "hello"
+          },
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": ":wave:",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "custom_emoji_spans": [
+                {
+                  "end": 6,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "retired": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "DELETE /api/v1/custom-media/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.RetireCustomMediaResponse",
+            "response": {
+              "id": "cm_wave1",
+              "retired": true
+            },
+            "effects": [
+              "No second event."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reupload",
+      "title": "A new asset with a retired asset's name has its own ID and replaces nothing",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is retired.",
+        "Message 7 is \":wave:\" with a span to cm_wave1, and ada reacted to it with cm_wave1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "POST /api/v1/custom-media",
+          "request_type": "workfort.sharkfin.v1.UploadCustomMediaRequest",
+          "request": {
+            "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+            "name": "wave",
+            "alt_text": "New wave",
+            "scope": "CUSTOM_MEDIA_SCOPE_FORT"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.CustomMediaAsset",
+            "response": {
+              "id": "cm_wave2",
+              "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+              "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+              "name": "wave",
+              "alt_text": "New wave",
+              "width": 128,
+              "height": 128,
+              "bytes": "20480",
+              "media_url": "/api/v1/custom-media/cm_wave2/content",
+              "created_at": "2026-12-27T10:00:00Z"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "bob (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_wave2",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "retired": true
+                  }
+                },
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "bob"
+                  ],
+                  "custom_emoji_id": "cm_wave2",
+                  "custom_emoji": {
+                    "id": "cm_wave2",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "New wave",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave2/content"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_wave2",
+              "custom_emoji": {
+                "id": "cm_wave2",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "New wave",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave2/content"
+              }
+            },
+            "effects": [
+              "Two groups with the same text and different IDs."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": ":wave:",
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "ada"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "retired": true
+                  }
+                },
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "bob"
+                  ],
+                  "custom_emoji_id": "cm_wave2",
+                  "custom_emoji": {
+                    "id": "cm_wave2",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "New wave",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave2/content"
+                  }
+                }
+              ],
+              "sent_at": "2026-12-27T10:00:00Z",
+              "custom_emoji_spans": [
+                {
+                  "end": 6,
+                  "asset_id": "cm_wave1",
+                  "fallback_name": "wave"
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "retired": true
+                }
+              ]
+            },
+            "effects": [
+              "The message still shows the retired asset's text."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "GET /api/v1/custom-media?q=wave&include_retired=true",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ListCustomMediaResponse",
+            "response": {
+              "assets": [
+                {
+                  "id": "cm_wave2",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                  "name": "wave",
+                  "alt_text": "New wave",
+                  "width": 128,
+                  "height": 128,
+                  "bytes": "20480",
+                  "media_url": "/api/v1/custom-media/cm_wave2/content",
+                  "created_at": "2026-12-27T10:00:00Z"
+                },
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "bytes": "20480",
+                  "retired": true,
+                  "created_at": "2026-12-27T10:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaction-retired-remove",
+      "title": "A reaction with a retired emoji can be removed but not added again",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "ada reacted to message 7 with cm_wave1, which is now retired."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "DELETE /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "changed": true,
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "retired": true
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "POST /api/v1/channels/design/messages/7/reactions",
+          "request_type": "workfort.sharkfin.v1.AddReactionRequest",
+          "request": {
+            "toggle": true,
+            "custom_emoji_id": "cm_wave1"
+          },
+          "expect": {
+            "http_status": 410,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+              "message": "refused"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaction-wake",
+      "title": "A reaction wake carries the ID and the text, live and when replayed",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "design-agent wrote message 7 with watch_reactions and listens on /notifications/subscribe?include_reactions=1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "bob (emoji:use)",
+          "route": "PUT /api/v1/channels/design/messages/7/reactions/custom/cm_wave1",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.AddReactionResponse",
+            "response": {
+              "message_id": "41",
+              "seq": "7",
+              "channel": "design",
+              "emoji": ":wave:",
+              "added": true,
+              "changed": true,
+              "reactions": [
+                {
+                  "emoji": ":wave:",
+                  "count": 1,
+                  "users": [
+                    "bob"
+                  ],
+                  "custom_emoji_id": "cm_wave1",
+                  "custom_emoji": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "media_url": "/api/v1/custom-media/cm_wave1/content"
+                  }
+                }
+              ],
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/notifications/subscribe)",
+          "message_type": "workfort.common.v1.Notification",
+          "message": {
+            "id": "rxn:90",
+            "channel": "design",
+            "channel_type": "channel",
+            "from": "bob",
+            "from_type": "user",
+            "title": "Reaction in #design",
+            "body": "reacted :wave: to your message: \"Ready\"",
+            "urgency": "active",
+            "route": "/chat?channel=design&seq=7",
+            "sent_at": "2026-12-27T10:00:00Z",
+            "metadata": {
+              "kind": "reaction",
+              "reaction_id": 90,
+              "emoji": ":wave:",
+              "target_id": 41,
+              "target_seq": 7,
+              "target_excerpt": "Ready",
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          },
+          "effects": [
+            "Live."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "design-agent reconnects with since_reaction_id=89."
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/notifications/subscribe)",
+          "message_type": "workfort.common.v1.Notification",
+          "message": {
+            "id": "rxn:90",
+            "channel": "design",
+            "channel_type": "channel",
+            "from": "bob",
+            "from_type": "user",
+            "title": "Reaction in #design",
+            "body": "reacted :wave: to your message: \"Ready\"",
+            "urgency": "active",
+            "route": "/chat?channel=design&seq=7",
+            "sent_at": "2026-12-27T10:00:00Z",
+            "metadata": {
+              "kind": "reaction",
+              "reaction_id": 90,
+              "emoji": ":wave:",
+              "target_id": 41,
+              "target_seq": 7,
+              "target_excerpt": "Ready",
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "media_url": "/api/v1/custom-media/cm_wave1/content"
+              }
+            }
+          },
+          "effects": [
+            "Replayed: the same frame."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "cm_wave1 is retired and design-agent reconnects with since_reaction_id=89."
+        },
+        {
+          "kind": "message",
+          "from": "sharkfin (/notifications/subscribe)",
+          "message_type": "workfort.common.v1.Notification",
+          "message": {
+            "id": "rxn:90",
+            "channel": "design",
+            "channel_type": "channel",
+            "from": "bob",
+            "from_type": "user",
+            "title": "Reaction in #design",
+            "body": "reacted :wave: to your message: \"Ready\"",
+            "urgency": "active",
+            "route": "/chat?channel=design&seq=7",
+            "sent_at": "2026-12-27T10:00:00Z",
+            "metadata": {
+              "kind": "reaction",
+              "reaction_id": 90,
+              "emoji": ":wave:",
+              "target_id": 41,
+              "target_seq": 7,
+              "target_excerpt": "Ready",
+              "custom_emoji_id": "cm_wave1",
+              "custom_emoji": {
+                "id": "cm_wave1",
+                "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                "name": "wave",
+                "alt_text": "Waving hand",
+                "width": 128,
+                "height": 128,
+                "retired": true
+              }
+            }
+          },
+          "effects": [
+            "Replayed with the same ID and text, without URLs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "redacted",
+      "title": "A reader who may not see an asset learns nothing about it",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "Team sets exist (after GA).",
+        "Message 7 is \"Hi :secret-launch: all\" with a span to an asset of a team that ada isn't in, and has a reaction with it.",
+        "Message 13 is a sticker of that team."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/7",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "41",
+              "seq": "7",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": "Hi :emoji: all",
+              "reactions": [
+                {
+                  "emoji": ":emoji:",
+                  "count": 1,
+                  "users": [
+                    "bob"
+                  ],
+                  "custom_emoji": {
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "redacted": true
+                  }
+                }
+              ],
+              "sent_at": "2026-12-27T10:00:00Z",
+              "custom_emoji_spans": [
+                {
+                  "start": 3,
+                  "end": 10
+                }
+              ],
+              "custom_emojis": [
+                {
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "redacted": true
+                }
+              ]
+            },
+            "effects": [
+              "No ID, name, alt text or URL. The body has a placeholder and the span fits it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/channels/design/messages/13",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ChannelMessage",
+            "response": {
+              "id": "47",
+              "seq": "13",
+              "channel": "design",
+              "channel_type": "channel",
+              "from": "ada",
+              "from_type": "user",
+              "body": ":sticker:",
+              "sent_at": "2026-12-27T10:00:00Z",
+              "sticker": {
+                "kind": "CUSTOM_MEDIA_KIND_STICKER",
+                "redacted": true
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media/cm_secret1/content",
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+              "message": "refused"
+            },
+            "effects": [
+              "The same answer as for an ID that doesn't exist."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Who uploaded or retired an asset is only in the audit list",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "mia uploaded cm_wave1 and sam retired it. mia uploaded cm_wave2."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media?include_retired=true",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ListCustomMediaResponse",
+            "response": {
+              "assets": [
+                {
+                  "id": "cm_wave2",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                  "name": "wave",
+                  "alt_text": "New wave",
+                  "width": 128,
+                  "height": 128,
+                  "bytes": "20480",
+                  "media_url": "/api/v1/custom-media/cm_wave2/content",
+                  "created_at": "2026-12-27T10:00:00Z"
+                },
+                {
+                  "id": "cm_wave1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                  "name": "wave",
+                  "alt_text": "Waving hand",
+                  "width": 128,
+                  "height": 128,
+                  "bytes": "20480",
+                  "retired": true,
+                  "created_at": "2026-12-27T10:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "mia (emoji:use, emoji:manage)",
+          "route": "GET /api/v1/admin/custom-media/audit",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.ListCustomMediaAuditResponse",
+            "response": {
+              "records": [
+                {
+                  "asset": {
+                    "id": "cm_wave2",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                    "name": "wave",
+                    "alt_text": "New wave",
+                    "width": 128,
+                    "height": 128,
+                    "bytes": "20480",
+                    "media_url": "/api/v1/custom-media/cm_wave2/content",
+                    "created_at": "2026-12-27T10:00:00Z"
+                  },
+                  "created_by": "mia"
+                },
+                {
+                  "asset": {
+                    "id": "cm_wave1",
+                    "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                    "scope": "CUSTOM_MEDIA_SCOPE_FORT",
+                    "name": "wave",
+                    "alt_text": "Waving hand",
+                    "width": 128,
+                    "height": 128,
+                    "bytes": "20480",
+                    "retired": true,
+                    "created_at": "2026-12-27T10:00:00Z"
+                  },
+                  "created_by": "mia",
+                  "retired_by": "sam",
+                  "retired_at": "2026-12-27T10:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image-cache",
+      "title": "A cached image is used only after a new permission check",
+      "services": [
+        "sharkfin"
+      ],
+      "given": [
+        "cm_wave1 (wave) is active and ada's browser has its image with ETag \"etag-1\"."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media/cm_wave1/content",
+          "if_none_match": "\"etag-1\"",
+          "expect": {
+            "http_status": 304,
+            "effects": [
+              "Cache-Control is private, no-cache or no-store, never immutable.",
+              "The session cookie is enough."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (emoji:use)",
+          "route": "GET /api/v1/custom-media/cm_wave1/still",
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+              "message": "refused"
+            },
+            "effects": [
+              "cm_wave1 isn't animated."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "ada loses emoji:use."
+        },
+        {
+          "kind": "call",
+          "caller": "ada",
+          "route": "GET /api/v1/custom-media/cm_wave1/content",
+          "if_none_match": "\"etag-1\"",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.sharkfin.v1.CustomMediaError",
+            "response": {
+              "code": "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+              "message": "refused"
+            },
+            "effects": [
+              "No 304."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,12 +5,14 @@ package workfort.sharkfin.v1;
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "workfort/sharkfin/v1/channel.proto";
+import "workfort/sharkfin/v1/custom_media.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
 // Sharkfin's REST API as other services call it. Message IDs and seqs are
 // int64: ProtoJSON writes a string and reads both the JSON number Sharkfin
-// sends today and a string. Errors are plain text.
+// sends today and a string. Errors are plain text, except the refusals that
+// CustomMediaError describes.
 
 // SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
 message SendMessageRequest {
@@ -29,6 +31,11 @@ message SendMessageRequest {
   google.protobuf.Value a2ui = 8;
   // Who may use the card.
   repeated string for = 9;
+  // Custom emojis in the body. Needs emoji:use.
+  repeated CustomEmojiSpan custom_emoji_spans = 10;
+  // Active asset of kind STICKER. The body must then be exactly its :name:, for
+  // readers without images, and custom_emoji_spans empty. Needs emoji:use.
+  optional string sticker_id = 11;
 }
 
 // SendMessageResponse is its answer.
@@ -44,6 +51,10 @@ message SendMessageResponse {
   // Mentions that name nobody, and people who can't read the channel.
   repeated string unresolved_mentions = 8;
   repeated string unreadable_mentions = 9;
+  // As stored; see ChannelMessage.
+  repeated CustomEmojiSpan custom_emoji_spans = 10;
+  repeated CustomMediaRef custom_emojis = 11;
+  CustomMediaRef sticker = 12;
 }
 
 // CreateChannelRequest is the body of POST /api/v1/channels.
@@ -131,11 +142,17 @@ message ListWebhooksResponse {
 }
 
 // AddReactionRequest is the body of POST
-// /api/v1/channels/{channel}/messages/{seq}/reactions.
+// /api/v1/channels/{channel}/messages/{seq}/reactions. Set exactly one of emoji
+// and custom_emoji_id; both or neither is refused with SELECTOR_CONFLICT.
 message AddReactionRequest {
+  // A Unicode emoji or one of the built-in aliases, such as :party: for 🎉. Never
+  // looked up in the catalog of custom emojis.
   string emoji = 1;
   // Remove it when it is there.
   bool toggle = 2;
+  // ID of a CustomMediaAsset of kind EMOJI. Never read as an alias. A retired one
+  // can only be removed.
+  string custom_emoji_id = 3;
 }
 
 // AddReactionResponse is its answer.
@@ -148,13 +165,25 @@ message AddReactionResponse {
   bool added = 6;
   bool changed = 7;
   repeated ReactionGroup reactions = 8;
+  // As in ReactionGroup, for a custom emoji.
+  string custom_emoji_id = 9;
+  CustomMediaRef custom_emoji = 10;
 }
 
-// ReactionGroup is everyone who reacted with one emoji.
+// ReactionGroup is everyone who reacted with one emoji. Custom emojis are
+// grouped by custom_emoji_id, never by emoji: two groups can have the same text.
 message ReactionGroup {
+  // The Unicode emoji. For a custom emoji its :name:, only to show where there is
+  // no image. Don't send that text back as an emoji: it may be a built-in alias
+  // for something else.
   string emoji = 1;
   int32 count = 2;
   repeated string users = 3;
+  // Empty for a Unicode emoji, and when custom_emoji is redacted. The text in
+  // emoji is then a generic placeholder.
+  string custom_emoji_id = 4;
+  // Only for a custom emoji.
+  CustomMediaRef custom_emoji = 5;
 }
 
 // AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which

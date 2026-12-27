@@ -242,6 +242,7 @@ Every registered route, read from the source on 2026-12-24: combine b8279bf, flo
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
+Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media` and `.../reactions/custom/{custom_emoji_id}` routes,
 Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` routes, are newer: their types were added here first.
 
@@ -1138,6 +1139,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- |
 | GET | `/` | None: web page |
 | GET | `/api/v1/a2ui/capabilities` | None: an A2UI document with the version (`1.0`) as its key |
+| GET | `/api/v1/admin/custom-media/audit` | `ListCustomMediaAuditResponse` (query `ListCustomMediaAuditRequest`) |
+| GET | `/api/v1/admin/custom-media/limits` | `CustomMediaLimits` |
+| PUT | `/api/v1/admin/custom-media/limits` | `CustomMediaLimits` → `CustomMediaLimits` |
 | GET | `/api/v1/admin/identities` | `ListChatIdentitiesResponse` |
 | POST | `/api/v1/admin/identities/{username}/deactivate` | `ChatIdentityActivation` |
 | POST | `/api/v1/admin/identities/{username}/reactivate` | `ChatIdentityActivation` |
@@ -1197,11 +1201,19 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/channels/{channel}/messages/{seq}/reactions` | `AddReactionRequest` |
 | PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | `AddReactionResponse` |
 | DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | `AddReactionResponse` |
+| PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
+| DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
 | PUT | `/api/v1/channels/{channel}/notify` | `SetChannelNotifyRequest` → `SetChannelNotifyResponse` |
 | POST | `/api/v1/channels/{channel}/read` | `MarkReadRequest` |
 | GET | `/api/v1/channels/{channel}/read-cursors` | `ListReadCursorsResponse` |
 | PUT | `/api/v1/channels/{channel}/star` | `SetChannelStarRequest` → `ChannelStar` |
 | POST | `/api/v1/channels/{channel}/unarchive` | `ArchiveChannelResponse` |
+| GET | `/api/v1/custom-media` | `ListCustomMediaResponse` (query `ListCustomMediaRequest`) |
+| POST | `/api/v1/custom-media` | `UploadCustomMediaRequest` (parts of `multipart/form-data`, with the file last) → `CustomMediaAsset` |
+| PATCH | `/api/v1/custom-media/{id}` | `UpdateCustomMediaRequest` → `CustomMediaAsset` |
+| DELETE | `/api/v1/custom-media/{id}` | `RetireCustomMediaResponse` |
+| GET | `/api/v1/custom-media/{id}/content` | None: file bytes |
+| GET | `/api/v1/custom-media/{id}/still` | None: file bytes |
 | GET | `/api/v1/handles` | bare array of `Handle` |
 | GET | `/api/v1/handles/{slug}` | `Handle` |
 | POST | `/api/v1/handles/{slug}/claim` | `HandleHolderChange` |
@@ -1227,6 +1239,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/messages/{id}/reactions` | `AddReactionRequest` |
 | PUT | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
 | DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
+| PUT | `/api/v1/messages/{id}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
+| DELETE | `/api/v1/messages/{id}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
 | GET | `/api/v1/presence` | `ListUserPresenceResponse` |
 | GET | `/api/v1/presence/{target}` | `UserPresence` |
 | GET | `/api/v1/stats/messages` | `GetMessageStatsResponse` |
@@ -1250,7 +1264,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | any | `/mcp` | None: MCP protocol |
 | GET | `/media/{id}` | None: file bytes |
 | GET | `/metrics` | None: Prometheus text |
-| GET | `/notifications/subscribe` | `Notification`, `NotificationDismissed` (WebSocket frames) |
+| GET | `/notifications/subscribe` | `Notification` (with `ReactionWakeMetadata` as the `metadata` of a reaction), `NotificationDismissed` (WebSocket frames) |
 | GET | `/presence` | `SocketFrame` with `PresenceMessageNotice` (WebSocket frames) |
 | GET | `/s/{token}` | None: file bytes |
 | GET | `/stats` | None: web page |

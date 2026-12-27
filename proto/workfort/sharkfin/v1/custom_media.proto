@@ -1,0 +1,326 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Reusable custom WebP emojis and stickers: the catalog, its administration,
+// and how messages and reactions refer to it.
+//
+// Access depends only on Sharkfin's own permissions in its database, never on
+// the network, the issuer or the type of the caller:
+//
+//   emoji:use     browse the catalog, read images, get catalog events, and use
+//                 emojis, stickers and custom reactions. Signed-in users have it
+//                 by default.
+//   emoji:manage  upload, rename, change the alt text, retire, and read the
+//                 audit list and the limits. Only by grant.
+//
+// REST (Sharkfin):
+//   GET    /api/v1/custom-media               query ListCustomMediaRequest
+//                                             -> ListCustomMediaResponse
+//   POST   /api/v1/custom-media               multipart/form-data, see
+//                                             UploadCustomMediaRequest
+//                                             -> CustomMediaAsset (201)
+//   PATCH  /api/v1/custom-media/{id}          UpdateCustomMediaRequest
+//                                             -> CustomMediaAsset
+//   DELETE /api/v1/custom-media/{id}          -> RetireCustomMediaResponse
+//   GET    /api/v1/custom-media/{id}/content  -> the WebP file
+//   GET    /api/v1/custom-media/{id}/still    -> its first frame as WebP, only
+//                                             for an animated asset
+//   GET    /api/v1/admin/custom-media/audit   query ListCustomMediaAuditRequest
+//                                             -> ListCustomMediaAuditResponse
+//   GET    /api/v1/admin/custom-media/limits  -> CustomMediaLimits
+//   PUT    /api/v1/admin/custom-media/limits  CustomMediaLimits
+//                                             -> CustomMediaLimits
+//
+// PUT limits needs the permission to change server settings besides
+// emoji:manage. Refusals of these routes are CustomMediaError, except 401 (not
+// signed in), which is plain text.
+//
+// Images. /content and /still accept the same-origin session cookie, so that a
+// plain <img> works, or a Bearer token or mTLS for clients that fetch the file
+// themselves and show it from a blob: URL. Such a client drops the blob when the
+// asset is retired, on sign-out and when the account changes. The URLs are paths
+// on Sharkfin and are never signed or transferable: knowing one gives no access.
+// The answer has Cache-Control: private, no-cache (Sharkfin authorizes the caller
+// again before a 304) or no-store, and never immutable.
+//
+// Retiring an asset is final. It stops new use and reads of both images, and
+// keeps the ID and the readable text of old messages. Its name becomes free, but
+// a new upload with that name is another asset with another ID, and nothing old
+// ever points to it.
+//
+// uint64 fields are JSON strings. Enums are their full value names, also in
+// query parameters and form fields.
+
+// CustomMediaKind is what an asset can be used for.
+enum CustomMediaKind {
+  CUSTOM_MEDIA_KIND_UNSPECIFIED = 0;
+  // In the text of a message and as a reaction.
+  CUSTOM_MEDIA_KIND_EMOJI = 1;
+  // As a message of its own. Never as a reaction.
+  CUSTOM_MEDIA_KIND_STICKER = 2;
+}
+
+// CustomMediaScope is who can use an asset. Sharkfin refuses a write with any
+// value but FORT, unknown ones included; there is no default.
+enum CustomMediaScope {
+  CUSTOM_MEDIA_SCOPE_UNSPECIFIED = 0;
+  // Everyone with emoji:use.
+  CUSTOM_MEDIA_SCOPE_FORT = 1;
+  // One team. Reserved: refused with INVALID_SCOPE until team sets exist.
+  CUSTOM_MEDIA_SCOPE_TEAM = 2;
+}
+
+// CustomMediaAsset is one emoji or sticker of the catalog. It doesn't say who
+// uploaded it: that is only in CustomMediaAuditRecord.
+message CustomMediaAsset {
+  // Opaque. Never changes and is never used again.
+  string id = 1;
+  CustomMediaKind kind = 2;
+  CustomMediaScope scope = 3;
+  // Empty unless scope is TEAM.
+  string team_id = 4;
+  // Shortcode without colons: [a-z0-9_-]{2,32}. Unique among the active assets
+  // of the scope, emojis and stickers together. Can change.
+  string name = 5;
+  // Label for screen readers.
+  string alt_text = 6;
+  bool animated = 7;
+  // Pixels.
+  uint32 width = 8;
+  uint32 height = 9;
+  // Size of the stored file.
+  uint64 bytes = 10;
+  // /api/v1/custom-media/{id}/content. Empty when retired.
+  string media_url = 11;
+  // /api/v1/custom-media/{id}/still, made by the server, for people who prefer
+  // reduced motion. Empty when not animated or retired.
+  string still_url = 12;
+  // Final: see above.
+  bool retired = 13;
+  google.protobuf.Timestamp created_at = 14;
+}
+
+// CustomMediaRef is an asset as a message or reaction shows it, resolved when
+// it is read. The asset is the one that was sent, also after a rename or when
+// another asset now has its name.
+message CustomMediaRef {
+  string id = 1;
+  CustomMediaKind kind = 2;
+  // Current name without colons, or the last one of a retired asset. Show it as
+  // :name: when there is no image.
+  string name = 3;
+  string alt_text = 4;
+  // As in CustomMediaAsset: empty when retired.
+  string media_url = 5;
+  string still_url = 6;
+  bool animated = 7;
+  uint32 width = 8;
+  uint32 height = 9;
+  bool retired = 10;
+  // The reader may not see the asset. Only kind is set besides this field; show
+  // a generic placeholder. See CustomEmojiSpan and ReactionGroup for the text
+  // and IDs around it.
+  bool redacted = 11;
+}
+
+// CustomEmojiSpan binds one :name: in the body of a message to an emoji.
+//
+// Offsets count Unicode code points from 0 (Go runes, JavaScript
+// Array.from(body)), not bytes, UTF-16 units or graphemes. They are half-open,
+// [start, end), and apply to the exact stored GFM source, which is never
+// normalized. In "🚀e\u0301 :wave:", where \u0301 is the escaped combining acute
+// accent (U+0301), so e and accent are two code points, the span of :wave: is
+// [4, 10).
+//
+// Spans are sorted by start, don't overlap and lie within the body. Each covers
+// exactly :name:, colons included, in plain text: not in a code block, inline
+// code or a link destination. Sharkfin refuses anything else with INVALID_SPAN;
+// it never repairs a span. If Sharkfin changes a body before storing it, it moves
+// the spans along or refuses the message.
+//
+// Text without a span stays text, also when it looks like :name:. Readers never
+// bind it themselves.
+//
+// For a reader who may not see the asset, Sharkfin leaves asset_id and
+// fallback_name empty, puts a generic placeholder in place of the covered text in
+// the body, and adjusts the offsets of that body, so that nothing of the asset is
+// left.
+message CustomEmojiSpan {
+  uint32 start = 1;
+  uint32 end = 2;
+  // An active asset of kind EMOJI with the covered name when the message is sent.
+  string asset_id = 3;
+  // The name, without colons, when the message was sent. Set by Sharkfin, which
+  // ignores it in a request. Never changes.
+  string fallback_name = 4;
+}
+
+// ListCustomMediaRequest holds the query parameters of GET
+// /api/v1/custom-media.
+message ListCustomMediaRequest {
+  // Unspecified: both.
+  CustomMediaKind kind = 1;
+  // Text to find in names and alt texts.
+  string q = 2;
+  // next_cursor of the page before. Opaque.
+  string cursor = 3;
+  // Default 50, at most 200.
+  uint32 limit = 4;
+  bool include_retired = 5;
+}
+
+// ListCustomMediaResponse is one page of the catalog.
+message ListCustomMediaResponse {
+  repeated CustomMediaAsset assets = 1;
+  // Empty on the last page.
+  string next_cursor = 2;
+}
+
+// UploadCustomMediaRequest holds the text parts of the multipart/form-data body
+// of POST /api/v1/custom-media. Each field is a part with the field's name and
+// its plain value (UTF-8). They come first; the last part is `file`, the binary
+// WebP file with Content-Type image/webp. Any other part is refused.
+//
+// Sharkfin checks the file itself, whatever the client did: it accepts only WebP
+// by content, stops reading at the byte limit, decodes every frame within the
+// limits of CustomMediaLimits and a bound on time and memory, removes metadata,
+// and makes the still image of an animated file.
+message UploadCustomMediaRequest {
+  // Required.
+  CustomMediaKind kind = 1;
+  // Required. See CustomMediaAsset.
+  string name = 2;
+  // Required.
+  string alt_text = 3;
+  // Required, and only FORT is accepted.
+  CustomMediaScope scope = 4;
+  // Must be empty or left out with FORT.
+  string team_id = 5;
+}
+
+// UpdateCustomMediaRequest is the body of PATCH /api/v1/custom-media/{id}. A
+// field left out stays as it is. A retired asset can't change (ASSET_RETIRED).
+message UpdateCustomMediaRequest {
+  optional string name = 1;
+  optional string alt_text = 2;
+}
+
+// RetireCustomMediaResponse is the answer of DELETE /api/v1/custom-media/{id}.
+// Retiring a retired asset again gives the same answer.
+message RetireCustomMediaResponse {
+  string id = 1;
+  // Always true.
+  bool retired = 2;
+}
+
+// ListCustomMediaAuditRequest holds the query parameters of GET
+// /api/v1/admin/custom-media/audit.
+message ListCustomMediaAuditRequest {
+  // next_cursor of the page before. Opaque.
+  string cursor = 1;
+  // Default 50, at most 200.
+  uint32 limit = 2;
+}
+
+// ListCustomMediaAuditResponse is one page of records, newest asset first.
+message ListCustomMediaAuditResponse {
+  repeated CustomMediaAuditRecord records = 1;
+  // Empty on the last page.
+  string next_cursor = 2;
+}
+
+// CustomMediaAuditRecord says who added and retired an asset. Only for callers
+// with emoji:manage; never part of the catalog, messages or events.
+message CustomMediaAuditRecord {
+  CustomMediaAsset asset = 1;
+  // Usernames.
+  string created_by = 2;
+  // Empty, and retired_at unset, while the asset is active.
+  string retired_by = 3;
+  google.protobuf.Timestamp retired_at = 4;
+}
+
+// CustomMediaLimits are the limits for uploads, stored in Sharkfin's database.
+// A PUT replaces all of them: each must be there and above 0, or it is refused
+// with INVALID_LIMITS. New limits don't affect assets that exist.
+message CustomMediaLimits {
+  // Default 262144 (256 KiB).
+  uint64 emoji_max_bytes = 1;
+  // Largest width and height in pixels. Default 128.
+  uint32 emoji_max_dimension = 2;
+  // Default 2097152 (2 MiB).
+  uint64 sticker_max_bytes = 3;
+  // Default 512.
+  uint32 sticker_max_dimension = 4;
+  // Frames of an animated file. Default 100.
+  uint32 max_frames = 5;
+  // Canvas width × height × frames. Default 16000000.
+  uint64 max_total_pixels = 6;
+  // Active assets in the fort, emojis and stickers together.
+  uint32 max_assets = 7;
+}
+
+// CustomMediaUpdated is the `custom_media.updated` event of /ws. Only
+// connections whose user has emoji:use and may see the asset get it.
+message CustomMediaUpdated {
+  // Open: "created", "updated" or "retired".
+  string action = 1;
+  // The asset after the change.
+  CustomMediaAsset asset = 2;
+}
+
+// CustomMediaErrorCode says why a call was refused, with the HTTP status.
+enum CustomMediaErrorCode {
+  CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED = 0;
+  // 400. scope is not FORT, or team_id is set.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE = 1;
+  // 400. kind is missing or unknown, or the asset has the wrong one: a sticker as
+  // an emoji or reaction, or an emoji as a sticker.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND = 2;
+  // 400. name or alt_text is missing or malformed.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA = 3;
+  // 400. The file is missing, not WebP or can't be decoded.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA = 4;
+  // 413. The file has too many bytes for its kind.
+  CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE = 5;
+  // 400. The image is too wide or too high for its kind.
+  CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED = 6;
+  // 400. Too many frames or pixels in all, or decoding took too much time or
+  // memory.
+  CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED = 7;
+  // 409. The fort has max_assets active assets.
+  CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED = 8;
+  // 409. An active asset of the scope has the name.
+  CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN = 9;
+  // 404. No such asset, or the caller may not see it. Also for the still image of
+  // an asset that isn't animated.
+  CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND = 10;
+  // 410. The asset is retired: no new use, change or image. Removing an existing
+  // reaction still works.
+  CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED = 11;
+  // 400. A CustomEmojiSpan breaks a rule, or its text isn't the asset's name.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN = 12;
+  // 400. The body of a message with a sticker isn't the sticker's :name:.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK = 13;
+  // 400. A reaction has both emoji and custom_emoji_id, or neither.
+  CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT = 14;
+  // 400. A limit is missing or 0.
+  CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS = 15;
+  // 403. The caller lacks the permission.
+  CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED = 16;
+}
+
+// CustomMediaError is the JSON body of an error of the routes above. The routes
+// that send messages and change reactions answer with it when the refusal is one
+// of these codes; their other errors stay plain text. On /ws it is
+// SocketError.custom_media. Treat an unknown code as a refusal.
+message CustomMediaError {
+  CustomMediaErrorCode code = 1;
+  // For people. Never names an asset that the caller may not see.
+  string message = 2;
+}
