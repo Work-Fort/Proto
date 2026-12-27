@@ -267,7 +267,10 @@ type PreviewRepoProvisioningRequest struct {
 	// Set to contribute through a fork.
 	Contribution *RepoContribution `protobuf:"bytes,5,opt,name=contribution,proto3" json:"contribution,omitempty"`
 	// Hive project ID, when it exists already.
-	ProjectId         string           `protobuf:"bytes,6,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	ProjectId string `protobuf:"bytes,6,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// AUDIENCE_SCOPE_MEMBERS is blocked with the code "isolation_unsupported": a
+	// repository can't name its members. It is never previewed as
+	// AUDIENCE_SCOPE_TEAM instead.
 	RequestedAudience v1.AudienceScope `protobuf:"varint,7,opt,name=requested_audience,json=requestedAudience,proto3,enum=workfort.common.v1.AudienceScope" json:"requested_audience,omitempty"`
 	MergePolicy       v1.MergePolicy   `protobuf:"varint,8,opt,name=merge_policy,json=mergePolicy,proto3,enum=workfort.common.v1.MergePolicy" json:"merge_policy,omitempty"`
 	// Grant for the repository on the forge, of the person of the context. Required
@@ -412,7 +415,8 @@ func (*PreviewRepoProvisioningRequest_ImportRef) isPreviewRepoProvisioningReques
 type PreviewRepoProvisioningResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NameAvailable bool                   `protobuf:"varint,1,opt,name=name_available,json=nameAvailable,proto3" json:"name_available,omitempty"`
-	Audience      *v1.EffectiveAudience  `protobuf:"bytes,2,opt,name=audience,proto3" json:"audience,omitempty"`
+	// Unset when requested_audience is blocked.
+	Audience *v1.EffectiveAudience `protobuf:"bytes,2,opt,name=audience,proto3" json:"audience,omitempty"`
 	// Unset for an empty repository. For a public_url it has no account, and
 	// can_publish is false.
 	Source *ImportSourceInfo `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
@@ -531,10 +535,14 @@ type ProvisionRepoRequest struct {
 	// it.
 	ForgeGrantId string `protobuf:"bytes,7,opt,name=forge_grant_id,json=forgeGrantId,proto3" json:"forge_grant_id,omitempty"`
 	// The audience the repository gets, which expected_audience_digest is of.
-	// Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
-	// AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
-	// AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
-	// two need it to be true, and the wider ones need it to be false.
+	// Required: repo.private alone doesn't say it. Refused with
+	// AUDIENCE_UNSUPPORTED, whatever the digest:
+	//   - a missing or unknown one;
+	//   - AUDIENCE_SCOPE_MEMBERS, also with repo.private, as long as a repository
+	//     can't name its members. It never becomes AUDIENCE_SCOPE_TEAM instead;
+	//   - one that conflicts with repo.private: AUDIENCE_SCOPE_TEAM needs it to be
+	//     true, and the wider ones need it to be false;
+	//   - a wider one that Combine can't enforce.
 	RequestedAudience v1.AudienceScope `protobuf:"varint,8,opt,name=requested_audience,json=requestedAudience,proto3,enum=workfort.common.v1.AudienceScope" json:"requested_audience,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -726,8 +734,9 @@ type StartImportRequest struct {
 	// the import waits (IMPORT_STATE_WAITING_FOR_CONFIRMATION).
 	ExpectedAudienceDigest string `protobuf:"bytes,10,opt,name=expected_audience_digest,json=expectedAudienceDigest,proto3" json:"expected_audience_digest,omitempty"`
 	// The audience the repository gets, which the digest is of. Required.
-	// AUDIENCE_SCOPE_MEMBERS or AUDIENCE_SCOPE_TEAM make it private. There is no
-	// other question or approval for an import.
+	// AUDIENCE_SCOPE_TEAM makes it private. AUDIENCE_SCOPE_MEMBERS is refused with
+	// AUDIENCE_UNSUPPORTED, as in ProvisionRepoRequest, and then nothing is
+	// fetched. There is no other question or approval for an import.
 	RequestedAudience v1.AudienceScope `protobuf:"varint,11,opt,name=requested_audience,json=requestedAudience,proto3,enum=workfort.common.v1.AudienceScope" json:"requested_audience,omitempty"`
 	// Pending grant of the person of the context, to sync or publish later.
 	// Reserved by the start and bound to the repository in the transaction that
@@ -1314,7 +1323,9 @@ type ResumeImportRequest struct {
 	// Key of this resume, not of the import.
 	IdempotencyKey string `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	OperationId    string `protobuf:"bytes,3,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
-	// As in StartImportRequest, newly confirmed. Both are required.
+	// As in StartImportRequest, newly confirmed. Both are required. With
+	// AUDIENCE_SCOPE_MEMBERS the call is refused with AUDIENCE_UNSUPPORTED, and the
+	// import goes on waiting.
 	RequestedAudience      v1.AudienceScope `protobuf:"varint,4,opt,name=requested_audience,json=requestedAudience,proto3,enum=workfort.common.v1.AudienceScope" json:"requested_audience,omitempty"`
 	ExpectedAudienceDigest string           `protobuf:"bytes,5,opt,name=expected_audience_digest,json=expectedAudienceDigest,proto3" json:"expected_audience_digest,omitempty"`
 	unknownFields          protoimpl.UnknownFields

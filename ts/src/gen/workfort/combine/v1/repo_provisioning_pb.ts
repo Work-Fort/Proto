@@ -177,6 +177,10 @@ export type PreviewRepoProvisioningRequest = Message<"workfort.combine.v1.Previe
   projectId: string;
 
   /**
+   * AUDIENCE_SCOPE_MEMBERS is blocked with the code "isolation_unsupported": a
+   * repository can't name its members. It is never previewed as
+   * AUDIENCE_SCOPE_TEAM instead.
+   *
    * @generated from field: workfort.common.v1.AudienceScope requested_audience = 7;
    */
   requestedAudience: AudienceScope;
@@ -221,6 +225,8 @@ export type PreviewRepoProvisioningResponse = Message<"workfort.combine.v1.Previ
   nameAvailable: boolean;
 
   /**
+   * Unset when requested_audience is blocked.
+   *
    * @generated from field: workfort.common.v1.EffectiveAudience audience = 2;
    */
   audience?: EffectiveAudience | undefined;
@@ -330,10 +336,14 @@ export type ProvisionRepoRequest = Message<"workfort.combine.v1.ProvisionRepoReq
 
   /**
    * The audience the repository gets, which expected_audience_digest is of.
-   * Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
-   * AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
-   * AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
-   * two need it to be true, and the wider ones need it to be false.
+   * Required: repo.private alone doesn't say it. Refused with
+   * AUDIENCE_UNSUPPORTED, whatever the digest:
+   *   - a missing or unknown one;
+   *   - AUDIENCE_SCOPE_MEMBERS, also with repo.private, as long as a repository
+   *     can't name its members. It never becomes AUDIENCE_SCOPE_TEAM instead;
+   *   - one that conflicts with repo.private: AUDIENCE_SCOPE_TEAM needs it to be
+   *     true, and the wider ones need it to be false;
+   *   - a wider one that Combine can't enforce.
    *
    * @generated from field: workfort.common.v1.AudienceScope requested_audience = 8;
    */
@@ -473,8 +483,9 @@ export type StartImportRequest = Message<"workfort.combine.v1.StartImportRequest
 
   /**
    * The audience the repository gets, which the digest is of. Required.
-   * AUDIENCE_SCOPE_MEMBERS or AUDIENCE_SCOPE_TEAM make it private. There is no
-   * other question or approval for an import.
+   * AUDIENCE_SCOPE_TEAM makes it private. AUDIENCE_SCOPE_MEMBERS is refused with
+   * AUDIENCE_UNSUPPORTED, as in ProvisionRepoRequest, and then nothing is
+   * fetched. There is no other question or approval for an import.
    *
    * @generated from field: workfort.common.v1.AudienceScope requested_audience = 11;
    */
@@ -751,7 +762,9 @@ export type ResumeImportRequest = Message<"workfort.combine.v1.ResumeImportReque
   operationId: string;
 
   /**
-   * As in StartImportRequest, newly confirmed. Both are required.
+   * As in StartImportRequest, newly confirmed. Both are required. With
+   * AUDIENCE_SCOPE_MEMBERS the call is refused with AUDIENCE_UNSUPPORTED, and the
+   * import goes on waiting.
    *
    * @generated from field: workfort.common.v1.AudienceScope requested_audience = 4;
    */

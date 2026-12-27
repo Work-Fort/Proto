@@ -3343,6 +3343,9 @@ pub struct PreviewRepoProvisioningRequest {
     /// Hive project ID, when it exists already.
     #[prost(string, tag="6")]
     pub project_id: ::prost::alloc::string::String,
+    /// AUDIENCE_SCOPE_MEMBERS is blocked with the code "isolation_unsupported": a
+    /// repository can't name its members. It is never previewed as
+    /// AUDIENCE_SCOPE_TEAM instead.
     #[prost(enumeration="super::super::common::v1::AudienceScope", tag="7")]
     pub requested_audience: i32,
     #[prost(enumeration="super::super::common::v1::MergePolicy", tag="8")]
@@ -3376,6 +3379,7 @@ pub mod preview_repo_provisioning_request {
 pub struct PreviewRepoProvisioningResponse {
     #[prost(bool, tag="1")]
     pub name_available: bool,
+    /// Unset when requested_audience is blocked.
     #[prost(message, optional, tag="2")]
     pub audience: ::core::option::Option<super::super::common::v1::EffectiveAudience>,
     /// Unset for an empty repository. For a public_url it has no account, and
@@ -3426,10 +3430,14 @@ pub struct ProvisionRepoRequest {
     #[prost(string, tag="7")]
     pub forge_grant_id: ::prost::alloc::string::String,
     /// The audience the repository gets, which expected_audience_digest is of.
-    /// Required: repo.private alone doesn't tell AUDIENCE_SCOPE_MEMBERS from
-    /// AUDIENCE_SCOPE_TEAM. A missing or unknown one is refused with
-    /// AUDIENCE_UNSUPPORTED, and so is one that conflicts with repo.private: those
-    /// two need it to be true, and the wider ones need it to be false.
+    /// Required: repo.private alone doesn't say it. Refused with
+    /// AUDIENCE_UNSUPPORTED, whatever the digest:
+    ///    - a missing or unknown one;
+    ///    - AUDIENCE_SCOPE_MEMBERS, also with repo.private, as long as a repository
+    ///      can't name its members. It never becomes AUDIENCE_SCOPE_TEAM instead;
+    ///    - one that conflicts with repo.private: AUDIENCE_SCOPE_TEAM needs it to be
+    ///      true, and the wider ones need it to be false;
+    ///    - a wider one that Combine can't enforce.
     #[prost(enumeration="super::super::common::v1::AudienceScope", tag="8")]
     pub requested_audience: i32,
 }
@@ -3477,8 +3485,9 @@ pub struct StartImportRequest {
     #[prost(string, tag="10")]
     pub expected_audience_digest: ::prost::alloc::string::String,
     /// The audience the repository gets, which the digest is of. Required.
-    /// AUDIENCE_SCOPE_MEMBERS or AUDIENCE_SCOPE_TEAM make it private. There is no
-    /// other question or approval for an import.
+    /// AUDIENCE_SCOPE_TEAM makes it private. AUDIENCE_SCOPE_MEMBERS is refused with
+    /// AUDIENCE_UNSUPPORTED, as in ProvisionRepoRequest, and then nothing is
+    /// fetched. There is no other question or approval for an import.
     #[prost(enumeration="super::super::common::v1::AudienceScope", tag="11")]
     pub requested_audience: i32,
     /// Pending grant of the person of the context, to sync or publish later.
@@ -3610,7 +3619,9 @@ pub struct ResumeImportRequest {
     pub idempotency_key: ::prost::alloc::string::String,
     #[prost(string, tag="3")]
     pub operation_id: ::prost::alloc::string::String,
-    /// As in StartImportRequest, newly confirmed. Both are required.
+    /// As in StartImportRequest, newly confirmed. Both are required. With
+    /// AUDIENCE_SCOPE_MEMBERS the call is refused with AUDIENCE_UNSUPPORTED, and the
+    /// import goes on waiting.
     #[prost(enumeration="super::super::common::v1::AudienceScope", tag="4")]
     pub requested_audience: i32,
     #[prost(string, tag="5")]

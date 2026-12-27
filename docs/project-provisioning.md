@@ -56,6 +56,10 @@ Requests wrap the existing create types (`ProvisionProjectRequest.project` is a
    `ForgeGrant`. Flow only sees the IDs.
 3. The person confirms a plan. Flow creates the project and the agents before the
    resources they can see, so that the audience has the digest that was confirmed.
+   A repository is for the team, privately, or for a wider audience that Combine
+   can enforce. `AUDIENCE_SCOPE_MEMBERS` is only for channels, which can name
+   their members: for a repository it is blocked in the preview and refused after
+   that, and never becomes the team.
 4. If an audience changed in between, nothing is shown to it. The step waits, and
    the person confirms that step again (`RefreshProjectStepConfirmationRequest`,
    `ConfirmProjectStepRequest`). An import keeps its staged content for up to 24

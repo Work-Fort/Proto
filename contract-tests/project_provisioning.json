@@ -5398,12 +5398,12 @@
     },
     {
       "id": "repo-audience-digest",
-      "title": "A digest confirmed for the members doesn't create a repository for the team, or the other way round",
+      "title": "A private repository isn't created for a team that changed since the person confirmed it",
       "services": [
         "combine"
       ],
       "given": [
-        "team-a has more people than project prj-1 has members."
+        "team-a has 9 people and 2 agents."
       ],
       "steps": [
         {
@@ -5419,7 +5419,7 @@
             },
             "name": "orbit",
             "project_id": "prj-1",
-            "requested_audience": "AUDIENCE_SCOPE_MEMBERS",
+            "requested_audience": "AUDIENCE_SCOPE_TEAM",
             "merge_policy": "MERGE_POLICY_LEAD_APPROVES"
           },
           "expect": {
@@ -5428,15 +5428,55 @@
             "response": {
               "name_available": true,
               "audience": {
-                "scope": "AUDIENCE_SCOPE_MEMBERS",
-                "digest": "aud-members",
-                "summary": "3 people and 2 agents of the project",
-                "human_count": 3,
+                "scope": "AUDIENCE_SCOPE_TEAM",
+                "digest": "aud-1",
+                "summary": "9 people and 2 agents of the team",
+                "human_count": 9,
                 "agent_count": 2
               }
             },
             "effects": [
               "Nothing was created."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Another person joins team-a after person-1 confirmed aud-1."
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/provisioning/repos",
+          "request_type": "workfort.combine.v1.ProvisionRepoRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "person-1",
+              "team_id": "team-a",
+              "plan_id": "plan-1",
+              "run_id": "run-1",
+              "step_id": "repository"
+            },
+            "idempotency_key": "k-repo-1",
+            "repo": {
+              "name": "orbit",
+              "private": true
+            },
+            "project_id": "prj-1",
+            "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
+            "expected_audience_digest": "aud-1",
+            "requested_audience": "AUDIENCE_SCOPE_TEAM"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED"
+            },
+            "effects": [
+              "No repository exists.",
+              "private: true doesn't make up for the old digest."
             ]
           }
         },
@@ -5463,14 +5503,165 @@
               "name_available": true,
               "audience": {
                 "scope": "AUDIENCE_SCOPE_TEAM",
-                "digest": "aud-team",
-                "summary": "9 people and 2 agents of the team",
-                "human_count": 9,
+                "digest": "aud-2",
+                "summary": "10 people and 2 agents of the team",
+                "human_count": 10,
                 "agent_count": 2
               }
             },
             "effects": [
               "Nothing was created."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "person-1 confirms aud-2."
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/provisioning/repos",
+          "request_type": "workfort.combine.v1.ProvisionRepoRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "person-1",
+              "team_id": "team-a",
+              "plan_id": "plan-1",
+              "run_id": "run-1",
+              "step_id": "repository"
+            },
+            "idempotency_key": "k-repo-2",
+            "repo": {
+              "name": "orbit",
+              "private": true
+            },
+            "project_id": "prj-1",
+            "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
+            "expected_audience_digest": "aud-2",
+            "requested_audience": "AUDIENCE_SCOPE_TEAM"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.combine.v1.ProvisionRepoResponse",
+            "response": {
+              "repo": {
+                "id": "103",
+                "name": "orbit",
+                "private": true
+              },
+              "revision": "1"
+            },
+            "effects": [
+              "The team as it is now sees repository 103, and nobody else does."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "repo-audience-members-refused",
+      "title": "A repository for named members is blocked and refused, and never becomes one for the team",
+      "services": [
+        "combine",
+        "flow"
+      ],
+      "given": [
+        "aud-1 is the digest of team-a now.",
+        "op-imp, of the step repository-2, is IMPORT_STATE_WAITING_FOR_CONFIRMATION. Its content is staged and its token is deleted."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "person-1 (signed in)",
+          "route": "POST /v1/project-plans",
+          "request_type": "workfort.flow.v1.PlanProjectRequest",
+          "request": {
+            "choices": {
+              "team_id": "team-a",
+              "display_name": "Orbit",
+              "slug": "orbit",
+              "repository": {
+                "name": "orbit",
+                "empty": {},
+                "audience": "AUDIENCE_SCOPE_MEMBERS",
+                "merge_policy": "MERGE_POLICY_LEAD_APPROVES"
+              }
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.PlanProjectResponse",
+            "response": {
+              "plan_id": "plan-1",
+              "expires_at": "2027-01-01T12:15:00Z",
+              "choices": {
+                "team_id": "team-a",
+                "display_name": "Orbit",
+                "slug": "orbit",
+                "repository": {
+                  "name": "orbit",
+                  "empty": {},
+                  "audience": "AUDIENCE_SCOPE_MEMBERS",
+                  "merge_policy": "MERGE_POLICY_LEAD_APPROVES"
+                }
+              },
+              "components": [
+                {
+                  "component_id": "repository",
+                  "service": "combine",
+                  "kind": "repository",
+                  "name": "orbit",
+                  "availability": "COMPONENT_AVAILABILITY_BLOCKED",
+                  "blocked_reasons": [
+                    {
+                      "code": "isolation_unsupported",
+                      "message": "A repository can't be limited to named members. Choose the team.",
+                      "field": "repository.audience"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              "can_start is false.",
+              "The choice stays MEMBERS. Flow doesn't change it to TEAM."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/provisioning/preview",
+          "request_type": "workfort.combine.v1.PreviewRepoProvisioningRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "person-1",
+              "team_id": "team-a"
+            },
+            "name": "orbit",
+            "project_id": "prj-1",
+            "requested_audience": "AUDIENCE_SCOPE_MEMBERS",
+            "merge_policy": "MERGE_POLICY_LEAD_APPROVES"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.combine.v1.PreviewRepoProvisioningResponse",
+            "response": {
+              "name_available": true,
+              "blocked_reasons": [
+                {
+                  "code": "isolation_unsupported",
+                  "message": "A repository can't be limited to named members. Choose the team.",
+                  "field": "requested_audience"
+                }
+              ]
+            },
+            "effects": [
+              "Nothing was created.",
+              "The audience of the team isn't shown in its place."
             ]
           }
         },
@@ -5495,25 +5686,25 @@
             },
             "project_id": "prj-1",
             "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
-            "expected_audience_digest": "aud-members",
-            "requested_audience": "AUDIENCE_SCOPE_TEAM"
+            "expected_audience_digest": "aud-1",
+            "requested_audience": "AUDIENCE_SCOPE_MEMBERS"
           },
           "expect": {
-            "http_status": 409,
+            "http_status": 422,
             "response_type": "workfort.common.v1.ProvisioningError",
             "response": {
-              "code": "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED"
+              "code": "PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED"
             },
             "effects": [
-              "No repository exists."
+              "No repository exists, though private is true and aud-1 is the digest of the team."
             ]
           }
         },
         {
           "kind": "call",
           "caller": "service-flow",
-          "route": "POST /api/v1/provisioning/repos",
-          "request_type": "workfort.combine.v1.ProvisionRepoRequest",
+          "route": "POST /api/v1/provisioning/imports",
+          "request_type": "workfort.combine.v1.StartImportRequest",
           "request": {
             "context": {
               "actor_issuer": "https://id.example.test",
@@ -5523,72 +5714,31 @@
               "run_id": "run-1",
               "step_id": "repository"
             },
-            "idempotency_key": "k-repo-2",
-            "repo": {
-              "name": "orbit",
-              "private": true
-            },
+            "idempotency_key": "k-import",
+            "import_ref": "imp-1",
+            "name": "orbit",
             "project_id": "prj-1",
             "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
-            "expected_audience_digest": "aud-team",
+            "expected_audience_digest": "aud-1",
             "requested_audience": "AUDIENCE_SCOPE_MEMBERS"
           },
           "expect": {
-            "http_status": 409,
+            "http_status": 422,
             "response_type": "workfort.common.v1.ProvisioningError",
             "response": {
-              "code": "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED"
+              "code": "PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED"
             },
             "effects": [
-              "No repository exists."
+              "No operation exists, and nothing was fetched.",
+              "imp-1 can still be used."
             ]
           }
         },
         {
           "kind": "call",
           "caller": "service-flow",
-          "route": "POST /api/v1/provisioning/repos",
-          "request_type": "workfort.combine.v1.ProvisionRepoRequest",
-          "request": {
-            "context": {
-              "actor_issuer": "https://id.example.test",
-              "actor_subject": "person-1",
-              "team_id": "team-a",
-              "plan_id": "plan-1",
-              "run_id": "run-1",
-              "step_id": "repository"
-            },
-            "idempotency_key": "k-repo-3",
-            "repo": {
-              "name": "orbit",
-              "private": true
-            },
-            "project_id": "prj-1",
-            "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
-            "expected_audience_digest": "aud-members",
-            "requested_audience": "AUDIENCE_SCOPE_MEMBERS"
-          },
-          "expect": {
-            "http_status": 201,
-            "response_type": "workfort.combine.v1.ProvisionRepoResponse",
-            "response": {
-              "repo": {
-                "id": "103",
-                "name": "orbit",
-                "private": true
-              },
-              "revision": "1"
-            },
-            "effects": [
-              "Only the members of the project see repository 103, not the rest of the team."
-            ]
-          }
-        },
-        {
-          "kind": "call",
-          "caller": "service-flow",
-          "route": "POST /api/v1/provisioning/repos",
-          "request_type": "workfort.combine.v1.ProvisionRepoRequest",
+          "route": "POST /api/v1/provisioning/imports/op-imp/resume",
+          "request_type": "workfort.combine.v1.ResumeImportRequest",
           "request": {
             "context": {
               "actor_issuer": "https://id.example.test",
@@ -5598,29 +5748,53 @@
               "run_id": "run-1",
               "step_id": "repository-2"
             },
-            "idempotency_key": "k-repo-4",
-            "repo": {
-              "name": "comet",
-              "private": true
-            },
-            "project_id": "prj-1",
-            "merge_policy": "MERGE_POLICY_LEAD_APPROVES",
-            "expected_audience_digest": "aud-team",
-            "requested_audience": "AUDIENCE_SCOPE_TEAM"
+            "idempotency_key": "k-resume",
+            "operation_id": "op-imp",
+            "requested_audience": "AUDIENCE_SCOPE_MEMBERS",
+            "expected_audience_digest": "aud-1"
           },
           "expect": {
-            "http_status": 201,
-            "response_type": "workfort.combine.v1.ProvisionRepoResponse",
+            "http_status": 422,
+            "response_type": "workfort.common.v1.ProvisioningError",
             "response": {
-              "repo": {
-                "id": "104",
-                "name": "comet",
-                "private": true
-              },
-              "revision": "1"
+              "code": "PROVISIONING_ERROR_CODE_AUDIENCE_UNSUPPORTED"
             },
             "effects": [
-              "Everyone in the team sees repository 104. Both repositories have private: true."
+              "Nobody can read the staged content, the team included."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/v1/provisioning/imports/op-imp/status",
+          "request_type": "workfort.combine.v1.GetImportRequest",
+          "request": {
+            "context": {
+              "actor_issuer": "https://id.example.test",
+              "actor_subject": "person-1",
+              "team_id": "team-a",
+              "plan_id": "plan-1",
+              "run_id": "run-1",
+              "step_id": "repository-2"
+            },
+            "operation_id": "op-imp"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.combine.v1.GetImportResponse",
+            "response": {
+              "operation": {
+                "operation_id": "op-imp",
+                "state": "IMPORT_STATE_WAITING_FOR_CONFIRMATION",
+                "error": {
+                  "code": "PROVISIONING_ERROR_CODE_CONFIRMATION_REQUIRED"
+                },
+                "staged_until": "2027-01-02T12:00:00Z"
+              }
+            },
+            "effects": [
+              "staged_until is not later than before."
             ]
           }
         }

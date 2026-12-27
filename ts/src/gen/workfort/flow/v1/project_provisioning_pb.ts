@@ -151,6 +151,12 @@ export type RepositoryChoice = Message<"workfort.flow.v1.RepositoryChoice"> & {
   } | { case: undefined; value?: undefined };
 
   /**
+   * Required. A client offers AUDIENCE_SCOPE_TEAM first, which is a private
+   * repository, and wider ones only where Combine can enforce them.
+   * AUDIENCE_SCOPE_MEMBERS is not supported as long as a repository can't name its
+   * members: the plan is blocked with "isolation_unsupported", and Combine refuses
+   * it with AUDIENCE_UNSUPPORTED. It never becomes AUDIENCE_SCOPE_TEAM instead.
+   *
    * @generated from field: workfort.common.v1.AudienceScope audience = 5;
    */
   audience: AudienceScope;
@@ -865,7 +871,9 @@ export const RetryProjectStepResponseSchema: GenMessage<RetryProjectStepResponse
  */
 export type ProjectStepInputs = Message<"workfort.flow.v1.ProjectStepInputs"> & {
   /**
-   * Audience of the repository or channel. Required for those.
+   * Audience of the repository or channel. Required for those. For a repository
+   * see RepositoryChoice.audience: AUDIENCE_SCOPE_MEMBERS is refused with
+   * AUDIENCE_UNSUPPORTED.
    *
    * @generated from field: workfort.common.v1.AudienceScope audience = 1;
    */

@@ -245,8 +245,13 @@ type RepositoryChoice struct {
 	//	*RepositoryChoice_Empty
 	//	*RepositoryChoice_PublicUrl
 	//	*RepositoryChoice_ImportRef
-	Source   isRepositoryChoice_Source `protobuf_oneof:"source"`
-	Audience v1.AudienceScope          `protobuf:"varint,5,opt,name=audience,proto3,enum=workfort.common.v1.AudienceScope" json:"audience,omitempty"`
+	Source isRepositoryChoice_Source `protobuf_oneof:"source"`
+	// Required. A client offers AUDIENCE_SCOPE_TEAM first, which is a private
+	// repository, and wider ones only where Combine can enforce them.
+	// AUDIENCE_SCOPE_MEMBERS is not supported as long as a repository can't name its
+	// members: the plan is blocked with "isolation_unsupported", and Combine refuses
+	// it with AUDIENCE_UNSUPPORTED. It never becomes AUDIENCE_SCOPE_TEAM instead.
+	Audience v1.AudienceScope `protobuf:"varint,5,opt,name=audience,proto3,enum=workfort.common.v1.AudienceScope" json:"audience,omitempty"`
 	// Required.
 	MergePolicy v1.MergePolicy `protobuf:"varint,6,opt,name=merge_policy,json=mergePolicy,proto3,enum=workfort.common.v1.MergePolicy" json:"merge_policy,omitempty"`
 	// Unset: nothing may be published. MERGE_POLICY_UPSTREAM_ONLY is required when
@@ -1596,7 +1601,9 @@ func (x *RetryProjectStepResponse) GetRun() *ProjectProvisioningRun {
 // waits for them. Everything else stays as confirmed in the plan.
 type ProjectStepInputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Audience of the repository or channel. Required for those.
+	// Audience of the repository or channel. Required for those. For a repository
+	// see RepositoryChoice.audience: AUDIENCE_SCOPE_MEMBERS is refused with
+	// AUDIENCE_UNSUPPORTED.
 	Audience v1.AudienceScope `protobuf:"varint,1,opt,name=audience,proto3,enum=workfort.common.v1.AudienceScope" json:"audience,omitempty"`
 	// See ChannelChoice.members. The whole list.
 	Members []string `protobuf:"bytes,2,rep,name=members,proto3" json:"members,omitempty"`
