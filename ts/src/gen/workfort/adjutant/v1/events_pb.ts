@@ -170,6 +170,12 @@ export type TurnFinished = Message<"workfort.adjutant.v1.TurnFinished"> & {
   finishedAt?: Timestamp | undefined;
 
   /**
+   * Open attribution labels. For Flow workers these include `work_item`,
+   * `flow_instance` and `flow_worker_run`, the ID of the dispatch attempt that
+   * ran this turn. A run can span several turns: deduplicate by the
+   * `webhook-id` header or `turn_id`, never by `flow_worker_run`. Non-Flow
+   * sessions omit `flow_worker_run`.
+   *
    * @generated from field: map<string, string> labels = 16;
    */
   labels: { [key: string]: string };
@@ -321,6 +327,12 @@ export type AgentStateChanged = Message<"workfort.adjutant.v1.AgentStateChanged"
   bootError: string;
 
   /**
+   * Open attribution labels. For Flow workers these include `work_item`,
+   * `flow_instance` and `flow_worker_run`, the ID of the dispatch attempt this
+   * runner serves. A run can emit several state changes: deduplicate by the
+   * `webhook-id` header, never by `flow_worker_run`. Non-Flow sessions omit
+   * `flow_worker_run`.
+   *
    * @generated from field: map<string, string> labels = 17;
    */
   labels: { [key: string]: string };
