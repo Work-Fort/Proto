@@ -232,8 +232,8 @@ Git over HTTP, log text and artifact files are not JSON and need no type.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`
-are newer: their types were added here first.
+`/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
+and Hive's `/v1/documents/{id}/attachments` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -244,12 +244,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 167 | 137 | 30 | 0 |
-| Hive | 208 | 177 | 31 | 0 |
+| Hive | 212 | 179 | 33 | 0 |
 | Nexus | 253 | 198 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 96 | 26 | 0 |
 | Pylon | 54 | 41 | 13 | 0 |
-| **All** | 942 | 774 | 168 | 0 |
+| **All** | 946 | 776 | 170 | 0 |
 
 ### Flow
 
@@ -524,6 +524,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/documents/{id}` | `DocumentRecord` |
 | PUT | `/v1/documents/{id}` | `WriteDocumentRequest` → `DocumentRecord` |
 | DELETE | `/v1/documents/{id}` | None: no JSON body |
+| GET | `/v1/documents/{id}/attachments` | `ListDocumentAttachmentsResponse` |
+| POST | `/v1/documents/{id}/attachments` | multipart form with the file → `DocumentAttachment` |
+| GET | `/v1/documents/{id}/attachments/{att_id}` | None: file bytes |
+| DELETE | `/v1/documents/{id}/attachments/{att_id}` | None: no JSON body |
 | GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |
 | GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
 | POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |

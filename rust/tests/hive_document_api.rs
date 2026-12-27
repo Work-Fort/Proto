@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::hive::v1::{
-    DocumentRecord, ListDocumentRevisionsResponse, MemoryCounts, SetMemoryMarksRequest,
-    UpdateBasePromptRequest, UpdateRoleRequest, WriteDocumentRequest,
+    DocumentRecord, ListDocumentAttachmentsResponse, ListDocumentRevisionsResponse, MemoryCounts,
+    SetMemoryMarksRequest, UpdateBasePromptRequest, UpdateRoleRequest, WriteDocumentRequest,
 };
 
 macro_rules! assert_round_trip {
@@ -30,6 +30,10 @@ fn samples_round_trip() {
     assert_round_trip!(
         &sample("list_document_revisions_response"),
         ListDocumentRevisionsResponse
+    );
+    assert_round_trip!(
+        &sample("list_document_attachments_response"),
+        ListDocumentAttachmentsResponse
     );
     assert_round_trip!(&sample("memory_counts"), MemoryCounts);
     assert_round_trip!(&sample("set_memory_marks_request"), SetMemoryMarksRequest);

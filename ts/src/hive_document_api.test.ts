@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DocumentRecordSchema,
+  ListDocumentAttachmentsResponseSchema,
   ListDocumentRevisionsResponseSchema,
   MemoryCountsSchema,
   SetMemoryMarksRequestSchema,
@@ -22,6 +23,7 @@ describe("Hive's document, memory, role and base prompt endpoints", () => {
     ["document_record", DocumentRecordSchema],
     ["write_document_request", WriteDocumentRequestSchema],
     ["list_document_revisions_response", ListDocumentRevisionsResponseSchema],
+    ["list_document_attachments_response", ListDocumentAttachmentsResponseSchema],
     ["memory_counts", MemoryCountsSchema],
     ["set_memory_marks_request", SetMemoryMarksRequestSchema],
     ["update_base_prompt_request", UpdateBasePromptRequestSchema],
