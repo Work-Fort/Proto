@@ -89,11 +89,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // fails with 409 and is never retried against, nor affects, the lease that
 // replaced it.
 //
-// Cutover. Epochs count once every node knows them and the cluster has cut over,
-// which cannot be undone. First each node stops accepting devices without a claim,
-// drains or claims the devices of its older tunnels, and records that with
-// /ownership/coverage; the cluster cuts over only when all nodes have. From then
-// on registration_epoch or expected_registration_epoch is required in every call
+// Cutover. Epochs count once the cluster has cut over, which cannot be undone.
+// The leader begins the cutover at a Raft index, the prepare index. Each
+// non-witness node then stops accepting devices without a claim, drains or claims
+// the devices of its older tunnels, and records that with /ownership/coverage. The
+// cluster cuts over only when both hold:
+//   - Every non-removed node, including witnesses, must support the feature.
+//   - Every non-removed non-witness node, including offline members, must have
+//     recorded coverage for this cutover at or after the prepare index.
+// Witnesses never record coverage, own no devices and stay barred from every
+// /ownership call, so a cluster with a witness can cut over. From then on
+// registration_epoch or expected_registration_epoch is required in every call
 // that targets a device, lease or bridge: 0 is 400 VALIDATION, and one that is not
 // current is 409 STALE_REGISTRATION_EPOCH. Before the cutover 0 means that the
 // sender has no epoch.
@@ -631,14 +637,16 @@ message SyncRemoteDeviceLeaseProjectionResponse {
 // Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
 // Records that node_id has frozen unregistered admission (every new tunnel is
 // claimed before it is reported as registered) and drained or claimed all tunnels
-// from before cutover_id.
+// from before cutover_id. The cutover needs this from every non-removed
+// non-witness node, offline members included; a witness never sends it and is
+// refused (403 UNAUTHORIZED_PEER). See "Cutover".
 message RecordRemoteDeviceCoverageRequest {
   // The calling node; the leader verifies that it equals the transport peer ID
   // (403 UNAUTHORIZED_PEER otherwise).
   string node_id = 1;
   // Cutover that the coverage counts for, and no other.
   string cutover_id = 2;
-  // Raft index at which the node was covered; not below the index that began the
+  // Raft index at which the node was covered; at or after the prepare index of the
   // cutover.
   uint64 covered_at_index = 3;
 }

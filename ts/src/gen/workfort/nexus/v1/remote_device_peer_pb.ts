@@ -1450,7 +1450,9 @@ export const SyncRemoteDeviceLeaseProjectionResponseSchema: GenMessage<SyncRemot
  * Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
  * Records that node_id has frozen unregistered admission (every new tunnel is
  * claimed before it is reported as registered) and drained or claimed all tunnels
- * from before cutover_id.
+ * from before cutover_id. The cutover needs this from every non-removed
+ * non-witness node, offline members included; a witness never sends it and is
+ * refused (403 UNAUTHORIZED_PEER). See "Cutover".
  *
  * @generated from message workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
  */
@@ -1471,7 +1473,7 @@ export type RecordRemoteDeviceCoverageRequest = Message<"workfort.nexus.v1.Recor
   cutoverId: string;
 
   /**
-   * Raft index at which the node was covered; not below the index that began the
+   * Raft index at which the node was covered; at or after the prepare index of the
    * cutover.
    *
    * @generated from field: uint64 covered_at_index = 3;

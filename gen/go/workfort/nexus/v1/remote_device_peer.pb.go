@@ -2651,7 +2651,9 @@ func (x *SyncRemoteDeviceLeaseProjectionResponse) GetProjectionRevision() uint64
 // Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
 // Records that node_id has frozen unregistered admission (every new tunnel is
 // claimed before it is reported as registered) and drained or claimed all tunnels
-// from before cutover_id.
+// from before cutover_id. The cutover needs this from every non-removed
+// non-witness node, offline members included; a witness never sends it and is
+// refused (403 UNAUTHORIZED_PEER). See "Cutover".
 type RecordRemoteDeviceCoverageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The calling node; the leader verifies that it equals the transport peer ID
@@ -2659,7 +2661,7 @@ type RecordRemoteDeviceCoverageRequest struct {
 	NodeId string `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	// Cutover that the coverage counts for, and no other.
 	CutoverId string `protobuf:"bytes,2,opt,name=cutover_id,json=cutoverId,proto3" json:"cutover_id,omitempty"`
-	// Raft index at which the node was covered; not below the index that began the
+	// Raft index at which the node was covered; at or after the prepare index of the
 	// cutover.
 	CoveredAtIndex uint64 `protobuf:"varint,3,opt,name=covered_at_index,json=coveredAtIndex,proto3" json:"covered_at_index,omitempty"`
 	unknownFields  protoimpl.UnknownFields

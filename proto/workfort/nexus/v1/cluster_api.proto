@@ -133,9 +133,9 @@ message PreviewScheduleResponse {
 // The nodes' snapshot must keep all that fences remote devices: the
 // remote_devices rows, inactive ones included, and the state of the cutover to
 // replicated ownership (its phase, cutover_id and index, and the coverage
-// recorded for each node; see RecordRemoteDeviceCoverageRequest), as config or kv
-// entries or in the state machine's own snapshot data. A restore that lost any of
-// it could let an old registration back in.
+// recorded for each non-witness node; see RecordRemoteDeviceCoverageRequest), as
+// config or kv entries or in the state machine's own snapshot data. A restore that
+// lost any of it could let an old registration back in.
 //
 // The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
 // private to the nodes. Clients read GET /v1/remote-devices.

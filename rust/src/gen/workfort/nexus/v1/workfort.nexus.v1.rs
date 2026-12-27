@@ -4047,9 +4047,9 @@ pub struct PreviewScheduleResponse {
 /// The nodes' snapshot must keep all that fences remote devices: the
 /// remote_devices rows, inactive ones included, and the state of the cutover to
 /// replicated ownership (its phase, cutover_id and index, and the coverage
-/// recorded for each node; see RecordRemoteDeviceCoverageRequest), as config or kv
-/// entries or in the state machine's own snapshot data. A restore that lost any of
-/// it could let an old registration back in.
+/// recorded for each non-witness node; see RecordRemoteDeviceCoverageRequest), as
+/// config or kv entries or in the state machine's own snapshot data. A restore that
+/// lost any of it could let an old registration back in.
 ///
 /// The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
 /// private to the nodes. Clients read GET /v1/remote-devices.
@@ -7741,7 +7741,9 @@ pub struct SyncRemoteDeviceLeaseProjectionResponse {
 /// Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
 /// Records that node_id has frozen unregistered admission (every new tunnel is
 /// claimed before it is reported as registered) and drained or claimed all tunnels
-/// from before cutover_id.
+/// from before cutover_id. The cutover needs this from every non-removed
+/// non-witness node, offline members included; a witness never sends it and is
+/// refused (403 UNAUTHORIZED_PEER). See "Cutover".
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecordRemoteDeviceCoverageRequest {
     /// The calling node; the leader verifies that it equals the transport peer ID
@@ -7751,7 +7753,7 @@ pub struct RecordRemoteDeviceCoverageRequest {
     /// Cutover that the coverage counts for, and no other.
     #[prost(string, tag="2")]
     pub cutover_id: ::prost::alloc::string::String,
-    /// Raft index at which the node was covered; not below the index that began the
+    /// Raft index at which the node was covered; at or after the prepare index of the
     /// cutover.
     #[prost(uint64, tag="3")]
     pub covered_at_index: u64,
@@ -7849,11 +7851,17 @@ pub struct RecordRemoteDeviceCoverageResponse {
 // fails with 409 and is never retried against, nor affects, the lease that
 // replaced it.
 //
-// Cutover. Epochs count once every node knows them and the cluster has cut over,
-// which cannot be undone. First each node stops accepting devices without a claim,
-// drains or claims the devices of its older tunnels, and records that with
-// /ownership/coverage; the cluster cuts over only when all nodes have. From then
-// on registration_epoch or expected_registration_epoch is required in every call
+// Cutover. Epochs count once the cluster has cut over, which cannot be undone.
+// The leader begins the cutover at a Raft index, the prepare index. Each
+// non-witness node then stops accepting devices without a claim, drains or claims
+// the devices of its older tunnels, and records that with /ownership/coverage. The
+// cluster cuts over only when both hold:
+//    - Every non-removed node, including witnesses, must support the feature.
+//    - Every non-removed non-witness node, including offline members, must have
+//      recorded coverage for this cutover at or after the prepare index.
+// Witnesses never record coverage, own no devices and stay barred from every
+// /ownership call, so a cluster with a witness can cut over. From then on
+// registration_epoch or expected_registration_epoch is required in every call
 // that targets a device, lease or bridge: 0 is 400 VALIDATION, and one that is not
 // current is 409 STALE_REGISTRATION_EPOCH. Before the cutover 0 means that the
 // sender has no epoch.
