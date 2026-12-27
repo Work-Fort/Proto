@@ -615,6 +615,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/projects/{id}` | `ProjectRecord` |
 | PATCH | `/v1/projects/{id}` | `UpdateProjectRequest` → `ProjectRecord` |
 | DELETE | `/v1/projects/{id}` | None: no JSON body |
+| GET | `/v1/projects/{id}/leads` | `ProjectLeadsResponse` |
+| PUT | `/v1/projects/{id}/leads` | `SetProjectLeadsRequest` → `ProjectLeadsResponse` |
 | GET | `/v1/projects/{id}/memory` | bare array of `DocumentRecord` |
 | POST | `/v1/projects/{id}/memory` | `WriteDocumentRequest` → `DocumentRecord` |
 | PUT | `/v1/projects/{id}/memory/{doc_id}` | `WriteDocumentRequest` → `DocumentRecord` |

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_directory.proto.
  */
 export const file_workfort_hive_v1_team_directory: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIoEBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCUISChBfc2hhcmtmaW5faGFuZGxlImEKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIpkBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCRIWCg5sZWFkX2FnZW50X2lkcxgFIAMoCUISChBfc2hhcmtmaW5faGFuZGxlImEKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
 
 /**
  * TeamDirectory is the body of GET /v1/directory/teams. The same value is
@@ -144,6 +144,23 @@ export type DirectoryProject = Message<"workfort.hive.v1.DirectoryProject"> & {
    * @generated from field: repeated string eligible_holder_agent_ids = 4;
    */
   eligibleHolderAgentIds: string[];
+
+  /**
+   * IDs of the active, eligible agents of the team that are explicitly assigned
+   * as Leads of exactly this project now (project_api.proto, "Project Leads").
+   * Independent of eligible_holder_agent_ids, which is about a chat handle, and of
+   * DirectoryPrincipal.is_lead, which is a summary and names no project. Never
+   * infer it from either, nor from names, roles or reporting lines.
+   *
+   * Left out of ProtoJSON when empty. Empty or missing grants nothing: a project
+   * without Leads and an older Hive look the same. An ID here proves only that the
+   * agent is a Lead of this project. By itself it never gives the right to merge
+   * or publish. Read the current value when the right is used, also for queued
+   * work, and refuse when it can't be read.
+   *
+   * @generated from field: repeated string lead_agent_ids = 5;
+   */
+  leadAgentIds: string[];
 };
 
 /**

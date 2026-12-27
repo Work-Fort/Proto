@@ -14,9 +14,36 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   GET    /v1/projects/{id}  -> ProjectRecord
 //   PATCH  /v1/projects/{id}  UpdateProjectRequest -> ProjectRecord
 //   DELETE /v1/projects/{id}  no bodies
+//   GET    /v1/projects/{id}/leads  -> ProjectLeadsResponse
+//   PUT    /v1/projects/{id}/leads  SetProjectLeadsRequest
+//                                   -> ProjectLeadsResponse
 //
 // The bare array becomes ListProjectsResponse (docs/service-calls.md, "Bare
 // arrays").
+//
+// Project Leads. An assignment names one agent and one project. It is only ever
+// made explicitly, here or with ProvisionAgentRequest.is_project_lead: nothing is
+// inferred from names, roles, handles or reporting lines, and nothing that
+// existed before is filled in. A Lead of one project is nothing in another
+// project of the same team.
+//
+//   Who may assign   Whoever has the explicit right to manage project Leads on
+//                    the team that owns the project. Creating projects or agents
+//                    doesn't include it. An agent can never assign itself, also
+//                    not through a service that calls for somebody else.
+//   Who can be one   Only an active, eligible agent of the team that owns the
+//                    project.
+//   What ends it     Removing it here, disabling or deleting the agent, the agent
+//                    leaving the team, and moving the project to another team.
+//                    The change that causes it removes the assignment in the same
+//                    transaction and raises the revision. Enabling the agent,
+//                    adding it to the team or moving the project back doesn't
+//                    restore it: it takes a new assignment.
+//
+// A service that relies on an assignment reads DirectoryProject.lead_agent_ids
+// when it acts, also for a write that was queued before. An older Hive answers 404
+// on /leads. One that has all of this lists "workfort.hive.v1.project_leads" in
+// ServiceManifest.capabilities.
 
 // ProjectRecord is a project.
 message ProjectRecord {
@@ -57,4 +84,35 @@ message UpdateProjectRequest {
   string team_id = 2;
   // See ProjectRecord.memory. Needs team:manage on the project's team.
   string memory = 3;
+}
+
+// ProjectLeadsResponse is the answer of GET and PUT /v1/projects/{id}/leads: the
+// Leads of the project now.
+message ProjectLeadsResponse {
+  // Hive project ID, also when the path has the name.
+  string project_id = 1;
+  // Agent IDs. Left out of ProtoJSON when the project has no Leads.
+  repeated string lead_agent_ids = 2;
+  // From 1, also for a project that never had a Lead. Every change of the Leads
+  // raises it, whatever caused the change. Separate from the revision of the
+  // project (ProvisionProjectResponse.revision), which a change of the Leads
+  // doesn't raise. A JSON string in ProtoJSON.
+  int64 revision = 3;
+}
+
+// SetProjectLeadsRequest is the body of PUT /v1/projects/{id}/leads. It needs the
+// explicit right to manage project Leads on the team that owns the project. When
+// it is refused, nothing changes.
+message SetProjectLeadsRequest {
+  // Agent IDs. Replaces all Leads. An empty list removes them, and is left out of
+  // ProtoJSON, so a missing list removes them too. Each must be an active, eligible
+  // agent of the team that owns the project, and an agent that calls can't add
+  // itself.
+  repeated string lead_agent_ids = 1;
+  // ProjectLeadsResponse.revision that the edit is based on. Required: 0 or
+  // missing is refused. 409 when it isn't the current one, so that a stale edit
+  // can't restore an assignment that was removed since. Read the Leads again and
+  // decide again; never resend the old list with the new revision. A JSON string
+  // in ProtoJSON.
+  int64 expected_revision = 2;
 }

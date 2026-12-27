@@ -186,6 +186,38 @@ func TestProvisioningStepRetry(t *testing.T) {
 	}
 }
 
+// TestProjectLeadFields pins the fields that say who leads a project. An older
+// service or reader has none of them, and must read that as "no Lead".
+func TestProjectLeadFields(t *testing.T) {
+	for _, c := range []struct {
+		msg  proto.Message
+		name protoreflect.Name
+		num  protoreflect.FieldNumber
+	}{
+		{&hivev1.DirectoryProject{}, "lead_agent_ids", 5},
+		{&hivev1.PlannedAgent{}, "is_project_lead", 5},
+		{&hivev1.PreviewProjectProvisioningResponse{}, "project_lead_assignment_supported", 7},
+		{&hivev1.ProvisionAgentRequest{}, "is_project_lead", 7},
+		{&hivev1.ProvisionAgentResponse{}, "project_lead_assigned", 3},
+		{&hivev1.ProjectLeadsResponse{}, "revision", 3},
+		{&hivev1.SetProjectLeadsRequest{}, "expected_revision", 2},
+		{&flowv1.AgentChoice{}, "is_project_lead", 5},
+	} {
+		r := c.msg.ProtoReflect()
+		f := r.Descriptor().Fields().ByName(c.name)
+		if f == nil || f.Number() != c.num {
+			t.Errorf("%s.%s is not field %d", r.Descriptor().Name(), c.name, c.num)
+			continue
+		}
+		if err := wire.Unmarshal([]byte(`{}`), c.msg); err != nil {
+			t.Fatal(err)
+		}
+		if r.Has(f) {
+			t.Errorf("%s.%s is set in an empty body", r.Descriptor().Name(), c.name)
+		}
+	}
+}
+
 func TestProvisioningEnums(t *testing.T) {
 	files := append(slices.Clone(provisioningFiles), sharkfinv1.File_workfort_sharkfin_v1_rest_api_proto)
 	n := 0
@@ -392,6 +424,11 @@ func TestProvisioningVectors(t *testing.T) {
 		"repo-audience-digest", "repo-audience-members-refused", "repo-audience-refused",
 		"cleanup-emptied-is-still-used", "cleanup-refused-keeps-certificate", "cleanup-dev-before-lead",
 		"cleanup-project-kept-for-archived-channel", "agent-handle-of-new-project", "agent-runtime-over-policy",
+		// Project Leads (wi_4facae19).
+		"lead-assigned-with-agent", "lead-older-hive-blocked-in-preview", "lead-older-hive-ignores-assignment",
+		"lead-assignment-needs-own-right", "lead-no-self-assignment", "lead-set-stale-revision",
+		"lead-replay-restores-nothing", "lead-of-sibling-project-denied", "lead-ends-with-project-move",
+		"lead-ends-with-team-membership", "lead-ends-when-disabled",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)

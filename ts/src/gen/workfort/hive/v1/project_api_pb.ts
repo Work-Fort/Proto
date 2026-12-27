@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/project_api.proto.
  */
 export const file_workfort_hive_v1_project_api: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIoQCCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhwKD3NoYXJrZmluX2hhbmRsZRgHIAEoCUgAiAEBQhIKEF9zaGFya2Zpbl9oYW5kbGUiSQoUTGlzdFByb2plY3RzUmVzcG9uc2USMQoIcHJvamVjdHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLlByb2plY3RSZWNvcmQiNQoUQ3JlYXRlUHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJIkUKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCRIOCgZtZW1vcnkYAyABKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9oaXZlL3YxL3Byb2plY3RfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIoQCCg1Qcm9qZWN0UmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhcKB3RlYW1faWQYAyABKAlSBlRlYW1JRBIOCgZtZW1vcnkYBCABKAkSOQoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhwKD3NoYXJrZmluX2hhbmRsZRgHIAEoCUgAiAEBQhIKEF9zaGFya2Zpbl9oYW5kbGUiSQoUTGlzdFByb2plY3RzUmVzcG9uc2USMQoIcHJvamVjdHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLlByb2plY3RSZWNvcmQiNQoUQ3JlYXRlUHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgd0ZWFtX2lkGAIgASgJIkUKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSDwoHdGVhbV9pZBgCIAEoCRIOCgZtZW1vcnkYAyABKAkiVAoUUHJvamVjdExlYWRzUmVzcG9uc2USEgoKcHJvamVjdF9pZBgBIAEoCRIWCg5sZWFkX2FnZW50X2lkcxgCIAMoCRIQCghyZXZpc2lvbhgDIAEoAyJLChZTZXRQcm9qZWN0TGVhZHNSZXF1ZXN0EhYKDmxlYWRfYWdlbnRfaWRzGAEgAygJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAIgASgDQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * ProjectRecord is a project.
@@ -155,4 +155,80 @@ export type UpdateProjectRequest = Message<"workfort.hive.v1.UpdateProjectReques
  */
 export const UpdateProjectRequestSchema: GenMessage<UpdateProjectRequest> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_project_api, 3);
+
+/**
+ * ProjectLeadsResponse is the answer of GET and PUT /v1/projects/{id}/leads: the
+ * Leads of the project now.
+ *
+ * @generated from message workfort.hive.v1.ProjectLeadsResponse
+ */
+export type ProjectLeadsResponse = Message<"workfort.hive.v1.ProjectLeadsResponse"> & {
+  /**
+   * Hive project ID, also when the path has the name.
+   *
+   * @generated from field: string project_id = 1;
+   */
+  projectId: string;
+
+  /**
+   * Agent IDs. Left out of ProtoJSON when the project has no Leads.
+   *
+   * @generated from field: repeated string lead_agent_ids = 2;
+   */
+  leadAgentIds: string[];
+
+  /**
+   * From 1, also for a project that never had a Lead. Every change of the Leads
+   * raises it, whatever caused the change. Separate from the revision of the
+   * project (ProvisionProjectResponse.revision), which a change of the Leads
+   * doesn't raise. A JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 revision = 3;
+   */
+  revision: bigint;
+};
+
+/**
+ * Describes the message workfort.hive.v1.ProjectLeadsResponse.
+ * Use `create(ProjectLeadsResponseSchema)` to create a new message.
+ */
+export const ProjectLeadsResponseSchema: GenMessage<ProjectLeadsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_project_api, 4);
+
+/**
+ * SetProjectLeadsRequest is the body of PUT /v1/projects/{id}/leads. It needs the
+ * explicit right to manage project Leads on the team that owns the project. When
+ * it is refused, nothing changes.
+ *
+ * @generated from message workfort.hive.v1.SetProjectLeadsRequest
+ */
+export type SetProjectLeadsRequest = Message<"workfort.hive.v1.SetProjectLeadsRequest"> & {
+  /**
+   * Agent IDs. Replaces all Leads. An empty list removes them, and is left out of
+   * ProtoJSON, so a missing list removes them too. Each must be an active, eligible
+   * agent of the team that owns the project, and an agent that calls can't add
+   * itself.
+   *
+   * @generated from field: repeated string lead_agent_ids = 1;
+   */
+  leadAgentIds: string[];
+
+  /**
+   * ProjectLeadsResponse.revision that the edit is based on. Required: 0 or
+   * missing is refused. 409 when it isn't the current one, so that a stale edit
+   * can't restore an assignment that was removed since. Read the Leads again and
+   * decide again; never resend the old list with the new revision. A JSON string
+   * in ProtoJSON.
+   *
+   * @generated from field: int64 expected_revision = 2;
+   */
+  expectedRevision: bigint;
+};
+
+/**
+ * Describes the message workfort.hive.v1.SetProjectLeadsRequest.
+ * Use `create(SetProjectLeadsRequestSchema)` to create a new message.
+ */
+export const SetProjectLeadsRequestSchema: GenMessage<SetProjectLeadsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_project_api, 5);
 

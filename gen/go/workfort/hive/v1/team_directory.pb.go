@@ -196,8 +196,20 @@ type DirectoryProject struct {
 	// IDs of the agents that may hold sharkfin_handle. Left out of ProtoJSON when
 	// empty: then nobody may.
 	EligibleHolderAgentIds []string `protobuf:"bytes,4,rep,name=eligible_holder_agent_ids,json=eligibleHolderAgentIds,proto3" json:"eligible_holder_agent_ids,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// IDs of the active, eligible agents of the team that are explicitly assigned
+	// as Leads of exactly this project now (project_api.proto, "Project Leads").
+	// Independent of eligible_holder_agent_ids, which is about a chat handle, and of
+	// DirectoryPrincipal.is_lead, which is a summary and names no project. Never
+	// infer it from either, nor from names, roles or reporting lines.
+	//
+	// Left out of ProtoJSON when empty. Empty or missing grants nothing: a project
+	// without Leads and an older Hive look the same. An ID here proves only that the
+	// agent is a Lead of this project. By itself it never gives the right to merge
+	// or publish. Read the current value when the right is used, also for queued
+	// work, and refuse when it can't be read.
+	LeadAgentIds  []string `protobuf:"bytes,5,rep,name=lead_agent_ids,json=leadAgentIds,proto3" json:"lead_agent_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DirectoryProject) Reset() {
@@ -254,6 +266,13 @@ func (x *DirectoryProject) GetSharkfinHandle() string {
 func (x *DirectoryProject) GetEligibleHolderAgentIds() []string {
 	if x != nil {
 		return x.EligibleHolderAgentIds
+	}
+	return nil
+}
+
+func (x *DirectoryProject) GetLeadAgentIds() []string {
+	if x != nil {
+		return x.LeadAgentIds
 	}
 	return nil
 }
@@ -349,12 +368,13 @@ const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
 	"\x0fsharkfin_handle\x18\x04 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x12?\n" +
 	"\amembers\x18\x05 \x03(\v2%.workfort.hive.v1.DirectoryTeamMemberR\amembers\x12>\n" +
 	"\bprojects\x18\x06 \x03(\v2\".workfort.hive.v1.DirectoryProjectR\bprojectsB\x12\n" +
-	"\x10_sharkfin_handle\"\xb3\x01\n" +
+	"\x10_sharkfin_handle\"\xd9\x01\n" +
 	"\x10DirectoryProject\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12,\n" +
 	"\x0fsharkfin_handle\x18\x03 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x129\n" +
-	"\x19eligible_holder_agent_ids\x18\x04 \x03(\tR\x16eligibleHolderAgentIdsB\x12\n" +
+	"\x19eligible_holder_agent_ids\x18\x04 \x03(\tR\x16eligibleHolderAgentIds\x12$\n" +
+	"\x0elead_agent_ids\x18\x05 \x03(\tR\fleadAgentIdsB\x12\n" +
 	"\x10_sharkfin_handle\"\x8b\x01\n" +
 	"\x13DirectoryTeamMember\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
