@@ -1,0 +1,1 @@
+{"vm_instance_id":"run-1","revision":"2","endpoints":[{"lease_id":"l1","kind":"adb","endpoint":"10.0.0.1:5555","expires_at":"2026-12-27T05:10:00Z"},{"lease_id":"l2","kind":"adb","endpoint":"10.0.0.1:5556"}]}

@@ -173,6 +173,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range remoteDevicePeerSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range remoteDeviceEndpointSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range sudoApprovalSamples() {
 		samples[name] = msg
 	}
