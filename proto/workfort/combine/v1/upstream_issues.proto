@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Issues on the upstream forge of a repository. Combine's own issues are Issue
+// in repo_api.proto; upstream pull requests are there too.
+//
+// REST (Combine), under /api/v1/repos/{repo}/upstream:
+//   GET  .../issues                    -> ListUpstreamIssuesResponse
+//                                      (?state=open|closed|all, ?limit=,
+//                                      ?cursor=)
+//   GET  .../issues/{number}           -> UpstreamIssue, with its comments
+//   POST .../issues/{number}/comments  CommentUpstreamIssueRequest
+//                                      -> UpstreamIssueComment (201)
+//   POST .../issues/{number}/close     CloseUpstreamIssueRequest
+//                                      -> UpstreamIssue
+//   POST .../issues/{number}/reopen    ReopenUpstreamIssueRequest
+//                                      -> UpstreamIssue
+//
+// A refused call answers ApiError (repo_api.proto). Issue numbers and comment
+// IDs are int64: ProtoJSON writes a string and reads a JSON number too.
+
+// UpstreamIssue is an issue on the upstream forge.
+message UpstreamIssue {
+  int64 number = 1;
+  string title = 2;
+  string body = 3;
+  // "open" or "closed".
+  string state = 4;
+  // Open string: "completed", "not_planned" or "reopened". Empty when the forge
+  // gives no reason.
+  string state_reason = 5;
+  // Login on the forge, as are the assignees.
+  string author = 6;
+  repeated string labels = 7;
+  repeated string assignees = 8;
+  string url = 9;
+  // All comments on the forge, also when comments is empty.
+  int32 comments_count = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  // Absent while open.
+  google.protobuf.Timestamp closed_at = 13;
+  // Only in GET .../issues/{number}. May hold fewer than comments_count.
+  repeated UpstreamIssueComment comments = 14;
+}
+
+// ListUpstreamIssuesResponse is the answer of GET .../issues.
+message ListUpstreamIssuesResponse {
+  string repo = 1;
+  string upstream = 2;
+  // Without their comments.
+  repeated UpstreamIssue issues = 3;
+  // Opaque: pass it as ?cursor= for the next page. Empty on the last page.
+  string next_cursor = 4;
+}
+
+// UpstreamIssueComment is a comment on an upstream issue.
+message UpstreamIssueComment {
+  int64 id = 1;
+  // Login on the forge.
+  string author = 2;
+  string body = 3;
+  string url = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// CommentUpstreamIssueRequest is the body of POST .../issues/{number}/comments.
+message CommentUpstreamIssueRequest {
+  // Required.
+  string body = 1;
+}
+
+// CloseUpstreamIssueRequest is the body of POST .../issues/{number}/close.
+message CloseUpstreamIssueRequest {
+  // Posted first, when set.
+  string comment = 1;
+  // "completed" or "not_planned"; empty: the forge's default.
+  string reason = 2;
+  // Who asked for it, for the audit log only.
+  string on_behalf_of = 3;
+}
+
+// ReopenUpstreamIssueRequest is the body of POST .../issues/{number}/reopen.
+message ReopenUpstreamIssueRequest {
+  // Posted first, when set.
+  string comment = 1;
+  // Who asked for it, for the audit log only.
+  string on_behalf_of = 2;
+}

@@ -4219,6 +4219,124 @@ pub struct UpstreamEventPage {
     #[prost(bool, tag="6")]
     pub has_more: bool,
 }
+// Issues on the upstream forge of a repository. Combine's own issues are Issue
+// in repo_api.proto; upstream pull requests are there too.
+//
+// REST (Combine), under /api/v1/repos/{repo}/upstream:
+//    GET  .../issues                    -> ListUpstreamIssuesResponse
+//                                       (?state=open|closed|all, ?limit=,
+//                                       ?cursor=)
+//    GET  .../issues/{number}           -> UpstreamIssue, with its comments
+//    POST .../issues/{number}/comments  CommentUpstreamIssueRequest
+//                                       -> UpstreamIssueComment (201)
+//    POST .../issues/{number}/close     CloseUpstreamIssueRequest
+//                                       -> UpstreamIssue
+//    POST .../issues/{number}/reopen    ReopenUpstreamIssueRequest
+//                                       -> UpstreamIssue
+//
+// A refused call answers ApiError (repo_api.proto). Issue numbers and comment
+// IDs are int64: ProtoJSON writes a string and reads a JSON number too.
+
+/// UpstreamIssue is an issue on the upstream forge.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpstreamIssue {
+    #[prost(int64, tag="1")]
+    pub number: i64,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    /// "open" or "closed".
+    #[prost(string, tag="4")]
+    pub state: ::prost::alloc::string::String,
+    /// Open string: "completed", "not_planned" or "reopened". Empty when the forge
+    /// gives no reason.
+    #[prost(string, tag="5")]
+    pub state_reason: ::prost::alloc::string::String,
+    /// Login on the forge, as are the assignees.
+    #[prost(string, tag="6")]
+    pub author: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="7")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="8")]
+    pub assignees: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="9")]
+    pub url: ::prost::alloc::string::String,
+    /// All comments on the forge, also when comments is empty.
+    #[prost(int32, tag="10")]
+    pub comments_count: i32,
+    #[prost(message, optional, tag="11")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="12")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Absent while open.
+    #[prost(message, optional, tag="13")]
+    pub closed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Only in GET .../issues/{number}. May hold fewer than comments_count.
+    #[prost(message, repeated, tag="14")]
+    pub comments: ::prost::alloc::vec::Vec<UpstreamIssueComment>,
+}
+/// ListUpstreamIssuesResponse is the answer of GET .../issues.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListUpstreamIssuesResponse {
+    #[prost(string, tag="1")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub upstream: ::prost::alloc::string::String,
+    /// Without their comments.
+    #[prost(message, repeated, tag="3")]
+    pub issues: ::prost::alloc::vec::Vec<UpstreamIssue>,
+    /// Opaque: pass it as ?cursor= for the next page. Empty on the last page.
+    #[prost(string, tag="4")]
+    pub next_cursor: ::prost::alloc::string::String,
+}
+/// UpstreamIssueComment is a comment on an upstream issue.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpstreamIssueComment {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    /// Login on the forge.
+    #[prost(string, tag="2")]
+    pub author: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CommentUpstreamIssueRequest is the body of POST .../issues/{number}/comments.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CommentUpstreamIssueRequest {
+    /// Required.
+    #[prost(string, tag="1")]
+    pub body: ::prost::alloc::string::String,
+}
+/// CloseUpstreamIssueRequest is the body of POST .../issues/{number}/close.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloseUpstreamIssueRequest {
+    /// Posted first, when set.
+    #[prost(string, tag="1")]
+    pub comment: ::prost::alloc::string::String,
+    /// "completed" or "not_planned"; empty: the forge's default.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+    /// Who asked for it, for the audit log only.
+    #[prost(string, tag="3")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
+/// ReopenUpstreamIssueRequest is the body of POST .../issues/{number}/reopen.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReopenUpstreamIssueRequest {
+    /// Posted first, when set.
+    #[prost(string, tag="1")]
+    pub comment: ::prost::alloc::string::String,
+    /// Who asked for it, for the audit log only.
+    #[prost(string, tag="2")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
 /// CurrentUser is the answer of GET /api/v1/user: who Combine says is calling
 /// (source: Combine internal/infra/httpapi/api_user.go). Every signed-in caller
 /// may ask.

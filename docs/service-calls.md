@@ -1063,6 +1063,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/repos/{repo}/upstream` | `RepoUpstream` |
 | PATCH | `/api/v1/repos/{repo}/upstream` | `UpdateRepoUpstreamRequest` → `RepoUpstream` |
 | GET | `/api/v1/repos/{repo}/upstream/events` | `UpstreamEventPage` |
+| GET | `/api/v1/repos/{repo}/upstream/issues` | `ListUpstreamIssuesResponse` |
+| GET | `/api/v1/repos/{repo}/upstream/issues/{number}` | `UpstreamIssue` |
+| POST | `/api/v1/repos/{repo}/upstream/issues/{number}/close` | `CloseUpstreamIssueRequest` → `UpstreamIssue` |
+| POST | `/api/v1/repos/{repo}/upstream/issues/{number}/comments` | `CommentUpstreamIssueRequest` → `UpstreamIssueComment` |
+| POST | `/api/v1/repos/{repo}/upstream/issues/{number}/reopen` | `ReopenUpstreamIssueRequest` → `UpstreamIssue` |
 | GET | `/api/v1/repos/{repo}/upstream/prs` | `ListUpstreamPullRequestsResponse` |
 | GET | `/api/v1/repos/{repo}/upstream/prs/{number}` | `UpstreamPullRequest` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/close` | `CloseUpstreamPullRequestRequest` → `UpstreamPullRequest` |
