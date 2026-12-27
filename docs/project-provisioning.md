@@ -1,0 +1,106 @@
+# Project provisioning
+
+Flow sets up a new or imported project for a person, across Hive, Combine,
+Sharkfin, Nexus and itself. Each service has its own resources and types; the
+rules they share are in `workfort.common.v1`. The `.proto` comments are the
+contract. This page says where to find what, and how to test against it.
+
+## Where it is
+
+| File | Contents |
+| --- | --- |
+| [`common/v1/delegation.proto`](../proto/workfort/common/v1/delegation.proto) | Acting for someone else: the three contexts and what a service checks |
+| [`common/v1/provisioning.proto`](../proto/workfort/common/v1/provisioning.proto) | Idempotency, conditional cleanup, states, error codes, retained resources, audiences |
+| [`common/v1/merge_policy.proto`](../proto/workfort/common/v1/merge_policy.proto) | `MergePolicy`, which Flow and Combine both enforce |
+| [`flow/v1/project_provisioning.proto`](../proto/workfort/flow/v1/project_provisioning.proto) | Plan, start, follow, retry and cancel a run; progress events; Flow's projects and boards |
+| [`flow/v1/publication.proto`](../proto/workfort/flow/v1/publication.proto) | What may leave the fort, and approvals bound to an exact commit and text |
+| [`hive/v1/project_provisioning.proto`](../proto/workfort/hive/v1/project_provisioning.proto) | Projects, teams, roles, agents and their drives |
+| [`hive/v1/agent_enrollment.proto`](../proto/workfort/hive/v1/agent_enrollment.proto) | Certificates for agents, and signing requests from nodes |
+| [`combine/v1/import_source.proto`](../proto/workfort/combine/v1/import_source.proto) | Private import sources and forge grants. The person calls these, never Flow |
+| [`combine/v1/repo_provisioning.proto`](../proto/workfort/combine/v1/repo_provisioning.proto) | Repositories, imports, webhooks, contributing through a fork |
+| [`combine/v1/workflow_action.proto`](../proto/workfort/combine/v1/workflow_action.proto) | Publishing, upstream pull requests and merges after the setup |
+| [`sharkfin/v1/channel_provisioning.proto`](../proto/workfort/sharkfin/v1/channel_provisioning.proto) | Channels with an explicit audience |
+| [`nexus/v1/keyed_create_api.proto`](../proto/workfort/nexus/v1/keyed_create_api.proto) | Drives and VMs with an idempotency key |
+| [`nexus/v1/drive_credential_api.proto`](../proto/workfort/nexus/v1/drive_credential_api.proto) | Credentials a node makes on a drive |
+
+## Which context
+
+| Call | Context | A run? |
+| --- | --- | --- |
+| Preview | `DelegatedPreviewContext` | No. Refused by every call that changes something |
+| A step of a run: create, status, cancel, cleanup | `DelegatedExecutionContext` | Yes |
+| Publish, open or update a pull request, merge | `WorkflowActionContext` | No. The actor is whoever acts now |
+| Drives, VMs, drive credentials | None: the caller acts for itself | No |
+| Plans, runs, policies, new teams, import sources, grants | None: the person is signed in directly | No |
+| Take the rights to publish out of a grant | None: `RevokeForgePublicationRequest` names the person and the instance | No |
+
+## New routes, not new fields
+
+An older service ignores a field it doesn't know. With a context added to
+`POST /v1/projects`, an older Hive would create the project with Flow's own
+rights, and with a condition added to a `DELETE` it would delete without
+checking. So everything here has a route of its own, which an older service
+answers with 404 or 405. The caller then reports the component as unsupported, or
+the resource as retained. It never uses the older route instead.
+
+Requests wrap the existing create types (`ProvisionProjectRequest.project` is a
+`CreateProjectRequest`), so a resource has one set of fields.
+
+## The order of a setup
+
+1. A new team is created in Hive by the person, before there is a plan. Every
+   `team_id` is a real one: nothing is reserved. The team stays when the run is
+   cancelled.
+2. For a private source, or to create or publish to a repository on a forge, the
+   person gives Combine their token directly and gets an `import_ref` or a pending
+   `ForgeGrant`. Flow only sees the IDs.
+3. The person confirms a plan. Flow creates the project and the agents before the
+   resources they can see, so that the audience has the digest that was confirmed.
+4. If an audience changed in between, nothing is shown to it. The step waits, and
+   the person confirms that step again (`RefreshProjectStepConfirmationRequest`,
+   `ConfirmProjectStepRequest`). An import keeps its staged content for up to 24
+   hours and is resumed, not fetched again. `RetryProjectStepRequest` is only for
+   the same input.
+
+A service whose copy of Hive's directory doesn't have a new team or project yet
+refreshes it once and then answers `UNAVAILABLE`, never `DELEGATION_DENIED`.
+
+## Two checks before anything is published
+
+Flow checks its `PublicationPolicy.revision`, and Combine checks the `ForgeGrant`
+by itself: state, revision, action, actor and target, again when a queued write
+runs. Neither replaces the other, and neither passes a `MergePolicy`. Revoking the
+consent stops Flow at once, but it is complete only when Combine confirmed that
+the grant can't publish any more. Syncing goes on.
+
+## Cleaning up
+
+Conditional cleanup removes only what was **never** used. The first use is final:
+an emptied repository or channel stays. The service checks and fences the resource
+in one transaction before it revokes or removes anything outside, so a refused
+cleanup has no effect at all. A run cleans up in reverse order (Dev before Lead,
+agents before the project), and the Hive project stays while anything refers to
+it, archived channels included.
+
+## Contract vectors
+
+[`contract-tests/project_provisioning.json`](../contract-tests/project_provisioning.json)
+has the cases every service has to pass: races, lost answers, revoked rights,
+older services, moved heads, late cancels, resources that were emptied. Each
+vector has:
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `title` | Stable ID, and the rule in one sentence |
+| `services` | Who has to test it. A vector that shows one service's route stands for the same rule in each of them |
+| `given` | State before the first step |
+| `steps` | In order: a `call` with its expected answer, a `message` that arrives, or an `event` that happens in between |
+| `effects` | What must be true afterwards. Test these too: an answer alone doesn't show that nothing was created |
+
+`unknown_enum_value` marks a request with an enum value that doesn't exist. All
+IDs, hosts and tokens are made up.
+
+The tests here check that every body is exactly the type it names, in Go,
+TypeScript and Rust, that each error code has its documented status, and that no
+required case is missing. They can't check what a service does: each service
+runs the vectors that name it against its own implementation.

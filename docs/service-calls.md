@@ -213,6 +213,13 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Flow | approve and reject a work item; `GET /v1/items/{id}` | `ApproveWorkItemRequest`, `RejectWorkItemRequest`, `WorkItem` (`flow/v1/item_decision.proto`) | Defined |
 | Scope → Flow | `GET /v1/items`, also by gate subject (`subject_kind`, `subject_action`, `include=subject`) | `SearchWorkItemsRequest`, `SearchWorkItemsResponse` (`flow/v1/items.proto`) | Defined; the subject filter is new here |
 | Flow → Scope | `GET /v1/notifications/subscribe` WebSocket frames | `Notification`, `NotificationDismissed` (`common/v1/notification.proto`), `NotificationBadge`, `NotificationKeepalive` (`flow/v1/notification_stream.proto`) | Notification and dismiss typed; badge and keepalive defined |
+| Scope → Flow | plan, start, follow, retry and cancel project provisioning; `ProjectProvisioningProgressEvent` on the notification stream | `flow/v1/project_provisioning.proto`, `flow/v1/publication.proto` | Defined; new here ([project provisioning](project-provisioning.md)) |
+| Scope → Combine | private import sources and forge grants, by the person directly | `combine/v1/import_source.proto` | Defined; new here |
+| Scope → Hive | create a team before a plan, by the person directly | `hive/v1/project_provisioning.proto` | Defined; new here |
+| Flow → Hive, Combine, Sharkfin | provisioning for a person: preview, create, conditional cleanup | `project_provisioning.proto`, `agent_enrollment.proto` (Hive), `repo_provisioning.proto` (Combine), `channel_provisioning.proto` (Sharkfin) | Defined; new here |
+| Flow → Combine | publish, open and update upstream pull requests, merge | `combine/v1/workflow_action.proto` | Defined; new here |
+| Hive → Nexus | drives and VMs with an idempotency key, credentials on a drive | `nexus/v1/keyed_create_api.proto`, `nexus/v1/drive_credential_api.proto` | Defined; new here |
+| Nexus → Hive | certificate signing and renewal, with a node's own enrollment certificate | `hive/v1/agent_enrollment.proto` | Defined; new here |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
@@ -425,6 +432,24 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/v1/worker-resources` | `SetWorkerResourceRequest` → `WorkerResource` |
 | GET | `/v1/worker-resources/check` | `CheckWorkerResourcesResponse` |
 | GET | `/v1/workers` | bare array of `ItemWorker` |
+| POST | `/v1/project-plans` | `PlanProjectRequest` → `PlanProjectResponse` |
+| POST | `/v1/project-provisionings` | `StartProjectProvisioningRequest` → `StartProjectProvisioningResponse` |
+| GET | `/v1/project-provisionings` | `ListProjectProvisioningsRequest` → `ListProjectProvisioningsResponse` |
+| GET | `/v1/project-provisionings/{run_id}` | `GetProjectProvisioningResponse` |
+| POST | `/v1/project-provisionings/{run_id}/steps/{step_id}/retry` | `RetryProjectStepRequest` → `RetryProjectStepResponse` |
+| POST | `/v1/project-provisionings/{run_id}/steps/{step_id}/confirmation` | `RefreshProjectStepConfirmationRequest` → `RefreshProjectStepConfirmationResponse` |
+| POST | `/v1/project-provisionings/{run_id}/steps/{step_id}/confirm` | `ConfirmProjectStepRequest` → `ConfirmProjectStepResponse` |
+| POST | `/v1/project-provisionings/{run_id}/cancel` | `CancelProjectProvisioningRequest` → `CancelProjectProvisioningResponse` |
+| POST | `/v1/provisioning/projects` | `ProvisionFlowProjectRequest` → `ProvisionFlowProjectResponse` |
+| POST | `/v1/provisioning/instances` | `ProvisionWorkflowInstanceRequest` → `ProvisionWorkflowInstanceResponse` |
+| POST | `/v1/provisioning/projects/{id}/conditional-delete` | `ConditionalDeleteFlowProjectRequest` → `ConditionalDeleteFlowProjectResponse` |
+| POST | `/v1/provisioning/instances/{id}/conditional-delete` | `ConditionalDeleteWorkflowInstanceRequest` → `ConditionalDeleteWorkflowInstanceResponse` |
+| GET | `/v1/instances/{id}/publication-policy` | `PublicationPolicy` |
+| PUT | `/v1/instances/{id}/publication-policy` | `SetPublicationPolicyRequest` → `PublicationPolicy` |
+| POST | `/v1/instances/{id}/publication-policy/revoke` | `RevokePublicationConsentRequest` → `PublicationPolicy` |
+| GET | `/v1/instances/{id}/merge-policy` | `InstanceMergePolicy` |
+| PUT | `/v1/instances/{id}/merge-policy` | `SetInstanceMergePolicyRequest` → `InstanceMergePolicy` |
+| GET | `/v1/items/{id}/publication` | `WorkItemPublication` |
 
 ### Hive
 
@@ -642,6 +667,19 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/v1/tool-sets/{name}` | `PutToolSetRequest` → `ToolSet` |
 | DELETE | `/v1/tool-sets/{name}` | None: no JSON body |
 | POST | `/v1/tool-sets/{name}/images` | `ReportToolSetImageRequest` → `ReportToolSetImageResponse` |
+| POST | `/v1/provisioning/preview` | `PreviewProjectProvisioningRequest` → `PreviewProjectProvisioningResponse` |
+| POST | `/v1/provisioning/teams` | `ProvisionTeamRequest` → `ProvisionTeamResponse` |
+| POST | `/v1/provisioning/projects` | `ProvisionProjectRequest` → `ProvisionProjectResponse` |
+| POST | `/v1/provisioning/roles` | `ProvisionRoleRequest` → `ProvisionRoleResponse` |
+| POST | `/v1/provisioning/agents` | `ProvisionAgentRequest` → `ProvisionAgentResponse` |
+| POST | `/v1/provisioning/agents/{agent_id}/runtime` | `ProvisionAgentRuntimeRequest` → `ProvisionAgentRuntimeResponse` |
+| POST | `/v1/provisioning/agents/{agent_id}/conditional-delete` | `ConditionalDeleteAgentRequest` → `ConditionalDeleteAgentResponse` |
+| POST | `/v1/provisioning/projects/{project_id}/conditional-delete` | `ConditionalDeleteProjectRequest` → `ConditionalDeleteProjectResponse` |
+| POST | `/v1/provisioning/agents/{agent_id}/enrollment` | `EnrollAgentIdentityRequest` → `EnrollAgentIdentityResponse` |
+| POST | `/v1/provisioning/enrollments/{enrollment_id}/status` | `GetAgentEnrollmentRequest` → `GetAgentEnrollmentResponse` |
+| POST | `/v1/provisioning/enrollments/{enrollment_id}/revoke` | `RevokeAgentEnrollmentRequest` → `RevokeAgentEnrollmentResponse` |
+| POST | `/v1/node-enrollment/sign` | `SignAgentEnrollmentCSRRequest` → `SignAgentEnrollmentCSRResponse` |
+| POST | `/v1/node-enrollment/renew` | `RenewAgentCertificateRequest` → `RenewAgentCertificateResponse` |
 
 ### Nexus
 
@@ -918,6 +956,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/worker/leases/{id}/heartbeat` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/worker/leases/{id}/journal` | None: not JSON: logs, files, archives, streams, web assets |
 | GET | `/{$}` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/keyed/drives` | `CreateDriveRequest` → `CreateDriveResponse` |
+| POST | `/v1/keyed/vms` | `CreateVmRequest` → `CreateVmResponse` |
+| POST | `/v1/keyed/drives/{drive_id}/conditional-delete` | `ConditionalDeleteDriveRequest` → `ConditionalDeleteDriveResponse` |
+| POST | `/v1/keyed/vms/{vm_id}/conditional-delete` | `ConditionalDeleteVmRequest` → `ConditionalDeleteVmResponse` |
+| POST | `/v1/drives/{drive_id}/credential` | `EnrollDriveCredentialRequest` → `EnrollDriveCredentialResponse` |
+| GET | `/v1/drives/{drive_id}/credential` | `GetDriveCredentialStatusRequest` → `GetDriveCredentialStatusResponse` |
+| POST | `/v1/drives/{drive_id}/credential/retire` | `RetireDriveCredentialRequest` → `RetireDriveCredentialResponse` |
 
 ### Combine
 
@@ -1061,6 +1106,29 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/health` | `CombineHealth` |
 | any | `/{repo}/...` | None: git and Git LFS protocols |
+| POST | `/api/v1/import-sources` | `CreateImportSourceRequest` → `CreateImportSourceResponse` |
+| DELETE | `/api/v1/import-sources/{import_ref}` | `DeleteImportSourceResponse` |
+| POST | `/api/v1/forge-grants` | `CreateForgeGrantRequest` → `CreateForgeGrantResponse` |
+| GET | `/api/v1/forge-grants` | `ListForgeGrantsResponse` |
+| POST | `/api/v1/forge-grants/{grant_id}/revoke` | `RevokeForgeGrantRequest` → `RevokeForgeGrantResponse` |
+| POST | `/api/v1/provisioning/preview` | `PreviewRepoProvisioningRequest` → `PreviewRepoProvisioningResponse` |
+| POST | `/api/v1/provisioning/repos` | `ProvisionRepoRequest` → `ProvisionRepoResponse` |
+| POST | `/api/v1/provisioning/imports` | `StartImportRequest` → `StartImportResponse` |
+| POST | `/api/v1/provisioning/imports/{operation_id}/status` | `GetImportRequest` → `GetImportResponse` |
+| POST | `/api/v1/provisioning/imports/{operation_id}/cancel` | `CancelImportRequest` → `CancelImportResponse` |
+| POST | `/api/v1/provisioning/imports/{operation_id}/resume` | `ResumeImportRequest` → `ResumeImportResponse` |
+| POST | `/api/v1/provisioning/webhooks` | `ProvisionRepoWebhookRequest` → `ProvisionRepoWebhookResponse` |
+| POST | `/api/v1/provisioning/repos/{repo_id}/conditional-delete` | `ConditionalDeleteRepoRequest` → `ConditionalDeleteRepoResponse` |
+| POST | `/api/v1/provisioning/webhooks/{webhook_id}/conditional-delete` | `ConditionalDeleteRepoWebhookRequest` → `ConditionalDeleteRepoWebhookResponse` |
+| POST | `/api/v1/workflow-actions/publish-branch` | `PublishForkBranchRequest` → `PublishForkBranchResponse` |
+| POST | `/api/v1/workflow-actions/upstream-pull-requests` | `CreateUpstreamPullRequestRequest` → `CreateUpstreamPullRequestResponse` |
+| POST | `/api/v1/workflow-actions/upstream-pull-requests/update` | `UpdateUpstreamPullRequestRequest` → `UpdateUpstreamPullRequestResponse` |
+| POST | `/api/v1/workflow-actions/merge` | `WorkflowMergeRequest` → `WorkflowMergeResponse` |
+| POST | `/api/v1/workflow-actions/revoke-publication` | `RevokeForgePublicationRequest` → `RevokeForgePublicationResponse` |
+| POST | `/api/v1/workflow-actions/operations/{operation_id}/status` | `GetForgeOperationRequest` → `GetForgeOperationResponse` |
+| GET | `/api/v1/provisioning/repos/{repo_id}/merge-policy` | `RepoMergePolicy` |
+| PUT | `/api/v1/provisioning/repos/{repo_id}/merge-policy` | `SetRepoMergePolicyRequest` → `RepoMergePolicy` |
+| GET | `/api/v1/provisioning/repos/{repo_id}/contribution` | `RepoContribution` |
 
 ### Sharkfin
 
@@ -1188,6 +1256,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/health` | `SharkfinHealth` |
 | GET | `/ws` | `SocketFrame`; [`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto) lists the type of each `d` (WebSocket frames) |
+| POST | `/api/v1/provisioning/channels/preview` | `PreviewChannelProvisioningRequest` → `PreviewChannelProvisioningResponse` |
+| POST | `/api/v1/provisioning/channels` | `ProvisionChannelRequest` → `ProvisionChannelResponse` |
+| POST | `/api/v1/provisioning/channels/{channel_uuid}/conditional-archive` | `ConditionalArchiveChannelRequest` → `ConditionalArchiveChannelResponse` |
 
 ### Pylon
 
