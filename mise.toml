@@ -23,23 +23,6 @@ run = [
   "gofmt -w gen/go",
 ]
 
-[tasks.lint]
-description = "Lint protos; check for breaking changes against master once it has protos"
-run = """
-#!/usr/bin/env bash
-set -euo pipefail
-buf lint
-base=""
-for ref in master origin/master; do
-  if git rev-parse --verify --quiet "$ref" >/dev/null; then base="$ref"; break; fi
-done
-if [ -n "$base" ] && git ls-tree -r --name-only "$base" -- proto | grep -q '[.]proto$'; then
-  buf breaking --against ".git#ref=$base"
-else
-  echo "lint: no proto/ tree on master yet; skipping buf breaking"
-fi
-"""
-
 [tasks."check:drift"]
 description = "Fail if generated code differs from the committed tree"
 depends = ["generate"]

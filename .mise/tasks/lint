@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#MISE description="Lint protos and check for breaking changes against master"
+#
+# buf breaking always runs. There is deliberately no "does master have protos?"
+# probe: a wrong answer would skip the check and still pass. Without a master
+# ref the task fails, and buf itself fails if master has no proto/ tree.
+set -euo pipefail
+
+buf lint
+
+base=""
+for ref in master origin/master; do
+  if git rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
+    base="$ref"
+    break
+  fi
+done
+if [[ -z "$base" ]]; then
+  echo "lint: no master or origin/master ref to compare against; run 'git fetch origin master:refs/remotes/origin/master'" >&2
+  exit 1
+fi
+
+echo "lint: buf breaking against $base"
+buf breaking --against ".git#ref=$base"
