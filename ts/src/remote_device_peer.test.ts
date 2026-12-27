@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  ClaimRemoteDeviceOwnershipRequestSchema,
+  ClaimRemoteDeviceOwnershipResponseSchema,
+  ClusterStateSnapshotSchema,
   ConfirmRemoteDevicePeerLeaseRequestSchema,
   ConfirmRemoteDevicePeerLeaseResponseSchema,
   CreateRemoteDevicePeerBridgeRequestSchema,
@@ -14,13 +17,21 @@ import {
   PeerUnleaseRemoteDeviceRequestSchema,
   QueryLocalRemoteDevicesRequestSchema,
   QueryLocalRemoteDevicesResponseSchema,
+  RecordRemoteDeviceCoverageRequestSchema,
+  RecordRemoteDeviceCoverageResponseSchema,
+  ReleaseRemoteDeviceOwnershipRequestSchema,
+  ReleaseRemoteDeviceOwnershipResponseSchema,
   RemoteDevicePeerErrorCode,
   RemoteDevicePeerErrorSchema,
   RemoteDevicePeerStreamCloseFrameSchema,
   RemoteDevicePeerStreamOpenRequestSchema,
   RemoteDevicePeerStreamOpenResponseSchema,
+  RenewRemoteDeviceOwnershipRequestSchema,
+  RenewRemoteDeviceOwnershipResponseSchema,
   ResolveRemoteDevicePeerVmRequestSchema,
   ResolveRemoteDevicePeerVmResponseSchema,
+  SyncRemoteDeviceLeaseProjectionRequestSchema,
+  SyncRemoteDeviceLeaseProjectionResponseSchema,
   UpdateRemoteDevicePeerBridgeRequestSchema,
   UpdateRemoteDevicePeerBridgeResponseSchema,
   fromWireJsonString,
@@ -28,13 +39,15 @@ import {
 } from "./index.js";
 
 /** Reads a sample and checks that it is written back unchanged. */
-const read = <D extends DescMessage>(schema: D, name: string) => {
-  const url = new URL(`../../samples/nexus/v1/remote_device_peer_${name}.json`, import.meta.url);
+const readFile = <D extends DescMessage>(schema: D, name: string) => {
+  const url = new URL(`../../samples/nexus/v1/${name}.json`, import.meta.url);
   const raw = readFileSync(url, "utf8");
   const msg = fromWireJsonString(schema, raw);
   expect(toWireJson(schema, msg), name).toEqual(JSON.parse(raw));
   return msg;
 };
+
+const read = <D extends DescMessage>(schema: D, name: string) => readFile(schema, `remote_device_peer_${name}`);
 
 describe("remote device peer messages", () => {
   it("round-trips the local query", () => {
@@ -42,6 +55,8 @@ describe("remote device peer messages", () => {
     expect(request.caller?.credentialScopes).toEqual(["device:use"]);
     const { devices } = read(QueryLocalRemoteDevicesResponseSchema, "query_response");
     expect(devices.map((d) => d.activeLeaseGeneration)).toEqual([7n, 0n]);
+    expect(request.expectedRegistrationEpoch).toBe(3n);
+    expect(devices.map((d) => d.registrationEpoch)).toEqual([3n, 1n]);
   });
 
   it("round-trips the lease calls", () => {
@@ -75,5 +90,42 @@ describe("remote device peer messages", () => {
     expect(read(RemoteDevicePeerStreamOpenResponseSchema, "stream_open_response_refused").ok).toBe(false);
     expect(read(RemoteDevicePeerStreamCloseFrameSchema, "stream_close").side).toBe("tcp");
     expect(read(RemoteDevicePeerErrorSchema, "error").code).toBe(RemoteDevicePeerErrorCode.VM_INSTANCE_MISMATCH);
+    const stale = read(RemoteDevicePeerErrorSchema, "error_stale_epoch");
+    expect(stale.code).toBe(RemoteDevicePeerErrorCode.STALE_REGISTRATION_EPOCH);
+    expect(stale.registrationEpoch).toBe(3n);
+  });
+
+  it("round-trips the ownership calls", () => {
+    const claim = read(ClaimRemoteDeviceOwnershipRequestSchema, "ownership_claim_request");
+    const claimed = read(ClaimRemoteDeviceOwnershipResponseSchema, "ownership_claim_response");
+    expect(claimed.registrationEpoch).toBe(claim.expectedPrevEpoch + 1n);
+    expect(claimed.projectionRevision).toBe(0n);
+    const renew = read(RenewRemoteDeviceOwnershipRequestSchema, "ownership_renew_request");
+    expect(renew.expectedRegistrationEpoch).toBe(claimed.registrationEpoch);
+    expect(read(RenewRemoteDeviceOwnershipResponseSchema, "ownership_renew_response").registrationEpoch).toBe(3n);
+    expect(read(ReleaseRemoteDeviceOwnershipRequestSchema, "ownership_release_request").sessionId).toBe("session-2");
+    expect(read(ReleaseRemoteDeviceOwnershipResponseSchema, "ownership_release_response").released).toBe(true);
+    expect(read(RecordRemoteDeviceCoverageRequestSchema, "ownership_coverage_request").coveredAtIndex).toBe(120n);
+    expect(read(RecordRemoteDeviceCoverageResponseSchema, "ownership_coverage_response").nodeId).toBe("node-a");
+  });
+
+  it("orders the lease projection and clears it without a lease", () => {
+    const grant = read(SyncRemoteDeviceLeaseProjectionRequestSchema, "ownership_lease_projection_request");
+    expect(grant.lease?.leaseId).toBe("l1");
+    const synced = read(SyncRemoteDeviceLeaseProjectionResponseSchema, "ownership_lease_projection_response");
+    expect(synced.projectionRevision).toBe(grant.expectedProjectionRevision + 1n);
+    const clear = read(SyncRemoteDeviceLeaseProjectionRequestSchema, "ownership_lease_projection_clear_request");
+    expect(clear.lease).toBeUndefined();
+    expect(clear.expectedProjectionRevision).toBe(synced.projectionRevision);
+  });
+
+  it("keeps tombstones in the cluster snapshot", () => {
+    const { remoteDevices } = readFile(ClusterStateSnapshotSchema, "cluster_state_snapshot_remote_devices");
+    expect(remoteDevices.map((d) => [d.active, d.registrationEpoch])).toEqual([
+      [true, 3n],
+      [false, 5n],
+    ]);
+    expect(remoteDevices[0]?.lease?.vmId).toBe("vm-1");
+    expect(remoteDevices[1]?.lease).toBeUndefined();
   });
 });

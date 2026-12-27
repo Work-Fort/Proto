@@ -757,18 +757,33 @@ func (x *PreviewScheduleResponse) GetReason() string {
 	return ""
 }
 
-// ClusterStateSnapshot is everything the cluster replicates.
+// ClusterStateSnapshot is everything the cluster replicates. It is both the
+// nodes' own snapshot, from which a node restores its state, and the answer of
+// GET /v1/cluster/state.
+//
+// The nodes' snapshot must keep all that fences remote devices: the
+// remote_devices rows, inactive ones included, and the state of the cutover to
+// replicated ownership (its phase, cutover_id and index, and the coverage
+// recorded for each non-witness node; see RecordRemoteDeviceCoverageRequest), as
+// config or kv entries or in the state machine's own snapshot data. A restore that
+// lost any of it could let an old registration back in.
+//
+// The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
+// private to the nodes. Clients read GET /v1/remote-devices.
 type ClusterStateSnapshot struct {
-	state         protoimpl.MessageState  `protogen:"open.v1"`
-	Nodes         []*ClusterNode          `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
-	Jobs          []*ClusterJob           `protobuf:"bytes,2,rep,name=jobs,proto3" json:"jobs,omitempty"`
-	Vms           []*ClusterVm            `protobuf:"bytes,3,rep,name=vms,proto3" json:"vms,omitempty"`
-	VmNames       []*ClusterVmName        `protobuf:"bytes,4,rep,name=vm_names,json=vmNames,proto3" json:"vm_names,omitempty"`
-	Moves         []*ClusterMove          `protobuf:"bytes,5,rep,name=moves,proto3" json:"moves,omitempty"`
-	Drives        []*ClusterDrive         `protobuf:"bytes,6,rep,name=drives,proto3" json:"drives,omitempty"`
-	Networks      []*ClusterNetwork       `protobuf:"bytes,7,rep,name=networks,proto3" json:"networks,omitempty"`
-	Config        []*ClusterConfigSection `protobuf:"bytes,8,rep,name=config,proto3" json:"config,omitempty"`
-	Kv            []*ClusterKeyValue      `protobuf:"bytes,9,rep,name=kv,proto3" json:"kv,omitempty"`
+	state    protoimpl.MessageState  `protogen:"open.v1"`
+	Nodes    []*ClusterNode          `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	Jobs     []*ClusterJob           `protobuf:"bytes,2,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	Vms      []*ClusterVm            `protobuf:"bytes,3,rep,name=vms,proto3" json:"vms,omitempty"`
+	VmNames  []*ClusterVmName        `protobuf:"bytes,4,rep,name=vm_names,json=vmNames,proto3" json:"vm_names,omitempty"`
+	Moves    []*ClusterMove          `protobuf:"bytes,5,rep,name=moves,proto3" json:"moves,omitempty"`
+	Drives   []*ClusterDrive         `protobuf:"bytes,6,rep,name=drives,proto3" json:"drives,omitempty"`
+	Networks []*ClusterNetwork       `protobuf:"bytes,7,rep,name=networks,proto3" json:"networks,omitempty"`
+	Config   []*ClusterConfigSection `protobuf:"bytes,8,rep,name=config,proto3" json:"config,omitempty"`
+	Kv       []*ClusterKeyValue      `protobuf:"bytes,9,rep,name=kv,proto3" json:"kv,omitempty"`
+	// Only in the nodes' own snapshot, never in the answer of
+	// GET /v1/cluster/state.
+	RemoteDevices []*ClusterRemoteDevice `protobuf:"bytes,10,rep,name=remote_devices,json=remoteDevices,proto3" json:"remote_devices,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -862,6 +877,13 @@ func (x *ClusterStateSnapshot) GetConfig() []*ClusterConfigSection {
 func (x *ClusterStateSnapshot) GetKv() []*ClusterKeyValue {
 	if x != nil {
 		return x.Kv
+	}
+	return nil
+}
+
+func (x *ClusterStateSnapshot) GetRemoteDevices() []*ClusterRemoteDevice {
+	if x != nil {
+		return x.RemoteDevices
 	}
 	return nil
 }
@@ -1735,11 +1757,207 @@ func (x *ClusterKeyValue) GetUpdatedAt() int64 {
 	return 0
 }
 
+// ClusterRemoteDevice is the exclusive registration of one remote device to one
+// node. When active is false it is the tombstone of a released registration,
+// kept so that the device's ID and epoch are never lost or used again.
+//
+// Private to the nodes of the cluster: device_key, session_id, the epoch, the
+// revision and the tombstones must never reach a public answer. The calls that
+// change a row are in remote_device_peer.proto.
+type ClusterRemoteDevice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identity of the device, derived from (device_owner, kind, serial). At most
+	// one row per device_key.
+	DeviceKey string `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	// RemoteDevice.id. It stays the same across reconnects and nodes.
+	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Node that owns the device; of a tombstone, the last one.
+	OwnerNodeId string `protobuf:"bytes,3,opt,name=owner_node_id,json=ownerNodeId,proto3" json:"owner_node_id,omitempty"`
+	// Tunnel session that the registration belongs to.
+	SessionId string `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// Goes up by one with every claim of the device_key and never goes back.
+	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	// The node owns the device exclusively. It stays true until the owner releases
+	// the device, also after liveness_expires_at.
+	Active bool `protobuf:"varint,6,opt,name=active,proto3" json:"active,omitempty"`
+	// Subject that connected the device.
+	DeviceOwner string `protobuf:"bytes,7,opt,name=device_owner,json=deviceOwner,proto3" json:"device_owner,omitempty"`
+	// For example "adb".
+	Kind   string `protobuf:"bytes,8,opt,name=kind,proto3" json:"kind,omitempty"`
+	Serial string `protobuf:"bytes,9,opt,name=serial,proto3" json:"serial,omitempty"`
+	Label  string `protobuf:"bytes,10,opt,name=label,proto3" json:"label,omitempty"`
+	// See RemoteDevice.busy.
+	Busy          bool  `protobuf:"varint,11,opt,name=busy,proto3" json:"busy,omitempty"`
+	ConnectedAt   int64 `protobuf:"varint,12,opt,name=connected_at,json=connectedAt,proto3" json:"connected_at,omitempty"`
+	LastRenewedAt int64 `protobuf:"varint,13,opt,name=last_renewed_at,json=lastRenewedAt,proto3" json:"last_renewed_at,omitempty"`
+	// After it the device is left out of GET /v1/remote-devices and its owner stops
+	// serving it. It never lets another node claim the device.
+	LivenessExpiresAt int64 `protobuf:"varint,14,opt,name=liveness_expires_at,json=livenessExpiresAt,proto3" json:"liveness_expires_at,omitempty"`
+	// Goes up by one with every change of lease, clearing it included; 0 after a
+	// claim. Orders the changes within one registration_epoch.
+	ProjectionRevision uint64 `protobuf:"varint,15,opt,name=projection_revision,json=projectionRevision,proto3" json:"projection_revision,omitempty"`
+	// Copy of the lease with only what callers may see. Absent when the device is
+	// free or the row is a tombstone.
+	Lease         *RemoteDeviceLease `protobuf:"bytes,16,opt,name=lease,proto3" json:"lease,omitempty"`
+	UpdatedAt     int64              `protobuf:"varint,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClusterRemoteDevice) Reset() {
+	*x = ClusterRemoteDevice{}
+	mi := &file_workfort_nexus_v1_cluster_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClusterRemoteDevice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClusterRemoteDevice) ProtoMessage() {}
+
+func (x *ClusterRemoteDevice) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_cluster_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClusterRemoteDevice.ProtoReflect.Descriptor instead.
+func (*ClusterRemoteDevice) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_cluster_api_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ClusterRemoteDevice) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetOwnerNodeId() string {
+	if x != nil {
+		return x.OwnerNodeId
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
+func (x *ClusterRemoteDevice) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *ClusterRemoteDevice) GetDeviceOwner() string {
+	if x != nil {
+		return x.DeviceOwner
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetSerial() string {
+	if x != nil {
+		return x.Serial
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *ClusterRemoteDevice) GetBusy() bool {
+	if x != nil {
+		return x.Busy
+	}
+	return false
+}
+
+func (x *ClusterRemoteDevice) GetConnectedAt() int64 {
+	if x != nil {
+		return x.ConnectedAt
+	}
+	return 0
+}
+
+func (x *ClusterRemoteDevice) GetLastRenewedAt() int64 {
+	if x != nil {
+		return x.LastRenewedAt
+	}
+	return 0
+}
+
+func (x *ClusterRemoteDevice) GetLivenessExpiresAt() int64 {
+	if x != nil {
+		return x.LivenessExpiresAt
+	}
+	return 0
+}
+
+func (x *ClusterRemoteDevice) GetProjectionRevision() uint64 {
+	if x != nil {
+		return x.ProjectionRevision
+	}
+	return 0
+}
+
+func (x *ClusterRemoteDevice) GetLease() *RemoteDeviceLease {
+	if x != nil {
+		return x.Lease
+	}
+	return nil
+}
+
+func (x *ClusterRemoteDevice) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return 0
+}
+
 var File_workfort_nexus_v1_cluster_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/nexus/v1/cluster_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\"\xd3\x01\n" +
+	"#workfort/nexus/v1/cluster_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xd3\x01\n" +
 	"\x0fConsensusStatus\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
 	"\x04term\x18\x02 \x01(\x04R\x04term\x12\x16\n" +
@@ -1807,7 +2025,7 @@ const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\x06action\x18\x01 \x01(\tR\x06action\x12\x14\n" +
 	"\x05nodes\x18\x02 \x03(\tR\x05nodes\x122\n" +
 	"\x15evict_preemptible_ids\x18\x03 \x03(\tR\x13evictPreemptibleIds\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"\x8f\x04\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xde\x04\n" +
 	"\x14ClusterStateSnapshot\x124\n" +
 	"\x05nodes\x18\x01 \x03(\v2\x1e.workfort.nexus.v1.ClusterNodeR\x05nodes\x121\n" +
 	"\x04jobs\x18\x02 \x03(\v2\x1d.workfort.nexus.v1.ClusterJobR\x04jobs\x12.\n" +
@@ -1817,7 +2035,9 @@ const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\x06drives\x18\x06 \x03(\v2\x1f.workfort.nexus.v1.ClusterDriveR\x06drives\x12=\n" +
 	"\bnetworks\x18\a \x03(\v2!.workfort.nexus.v1.ClusterNetworkR\bnetworks\x12?\n" +
 	"\x06config\x18\b \x03(\v2'.workfort.nexus.v1.ClusterConfigSectionR\x06config\x122\n" +
-	"\x02kv\x18\t \x03(\v2\".workfort.nexus.v1.ClusterKeyValueR\x02kv\"\xbf\x03\n" +
+	"\x02kv\x18\t \x03(\v2\".workfort.nexus.v1.ClusterKeyValueR\x02kv\x12M\n" +
+	"\x0eremote_devices\x18\n" +
+	" \x03(\v2&.workfort.nexus.v1.ClusterRemoteDeviceR\rremoteDevices\"\xbf\x03\n" +
 	"\vClusterNode\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\araft_id\x18\x02 \x01(\x04R\x06raftId\x12\x12\n" +
@@ -1913,7 +2133,29 @@ const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x03 \x01(\x03R\tupdatedAtB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"updated_at\x18\x03 \x01(\x03R\tupdatedAt\"\xdb\x04\n" +
+	"\x13ClusterRemoteDevice\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\"\n" +
+	"\rowner_node_id\x18\x03 \x01(\tR\vownerNodeId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\x12-\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\x12\x16\n" +
+	"\x06active\x18\x06 \x01(\bR\x06active\x12!\n" +
+	"\fdevice_owner\x18\a \x01(\tR\vdeviceOwner\x12\x12\n" +
+	"\x04kind\x18\b \x01(\tR\x04kind\x12\x16\n" +
+	"\x06serial\x18\t \x01(\tR\x06serial\x12\x14\n" +
+	"\x05label\x18\n" +
+	" \x01(\tR\x05label\x12\x12\n" +
+	"\x04busy\x18\v \x01(\bR\x04busy\x12!\n" +
+	"\fconnected_at\x18\f \x01(\x03R\vconnectedAt\x12&\n" +
+	"\x0flast_renewed_at\x18\r \x01(\x03R\rlastRenewedAt\x12.\n" +
+	"\x13liveness_expires_at\x18\x0e \x01(\x03R\x11livenessExpiresAt\x12/\n" +
+	"\x13projection_revision\x18\x0f \x01(\x04R\x12projectionRevision\x12:\n" +
+	"\x05lease\x18\x10 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\x11 \x01(\x03R\tupdatedAtB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_cluster_api_proto_rawDescOnce sync.Once
@@ -1927,7 +2169,7 @@ func file_workfort_nexus_v1_cluster_api_proto_rawDescGZIP() []byte {
 	return file_workfort_nexus_v1_cluster_api_proto_rawDescData
 }
 
-var file_workfort_nexus_v1_cluster_api_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_workfort_nexus_v1_cluster_api_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_workfort_nexus_v1_cluster_api_proto_goTypes = []any{
 	(*ConsensusStatus)(nil),          // 0: workfort.nexus.v1.ConsensusStatus
 	(*ListClusterLinksResponse)(nil), // 1: workfort.nexus.v1.ListClusterLinksResponse
@@ -1948,25 +2190,27 @@ var file_workfort_nexus_v1_cluster_api_proto_goTypes = []any{
 	(*ClusterNetwork)(nil),           // 16: workfort.nexus.v1.ClusterNetwork
 	(*ClusterConfigSection)(nil),     // 17: workfort.nexus.v1.ClusterConfigSection
 	(*ClusterKeyValue)(nil),          // 18: workfort.nexus.v1.ClusterKeyValue
-	nil,                              // 19: workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry
-	nil,                              // 20: workfort.nexus.v1.ClusterNode.LabelsEntry
-	(*MachineLinkPair)(nil),          // 21: workfort.nexus.v1.MachineLinkPair
-	(*timestamppb.Timestamp)(nil),    // 22: google.protobuf.Timestamp
-	(*JobToleration)(nil),            // 23: workfort.nexus.v1.JobToleration
-	(*MachineSchedule)(nil),          // 24: workfort.nexus.v1.MachineSchedule
-	(*structpb.Value)(nil),           // 25: google.protobuf.Value
+	(*ClusterRemoteDevice)(nil),      // 19: workfort.nexus.v1.ClusterRemoteDevice
+	nil,                              // 20: workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry
+	nil,                              // 21: workfort.nexus.v1.ClusterNode.LabelsEntry
+	(*MachineLinkPair)(nil),          // 22: workfort.nexus.v1.MachineLinkPair
+	(*timestamppb.Timestamp)(nil),    // 23: google.protobuf.Timestamp
+	(*JobToleration)(nil),            // 24: workfort.nexus.v1.JobToleration
+	(*MachineSchedule)(nil),          // 25: workfort.nexus.v1.MachineSchedule
+	(*structpb.Value)(nil),           // 26: google.protobuf.Value
+	(*RemoteDeviceLease)(nil),        // 27: workfort.nexus.v1.RemoteDeviceLease
 }
 var file_workfort_nexus_v1_cluster_api_proto_depIdxs = []int32{
-	21, // 0: workfort.nexus.v1.ListClusterLinksResponse.links:type_name -> workfort.nexus.v1.MachineLinkPair
-	19, // 1: workfort.nexus.v1.ListClusterLinksResponse.observations:type_name -> workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry
-	22, // 2: workfort.nexus.v1.NodeRdmaObservation.observed_at:type_name -> google.protobuf.Timestamp
+	22, // 0: workfort.nexus.v1.ListClusterLinksResponse.links:type_name -> workfort.nexus.v1.MachineLinkPair
+	20, // 1: workfort.nexus.v1.ListClusterLinksResponse.observations:type_name -> workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry
+	23, // 2: workfort.nexus.v1.NodeRdmaObservation.observed_at:type_name -> google.protobuf.Timestamp
 	3,  // 3: workfort.nexus.v1.NodeRdmaObservation.ports:type_name -> workfort.nexus.v1.RdmaPortHealth
 	5,  // 4: workfort.nexus.v1.PreviewScheduleRequest.request:type_name -> workfort.nexus.v1.PlacementRequest
 	6,  // 5: workfort.nexus.v1.PreviewScheduleRequest.nodes:type_name -> workfort.nexus.v1.NodeCapacity
-	23, // 6: workfort.nexus.v1.PlacementRequest.tolerations:type_name -> workfort.nexus.v1.JobToleration
-	22, // 7: workfort.nexus.v1.PlacementRequest.submitted_at:type_name -> google.protobuf.Timestamp
+	24, // 6: workfort.nexus.v1.PlacementRequest.tolerations:type_name -> workfort.nexus.v1.JobToleration
+	23, // 7: workfort.nexus.v1.PlacementRequest.submitted_at:type_name -> google.protobuf.Timestamp
 	7,  // 8: workfort.nexus.v1.NodeCapacity.running_jobs:type_name -> workfort.nexus.v1.NodeAssignment
-	24, // 9: workfort.nexus.v1.NodeCapacity.schedule:type_name -> workfort.nexus.v1.MachineSchedule
+	25, // 9: workfort.nexus.v1.NodeCapacity.schedule:type_name -> workfort.nexus.v1.MachineSchedule
 	10, // 10: workfort.nexus.v1.ClusterStateSnapshot.nodes:type_name -> workfort.nexus.v1.ClusterNode
 	11, // 11: workfort.nexus.v1.ClusterStateSnapshot.jobs:type_name -> workfort.nexus.v1.ClusterJob
 	12, // 12: workfort.nexus.v1.ClusterStateSnapshot.vms:type_name -> workfort.nexus.v1.ClusterVm
@@ -1976,18 +2220,20 @@ var file_workfort_nexus_v1_cluster_api_proto_depIdxs = []int32{
 	16, // 16: workfort.nexus.v1.ClusterStateSnapshot.networks:type_name -> workfort.nexus.v1.ClusterNetwork
 	17, // 17: workfort.nexus.v1.ClusterStateSnapshot.config:type_name -> workfort.nexus.v1.ClusterConfigSection
 	18, // 18: workfort.nexus.v1.ClusterStateSnapshot.kv:type_name -> workfort.nexus.v1.ClusterKeyValue
-	20, // 19: workfort.nexus.v1.ClusterNode.labels:type_name -> workfort.nexus.v1.ClusterNode.LabelsEntry
-	25, // 20: workfort.nexus.v1.ClusterJob.payload:type_name -> google.protobuf.Value
-	25, // 21: workfort.nexus.v1.ClusterVm.meta:type_name -> google.protobuf.Value
-	25, // 22: workfort.nexus.v1.ClusterNetwork.firewall_rules:type_name -> google.protobuf.Value
-	25, // 23: workfort.nexus.v1.ClusterConfigSection.body:type_name -> google.protobuf.Value
-	25, // 24: workfort.nexus.v1.ClusterKeyValue.value:type_name -> google.protobuf.Value
-	2,  // 25: workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry.value:type_name -> workfort.nexus.v1.NodeRdmaObservation
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	19, // 19: workfort.nexus.v1.ClusterStateSnapshot.remote_devices:type_name -> workfort.nexus.v1.ClusterRemoteDevice
+	21, // 20: workfort.nexus.v1.ClusterNode.labels:type_name -> workfort.nexus.v1.ClusterNode.LabelsEntry
+	26, // 21: workfort.nexus.v1.ClusterJob.payload:type_name -> google.protobuf.Value
+	26, // 22: workfort.nexus.v1.ClusterVm.meta:type_name -> google.protobuf.Value
+	26, // 23: workfort.nexus.v1.ClusterNetwork.firewall_rules:type_name -> google.protobuf.Value
+	26, // 24: workfort.nexus.v1.ClusterConfigSection.body:type_name -> google.protobuf.Value
+	26, // 25: workfort.nexus.v1.ClusterKeyValue.value:type_name -> google.protobuf.Value
+	27, // 26: workfort.nexus.v1.ClusterRemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	2,  // 27: workfort.nexus.v1.ListClusterLinksResponse.ObservationsEntry.value:type_name -> workfort.nexus.v1.NodeRdmaObservation
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_cluster_api_proto_init() }
@@ -1997,6 +2243,7 @@ func file_workfort_nexus_v1_cluster_api_proto_init() {
 	}
 	file_workfort_nexus_v1_job_api_proto_init()
 	file_workfort_nexus_v1_queue_api_proto_init()
+	file_workfort_nexus_v1_vm_api_proto_init()
 	file_workfort_nexus_v1_cluster_api_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2004,7 +2251,7 @@ func file_workfort_nexus_v1_cluster_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_cluster_api_proto_rawDesc), len(file_workfort_nexus_v1_cluster_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

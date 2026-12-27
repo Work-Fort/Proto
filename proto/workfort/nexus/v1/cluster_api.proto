@@ -6,6 +6,7 @@ import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "workfort/nexus/v1/job_api.proto";
 import "workfort/nexus/v1/queue_api.proto";
+import "workfort/nexus/v1/vm_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
 
@@ -21,8 +22,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //   POST /v1/cluster/schedule-preview
 //        PreviewScheduleRequest -> PreviewScheduleResponse
 //
-// Times named updated_at and started_at in ClusterStateSnapshot are Unix times in
-// milliseconds.
+// Times that are an int64 in ClusterStateSnapshot, such as updated_at and
+// started_at, are Unix times in milliseconds.
 
 // ConsensusStatus is this node's view of the cluster's leader election.
 message ConsensusStatus {
@@ -125,7 +126,19 @@ message PreviewScheduleResponse {
   string reason = 4;
 }
 
-// ClusterStateSnapshot is everything the cluster replicates.
+// ClusterStateSnapshot is everything the cluster replicates. It is both the
+// nodes' own snapshot, from which a node restores its state, and the answer of
+// GET /v1/cluster/state.
+//
+// The nodes' snapshot must keep all that fences remote devices: the
+// remote_devices rows, inactive ones included, and the state of the cutover to
+// replicated ownership (its phase, cutover_id and index, and the coverage
+// recorded for each non-witness node; see RecordRemoteDeviceCoverageRequest), as
+// config or kv entries or in the state machine's own snapshot data. A restore that
+// lost any of it could let an old registration back in.
+//
+// The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
+// private to the nodes. Clients read GET /v1/remote-devices.
 message ClusterStateSnapshot {
   repeated ClusterNode nodes = 1;
   repeated ClusterJob jobs = 2;
@@ -136,6 +149,9 @@ message ClusterStateSnapshot {
   repeated ClusterNetwork networks = 7;
   repeated ClusterConfigSection config = 8;
   repeated ClusterKeyValue kv = 9;
+  // Only in the nodes' own snapshot, never in the answer of
+  // GET /v1/cluster/state.
+  repeated ClusterRemoteDevice remote_devices = 10;
 }
 
 // ClusterNode is a member of the cluster.
@@ -253,4 +269,48 @@ message ClusterKeyValue {
   // Any JSON.
   google.protobuf.Value value = 2;
   int64 updated_at = 3;
+}
+
+// ClusterRemoteDevice is the exclusive registration of one remote device to one
+// node. When active is false it is the tombstone of a released registration,
+// kept so that the device's ID and epoch are never lost or used again.
+//
+// Private to the nodes of the cluster: device_key, session_id, the epoch, the
+// revision and the tombstones must never reach a public answer. The calls that
+// change a row are in remote_device_peer.proto.
+message ClusterRemoteDevice {
+  // Identity of the device, derived from (device_owner, kind, serial). At most
+  // one row per device_key.
+  string device_key = 1;
+  // RemoteDevice.id. It stays the same across reconnects and nodes.
+  string device_id = 2;
+  // Node that owns the device; of a tombstone, the last one.
+  string owner_node_id = 3;
+  // Tunnel session that the registration belongs to.
+  string session_id = 4;
+  // Goes up by one with every claim of the device_key and never goes back.
+  uint64 registration_epoch = 5;
+  // The node owns the device exclusively. It stays true until the owner releases
+  // the device, also after liveness_expires_at.
+  bool active = 6;
+  // Subject that connected the device.
+  string device_owner = 7;
+  // For example "adb".
+  string kind = 8;
+  string serial = 9;
+  string label = 10;
+  // See RemoteDevice.busy.
+  bool busy = 11;
+  int64 connected_at = 12;
+  int64 last_renewed_at = 13;
+  // After it the device is left out of GET /v1/remote-devices and its owner stops
+  // serving it. It never lets another node claim the device.
+  int64 liveness_expires_at = 14;
+  // Goes up by one with every change of lease, clearing it included; 0 after a
+  // claim. Orders the changes within one registration_epoch.
+  uint64 projection_revision = 15;
+  // Copy of the lease with only what callers may see. Absent when the device is
+  // free or the row is a tombstone.
+  RemoteDeviceLease lease = 16;
+  int64 updated_at = 17;
 }

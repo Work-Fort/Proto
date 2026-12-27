@@ -20,6 +20,12 @@ export const file_workfort_nexus_v1_remote_device_tunnel: GenFile = /*@__PURE__*
  * unregistered and its lease ends; one with the same kind and serial keeps its
  * ID and lease. Without devices, all are unregistered.
  *
+ * Nexus takes or refuses each device by itself. One with a missing serial, or
+ * with a serial that the frame has twice for its kind, or one that another node
+ * of the cluster already owns, is left out of "registered" and reported in an
+ * "error" frame, for example with code "bad_device" or "already_owned". The
+ * other devices in the frame are registered as usual.
+ *
  * @generated from message workfort.nexus.v1.RegisterRemoteDevicesFrame
  */
 export type RegisterRemoteDevicesFrame = Message<"workfort.nexus.v1.RegisterRemoteDevicesFrame"> & {
@@ -57,7 +63,8 @@ export type RemoteDeviceRegistration = Message<"workfort.nexus.v1.RemoteDeviceRe
   kind: string;
 
   /**
-   * Required; at most 256 bytes.
+   * Required; at most 256 bytes. Unique per kind in the frame. With the kind and
+   * the authenticated owner it identifies the device across reconnects.
    *
    * @generated from field: string serial = 2;
    */
@@ -305,7 +312,7 @@ export type RemoteDeviceTunnelErrorFrame = Message<"workfort.nexus.v1.RemoteDevi
 
   /**
    * Open string, for example "bad_message", "unknown_type", "bad_device",
-   * "bad_frame" or "frame_too_large".
+   * "already_owned", "bad_frame" or "frame_too_large".
    *
    * @generated from field: string code = 2;
    */

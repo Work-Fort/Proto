@@ -1,1 +1,1 @@
-{"caller":{"subject":"agent-1","auth_method":"api_key","origin_node_id":"node-c","credential_scopes":["device:use"]},"device_id":"rdev_1"}
+{"caller":{"subject":"agent-1","auth_method":"api_key","origin_node_id":"node-c","credential_scopes":["device:use"]},"device_id":"rdev_1","expected_registration_epoch":"3"}

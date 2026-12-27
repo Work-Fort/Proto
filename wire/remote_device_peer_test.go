@@ -12,7 +12,7 @@ import (
 )
 
 // remoteDevicePeerSamples are one lease of device rdev_1 on node-a by vm-1 on
-// node-b, asked for on node-c.
+// node-b, asked for on node-c. The device is registered to node-a with epoch 3.
 func remoteDevicePeerSamples() map[string]proto.Message {
 	caller := &nexusv1.PeerCallerIdentity{
 		Subject: "u-1", AuthMethod: "oidc", Email: "u1@example.com",
@@ -27,9 +27,16 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		Message:  "lease generation 7 is not current",
 		DeviceId: "rdev_1", LeaseId: "l1", LeaseGeneration: 7,
 	}
+	lease := &nexusv1.RemoteDeviceLease{
+		LeaseId: "l1", DeviceId: "rdev_1", Lessee: "agent-1", VmId: "vm-1",
+		LeasedAt: "2026-12-27T04:10:00Z", ExpiresAt: "2026-12-27T05:10:00Z",
+		Endpoint: "10.0.0.1:5555",
+	}
 	const p = "nexus/v1/remote_device_peer_"
 	return map[string]proto.Message{
-		p + "query_request.json": &nexusv1.QueryLocalRemoteDevicesRequest{Caller: keyCaller, DeviceId: "rdev_1"},
+		p + "query_request.json": &nexusv1.QueryLocalRemoteDevicesRequest{
+			Caller: keyCaller, DeviceId: "rdev_1", ExpectedRegistrationEpoch: 3,
+		},
 		p + "query_response.json": &nexusv1.QueryLocalRemoteDevicesResponse{
 			NodeId: "node-a",
 			Devices: []*nexusv1.LocalRemoteDeviceRecord{
@@ -38,11 +45,11 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 						Id: "rdev_1", Kind: "adb", Serial: "s1", Owner: "u-1",
 						Lease: &nexusv1.RemoteDeviceLease{LeaseId: "l1", DeviceId: "rdev_1", VmId: "vm-1"},
 					},
-					OwnerNodeId: "node-a", ActiveLeaseId: "l1", ActiveLeaseGeneration: 7,
+					OwnerNodeId: "node-a", ActiveLeaseId: "l1", ActiveLeaseGeneration: 7, RegistrationEpoch: 3,
 				},
 				{
 					Device:      &nexusv1.RemoteDevice{Id: "rdev_2", Kind: "adb", Serial: "s2", Owner: "u-1"},
-					OwnerNodeId: "node-a",
+					OwnerNodeId: "node-a", RegistrationEpoch: 1,
 				},
 			},
 		},
@@ -55,51 +62,55 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		p + "lease_request.json": &nexusv1.PeerLeaseRemoteDeviceRequest{
 			Caller:            caller,
 			Request:           &nexusv1.LeaseRemoteDeviceRequest{VmId: "vm-1", TtlSec: 3600},
-			OidcAuthorization: "Bearer example",
+			OidcAuthorization: "Bearer example", ExpectedRegistrationEpoch: 3,
 		},
 		p + "extend_request.json": &nexusv1.PeerExtendRemoteDeviceLeaseRequest{
 			Caller:          caller,
 			Request:         &nexusv1.ExtendRemoteDeviceLeaseRequest{LeaseId: "l1", TtlSec: 3600},
-			ExpectedLeaseId: "l1", ExpectedLeaseGeneration: 7,
+			ExpectedLeaseId: "l1", ExpectedLeaseGeneration: 7, ExpectedRegistrationEpoch: 3,
 		},
 		p + "unlease_request.json": &nexusv1.PeerUnleaseRemoteDeviceRequest{
 			Caller: caller, LeaseId: "l1", LeaseGeneration: 7, Reason: "released",
+			ExpectedRegistrationEpoch: 3,
 		},
 		p + "bridge_create_request.json": &nexusv1.CreateRemoteDevicePeerBridgeRequest{
 			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", DeviceKind: "adb",
 			DeviceSerial: "s1", DeviceOwner: "u-1", VmId: "vm-1", VmInstanceId: "run-1",
 			DeviceNodeId: "node-a", BridgeToken: "example-token",
-			ExpiresAt: "2026-12-27T05:10:00Z", Caller: caller,
+			ExpiresAt: "2026-12-27T05:10:00Z", Caller: caller, RegistrationEpoch: 3,
 		},
 		p + "bridge_create_response.json": &nexusv1.CreateRemoteDevicePeerBridgeResponse{
 			LeaseId: "l1", LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1",
 			VmOwner: "u-1", Endpoint: "10.0.0.1:5555", ExpiresAt: "2026-12-27T05:10:00Z",
+			RegistrationEpoch: 3,
 		},
 		p + "bridge_update_request.json": &nexusv1.UpdateRemoteDevicePeerBridgeRequest{
 			LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1",
-			ExpiresAt: "2026-12-27T06:10:00Z", Caller: caller,
+			ExpiresAt: "2026-12-27T06:10:00Z", Caller: caller, RegistrationEpoch: 3,
 		},
 		p + "bridge_update_response.json": &nexusv1.UpdateRemoteDevicePeerBridgeResponse{
 			LeaseId: "l1", LeaseGeneration: 7, VmInstanceId: "run-1", ExpiresAt: "2026-12-27T06:10:00Z",
+			RegistrationEpoch: 3,
 		},
 		p + "bridge_delete_request.json": &nexusv1.DeleteRemoteDevicePeerBridgeRequest{
-			LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1", Reason: "released",
+			LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1", Reason: "released", RegistrationEpoch: 3,
 		},
 		p + "confirm_request.json": &nexusv1.ConfirmRemoteDevicePeerLeaseRequest{
 			LeaseGeneration: 7, DeviceId: "rdev_1", VmId: "vm-1", VmInstanceId: "run-1",
-			VmNodeId: "node-b", BridgeToken: "example-token",
+			VmNodeId: "node-b", BridgeToken: "example-token", RegistrationEpoch: 3,
 		},
 		p + "confirm_response.json": &nexusv1.ConfirmRemoteDevicePeerLeaseResponse{
-			Active: true, ExpiresAt: "2026-12-27T05:10:00Z",
+			Active: true, ExpiresAt: "2026-12-27T05:10:00Z", RegistrationEpoch: 3,
 		},
 		p + "confirm_response_stale.json": &nexusv1.ConfirmRemoteDevicePeerLeaseResponse{Error: stale},
 		p + "lease_ended_request.json": &nexusv1.NotifyRemoteDevicePeerLeaseEndedRequest{
 			LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1",
-			BridgeToken: "example-token", Reason: "vm stopped",
+			BridgeToken: "example-token", Reason: "vm stopped", RegistrationEpoch: 3,
 		},
 		p + "stream_open_request.json": &nexusv1.RemoteDevicePeerStreamOpenRequest{
 			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", VmId: "vm-1",
 			VmInstanceId: "run-1", VmNodeId: "node-b", BridgeToken: "example-token",
+			RegistrationEpoch: 3,
 		},
 		p + "stream_open_response.json":         &nexusv1.RemoteDevicePeerStreamOpenResponse{Ok: true, StreamId: 1},
 		p + "stream_open_response_refused.json": &nexusv1.RemoteDevicePeerStreamOpenResponse{Error: stale},
@@ -108,6 +119,69 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			Code:     nexusv1.RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH,
 			Message:  "vm-1 was restarted",
 			DeviceId: "rdev_1", LeaseId: "l1", LeaseGeneration: 7, VmId: "vm-1", VmInstanceId: "run-1",
+		},
+		p + "error_stale_epoch.json": &nexusv1.RemoteDevicePeerError{
+			Code:     nexusv1.RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH,
+			Message:  "registration epoch 3 is not current",
+			DeviceId: "rdev_1", RegistrationEpoch: 3,
+		},
+		p + "ownership_claim_request.json": &nexusv1.ClaimRemoteDeviceOwnershipRequest{
+			DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+			ExpectedPrevEpoch: 2, DeviceOwner: "u-1", Kind: "adb", Serial: "s1",
+			Label: "Test phone", Busy: true, ConnectedAt: "2026-12-27T04:00:00Z",
+		},
+		p + "ownership_claim_response.json": &nexusv1.ClaimRemoteDeviceOwnershipResponse{
+			DeviceKey: "key-1", DeviceId: "rdev_1", RegistrationEpoch: 3,
+			LivenessExpiresAt: "2026-12-27T04:00:30Z",
+		},
+		p + "ownership_renew_request.json": &nexusv1.RenewRemoteDeviceOwnershipRequest{
+			DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+			ExpectedRegistrationEpoch: 3, Label: "Test phone", Busy: true,
+		},
+		p + "ownership_renew_response.json": &nexusv1.RenewRemoteDeviceOwnershipResponse{
+			DeviceKey: "key-1", DeviceId: "rdev_1", RegistrationEpoch: 3,
+			LivenessExpiresAt: "2026-12-27T04:00:40Z",
+		},
+		p + "ownership_release_request.json": &nexusv1.ReleaseRemoteDeviceOwnershipRequest{
+			DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+			ExpectedRegistrationEpoch: 3, Reason: "client disconnected",
+		},
+		p + "ownership_release_response.json": &nexusv1.ReleaseRemoteDeviceOwnershipResponse{
+			DeviceKey: "key-1", DeviceId: "rdev_1", RegistrationEpoch: 3, Released: true,
+		},
+		p + "ownership_lease_projection_request.json": &nexusv1.SyncRemoteDeviceLeaseProjectionRequest{
+			DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+			ExpectedRegistrationEpoch: 3, Lease: lease,
+		},
+		p + "ownership_lease_projection_clear_request.json": &nexusv1.SyncRemoteDeviceLeaseProjectionRequest{
+			DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+			ExpectedRegistrationEpoch: 3, ExpectedProjectionRevision: 1,
+		},
+		p + "ownership_lease_projection_response.json": &nexusv1.SyncRemoteDeviceLeaseProjectionResponse{
+			DeviceKey: "key-1", DeviceId: "rdev_1", RegistrationEpoch: 3, ProjectionRevision: 1,
+		},
+		p + "ownership_coverage_request.json": &nexusv1.RecordRemoteDeviceCoverageRequest{
+			NodeId: "node-a", CutoverId: "cutover-1", CoveredAtIndex: 120,
+		},
+		p + "ownership_coverage_response.json": &nexusv1.RecordRemoteDeviceCoverageResponse{
+			NodeId: "node-a", CutoverId: "cutover-1", CoveredAtIndex: 120,
+		},
+		"nexus/v1/cluster_state_snapshot_remote_devices.json": &nexusv1.ClusterStateSnapshot{
+			RemoteDevices: []*nexusv1.ClusterRemoteDevice{
+				{
+					DeviceKey: "key-1", DeviceId: "rdev_1", OwnerNodeId: "node-a", SessionId: "session-2",
+					RegistrationEpoch: 3, Active: true, DeviceOwner: "u-1", Kind: "adb", Serial: "s1",
+					Label: "Test phone", Busy: true, ConnectedAt: 1798344000000,
+					LastRenewedAt: 1798344010000, LivenessExpiresAt: 1798344040000,
+					ProjectionRevision: 1, Lease: lease, UpdatedAt: 1798344010000,
+				},
+				{
+					DeviceKey: "key-2", DeviceId: "rdev_2", OwnerNodeId: "node-b", SessionId: "session-1",
+					RegistrationEpoch: 5, DeviceOwner: "u-1", Kind: "adb", Serial: "s2",
+					ConnectedAt: 1798340000000, LastRenewedAt: 1798340400000,
+					LivenessExpiresAt: 1798340430000, ProjectionRevision: 4, UpdatedAt: 1798340410000,
+				},
+			},
 		},
 	}
 }
@@ -132,7 +206,41 @@ func TestRemoteDevicePeerGeneration(t *testing.T) {
 	}
 }
 
-// Missing answers read as refusals: no bind without active, no data without ok.
+// Epochs and revisions fence like a generation, so they keep their exact value
+// too.
+func TestRemoteDeviceOwnershipCounters(t *testing.T) {
+	raw := `{"expected_registration_epoch":"18446744073709551615","expected_projection_revision":"9007199254740993"}`
+	var msg nexusv1.SyncRemoteDeviceLeaseProjectionRequest
+	if err := wire.Unmarshal([]byte(raw), &msg); err != nil {
+		t.Fatal(err)
+	}
+	if msg.ExpectedRegistrationEpoch != 1<<64-1 || msg.ExpectedProjectionRevision != 1<<53+1 {
+		t.Errorf("got epoch %d and revision %d", msg.ExpectedRegistrationEpoch, msg.ExpectedProjectionRevision)
+	}
+	got, err := wire.Marshal(&msg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != raw {
+		t.Errorf("got %s, want %s", got, raw)
+	}
+}
+
+// A body from a node that knows no epochs reads as epoch 0, which is refused
+// after the cutover, and never as an epoch that could match.
+func TestRemoteDevicePeerWithoutEpoch(t *testing.T) {
+	raw := `{"lease_generation":"7","vm_id":"vm-1","vm_instance_id":"run-1","reason":"released"}`
+	var msg nexusv1.DeleteRemoteDevicePeerBridgeRequest
+	if err := wire.Unmarshal([]byte(raw), &msg); err != nil {
+		t.Fatal(err)
+	}
+	if msg.RegistrationEpoch != 0 {
+		t.Errorf("got epoch %d, want 0", msg.RegistrationEpoch)
+	}
+}
+
+// Missing answers read as refusals: no bind without active, no data without ok,
+// no released device without released.
 func TestRemoteDevicePeerRefusedByDefault(t *testing.T) {
 	var confirm nexusv1.ConfirmRemoteDevicePeerLeaseResponse
 	if err := wire.Unmarshal([]byte(`{}`), &confirm); err != nil {
@@ -142,8 +250,12 @@ func TestRemoteDevicePeerRefusedByDefault(t *testing.T) {
 	if err := wire.Unmarshal([]byte(`{}`), &open); err != nil {
 		t.Fatal(err)
 	}
-	if confirm.Active || open.Ok {
-		t.Errorf("got active %v and ok %v, want false", confirm.Active, open.Ok)
+	var release nexusv1.ReleaseRemoteDeviceOwnershipResponse
+	if err := wire.Unmarshal([]byte(`{}`), &release); err != nil {
+		t.Fatal(err)
+	}
+	if confirm.Active || open.Ok || release.Released {
+		t.Errorf("got active %v, ok %v and released %v, want false", confirm.Active, open.Ok, release.Released)
 	}
 }
 
@@ -180,6 +292,8 @@ func TestRemoteDevicePublicTypesHideFencing(t *testing.T) {
 		for _, name := range []protoreflect.Name{
 			"owner_node_id", "active_lease_id", "active_lease_generation",
 			"lease_generation", "vm_instance_id", "bridge_token",
+			"device_key", "session_id", "registration_epoch", "projection_revision",
+			"liveness_expires_at",
 		} {
 			if d.Fields().ByName(name) != nil {
 				t.Errorf("%s has %s", d.Name(), name)

@@ -31,6 +31,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // client, sent on connect and again on every change. A device left out is
 // unregistered and its lease ends; one with the same kind and serial keeps its
 // ID and lease. Without devices, all are unregistered.
+//
+// Nexus takes or refuses each device by itself. One with a missing serial, or
+// with a serial that the frame has twice for its kind, or one that another node
+// of the cluster already owns, is left out of "registered" and reported in an
+// "error" frame, for example with code "bad_device" or "already_owned". The
+// other devices in the frame are registered as usual.
 message RegisterRemoteDevicesFrame {
   // Frame discriminator, always "register".
   string type = 1;
@@ -41,7 +47,8 @@ message RegisterRemoteDevicesFrame {
 message RemoteDeviceRegistration {
   // Required. For example "adb".
   string kind = 1;
-  // Required; at most 256 bytes.
+  // Required; at most 256 bytes. Unique per kind in the frame. With the kind and
+  // the authenticated owner it identifies the device across reconnects.
   string serial = 2;
   // Name for people; at most 256 bytes.
   string label = 3;
@@ -117,7 +124,7 @@ message RemoteDeviceTunnelErrorFrame {
   // Frame discriminator, always "error".
   string type = 1;
   // Open string, for example "bad_message", "unknown_type", "bad_device",
-  // "bad_frame" or "frame_too_large".
+  // "already_owned", "bad_frame" or "frame_too_large".
   string code = 2;
   // For people.
   string message = 3;
