@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { CeremonyState } from "./ceremony_pb.js";
+import { file_workfort_flow_v1_ceremony } from "./ceremony_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/flow/v1/notification_stream.proto.
  */
 export const file_workfort_flow_v1_notification_stream: GenFile = /*@__PURE__*/
-  fileDesc("Cip3b3JrZm9ydC9mbG93L3YxL25vdGlmaWNhdGlvbl9zdHJlYW0ucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEiPwoRTm90aWZpY2F0aW9uQmFkZ2USDAoEdHlwZRgBIAEoCRISCgVjb3VudBgCIAEoBUgAiAEBQggKBl9jb3VudCIlChVOb3RpZmljYXRpb25LZWVwYWxpdmUSDAoEdHlwZRgBIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw");
+  fileDesc("Cip3b3JrZm9ydC9mbG93L3YxL25vdGlmaWNhdGlvbl9zdHJlYW0ucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEiPwoRTm90aWZpY2F0aW9uQmFkZ2USDAoEdHlwZRgBIAEoCRISCgVjb3VudBgCIAEoBUgAiAEBQggKBl9jb3VudCIlChVOb3RpZmljYXRpb25LZWVwYWxpdmUSDAoEdHlwZRgBIAEoCSJpChVDZXJlbW9ueVN0YXR1c0NoYW5nZWQSDAoEdHlwZRgBIAEoCRISCgpyZXF1ZXN0X2lkGAIgASgJEi4KBXN0YXRlGAMgASgOMh8ud29ya2ZvcnQuZmxvdy52MS5DZXJlbW9ueVN0YXRlQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_workfort_flow_v1_ceremony]);
 
 /**
  * NotificationBadge is the frame with the number for the user's action badge:
@@ -68,4 +70,46 @@ export type NotificationKeepalive = Message<"workfort.flow.v1.NotificationKeepal
  */
 export const NotificationKeepaliveSchema: GenMessage<NotificationKeepalive> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_notification_stream, 1);
+
+/**
+ * CeremonyStatusChanged is the frame for a hardware-key ceremony
+ * (ceremony.proto) that is new or changed its state:
+ * {"type": "ceremony_status", "request_id": "cer_1", "state":
+ * "CEREMONY_STATE_READY"}. Flow sends it only to users who may read the
+ * ceremony.
+ *
+ * It only wakes the client, which then reads GET /v1/ceremonies/{request_id}.
+ * It is never evidence of the state: frames can be lost, repeated or late, and
+ * Flow doesn't replay them on connect. A client reads the ceremonies it waits
+ * for again after each connect.
+ *
+ * @generated from message workfort.flow.v1.CeremonyStatusChanged
+ */
+export type CeremonyStatusChanged = Message<"workfort.flow.v1.CeremonyStatusChanged"> & {
+  /**
+   * Frame discriminator, always "ceremony_status".
+   *
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * CeremonyBinding.request_id.
+   *
+   * @generated from field: string request_id = 2;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: workfort.flow.v1.CeremonyState state = 3;
+   */
+  state: CeremonyState;
+};
+
+/**
+ * Describes the message workfort.flow.v1.CeremonyStatusChanged.
+ * Use `create(CeremonyStatusChangedSchema)` to create a new message.
+ */
+export const CeremonyStatusChangedSchema: GenMessage<CeremonyStatusChanged> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_notification_stream, 2);
 

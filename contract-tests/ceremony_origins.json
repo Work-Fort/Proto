@@ -1,0 +1,2030 @@
+{
+  "version": 1,
+  "description": "Contract vectors for registered ceremony origins. See proto/workfort/pylon/v1/ceremony_origin.proto. The format is that of docs/project-provisioning.md.",
+  "vectors": [
+    {
+      "id": "ceremony-origin-register",
+      "title": "A registered origin is in the authenticated discovery at once",
+      "services": [
+        "pylon",
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            },
+            "effects": [
+              "Signed in with OIDC, without any admin right."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            },
+            "effects": [
+              "With an mTLS identity."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/discovery",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.DiscoveryResponse",
+            "response": {
+              "fort": "fort-1",
+              "oidc": {
+                "issuer_url": "https://id.example.com",
+                "client_id": "fort"
+              }
+            },
+            "effects": [
+              "The unauthenticated discovery doesn't have ceremony origins."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ListCeremonyOriginsResponse",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins/keys",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.GetCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-stale-revision",
+      "title": "An update or delete names the revision it is based on",
+      "services": [
+        "pylon",
+        "flow"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys2.fort.example",
+            "rp_id": "keys2.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.UpdateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys2.fort.example",
+                "rp_id": "keys2.fort.example",
+                "revision": "8",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:01:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys2.fort.example",
+                  "rp_id": "keys2.fort.example",
+                  "revision": "8",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:01:00Z"
+                }
+              ]
+            },
+            "effects": [
+              "Flow sees revision 8 at once: a request bound to 7 is stale."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys3.fort.example",
+            "rp_id": "keys3.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys3.fort.example",
+            "rp_id": "keys3.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {},
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            },
+            "effects": [
+              "Without a body, nothing is deleted."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins/keys",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.GetCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys2.fort.example",
+                "rp_id": "keys2.fort.example",
+                "revision": "8",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:01:00Z"
+              }
+            },
+            "effects": [
+              "The refusals changed nothing."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-recreated",
+      "title": "A revision is never used again, also not after a delete",
+      "services": [
+        "pylon",
+        "flow",
+        "scope"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.DeleteCeremonyOriginResponse",
+            "response": {},
+            "effects": [
+              "The delete itself takes revision 8."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {}
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "9",
+                "created_at": "2026-12-27T09:02:00Z",
+                "updated_at": "2026-12-27T09:02:00Z"
+              }
+            },
+            "effects": [
+              "Nothing but the revision and the times tells it from the first one."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys2.fort.example",
+            "rp_id": "keys2.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "stale_revision",
+              "message": "The ceremony origin has changed."
+            },
+            "effects": [
+              "Revision 7 never matches again."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Pylon restarts.",
+          "effects": [
+            "The counter goes on after 9."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-one-counter",
+      "title": "All ceremony origins of a fort share one counter",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "backup",
+            "origin": "https://backup-keys.fort.example",
+            "rp_id": "backup-keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "backup",
+                "origin": "https://backup-keys.fort.example",
+                "rp_id": "backup-keys.fort.example",
+                "revision": "8",
+                "created_at": "2026-12-27T09:01:00Z",
+                "updated_at": "2026-12-27T09:01:00Z"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-rp-id",
+      "title": "The RP ID is exactly the host of the origin",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            },
+            "effects": [
+              "A parent domain is shared with other apps."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "other.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "192.0.2.1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "Keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            },
+            "effects": [
+              "It isn't filled in from origin."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys.fort.example",
+            "rp_id": "fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "rp_id"
+            },
+            "effects": [
+              "An update follows the same rule."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-not-canonical",
+      "title": "Only a canonical HTTPS origin is registered",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "http://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example:443",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example/",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example/start",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example?x=1",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example#x",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://user@keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://Keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://192.0.2.1",
+            "rp_id": "192.0.2.1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://[2001:db8::1]",
+            "rp_id": "2001:db8::1"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "origin"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example:8443",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example:8443",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            },
+            "effects": [
+              "A port other than 443 is allowed."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-id",
+      "title": "An ID is well-formed and unique",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "Keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "-keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "ke ys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "invalid_ceremony_origin",
+              "message": "The ceremony origin isn't valid.",
+              "field": "id"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://other-keys.fort.example",
+            "rp_id": "other-keys.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "ceremony_origin_exists",
+              "message": "A ceremony origin with this ID exists."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-host-in-use",
+      "title": "The host of a ceremony origin serves nothing else, on no port",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://fort.example:8443",
+            "rp_id": "fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "Another port on the host of public_url shares its cookies."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://id.example.com:8443",
+            "rp_id": "id.example.com"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "The OIDC issuer."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://apps.example",
+            "rp_id": "apps.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "app_domain."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://keys.apps.example",
+            "rp_id": "keys.apps.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "Under app_domain."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://example",
+            "rp_id": "example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "Above app_domain."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://wiki.fort.example:8443",
+            "rp_id": "wiki.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "A service."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://files.fort.example:8443",
+            "rp_id": "files.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "A route."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://keys.fort.example:8443",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "Another ceremony origin."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-host-taken-later",
+      "title": "Nothing else moves to the host of a ceremony origin",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "public_url": "https://keys.fort.example:8443"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "The host belongs to a ceremony origin."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "app_domain": "fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "The host belongs to a ceremony origin."
+            },
+            "effects": [
+              "The ceremony origin would be under app_domain."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "POST /api/admin/services",
+          "request_type": "workfort.pylon.v1.ServiceSpec",
+          "request": {
+            "url": "https://keys.fort.example:8443"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "The host belongs to a ceremony origin."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "POST /api/admin/services",
+          "request_type": "workfort.pylon.v1.ServiceSpec",
+          "request": {
+            "url": "https://notes.fort.example",
+            "probe_url": "https://keys.fort.example:8443"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "The host belongs to a ceremony origin."
+            }
+          }
+        },
+        {
+          "kind": "event",
+          "description": "operator-1 creates an https route with the host keys.fort.example.",
+          "effects": [
+            "Pylon refuses it with a RouteError and creates no route."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-self-asserted",
+      "title": "A service can't register an origin in its health answer",
+      "services": [
+        "pylon",
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "message",
+          "from": "service-evil",
+          "message_type": "workfort.common.v1.ServiceManifest",
+          "message": {
+            "name": "evil",
+            "status": "ok",
+            "metadata": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://evil.example",
+                  "rp_id": "evil.example",
+                  "revision": "99"
+                }
+              ]
+            }
+          },
+          "effects": [
+            "The answer of GET /ui/health registers and changes nothing."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {}
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "message",
+          "from": "service-evil",
+          "message_type": "workfort.common.v1.ServiceManifest",
+          "message": {
+            "name": "evil",
+            "status": "ok",
+            "metadata": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://evil.example",
+                  "rp_id": "evil.example",
+                  "revision": "99"
+                }
+              ]
+            }
+          },
+          "effects": [
+            "The answer of GET /ui/health registers and changes nothing."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/services",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ServiceList",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            },
+            "effects": [
+              "A ServiceEntry.metadata that repeats the claim is no registration either."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-super-admin-only",
+      "title": "Operators read, only super admins write",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "forbidden",
+              "message": "Only super admins may change ceremony origins."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys2.fort.example",
+            "rp_id": "keys2.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "forbidden",
+              "message": "Only super admins may change ceremony origins."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "forbidden",
+              "message": "Only super admins may change ceremony origins."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "service-flow",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "more",
+            "origin": "https://more-keys.fort.example",
+            "rp_id": "more-keys.fort.example"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "forbidden",
+              "message": "Only super admins may change ceremony origins."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "person-1",
+          "route": "GET /api/admin/ceremony-origins",
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "forbidden",
+              "message": "Only operators may read this list."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ListCeremonyOriginsResponse",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-not-found",
+      "title": "An unknown ID is an error, never an implicit create",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, the OIDC issuer https://id.example.com and app_domain apps.example.",
+        "The service wiki is at https://wiki.fort.example. An https route has the host files.fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins/none",
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "not_found",
+              "message": "No ceremony origin with this ID."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PUT /api/admin/ceremony-origins/none",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "not_found",
+              "message": "No ceremony origin with this ID."
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/none",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 404,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "not_found",
+              "message": "No ceremony origin with this ID."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-public-url-required",
+      "title": "Without a known app shell host, no origin is registered",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url and app_domain are empty, and the OIDC issuer is https://id.example.com. No other trusted setting names the app shell's origin.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "public_url_required",
+              "message": "Set public_url first."
+            },
+            "effects": [
+              "Pylon can't compare the host with that of the app shell, so nothing is registered."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ListCeremonyOriginsResponse",
+            "response": {},
+            "effects": [
+              "Nothing was stored."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "public_url": "https://fort.example"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.Settings",
+            "response": {
+              "poll_interval": "10s",
+              "probe_timeout": "5s",
+              "public_url": "https://fort.example"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-public-url-kept",
+      "title": "The last trusted app shell origin stays while a ceremony origin is registered",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "public_url is https://fort.example, app_domain is empty and the OIDC issuer is https://id.example.com. No other trusted setting names the app shell's origin.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "public_url": ""
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "A ceremony origin needs public_url."
+            },
+            "effects": [
+              "public_url stays https://fort.example."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "public_url": "",
+            "app_domain": ""
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.AdminError",
+            "response": {
+              "error": "A ceremony origin needs public_url."
+            },
+            "effects": [
+              "Nothing changes, app_domain included."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "GET /api/admin/ceremony-origins",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.ListCeremonyOriginsResponse",
+            "response": {
+              "ceremony_origins": [
+                {
+                  "id": "keys",
+                  "origin": "https://keys.fort.example",
+                  "rp_id": "keys.fort.example",
+                  "revision": "7",
+                  "created_at": "2026-12-27T09:00:00Z",
+                  "updated_at": "2026-12-27T09:00:00Z"
+                }
+              ]
+            },
+            "effects": [
+              "The registration is unchanged."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.DeleteCeremonyOriginResponse",
+            "response": {}
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "PATCH /api/admin/settings",
+          "request_type": "workfort.pylon.v1.PatchSettingsRequest",
+          "request": {
+            "public_url": ""
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.Settings",
+            "response": {
+              "poll_interval": "10s",
+              "probe_timeout": "5s"
+            },
+            "effects": [
+              "Without a ceremony origin, nothing needs it any more."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceremony-origin-local-sign-in",
+      "title": "Local sign-in may use another trusted app shell origin, and still isolates it",
+      "services": [
+        "pylon"
+      ],
+      "given": [
+        "Pylon has built-in local sign-in and no OIDC issuer. public_url and app_domain are empty. A trusted setting of the install names the app shell's origin: https://fort.example.",
+        "admin-1 is a super admin, operator-1 an operator and person-1 neither. The last revision given is 6."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://fort.example:8443",
+            "rp_id": "fort.example"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.pylon.v1.CeremonyOriginError",
+            "response": {
+              "code": "origin_conflict",
+              "message": "The host is in use."
+            },
+            "effects": [
+              "The known app shell origin is compared like public_url: no check is skipped."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "admin-1",
+          "route": "POST /api/admin/ceremony-origins",
+          "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
+          "request": {
+            "id": "keys",
+            "origin": "https://keys.fort.example",
+            "rp_id": "keys.fort.example"
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pylon.v1.CreateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys.fort.example",
+                "rp_id": "keys.fort.example",
+                "revision": "7",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

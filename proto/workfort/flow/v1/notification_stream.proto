@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package workfort.flow.v1;
 
+import "workfort/flow/v1/ceremony.proto";
+
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 
 // The frames of the GET /v1/notifications/subscribe WebSocket stream. Each is
@@ -14,6 +16,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   "badge"     NotificationBadge
 //   "project_provisioning"
 //               ProjectProvisioningProgressEvent (project_provisioning.proto)
+//   "ceremony_status"
+//               CeremonyStatusChanged
 //   "ping"      NotificationKeepalive
 //   "pong"      NotificationKeepalive (client to Flow)
 //
@@ -40,4 +44,22 @@ message NotificationBadge {
 message NotificationKeepalive {
   // Frame discriminator, "ping" or "pong".
   string type = 1;
+}
+
+// CeremonyStatusChanged is the frame for a hardware-key ceremony
+// (ceremony.proto) that is new or changed its state:
+// {"type": "ceremony_status", "request_id": "cer_1", "state":
+// "CEREMONY_STATE_READY"}. Flow sends it only to users who may read the
+// ceremony.
+//
+// It only wakes the client, which then reads GET /v1/ceremonies/{request_id}.
+// It is never evidence of the state: frames can be lost, repeated or late, and
+// Flow doesn't replay them on connect. A client reads the ceremonies it waits
+// for again after each connect.
+message CeremonyStatusChanged {
+  // Frame discriminator, always "ceremony_status".
+  string type = 1;
+  // CeremonyBinding.request_id.
+  string request_id = 2;
+  CeremonyState state = 3;
 }

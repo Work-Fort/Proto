@@ -257,10 +257,16 @@ func (x *ServiceEntry) GetRouteId() string {
 // (no project_id). Pylon enforces this itself; clients may group by
 // project_id but never have to filter for access.
 type ServiceList struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Services      []*ServiceEntry        `protobuf:"bytes,1,rep,name=services,proto3" json:"services,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Services []*ServiceEntry        `protobuf:"bytes,1,rep,name=services,proto3" json:"services,omitempty"`
+	// Every registered ceremony origin of the fort (ceremony_origin.proto), read
+	// from Pylon's database for each request, for every authenticated caller: a
+	// person or a service. Pylon never takes one from a service's
+	// /ui/health, and /api/discovery doesn't have them. Omitted when there are
+	// none.
+	CeremonyOrigins []*CeremonyOrigin `protobuf:"bytes,2,rep,name=ceremony_origins,json=ceremonyOrigins,proto3" json:"ceremony_origins,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ServiceList) Reset() {
@@ -296,6 +302,13 @@ func (*ServiceList) Descriptor() ([]byte, []int) {
 func (x *ServiceList) GetServices() []*ServiceEntry {
 	if x != nil {
 		return x.Services
+	}
+	return nil
+}
+
+func (x *ServiceList) GetCeremonyOrigins() []*CeremonyOrigin {
+	if x != nil {
+		return x.CeremonyOrigins
 	}
 	return nil
 }
@@ -626,7 +639,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\"\x83\b\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\x1a'workfort/pylon/v1/ceremony_origin.proto\"\x83\b\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -665,9 +678,10 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
 	"\v_project_idB\v\n" +
-	"\t_route_id\"J\n" +
+	"\t_route_id\"\x98\x01\n" +
 	"\vServiceList\x12;\n" +
-	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\"c\n" +
+	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\x12L\n" +
+	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +
 	"\n" +
 	"issuer_url\x18\x01 \x01(\tR\tissuerUrl\x12\x1b\n" +
@@ -735,29 +749,31 @@ var file_workfort_pylon_v1_service_proto_goTypes = []any{
 	nil,                           // 8: workfort.pylon.v1.ServiceConnected.LabelsEntry
 	nil,                           // 9: workfort.pylon.v1.ServiceDisconnected.LabelsEntry
 	(*structpb.Struct)(nil),       // 10: google.protobuf.Struct
-	(*v1.EventMeta)(nil),          // 11: workfort.common.v1.EventMeta
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*CeremonyOrigin)(nil),        // 11: workfort.pylon.v1.CeremonyOrigin
+	(*v1.EventMeta)(nil),          // 12: workfort.common.v1.EventMeta
+	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
 }
 var file_workfort_pylon_v1_service_proto_depIdxs = []int32{
 	10, // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
 	6,  // 1: workfort.pylon.v1.ServiceEntry.notification_sounds:type_name -> workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
 	7,  // 2: workfort.pylon.v1.ServiceEntry.capability_base_paths:type_name -> workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntry
 	0,  // 3: workfort.pylon.v1.ServiceList.services:type_name -> workfort.pylon.v1.ServiceEntry
-	2,  // 4: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
-	11, // 5: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
-	0,  // 6: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
-	12, // 7: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
-	8,  // 8: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
-	10, // 9: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
-	11, // 10: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
-	12, // 11: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 12: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	10, // 13: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	11, // 4: workfort.pylon.v1.ServiceList.ceremony_origins:type_name -> workfort.pylon.v1.CeremonyOrigin
+	2,  // 5: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
+	12, // 6: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
+	0,  // 7: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
+	13, // 8: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
+	8,  // 9: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
+	10, // 10: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
+	12, // 11: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
+	13, // 12: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
+	9,  // 13: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	10, // 14: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_service_proto_init() }
@@ -765,6 +781,7 @@ func file_workfort_pylon_v1_service_proto_init() {
 	if File_workfort_pylon_v1_service_proto != nil {
 		return
 	}
+	file_workfort_pylon_v1_ceremony_origin_proto_init()
 	file_workfort_pylon_v1_service_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[4].OneofWrappers = []any{}

@@ -29,4 +29,10 @@ message ActionSummary {
   // due_at is free-form (WorkItemRow.due_at): one that can't be read as a time
   // counts as no due_at, so an item is never hidden by a malformed value.
   optional int32 due_soon_count = 4;
+  // Hardware-key ceremonies (ceremony.proto) in state PENDING whose intended
+  // operator is the user, as far as the user may read them. Not part of
+  // total_count or due_soon_count, and so not of the badge: a ceremony doesn't
+  // need a work item. Optional so 0 is still sent; missing from a Flow without
+  // ceremonies.
+  optional int32 ceremony_count = 5;
 }

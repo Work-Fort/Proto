@@ -526,6 +526,185 @@ impl BrowserCheckState {
         }
     }
 }
+// Ceremony origins: the isolated HTTPS origins of a fort on which people use a
+// hardware key. A super admin registers them, so an app that opens one, and a
+// service that relies on one, never depends on an address that a client or a
+// service claims for itself. Bodies are snake_case ProtoJSON.
+//
+// Reading them, as anyone signed in or with an mTLS identity:
+//
+//    GET    /api/services                      -> ServiceList.ceremony_origins
+//
+// Managing them (reads for operators, writes for super admins only):
+//
+//    GET    /api/admin/ceremony-origins        -> ListCeremonyOriginsResponse
+//    POST   /api/admin/ceremony-origins        CreateCeremonyOriginRequest
+//                                                -> CreateCeremonyOriginResponse
+//                                                (201)
+//    GET    /api/admin/ceremony-origins/{id}   -> GetCeremonyOriginResponse
+//    PUT    /api/admin/ceremony-origins/{id}   UpdateCeremonyOriginRequest
+//                                                -> UpdateCeremonyOriginResponse
+//    DELETE /api/admin/ceremony-origins/{id}   DeleteCeremonyOriginRequest, as a
+//                                              JSON body
+//                                                -> DeleteCeremonyOriginResponse
+//
+// Pylon answers from its database, never from a cache. It never reads a ceremony
+// origin from a service's health answer (/ui/health): such a key there is
+// ignored. The unauthenticated GET /api/discovery doesn't have them.
+//
+// Revisions
+// ---------
+// One counter for the whole fort gives every create, update and delete a new,
+// higher number. A revision is therefore never used twice, also not after an
+// origin was deleted and registered again with the same ID. Whoever keeps an ID
+// and a revision can tell that the registration is still exactly the same one.
+//
+// Isolation
+// ---------
+// The host name of a ceremony origin serves nothing else. Another port on the
+// same host isn't enough, because cookies ignore ports. Pylon compares host
+// names, not origins, and refuses with origin_conflict:
+//    - a ceremony origin on the host of public_url, of the OIDC issuer, of a
+//      service (url or probe_url), of an http or https route or of another
+//      ceremony origin, and one that is app_domain, under it or above it;
+//    - the other way round, a change that would put one of these on the host of a
+//      registered ceremony origin. That call answers with the error type of its
+//      own API.
+//
+// Pylon can only compare with the app shell's host if it knows it. While
+// public_url is unset, Pylon refuses to create or update a ceremony origin with
+// public_url_required. The one exception is an install with built-in local
+// sign-in that knows the app shell's origin from another trusted setting, never
+// from a request: it compares with that one instead, and skips no check. As long
+// as a ceremony origin is registered, the last trusted app shell origin can't be
+// removed: a PATCH /api/admin/settings that would do so gets 409 with AdminError.
+//
+// Error codes
+// -----------
+// Errors carry CeremonyOriginError with one of these codes (open strings, more
+// can be added). Sign-in errors (401) are AdminError:
+//
+//    code                     HTTP  meaning
+//    invalid_ceremony_origin  400   a field is missing or not valid.
+//                                   CeremonyOriginError.field names it
+//    forbidden                403   the caller isn't an operator, or isn't a super
+//                                   admin and wants to change something
+//    not_found                404   no ceremony origin with this ID
+//    ceremony_origin_exists   409   a ceremony origin with this ID exists
+//    origin_conflict          409   the host is in use; see "Isolation"
+//    public_url_required      409   the app shell's host isn't known; see
+//                                   "Isolation"
+//    stale_revision           409   expected_revision isn't the current revision
+
+/// CeremonyOrigin is one registered origin.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CeremonyOrigin {
+    /// Stable ID, unique in the fort: [a-z0-9][a-z0-9_-]{0,63}. Can't change.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Canonical HTTPS origin: "<https://<host>"> or "<https://<host>:<port>"> (for
+    /// example "<https://keys.fort.example">). The host is a lowercase name, never an
+    /// IP address, and the port is left out when it is 443. No user name, path
+    /// (also no trailing "/"), query or fragment.
+    #[prost(string, tag="2")]
+    pub origin: ::prost::alloc::string::String,
+    /// WebAuthn RP ID: exactly the host name in origin. A parent domain is refused,
+    /// although browsers would accept it, because every app under it could then use
+    /// the same keys. A match of rp_id says nothing about the origin: whoever
+    /// verifies a hardware key's answer compares both.
+    #[prost(string, tag="3")]
+    pub rp_id: ::prost::alloc::string::String,
+    /// See "Revisions" at the top of this file. At least 1. A JSON string in
+    /// ProtoJSON.
+    #[prost(int64, tag="4")]
+    pub revision: i64,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListCeremonyOriginsResponse is every registered origin, by ID.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCeremonyOriginsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub ceremony_origins: ::prost::alloc::vec::Vec<CeremonyOrigin>,
+}
+/// GetCeremonyOriginResponse is one registered origin as it is now.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetCeremonyOriginResponse {
+    #[prost(message, optional, tag="1")]
+    pub ceremony_origin: ::core::option::Option<CeremonyOrigin>,
+}
+/// CreateCeremonyOriginRequest registers an origin. Super admins only. All fields
+/// are required; see CeremonyOrigin for their rules.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCeremonyOriginRequest {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub origin: ::prost::alloc::string::String,
+    /// Written out although it follows from origin, so that a mistake in either
+    /// one is refused.
+    #[prost(string, tag="3")]
+    pub rp_id: ::prost::alloc::string::String,
+}
+/// CreateCeremonyOriginResponse is the new registration.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCeremonyOriginResponse {
+    #[prost(message, optional, tag="1")]
+    pub ceremony_origin: ::core::option::Option<CeremonyOrigin>,
+}
+/// UpdateCeremonyOriginRequest replaces origin and rp_id. Super admins only. All
+/// fields are required; the ID is in the path. Requests that are bound to the old
+/// revision stop working.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateCeremonyOriginRequest {
+    #[prost(string, tag="1")]
+    pub origin: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub rp_id: ::prost::alloc::string::String,
+    /// CeremonyOrigin.revision that the change is based on. Revisions start at 1,
+    /// so a missing or zero one always gets stale_revision. A JSON string in
+    /// ProtoJSON.
+    #[prost(int64, tag="3")]
+    pub expected_revision: i64,
+}
+/// UpdateCeremonyOriginResponse is the registration with its new revision.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateCeremonyOriginResponse {
+    #[prost(message, optional, tag="1")]
+    pub ceremony_origin: ::core::option::Option<CeremonyOrigin>,
+}
+/// DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
+/// is in the path. Requests that are bound to it stop working.
+///
+/// It is a JSON body, although the method is DELETE. Without a body, for
+/// example because a proxy dropped it, expected_revision is missing: Pylon answers
+/// stale_revision and deletes nothing.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteCeremonyOriginRequest {
+    /// As in UpdateCeremonyOriginRequest. Required. A JSON string in ProtoJSON.
+    #[prost(int64, tag="1")]
+    pub expected_revision: i64,
+}
+/// DeleteCeremonyOriginResponse is empty on success.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteCeremonyOriginResponse {
+}
+/// CeremonyOriginError is the body of a refused call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CeremonyOriginError {
+    /// Open lowercase code; see the error codes at the top of this file.
+    #[prost(string, tag="1")]
+    pub code: ::prost::alloc::string::String,
+    /// Plain-language explanation. Never carries secrets.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// Field the error is about (for example "rp_id"). Set with
+    /// invalid_ceremony_origin.
+    #[prost(string, tag="3")]
+    pub field: ::prost::alloc::string::String,
+}
 // Host name grants and certificate settings: which host names a project's
 // routes may use, and how Pylon gets the certificates for them. The rules they
 // feed are under "Host names" and "Certificates" in route.proto. Bodies are
@@ -2491,6 +2670,13 @@ pub struct ServiceEntry {
 pub struct ServiceList {
     #[prost(message, repeated, tag="1")]
     pub services: ::prost::alloc::vec::Vec<ServiceEntry>,
+    /// Every registered ceremony origin of the fort (ceremony_origin.proto), read
+    /// from Pylon's database for each request, for every authenticated caller: a
+    /// person or a service. Pylon never takes one from a service's
+    /// /ui/health, and /api/discovery doesn't have them. Omitted when there are
+    /// none.
+    #[prost(message, repeated, tag="2")]
+    pub ceremony_origins: ::prost::alloc::vec::Vec<CeremonyOrigin>,
 }
 /// OidcDiscovery is the `oidc` object of `GET /api/discovery`.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -2753,7 +2939,9 @@ pub struct PatchSettingsRequest {
     #[prost(string, optional, tag="5")]
     pub app_domain: ::core::option::Option<::prost::alloc::string::String>,
     /// See Settings.public_url. Super admins only, unless it repeats the stored
-    /// value. "" removes it, which Pylon refuses while app_domain is set.
+    /// value. "" removes it, which Pylon refuses while app_domain is set, and while
+    /// a ceremony origin is registered that needs it (ceremony_origin.proto,
+    /// "Isolation").
     #[prost(string, optional, tag="6")]
     pub public_url: ::core::option::Option<::prost::alloc::string::String>,
 }
