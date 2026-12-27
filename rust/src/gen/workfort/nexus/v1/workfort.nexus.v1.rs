@@ -7187,7 +7187,8 @@ pub struct PeerCallerIdentity {
     #[prost(string, repeated, tag="4")]
     pub groups: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Cluster node ID of the ingress peer (origin C) that authenticated this
-    /// caller. Verified against the transport peer identity at Node A.
+    /// caller. Verified against the transport peer identity at Node A, except on
+    /// /{id}/attach, where target_node_id is.
     #[prost(string, tag="5")]
     pub origin_node_id: ::prost::alloc::string::String,
     /// Credential-level scope restrictions (for example API key capability or
@@ -7261,7 +7262,125 @@ pub struct ResolveRemoteDevicePeerVmResponse {
     #[prost(string, tag="4")]
     pub vm_node_id: ::prost::alloc::string::String,
 }
+/// One run of a VM as a lease target. Both fields are required.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PeerAttachVmTarget {
+    #[prost(string, tag="1")]
+    pub vm_id: ::prost::alloc::string::String,
+    /// Changes on every VM start, restart and recreate.
+    #[prost(string, tag="2")]
+    pub vm_instance_id: ::prost::alloc::string::String,
+}
+/// One execution of a job as a lease target. Both fields are required: job_id alone
+/// would also match a later execution of the job.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PeerAttachJobTarget {
+    #[prost(string, tag="1")]
+    pub job_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub attempt_id: ::prost::alloc::string::String,
+}
+/// What a lease is bound to: exactly one VM run or one job attempt. Without a
+/// target it is invalid. It never carries a network address; see "Lease target"
+/// above.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PeerRemoteDeviceTarget {
+    #[prost(oneof="peer_remote_device_target::Target", tags="1, 2")]
+    pub target: ::core::option::Option<peer_remote_device_target::Target>,
+}
+/// Nested message and enum types in `PeerRemoteDeviceTarget`.
+pub mod peer_remote_device_target {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Target {
+        #[prost(message, tag="1")]
+        Vm(super::PeerAttachVmTarget),
+        #[prost(message, tag="2")]
+        Job(super::PeerAttachJobTarget),
+    }
+}
+/// Body of POST /v1/peer/remote-devices/{id}/attach (VM Node B -> Device Node A).
+/// Leases the device to a VM or job that Node B is creating. See "Attach" above.
+///
+/// Authorization. Node A always checks device:use in Hive for worker_principal on
+/// expected_owner's device, also when caller owns the device: owning it is never a
+/// bypass here. When worker_principal is not caller.subject, caller also needs
+/// explicit authority to act for that worker; the caller's own device:use does not
+/// give it. Either failure is 403 FORBIDDEN. Nexus applies the same rules when Node A
+/// and Node B are the same node and no peer call is made.
+///
+/// Atomic checks. In one step with taking the lease, Node A compares the device with
+/// expected_owner, expected_registration_epoch, expected_kind and expected_serial.
+/// Another epoch is 409 STALE_REGISTRATION_EPOCH; another owner, kind or serial is
+/// 404 DEVICE_NOT_FOUND.
+///
+/// Idempotency. Node A durably binds request_id to (transport peer, caller,
+/// worker_principal, target, device ID, expected_registration_epoch) before it sends
+/// the bridge create, and keeps it after the lease has ended:
+///    - The same request_id with the same inputs returns the original lease while it is
+///      active, with its current expiry. ttl_sec has no effect then.
+///    - With other inputs it is 409 REQUEST_ID_CONFLICT.
+///    - Once the lease was released or has expired, or its reservation was cancelled,
+///      it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
+///    - While the reservation is still pending, Node A waits for its outcome or answers
+///      503 UNAVAILABLE. It never makes a second reservation.
+/// When an answer is lost, its outcome is unknown. Node B then repeats the call with
+/// the same request_id, never with a new one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PeerAttachRemoteDeviceRequest {
+    /// Authenticated caller that asked for the VM or job. Kept apart from
+    /// worker_principal.
+    #[prost(message, optional, tag="1")]
+    pub caller: ::core::option::Option<PeerCallerIdentity>,
+    /// Required. Validated principal that the VM or job runs as.
+    #[prost(string, tag="2")]
+    pub worker_principal: ::prost::alloc::string::String,
+    /// Required. The device's owner as Node B resolved it.
+    #[prost(string, tag="3")]
+    pub expected_owner: ::prost::alloc::string::String,
+    /// Registration epoch from Node B's quorum read. Required non-zero after the
+    /// cutover.
+    #[prost(uint64, tag="4")]
+    pub expected_registration_epoch: u64,
+    /// Required. Kind of the selector.
+    #[prost(string, tag="5")]
+    pub expected_kind: ::prost::alloc::string::String,
+    /// Serial of the selector; empty when the selector names none.
+    #[prost(string, tag="6")]
+    pub expected_serial: ::prost::alloc::string::String,
+    /// Required. Node B's cluster node ID, verified against the transport peer cert.
+    #[prost(string, tag="7")]
+    pub target_node_id: ::prost::alloc::string::String,
+    /// Required. The target that Node B has prepared.
+    #[prost(message, optional, tag="8")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
+    /// Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
+    /// LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION.
+    #[prost(int64, tag="9")]
+    pub ttl_sec: i64,
+    /// Required. Stable ID of this one device attachment within the VM run or job
+    /// attempt; another device of the same target has another one.
+    #[prost(string, tag="10")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Answer of POST /v1/peer/remote-devices/{id}/attach.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PeerAttachRemoteDeviceResponse {
+    #[prost(string, tag="1")]
+    pub lease_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="2")]
+    pub lease_generation: u64,
+    #[prost(string, tag="3")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Listener address on Node B, as Node B answered it to the bridge create.
+    #[prost(string, tag="4")]
+    pub endpoint: ::prost::alloc::string::String,
+    /// RFC 3339 UTC.
+    #[prost(string, tag="5")]
+    pub expires_at: ::prost::alloc::string::String,
+}
 /// Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+/// Only for lending a device to a VM that already runs; the attach of a VM or job
+/// that is being created is /{id}/attach.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PeerLeaseRemoteDeviceRequest {
     #[prost(message, optional, tag="1")]
@@ -7369,8 +7488,13 @@ pub struct CreateRemoteDevicePeerBridgeRequest {
     /// lease_generation together. Required non-zero after the cutover.
     #[prost(uint64, tag="13")]
     pub registration_epoch: u64,
+    /// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+    /// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+    #[prost(message, optional, tag="14")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
 }
-/// Answer of POST /v1/peer/remote-devices/bridges.
+/// Answer of POST /v1/peer/remote-devices/bridges. For a job target vm_id,
+/// vm_instance_id and vm_owner are empty.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateRemoteDevicePeerBridgeResponse {
     #[prost(string, tag="1")]
@@ -7414,6 +7538,10 @@ pub struct UpdateRemoteDevicePeerBridgeRequest {
     /// Registration epoch the lease belongs to. Required non-zero after the cutover.
     #[prost(uint64, tag="6")]
     pub registration_epoch: u64,
+    /// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+    /// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+    #[prost(message, optional, tag="7")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
 }
 /// Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7451,6 +7579,10 @@ pub struct DeleteRemoteDevicePeerBridgeRequest {
     /// Registration epoch the lease belongs to. Required non-zero after the cutover.
     #[prost(uint64, tag="5")]
     pub registration_epoch: u64,
+    /// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+    /// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+    #[prost(message, optional, tag="6")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
 }
 /// Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
 /// (Node B -> Node A). Called by Node B before EVERY new bind (not only on
@@ -7475,6 +7607,10 @@ pub struct ConfirmRemoteDevicePeerLeaseRequest {
     /// Registration epoch the lease belongs to. Required non-zero after the cutover.
     #[prost(uint64, tag="7")]
     pub registration_epoch: u64,
+    /// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+    /// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+    #[prost(message, optional, tag="8")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
 }
 /// Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7512,11 +7648,17 @@ pub struct NotifyRemoteDevicePeerLeaseEndedRequest {
     /// Registration epoch the lease belongs to. Required non-zero after the cutover.
     #[prost(uint64, tag="6")]
     pub registration_epoch: u64,
+    /// VM run or job attempt of a lease made with /{id}/attach. Set either this or
+    /// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+    #[prost(message, optional, tag="7")]
+    pub target: ::core::option::Option<PeerRemoteDeviceTarget>,
 }
 /// First JSON text frame sent by Node B on WebSocket
 /// GET /v1/peer/remote-devices/leases/{lease_id}/stream.
 /// Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
-/// is still pending.
+/// is still pending. For a VM target vm_id and vm_instance_id are those of the
+/// target; for a job target they are empty, and lease_id, lease_generation and
+/// registration_epoch identify the attempt, because a lease has only one.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoteDevicePeerStreamOpenRequest {
     #[prost(string, tag="1")]
@@ -7769,12 +7911,12 @@ pub struct RecordRemoteDeviceCoverageResponse {
     pub covered_at_index: u64,
 }
 // The internal contract between the nodes of one Nexus cluster for leasing a
-// remote device on one node to a VM on another, and for recording which node owns
-// a device. Only Nexus calls these routes; clients use GET /v1/remote-devices and
+// remote device on one node to a VM or job on another, and for recording which node
+// owns a device. Only Nexus calls these routes; clients use GET /v1/remote-devices and
 // /v1/remote-devices/{id}/lease (vm_api.proto), whose shapes do not change.
 //
 // Nodes: C (ingress) took the client's call, A (device node) holds the device's
-// tunnel and owns its lease, B (VM node) runs the VM, L is the Raft leader. Any
+// tunnel and owns its lease, B (VM node) runs the VM or job, L is the Raft leader. Any
 // two may be the same node, which then makes no peer call to itself.
 //
 //    route under /v1/peer/remote-devices     from -> to  request -> answer
@@ -7782,6 +7924,7 @@ pub struct RecordRemoteDeviceCoverageResponse {
 //    POST   /{id}/lease                      C -> A      PeerLeaseRemoteDeviceRequest -> RemoteDeviceLease
 //    PATCH  /{id}/lease                      C -> A      PeerExtendRemoteDeviceLeaseRequest -> RemoteDeviceLease
 //    DELETE /{id}/lease                      C -> A      PeerUnleaseRemoteDeviceRequest -> 204
+//    POST   /{id}/attach                     B -> A      PeerAttachRemoteDeviceRequest -> PeerAttachRemoteDeviceResponse
 //    POST   /resolve-vm                      A -> B      ResolveRemoteDevicePeerVmRequest -> ResolveRemoteDevicePeerVmResponse
 //    POST   /bridges                         A -> B      CreateRemoteDevicePeerBridgeRequest -> CreateRemoteDevicePeerBridgeResponse
 //    PATCH  /bridges/{lease_id}              A -> B      UpdateRemoteDevicePeerBridgeRequest -> UpdateRemoteDevicePeerBridgeResponse
@@ -7799,7 +7942,7 @@ pub struct RecordRemoteDeviceCoverageResponse {
 // only to the node that the device is registered to.
 //
 // Errors are a RemoteDevicePeerError. Bodies are ProtoJSON written with the
-// wire helpers, so a uint64 such as lease_generation or registration_epoch is a
+// wire helpers, so a 64-bit integer such as lease_generation or ttl_sec is a
 // JSON string, a 0 is left out, and an error code is its full enum value name.
 // Times are RFC 3339, UTC.
 //
@@ -7808,6 +7951,9 @@ pub struct RecordRemoteDeviceCoverageResponse {
 // certificate proves which node calls, never which user: the user is the
 // PeerCallerIdentity, authorized again by the receiving node.
 //    - C -> A: caller.origin_node_id must be the transport peer (C).
+//    - B -> A on /{id}/attach: target_node_id must be the transport peer (B), for a
+//      VM and for a job. caller.origin_node_id names the cluster node that
+//      authenticated the caller, which may be another one than B.
 //    - A -> B: device_node_id must be the transport peer (A). On create, B
 //      stores device_node_id and A stores vm_node_id.
 //    - After that each side is pinned to the stored opposite peer: B takes
@@ -7845,7 +7991,7 @@ pub struct RecordRemoteDeviceCoverageResponse {
 //
 // Fencing. Every lease has a lease_generation, strictly increasing per device
 // on A and kept across restarts of A, and is bound to one vm_instance_id, one
-// run of the VM. It also belongs to one registration_epoch. The two counters are
+// run of the VM, or to one attempt_id, one execution of the job. It also belongs to one registration_epoch. The two counters are
 // separate: the epoch fences device nodes and tunnel sessions, the generation the
 // leases within them. A call that names another epoch, generation or instance
 // fails with 409 and is never retried against, nor affects, the lease that
@@ -7865,6 +8011,33 @@ pub struct RecordRemoteDeviceCoverageResponse {
 // that targets a device, lease or bridge: 0 is 400 VALIDATION, and one that is not
 // current is 409 STALE_REGISTRATION_EPOCH. Before the cutover 0 means that the
 // sender has no epoch.
+//
+// Attach. A device that a VM or job asks for in its remote_devices selectors is
+// attached while B creates it, with /{id}/attach. /{id}/lease is only for lending a
+// device to a VM that already runs:
+//    - B first prepares the target and holds a short-lived reservation for exactly
+//      that target. B derives the bridge's IP, gateway and port from it. No request
+//      carries a network address, and a peer must not accept one.
+//    - A authorizes worker_principal, not only the caller, and never treats the
+//      attach as the owner lending the device; see PeerAttachRemoteDeviceRequest.
+//    - A node that predates the route answers 404 or 405 without a
+//      RemoteDevicePeerError and changes nothing. B then fails the create. It never
+//      falls back to /{id}/lease.
+//    - Bridge setup then follows from step 2, with target_node_id as vm_node_id and
+//      the attach's target in place of the resolved VM. In step 4, B checks the target
+//      against its live reservation.
+//
+// Lease target. The bridge calls, /confirm and DELETE /leases/{lease_id} name what
+// the lease is bound to in one of two forms, and a lease keeps its form for life:
+//    - vm_id with vm_instance_id, for a lease made with /{id}/lease;
+//    - target, for a lease made with /{id}/attach, a VM or a job.
+// A request with target set and vm_id or vm_instance_id not empty is 400 VALIDATION,
+// also when both name the same VM. So is one with neither form, or with a target
+// that has no kind or an empty ID. An older node ignores target, finds no vm_id and
+// so refuses the request; it can never act on another VM. A target kind that a node
+// does not know reads as no kind and is refused in the same way. Wherever this file
+// says that a request's vm_id and vm_instance_id are compared, stored or fenced, the
+// same holds for target.
 //
 // Bridge setup:
 //    1. A resolves the live VM on B (/resolve-vm).
@@ -7930,7 +8103,7 @@ pub enum RemoteDevicePeerErrorCode {
     Forbidden = 2,
     /// 404. No such remote device, or the caller may not see it.
     DeviceNotFound = 3,
-    /// 404. No such live target VM.
+    /// 404. No such live target VM, or no live reservation for the attach target.
     VmNotFound = 4,
     /// 409. More than one node, the local one included, claims the device. Only
     /// before the cutover to replicated ownership.
@@ -7942,7 +8115,8 @@ pub enum RemoteDevicePeerErrorCode {
     LeaseNotFound = 7,
     /// 409. The lease_id or lease_generation is not the current one.
     StaleGeneration = 8,
-    /// 409. The VM is not the run the lease is bound to.
+    /// 409. The VM is not the run, or the job not the attempt, that the lease is bound
+    /// to.
     VmInstanceMismatch = 9,
     /// The bridge_token is wrong.
     InvalidToken = 10,
@@ -7961,6 +8135,9 @@ pub enum RemoteDevicePeerErrorCode {
     AlreadyOwned = 15,
     /// 409. The lease projection revision no longer matches the current row.
     StaleProjectionRevision = 16,
+    /// 409. The request_id of an attach was used with other inputs, or its lease or
+    /// reservation has ended.
+    RequestIdConflict = 17,
 }
 impl RemoteDevicePeerErrorCode {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -7986,6 +8163,7 @@ impl RemoteDevicePeerErrorCode {
             Self::StaleRegistrationEpoch => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
             Self::AlreadyOwned => "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
             Self::StaleProjectionRevision => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
+            Self::RequestIdConflict => "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -8008,6 +8186,7 @@ impl RemoteDevicePeerErrorCode {
             "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH" => Some(Self::StaleRegistrationEpoch),
             "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED" => Some(Self::AlreadyOwned),
             "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION" => Some(Self::StaleProjectionRevision),
+            "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT" => Some(Self::RequestIdConflict),
             _ => None,
         }
     }

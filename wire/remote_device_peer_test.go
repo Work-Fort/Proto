@@ -32,6 +32,12 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		LeasedAt: "2026-12-27T04:10:00Z", ExpiresAt: "2026-12-27T05:10:00Z",
 		Endpoint: "10.0.0.1:5555",
 	}
+	jobTarget := &nexusv1.PeerRemoteDeviceTarget{Target: &nexusv1.PeerRemoteDeviceTarget_Job{
+		Job: &nexusv1.PeerAttachJobTarget{JobId: "job-1", AttemptId: "attempt-2"},
+	}}
+	vmTarget := &nexusv1.PeerRemoteDeviceTarget{Target: &nexusv1.PeerRemoteDeviceTarget_Vm{
+		Vm: &nexusv1.PeerAttachVMTarget{VmId: "vm-1", VmInstanceId: "run-1"},
+	}}
 	const p = "nexus/v1/remote_device_peer_"
 	return map[string]proto.Message{
 		p + "query_request.json": &nexusv1.QueryLocalRemoteDevicesRequest{
@@ -63,6 +69,46 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			Caller:            caller,
 			Request:           &nexusv1.LeaseRemoteDeviceRequest{VmId: "vm-1", TtlSec: 3600},
 			OidcAuthorization: "Bearer example", ExpectedRegistrationEpoch: 3,
+		},
+		p + "attach_request_vm.json": &nexusv1.PeerAttachRemoteDeviceRequest{
+			Caller: caller, WorkerPrincipal: "u-1", ExpectedOwner: "u-1",
+			ExpectedRegistrationEpoch: 3, ExpectedKind: "adb", TargetNodeId: "node-b",
+			Target: vmTarget, RequestId: "attach-1",
+		},
+		p + "attach_request_job.json": &nexusv1.PeerAttachRemoteDeviceRequest{
+			Caller: caller, WorkerPrincipal: "agent-1", ExpectedOwner: "u-1",
+			ExpectedRegistrationEpoch: 3, ExpectedKind: "adb", ExpectedSerial: "s1",
+			TargetNodeId: "node-b", Target: jobTarget, TtlSec: 3600, RequestId: "attach-2",
+		},
+		p + "attach_response.json": &nexusv1.PeerAttachRemoteDeviceResponse{
+			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", Endpoint: "10.0.0.1:5555",
+			ExpiresAt: "2026-12-27T05:10:00Z",
+		},
+		p + "bridge_create_request_job.json": &nexusv1.CreateRemoteDevicePeerBridgeRequest{
+			LeaseId: "l1", LeaseGeneration: 7, DeviceId: "rdev_1", DeviceKind: "adb",
+			DeviceSerial: "s1", DeviceOwner: "u-1", DeviceNodeId: "node-a",
+			BridgeToken: "example-token", ExpiresAt: "2026-12-27T05:10:00Z", Caller: caller,
+			RegistrationEpoch: 3, Target: jobTarget,
+		},
+		p + "bridge_update_request_job.json": &nexusv1.UpdateRemoteDevicePeerBridgeRequest{
+			LeaseGeneration: 7, ExpiresAt: "2026-12-27T06:10:00Z", Caller: caller,
+			RegistrationEpoch: 3, Target: jobTarget,
+		},
+		p + "bridge_delete_request_job.json": &nexusv1.DeleteRemoteDevicePeerBridgeRequest{
+			LeaseGeneration: 7, Reason: "released", RegistrationEpoch: 3, Target: jobTarget,
+		},
+		p + "confirm_request_job.json": &nexusv1.ConfirmRemoteDevicePeerLeaseRequest{
+			LeaseGeneration: 7, DeviceId: "rdev_1", VmNodeId: "node-b",
+			BridgeToken: "example-token", RegistrationEpoch: 3, Target: jobTarget,
+		},
+		p + "lease_ended_request_job.json": &nexusv1.NotifyRemoteDevicePeerLeaseEndedRequest{
+			LeaseGeneration: 7, BridgeToken: "example-token", Reason: "job finished",
+			RegistrationEpoch: 3, Target: jobTarget,
+		},
+		p + "error_request_id_conflict.json": &nexusv1.RemoteDevicePeerError{
+			Code:     nexusv1.RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT,
+			Message:  "the lease of request attach-2 has ended",
+			DeviceId: "rdev_1", LeaseId: "l1", RegistrationEpoch: 3,
 		},
 		p + "extend_request.json": &nexusv1.PeerExtendRemoteDeviceLeaseRequest{
 			Caller:          caller,
@@ -236,6 +282,62 @@ func TestRemoteDevicePeerWithoutEpoch(t *testing.T) {
 	}
 	if msg.RegistrationEpoch != 0 {
 		t.Errorf("got epoch %d, want 0", msg.RegistrationEpoch)
+	}
+}
+
+// A target names one VM run or one job attempt, never both, and a kind that this
+// version does not know reads as no target, which is refused.
+func TestRemoteDevicePeerTarget(t *testing.T) {
+	var msg nexusv1.DeleteRemoteDevicePeerBridgeRequest
+	both := `{"target":{"vm":{"vm_id":"vm-1","vm_instance_id":"run-1"},"job":{"job_id":"job-1","attempt_id":"attempt-2"}}}`
+	if err := wire.Unmarshal([]byte(both), &msg); err == nil {
+		t.Error("a target with a VM and a job was accepted")
+	}
+	if err := wire.Unmarshal([]byte(`{"target":{"other":{"id":"x"}}}`), &msg); err != nil {
+		t.Fatal(err)
+	}
+	if msg.GetTarget().GetTarget() != nil {
+		t.Errorf("got target %v, want none", msg.GetTarget())
+	}
+}
+
+// Hot-lending keeps vm_id and vm_instance_id. A request for an attached target
+// leaves them empty, so a node that ignores target finds no VM to act on.
+func TestRemoteDevicePeerTargetForms(t *testing.T) {
+	type bridgeRequest interface {
+		proto.Message
+		GetVmId() string
+		GetVmInstanceId() string
+		GetTarget() *nexusv1.PeerRemoteDeviceTarget
+	}
+	samples := remoteDevicePeerSamples()
+	for _, name := range []string{
+		"bridge_create_request", "bridge_update_request", "bridge_delete_request",
+		"confirm_request", "lease_ended_request",
+	} {
+		lent := samples["nexus/v1/remote_device_peer_"+name+".json"].(bridgeRequest)
+		if lent.GetVmId() == "" || lent.GetVmInstanceId() == "" || lent.GetTarget() != nil {
+			t.Errorf("%s: want only vm_id and vm_instance_id", name)
+		}
+		attached := samples["nexus/v1/remote_device_peer_"+name+"_job.json"].(bridgeRequest)
+		if attached.GetVmId() != "" || attached.GetVmInstanceId() != "" || attached.GetTarget().GetJob().GetAttemptId() == "" {
+			t.Errorf("%s_job: want only a job target with an attempt", name)
+		}
+	}
+}
+
+// The attach carries no network address, no bearer and not the body of a lend, so
+// it can be mistaken for neither.
+func TestRemoteDevicePeerAttachFields(t *testing.T) {
+	want := "caller worker_principal expected_owner expected_registration_epoch expected_kind " +
+		"expected_serial target_node_id target ttl_sec request_id"
+	fields := (&nexusv1.PeerAttachRemoteDeviceRequest{}).ProtoReflect().Descriptor().Fields()
+	var got []string
+	for i := range fields.Len() {
+		got = append(got, string(fields.Get(i).Name()))
+	}
+	if g := strings.Join(got, " "); g != want {
+		t.Errorf("got fields %q, want %q", g, want)
 	}
 }
 

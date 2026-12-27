@@ -10488,6 +10488,9 @@ impl serde::Serialize for ConfirmRemoteDevicePeerLeaseRequest {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.target.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest", len)?;
         if self.lease_generation != 0 {
             #[allow(clippy::needless_borrow)]
@@ -10514,6 +10517,9 @@ impl serde::Serialize for ConfirmRemoteDevicePeerLeaseRequest {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
         }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -10538,6 +10544,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
             "bridgeToken",
             "registration_epoch",
             "registrationEpoch",
+            "target",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -10549,6 +10556,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
             VmNodeId,
             BridgeToken,
             RegistrationEpoch,
+            Target,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10578,6 +10586,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
                             "vmNodeId" | "vm_node_id" => Ok(GeneratedField::VmNodeId),
                             "bridgeToken" | "bridge_token" => Ok(GeneratedField::BridgeToken),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "target" => Ok(GeneratedField::Target),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10604,6 +10613,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
                 let mut vm_node_id__ = None;
                 let mut bridge_token__ = None;
                 let mut registration_epoch__ = None;
+                let mut target__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeaseGeneration => {
@@ -10652,6 +10662,12 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10665,6 +10681,7 @@ impl<'de> serde::Deserialize<'de> for ConfirmRemoteDevicePeerLeaseRequest {
                     vm_node_id: vm_node_id__.unwrap_or_default(),
                     bridge_token: bridge_token__.unwrap_or_default(),
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    target: target__,
                 })
             }
         }
@@ -12624,6 +12641,9 @@ impl serde::Serialize for CreateRemoteDevicePeerBridgeRequest {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.target.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest", len)?;
         if !self.lease_id.is_empty() {
             struct_ser.serialize_field("lease_id", &self.lease_id)?;
@@ -12668,6 +12688,9 @@ impl serde::Serialize for CreateRemoteDevicePeerBridgeRequest {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
         }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -12703,6 +12726,7 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
             "caller",
             "registration_epoch",
             "registrationEpoch",
+            "target",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12720,6 +12744,7 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
             ExpiresAt,
             Caller,
             RegistrationEpoch,
+            Target,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -12755,6 +12780,7 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
                             "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
                             "caller" => Ok(GeneratedField::Caller),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "target" => Ok(GeneratedField::Target),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -12787,6 +12813,7 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
                 let mut expires_at__ = None;
                 let mut caller__ = None;
                 let mut registration_epoch__ = None;
+                let mut target__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeaseId => {
@@ -12871,6 +12898,12 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12890,6 +12923,7 @@ impl<'de> serde::Deserialize<'de> for CreateRemoteDevicePeerBridgeRequest {
                     expires_at: expires_at__.unwrap_or_default(),
                     caller: caller__,
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    target: target__,
                 })
             }
         }
@@ -14908,6 +14942,9 @@ impl serde::Serialize for DeleteRemoteDevicePeerBridgeRequest {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.target.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest", len)?;
         if self.lease_generation != 0 {
             #[allow(clippy::needless_borrow)]
@@ -14928,6 +14965,9 @@ impl serde::Serialize for DeleteRemoteDevicePeerBridgeRequest {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
         }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -14947,6 +14987,7 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
             "reason",
             "registration_epoch",
             "registrationEpoch",
+            "target",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -14956,6 +14997,7 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
             VmInstanceId,
             Reason,
             RegistrationEpoch,
+            Target,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -14983,6 +15025,7 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
                             "vmInstanceId" | "vm_instance_id" => Ok(GeneratedField::VmInstanceId),
                             "reason" => Ok(GeneratedField::Reason),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "target" => Ok(GeneratedField::Target),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -15007,6 +15050,7 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
                 let mut vm_instance_id__ = None;
                 let mut reason__ = None;
                 let mut registration_epoch__ = None;
+                let mut target__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeaseGeneration => {
@@ -15043,6 +15087,12 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -15054,6 +15104,7 @@ impl<'de> serde::Deserialize<'de> for DeleteRemoteDevicePeerBridgeRequest {
                     vm_instance_id: vm_instance_id__.unwrap_or_default(),
                     reason: reason__.unwrap_or_default(),
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    target: target__,
                 })
             }
         }
@@ -47260,6 +47311,9 @@ impl serde::Serialize for NotifyRemoteDevicePeerLeaseEndedRequest {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.target.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest", len)?;
         if self.lease_generation != 0 {
             #[allow(clippy::needless_borrow)]
@@ -47283,6 +47337,9 @@ impl serde::Serialize for NotifyRemoteDevicePeerLeaseEndedRequest {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
         }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -47304,6 +47361,7 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
             "reason",
             "registration_epoch",
             "registrationEpoch",
+            "target",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -47314,6 +47372,7 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
             BridgeToken,
             Reason,
             RegistrationEpoch,
+            Target,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -47342,6 +47401,7 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
                             "bridgeToken" | "bridge_token" => Ok(GeneratedField::BridgeToken),
                             "reason" => Ok(GeneratedField::Reason),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "target" => Ok(GeneratedField::Target),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -47367,6 +47427,7 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
                 let mut bridge_token__ = None;
                 let mut reason__ = None;
                 let mut registration_epoch__ = None;
+                let mut target__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeaseGeneration => {
@@ -47409,6 +47470,12 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -47421,6 +47488,7 @@ impl<'de> serde::Deserialize<'de> for NotifyRemoteDevicePeerLeaseEndedRequest {
                     bridge_token: bridge_token__.unwrap_or_default(),
                     reason: reason__.unwrap_or_default(),
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    target: target__,
                 })
             }
         }
@@ -48931,6 +48999,669 @@ impl<'de> serde::Deserialize<'de> for PausedJob {
         deserializer.deserialize_struct("workfort.nexus.v1.PausedJob", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for PeerAttachJobTarget {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.job_id.is_empty() {
+            len += 1;
+        }
+        if !self.attempt_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.PeerAttachJobTarget", len)?;
+        if !self.job_id.is_empty() {
+            struct_ser.serialize_field("job_id", &self.job_id)?;
+        }
+        if !self.attempt_id.is_empty() {
+            struct_ser.serialize_field("attempt_id", &self.attempt_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PeerAttachJobTarget {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "job_id",
+            "jobId",
+            "attempt_id",
+            "attemptId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            JobId,
+            AttemptId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "jobId" | "job_id" => Ok(GeneratedField::JobId),
+                            "attemptId" | "attempt_id" => Ok(GeneratedField::AttemptId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PeerAttachJobTarget;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.PeerAttachJobTarget")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PeerAttachJobTarget, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut job_id__ = None;
+                let mut attempt_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::JobId => {
+                            if job_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("jobId"));
+                            }
+                            job_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AttemptId => {
+                            if attempt_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attemptId"));
+                            }
+                            attempt_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PeerAttachJobTarget {
+                    job_id: job_id__.unwrap_or_default(),
+                    attempt_id: attempt_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.PeerAttachJobTarget", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PeerAttachRemoteDeviceRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.caller.is_some() {
+            len += 1;
+        }
+        if !self.worker_principal.is_empty() {
+            len += 1;
+        }
+        if !self.expected_owner.is_empty() {
+            len += 1;
+        }
+        if self.expected_registration_epoch != 0 {
+            len += 1;
+        }
+        if !self.expected_kind.is_empty() {
+            len += 1;
+        }
+        if !self.expected_serial.is_empty() {
+            len += 1;
+        }
+        if !self.target_node_id.is_empty() {
+            len += 1;
+        }
+        if self.target.is_some() {
+            len += 1;
+        }
+        if self.ttl_sec != 0 {
+            len += 1;
+        }
+        if !self.request_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.PeerAttachRemoteDeviceRequest", len)?;
+        if let Some(v) = self.caller.as_ref() {
+            struct_ser.serialize_field("caller", v)?;
+        }
+        if !self.worker_principal.is_empty() {
+            struct_ser.serialize_field("worker_principal", &self.worker_principal)?;
+        }
+        if !self.expected_owner.is_empty() {
+            struct_ser.serialize_field("expected_owner", &self.expected_owner)?;
+        }
+        if self.expected_registration_epoch != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("expected_registration_epoch", ToString::to_string(&self.expected_registration_epoch).as_str())?;
+        }
+        if !self.expected_kind.is_empty() {
+            struct_ser.serialize_field("expected_kind", &self.expected_kind)?;
+        }
+        if !self.expected_serial.is_empty() {
+            struct_ser.serialize_field("expected_serial", &self.expected_serial)?;
+        }
+        if !self.target_node_id.is_empty() {
+            struct_ser.serialize_field("target_node_id", &self.target_node_id)?;
+        }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
+        if self.ttl_sec != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ttl_sec", ToString::to_string(&self.ttl_sec).as_str())?;
+        }
+        if !self.request_id.is_empty() {
+            struct_ser.serialize_field("request_id", &self.request_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PeerAttachRemoteDeviceRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "caller",
+            "worker_principal",
+            "workerPrincipal",
+            "expected_owner",
+            "expectedOwner",
+            "expected_registration_epoch",
+            "expectedRegistrationEpoch",
+            "expected_kind",
+            "expectedKind",
+            "expected_serial",
+            "expectedSerial",
+            "target_node_id",
+            "targetNodeId",
+            "target",
+            "ttl_sec",
+            "ttlSec",
+            "request_id",
+            "requestId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Caller,
+            WorkerPrincipal,
+            ExpectedOwner,
+            ExpectedRegistrationEpoch,
+            ExpectedKind,
+            ExpectedSerial,
+            TargetNodeId,
+            Target,
+            TtlSec,
+            RequestId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "caller" => Ok(GeneratedField::Caller),
+                            "workerPrincipal" | "worker_principal" => Ok(GeneratedField::WorkerPrincipal),
+                            "expectedOwner" | "expected_owner" => Ok(GeneratedField::ExpectedOwner),
+                            "expectedRegistrationEpoch" | "expected_registration_epoch" => Ok(GeneratedField::ExpectedRegistrationEpoch),
+                            "expectedKind" | "expected_kind" => Ok(GeneratedField::ExpectedKind),
+                            "expectedSerial" | "expected_serial" => Ok(GeneratedField::ExpectedSerial),
+                            "targetNodeId" | "target_node_id" => Ok(GeneratedField::TargetNodeId),
+                            "target" => Ok(GeneratedField::Target),
+                            "ttlSec" | "ttl_sec" => Ok(GeneratedField::TtlSec),
+                            "requestId" | "request_id" => Ok(GeneratedField::RequestId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PeerAttachRemoteDeviceRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.PeerAttachRemoteDeviceRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PeerAttachRemoteDeviceRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut caller__ = None;
+                let mut worker_principal__ = None;
+                let mut expected_owner__ = None;
+                let mut expected_registration_epoch__ = None;
+                let mut expected_kind__ = None;
+                let mut expected_serial__ = None;
+                let mut target_node_id__ = None;
+                let mut target__ = None;
+                let mut ttl_sec__ = None;
+                let mut request_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Caller => {
+                            if caller__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("caller"));
+                            }
+                            caller__ = map_.next_value()?;
+                        }
+                        GeneratedField::WorkerPrincipal => {
+                            if worker_principal__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("workerPrincipal"));
+                            }
+                            worker_principal__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedOwner => {
+                            if expected_owner__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedOwner"));
+                            }
+                            expected_owner__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedRegistrationEpoch => {
+                            if expected_registration_epoch__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedRegistrationEpoch"));
+                            }
+                            expected_registration_epoch__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::ExpectedKind => {
+                            if expected_kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedKind"));
+                            }
+                            expected_kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpectedSerial => {
+                            if expected_serial__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedSerial"));
+                            }
+                            expected_serial__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetNodeId => {
+                            if target_node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetNodeId"));
+                            }
+                            target_node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
+                        GeneratedField::TtlSec => {
+                            if ttl_sec__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ttlSec"));
+                            }
+                            ttl_sec__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::RequestId => {
+                            if request_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("requestId"));
+                            }
+                            request_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PeerAttachRemoteDeviceRequest {
+                    caller: caller__,
+                    worker_principal: worker_principal__.unwrap_or_default(),
+                    expected_owner: expected_owner__.unwrap_or_default(),
+                    expected_registration_epoch: expected_registration_epoch__.unwrap_or_default(),
+                    expected_kind: expected_kind__.unwrap_or_default(),
+                    expected_serial: expected_serial__.unwrap_or_default(),
+                    target_node_id: target_node_id__.unwrap_or_default(),
+                    target: target__,
+                    ttl_sec: ttl_sec__.unwrap_or_default(),
+                    request_id: request_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.PeerAttachRemoteDeviceRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PeerAttachRemoteDeviceResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.lease_id.is_empty() {
+            len += 1;
+        }
+        if self.lease_generation != 0 {
+            len += 1;
+        }
+        if !self.device_id.is_empty() {
+            len += 1;
+        }
+        if !self.endpoint.is_empty() {
+            len += 1;
+        }
+        if !self.expires_at.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.PeerAttachRemoteDeviceResponse", len)?;
+        if !self.lease_id.is_empty() {
+            struct_ser.serialize_field("lease_id", &self.lease_id)?;
+        }
+        if self.lease_generation != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("lease_generation", ToString::to_string(&self.lease_generation).as_str())?;
+        }
+        if !self.device_id.is_empty() {
+            struct_ser.serialize_field("device_id", &self.device_id)?;
+        }
+        if !self.endpoint.is_empty() {
+            struct_ser.serialize_field("endpoint", &self.endpoint)?;
+        }
+        if !self.expires_at.is_empty() {
+            struct_ser.serialize_field("expires_at", &self.expires_at)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PeerAttachRemoteDeviceResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "lease_id",
+            "leaseId",
+            "lease_generation",
+            "leaseGeneration",
+            "device_id",
+            "deviceId",
+            "endpoint",
+            "expires_at",
+            "expiresAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            LeaseId,
+            LeaseGeneration,
+            DeviceId,
+            Endpoint,
+            ExpiresAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "leaseId" | "lease_id" => Ok(GeneratedField::LeaseId),
+                            "leaseGeneration" | "lease_generation" => Ok(GeneratedField::LeaseGeneration),
+                            "deviceId" | "device_id" => Ok(GeneratedField::DeviceId),
+                            "endpoint" => Ok(GeneratedField::Endpoint),
+                            "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PeerAttachRemoteDeviceResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.PeerAttachRemoteDeviceResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PeerAttachRemoteDeviceResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut lease_id__ = None;
+                let mut lease_generation__ = None;
+                let mut device_id__ = None;
+                let mut endpoint__ = None;
+                let mut expires_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::LeaseId => {
+                            if lease_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leaseId"));
+                            }
+                            lease_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LeaseGeneration => {
+                            if lease_generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leaseGeneration"));
+                            }
+                            lease_generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::DeviceId => {
+                            if device_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("deviceId"));
+                            }
+                            device_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Endpoint => {
+                            if endpoint__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("endpoint"));
+                            }
+                            endpoint__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpiresAt => {
+                            if expires_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expiresAt"));
+                            }
+                            expires_at__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PeerAttachRemoteDeviceResponse {
+                    lease_id: lease_id__.unwrap_or_default(),
+                    lease_generation: lease_generation__.unwrap_or_default(),
+                    device_id: device_id__.unwrap_or_default(),
+                    endpoint: endpoint__.unwrap_or_default(),
+                    expires_at: expires_at__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.PeerAttachRemoteDeviceResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PeerAttachVmTarget {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.vm_id.is_empty() {
+            len += 1;
+        }
+        if !self.vm_instance_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.PeerAttachVMTarget", len)?;
+        if !self.vm_id.is_empty() {
+            struct_ser.serialize_field("vm_id", &self.vm_id)?;
+        }
+        if !self.vm_instance_id.is_empty() {
+            struct_ser.serialize_field("vm_instance_id", &self.vm_instance_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PeerAttachVmTarget {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "vm_id",
+            "vmId",
+            "vm_instance_id",
+            "vmInstanceId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            VmId,
+            VmInstanceId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "vmId" | "vm_id" => Ok(GeneratedField::VmId),
+                            "vmInstanceId" | "vm_instance_id" => Ok(GeneratedField::VmInstanceId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PeerAttachVmTarget;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.PeerAttachVMTarget")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PeerAttachVmTarget, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut vm_id__ = None;
+                let mut vm_instance_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::VmId => {
+                            if vm_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmId"));
+                            }
+                            vm_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VmInstanceId => {
+                            if vm_instance_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vmInstanceId"));
+                            }
+                            vm_instance_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PeerAttachVmTarget {
+                    vm_id: vm_id__.unwrap_or_default(),
+                    vm_instance_id: vm_instance_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.PeerAttachVMTarget", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for PeerCallerIdentity {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -49641,6 +50372,119 @@ impl<'de> serde::Deserialize<'de> for PeerLeaseRemoteDeviceRequest {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.PeerLeaseRemoteDeviceRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PeerRemoteDeviceTarget {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.target.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.PeerRemoteDeviceTarget", len)?;
+        if let Some(v) = self.target.as_ref() {
+            match v {
+                peer_remote_device_target::Target::Vm(v) => {
+                    struct_ser.serialize_field("vm", v)?;
+                }
+                peer_remote_device_target::Target::Job(v) => {
+                    struct_ser.serialize_field("job", v)?;
+                }
+            }
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PeerRemoteDeviceTarget {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "vm",
+            "job",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Vm,
+            Job,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "vm" => Ok(GeneratedField::Vm),
+                            "job" => Ok(GeneratedField::Job),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PeerRemoteDeviceTarget;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.PeerRemoteDeviceTarget")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PeerRemoteDeviceTarget, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut target__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Vm => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vm"));
+                            }
+                            target__ = map_.next_value::<::std::option::Option<_>>()?.map(peer_remote_device_target::Target::Vm)
+;
+                        }
+                        GeneratedField::Job => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("job"));
+                            }
+                            target__ = map_.next_value::<::std::option::Option<_>>()?.map(peer_remote_device_target::Target::Job)
+;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PeerRemoteDeviceTarget {
+                    target: target__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.PeerRemoteDeviceTarget", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PeerUnleaseRemoteDeviceRequest {
@@ -58158,6 +59002,7 @@ impl serde::Serialize for RemoteDevicePeerErrorCode {
             Self::StaleRegistrationEpoch => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
             Self::AlreadyOwned => "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
             Self::StaleProjectionRevision => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
+            Self::RequestIdConflict => "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT",
         };
         serializer.serialize_str(variant)
     }
@@ -58186,6 +59031,7 @@ impl<'de> serde::Deserialize<'de> for RemoteDevicePeerErrorCode {
             "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
             "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
             "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
+            "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT",
         ];
 
         struct GeneratedVisitor;
@@ -58243,6 +59089,7 @@ impl<'de> serde::Deserialize<'de> for RemoteDevicePeerErrorCode {
                     "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH" => Ok(RemoteDevicePeerErrorCode::StaleRegistrationEpoch),
                     "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED" => Ok(RemoteDevicePeerErrorCode::AlreadyOwned),
                     "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION" => Ok(RemoteDevicePeerErrorCode::StaleProjectionRevision),
+                    "REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT" => Ok(RemoteDevicePeerErrorCode::RequestIdConflict),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }
@@ -69080,6 +69927,9 @@ impl serde::Serialize for UpdateRemoteDevicePeerBridgeRequest {
         if self.registration_epoch != 0 {
             len += 1;
         }
+        if self.target.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest", len)?;
         if self.lease_generation != 0 {
             #[allow(clippy::needless_borrow)]
@@ -69103,6 +69953,9 @@ impl serde::Serialize for UpdateRemoteDevicePeerBridgeRequest {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("registration_epoch", ToString::to_string(&self.registration_epoch).as_str())?;
         }
+        if let Some(v) = self.target.as_ref() {
+            struct_ser.serialize_field("target", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -69124,6 +69977,7 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
             "caller",
             "registration_epoch",
             "registrationEpoch",
+            "target",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -69134,6 +69988,7 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
             ExpiresAt,
             Caller,
             RegistrationEpoch,
+            Target,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -69162,6 +70017,7 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
                             "expiresAt" | "expires_at" => Ok(GeneratedField::ExpiresAt),
                             "caller" => Ok(GeneratedField::Caller),
                             "registrationEpoch" | "registration_epoch" => Ok(GeneratedField::RegistrationEpoch),
+                            "target" => Ok(GeneratedField::Target),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -69187,6 +70043,7 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
                 let mut expires_at__ = None;
                 let mut caller__ = None;
                 let mut registration_epoch__ = None;
+                let mut target__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LeaseGeneration => {
@@ -69229,6 +70086,12 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Target => {
+                            if target__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("target"));
+                            }
+                            target__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -69241,6 +70104,7 @@ impl<'de> serde::Deserialize<'de> for UpdateRemoteDevicePeerBridgeRequest {
                     expires_at: expires_at__.unwrap_or_default(),
                     caller: caller__,
                     registration_epoch: registration_epoch__.unwrap_or_default(),
+                    target: target__,
                 })
             }
         }

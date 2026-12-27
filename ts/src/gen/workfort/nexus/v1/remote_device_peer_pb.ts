@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/remote_device_peer.proto.
  */
 export const file_workfort_nexus_v1_remote_device_peer: GenFile = /*@__PURE__*/
-  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3BlZXIucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIuYBChVSZW1vdGVEZXZpY2VQZWVyRXJyb3ISOgoEY29kZRgBIAEoDjIsLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIRCglkZXZpY2VfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgFIAEoBBINCgV2bV9pZBgGIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgHIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYCCABKAQijAEKElBlZXJDYWxsZXJJZGVudGl0eRIPCgdzdWJqZWN0GAEgASgJEhMKC2F1dGhfbWV0aG9kGAIgASgJEg0KBWVtYWlsGAMgASgJEg4KBmdyb3VwcxgEIAMoCRIWCg5vcmlnaW5fbm9kZV9pZBgFIAEoCRIZChFjcmVkZW50aWFsX3Njb3BlcxgGIAMoCSKPAQoeUXVlcnlMb2NhbFJlbW90ZURldmljZXNSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIRCglkZXZpY2VfaWQYAiABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEIrcBChdMb2NhbFJlbW90ZURldmljZVJlY29yZBIvCgZkZXZpY2UYASABKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USFQoNb3duZXJfbm9kZV9pZBgCIAEoCRIXCg9hY3RpdmVfbGVhc2VfaWQYAyABKAkSHwoXYWN0aXZlX2xlYXNlX2dlbmVyYXRpb24YBCABKAQSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEIm8KH1F1ZXJ5TG9jYWxSZW1vdGVEZXZpY2VzUmVzcG9uc2USDwoHbm9kZV9pZBgBIAEoCRI7CgdkZXZpY2VzGAIgAygLMioud29ya2ZvcnQubmV4dXMudjEuTG9jYWxSZW1vdGVEZXZpY2VSZWNvcmQigQEKIFJlc29sdmVSZW1vdGVEZXZpY2VQZWVyVm1SZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIOCgZ2bV9yZWYYAiABKAkSFgoOZGV2aWNlX25vZGVfaWQYAyABKAkicAohUmVzb2x2ZVJlbW90ZURldmljZVBlZXJWbVJlc3BvbnNlEg0KBXZtX2lkGAEgASgJEhYKDnZtX2luc3RhbmNlX2lkGAIgASgJEhAKCHZtX293bmVyGAMgASgJEhIKCnZtX25vZGVfaWQYBCABKAki1AEKHFBlZXJMZWFzZVJlbW90ZURldmljZVJlcXVlc3QSNQoGY2FsbGVyGAEgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EjwKB3JlcXVlc3QYAiABKAsyKy53b3JrZm9ydC5uZXh1cy52MS5MZWFzZVJlbW90ZURldmljZVJlcXVlc3QSGgoSb2lkY19hdXRob3JpemF0aW9uGAMgASgJEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgEIAEoBCKCAgoiUGVlckV4dGVuZFJlbW90ZURldmljZUxlYXNlUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSQgoHcmVxdWVzdBgCIAEoCzIxLndvcmtmb3J0Lm5leHVzLnYxLkV4dGVuZFJlbW90ZURldmljZUxlYXNlUmVxdWVzdBIZChFleHBlY3RlZF9sZWFzZV9pZBgDIAEoCRIhChlleHBlY3RlZF9sZWFzZV9nZW5lcmF0aW9uGAQgASgEEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBCK4AQoeUGVlclVubGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIQCghsZWFzZV9pZBgCIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAMgASgEEg4KBnJlYXNvbhgEIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBSABKAQi4gIKI0NyZWF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSEQoJZGV2aWNlX2lkGAMgASgJEhMKC2RldmljZV9raW5kGAQgASgJEhUKDWRldmljZV9zZXJpYWwYBSABKAkSFAoMZGV2aWNlX293bmVyGAYgASgJEg0KBXZtX2lkGAcgASgJEhYKDnZtX2luc3RhbmNlX2lkGAggASgJEhYKDmRldmljZV9ub2RlX2lkGAkgASgJEhQKDGJyaWRnZV90b2tlbhgKIAEoCRISCgpleHBpcmVzX2F0GAsgASgJEjUKBmNhbGxlchgMIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIaChJyZWdpc3RyYXRpb25fZXBvY2gYDSABKAQizQEKJENyZWF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXNwb25zZRIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEg0KBXZtX2lkGAMgASgJEhYKDnZtX2luc3RhbmNlX2lkGAQgASgJEhAKCHZtX293bmVyGAUgASgJEhAKCGVuZHBvaW50GAYgASgJEhIKCmV4cGlyZXNfYXQYByABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAggASgEIs0BCiNVcGRhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVxdWVzdBIYChBsZWFzZV9nZW5lcmF0aW9uGAEgASgEEg0KBXZtX2lkGAIgASgJEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhIKCmV4cGlyZXNfYXQYBCABKAkSNQoGY2FsbGVyGAUgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBCKaAQokVXBkYXRlUmVtb3RlRGV2aWNlUGVlckJyaWRnZVJlc3BvbnNlEhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSFgoOdm1faW5zdGFuY2VfaWQYAyABKAkSEgoKZXhwaXJlc19hdBgEIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYBSABKAQikgEKI0RlbGV0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXF1ZXN0EhgKEGxlYXNlX2dlbmVyYXRpb24YASABKAQSDQoFdm1faWQYAiABKAkSFgoOdm1faW5zdGFuY2VfaWQYAyABKAkSDgoGcmVhc29uGAQgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBCK/AQojQ29uZmlybVJlbW90ZURldmljZVBlZXJMZWFzZVJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBIRCglkZXZpY2VfaWQYAiABKAkSDQoFdm1faWQYAyABKAkSFgoOdm1faW5zdGFuY2VfaWQYBCABKAkSEgoKdm1fbm9kZV9pZBgFIAEoCRIUCgxicmlkZ2VfdG9rZW4YBiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAcgASgEIp8BCiRDb25maXJtUmVtb3RlRGV2aWNlUGVlckxlYXNlUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEhIKCmV4cGlyZXNfYXQYAiABKAkSNwoFZXJyb3IYAyABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VQZWVyRXJyb3ISGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAQgASgEIqwBCidOb3RpZnlSZW1vdGVEZXZpY2VQZWVyTGVhc2VFbmRlZFJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBINCgV2bV9pZBgCIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRIUCgxicmlkZ2VfdG9rZW4YBCABKAkSDgoGcmVhc29uGAUgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBCLPAQohUmVtb3RlRGV2aWNlUGVlclN0cmVhbU9wZW5SZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSEQoJZGV2aWNlX2lkGAMgASgJEg0KBXZtX2lkGAQgASgJEhYKDnZtX2luc3RhbmNlX2lkGAUgASgJEhIKCnZtX25vZGVfaWQYBiABKAkSFAoMYnJpZGdlX3Rva2VuGAcgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgIIAEoBCJ8CiJSZW1vdGVEZXZpY2VQZWVyU3RyZWFtT3BlblJlc3BvbnNlEgoKAm9rGAEgASgIEhEKCXN0cmVhbV9pZBgCIAEoDRI3CgVlcnJvchgDIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvciJACiBSZW1vdGVEZXZpY2VQZWVyU3RyZWFtQ2xvc2VGcmFtZRIOCgZyZWFzb24YASABKAkSDAoEc2lkZRgCIAEoCSL5AQohQ2xhaW1SZW1vdGVEZXZpY2VPd25lcnNoaXBSZXF1ZXN0EhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhUKDW93bmVyX25vZGVfaWQYAyABKAkSEgoKc2Vzc2lvbl9pZBgEIAEoCRIbChNleHBlY3RlZF9wcmV2X2Vwb2NoGAUgASgEEhQKDGRldmljZV9vd25lchgGIAEoCRIMCgRraW5kGAcgASgJEg4KBnNlcmlhbBgIIAEoCRINCgVsYWJlbBgJIAEoCRIMCgRidXN5GAogASgIEhQKDGNvbm5lY3RlZF9hdBgLIAEoCSKhAQoiQ2xhaW1SZW1vdGVEZXZpY2VPd25lcnNoaXBSZXNwb25zZRISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYAyABKAQSGwoTcHJvamVjdGlvbl9yZXZpc2lvbhgEIAEoBBIbChNsaXZlbmVzc19leHBpcmVzX2F0GAUgASgJIrcBCiFSZW5ld1JlbW90ZURldmljZU93bmVyc2hpcFJlcXVlc3QSEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSFQoNb3duZXJfbm9kZV9pZBgDIAEoCRISCgpzZXNzaW9uX2lkGAQgASgJEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBBINCgVsYWJlbBgGIAEoCRIMCgRidXN5GAcgASgIIoQBCiJSZW5ld1JlbW90ZURldmljZU93bmVyc2hpcFJlc3BvbnNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgDIAEoBBIbChNsaXZlbmVzc19leHBpcmVzX2F0GAQgASgJIqwBCiNSZWxlYXNlUmVtb3RlRGV2aWNlT3duZXJzaGlwUmVxdWVzdBISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIVCg1vd25lcl9ub2RlX2lkGAMgASgJEhIKCnNlc3Npb25faWQYBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEg4KBnJlYXNvbhgGIAEoCSJ7CiRSZWxlYXNlUmVtb3RlRGV2aWNlT3duZXJzaGlwUmVzcG9uc2USEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEEhAKCHJlbGVhc2VkGAQgASgIIvoBCiZTeW5jUmVtb3RlRGV2aWNlTGVhc2VQcm9qZWN0aW9uUmVxdWVzdBISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIVCg1vd25lcl9ub2RlX2lkGAMgASgJEhIKCnNlc3Npb25faWQYBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEiQKHGV4cGVjdGVkX3Byb2plY3Rpb25fcmV2aXNpb24YBiABKAQSMwoFbGVhc2UYByABKAsyJC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VMZWFzZSKJAQonU3luY1JlbW90ZURldmljZUxlYXNlUHJvamVjdGlvblJlc3BvbnNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgDIAEoBBIbChNwcm9qZWN0aW9uX3JldmlzaW9uGAQgASgEImIKIVJlY29yZFJlbW90ZURldmljZUNvdmVyYWdlUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJEhIKCmN1dG92ZXJfaWQYAiABKAkSGAoQY292ZXJlZF9hdF9pbmRleBgDIAEoBCJjCiJSZWNvcmRSZW1vdGVEZXZpY2VDb3ZlcmFnZVJlc3BvbnNlEg8KB25vZGVfaWQYASABKAkSEgoKY3V0b3Zlcl9pZBgCIAEoCRIYChBjb3ZlcmVkX2F0X2luZGV4GAMgASgEKvgGChlSZW1vdGVEZXZpY2VQZWVyRXJyb3JDb2RlEi0KKVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1VOU1BFQ0lGSUVEEAASMwovUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVU5BVVRIT1JJWkVEX1BFRVIQARIrCidSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9GT1JCSURERU4QAhIyCi5SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9ERVZJQ0VfTk9UX0ZPVU5EEAMSLgoqUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVk1fTk9UX0ZPVU5EEAQSMgouUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfQU1CSUdVT1VTX0RFVklDRRAFEjAKLFJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0FMUkVBRFlfTEVBU0VEEAYSMQotUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfTEVBU0VfTk9UX0ZPVU5EEAcSMgouUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfU1RBTEVfR0VORVJBVElPThAIEjYKMlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1ZNX0lOU1RBTkNFX01JU01BVENIEAkSLworUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfSU5WQUxJRF9UT0tFThAKEikKJVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0VYUElSRUQQCxIsCihSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9WQUxJREFUSU9OEAwSLQopUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVU5BVkFJTEFCTEUQDRI6CjZSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9TVEFMRV9SRUdJU1RSQVRJT05fRVBPQ0gQDhIvCitSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9BTFJFQURZX09XTkVEEA8SOwo3UkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfU1RBTEVfUFJPSkVDVElPTl9SRVZJU0lPThAQQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_workfort_nexus_v1_vm_api]);
+  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3BlZXIucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIuYBChVSZW1vdGVEZXZpY2VQZWVyRXJyb3ISOgoEY29kZRgBIAEoDjIsLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIRCglkZXZpY2VfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgFIAEoBBINCgV2bV9pZBgGIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgHIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYCCABKAQijAEKElBlZXJDYWxsZXJJZGVudGl0eRIPCgdzdWJqZWN0GAEgASgJEhMKC2F1dGhfbWV0aG9kGAIgASgJEg0KBWVtYWlsGAMgASgJEg4KBmdyb3VwcxgEIAMoCRIWCg5vcmlnaW5fbm9kZV9pZBgFIAEoCRIZChFjcmVkZW50aWFsX3Njb3BlcxgGIAMoCSKPAQoeUXVlcnlMb2NhbFJlbW90ZURldmljZXNSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIRCglkZXZpY2VfaWQYAiABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEIrcBChdMb2NhbFJlbW90ZURldmljZVJlY29yZBIvCgZkZXZpY2UYASABKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USFQoNb3duZXJfbm9kZV9pZBgCIAEoCRIXCg9hY3RpdmVfbGVhc2VfaWQYAyABKAkSHwoXYWN0aXZlX2xlYXNlX2dlbmVyYXRpb24YBCABKAQSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEIm8KH1F1ZXJ5TG9jYWxSZW1vdGVEZXZpY2VzUmVzcG9uc2USDwoHbm9kZV9pZBgBIAEoCRI7CgdkZXZpY2VzGAIgAygLMioud29ya2ZvcnQubmV4dXMudjEuTG9jYWxSZW1vdGVEZXZpY2VSZWNvcmQigQEKIFJlc29sdmVSZW1vdGVEZXZpY2VQZWVyVm1SZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIOCgZ2bV9yZWYYAiABKAkSFgoOZGV2aWNlX25vZGVfaWQYAyABKAkicAohUmVzb2x2ZVJlbW90ZURldmljZVBlZXJWbVJlc3BvbnNlEg0KBXZtX2lkGAEgASgJEhYKDnZtX2luc3RhbmNlX2lkGAIgASgJEhAKCHZtX293bmVyGAMgASgJEhIKCnZtX25vZGVfaWQYBCABKAkiOwoSUGVlckF0dGFjaFZNVGFyZ2V0Eg0KBXZtX2lkGAEgASgJEhYKDnZtX2luc3RhbmNlX2lkGAIgASgJIjkKE1BlZXJBdHRhY2hKb2JUYXJnZXQSDgoGam9iX2lkGAEgASgJEhIKCmF0dGVtcHRfaWQYAiABKAkijgEKFlBlZXJSZW1vdGVEZXZpY2VUYXJnZXQSMwoCdm0YASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQXR0YWNoVk1UYXJnZXRIABI1CgNqb2IYAiABKAsyJi53b3JrZm9ydC5uZXh1cy52MS5QZWVyQXR0YWNoSm9iVGFyZ2V0SABCCAoGdGFyZ2V0ItUCCh1QZWVyQXR0YWNoUmVtb3RlRGV2aWNlUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSGAoQd29ya2VyX3ByaW5jaXBhbBgCIAEoCRIWCg5leHBlY3RlZF9vd25lchgDIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBCABKAQSFQoNZXhwZWN0ZWRfa2luZBgFIAEoCRIXCg9leHBlY3RlZF9zZXJpYWwYBiABKAkSFgoOdGFyZ2V0X25vZGVfaWQYByABKAkSOQoGdGFyZ2V0GAggASgLMikud29ya2ZvcnQubmV4dXMudjEuUGVlclJlbW90ZURldmljZVRhcmdldBIPCgd0dGxfc2VjGAkgASgDEhIKCnJlcXVlc3RfaWQYCiABKAkihQEKHlBlZXJBdHRhY2hSZW1vdGVEZXZpY2VSZXNwb25zZRIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEhEKCWRldmljZV9pZBgDIAEoCRIQCghlbmRwb2ludBgEIAEoCRISCgpleHBpcmVzX2F0GAUgASgJItQBChxQZWVyTGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRI8CgdyZXF1ZXN0GAIgASgLMisud29ya2ZvcnQubmV4dXMudjEuTGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0EhoKEm9pZGNfYXV0aG9yaXphdGlvbhgDIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBCABKAQiggIKIlBlZXJFeHRlbmRSZW1vdGVEZXZpY2VMZWFzZVJlcXVlc3QSNQoGY2FsbGVyGAEgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EkIKB3JlcXVlc3QYAiABKAsyMS53b3JrZm9ydC5uZXh1cy52MS5FeHRlbmRSZW1vdGVEZXZpY2VMZWFzZVJlcXVlc3QSGQoRZXhwZWN0ZWRfbGVhc2VfaWQYAyABKAkSIQoZZXhwZWN0ZWRfbGVhc2VfZ2VuZXJhdGlvbhgEIAEoBBIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBSABKAQiuAEKHlBlZXJVbmxlYXNlUmVtb3RlRGV2aWNlUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSEAoIbGVhc2VfaWQYAiABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgDIAEoBBIOCgZyZWFzb24YBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEIp0DCiNDcmVhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVxdWVzdBIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEhEKCWRldmljZV9pZBgDIAEoCRITCgtkZXZpY2Vfa2luZBgEIAEoCRIVCg1kZXZpY2Vfc2VyaWFsGAUgASgJEhQKDGRldmljZV9vd25lchgGIAEoCRINCgV2bV9pZBgHIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgIIAEoCRIWCg5kZXZpY2Vfbm9kZV9pZBgJIAEoCRIUCgxicmlkZ2VfdG9rZW4YCiABKAkSEgoKZXhwaXJlc19hdBgLIAEoCRI1CgZjYWxsZXIYDCABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGA0gASgEEjkKBnRhcmdldBgOIAEoCzIpLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJSZW1vdGVEZXZpY2VUYXJnZXQizQEKJENyZWF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXNwb25zZRIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEg0KBXZtX2lkGAMgASgJEhYKDnZtX2luc3RhbmNlX2lkGAQgASgJEhAKCHZtX293bmVyGAUgASgJEhAKCGVuZHBvaW50GAYgASgJEhIKCmV4cGlyZXNfYXQYByABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAggASgEIogCCiNVcGRhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVxdWVzdBIYChBsZWFzZV9nZW5lcmF0aW9uGAEgASgEEg0KBXZtX2lkGAIgASgJEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhIKCmV4cGlyZXNfYXQYBCABKAkSNQoGY2FsbGVyGAUgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBBI5CgZ0YXJnZXQYByABKAsyKS53b3JrZm9ydC5uZXh1cy52MS5QZWVyUmVtb3RlRGV2aWNlVGFyZ2V0IpoBCiRVcGRhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVzcG9uc2USEAoIbGVhc2VfaWQYASABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgCIAEoBBIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBCLNAQojRGVsZXRlUmVtb3RlRGV2aWNlUGVlckJyaWRnZVJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBINCgV2bV9pZBgCIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEjkKBnRhcmdldBgGIAEoCzIpLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJSZW1vdGVEZXZpY2VUYXJnZXQi+gEKI0NvbmZpcm1SZW1vdGVEZXZpY2VQZWVyTGVhc2VSZXF1ZXN0EhgKEGxlYXNlX2dlbmVyYXRpb24YASABKAQSEQoJZGV2aWNlX2lkGAIgASgJEg0KBXZtX2lkGAMgASgJEhYKDnZtX2luc3RhbmNlX2lkGAQgASgJEhIKCnZtX25vZGVfaWQYBSABKAkSFAoMYnJpZGdlX3Rva2VuGAYgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgHIAEoBBI5CgZ0YXJnZXQYCCABKAsyKS53b3JrZm9ydC5uZXh1cy52MS5QZWVyUmVtb3RlRGV2aWNlVGFyZ2V0Ip8BCiRDb25maXJtUmVtb3RlRGV2aWNlUGVlckxlYXNlUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEhIKCmV4cGlyZXNfYXQYAiABKAkSNwoFZXJyb3IYAyABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VQZWVyRXJyb3ISGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAQgASgEIucBCidOb3RpZnlSZW1vdGVEZXZpY2VQZWVyTGVhc2VFbmRlZFJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBINCgV2bV9pZBgCIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRIUCgxicmlkZ2VfdG9rZW4YBCABKAkSDgoGcmVhc29uGAUgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBBI5CgZ0YXJnZXQYByABKAsyKS53b3JrZm9ydC5uZXh1cy52MS5QZWVyUmVtb3RlRGV2aWNlVGFyZ2V0Is8BCiFSZW1vdGVEZXZpY2VQZWVyU3RyZWFtT3BlblJlcXVlc3QSEAoIbGVhc2VfaWQYASABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgCIAEoBBIRCglkZXZpY2VfaWQYAyABKAkSDQoFdm1faWQYBCABKAkSFgoOdm1faW5zdGFuY2VfaWQYBSABKAkSEgoKdm1fbm9kZV9pZBgGIAEoCRIUCgxicmlkZ2VfdG9rZW4YByABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAggASgEInwKIlJlbW90ZURldmljZVBlZXJTdHJlYW1PcGVuUmVzcG9uc2USCgoCb2sYASABKAgSEQoJc3RyZWFtX2lkGAIgASgNEjcKBWVycm9yGAMgASgLMigud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlUGVlckVycm9yIkAKIFJlbW90ZURldmljZVBlZXJTdHJlYW1DbG9zZUZyYW1lEg4KBnJlYXNvbhgBIAEoCRIMCgRzaWRlGAIgASgJIvkBCiFDbGFpbVJlbW90ZURldmljZU93bmVyc2hpcFJlcXVlc3QSEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSFQoNb3duZXJfbm9kZV9pZBgDIAEoCRISCgpzZXNzaW9uX2lkGAQgASgJEhsKE2V4cGVjdGVkX3ByZXZfZXBvY2gYBSABKAQSFAoMZGV2aWNlX293bmVyGAYgASgJEgwKBGtpbmQYByABKAkSDgoGc2VyaWFsGAggASgJEg0KBWxhYmVsGAkgASgJEgwKBGJ1c3kYCiABKAgSFAoMY29ubmVjdGVkX2F0GAsgASgJIqEBCiJDbGFpbVJlbW90ZURldmljZU93bmVyc2hpcFJlc3BvbnNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgDIAEoBBIbChNwcm9qZWN0aW9uX3JldmlzaW9uGAQgASgEEhsKE2xpdmVuZXNzX2V4cGlyZXNfYXQYBSABKAkitwEKIVJlbmV3UmVtb3RlRGV2aWNlT3duZXJzaGlwUmVxdWVzdBISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIVCg1vd25lcl9ub2RlX2lkGAMgASgJEhIKCnNlc3Npb25faWQYBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEg0KBWxhYmVsGAYgASgJEgwKBGJ1c3kYByABKAgihAEKIlJlbmV3UmVtb3RlRGV2aWNlT3duZXJzaGlwUmVzcG9uc2USEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEEhsKE2xpdmVuZXNzX2V4cGlyZXNfYXQYBCABKAkirAEKI1JlbGVhc2VSZW1vdGVEZXZpY2VPd25lcnNoaXBSZXF1ZXN0EhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhUKDW93bmVyX25vZGVfaWQYAyABKAkSEgoKc2Vzc2lvbl9pZBgEIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBSABKAQSDgoGcmVhc29uGAYgASgJInsKJFJlbGVhc2VSZW1vdGVEZXZpY2VPd25lcnNoaXBSZXNwb25zZRISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYAyABKAQSEAoIcmVsZWFzZWQYBCABKAgi+gEKJlN5bmNSZW1vdGVEZXZpY2VMZWFzZVByb2plY3Rpb25SZXF1ZXN0EhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhUKDW93bmVyX25vZGVfaWQYAyABKAkSEgoKc2Vzc2lvbl9pZBgEIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBSABKAQSJAocZXhwZWN0ZWRfcHJvamVjdGlvbl9yZXZpc2lvbhgGIAEoBBIzCgVsZWFzZRgHIAEoCzIkLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZUxlYXNlIokBCidTeW5jUmVtb3RlRGV2aWNlTGVhc2VQcm9qZWN0aW9uUmVzcG9uc2USEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEEhsKE3Byb2plY3Rpb25fcmV2aXNpb24YBCABKAQiYgohUmVjb3JkUmVtb3RlRGV2aWNlQ292ZXJhZ2VSZXF1ZXN0Eg8KB25vZGVfaWQYASABKAkSEgoKY3V0b3Zlcl9pZBgCIAEoCRIYChBjb3ZlcmVkX2F0X2luZGV4GAMgASgEImMKIlJlY29yZFJlbW90ZURldmljZUNvdmVyYWdlUmVzcG9uc2USDwoHbm9kZV9pZBgBIAEoCRISCgpjdXRvdmVyX2lkGAIgASgJEhgKEGNvdmVyZWRfYXRfaW5kZXgYAyABKAQqrwcKGVJlbW90ZURldmljZVBlZXJFcnJvckNvZGUSLQopUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIzCi9SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9VTkFVVEhPUklaRURfUEVFUhABEisKJ1JFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0ZPUkJJRERFThACEjIKLlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0RFVklDRV9OT1RfRk9VTkQQAxIuCipSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9WTV9OT1RfRk9VTkQQBBIyCi5SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9BTUJJR1VPVVNfREVWSUNFEAUSMAosUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfQUxSRUFEWV9MRUFTRUQQBhIxCi1SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9MRUFTRV9OT1RfRk9VTkQQBxIyCi5SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9TVEFMRV9HRU5FUkFUSU9OEAgSNgoyUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVk1fSU5TVEFOQ0VfTUlTTUFUQ0gQCRIvCitSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9JTlZBTElEX1RPS0VOEAoSKQolUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfRVhQSVJFRBALEiwKKFJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1ZBTElEQVRJT04QDBItCilSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9VTkFWQUlMQUJMRRANEjoKNlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1NUQUxFX1JFR0lTVFJBVElPTl9FUE9DSBAOEi8KK1JFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0FMUkVBRFlfT1dORUQQDxI7CjdSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9TVEFMRV9QUk9KRUNUSU9OX1JFVklTSU9OEBASNQoxUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfUkVRVUVTVF9JRF9DT05GTElDVBARQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_workfort_nexus_v1_vm_api]);
 
 /**
  * Structured error returned by internal peer remote-device HTTP routes and
@@ -110,7 +110,8 @@ export type PeerCallerIdentity = Message<"workfort.nexus.v1.PeerCallerIdentity">
 
   /**
    * Cluster node ID of the ingress peer (origin C) that authenticated this
-   * caller. Verified against the transport peer identity at Node A.
+   * caller. Verified against the transport peer identity at Node A, except on
+   * /{id}/attach, where target_node_id is.
    *
    * @generated from field: string origin_node_id = 5;
    */
@@ -308,7 +309,250 @@ export const ResolveRemoteDevicePeerVmResponseSchema: GenMessage<ResolveRemoteDe
   messageDesc(file_workfort_nexus_v1_remote_device_peer, 6);
 
 /**
+ * One run of a VM as a lease target. Both fields are required.
+ *
+ * @generated from message workfort.nexus.v1.PeerAttachVMTarget
+ */
+export type PeerAttachVMTarget = Message<"workfort.nexus.v1.PeerAttachVMTarget"> & {
+  /**
+   * @generated from field: string vm_id = 1;
+   */
+  vmId: string;
+
+  /**
+   * Changes on every VM start, restart and recreate.
+   *
+   * @generated from field: string vm_instance_id = 2;
+   */
+  vmInstanceId: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.PeerAttachVMTarget.
+ * Use `create(PeerAttachVMTargetSchema)` to create a new message.
+ */
+export const PeerAttachVMTargetSchema: GenMessage<PeerAttachVMTarget> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 7);
+
+/**
+ * One execution of a job as a lease target. Both fields are required: job_id alone
+ * would also match a later execution of the job.
+ *
+ * @generated from message workfort.nexus.v1.PeerAttachJobTarget
+ */
+export type PeerAttachJobTarget = Message<"workfort.nexus.v1.PeerAttachJobTarget"> & {
+  /**
+   * @generated from field: string job_id = 1;
+   */
+  jobId: string;
+
+  /**
+   * @generated from field: string attempt_id = 2;
+   */
+  attemptId: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.PeerAttachJobTarget.
+ * Use `create(PeerAttachJobTargetSchema)` to create a new message.
+ */
+export const PeerAttachJobTargetSchema: GenMessage<PeerAttachJobTarget> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 8);
+
+/**
+ * What a lease is bound to: exactly one VM run or one job attempt. Without a
+ * target it is invalid. It never carries a network address; see "Lease target"
+ * above.
+ *
+ * @generated from message workfort.nexus.v1.PeerRemoteDeviceTarget
+ */
+export type PeerRemoteDeviceTarget = Message<"workfort.nexus.v1.PeerRemoteDeviceTarget"> & {
+  /**
+   * @generated from oneof workfort.nexus.v1.PeerRemoteDeviceTarget.target
+   */
+  target: {
+    /**
+     * @generated from field: workfort.nexus.v1.PeerAttachVMTarget vm = 1;
+     */
+    value: PeerAttachVMTarget;
+    case: "vm";
+  } | {
+    /**
+     * @generated from field: workfort.nexus.v1.PeerAttachJobTarget job = 2;
+     */
+    value: PeerAttachJobTarget;
+    case: "job";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message workfort.nexus.v1.PeerRemoteDeviceTarget.
+ * Use `create(PeerRemoteDeviceTargetSchema)` to create a new message.
+ */
+export const PeerRemoteDeviceTargetSchema: GenMessage<PeerRemoteDeviceTarget> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 9);
+
+/**
+ * Body of POST /v1/peer/remote-devices/{id}/attach (VM Node B -> Device Node A).
+ * Leases the device to a VM or job that Node B is creating. See "Attach" above.
+ *
+ * Authorization. Node A always checks device:use in Hive for worker_principal on
+ * expected_owner's device, also when caller owns the device: owning it is never a
+ * bypass here. When worker_principal is not caller.subject, caller also needs
+ * explicit authority to act for that worker; the caller's own device:use does not
+ * give it. Either failure is 403 FORBIDDEN. Nexus applies the same rules when Node A
+ * and Node B are the same node and no peer call is made.
+ *
+ * Atomic checks. In one step with taking the lease, Node A compares the device with
+ * expected_owner, expected_registration_epoch, expected_kind and expected_serial.
+ * Another epoch is 409 STALE_REGISTRATION_EPOCH; another owner, kind or serial is
+ * 404 DEVICE_NOT_FOUND.
+ *
+ * Idempotency. Node A durably binds request_id to (transport peer, caller,
+ * worker_principal, target, device ID, expected_registration_epoch) before it sends
+ * the bridge create, and keeps it after the lease has ended:
+ *   - The same request_id with the same inputs returns the original lease while it is
+ *     active, with its current expiry. ttl_sec has no effect then.
+ *   - With other inputs it is 409 REQUEST_ID_CONFLICT.
+ *   - Once the lease was released or has expired, or its reservation was cancelled,
+ *     it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
+ *   - While the reservation is still pending, Node A waits for its outcome or answers
+ *     503 UNAVAILABLE. It never makes a second reservation.
+ * When an answer is lost, its outcome is unknown. Node B then repeats the call with
+ * the same request_id, never with a new one.
+ *
+ * @generated from message workfort.nexus.v1.PeerAttachRemoteDeviceRequest
+ */
+export type PeerAttachRemoteDeviceRequest = Message<"workfort.nexus.v1.PeerAttachRemoteDeviceRequest"> & {
+  /**
+   * Authenticated caller that asked for the VM or job. Kept apart from
+   * worker_principal.
+   *
+   * @generated from field: workfort.nexus.v1.PeerCallerIdentity caller = 1;
+   */
+  caller?: PeerCallerIdentity | undefined;
+
+  /**
+   * Required. Validated principal that the VM or job runs as.
+   *
+   * @generated from field: string worker_principal = 2;
+   */
+  workerPrincipal: string;
+
+  /**
+   * Required. The device's owner as Node B resolved it.
+   *
+   * @generated from field: string expected_owner = 3;
+   */
+  expectedOwner: string;
+
+  /**
+   * Registration epoch from Node B's quorum read. Required non-zero after the
+   * cutover.
+   *
+   * @generated from field: uint64 expected_registration_epoch = 4;
+   */
+  expectedRegistrationEpoch: bigint;
+
+  /**
+   * Required. Kind of the selector.
+   *
+   * @generated from field: string expected_kind = 5;
+   */
+  expectedKind: string;
+
+  /**
+   * Serial of the selector; empty when the selector names none.
+   *
+   * @generated from field: string expected_serial = 6;
+   */
+  expectedSerial: string;
+
+  /**
+   * Required. Node B's cluster node ID, verified against the transport peer cert.
+   *
+   * @generated from field: string target_node_id = 7;
+   */
+  targetNodeId: string;
+
+  /**
+   * Required. The target that Node B has prepared.
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 8;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
+
+  /**
+   * Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
+   * LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION.
+   *
+   * @generated from field: int64 ttl_sec = 9;
+   */
+  ttlSec: bigint;
+
+  /**
+   * Required. Stable ID of this one device attachment within the VM run or job
+   * attempt; another device of the same target has another one.
+   *
+   * @generated from field: string request_id = 10;
+   */
+  requestId: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.PeerAttachRemoteDeviceRequest.
+ * Use `create(PeerAttachRemoteDeviceRequestSchema)` to create a new message.
+ */
+export const PeerAttachRemoteDeviceRequestSchema: GenMessage<PeerAttachRemoteDeviceRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 10);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/{id}/attach.
+ *
+ * @generated from message workfort.nexus.v1.PeerAttachRemoteDeviceResponse
+ */
+export type PeerAttachRemoteDeviceResponse = Message<"workfort.nexus.v1.PeerAttachRemoteDeviceResponse"> & {
+  /**
+   * @generated from field: string lease_id = 1;
+   */
+  leaseId: string;
+
+  /**
+   * @generated from field: uint64 lease_generation = 2;
+   */
+  leaseGeneration: bigint;
+
+  /**
+   * @generated from field: string device_id = 3;
+   */
+  deviceId: string;
+
+  /**
+   * Listener address on Node B, as Node B answered it to the bridge create.
+   *
+   * @generated from field: string endpoint = 4;
+   */
+  endpoint: string;
+
+  /**
+   * RFC 3339 UTC.
+   *
+   * @generated from field: string expires_at = 5;
+   */
+  expiresAt: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.PeerAttachRemoteDeviceResponse.
+ * Use `create(PeerAttachRemoteDeviceResponseSchema)` to create a new message.
+ */
+export const PeerAttachRemoteDeviceResponseSchema: GenMessage<PeerAttachRemoteDeviceResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 11);
+
+/**
  * Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
+ * Only for lending a device to a VM that already runs; the attach of a VM or job
+ * that is being created is /{id}/attach.
  *
  * @generated from message workfort.nexus.v1.PeerLeaseRemoteDeviceRequest
  */
@@ -347,7 +591,7 @@ export type PeerLeaseRemoteDeviceRequest = Message<"workfort.nexus.v1.PeerLeaseR
  * Use `create(PeerLeaseRemoteDeviceRequestSchema)` to create a new message.
  */
 export const PeerLeaseRemoteDeviceRequestSchema: GenMessage<PeerLeaseRemoteDeviceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 7);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 12);
 
 /**
  * Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -393,7 +637,7 @@ export type PeerExtendRemoteDeviceLeaseRequest = Message<"workfort.nexus.v1.Peer
  * Use `create(PeerExtendRemoteDeviceLeaseRequestSchema)` to create a new message.
  */
 export const PeerExtendRemoteDeviceLeaseRequestSchema: GenMessage<PeerExtendRemoteDeviceLeaseRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 8);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 13);
 
 /**
  * Body of DELETE /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -439,7 +683,7 @@ export type PeerUnleaseRemoteDeviceRequest = Message<"workfort.nexus.v1.PeerUnle
  * Use `create(PeerUnleaseRemoteDeviceRequestSchema)` to create a new message.
  */
 export const PeerUnleaseRemoteDeviceRequestSchema: GenMessage<PeerUnleaseRemoteDeviceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 9);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 14);
 
 /**
  * Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
@@ -540,6 +784,14 @@ export type CreateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Cre
    * @generated from field: uint64 registration_epoch = 13;
    */
   registrationEpoch: bigint;
+
+  /**
+   * VM run or job attempt of a lease made with /{id}/attach. Set either this or
+   * vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 14;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
 };
 
 /**
@@ -547,10 +799,11 @@ export type CreateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Cre
  * Use `create(CreateRemoteDevicePeerBridgeRequestSchema)` to create a new message.
  */
 export const CreateRemoteDevicePeerBridgeRequestSchema: GenMessage<CreateRemoteDevicePeerBridgeRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 10);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 15);
 
 /**
- * Answer of POST /v1/peer/remote-devices/bridges.
+ * Answer of POST /v1/peer/remote-devices/bridges. For a job target vm_id,
+ * vm_instance_id and vm_owner are empty.
  *
  * @generated from message workfort.nexus.v1.CreateRemoteDevicePeerBridgeResponse
  */
@@ -607,7 +860,7 @@ export type CreateRemoteDevicePeerBridgeResponse = Message<"workfort.nexus.v1.Cr
  * Use `create(CreateRemoteDevicePeerBridgeResponseSchema)` to create a new message.
  */
 export const CreateRemoteDevicePeerBridgeResponseSchema: GenMessage<CreateRemoteDevicePeerBridgeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 11);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 16);
 
 /**
  * Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
@@ -653,6 +906,14 @@ export type UpdateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Upd
    * @generated from field: uint64 registration_epoch = 6;
    */
   registrationEpoch: bigint;
+
+  /**
+   * VM run or job attempt of a lease made with /{id}/attach. Set either this or
+   * vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 7;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
 };
 
 /**
@@ -660,7 +921,7 @@ export type UpdateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Upd
  * Use `create(UpdateRemoteDevicePeerBridgeRequestSchema)` to create a new message.
  */
 export const UpdateRemoteDevicePeerBridgeRequestSchema: GenMessage<UpdateRemoteDevicePeerBridgeRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 12);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 17);
 
 /**
  * Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
@@ -701,7 +962,7 @@ export type UpdateRemoteDevicePeerBridgeResponse = Message<"workfort.nexus.v1.Up
  * Use `create(UpdateRemoteDevicePeerBridgeResponseSchema)` to create a new message.
  */
 export const UpdateRemoteDevicePeerBridgeResponseSchema: GenMessage<UpdateRemoteDevicePeerBridgeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 13);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 18);
 
 /**
  * Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
@@ -742,6 +1003,14 @@ export type DeleteRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Del
    * @generated from field: uint64 registration_epoch = 5;
    */
   registrationEpoch: bigint;
+
+  /**
+   * VM run or job attempt of a lease made with /{id}/attach. Set either this or
+   * vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 6;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
 };
 
 /**
@@ -749,7 +1018,7 @@ export type DeleteRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Del
  * Use `create(DeleteRemoteDevicePeerBridgeRequestSchema)` to create a new message.
  */
 export const DeleteRemoteDevicePeerBridgeRequestSchema: GenMessage<DeleteRemoteDevicePeerBridgeRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 14);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 19);
 
 /**
  * Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
@@ -798,6 +1067,14 @@ export type ConfirmRemoteDevicePeerLeaseRequest = Message<"workfort.nexus.v1.Con
    * @generated from field: uint64 registration_epoch = 7;
    */
   registrationEpoch: bigint;
+
+  /**
+   * VM run or job attempt of a lease made with /{id}/attach. Set either this or
+   * vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 8;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
 };
 
 /**
@@ -805,7 +1082,7 @@ export type ConfirmRemoteDevicePeerLeaseRequest = Message<"workfort.nexus.v1.Con
  * Use `create(ConfirmRemoteDevicePeerLeaseRequestSchema)` to create a new message.
  */
 export const ConfirmRemoteDevicePeerLeaseRequestSchema: GenMessage<ConfirmRemoteDevicePeerLeaseRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 15);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 20);
 
 /**
  * Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
@@ -848,7 +1125,7 @@ export type ConfirmRemoteDevicePeerLeaseResponse = Message<"workfort.nexus.v1.Co
  * Use `create(ConfirmRemoteDevicePeerLeaseResponseSchema)` to create a new message.
  */
 export const ConfirmRemoteDevicePeerLeaseResponseSchema: GenMessage<ConfirmRemoteDevicePeerLeaseResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 16);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 21);
 
 /**
  * Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
@@ -890,6 +1167,14 @@ export type NotifyRemoteDevicePeerLeaseEndedRequest = Message<"workfort.nexus.v1
    * @generated from field: uint64 registration_epoch = 6;
    */
   registrationEpoch: bigint;
+
+  /**
+   * VM run or job attempt of a lease made with /{id}/attach. Set either this or
+   * vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
+   *
+   * @generated from field: workfort.nexus.v1.PeerRemoteDeviceTarget target = 7;
+   */
+  target?: PeerRemoteDeviceTarget | undefined;
 };
 
 /**
@@ -897,13 +1182,15 @@ export type NotifyRemoteDevicePeerLeaseEndedRequest = Message<"workfort.nexus.v1
  * Use `create(NotifyRemoteDevicePeerLeaseEndedRequestSchema)` to create a new message.
  */
 export const NotifyRemoteDevicePeerLeaseEndedRequestSchema: GenMessage<NotifyRemoteDevicePeerLeaseEndedRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 17);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 22);
 
 /**
  * First JSON text frame sent by Node B on WebSocket
  * GET /v1/peer/remote-devices/leases/{lease_id}/stream.
  * Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
- * is still pending.
+ * is still pending. For a VM target vm_id and vm_instance_id are those of the
+ * target; for a job target they are empty, and lease_id, lease_generation and
+ * registration_epoch identify the attempt, because a lease has only one.
  *
  * @generated from message workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest
  */
@@ -958,7 +1245,7 @@ export type RemoteDevicePeerStreamOpenRequest = Message<"workfort.nexus.v1.Remot
  * Use `create(RemoteDevicePeerStreamOpenRequestSchema)` to create a new message.
  */
 export const RemoteDevicePeerStreamOpenRequestSchema: GenMessage<RemoteDevicePeerStreamOpenRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 18);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 23);
 
 /**
  * Reply JSON text frame sent by Node A on WebSocket
@@ -991,7 +1278,7 @@ export type RemoteDevicePeerStreamOpenResponse = Message<"workfort.nexus.v1.Remo
  * Use `create(RemoteDevicePeerStreamOpenResponseSchema)` to create a new message.
  */
 export const RemoteDevicePeerStreamOpenResponseSchema: GenMessage<RemoteDevicePeerStreamOpenResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 19);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 24);
 
 /**
  * Optional JSON text frame sent by either peer before closing a bridged stream.
@@ -1017,7 +1304,7 @@ export type RemoteDevicePeerStreamCloseFrame = Message<"workfort.nexus.v1.Remote
  * Use `create(RemoteDevicePeerStreamCloseFrameSchema)` to create a new message.
  */
 export const RemoteDevicePeerStreamCloseFrameSchema: GenMessage<RemoteDevicePeerStreamCloseFrame> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 20);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 25);
 
 /**
  * Body of POST /v1/peer/remote-devices/ownership/claim (Node A -> Raft leader).
@@ -1113,7 +1400,7 @@ export type ClaimRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.Claim
  * Use `create(ClaimRemoteDeviceOwnershipRequestSchema)` to create a new message.
  */
 export const ClaimRemoteDeviceOwnershipRequestSchema: GenMessage<ClaimRemoteDeviceOwnershipRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 21);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 26);
 
 /**
  * Answer of POST /v1/peer/remote-devices/ownership/claim.
@@ -1161,7 +1448,7 @@ export type ClaimRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.Clai
  * Use `create(ClaimRemoteDeviceOwnershipResponseSchema)` to create a new message.
  */
 export const ClaimRemoteDeviceOwnershipResponseSchema: GenMessage<ClaimRemoteDeviceOwnershipResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 22);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 27);
 
 /**
  * Body of POST /v1/peer/remote-devices/ownership/renew (Node A -> Raft leader).
@@ -1219,7 +1506,7 @@ export type RenewRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.Renew
  * Use `create(RenewRemoteDeviceOwnershipRequestSchema)` to create a new message.
  */
 export const RenewRemoteDeviceOwnershipRequestSchema: GenMessage<RenewRemoteDeviceOwnershipRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 23);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 28);
 
 /**
  * Answer of POST /v1/peer/remote-devices/ownership/renew.
@@ -1255,7 +1542,7 @@ export type RenewRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.Rene
  * Use `create(RenewRemoteDeviceOwnershipResponseSchema)` to create a new message.
  */
 export const RenewRemoteDeviceOwnershipResponseSchema: GenMessage<RenewRemoteDeviceOwnershipResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 24);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 29);
 
 /**
  * Body of POST /v1/peer/remote-devices/ownership/release (Node A -> Raft leader).
@@ -1308,7 +1595,7 @@ export type ReleaseRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.Rel
  * Use `create(ReleaseRemoteDeviceOwnershipRequestSchema)` to create a new message.
  */
 export const ReleaseRemoteDeviceOwnershipRequestSchema: GenMessage<ReleaseRemoteDeviceOwnershipRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 25);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 30);
 
 /**
  * Answer of POST /v1/peer/remote-devices/ownership/release.
@@ -1346,7 +1633,7 @@ export type ReleaseRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.Re
  * Use `create(ReleaseRemoteDeviceOwnershipResponseSchema)` to create a new message.
  */
 export const ReleaseRemoteDeviceOwnershipResponseSchema: GenMessage<ReleaseRemoteDeviceOwnershipResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 26);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 31);
 
 /**
  * Body of POST /v1/peer/remote-devices/ownership/lease-projection
@@ -1408,7 +1695,7 @@ export type SyncRemoteDeviceLeaseProjectionRequest = Message<"workfort.nexus.v1.
  * Use `create(SyncRemoteDeviceLeaseProjectionRequestSchema)` to create a new message.
  */
 export const SyncRemoteDeviceLeaseProjectionRequestSchema: GenMessage<SyncRemoteDeviceLeaseProjectionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 27);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 32);
 
 /**
  * Answer of POST /v1/peer/remote-devices/ownership/lease-projection.
@@ -1444,7 +1731,7 @@ export type SyncRemoteDeviceLeaseProjectionResponse = Message<"workfort.nexus.v1
  * Use `create(SyncRemoteDeviceLeaseProjectionResponseSchema)` to create a new message.
  */
 export const SyncRemoteDeviceLeaseProjectionResponseSchema: GenMessage<SyncRemoteDeviceLeaseProjectionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 28);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 33);
 
 /**
  * Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
@@ -1486,7 +1773,7 @@ export type RecordRemoteDeviceCoverageRequest = Message<"workfort.nexus.v1.Recor
  * Use `create(RecordRemoteDeviceCoverageRequestSchema)` to create a new message.
  */
 export const RecordRemoteDeviceCoverageRequestSchema: GenMessage<RecordRemoteDeviceCoverageRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 29);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 34);
 
 /**
  * Answer of POST /v1/peer/remote-devices/ownership/coverage.
@@ -1515,7 +1802,7 @@ export type RecordRemoteDeviceCoverageResponse = Message<"workfort.nexus.v1.Reco
  * Use `create(RecordRemoteDeviceCoverageResponseSchema)` to create a new message.
  */
 export const RecordRemoteDeviceCoverageResponseSchema: GenMessage<RecordRemoteDeviceCoverageResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_remote_device_peer, 30);
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 35);
 
 /**
  * RemoteDevicePeerErrorCode says why a peer route refused a call.
@@ -1552,7 +1839,7 @@ export enum RemoteDevicePeerErrorCode {
   DEVICE_NOT_FOUND = 3,
 
   /**
-   * 404. No such live target VM.
+   * 404. No such live target VM, or no live reservation for the attach target.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND = 4;
    */
@@ -1589,7 +1876,8 @@ export enum RemoteDevicePeerErrorCode {
   STALE_GENERATION = 8,
 
   /**
-   * 409. The VM is not the run the lease is bound to.
+   * 409. The VM is not the run, or the job not the attempt, that the lease is bound
+   * to.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH = 9;
    */
@@ -1646,6 +1934,14 @@ export enum RemoteDevicePeerErrorCode {
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION = 16;
    */
   STALE_PROJECTION_REVISION = 16,
+
+  /**
+   * 409. The request_id of an attach was used with other inputs, or its lease or
+   * reservation has ended.
+   *
+   * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_REQUEST_ID_CONFLICT = 17;
+   */
+  REQUEST_ID_CONFLICT = 17,
 }
 
 /**

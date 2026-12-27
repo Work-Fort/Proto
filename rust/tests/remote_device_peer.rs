@@ -3,6 +3,8 @@
 use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_value};
 use workfort_proto::workfort::nexus::v1::{
+    peer_remote_device_target::Target, PeerAttachRemoteDeviceRequest,
+    PeerAttachRemoteDeviceResponse, PeerRemoteDeviceTarget,
     ClaimRemoteDeviceOwnershipRequest, ClaimRemoteDeviceOwnershipResponse, ClusterStateSnapshot,
     ConfirmRemoteDevicePeerLeaseRequest, ConfirmRemoteDevicePeerLeaseResponse,
     CreateRemoteDevicePeerBridgeRequest, CreateRemoteDevicePeerBridgeResponse,
@@ -56,6 +58,50 @@ fn leases() {
     assert_eq!(extend.expected_lease_generation, 7);
     let unlease: PeerUnleaseRemoteDeviceRequest = sample("unlease_request");
     assert_eq!(unlease.lease_generation, 7);
+}
+
+#[test]
+fn attach() {
+    let vm: PeerAttachRemoteDeviceRequest = sample("attach_request_vm");
+    let Some(Target::Vm(run)) = vm.target.unwrap().target else {
+        panic!("want a VM target");
+    };
+    assert_eq!(run.vm_instance_id, "run-1");
+    let job: PeerAttachRemoteDeviceRequest = sample("attach_request_job");
+    assert_ne!(job.worker_principal, job.caller.unwrap().subject);
+    assert_job(job.target);
+    let attached: PeerAttachRemoteDeviceResponse = sample("attach_response");
+    assert_eq!(attached.lease_generation, 7);
+    let conflict: RemoteDevicePeerError = sample("error_request_id_conflict");
+    assert_eq!(conflict.code(), RemoteDevicePeerErrorCode::RequestIdConflict);
+}
+
+fn assert_job(target: Option<PeerRemoteDeviceTarget>) {
+    let Some(Target::Job(job)) = target.unwrap().target else {
+        panic!("want a job target");
+    };
+    assert_eq!(job.attempt_id, "attempt-2");
+}
+
+#[test]
+fn bridges_of_a_job() {
+    let create: CreateRemoteDevicePeerBridgeRequest = sample("bridge_create_request_job");
+    assert!(create.vm_id.is_empty() && create.vm_instance_id.is_empty());
+    assert_job(create.target);
+    let update: UpdateRemoteDevicePeerBridgeRequest = sample("bridge_update_request_job");
+    assert_job(update.target);
+    let delete: DeleteRemoteDevicePeerBridgeRequest = sample("bridge_delete_request_job");
+    assert_job(delete.target);
+    let confirm: ConfirmRemoteDevicePeerLeaseRequest = sample("confirm_request_job");
+    assert_job(confirm.target);
+    let ended: NotifyRemoteDevicePeerLeaseEndedRequest = sample("lease_ended_request_job");
+    assert_job(ended.target);
+}
+
+#[test]
+fn target_is_a_vm_or_a_job() {
+    let both = r#"{"target":{"vm":{"vm_id":"vm-1"},"job":{"job_id":"job-1"}}}"#;
+    assert!(from_wire_json::<DeleteRemoteDevicePeerBridgeRequest>(both).is_err());
 }
 
 #[test]

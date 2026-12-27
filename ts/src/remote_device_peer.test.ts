@@ -12,6 +12,8 @@ import {
   CreateRemoteDevicePeerBridgeResponseSchema,
   DeleteRemoteDevicePeerBridgeRequestSchema,
   NotifyRemoteDevicePeerLeaseEndedRequestSchema,
+  PeerAttachRemoteDeviceRequestSchema,
+  PeerAttachRemoteDeviceResponseSchema,
   PeerExtendRemoteDeviceLeaseRequestSchema,
   PeerLeaseRemoteDeviceRequestSchema,
   PeerUnleaseRemoteDeviceRequestSchema,
@@ -63,6 +65,37 @@ describe("remote device peer messages", () => {
     expect(read(PeerLeaseRemoteDeviceRequestSchema, "lease_request").caller?.originNodeId).toBe("node-c");
     expect(read(PeerExtendRemoteDeviceLeaseRequestSchema, "extend_request").expectedLeaseGeneration).toBe(7n);
     expect(read(PeerUnleaseRemoteDeviceRequestSchema, "unlease_request").leaseGeneration).toBe(7n);
+  });
+
+  it("round-trips the attach of a VM and of a job", () => {
+    const vm = read(PeerAttachRemoteDeviceRequestSchema, "attach_request_vm");
+    expect(vm.target?.target).toMatchObject({ case: "vm", value: { vmId: "vm-1", vmInstanceId: "run-1" } });
+    const job = read(PeerAttachRemoteDeviceRequestSchema, "attach_request_job");
+    expect(job.target?.target).toMatchObject({ case: "job", value: { jobId: "job-1", attemptId: "attempt-2" } });
+    expect(job.workerPrincipal).not.toBe(job.caller?.subject);
+    expect(job.ttlSec).toBe(3600n);
+    expect(read(PeerAttachRemoteDeviceResponseSchema, "attach_response").leaseGeneration).toBe(7n);
+    expect(read(RemoteDevicePeerErrorSchema, "error_request_id_conflict").code).toBe(
+      RemoteDevicePeerErrorCode.REQUEST_ID_CONFLICT,
+    );
+  });
+
+  it("names an attached job by target only", () => {
+    for (const msg of [
+      read(CreateRemoteDevicePeerBridgeRequestSchema, "bridge_create_request_job"),
+      read(UpdateRemoteDevicePeerBridgeRequestSchema, "bridge_update_request_job"),
+      read(DeleteRemoteDevicePeerBridgeRequestSchema, "bridge_delete_request_job"),
+      read(ConfirmRemoteDevicePeerLeaseRequestSchema, "confirm_request_job"),
+      read(NotifyRemoteDevicePeerLeaseEndedRequestSchema, "lease_ended_request_job"),
+    ]) {
+      expect(msg.target?.target.case).toBe("job");
+      expect([msg.vmId, msg.vmInstanceId]).toEqual(["", ""]);
+    }
+  });
+
+  it("refuses a target with a VM and a job", () => {
+    const raw = '{"target":{"vm":{"vm_id":"vm-1"},"job":{"job_id":"job-1"}}}';
+    expect(() => fromWireJsonString(DeleteRemoteDevicePeerBridgeRequestSchema, raw)).toThrow();
   });
 
   it("round-trips VM resolution and bridges", () => {

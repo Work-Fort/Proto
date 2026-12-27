@@ -406,6 +406,15 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_ownership_lease_projection_response.json` | `workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse` (answer of `POST /v1/peer/remote-devices/ownership/lease-projection`) |
 | `nexus/v1/remote_device_peer_ownership_coverage_request.json` | `workfort.nexus.v1.RecordRemoteDeviceCoverageRequest` (body of `POST /v1/peer/remote-devices/ownership/coverage`) |
 | `nexus/v1/remote_device_peer_ownership_coverage_response.json` | `workfort.nexus.v1.RecordRemoteDeviceCoverageResponse` (answer of `POST /v1/peer/remote-devices/ownership/coverage`) |
+| `nexus/v1/remote_device_peer_attach_request_vm.json` | `workfort.nexus.v1.PeerAttachRemoteDeviceRequest` (body of `POST /v1/peer/remote-devices/{id}/attach`; a VM that runs as the caller, no serial and no `ttl_sec`) |
+| `nexus/v1/remote_device_peer_attach_request_job.json` | `workfort.nexus.v1.PeerAttachRemoteDeviceRequest` (body of `POST /v1/peer/remote-devices/{id}/attach`; a job attempt that runs as another principal than the caller) |
+| `nexus/v1/remote_device_peer_attach_response.json` | `workfort.nexus.v1.PeerAttachRemoteDeviceResponse` (answer of `POST /v1/peer/remote-devices/{id}/attach`) |
+| `nexus/v1/remote_device_peer_bridge_create_request_job.json` | `workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest` (body of `POST /v1/peer/remote-devices/bridges`; attached job, `target` in place of `vm_id`) |
+| `nexus/v1/remote_device_peer_bridge_update_request_job.json` | `workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest` (body of `PATCH /v1/peer/remote-devices/bridges/{lease_id}`; attached job) |
+| `nexus/v1/remote_device_peer_bridge_delete_request_job.json` | `workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest` (body of `DELETE /v1/peer/remote-devices/bridges/{lease_id}`; attached job) |
+| `nexus/v1/remote_device_peer_confirm_request_job.json` | `workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest` (body of `POST /v1/peer/remote-devices/leases/{lease_id}/confirm`; attached job) |
+| `nexus/v1/remote_device_peer_lease_ended_request_job.json` | `workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest` (body of `DELETE /v1/peer/remote-devices/leases/{lease_id}`; attached job) |
+| `nexus/v1/remote_device_peer_error_request_id_conflict.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of `POST /v1/peer/remote-devices/{id}/attach`; the lease of that `request_id` has ended) |
 | `nexus/v1/cluster_state_snapshot_remote_devices.json` | `workfort.nexus.v1.ClusterStateSnapshot` (the nodes' own snapshot, not the answer of `GET /v1/cluster/state`; an owned device and a tombstone) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
