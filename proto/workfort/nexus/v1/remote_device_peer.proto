@@ -7,16 +7,16 @@ import "workfort/nexus/v1/vm_api.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
 
 // The internal contract between the nodes of one Nexus cluster for leasing a
-// remote device on one node to a VM on another. Only Nexus calls these routes;
-// clients use GET /v1/remote-devices and /v1/remote-devices/{id}/lease
-// (vm_api.proto), whose shapes do not change.
+// remote device on one node to a VM on another, and for recording which node owns
+// a device. Only Nexus calls these routes; clients use GET /v1/remote-devices and
+// /v1/remote-devices/{id}/lease (vm_api.proto), whose shapes do not change.
 //
 // Nodes: C (ingress) took the client's call, A (device node) holds the device's
-// tunnel and owns its lease, B (VM node) runs the VM. Any two may be the same
-// node, which then makes no peer call to itself.
+// tunnel and owns its lease, B (VM node) runs the VM, L is the Raft leader. Any
+// two may be the same node, which then makes no peer call to itself.
 //
 //   route under /v1/peer/remote-devices     from -> to  request -> answer
-//   POST   /query                           C -> any    QueryLocalRemoteDevicesRequest -> QueryLocalRemoteDevicesResponse
+//   POST   /query                           C -> A      QueryLocalRemoteDevicesRequest -> QueryLocalRemoteDevicesResponse
 //   POST   /{id}/lease                      C -> A      PeerLeaseRemoteDeviceRequest -> RemoteDeviceLease
 //   PATCH  /{id}/lease                      C -> A      PeerExtendRemoteDeviceLeaseRequest -> RemoteDeviceLease
 //   DELETE /{id}/lease                      C -> A      PeerUnleaseRemoteDeviceRequest -> 204
@@ -27,10 +27,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //   POST   /leases/{lease_id}/confirm       B -> A      ConfirmRemoteDevicePeerLeaseRequest -> ConfirmRemoteDevicePeerLeaseResponse
 //   DELETE /leases/{lease_id}               B -> A      NotifyRemoteDevicePeerLeaseEndedRequest -> 204
 //   GET    /leases/{lease_id}/stream        B -> A      WebSocket, see "Streams"
+//   POST   /ownership/claim                 A -> L      ClaimRemoteDeviceOwnershipRequest -> ClaimRemoteDeviceOwnershipResponse
+//   POST   /ownership/renew                 A -> L      RenewRemoteDeviceOwnershipRequest -> RenewRemoteDeviceOwnershipResponse
+//   POST   /ownership/release               A -> L      ReleaseRemoteDeviceOwnershipRequest -> ReleaseRemoteDeviceOwnershipResponse
+//   POST   /ownership/lease-projection      A -> L      SyncRemoteDeviceLeaseProjectionRequest -> SyncRemoteDeviceLeaseProjectionResponse
+//   POST   /ownership/coverage              node -> L   RecordRemoteDeviceCoverageRequest -> RecordRemoteDeviceCoverageResponse
+//
+// Before the cutover (see "Cutover") C sends /query to every peer, afterwards
+// only to the node that the device is registered to.
 //
 // Errors are a RemoteDevicePeerError. Bodies are ProtoJSON written with the
-// wire helpers, so a uint64 lease_generation is a JSON string and an error code
-// is its full enum value name. Times are RFC 3339, UTC.
+// wire helpers, so a uint64 such as lease_generation or registration_epoch is a
+// JSON string, a 0 is left out, and an error code is its full enum value name.
+// Times are RFC 3339, UTC.
 //
 // Transport trust. Every route takes only a cluster peer's certificate; OIDC
 // users, agent certificates and API keys get 403 UNAUTHORIZED_PEER. The
@@ -43,22 +52,61 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //     PATCH and DELETE /bridges/{lease_id} only from A, and A takes /confirm,
 //     /stream and DELETE /leases/{lease_id} only from B. Another cluster peer
 //     gets 403 UNAUTHORIZED_PEER.
+//   - Node -> L: owner_node_id must be the transport peer; on /ownership/coverage,
+//     which has no owner_node_id, node_id must be. A witness is refused. Both are
+//     403 UNAUTHORIZED_PEER.
 //
 // Single hop. A peer query answers from the node's own devices and is never
 // forwarded, so queries cannot loop.
 //
+// Ownership. The cluster records by quorum which node owns a device, one
+// ClusterRemoteDevice (cluster_api.proto) per device_key. device_key is derived
+// from the authenticated (device_owner, kind, serial), so it outlives tunnels and
+// device nodes. Ownership is exclusive:
+//   - Each tunnel gets a new session_id. A claims every device of the tunnel
+//     before it reports it as registered, and each claim raises the device's
+//     registration_epoch by one. A reconnect, also to the same node, is a new
+//     claim that needs the old session's release first.
+//   - Only the exact session and epoch may renew, release or change the lease
+//     projection. A released row stays as a tombstone, so a delayed call of an
+//     old session always fails.
+//   - liveness_expires_at is advisory. After it A stops serving the device and
+//     the public list leaves it out, but the row stays active: a timeout never
+//     lets another node claim the device.
+//   - A releases only after it verifiably stopped; see "Teardown". After a fault
+//     the device waits for that, or for proof that the old session is isolated.
+//     There is no call to force a release, so a node that is lost for good can
+//     strand its own devices indefinitely, and only those.
+//   - When the answer of an /ownership call is lost, its outcome is unknown. A
+//     then reads the row with a quorum read and compares session, epoch and
+//     revision. It neither rolls back nor repeats the call blindly.
+//
 // Fencing. Every lease has a lease_generation, strictly increasing per device
 // on A and kept across restarts of A, and is bound to one vm_instance_id, one
-// run of the VM. A call that names another generation or instance fails with
-// 409 and is never retried against, nor affects, the lease that replaced it.
+// run of the VM. It also belongs to one registration_epoch. The two counters are
+// separate: the epoch fences device nodes and tunnel sessions, the generation the
+// leases within them. A call that names another epoch, generation or instance
+// fails with 409 and is never retried against, nor affects, the lease that
+// replaced it.
+//
+// Cutover. Epochs count once every node knows them and the cluster has cut over,
+// which cannot be undone. First each node stops accepting devices without a claim,
+// drains or claims the devices of its older tunnels, and records that with
+// /ownership/coverage; the cluster cuts over only when all nodes have. From then
+// on registration_epoch or expected_registration_epoch is required in every call
+// that targets a device, lease or bridge: 0 is 400 VALIDATION, and one that is not
+// current is 409 STALE_REGISTRATION_EPOCH. Before the cutover 0 means that the
+// sender has no epoch.
 //
 // Bridge setup:
 //   1. A resolves the live VM on B (/resolve-vm).
 //   2. A durably advances its generation counter, pins vm_node_id (B) and
-//      records the pending reservation, all before it sends the create.
+//      records the pending reservation and the teardown it will owe B, all before
+//      it sends the create. A restarted A so knows every node it must clean up.
 //   3. A sends the create with the canonical vm_id and expected vm_instance_id.
-//   4. B checks both against the live VM and the generation against its durable
-//      high-water mark per (device_node_id, device_id).
+//   4. B checks both against the live VM, the epoch and generation against its
+//      durable high-water mark per (device_node_id, device_id), and that no
+//      DELETE has fenced this create; see "Teardown".
 //   5. B calls /confirm before every new bind, not only after a cold start. The
 //      high-water mark alone cannot rule out the delayed first delivery of a
 //      newer create that A has already cancelled. A confirms only that exact
@@ -72,6 +120,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // of that listener, also while the firewall admits other VMs. B removes the
 // listener and firewall rule by itself when the lease expires or the VM stops,
 // crashes or is deleted, whether or not it can reach A.
+//
+// A gives up a device only on proof that B stopped. That proof is the 204 of
+// DELETE /bridges/{lease_id}, which B gives only when all of this holds:
+//   - B handled the DELETE and any create of that lease one after the other,
+//     never at the same time.
+//   - B has durably fenced the lease, so that no late create can bind it, also
+//     when the DELETE came before the create. B may not know the device_id then,
+//     so it stores the refusal under what the DELETE itself says: the
+//     authenticated peer (device_node_id), the lease_id of the path,
+//     registration_epoch, lease_generation, vm_id and vm_instance_id. A create
+//     that matches it fails with 409 STALE_GENERATION. The fence so covers the
+//     exact (device_node_id, device_id, registration_epoch, lease_generation).
+//   - The listener and firewall rule are gone and every stream has ended, not
+//     only been told to.
+// The DELETE is idempotent: a repeated one gets 204 again. A 404, a 409, any other
+// error or no answer proves nothing. A then keeps the device and tries again. Only
+// a typed answer that proves the same would do, and none is defined.
+//
+// Before /ownership/release, A stops taking leases and streams, closes the tunnel
+// and waits for its streams to end, cancels its renewals, aborts pending creates
+// and has that proof for every active or pending bridge of the session.
 //
 // Streams. For each accepted socket B opens the /stream WebSocket. Its first
 // text frame is a RemoteDevicePeerStreamOpenRequest and A's answering text frame
@@ -93,11 +162,13 @@ enum RemoteDevicePeerErrorCode {
   REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND = 3;
   // 404. No such live target VM.
   REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND = 4;
-  // 409. More than one node, the local one included, claims the device.
+  // 409. More than one node, the local one included, claims the device. Only
+  // before the cutover to replicated ownership.
   REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE = 5;
   // 409. The device has another lease.
   REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_LEASED = 6;
-  // No lease or bridge with this lease_id.
+  // No lease or bridge with this lease_id. As the answer to a bridge DELETE it
+  // does not prove a teardown.
   REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND = 7;
   // 409. The lease_id or lease_generation is not the current one.
   REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION = 8;
@@ -107,11 +178,19 @@ enum RemoteDevicePeerErrorCode {
   REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN = 10;
   // The lease or pending reservation has expired.
   REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED = 11;
-  // The body is malformed or misses a required field.
+  // 400. The body is malformed or misses a required field; after the cutover also
+  // when a registration epoch is 0 in a call that targets a device, lease or
+  // bridge.
   REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION = 12;
-  // 503. A needed node did not answer, so ownership or state is unknown; the
-  // call fails closed.
+  // 503. A needed node did not answer, or the cluster has no quorum or this node
+  // is behind, so ownership or state is unknown; the call fails closed.
   REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE = 13;
+  // 409. The device's registration_epoch is no longer current.
+  REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH = 14;
+  // 409. Another active session already owns this device_key.
+  REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED = 15;
+  // 409. The lease projection revision no longer matches the current row.
+  REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION = 16;
 }
 
 // Structured error returned by internal peer remote-device HTTP routes and
@@ -124,6 +203,8 @@ message RemoteDevicePeerError {
   uint64 lease_generation = 5;
   string vm_id = 6;
   string vm_instance_id = 7;
+  // Registration epoch the error is about; 0 when it is about none.
+  uint64 registration_epoch = 8;
 }
 
 // Sanitized end-user or agent caller carried across a single peer hop after
@@ -156,6 +237,10 @@ message QueryLocalRemoteDevicesRequest {
   PeerCallerIdentity caller = 1;
   // Optional; when set, return only this locally connected device if visible.
   string device_id = 2;
+  // Optional; when non-zero, Node A verifies that its local active registration
+  // for device_id has this registration_epoch (409 STALE_REGISTRATION_EPOCH
+  // otherwise). Required after the cutover when device_id is set.
+  uint64 expected_registration_epoch = 3;
 }
 
 // One locally connected device visible to the caller, plus internal lease
@@ -167,6 +252,8 @@ message LocalRemoteDeviceRecord {
   string active_lease_id = 3;
   // Internal monotonic lease generation (0 when free or caller lacks access).
   uint64 active_lease_generation = 4;
+  // Internal quorum-assigned registration epoch (never exposed publicly).
+  uint64 registration_epoch = 5;
 }
 
 // Answer of POST /v1/peer/remote-devices/query.
@@ -201,6 +288,10 @@ message PeerLeaseRemoteDeviceRequest {
   // ingress -> device-node authorizer path for external Hive device:use checks.
   // Never stored, logged, or forwarded to VM host Node B.
   string oidc_authorization = 3;
+  // Registration epoch from the ingress node's quorum read. Node A compares it
+  // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+  // Required non-zero after the cutover.
+  uint64 expected_registration_epoch = 4;
 }
 
 // Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -212,6 +303,10 @@ message PeerExtendRemoteDeviceLeaseRequest {
   ExtendRemoteDeviceLeaseRequest request = 2;
   string expected_lease_id = 3;
   uint64 expected_lease_generation = 4;
+  // Registration epoch from the ingress node's quorum read. Node A compares it
+  // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+  // Required non-zero after the cutover.
+  uint64 expected_registration_epoch = 5;
 }
 
 // Body of DELETE /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -223,14 +318,19 @@ message PeerUnleaseRemoteDeviceRequest {
   string lease_id = 2;
   uint64 lease_generation = 3;
   string reason = 4;
+  // Registration epoch from the ingress node's quorum read. Node A compares it
+  // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+  // Required non-zero after the cutover.
+  uint64 expected_registration_epoch = 5;
 }
 
 // Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
 // Sends canonical vm_id and expected vm_instance_id from live resolution (never
 // a re-resolvable name alone). Duplicate create is idempotent ONLY for an
-// identical active live binding; stale create after teardown or restart is
-// rejected before binding (409 STALE_GENERATION or VM_INSTANCE_MISMATCH). Node B
-// calls /confirm before every new bind.
+// identical active live binding; stale create after teardown or restart, or one
+// that a DELETE overtook, is rejected before binding (409 STALE_GENERATION,
+// STALE_REGISTRATION_EPOCH or VM_INSTANCE_MISMATCH). Node B calls /confirm before
+// every new bind.
 message CreateRemoteDevicePeerBridgeRequest {
   string lease_id = 1;
   // Strictly monotonic non-zero generation for this device's leases on Node A.
@@ -257,6 +357,9 @@ message CreateRemoteDevicePeerBridgeRequest {
   // Sanitized caller (never carries bearer tokens) so Node B enforces live VM
   // authorization before binding.
   PeerCallerIdentity caller = 12;
+  // Registration epoch the lease belongs to. Node B fences the bridge with it and
+  // lease_generation together. Required non-zero after the cutover.
+  uint64 registration_epoch = 13;
 }
 
 // Answer of POST /v1/peer/remote-devices/bridges.
@@ -270,11 +373,14 @@ message CreateRemoteDevicePeerBridgeResponse {
   string endpoint = 6;
   // RFC 3339 UTC expiry confirmed by Node B.
   string expires_at = 7;
+  // Registration epoch of the request.
+  uint64 registration_epoch = 8;
 }
 
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
-// caller and verifies (lease_generation, vm_id, vm_instance_id) atomically.
+// caller and verifies (registration_epoch, lease_generation, vm_id,
+// vm_instance_id) atomically.
 message UpdateRemoteDevicePeerBridgeRequest {
   uint64 lease_generation = 1;
   string vm_id = 2;
@@ -283,6 +389,8 @@ message UpdateRemoteDevicePeerBridgeRequest {
   string expires_at = 4;
   // Sanitized caller for live VM authorization recheck on extension.
   PeerCallerIdentity caller = 5;
+  // Registration epoch the lease belongs to. Required non-zero after the cutover.
+  uint64 registration_epoch = 6;
 }
 
 // Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
@@ -291,22 +399,31 @@ message UpdateRemoteDevicePeerBridgeResponse {
   uint64 lease_generation = 2;
   string vm_instance_id = 3;
   string expires_at = 4;
+  // Registration epoch of the request.
+  uint64 registration_epoch = 5;
 }
 
 // Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
-// Pinned to stored device_node_id; delayed deletes with an older generation
-// or mismatched vm_instance_id are rejected and never tear down a replacement.
+// Pinned to stored device_node_id, or to the transport peer when Node B has not
+// seen the create. 204 No Content is the only proof of teardown: Node B
+// serializes this call with the create, durably fences the lease against a late
+// one, also when the DELETE arrives first, and waits for the streams to end before
+// it answers. A repeated call gets 204 again. 404 and 409 prove nothing, and Node A
+// then keeps ownership. See "Teardown" above. A delayed delete with an older
+// epoch or generation, or another vm_instance_id, never tears down a replacement.
 message DeleteRemoteDevicePeerBridgeRequest {
   uint64 lease_generation = 1;
   string vm_id = 2;
   string vm_instance_id = 3;
   string reason = 4;
+  // Registration epoch the lease belongs to. Required non-zero after the cutover.
+  uint64 registration_epoch = 5;
 }
 
 // Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
 // (Node B -> Node A). Called by Node B before EVERY new bind (not only on
 // cold start) to confirm Node A still holds an unexpired pending or active
-// reservation for this exact lease generation and VM instance (blocking
+// reservation for this exact epoch, lease generation and VM instance (blocking
 // delayed first delivery of a create A already cancelled). Pinned to the stored
 // vm_node_id. Node B does not bind when this call fails or gets no answer.
 message ConfirmRemoteDevicePeerLeaseRequest {
@@ -316,6 +433,8 @@ message ConfirmRemoteDevicePeerLeaseRequest {
   string vm_instance_id = 4;
   string vm_node_id = 5;
   string bridge_token = 6;
+  // Registration epoch the lease belongs to. Required non-zero after the cutover.
+  uint64 registration_epoch = 7;
 }
 
 // Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
@@ -327,17 +446,22 @@ message ConfirmRemoteDevicePeerLeaseResponse {
   string expires_at = 2;
   // Why active is false.
   RemoteDevicePeerError error = 3;
+  // Registration epoch of the request.
+  uint64 registration_epoch = 4;
 }
 
 // Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
 // fail-closed teardown notification on VM stop/crash/delete or local expiry).
-// Pinned to stored vm_node_id and fenced by generation + vm_instance_id + token.
+// Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
+// token.
 message NotifyRemoteDevicePeerLeaseEndedRequest {
   uint64 lease_generation = 1;
   string vm_id = 2;
   string vm_instance_id = 3;
   string bridge_token = 4;
   string reason = 5;
+  // Registration epoch the lease belongs to. Required non-zero after the cutover.
+  uint64 registration_epoch = 6;
 }
 
 // First JSON text frame sent by Node B on WebSocket
@@ -353,6 +477,8 @@ message RemoteDevicePeerStreamOpenRequest {
   // Node B's cluster node ID, verified against Node B's transport peer cert.
   string vm_node_id = 6;
   string bridge_token = 7;
+  // Registration epoch the lease belongs to. Required non-zero after the cutover.
+  uint64 registration_epoch = 8;
 }
 
 // Reply JSON text frame sent by Node A on WebSocket
@@ -370,4 +496,156 @@ message RemoteDevicePeerStreamCloseFrame {
   string reason = 1;
   // "tcp", "bridge", or "client".
   string side = 2;
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/claim (Node A -> Raft leader).
+// Registers a device to Node A for one tunnel session. A deterministic
+// compare-and-set: it succeeds only when device_key has no row or an inactive one
+// (active == false) AND expected_prev_epoch equals the epoch that row keeps (0
+// for a device_key that was never registered). An active row is 409
+// ALREADY_OWNED, also when its liveness has expired or it is Node A's own older
+// session; another epoch is 409 STALE_REGISTRATION_EPOCH.
+message ClaimRemoteDeviceOwnershipRequest {
+  // Canonical authenticated device identity derived from (device_owner, kind,
+  // serial).
+  string device_key = 1;
+  // Proposed stable device_id when never registered; ignored when a tombstone
+  // already has one.
+  string device_id = 2;
+  // Claiming node's cluster ID; the leader verifies that it equals the transport
+  // peer ID.
+  string owner_node_id = 3;
+  // Unique high-entropy ID minted for this live WebSocket tunnel session.
+  string session_id = 4;
+  // Must equal the current durable registration_epoch for device_key (0 if new).
+  uint64 expected_prev_epoch = 5;
+  // Subject that connected the device.
+  string device_owner = 6;
+  string kind = 7;
+  // Never empty.
+  string serial = 8;
+  string label = 9;
+  // See RemoteDevice.busy.
+  bool busy = 10;
+  // RFC 3339 UTC connection timestamp.
+  string connected_at = 11;
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/claim.
+message ClaimRemoteDeviceOwnershipResponse {
+  string device_key = 1;
+  // Authoritative stable device ID (preserved across reconnects for device_key).
+  string device_id = 2;
+  // The new epoch, expected_prev_epoch + 1.
+  uint64 registration_epoch = 3;
+  // Initial lease projection revision (always 0 on a fresh claim).
+  uint64 projection_revision = 4;
+  // RFC 3339 UTC advisory liveness expiry (stops local service and public display
+  // on expiry; never grants ownership takeover).
+  string liveness_expires_at = 5;
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/renew (Node A -> Raft leader).
+// Deterministic compare-and-set requiring the exact (device_key, device_id,
+// owner_node_id, session_id, expected_registration_epoch) and active == true, so
+// a renewal delayed past the release never revives the registration.
+message RenewRemoteDeviceOwnershipRequest {
+  string device_key = 1;
+  string device_id = 2;
+  // Verified against the transport peer ID.
+  string owner_node_id = 3;
+  string session_id = 4;
+  uint64 expected_registration_epoch = 5;
+  // Current label; replaces the stored one.
+  string label = 6;
+  // Current value of RemoteDevice.busy; replaces the stored one.
+  bool busy = 7;
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/renew.
+message RenewRemoteDeviceOwnershipResponse {
+  string device_key = 1;
+  string device_id = 2;
+  uint64 registration_epoch = 3;
+  // Updated RFC 3339 UTC advisory liveness expiry.
+  string liveness_expires_at = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/release (Node A -> Raft leader).
+// Proposed ONLY after verified local quiescence: admission stopped, tunnel and
+// all active streams closed and joined, renewals cancelled, pending creates
+// aborted, and the teardown of every active or pending VM host bridge
+// acknowledged with 204 (a bare 404 or 409 is no proof). Deterministic
+// compare-and-set on the exact session and epoch. The row stays as a tombstone.
+message ReleaseRemoteDeviceOwnershipRequest {
+  string device_key = 1;
+  string device_id = 2;
+  // Verified against the transport peer ID.
+  string owner_node_id = 3;
+  string session_id = 4;
+  uint64 expected_registration_epoch = 5;
+  // For people and logs. It is no evidence that Node A stopped.
+  string reason = 6;
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/release.
+message ReleaseRemoteDeviceOwnershipResponse {
+  string device_key = 1;
+  string device_id = 2;
+  // Epoch that was released; the next claim names it as expected_prev_epoch.
+  uint64 registration_epoch = 3;
+  // True once the release is committed. Otherwise Node A still owns the device.
+  bool released = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/lease-projection
+// (Node A -> Raft leader). Replicates the caller-safe public RemoteDeviceLease
+// (or clears it when lease is absent), fenced by BOTH the registration epoch and
+// session AND a compare-and-set on the monotonic per-epoch projection_revision,
+// so a delayed clear or extension can never overwrite a newer lease state (409
+// STALE_PROJECTION_REVISION).
+message SyncRemoteDeviceLeaseProjectionRequest {
+  string device_key = 1;
+  string device_id = 2;
+  // Verified against the transport peer ID.
+  string owner_node_id = 3;
+  string session_id = 4;
+  uint64 expected_registration_epoch = 5;
+  // Must equal the row's current projection_revision, which is 0 after a claim;
+  // the committed revision becomes +1, also when the lease is cleared.
+  uint64 expected_projection_revision = 6;
+  // Public caller-safe lease projection; absent clears the lease projection.
+  // Never carries bridge_token, lease_generation, or private peer metadata.
+  RemoteDeviceLease lease = 7;
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/lease-projection.
+message SyncRemoteDeviceLeaseProjectionResponse {
+  string device_key = 1;
+  string device_id = 2;
+  uint64 registration_epoch = 3;
+  // The committed revision, expected_projection_revision + 1.
+  uint64 projection_revision = 4;
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
+// Records that node_id has frozen unregistered admission (every new tunnel is
+// claimed before it is reported as registered) and drained or claimed all tunnels
+// from before cutover_id.
+message RecordRemoteDeviceCoverageRequest {
+  // The calling node; the leader verifies that it equals the transport peer ID
+  // (403 UNAUTHORIZED_PEER otherwise).
+  string node_id = 1;
+  // Cutover that the coverage counts for, and no other.
+  string cutover_id = 2;
+  // Raft index at which the node was covered; not below the index that began the
+  // cutover.
+  uint64 covered_at_index = 3;
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/coverage.
+message RecordRemoteDeviceCoverageResponse {
+  string node_id = 1;
+  string cutover_id = 2;
+  uint64 covered_at_index = 3;
 }

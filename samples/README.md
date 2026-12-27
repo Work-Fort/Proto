@@ -394,6 +394,19 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_error.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes) |
 | `nexus/v1/remote_device_endpoints_empty.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; the empty snapshot written before boot) |
 | `nexus/v1/remote_device_endpoints.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; two leases, the second without an expiry) |
+| `nexus/v1/remote_device_peer_error_stale_epoch.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes; the device was registered anew) |
+| `nexus/v1/remote_device_peer_ownership_claim_request.json` | `workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest` (body of `POST /v1/peer/remote-devices/ownership/claim`; claims a device after an older registration) |
+| `nexus/v1/remote_device_peer_ownership_claim_response.json` | `workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse` (answer of `POST /v1/peer/remote-devices/ownership/claim`; no `projection_revision`, it is 0) |
+| `nexus/v1/remote_device_peer_ownership_renew_request.json` | `workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest` (body of `POST /v1/peer/remote-devices/ownership/renew`) |
+| `nexus/v1/remote_device_peer_ownership_renew_response.json` | `workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse` (answer of `POST /v1/peer/remote-devices/ownership/renew`) |
+| `nexus/v1/remote_device_peer_ownership_release_request.json` | `workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest` (body of `POST /v1/peer/remote-devices/ownership/release`) |
+| `nexus/v1/remote_device_peer_ownership_release_response.json` | `workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse` (answer of `POST /v1/peer/remote-devices/ownership/release`) |
+| `nexus/v1/remote_device_peer_ownership_lease_projection_request.json` | `workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest` (body of `POST /v1/peer/remote-devices/ownership/lease-projection`; first lease after a claim, no `expected_projection_revision`) |
+| `nexus/v1/remote_device_peer_ownership_lease_projection_clear_request.json` | `workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest` (body of `POST /v1/peer/remote-devices/ownership/lease-projection`; the lease ended, no `lease`) |
+| `nexus/v1/remote_device_peer_ownership_lease_projection_response.json` | `workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse` (answer of `POST /v1/peer/remote-devices/ownership/lease-projection`) |
+| `nexus/v1/remote_device_peer_ownership_coverage_request.json` | `workfort.nexus.v1.RecordRemoteDeviceCoverageRequest` (body of `POST /v1/peer/remote-devices/ownership/coverage`) |
+| `nexus/v1/remote_device_peer_ownership_coverage_response.json` | `workfort.nexus.v1.RecordRemoteDeviceCoverageResponse` (answer of `POST /v1/peer/remote-devices/ownership/coverage`) |
+| `nexus/v1/cluster_state_snapshot_remote_devices.json` | `workfort.nexus.v1.ClusterStateSnapshot` (the nodes' own snapshot, not the answer of `GET /v1/cluster/state`; an owned device and a tombstone) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |

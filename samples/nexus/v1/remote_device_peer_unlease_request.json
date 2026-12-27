@@ -1,1 +1,1 @@
-{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"lease_id":"l1","lease_generation":"7","reason":"released"}
+{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"lease_id":"l1","lease_generation":"7","reason":"released","expected_registration_epoch":"3"}

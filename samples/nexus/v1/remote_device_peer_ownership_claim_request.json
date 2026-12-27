@@ -1,0 +1,1 @@
+{"device_key":"key-1","device_id":"rdev_1","owner_node_id":"node-a","session_id":"session-2","expected_prev_epoch":"2","device_owner":"u-1","kind":"adb","serial":"s1","label":"Test phone","busy":true,"connected_at":"2026-12-27T04:00:00Z"}

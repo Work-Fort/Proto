@@ -36,11 +36,13 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND RemoteDevicePeerErrorCode = 3
 	// 404. No such live target VM.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND RemoteDevicePeerErrorCode = 4
-	// 409. More than one node, the local one included, claims the device.
+	// 409. More than one node, the local one included, claims the device. Only
+	// before the cutover to replicated ownership.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE RemoteDevicePeerErrorCode = 5
 	// 409. The device has another lease.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_LEASED RemoteDevicePeerErrorCode = 6
-	// No lease or bridge with this lease_id.
+	// No lease or bridge with this lease_id. As the answer to a bridge DELETE it
+	// does not prove a teardown.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND RemoteDevicePeerErrorCode = 7
 	// 409. The lease_id or lease_generation is not the current one.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION RemoteDevicePeerErrorCode = 8
@@ -50,11 +52,19 @@ const (
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN RemoteDevicePeerErrorCode = 10
 	// The lease or pending reservation has expired.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED RemoteDevicePeerErrorCode = 11
-	// The body is malformed or misses a required field.
+	// 400. The body is malformed or misses a required field; after the cutover also
+	// when a registration epoch is 0 in a call that targets a device, lease or
+	// bridge.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION RemoteDevicePeerErrorCode = 12
-	// 503. A needed node did not answer, so ownership or state is unknown; the
-	// call fails closed.
+	// 503. A needed node did not answer, or the cluster has no quorum or this node
+	// is behind, so ownership or state is unknown; the call fails closed.
 	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE RemoteDevicePeerErrorCode = 13
+	// 409. The device's registration_epoch is no longer current.
+	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH RemoteDevicePeerErrorCode = 14
+	// 409. Another active session already owns this device_key.
+	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED RemoteDevicePeerErrorCode = 15
+	// 409. The lease projection revision no longer matches the current row.
+	RemoteDevicePeerErrorCode_REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION RemoteDevicePeerErrorCode = 16
 )
 
 // Enum value maps for RemoteDevicePeerErrorCode.
@@ -74,22 +84,28 @@ var (
 		11: "REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED",
 		12: "REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION",
 		13: "REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE",
+		14: "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
+		15: "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
+		16: "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
 	}
 	RemoteDevicePeerErrorCode_value = map[string]int32{
-		"REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED":          0,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_UNAUTHORIZED_PEER":    1,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_FORBIDDEN":            2,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND":     3,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND":         4,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE":     5,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_LEASED":       6,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND":      7,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION":     8,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH": 9,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN":        10,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED":              11,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION":           12,
-		"REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE":          13,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED":               0,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_UNAUTHORIZED_PEER":         1,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_FORBIDDEN":                 2,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_DEVICE_NOT_FOUND":          3,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_VM_NOT_FOUND":              4,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE":          5,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_LEASED":            6,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND":           7,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_GENERATION":          8,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_VM_INSTANCE_MISMATCH":      9,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_INVALID_TOKEN":             10,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED":                   11,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION":                12,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE":               13,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH":  14,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED":             15,
+		"REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION": 16,
 	}
 )
 
@@ -131,8 +147,10 @@ type RemoteDevicePeerError struct {
 	LeaseGeneration uint64                    `protobuf:"varint,5,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	VmId            string                    `protobuf:"bytes,6,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmInstanceId    string                    `protobuf:"bytes,7,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch the error is about; 0 when it is about none.
+	RegistrationEpoch uint64 `protobuf:"varint,8,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *RemoteDevicePeerError) Reset() {
@@ -212,6 +230,13 @@ func (x *RemoteDevicePeerError) GetVmInstanceId() string {
 		return x.VmInstanceId
 	}
 	return ""
+}
+
+func (x *RemoteDevicePeerError) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
 }
 
 // Sanitized end-user or agent caller carried across a single peer hop after
@@ -319,9 +344,13 @@ type QueryLocalRemoteDevicesRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Caller *PeerCallerIdentity    `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
 	// Optional; when set, return only this locally connected device if visible.
-	DeviceId      string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Optional; when non-zero, Node A verifies that its local active registration
+	// for device_id has this registration_epoch (409 STALE_REGISTRATION_EPOCH
+	// otherwise). Required after the cutover when device_id is set.
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,3,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *QueryLocalRemoteDevicesRequest) Reset() {
@@ -368,6 +397,13 @@ func (x *QueryLocalRemoteDevicesRequest) GetDeviceId() string {
 	return ""
 }
 
+func (x *QueryLocalRemoteDevicesRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
 // One locally connected device visible to the caller, plus internal lease
 // fencing metadata for authorized mutation lookup (never exposed publicly).
 type LocalRemoteDeviceRecord struct {
@@ -378,8 +414,10 @@ type LocalRemoteDeviceRecord struct {
 	ActiveLeaseId string `protobuf:"bytes,3,opt,name=active_lease_id,json=activeLeaseId,proto3" json:"active_lease_id,omitempty"`
 	// Internal monotonic lease generation (0 when free or caller lacks access).
 	ActiveLeaseGeneration uint64 `protobuf:"varint,4,opt,name=active_lease_generation,json=activeLeaseGeneration,proto3" json:"active_lease_generation,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Internal quorum-assigned registration epoch (never exposed publicly).
+	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *LocalRemoteDeviceRecord) Reset() {
@@ -436,6 +474,13 @@ func (x *LocalRemoteDeviceRecord) GetActiveLeaseId() string {
 func (x *LocalRemoteDeviceRecord) GetActiveLeaseGeneration() uint64 {
 	if x != nil {
 		return x.ActiveLeaseGeneration
+	}
+	return 0
+}
+
+func (x *LocalRemoteDeviceRecord) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
 	}
 	return 0
 }
@@ -635,8 +680,12 @@ type PeerLeaseRemoteDeviceRequest struct {
 	// ingress -> device-node authorizer path for external Hive device:use checks.
 	// Never stored, logged, or forwarded to VM host Node B.
 	OidcAuthorization string `protobuf:"bytes,3,opt,name=oidc_authorization,json=oidcAuthorization,proto3" json:"oidc_authorization,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Registration epoch from the ingress node's quorum read. Node A compares it
+	// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+	// Required non-zero after the cutover.
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,4,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *PeerLeaseRemoteDeviceRequest) Reset() {
@@ -690,6 +739,13 @@ func (x *PeerLeaseRemoteDeviceRequest) GetOidcAuthorization() string {
 	return ""
 }
 
+func (x *PeerLeaseRemoteDeviceRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
 // Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Both expected_lease_id and expected_lease_generation are required (from the
 // pre-mutation local query) and compared atomically at Node A; mismatch returns
@@ -700,8 +756,12 @@ type PeerExtendRemoteDeviceLeaseRequest struct {
 	Request                 *ExtendRemoteDeviceLeaseRequest `protobuf:"bytes,2,opt,name=request,proto3" json:"request,omitempty"`
 	ExpectedLeaseId         string                          `protobuf:"bytes,3,opt,name=expected_lease_id,json=expectedLeaseId,proto3" json:"expected_lease_id,omitempty"`
 	ExpectedLeaseGeneration uint64                          `protobuf:"varint,4,opt,name=expected_lease_generation,json=expectedLeaseGeneration,proto3" json:"expected_lease_generation,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Registration epoch from the ingress node's quorum read. Node A compares it
+	// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+	// Required non-zero after the cutover.
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,5,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *PeerExtendRemoteDeviceLeaseRequest) Reset() {
@@ -762,6 +822,13 @@ func (x *PeerExtendRemoteDeviceLeaseRequest) GetExpectedLeaseGeneration() uint64
 	return 0
 }
 
+func (x *PeerExtendRemoteDeviceLeaseRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
 // Body of DELETE /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Both lease_id and lease_generation are required and compared atomically at
 // Node A; mismatch returns 409 STALE_GENERATION with no retry against a
@@ -772,8 +839,12 @@ type PeerUnleaseRemoteDeviceRequest struct {
 	LeaseId         string                 `protobuf:"bytes,2,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
 	LeaseGeneration uint64                 `protobuf:"varint,3,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	Reason          string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch from the ingress node's quorum read. Node A compares it
+	// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+	// Required non-zero after the cutover.
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,5,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *PeerUnleaseRemoteDeviceRequest) Reset() {
@@ -834,12 +905,20 @@ func (x *PeerUnleaseRemoteDeviceRequest) GetReason() string {
 	return ""
 }
 
+func (x *PeerUnleaseRemoteDeviceRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
 // Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
 // Sends canonical vm_id and expected vm_instance_id from live resolution (never
 // a re-resolvable name alone). Duplicate create is idempotent ONLY for an
-// identical active live binding; stale create after teardown or restart is
-// rejected before binding (409 STALE_GENERATION or VM_INSTANCE_MISMATCH). Node B
-// calls /confirm before every new bind.
+// identical active live binding; stale create after teardown or restart, or one
+// that a DELETE overtook, is rejected before binding (409 STALE_GENERATION,
+// STALE_REGISTRATION_EPOCH or VM_INSTANCE_MISMATCH). Node B calls /confirm before
+// every new bind.
 type CreateRemoteDevicePeerBridgeRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
@@ -866,9 +945,12 @@ type CreateRemoteDevicePeerBridgeRequest struct {
 	ExpiresAt string `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Sanitized caller (never carries bearer tokens) so Node B enforces live VM
 	// authorization before binding.
-	Caller        *PeerCallerIdentity `protobuf:"bytes,12,opt,name=caller,proto3" json:"caller,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Caller *PeerCallerIdentity `protobuf:"bytes,12,opt,name=caller,proto3" json:"caller,omitempty"`
+	// Registration epoch the lease belongs to. Node B fences the bridge with it and
+	// lease_generation together. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,13,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreateRemoteDevicePeerBridgeRequest) Reset() {
@@ -985,6 +1067,13 @@ func (x *CreateRemoteDevicePeerBridgeRequest) GetCaller() *PeerCallerIdentity {
 	return nil
 }
 
+func (x *CreateRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Answer of POST /v1/peer/remote-devices/bridges.
 type CreateRemoteDevicePeerBridgeResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -996,9 +1085,11 @@ type CreateRemoteDevicePeerBridgeResponse struct {
 	// Node B's CNI gateway listener address (vm.Gateway:<port>).
 	Endpoint string `protobuf:"bytes,6,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// RFC 3339 UTC expiry confirmed by Node B.
-	ExpiresAt     string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExpiresAt string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Registration epoch of the request.
+	RegistrationEpoch uint64 `protobuf:"varint,8,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreateRemoteDevicePeerBridgeResponse) Reset() {
@@ -1080,9 +1171,17 @@ func (x *CreateRemoteDevicePeerBridgeResponse) GetExpiresAt() string {
 	return ""
 }
 
+func (x *CreateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
-// caller and verifies (lease_generation, vm_id, vm_instance_id) atomically.
+// caller and verifies (registration_epoch, lease_generation, vm_id,
+// vm_instance_id) atomically.
 type UpdateRemoteDevicePeerBridgeRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1091,9 +1190,11 @@ type UpdateRemoteDevicePeerBridgeRequest struct {
 	// New RFC 3339 UTC expiry timestamp.
 	ExpiresAt string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Sanitized caller for live VM authorization recheck on extension.
-	Caller        *PeerCallerIdentity `protobuf:"bytes,5,opt,name=caller,proto3" json:"caller,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Caller *PeerCallerIdentity `protobuf:"bytes,5,opt,name=caller,proto3" json:"caller,omitempty"`
+	// Registration epoch the lease belongs to. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,6,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *UpdateRemoteDevicePeerBridgeRequest) Reset() {
@@ -1161,6 +1262,13 @@ func (x *UpdateRemoteDevicePeerBridgeRequest) GetCaller() *PeerCallerIdentity {
 	return nil
 }
 
+func (x *UpdateRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
 type UpdateRemoteDevicePeerBridgeResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -1168,8 +1276,10 @@ type UpdateRemoteDevicePeerBridgeResponse struct {
 	LeaseGeneration uint64                 `protobuf:"varint,2,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	VmInstanceId    string                 `protobuf:"bytes,3,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	ExpiresAt       string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch of the request.
+	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *UpdateRemoteDevicePeerBridgeResponse) Reset() {
@@ -1230,17 +1340,31 @@ func (x *UpdateRemoteDevicePeerBridgeResponse) GetExpiresAt() string {
 	return ""
 }
 
+func (x *UpdateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
-// Pinned to stored device_node_id; delayed deletes with an older generation
-// or mismatched vm_instance_id are rejected and never tear down a replacement.
+// Pinned to stored device_node_id, or to the transport peer when Node B has not
+// seen the create. 204 No Content is the only proof of teardown: Node B
+// serializes this call with the create, durably fences the lease against a late
+// one, also when the DELETE arrives first, and waits for the streams to end before
+// it answers. A repeated call gets 204 again. 404 and 409 prove nothing, and Node A
+// then keeps ownership. See "Teardown" above. A delayed delete with an older
+// epoch or generation, or another vm_instance_id, never tears down a replacement.
 type DeleteRemoteDevicePeerBridgeRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	VmId            string                 `protobuf:"bytes,2,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmInstanceId    string                 `protobuf:"bytes,3,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	Reason          string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch the lease belongs to. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *DeleteRemoteDevicePeerBridgeRequest) Reset() {
@@ -1301,10 +1425,17 @@ func (x *DeleteRemoteDevicePeerBridgeRequest) GetReason() string {
 	return ""
 }
 
+func (x *DeleteRemoteDevicePeerBridgeRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
 // (Node B -> Node A). Called by Node B before EVERY new bind (not only on
 // cold start) to confirm Node A still holds an unexpired pending or active
-// reservation for this exact lease generation and VM instance (blocking
+// reservation for this exact epoch, lease generation and VM instance (blocking
 // delayed first delivery of a create A already cancelled). Pinned to the stored
 // vm_node_id. Node B does not bind when this call fails or gets no answer.
 type ConfirmRemoteDevicePeerLeaseRequest struct {
@@ -1315,8 +1446,10 @@ type ConfirmRemoteDevicePeerLeaseRequest struct {
 	VmInstanceId    string                 `protobuf:"bytes,4,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	VmNodeId        string                 `protobuf:"bytes,5,opt,name=vm_node_id,json=vmNodeId,proto3" json:"vm_node_id,omitempty"`
 	BridgeToken     string                 `protobuf:"bytes,6,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch the lease belongs to. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,7,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseRequest) Reset() {
@@ -1391,6 +1524,13 @@ func (x *ConfirmRemoteDevicePeerLeaseRequest) GetBridgeToken() string {
 	return ""
 }
 
+func (x *ConfirmRemoteDevicePeerLeaseRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
 type ConfirmRemoteDevicePeerLeaseResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1400,9 +1540,11 @@ type ConfirmRemoteDevicePeerLeaseResponse struct {
 	// RFC 3339 UTC expiry of the reservation.
 	ExpiresAt string `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Why active is false.
-	Error         *RemoteDevicePeerError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Error *RemoteDevicePeerError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	// Registration epoch of the request.
+	RegistrationEpoch uint64 `protobuf:"varint,4,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ConfirmRemoteDevicePeerLeaseResponse) Reset() {
@@ -1456,9 +1598,17 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) GetError() *RemoteDevicePeerError
 	return nil
 }
 
+func (x *ConfirmRemoteDevicePeerLeaseResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
 // fail-closed teardown notification on VM stop/crash/delete or local expiry).
-// Pinned to stored vm_node_id and fenced by generation + vm_instance_id + token.
+// Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
+// token.
 type NotifyRemoteDevicePeerLeaseEndedRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1466,8 +1616,10 @@ type NotifyRemoteDevicePeerLeaseEndedRequest struct {
 	VmInstanceId    string                 `protobuf:"bytes,3,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	BridgeToken     string                 `protobuf:"bytes,4,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
 	Reason          string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Registration epoch the lease belongs to. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,6,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *NotifyRemoteDevicePeerLeaseEndedRequest) Reset() {
@@ -1535,6 +1687,13 @@ func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetReason() string {
 	return ""
 }
 
+func (x *NotifyRemoteDevicePeerLeaseEndedRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
 // First JSON text frame sent by Node B on WebSocket
 // GET /v1/peer/remote-devices/leases/{lease_id}/stream.
 // Pinned to stored vm_node_id at Node A. Refused while the lease's bridge setup
@@ -1547,10 +1706,12 @@ type RemoteDevicePeerStreamOpenRequest struct {
 	VmId            string                 `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmInstanceId    string                 `protobuf:"bytes,5,opt,name=vm_instance_id,json=vmInstanceId,proto3" json:"vm_instance_id,omitempty"`
 	// Node B's cluster node ID, verified against Node B's transport peer cert.
-	VmNodeId      string `protobuf:"bytes,6,opt,name=vm_node_id,json=vmNodeId,proto3" json:"vm_node_id,omitempty"`
-	BridgeToken   string `protobuf:"bytes,7,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	VmNodeId    string `protobuf:"bytes,6,opt,name=vm_node_id,json=vmNodeId,proto3" json:"vm_node_id,omitempty"`
+	BridgeToken string `protobuf:"bytes,7,opt,name=bridge_token,json=bridgeToken,proto3" json:"bridge_token,omitempty"`
+	// Registration epoch the lease belongs to. Required non-zero after the cutover.
+	RegistrationEpoch uint64 `protobuf:"varint,8,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *RemoteDevicePeerStreamOpenRequest) Reset() {
@@ -1630,6 +1791,13 @@ func (x *RemoteDevicePeerStreamOpenRequest) GetBridgeToken() string {
 		return x.BridgeToken
 	}
 	return ""
+}
+
+func (x *RemoteDevicePeerStreamOpenRequest) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
 }
 
 // Reply JSON text frame sent by Node A on WebSocket
@@ -1750,11 +1918,871 @@ func (x *RemoteDevicePeerStreamCloseFrame) GetSide() string {
 	return ""
 }
 
+// Body of POST /v1/peer/remote-devices/ownership/claim (Node A -> Raft leader).
+// Registers a device to Node A for one tunnel session. A deterministic
+// compare-and-set: it succeeds only when device_key has no row or an inactive one
+// (active == false) AND expected_prev_epoch equals the epoch that row keeps (0
+// for a device_key that was never registered). An active row is 409
+// ALREADY_OWNED, also when its liveness has expired or it is Node A's own older
+// session; another epoch is 409 STALE_REGISTRATION_EPOCH.
+type ClaimRemoteDeviceOwnershipRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Canonical authenticated device identity derived from (device_owner, kind,
+	// serial).
+	DeviceKey string `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	// Proposed stable device_id when never registered; ignored when a tombstone
+	// already has one.
+	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Claiming node's cluster ID; the leader verifies that it equals the transport
+	// peer ID.
+	OwnerNodeId string `protobuf:"bytes,3,opt,name=owner_node_id,json=ownerNodeId,proto3" json:"owner_node_id,omitempty"`
+	// Unique high-entropy ID minted for this live WebSocket tunnel session.
+	SessionId string `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// Must equal the current durable registration_epoch for device_key (0 if new).
+	ExpectedPrevEpoch uint64 `protobuf:"varint,5,opt,name=expected_prev_epoch,json=expectedPrevEpoch,proto3" json:"expected_prev_epoch,omitempty"`
+	// Subject that connected the device.
+	DeviceOwner string `protobuf:"bytes,6,opt,name=device_owner,json=deviceOwner,proto3" json:"device_owner,omitempty"`
+	Kind        string `protobuf:"bytes,7,opt,name=kind,proto3" json:"kind,omitempty"`
+	// Never empty.
+	Serial string `protobuf:"bytes,8,opt,name=serial,proto3" json:"serial,omitempty"`
+	Label  string `protobuf:"bytes,9,opt,name=label,proto3" json:"label,omitempty"`
+	// See RemoteDevice.busy.
+	Busy bool `protobuf:"varint,10,opt,name=busy,proto3" json:"busy,omitempty"`
+	// RFC 3339 UTC connection timestamp.
+	ConnectedAt   string `protobuf:"bytes,11,opt,name=connected_at,json=connectedAt,proto3" json:"connected_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) Reset() {
+	*x = ClaimRemoteDeviceOwnershipRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimRemoteDeviceOwnershipRequest) ProtoMessage() {}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
+func (*ClaimRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetOwnerNodeId() string {
+	if x != nil {
+		return x.OwnerNodeId
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetExpectedPrevEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedPrevEpoch
+	}
+	return 0
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetDeviceOwner() string {
+	if x != nil {
+		return x.DeviceOwner
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetSerial() string {
+	if x != nil {
+		return x.Serial
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetBusy() bool {
+	if x != nil {
+		return x.Busy
+	}
+	return false
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetConnectedAt() string {
+	if x != nil {
+		return x.ConnectedAt
+	}
+	return ""
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/claim.
+type ClaimRemoteDeviceOwnershipResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	// Authoritative stable device ID (preserved across reconnects for device_key).
+	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// The new epoch, expected_prev_epoch + 1.
+	RegistrationEpoch uint64 `protobuf:"varint,3,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	// Initial lease projection revision (always 0 on a fresh claim).
+	ProjectionRevision uint64 `protobuf:"varint,4,opt,name=projection_revision,json=projectionRevision,proto3" json:"projection_revision,omitempty"`
+	// RFC 3339 UTC advisory liveness expiry (stops local service and public display
+	// on expiry; never grants ownership takeover).
+	LivenessExpiresAt string `protobuf:"bytes,5,opt,name=liveness_expires_at,json=livenessExpiresAt,proto3" json:"liveness_expires_at,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) Reset() {
+	*x = ClaimRemoteDeviceOwnershipResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimRemoteDeviceOwnershipResponse) ProtoMessage() {}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
+func (*ClaimRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) GetProjectionRevision() uint64 {
+	if x != nil {
+		return x.ProjectionRevision
+	}
+	return 0
+}
+
+func (x *ClaimRemoteDeviceOwnershipResponse) GetLivenessExpiresAt() string {
+	if x != nil {
+		return x.LivenessExpiresAt
+	}
+	return ""
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/renew (Node A -> Raft leader).
+// Deterministic compare-and-set requiring the exact (device_key, device_id,
+// owner_node_id, session_id, expected_registration_epoch) and active == true, so
+// a renewal delayed past the release never revives the registration.
+type RenewRemoteDeviceOwnershipRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId  string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Verified against the transport peer ID.
+	OwnerNodeId               string `protobuf:"bytes,3,opt,name=owner_node_id,json=ownerNodeId,proto3" json:"owner_node_id,omitempty"`
+	SessionId                 string `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,5,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	// Current label; replaces the stored one.
+	Label string `protobuf:"bytes,6,opt,name=label,proto3" json:"label,omitempty"`
+	// Current value of RemoteDevice.busy; replaces the stored one.
+	Busy          bool `protobuf:"varint,7,opt,name=busy,proto3" json:"busy,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) Reset() {
+	*x = RenewRemoteDeviceOwnershipRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenewRemoteDeviceOwnershipRequest) ProtoMessage() {}
+
+func (x *RenewRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenewRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
+func (*RenewRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetOwnerNodeId() string {
+	if x != nil {
+		return x.OwnerNodeId
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipRequest) GetBusy() bool {
+	if x != nil {
+		return x.Busy
+	}
+	return false
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/renew.
+type RenewRemoteDeviceOwnershipResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey         string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId          string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	RegistrationEpoch uint64                 `protobuf:"varint,3,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	// Updated RFC 3339 UTC advisory liveness expiry.
+	LivenessExpiresAt string `protobuf:"bytes,4,opt,name=liveness_expires_at,json=livenessExpiresAt,proto3" json:"liveness_expires_at,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) Reset() {
+	*x = RenewRemoteDeviceOwnershipResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenewRemoteDeviceOwnershipResponse) ProtoMessage() {}
+
+func (x *RenewRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenewRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
+func (*RenewRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
+func (x *RenewRemoteDeviceOwnershipResponse) GetLivenessExpiresAt() string {
+	if x != nil {
+		return x.LivenessExpiresAt
+	}
+	return ""
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/release (Node A -> Raft leader).
+// Proposed ONLY after verified local quiescence: admission stopped, tunnel and
+// all active streams closed and joined, renewals cancelled, pending creates
+// aborted, and the teardown of every active or pending VM host bridge
+// acknowledged with 204 (a bare 404 or 409 is no proof). Deterministic
+// compare-and-set on the exact session and epoch. The row stays as a tombstone.
+type ReleaseRemoteDeviceOwnershipRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId  string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Verified against the transport peer ID.
+	OwnerNodeId               string `protobuf:"bytes,3,opt,name=owner_node_id,json=ownerNodeId,proto3" json:"owner_node_id,omitempty"`
+	SessionId                 string `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,5,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	// For people and logs. It is no evidence that Node A stopped.
+	Reason        string `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) Reset() {
+	*x = ReleaseRemoteDeviceOwnershipRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseRemoteDeviceOwnershipRequest) ProtoMessage() {}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseRemoteDeviceOwnershipRequest.ProtoReflect.Descriptor instead.
+func (*ReleaseRemoteDeviceOwnershipRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetOwnerNodeId() string {
+	if x != nil {
+		return x.OwnerNodeId
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
+func (x *ReleaseRemoteDeviceOwnershipRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/release.
+type ReleaseRemoteDeviceOwnershipResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId  string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Epoch that was released; the next claim names it as expected_prev_epoch.
+	RegistrationEpoch uint64 `protobuf:"varint,3,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	// True once the release is committed. Otherwise Node A still owns the device.
+	Released      bool `protobuf:"varint,4,opt,name=released,proto3" json:"released,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) Reset() {
+	*x = ReleaseRemoteDeviceOwnershipResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseRemoteDeviceOwnershipResponse) ProtoMessage() {}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseRemoteDeviceOwnershipResponse.ProtoReflect.Descriptor instead.
+func (*ReleaseRemoteDeviceOwnershipResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
+func (x *ReleaseRemoteDeviceOwnershipResponse) GetReleased() bool {
+	if x != nil {
+		return x.Released
+	}
+	return false
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/lease-projection
+// (Node A -> Raft leader). Replicates the caller-safe public RemoteDeviceLease
+// (or clears it when lease is absent), fenced by BOTH the registration epoch and
+// session AND a compare-and-set on the monotonic per-epoch projection_revision,
+// so a delayed clear or extension can never overwrite a newer lease state (409
+// STALE_PROJECTION_REVISION).
+type SyncRemoteDeviceLeaseProjectionRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId  string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// Verified against the transport peer ID.
+	OwnerNodeId               string `protobuf:"bytes,3,opt,name=owner_node_id,json=ownerNodeId,proto3" json:"owner_node_id,omitempty"`
+	SessionId                 string `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	ExpectedRegistrationEpoch uint64 `protobuf:"varint,5,opt,name=expected_registration_epoch,json=expectedRegistrationEpoch,proto3" json:"expected_registration_epoch,omitempty"`
+	// Must equal the row's current projection_revision, which is 0 after a claim;
+	// the committed revision becomes +1, also when the lease is cleared.
+	ExpectedProjectionRevision uint64 `protobuf:"varint,6,opt,name=expected_projection_revision,json=expectedProjectionRevision,proto3" json:"expected_projection_revision,omitempty"`
+	// Public caller-safe lease projection; absent clears the lease projection.
+	// Never carries bridge_token, lease_generation, or private peer metadata.
+	Lease         *RemoteDeviceLease `protobuf:"bytes,7,opt,name=lease,proto3" json:"lease,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) Reset() {
+	*x = SyncRemoteDeviceLeaseProjectionRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncRemoteDeviceLeaseProjectionRequest) ProtoMessage() {}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SyncRemoteDeviceLeaseProjectionRequest.ProtoReflect.Descriptor instead.
+func (*SyncRemoteDeviceLeaseProjectionRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetOwnerNodeId() string {
+	if x != nil {
+		return x.OwnerNodeId
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetExpectedRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.ExpectedRegistrationEpoch
+	}
+	return 0
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetExpectedProjectionRevision() uint64 {
+	if x != nil {
+		return x.ExpectedProjectionRevision
+	}
+	return 0
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionRequest) GetLease() *RemoteDeviceLease {
+	if x != nil {
+		return x.Lease
+	}
+	return nil
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/lease-projection.
+type SyncRemoteDeviceLeaseProjectionResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	DeviceKey         string                 `protobuf:"bytes,1,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
+	DeviceId          string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	RegistrationEpoch uint64                 `protobuf:"varint,3,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
+	// The committed revision, expected_projection_revision + 1.
+	ProjectionRevision uint64 `protobuf:"varint,4,opt,name=projection_revision,json=projectionRevision,proto3" json:"projection_revision,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) Reset() {
+	*x = SyncRemoteDeviceLeaseProjectionResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncRemoteDeviceLeaseProjectionResponse) ProtoMessage() {}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SyncRemoteDeviceLeaseProjectionResponse.ProtoReflect.Descriptor instead.
+func (*SyncRemoteDeviceLeaseProjectionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) GetDeviceKey() string {
+	if x != nil {
+		return x.DeviceKey
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) GetRegistrationEpoch() uint64 {
+	if x != nil {
+		return x.RegistrationEpoch
+	}
+	return 0
+}
+
+func (x *SyncRemoteDeviceLeaseProjectionResponse) GetProjectionRevision() uint64 {
+	if x != nil {
+		return x.ProjectionRevision
+	}
+	return 0
+}
+
+// Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
+// Records that node_id has frozen unregistered admission (every new tunnel is
+// claimed before it is reported as registered) and drained or claimed all tunnels
+// from before cutover_id.
+type RecordRemoteDeviceCoverageRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The calling node; the leader verifies that it equals the transport peer ID
+	// (403 UNAUTHORIZED_PEER otherwise).
+	NodeId string `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	// Cutover that the coverage counts for, and no other.
+	CutoverId string `protobuf:"bytes,2,opt,name=cutover_id,json=cutoverId,proto3" json:"cutover_id,omitempty"`
+	// Raft index at which the node was covered; not below the index that began the
+	// cutover.
+	CoveredAtIndex uint64 `protobuf:"varint,3,opt,name=covered_at_index,json=coveredAtIndex,proto3" json:"covered_at_index,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RecordRemoteDeviceCoverageRequest) Reset() {
+	*x = RecordRemoteDeviceCoverageRequest{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordRemoteDeviceCoverageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordRemoteDeviceCoverageRequest) ProtoMessage() {}
+
+func (x *RecordRemoteDeviceCoverageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordRemoteDeviceCoverageRequest.ProtoReflect.Descriptor instead.
+func (*RecordRemoteDeviceCoverageRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *RecordRemoteDeviceCoverageRequest) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *RecordRemoteDeviceCoverageRequest) GetCutoverId() string {
+	if x != nil {
+		return x.CutoverId
+	}
+	return ""
+}
+
+func (x *RecordRemoteDeviceCoverageRequest) GetCoveredAtIndex() uint64 {
+	if x != nil {
+		return x.CoveredAtIndex
+	}
+	return 0
+}
+
+// Answer of POST /v1/peer/remote-devices/ownership/coverage.
+type RecordRemoteDeviceCoverageResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	NodeId         string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	CutoverId      string                 `protobuf:"bytes,2,opt,name=cutover_id,json=cutoverId,proto3" json:"cutover_id,omitempty"`
+	CoveredAtIndex uint64                 `protobuf:"varint,3,opt,name=covered_at_index,json=coveredAtIndex,proto3" json:"covered_at_index,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RecordRemoteDeviceCoverageResponse) Reset() {
+	*x = RecordRemoteDeviceCoverageResponse{}
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordRemoteDeviceCoverageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordRemoteDeviceCoverageResponse) ProtoMessage() {}
+
+func (x *RecordRemoteDeviceCoverageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_remote_device_peer_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordRemoteDeviceCoverageResponse.ProtoReflect.Descriptor instead.
+func (*RecordRemoteDeviceCoverageResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *RecordRemoteDeviceCoverageResponse) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *RecordRemoteDeviceCoverageResponse) GetCutoverId() string {
+	if x != nil {
+		return x.CutoverId
+	}
+	return ""
+}
+
+func (x *RecordRemoteDeviceCoverageResponse) GetCoveredAtIndex() uint64 {
+	if x != nil {
+		return x.CoveredAtIndex
+	}
+	return 0
+}
+
 var File_workfort_nexus_v1_remote_device_peer_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\n" +
-	"*workfort/nexus/v1/remote_device_peer.proto\x12\x11workfort.nexus.v1\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\x91\x02\n" +
+	"*workfort/nexus/v1/remote_device_peer.proto\x12\x11workfort.nexus.v1\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xc0\x02\n" +
 	"\x15RemoteDevicePeerError\x12@\n" +
 	"\x04code\x18\x01 \x01(\x0e2,.workfort.nexus.v1.RemoteDevicePeerErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1b\n" +
@@ -1762,7 +2790,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\blease_id\x18\x04 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x05 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x06 \x01(\tR\x04vmId\x12$\n" +
-	"\x0evm_instance_id\x18\a \x01(\tR\fvmInstanceId\"\xd0\x01\n" +
+	"\x0evm_instance_id\x18\a \x01(\tR\fvmInstanceId\x12-\n" +
+	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\xd0\x01\n" +
 	"\x12PeerCallerIdentity\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x1f\n" +
 	"\vauth_method\x18\x02 \x01(\tR\n" +
@@ -1770,15 +2799,17 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12\x16\n" +
 	"\x06groups\x18\x04 \x03(\tR\x06groups\x12$\n" +
 	"\x0eorigin_node_id\x18\x05 \x01(\tR\foriginNodeId\x12+\n" +
-	"\x11credential_scopes\x18\x06 \x03(\tR\x10credentialScopes\"|\n" +
+	"\x11credential_scopes\x18\x06 \x03(\tR\x10credentialScopes\"\xbc\x01\n" +
 	"\x1eQueryLocalRemoteDevicesRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12\x1b\n" +
-	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"\xd6\x01\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x03 \x01(\x04R\x19expectedRegistrationEpoch\"\x85\x02\n" +
 	"\x17LocalRemoteDeviceRecord\x127\n" +
 	"\x06device\x18\x01 \x01(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\x06device\x12\"\n" +
 	"\rowner_node_id\x18\x02 \x01(\tR\vownerNodeId\x12&\n" +
 	"\x0factive_lease_id\x18\x03 \x01(\tR\ractiveLeaseId\x126\n" +
-	"\x17active_lease_generation\x18\x04 \x01(\x04R\x15activeLeaseGeneration\"\x80\x01\n" +
+	"\x17active_lease_generation\x18\x04 \x01(\x04R\x15activeLeaseGeneration\x12-\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x80\x01\n" +
 	"\x1fQueryLocalRemoteDevicesResponse\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12D\n" +
 	"\adevices\x18\x02 \x03(\v2*.workfort.nexus.v1.LocalRemoteDeviceRecordR\adevices\"\x9e\x01\n" +
@@ -1791,21 +2822,24 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x0evm_instance_id\x18\x02 \x01(\tR\fvmInstanceId\x12\x19\n" +
 	"\bvm_owner\x18\x03 \x01(\tR\avmOwner\x12\x1c\n" +
 	"\n" +
-	"vm_node_id\x18\x04 \x01(\tR\bvmNodeId\"\xd3\x01\n" +
+	"vm_node_id\x18\x04 \x01(\tR\bvmNodeId\"\x93\x02\n" +
 	"\x1cPeerLeaseRemoteDeviceRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12E\n" +
 	"\arequest\x18\x02 \x01(\v2+.workfort.nexus.v1.LeaseRemoteDeviceRequestR\arequest\x12-\n" +
-	"\x12oidc_authorization\x18\x03 \x01(\tR\x11oidcAuthorization\"\x98\x02\n" +
+	"\x12oidc_authorization\x18\x03 \x01(\tR\x11oidcAuthorization\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x04 \x01(\x04R\x19expectedRegistrationEpoch\"\xd8\x02\n" +
 	"\"PeerExtendRemoteDeviceLeaseRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12K\n" +
 	"\arequest\x18\x02 \x01(\v21.workfort.nexus.v1.ExtendRemoteDeviceLeaseRequestR\arequest\x12*\n" +
 	"\x11expected_lease_id\x18\x03 \x01(\tR\x0fexpectedLeaseId\x12:\n" +
-	"\x19expected_lease_generation\x18\x04 \x01(\x04R\x17expectedLeaseGeneration\"\xbd\x01\n" +
+	"\x19expected_lease_generation\x18\x04 \x01(\x04R\x17expectedLeaseGeneration\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\xfd\x01\n" +
 	"\x1ePeerUnleaseRemoteDeviceRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12\x19\n" +
 	"\blease_id\x18\x02 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x03 \x01(\x04R\x0fleaseGeneration\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xd3\x03\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\x82\x04\n" +
 	"#CreateRemoteDevicePeerBridgeRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
@@ -1821,7 +2855,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	" \x01(\tR\vbridgeToken\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\v \x01(\tR\texpiresAt\x12=\n" +
-	"\x06caller\x18\f \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\"\xfd\x01\n" +
+	"\x06caller\x18\f \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
+	"\x12registration_epoch\x18\r \x01(\x04R\x11registrationEpoch\"\xac\x02\n" +
 	"$CreateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
@@ -1830,25 +2865,29 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\bvm_owner\x18\x05 \x01(\tR\avmOwner\x12\x1a\n" +
 	"\bendpoint\x18\x06 \x01(\tR\bendpoint\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\a \x01(\tR\texpiresAt\"\xe9\x01\n" +
+	"expires_at\x18\a \x01(\tR\texpiresAt\x12-\n" +
+	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\x98\x02\n" +
 	"#UpdateRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12=\n" +
-	"\x06caller\x18\x05 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\"\xb1\x01\n" +
+	"\x06caller\x18\x05 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
+	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\"\xe0\x01\n" +
 	"$UpdateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAt\"\xa3\x01\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12-\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\xd2\x01\n" +
 	"#DeleteRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xe9\x01\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12-\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x98\x02\n" +
 	"#ConfirmRemoteDevicePeerLeaseRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x13\n" +
@@ -1856,18 +2895,21 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x0evm_instance_id\x18\x04 \x01(\tR\fvmInstanceId\x12\x1c\n" +
 	"\n" +
 	"vm_node_id\x18\x05 \x01(\tR\bvmNodeId\x12!\n" +
-	"\fbridge_token\x18\x06 \x01(\tR\vbridgeToken\"\x9d\x01\n" +
+	"\fbridge_token\x18\x06 \x01(\tR\vbridgeToken\x12-\n" +
+	"\x12registration_epoch\x18\a \x01(\x04R\x11registrationEpoch\"\xcc\x01\n" +
 	"$ConfirmRemoteDevicePeerLeaseResponse\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12>\n" +
-	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\"\xca\x01\n" +
+	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\x12-\n" +
+	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\"\xf9\x01\n" +
 	"'NotifyRemoteDevicePeerLeaseEndedRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12!\n" +
 	"\fbridge_token\x18\x04 \x01(\tR\vbridgeToken\x12\x16\n" +
-	"\x06reason\x18\x05 \x01(\tR\x06reason\"\x82\x02\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\x12-\n" +
+	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\"\xb1\x02\n" +
 	"!RemoteDevicePeerStreamOpenRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
@@ -1876,14 +2918,94 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x0evm_instance_id\x18\x05 \x01(\tR\fvmInstanceId\x12\x1c\n" +
 	"\n" +
 	"vm_node_id\x18\x06 \x01(\tR\bvmNodeId\x12!\n" +
-	"\fbridge_token\x18\a \x01(\tR\vbridgeToken\"\x91\x01\n" +
+	"\fbridge_token\x18\a \x01(\tR\vbridgeToken\x12-\n" +
+	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\x91\x01\n" +
 	"\"RemoteDevicePeerStreamOpenResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x1b\n" +
 	"\tstream_id\x18\x02 \x01(\rR\bstreamId\x12>\n" +
 	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\"N\n" +
 	" RemoteDevicePeerStreamCloseFrame\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x12\n" +
-	"\x04side\x18\x02 \x01(\tR\x04side*\xce\x05\n" +
+	"\x04side\x18\x02 \x01(\tR\x04side\"\xee\x02\n" +
+	"!ClaimRemoteDeviceOwnershipRequest\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\"\n" +
+	"\rowner_node_id\x18\x03 \x01(\tR\vownerNodeId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\x12.\n" +
+	"\x13expected_prev_epoch\x18\x05 \x01(\x04R\x11expectedPrevEpoch\x12!\n" +
+	"\fdevice_owner\x18\x06 \x01(\tR\vdeviceOwner\x12\x12\n" +
+	"\x04kind\x18\a \x01(\tR\x04kind\x12\x16\n" +
+	"\x06serial\x18\b \x01(\tR\x06serial\x12\x14\n" +
+	"\x05label\x18\t \x01(\tR\x05label\x12\x12\n" +
+	"\x04busy\x18\n" +
+	" \x01(\bR\x04busy\x12!\n" +
+	"\fconnected_at\x18\v \x01(\tR\vconnectedAt\"\xf0\x01\n" +
+	"\"ClaimRemoteDeviceOwnershipResponse\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12-\n" +
+	"\x12registration_epoch\x18\x03 \x01(\x04R\x11registrationEpoch\x12/\n" +
+	"\x13projection_revision\x18\x04 \x01(\x04R\x12projectionRevision\x12.\n" +
+	"\x13liveness_expires_at\x18\x05 \x01(\tR\x11livenessExpiresAt\"\x8c\x02\n" +
+	"!RenewRemoteDeviceOwnershipRequest\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\"\n" +
+	"\rowner_node_id\x18\x03 \x01(\tR\vownerNodeId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\x12\x14\n" +
+	"\x05label\x18\x06 \x01(\tR\x05label\x12\x12\n" +
+	"\x04busy\x18\a \x01(\bR\x04busy\"\xbf\x01\n" +
+	"\"RenewRemoteDeviceOwnershipResponse\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12-\n" +
+	"\x12registration_epoch\x18\x03 \x01(\x04R\x11registrationEpoch\x12.\n" +
+	"\x13liveness_expires_at\x18\x04 \x01(\tR\x11livenessExpiresAt\"\xfc\x01\n" +
+	"#ReleaseRemoteDeviceOwnershipRequest\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\"\n" +
+	"\rowner_node_id\x18\x03 \x01(\tR\vownerNodeId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\x12\x16\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\"\xad\x01\n" +
+	"$ReleaseRemoteDeviceOwnershipResponse\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12-\n" +
+	"\x12registration_epoch\x18\x03 \x01(\x04R\x11registrationEpoch\x12\x1a\n" +
+	"\breleased\x18\x04 \x01(\bR\breleased\"\xe5\x02\n" +
+	"&SyncRemoteDeviceLeaseProjectionRequest\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\"\n" +
+	"\rowner_node_id\x18\x03 \x01(\tR\vownerNodeId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\x12>\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\x12@\n" +
+	"\x1cexpected_projection_revision\x18\x06 \x01(\x04R\x1aexpectedProjectionRevision\x12:\n" +
+	"\x05lease\x18\a \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\"\xc5\x01\n" +
+	"'SyncRemoteDeviceLeaseProjectionResponse\x12\x1d\n" +
+	"\n" +
+	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12-\n" +
+	"\x12registration_epoch\x18\x03 \x01(\x04R\x11registrationEpoch\x12/\n" +
+	"\x13projection_revision\x18\x04 \x01(\x04R\x12projectionRevision\"\x85\x01\n" +
+	"!RecordRemoteDeviceCoverageRequest\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1d\n" +
+	"\n" +
+	"cutover_id\x18\x02 \x01(\tR\tcutoverId\x12(\n" +
+	"\x10covered_at_index\x18\x03 \x01(\x04R\x0ecoveredAtIndex\"\x86\x01\n" +
+	"\"RecordRemoteDeviceCoverageResponse\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1d\n" +
+	"\n" +
+	"cutover_id\x18\x02 \x01(\tR\tcutoverId\x12(\n" +
+	"\x10covered_at_index\x18\x03 \x01(\x04R\x0ecoveredAtIndex*\xf8\x06\n" +
 	"\x19RemoteDevicePeerErrorCode\x12-\n" +
 	")REMOTE_DEVICE_PEER_ERROR_CODE_UNSPECIFIED\x10\x00\x123\n" +
 	"/REMOTE_DEVICE_PEER_ERROR_CODE_UNAUTHORIZED_PEER\x10\x01\x12+\n" +
@@ -1899,7 +3021,10 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x12)\n" +
 	"%REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED\x10\v\x12,\n" +
 	"(REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION\x10\f\x12-\n" +
-	")REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE\x10\rB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	")REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE\x10\r\x12:\n" +
+	"6REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH\x10\x0e\x12/\n" +
+	"+REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED\x10\x0f\x12;\n" +
+	"7REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION\x10\x10B=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_remote_device_peer_proto_rawDescOnce sync.Once
@@ -1914,7 +3039,7 @@ func file_workfort_nexus_v1_remote_device_peer_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_nexus_v1_remote_device_peer_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_nexus_v1_remote_device_peer_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_workfort_nexus_v1_remote_device_peer_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(RemoteDevicePeerErrorCode)(0),                  // 0: workfort.nexus.v1.RemoteDevicePeerErrorCode
 	(*RemoteDevicePeerError)(nil),                   // 1: workfort.nexus.v1.RemoteDevicePeerError
@@ -1938,30 +3063,42 @@ var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(*RemoteDevicePeerStreamOpenRequest)(nil),       // 19: workfort.nexus.v1.RemoteDevicePeerStreamOpenRequest
 	(*RemoteDevicePeerStreamOpenResponse)(nil),      // 20: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse
 	(*RemoteDevicePeerStreamCloseFrame)(nil),        // 21: workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame
-	(*RemoteDevice)(nil),                            // 22: workfort.nexus.v1.RemoteDevice
-	(*LeaseRemoteDeviceRequest)(nil),                // 23: workfort.nexus.v1.LeaseRemoteDeviceRequest
-	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 24: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*ClaimRemoteDeviceOwnershipRequest)(nil),       // 22: workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest
+	(*ClaimRemoteDeviceOwnershipResponse)(nil),      // 23: workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse
+	(*RenewRemoteDeviceOwnershipRequest)(nil),       // 24: workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest
+	(*RenewRemoteDeviceOwnershipResponse)(nil),      // 25: workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse
+	(*ReleaseRemoteDeviceOwnershipRequest)(nil),     // 26: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest
+	(*ReleaseRemoteDeviceOwnershipResponse)(nil),    // 27: workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse
+	(*SyncRemoteDeviceLeaseProjectionRequest)(nil),  // 28: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest
+	(*SyncRemoteDeviceLeaseProjectionResponse)(nil), // 29: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse
+	(*RecordRemoteDeviceCoverageRequest)(nil),       // 30: workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
+	(*RecordRemoteDeviceCoverageResponse)(nil),      // 31: workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
+	(*RemoteDevice)(nil),                            // 32: workfort.nexus.v1.RemoteDevice
+	(*LeaseRemoteDeviceRequest)(nil),                // 33: workfort.nexus.v1.LeaseRemoteDeviceRequest
+	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 34: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*RemoteDeviceLease)(nil),                       // 35: workfort.nexus.v1.RemoteDeviceLease
 }
 var file_workfort_nexus_v1_remote_device_peer_proto_depIdxs = []int32{
 	0,  // 0: workfort.nexus.v1.RemoteDevicePeerError.code:type_name -> workfort.nexus.v1.RemoteDevicePeerErrorCode
 	2,  // 1: workfort.nexus.v1.QueryLocalRemoteDevicesRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	22, // 2: workfort.nexus.v1.LocalRemoteDeviceRecord.device:type_name -> workfort.nexus.v1.RemoteDevice
+	32, // 2: workfort.nexus.v1.LocalRemoteDeviceRecord.device:type_name -> workfort.nexus.v1.RemoteDevice
 	4,  // 3: workfort.nexus.v1.QueryLocalRemoteDevicesResponse.devices:type_name -> workfort.nexus.v1.LocalRemoteDeviceRecord
 	2,  // 4: workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	2,  // 5: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	23, // 6: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
+	33, // 6: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
 	2,  // 7: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	24, // 8: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	34, // 8: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
 	2,  // 9: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	2,  // 10: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	2,  // 11: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	1,  // 12: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
 	1,  // 13: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	35, // 14: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_remote_device_peer_proto_init() }
@@ -1976,7 +3113,7 @@ func file_workfort_nexus_v1_remote_device_peer_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_remote_device_peer_proto_rawDesc), len(file_workfort_nexus_v1_remote_device_peer_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

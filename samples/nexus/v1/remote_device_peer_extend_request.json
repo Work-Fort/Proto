@@ -1,1 +1,1 @@
-{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"request":{"lease_id":"l1","ttl_sec":3600},"expected_lease_id":"l1","expected_lease_generation":"7"}
+{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"request":{"lease_id":"l1","ttl_sec":3600},"expected_lease_id":"l1","expected_lease_generation":"7","expected_registration_epoch":"3"}

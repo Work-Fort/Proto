@@ -3,22 +3,31 @@
 use serde::{de::DeserializeOwned, Serialize};
 use workfort_proto::wire::{from_wire_json, to_wire_value};
 use workfort_proto::workfort::nexus::v1::{
+    ClaimRemoteDeviceOwnershipRequest, ClaimRemoteDeviceOwnershipResponse, ClusterStateSnapshot,
     ConfirmRemoteDevicePeerLeaseRequest, ConfirmRemoteDevicePeerLeaseResponse,
     CreateRemoteDevicePeerBridgeRequest, CreateRemoteDevicePeerBridgeResponse,
     DeleteRemoteDevicePeerBridgeRequest, NotifyRemoteDevicePeerLeaseEndedRequest,
     PeerExtendRemoteDeviceLeaseRequest, PeerLeaseRemoteDeviceRequest,
     PeerUnleaseRemoteDeviceRequest, QueryLocalRemoteDevicesRequest,
-    QueryLocalRemoteDevicesResponse, RemoteDevicePeerError, RemoteDevicePeerErrorCode,
+    QueryLocalRemoteDevicesResponse, RecordRemoteDeviceCoverageRequest,
+    RecordRemoteDeviceCoverageResponse, ReleaseRemoteDeviceOwnershipRequest,
+    ReleaseRemoteDeviceOwnershipResponse, RemoteDevicePeerError, RemoteDevicePeerErrorCode,
     RemoteDevicePeerStreamCloseFrame, RemoteDevicePeerStreamOpenRequest,
-    RemoteDevicePeerStreamOpenResponse, ResolveRemoteDevicePeerVmRequest,
-    ResolveRemoteDevicePeerVmResponse, UpdateRemoteDevicePeerBridgeRequest,
+    RemoteDevicePeerStreamOpenResponse, RenewRemoteDeviceOwnershipRequest,
+    RenewRemoteDeviceOwnershipResponse, ResolveRemoteDevicePeerVmRequest,
+    ResolveRemoteDevicePeerVmResponse, SyncRemoteDeviceLeaseProjectionRequest,
+    SyncRemoteDeviceLeaseProjectionResponse, UpdateRemoteDevicePeerBridgeRequest,
     UpdateRemoteDevicePeerBridgeResponse,
 };
 
 /// Reads a sample and checks that it is written back unchanged.
 fn sample<T: Serialize + DeserializeOwned>(name: &str) -> T {
+    sample_file(&format!("remote_device_peer_{name}"))
+}
+
+fn sample_file<T: Serialize + DeserializeOwned>(name: &str) -> T {
     let path = format!(
-        "{}/../samples/nexus/v1/remote_device_peer_{name}.json",
+        "{}/../samples/nexus/v1/{name}.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let raw = std::fs::read_to_string(path).unwrap();
@@ -31,10 +40,12 @@ fn sample<T: Serialize + DeserializeOwned>(name: &str) -> T {
 #[test]
 fn query() {
     let request: QueryLocalRemoteDevicesRequest = sample("query_request");
+    assert_eq!(request.expected_registration_epoch, 3);
     assert_eq!(request.caller.unwrap().credential_scopes, ["device:use"]);
     let response: QueryLocalRemoteDevicesResponse = sample("query_response");
     assert_eq!(response.devices[0].active_lease_generation, 7);
     assert_eq!(response.devices[1].active_lease_generation, 0);
+    assert_eq!(response.devices[0].registration_epoch, 3);
 }
 
 #[test]
@@ -62,6 +73,7 @@ fn bridges() {
     assert_eq!(updated.expires_at, update.expires_at);
     let delete: DeleteRemoteDevicePeerBridgeRequest = sample("bridge_delete_request");
     assert_eq!(delete.lease_generation, 7);
+    assert_eq!(delete.registration_epoch, create.registration_epoch);
 }
 
 #[test]
@@ -89,4 +101,51 @@ fn streams_and_error() {
     assert_eq!(close.side, "tcp");
     let error: RemoteDevicePeerError = sample("error");
     assert_eq!(error.code(), RemoteDevicePeerErrorCode::VmInstanceMismatch);
+    let stale: RemoteDevicePeerError = sample("error_stale_epoch");
+    assert_eq!(stale.code(), RemoteDevicePeerErrorCode::StaleRegistrationEpoch);
+    assert_eq!(stale.registration_epoch, 3);
+}
+
+#[test]
+fn ownership() {
+    let claim: ClaimRemoteDeviceOwnershipRequest = sample("ownership_claim_request");
+    let claimed: ClaimRemoteDeviceOwnershipResponse = sample("ownership_claim_response");
+    assert_eq!(claimed.registration_epoch, claim.expected_prev_epoch + 1);
+    assert_eq!(claimed.projection_revision, 0);
+    let renew: RenewRemoteDeviceOwnershipRequest = sample("ownership_renew_request");
+    assert_eq!(renew.expected_registration_epoch, claimed.registration_epoch);
+    let renewed: RenewRemoteDeviceOwnershipResponse = sample("ownership_renew_response");
+    assert_eq!(renewed.registration_epoch, claimed.registration_epoch);
+    let release: ReleaseRemoteDeviceOwnershipRequest = sample("ownership_release_request");
+    assert_eq!(release.session_id, claim.session_id);
+    let released: ReleaseRemoteDeviceOwnershipResponse = sample("ownership_release_response");
+    assert!(released.released);
+    let coverage: RecordRemoteDeviceCoverageRequest = sample("ownership_coverage_request");
+    let covered: RecordRemoteDeviceCoverageResponse = sample("ownership_coverage_response");
+    assert_eq!(covered.covered_at_index, coverage.covered_at_index);
+}
+
+#[test]
+fn lease_projection() {
+    let grant: SyncRemoteDeviceLeaseProjectionRequest =
+        sample("ownership_lease_projection_request");
+    assert_eq!(grant.lease.unwrap().lease_id, "l1");
+    let synced: SyncRemoteDeviceLeaseProjectionResponse =
+        sample("ownership_lease_projection_response");
+    assert_eq!(synced.projection_revision, grant.expected_projection_revision + 1);
+    let clear: SyncRemoteDeviceLeaseProjectionRequest =
+        sample("ownership_lease_projection_clear_request");
+    assert!(clear.lease.is_none());
+    assert_eq!(clear.expected_projection_revision, synced.projection_revision);
+}
+
+#[test]
+fn snapshot_keeps_tombstones() {
+    let snapshot: ClusterStateSnapshot = sample_file("cluster_state_snapshot_remote_devices");
+    let [owned, tombstone] = &snapshot.remote_devices[..] else {
+        panic!("want two rows");
+    };
+    assert!(owned.active && owned.lease.is_some());
+    assert!(!tombstone.active && tombstone.lease.is_none());
+    assert_eq!(tombstone.registration_epoch, 5);
 }

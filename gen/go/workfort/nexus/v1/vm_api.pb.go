@@ -1986,8 +1986,10 @@ func (x *RemoteDeviceSelector) GetSerial() string {
 }
 
 // RemoteDevice is a bridged device. It is connected to one node of the Nexus
-// cluster, its owning node, and can be leased to a VM on any node. Which node
-// that is, and the internal generation of its lease, are not reported.
+// cluster, its owning node, and can be leased to a VM on any node. The cluster
+// records that ownership by quorum, and it is exclusive: no second node can
+// register the device while it lasts. Which node owns it, and the internal epoch
+// of its registration and generation of its lease, are not reported.
 type RemoteDevice struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2093,16 +2095,25 @@ func (x *RemoteDevice) GetBusy() bool {
 }
 
 // RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
-// devices the caller may see, on every online node of the cluster.
+// devices the caller may see, in the whole cluster.
 //
-// The node that takes the call asks each peer for its local devices in a single
-// hop; a peer never asks further, so queries cannot loop. X-Nexus-Forwarded-By
-// and X-Nexus-Via headers sent by a client are ignored.
+// The node that takes the call answers from the cluster's replicated state
+// (ClusterFSM) and asks no peer, so a node that is offline never delays or fails
+// the list. The read is linearizable: the node gets a Raft ReadIndex and waits
+// until it has applied at least that index itself. When there is no quorum, or
+// the node cannot catch up, the call fails with 503; it never answers from stale
+// state.
 //
-// The caller's device visibility and policy apply on every node. Between nodes,
-// mTLS authenticates the node and never the user. Loopback privilege is never
-// forwarded, and the scope restrictions of the caller's credential are kept, or
-// the call is denied when a node cannot enforce them.
+// The list has the active devices whose owning node still renews them. A device
+// whose owner stopped renewing is left out, but stays registered to that node;
+// see RemoteDeviceLease. RemoteDevice.lease is the replicated copy of the lease,
+// with only what callers may see.
+//
+// This holds once the whole cluster has cut over to replicated ownership. Until
+// then the node asks each peer for its local devices in a single hop.
+//
+// The caller's device visibility and policy apply. X-Nexus-Forwarded-By and
+// X-Nexus-Via headers sent by a client are ignored.
 type RemoteDeviceList struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Devices       []*RemoteDevice        `protobuf:"bytes,1,rep,name=devices,proto3" json:"devices,omitempty"`
@@ -2151,12 +2162,35 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 // of POST and PATCH /v1/remote-devices/{id}/lease. DELETE on the same path ends
 // the lease and has no body.
 //
-// Any node takes these calls and routes them to the one node that owns {id},
-// after checking itself and every peer. It never guesses an owner: two nodes
-// that claim {id} are a 409, and a peer that cannot be asked is a 503, not a
-// 404. The caller's device visibility and lease and VM authorization are checked
-// along the whole way (ingress node, device node, VM node); mTLS between nodes
-// authenticates only the node.
+// Any node takes these calls. It looks {id} up in the cluster's replicated state,
+// with the same linearizable read as RemoteDeviceList, and routes the call only
+// to the node that {id} is registered to, pinned to that registration. Nodes
+// that own neither the device nor the VM are never contacted, so one that is
+// offline does not matter. An owner that cannot be reached blocks only its own
+// devices: calls for those are a 503, not a 404. Without a quorum, or when the
+// node cannot catch up, every call is a 503.
+//
+// Until the whole cluster has cut over to replicated ownership, the node checks
+// itself and every peer instead: two nodes that claim {id} are a 409, and a peer
+// that cannot be asked is a 503.
+//
+// The caller's device visibility and lease and VM authorization are checked along
+// the whole way (ingress node, device node, VM node). mTLS between nodes
+// authenticates the node and never the user. Loopback privilege is never
+// forwarded, and the scope restrictions of the caller's credential are kept, or
+// the call is denied when a node cannot enforce them.
+//
+// Ownership moves to another node only after the current owner has verifiably
+// stopped: its tunnel and streams are closed and every VM node has acknowledged
+// the teardown of its active and pending bridges. A clean handoff follows
+// directly after that. Time alone never moves ownership: when the owner stops
+// renewing, it stops serving the device and the device leaves the public list,
+// but no other node may take it.
+//
+// Limitation: Nexus has no external fence that can prove a lost node stopped, and
+// no call to force a release. A node that is lost for good can therefore strand
+// the devices registered to it indefinitely. That blocks only its own devices,
+// never those of healthy nodes.
 //
 // The VM may run on another node than the device. Nexus then binds the lease to
 // that run of the VM and bridges the device to a listener on the VM's node.
@@ -2176,9 +2210,12 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 //	403  the caller may not use the device, the lease or the VM
 //	404  no such remote device, or no such target VM; the error says which
 //	409  the device is already leased, the lease (lease_id or generation) is no
-//	     longer the current one, the VM is not the run the lease is bound to, or
+//	     longer the current one, the device was registered anew during the call,
+//	     the VM is not the run the lease is bound to, or, before the cutover,
 //	     more than one node claims the device
-//	503  the device's owner is unknown because a peer could not be asked
+//	503  the device's owner or the VM's node cannot be reached, or the cluster's
+//	     state cannot be read or changed (no quorum, or this node is behind);
+//	     before the cutover, also when any peer could not be asked
 type RemoteDeviceLease struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId   string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`

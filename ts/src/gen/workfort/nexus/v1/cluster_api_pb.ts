@@ -10,13 +10,15 @@ import type { JobToleration } from "./job_api_pb.js";
 import { file_workfort_nexus_v1_job_api } from "./job_api_pb.js";
 import type { MachineLinkPair, MachineSchedule } from "./queue_api_pb.js";
 import { file_workfort_nexus_v1_queue_api } from "./queue_api_pb.js";
+import type { RemoteDeviceLease } from "./vm_api_pb.js";
+import { file_workfort_nexus_v1_vm_api } from "./vm_api_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/nexus/v1/cluster_api.proto.
  */
 export const file_workfort_nexus_v1_cluster_api: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9uZXh1cy92MS9jbHVzdGVyX2FwaS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEikAEKD0NvbnNlbnN1c1N0YXR1cxIPCgdlbmFibGVkGAEgASgIEgwKBHRlcm0YAiABKAQSDgoGbGVhZGVyGAMgASgIEhEKCWxlYWRlcl9pZBgEIAEoCRIUCgxjb21taXRfaW5kZXgYBSABKAQSEwoLaG9sZGluZ192aXAYBiABKAgSEAoIdmlwX2NpZHIYByABKAki/wEKGExpc3RDbHVzdGVyTGlua3NSZXNwb25zZRIxCgVsaW5rcxgBIAMoCzIiLndvcmtmb3J0Lm5leHVzLnYxLk1hY2hpbmVMaW5rUGFpchJTCgxvYnNlcnZhdGlvbnMYAiADKAsyPS53b3JrZm9ydC5uZXh1cy52MS5MaXN0Q2x1c3RlckxpbmtzUmVzcG9uc2UuT2JzZXJ2YXRpb25zRW50cnkaWwoRT2JzZXJ2YXRpb25zRW50cnkSCwoDa2V5GAEgASgJEjUKBXZhbHVlGAIgASgLMiYud29ya2ZvcnQubmV4dXMudjEuTm9kZVJkbWFPYnNlcnZhdGlvbjoCOAEilQEKE05vZGVSZG1hT2JzZXJ2YXRpb24SDAoEbm9kZRgBIAEoCRIvCgtvYnNlcnZlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoFcG9ydHMYAyADKAsyIS53b3JrZm9ydC5uZXh1cy52MS5SZG1hUG9ydEhlYWx0aBINCgVlcnJvchgEIAEoCSKBAQoOUmRtYVBvcnRIZWFsdGgSDQoFaWJkZXYYASABKAkSEAoIcGNpX2FkZHIYAiABKAkSEQoJbm9kZV9ndWlkGAMgASgJEg0KBXN0YXRlGAQgASgJEhoKDW1lYXN1cmVkX2dicHMYBSABKAFIAIgBAUIQCg5fbWVhc3VyZWRfZ2JwcyJ+ChZQcmV2aWV3U2NoZWR1bGVSZXF1ZXN0EjQKB3JlcXVlc3QYASABKAsyIy53b3JrZm9ydC5uZXh1cy52MS5QbGFjZW1lbnRSZXF1ZXN0Ei4KBW5vZGVzGAIgAygLMh8ud29ya2ZvcnQubmV4dXMudjEuTm9kZUNhcGFjaXR5IpICChBQbGFjZW1lbnRSZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoCRISCgptZW1vcnlfZ2liGAIgASgFEhIKCm5vZGVfY291bnQYAyABKAUSEQoJZXhjbHVzaXZlGAQgASgIEhMKC3ByZWVtcHRpYmxlGAUgASgIEjUKC3RvbGVyYXRpb25zGAYgAygLMiAud29ya2ZvcnQubmV4dXMudjEuSm9iVG9sZXJhdGlvbhIUCgxob3N0X25ldHdvcmsYByABKAgSDQoFY2xvdWQYCCABKAgSMAoMc3VibWl0dGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghwcmlvcml0eRgKIAEoBSK6AgoMTm9kZUNhcGFjaXR5EgwKBG5hbWUYASABKAkSFAoMY2FwYWNpdHlfZ2liGAIgASgFEhsKE3Jlc2VydmVkX3N5c3RlbV9naWIYAyABKAUSGQoRdXNlZF9vcmRpbmFyeV9naWIYBCABKAUSHAoUdXNlZF9wcmVlbXB0aWJsZV9naWIYBSABKAUSEAoIbGVudF9naWIYBiABKAUSGAoQcmVzZXJ2ZWRfZm9yX2pvYhgHIAEoCRIVCg1leGNsdXNpdmVfam9iGAggASgJEjcKDHJ1bm5pbmdfam9icxgJIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLk5vZGVBc3NpZ25tZW50EjQKCHNjaGVkdWxlGAogASgLMiIud29ya2ZvcnQubmV4dXMudjEuTWFjaGluZVNjaGVkdWxlImAKDk5vZGVBc3NpZ25tZW50Eg4KBmpvYl9pZBgBIAEoCRISCgptZW1vcnlfZ2liGAIgASgFEhMKC3ByZWVtcHRpYmxlGAMgASgIEhUKDXVzZXNfYm9ycm93ZWQYBCABKAgiZwoXUHJldmlld1NjaGVkdWxlUmVzcG9uc2USDgoGYWN0aW9uGAEgASgJEg0KBW5vZGVzGAIgAygJEh0KFWV2aWN0X3ByZWVtcHRpYmxlX2lkcxgDIAMoCRIOCgZyZWFzb24YBCABKAkizwMKFENsdXN0ZXJTdGF0ZVNuYXBzaG90Ei0KBW5vZGVzGAEgAygLMh4ud29ya2ZvcnQubmV4dXMudjEuQ2x1c3Rlck5vZGUSKwoEam9icxgCIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJKb2ISKQoDdm1zGAMgAygLMhwud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlclZtEjIKCHZtX25hbWVzGAQgAygLMiAud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlclZtTmFtZRItCgVtb3ZlcxgFIAMoCzIeLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJNb3ZlEi8KBmRyaXZlcxgGIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJEcml2ZRIzCghuZXR3b3JrcxgHIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJOZXR3b3JrEjcKBmNvbmZpZxgIIAMoCzInLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJDb25maWdTZWN0aW9uEi4KAmt2GAkgAygLMiIud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlcktleVZhbHVlIsMCCgtDbHVzdGVyTm9kZRIKCgJpZBgBIAEoCRIPCgdyYWZ0X2lkGAIgASgEEgwKBGFkZHIYAyABKAkSFgoOZmFsbGJhY2tfYWRkcnMYBCADKAkSDAoEem9uZRgFIAEoCRIMCgRyb2xlGAYgASgJEhEKCWVwaGVtZXJhbBgHIAEoCBI6CgZsYWJlbHMYCCADKAsyKi53b3JrZm9ydC5uZXh1cy52MS5DbHVzdGVyTm9kZS5MYWJlbHNFbnRyeRIOCgZ0YWludHMYCSADKAkSEAoIY29yZG9uZWQYCiABKAgSEAoIZHJhaW5pbmcYCyABKAgSEgoKdXBkYXRlZF9hdBgMIAEoAxIPCgdyZW1vdmVkGA0gASgIGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEigAEKCkNsdXN0ZXJKb2ISDgoGam9iX2lkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIVCg1hc3NpZ25lZF9ub2RlGAMgASgJEicKB3BheWxvYWQYBCABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSEgoKdXBkYXRlZF9hdBgFIAEoAyLzAQoJQ2x1c3RlclZtEgoKAmlkGAEgASgJEg8KB25vZGVfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRINCgVzdGF0ZRgEIAEoCRINCgVpbWFnZRgFIAEoCRIPCgdydW50aW1lGAYgASgJEgoKAmlwGAcgASgJEhIKCm5ldHdvcmtfaWQYCCABKAkSJAoEbWV0YRgJIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRISCgp1cGRhdGVkX2F0GAogASgDEhIKCm93bmVyX25vZGUYCyABKAkSDQoFZXBvY2gYDCABKAQSDwoHbW92ZV9pZBgNIAEoCSIsCg1DbHVzdGVyVm1OYW1lEgwKBG5hbWUYASABKAkSDQoFdm1faWQYAiABKAkimQEKC0NsdXN0ZXJNb3ZlEgoKAmlkGAEgASgJEg0KBXZtX2lkGAIgASgJEgwKBGZyb20YAyABKAkSCgoCdG8YBCABKAkSDQoFZXBvY2gYBSABKAQSDQoFcGhhc2UYBiABKAkSEgoKc3RhcnRlZF9hdBgHIAEoAxIPCgdkZWNpZGVkGAggASgJEhIKCnVwZGF0ZWRfYXQYCSABKAMihAEKDENsdXN0ZXJEcml2ZRIKCgJpZBgBIAEoCRIPCgdub2RlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEgoKc2l6ZV9ieXRlcxgEIAEoBBISCgptb3VudF9wYXRoGAUgASgJEg0KBXZtX2lkGAYgASgJEhIKCnVwZGF0ZWRfYXQYByABKAMi2gEKDkNsdXN0ZXJOZXR3b3JrEgoKAmlkGAEgASgJEg8KB25vZGVfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRjaWRyGAQgASgJEg8KB2dhdGV3YXkYBSABKAkSEwoLYnJpZGdlX25hbWUYBiABKAkSEQoJaXNvbGF0aW9uGAcgASgJEhIKCnZwbl9leHBvc2UYCCABKAgSLgoOZmlyZXdhbGxfcnVsZXMYCSABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSEgoKdXBkYXRlZF9hdBgKIAEoAyJhChRDbHVzdGVyQ29uZmlnU2VjdGlvbhIPCgdzZWN0aW9uGAEgASgJEiQKBGJvZHkYAiABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSEgoKdXBkYXRlZF9hdBgDIAEoAyJZCg9DbHVzdGVyS2V5VmFsdWUSCwoDa2V5GAEgASgJEiUKBXZhbHVlGAIgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlEhIKCnVwZGF0ZWRfYXQYAyABKANCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_nexus_v1_job_api, file_workfort_nexus_v1_queue_api]);
+  fileDesc("CiN3b3JrZm9ydC9uZXh1cy92MS9jbHVzdGVyX2FwaS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEikAEKD0NvbnNlbnN1c1N0YXR1cxIPCgdlbmFibGVkGAEgASgIEgwKBHRlcm0YAiABKAQSDgoGbGVhZGVyGAMgASgIEhEKCWxlYWRlcl9pZBgEIAEoCRIUCgxjb21taXRfaW5kZXgYBSABKAQSEwoLaG9sZGluZ192aXAYBiABKAgSEAoIdmlwX2NpZHIYByABKAki/wEKGExpc3RDbHVzdGVyTGlua3NSZXNwb25zZRIxCgVsaW5rcxgBIAMoCzIiLndvcmtmb3J0Lm5leHVzLnYxLk1hY2hpbmVMaW5rUGFpchJTCgxvYnNlcnZhdGlvbnMYAiADKAsyPS53b3JrZm9ydC5uZXh1cy52MS5MaXN0Q2x1c3RlckxpbmtzUmVzcG9uc2UuT2JzZXJ2YXRpb25zRW50cnkaWwoRT2JzZXJ2YXRpb25zRW50cnkSCwoDa2V5GAEgASgJEjUKBXZhbHVlGAIgASgLMiYud29ya2ZvcnQubmV4dXMudjEuTm9kZVJkbWFPYnNlcnZhdGlvbjoCOAEilQEKE05vZGVSZG1hT2JzZXJ2YXRpb24SDAoEbm9kZRgBIAEoCRIvCgtvYnNlcnZlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoFcG9ydHMYAyADKAsyIS53b3JrZm9ydC5uZXh1cy52MS5SZG1hUG9ydEhlYWx0aBINCgVlcnJvchgEIAEoCSKBAQoOUmRtYVBvcnRIZWFsdGgSDQoFaWJkZXYYASABKAkSEAoIcGNpX2FkZHIYAiABKAkSEQoJbm9kZV9ndWlkGAMgASgJEg0KBXN0YXRlGAQgASgJEhoKDW1lYXN1cmVkX2dicHMYBSABKAFIAIgBAUIQCg5fbWVhc3VyZWRfZ2JwcyJ+ChZQcmV2aWV3U2NoZWR1bGVSZXF1ZXN0EjQKB3JlcXVlc3QYASABKAsyIy53b3JrZm9ydC5uZXh1cy52MS5QbGFjZW1lbnRSZXF1ZXN0Ei4KBW5vZGVzGAIgAygLMh8ud29ya2ZvcnQubmV4dXMudjEuTm9kZUNhcGFjaXR5IpICChBQbGFjZW1lbnRSZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoCRISCgptZW1vcnlfZ2liGAIgASgFEhIKCm5vZGVfY291bnQYAyABKAUSEQoJZXhjbHVzaXZlGAQgASgIEhMKC3ByZWVtcHRpYmxlGAUgASgIEjUKC3RvbGVyYXRpb25zGAYgAygLMiAud29ya2ZvcnQubmV4dXMudjEuSm9iVG9sZXJhdGlvbhIUCgxob3N0X25ldHdvcmsYByABKAgSDQoFY2xvdWQYCCABKAgSMAoMc3VibWl0dGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghwcmlvcml0eRgKIAEoBSK6AgoMTm9kZUNhcGFjaXR5EgwKBG5hbWUYASABKAkSFAoMY2FwYWNpdHlfZ2liGAIgASgFEhsKE3Jlc2VydmVkX3N5c3RlbV9naWIYAyABKAUSGQoRdXNlZF9vcmRpbmFyeV9naWIYBCABKAUSHAoUdXNlZF9wcmVlbXB0aWJsZV9naWIYBSABKAUSEAoIbGVudF9naWIYBiABKAUSGAoQcmVzZXJ2ZWRfZm9yX2pvYhgHIAEoCRIVCg1leGNsdXNpdmVfam9iGAggASgJEjcKDHJ1bm5pbmdfam9icxgJIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLk5vZGVBc3NpZ25tZW50EjQKCHNjaGVkdWxlGAogASgLMiIud29ya2ZvcnQubmV4dXMudjEuTWFjaGluZVNjaGVkdWxlImAKDk5vZGVBc3NpZ25tZW50Eg4KBmpvYl9pZBgBIAEoCRISCgptZW1vcnlfZ2liGAIgASgFEhMKC3ByZWVtcHRpYmxlGAMgASgIEhUKDXVzZXNfYm9ycm93ZWQYBCABKAgiZwoXUHJldmlld1NjaGVkdWxlUmVzcG9uc2USDgoGYWN0aW9uGAEgASgJEg0KBW5vZGVzGAIgAygJEh0KFWV2aWN0X3ByZWVtcHRpYmxlX2lkcxgDIAMoCRIOCgZyZWFzb24YBCABKAkijwQKFENsdXN0ZXJTdGF0ZVNuYXBzaG90Ei0KBW5vZGVzGAEgAygLMh4ud29ya2ZvcnQubmV4dXMudjEuQ2x1c3Rlck5vZGUSKwoEam9icxgCIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJKb2ISKQoDdm1zGAMgAygLMhwud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlclZtEjIKCHZtX25hbWVzGAQgAygLMiAud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlclZtTmFtZRItCgVtb3ZlcxgFIAMoCzIeLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJNb3ZlEi8KBmRyaXZlcxgGIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJEcml2ZRIzCghuZXR3b3JrcxgHIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJOZXR3b3JrEjcKBmNvbmZpZxgIIAMoCzInLndvcmtmb3J0Lm5leHVzLnYxLkNsdXN0ZXJDb25maWdTZWN0aW9uEi4KAmt2GAkgAygLMiIud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlcktleVZhbHVlEj4KDnJlbW90ZV9kZXZpY2VzGAogAygLMiYud29ya2ZvcnQubmV4dXMudjEuQ2x1c3RlclJlbW90ZURldmljZSLDAgoLQ2x1c3Rlck5vZGUSCgoCaWQYASABKAkSDwoHcmFmdF9pZBgCIAEoBBIMCgRhZGRyGAMgASgJEhYKDmZhbGxiYWNrX2FkZHJzGAQgAygJEgwKBHpvbmUYBSABKAkSDAoEcm9sZRgGIAEoCRIRCgllcGhlbWVyYWwYByABKAgSOgoGbGFiZWxzGAggAygLMioud29ya2ZvcnQubmV4dXMudjEuQ2x1c3Rlck5vZGUuTGFiZWxzRW50cnkSDgoGdGFpbnRzGAkgAygJEhAKCGNvcmRvbmVkGAogASgIEhAKCGRyYWluaW5nGAsgASgIEhIKCnVwZGF0ZWRfYXQYDCABKAMSDwoHcmVtb3ZlZBgNIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIoABCgpDbHVzdGVySm9iEg4KBmpvYl9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSFQoNYXNzaWduZWRfbm9kZRgDIAEoCRInCgdwYXlsb2FkGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlEhIKCnVwZGF0ZWRfYXQYBSABKAMi8wEKCUNsdXN0ZXJWbRIKCgJpZBgBIAEoCRIPCgdub2RlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSDQoFc3RhdGUYBCABKAkSDQoFaW1hZ2UYBSABKAkSDwoHcnVudGltZRgGIAEoCRIKCgJpcBgHIAEoCRISCgpuZXR3b3JrX2lkGAggASgJEiQKBG1ldGEYCSABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSEgoKdXBkYXRlZF9hdBgKIAEoAxISCgpvd25lcl9ub2RlGAsgASgJEg0KBWVwb2NoGAwgASgEEg8KB21vdmVfaWQYDSABKAkiLAoNQ2x1c3RlclZtTmFtZRIMCgRuYW1lGAEgASgJEg0KBXZtX2lkGAIgASgJIpkBCgtDbHVzdGVyTW92ZRIKCgJpZBgBIAEoCRINCgV2bV9pZBgCIAEoCRIMCgRmcm9tGAMgASgJEgoKAnRvGAQgASgJEg0KBWVwb2NoGAUgASgEEg0KBXBoYXNlGAYgASgJEhIKCnN0YXJ0ZWRfYXQYByABKAMSDwoHZGVjaWRlZBgIIAEoCRISCgp1cGRhdGVkX2F0GAkgASgDIoQBCgxDbHVzdGVyRHJpdmUSCgoCaWQYASABKAkSDwoHbm9kZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAQSEgoKbW91bnRfcGF0aBgFIAEoCRINCgV2bV9pZBgGIAEoCRISCgp1cGRhdGVkX2F0GAcgASgDItoBCg5DbHVzdGVyTmV0d29yaxIKCgJpZBgBIAEoCRIPCgdub2RlX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSDAoEY2lkchgEIAEoCRIPCgdnYXRld2F5GAUgASgJEhMKC2JyaWRnZV9uYW1lGAYgASgJEhEKCWlzb2xhdGlvbhgHIAEoCRISCgp2cG5fZXhwb3NlGAggASgIEi4KDmZpcmV3YWxsX3J1bGVzGAkgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlEhIKCnVwZGF0ZWRfYXQYCiABKAMiYQoUQ2x1c3RlckNvbmZpZ1NlY3Rpb24SDwoHc2VjdGlvbhgBIAEoCRIkCgRib2R5GAIgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlEhIKCnVwZGF0ZWRfYXQYAyABKAMiWQoPQ2x1c3RlcktleVZhbHVlEgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRISCgp1cGRhdGVkX2F0GAMgASgDIpYDChNDbHVzdGVyUmVtb3RlRGV2aWNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhUKDW93bmVyX25vZGVfaWQYAyABKAkSEgoKc2Vzc2lvbl9pZBgEIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYBSABKAQSDgoGYWN0aXZlGAYgASgIEhQKDGRldmljZV9vd25lchgHIAEoCRIMCgRraW5kGAggASgJEg4KBnNlcmlhbBgJIAEoCRINCgVsYWJlbBgKIAEoCRIMCgRidXN5GAsgASgIEhQKDGNvbm5lY3RlZF9hdBgMIAEoAxIXCg9sYXN0X3JlbmV3ZWRfYXQYDSABKAMSGwoTbGl2ZW5lc3NfZXhwaXJlc19hdBgOIAEoAxIbChNwcm9qZWN0aW9uX3JldmlzaW9uGA8gASgEEjMKBWxlYXNlGBAgASgLMiQud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlTGVhc2USEgoKdXBkYXRlZF9hdBgRIAEoA0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_nexus_v1_job_api, file_workfort_nexus_v1_queue_api, file_workfort_nexus_v1_vm_api]);
 
 /**
  * ConsensusStatus is this node's view of the cluster's leader election.
@@ -419,7 +421,19 @@ export const PreviewScheduleResponseSchema: GenMessage<PreviewScheduleResponse> 
   messageDesc(file_workfort_nexus_v1_cluster_api, 8);
 
 /**
- * ClusterStateSnapshot is everything the cluster replicates.
+ * ClusterStateSnapshot is everything the cluster replicates. It is both the
+ * nodes' own snapshot, from which a node restores its state, and the answer of
+ * GET /v1/cluster/state.
+ *
+ * The nodes' snapshot must keep all that fences remote devices: the
+ * remote_devices rows, inactive ones included, and the state of the cutover to
+ * replicated ownership (its phase, cutover_id and index, and the coverage
+ * recorded for each node; see RecordRemoteDeviceCoverageRequest), as config or kv
+ * entries or in the state machine's own snapshot data. A restore that lost any of
+ * it could let an old registration back in.
+ *
+ * The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
+ * private to the nodes. Clients read GET /v1/remote-devices.
  *
  * @generated from message workfort.nexus.v1.ClusterStateSnapshot
  */
@@ -468,6 +482,14 @@ export type ClusterStateSnapshot = Message<"workfort.nexus.v1.ClusterStateSnapsh
    * @generated from field: repeated workfort.nexus.v1.ClusterKeyValue kv = 9;
    */
   kv: ClusterKeyValue[];
+
+  /**
+   * Only in the nodes' own snapshot, never in the answer of
+   * GET /v1/cluster/state.
+   *
+   * @generated from field: repeated workfort.nexus.v1.ClusterRemoteDevice remote_devices = 10;
+   */
+  remoteDevices: ClusterRemoteDevice[];
 };
 
 /**
@@ -959,4 +981,138 @@ export type ClusterKeyValue = Message<"workfort.nexus.v1.ClusterKeyValue"> & {
  */
 export const ClusterKeyValueSchema: GenMessage<ClusterKeyValue> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_cluster_api, 18);
+
+/**
+ * ClusterRemoteDevice is the exclusive registration of one remote device to one
+ * node. When active is false it is the tombstone of a released registration,
+ * kept so that the device's ID and epoch are never lost or used again.
+ *
+ * Private to the nodes of the cluster: device_key, session_id, the epoch, the
+ * revision and the tombstones must never reach a public answer. The calls that
+ * change a row are in remote_device_peer.proto.
+ *
+ * @generated from message workfort.nexus.v1.ClusterRemoteDevice
+ */
+export type ClusterRemoteDevice = Message<"workfort.nexus.v1.ClusterRemoteDevice"> & {
+  /**
+   * Identity of the device, derived from (device_owner, kind, serial). At most
+   * one row per device_key.
+   *
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * RemoteDevice.id. It stays the same across reconnects and nodes.
+   *
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Node that owns the device; of a tombstone, the last one.
+   *
+   * @generated from field: string owner_node_id = 3;
+   */
+  ownerNodeId: string;
+
+  /**
+   * Tunnel session that the registration belongs to.
+   *
+   * @generated from field: string session_id = 4;
+   */
+  sessionId: string;
+
+  /**
+   * Goes up by one with every claim of the device_key and never goes back.
+   *
+   * @generated from field: uint64 registration_epoch = 5;
+   */
+  registrationEpoch: bigint;
+
+  /**
+   * The node owns the device exclusively. It stays true until the owner releases
+   * the device, also after liveness_expires_at.
+   *
+   * @generated from field: bool active = 6;
+   */
+  active: boolean;
+
+  /**
+   * Subject that connected the device.
+   *
+   * @generated from field: string device_owner = 7;
+   */
+  deviceOwner: string;
+
+  /**
+   * For example "adb".
+   *
+   * @generated from field: string kind = 8;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string serial = 9;
+   */
+  serial: string;
+
+  /**
+   * @generated from field: string label = 10;
+   */
+  label: string;
+
+  /**
+   * See RemoteDevice.busy.
+   *
+   * @generated from field: bool busy = 11;
+   */
+  busy: boolean;
+
+  /**
+   * @generated from field: int64 connected_at = 12;
+   */
+  connectedAt: bigint;
+
+  /**
+   * @generated from field: int64 last_renewed_at = 13;
+   */
+  lastRenewedAt: bigint;
+
+  /**
+   * After it the device is left out of GET /v1/remote-devices and its owner stops
+   * serving it. It never lets another node claim the device.
+   *
+   * @generated from field: int64 liveness_expires_at = 14;
+   */
+  livenessExpiresAt: bigint;
+
+  /**
+   * Goes up by one with every change of lease, clearing it included; 0 after a
+   * claim. Orders the changes within one registration_epoch.
+   *
+   * @generated from field: uint64 projection_revision = 15;
+   */
+  projectionRevision: bigint;
+
+  /**
+   * Copy of the lease with only what callers may see. Absent when the device is
+   * free or the row is a tombstone.
+   *
+   * @generated from field: workfort.nexus.v1.RemoteDeviceLease lease = 16;
+   */
+  lease?: RemoteDeviceLease | undefined;
+
+  /**
+   * @generated from field: int64 updated_at = 17;
+   */
+  updatedAt: bigint;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ClusterRemoteDevice.
+ * Use `create(ClusterRemoteDeviceSchema)` to create a new message.
+ */
+export const ClusterRemoteDeviceSchema: GenMessage<ClusterRemoteDevice> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_cluster_api, 19);
 

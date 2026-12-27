@@ -25,6 +25,12 @@ const (
 // client, sent on connect and again on every change. A device left out is
 // unregistered and its lease ends; one with the same kind and serial keeps its
 // ID and lease. Without devices, all are unregistered.
+//
+// Nexus takes or refuses each device by itself. One with a missing serial, or
+// with a serial that the frame has twice for its kind, or one that another node
+// of the cluster already owns, is left out of "registered" and reported in an
+// "error" frame, for example with code "bad_device" or "already_owned". The
+// other devices in the frame are registered as usual.
 type RegisterRemoteDevicesFrame struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Frame discriminator, always "register".
@@ -83,7 +89,8 @@ type RemoteDeviceRegistration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. For example "adb".
 	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	// Required; at most 256 bytes.
+	// Required; at most 256 bytes. Unique per kind in the frame. With the kind and
+	// the authenticated owner it identifies the device across reconnects.
 	Serial string `protobuf:"bytes,2,opt,name=serial,proto3" json:"serial,omitempty"`
 	// Name for people; at most 256 bytes.
 	Label string `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
@@ -544,7 +551,7 @@ type RemoteDeviceTunnelErrorFrame struct {
 	// Frame discriminator, always "error".
 	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
 	// Open string, for example "bad_message", "unknown_type", "bad_device",
-	// "bad_frame" or "frame_too_large".
+	// "already_owned", "bad_frame" or "frame_too_large".
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// For people.
 	Message       string `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`

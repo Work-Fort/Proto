@@ -1760,8 +1760,10 @@ pub struct RemoteDeviceSelector {
     pub serial: ::prost::alloc::string::String,
 }
 /// RemoteDevice is a bridged device. It is connected to one node of the Nexus
-/// cluster, its owning node, and can be leased to a VM on any node. Which node
-/// that is, and the internal generation of its lease, are not reported.
+/// cluster, its owning node, and can be leased to a VM on any node. The cluster
+/// records that ownership by quorum, and it is exclusive: no second node can
+/// register the device while it lasts. Which node owns it, and the internal epoch
+/// of its registration and generation of its lease, are not reported.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoteDevice {
     #[prost(string, tag="1")]
@@ -1786,16 +1788,25 @@ pub struct RemoteDevice {
     pub busy: bool,
 }
 /// RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
-/// devices the caller may see, on every online node of the cluster.
+/// devices the caller may see, in the whole cluster.
 ///
-/// The node that takes the call asks each peer for its local devices in a single
-/// hop; a peer never asks further, so queries cannot loop. X-Nexus-Forwarded-By
-/// and X-Nexus-Via headers sent by a client are ignored.
+/// The node that takes the call answers from the cluster's replicated state
+/// (ClusterFSM) and asks no peer, so a node that is offline never delays or fails
+/// the list. The read is linearizable: the node gets a Raft ReadIndex and waits
+/// until it has applied at least that index itself. When there is no quorum, or
+/// the node cannot catch up, the call fails with 503; it never answers from stale
+/// state.
 ///
-/// The caller's device visibility and policy apply on every node. Between nodes,
-/// mTLS authenticates the node and never the user. Loopback privilege is never
-/// forwarded, and the scope restrictions of the caller's credential are kept, or
-/// the call is denied when a node cannot enforce them.
+/// The list has the active devices whose owning node still renews them. A device
+/// whose owner stopped renewing is left out, but stays registered to that node;
+/// see RemoteDeviceLease. RemoteDevice.lease is the replicated copy of the lease,
+/// with only what callers may see.
+///
+/// This holds once the whole cluster has cut over to replicated ownership. Until
+/// then the node asks each peer for its local devices in a single hop.
+///
+/// The caller's device visibility and policy apply. X-Nexus-Forwarded-By and
+/// X-Nexus-Via headers sent by a client are ignored.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RemoteDeviceList {
     #[prost(message, repeated, tag="1")]
@@ -1805,12 +1816,35 @@ pub struct RemoteDeviceList {
 /// of POST and PATCH /v1/remote-devices/{id}/lease. DELETE on the same path ends
 /// the lease and has no body.
 ///
-/// Any node takes these calls and routes them to the one node that owns {id},
-/// after checking itself and every peer. It never guesses an owner: two nodes
-/// that claim {id} are a 409, and a peer that cannot be asked is a 503, not a
-/// 404. The caller's device visibility and lease and VM authorization are checked
-/// along the whole way (ingress node, device node, VM node); mTLS between nodes
-/// authenticates only the node.
+/// Any node takes these calls. It looks {id} up in the cluster's replicated state,
+/// with the same linearizable read as RemoteDeviceList, and routes the call only
+/// to the node that {id} is registered to, pinned to that registration. Nodes
+/// that own neither the device nor the VM are never contacted, so one that is
+/// offline does not matter. An owner that cannot be reached blocks only its own
+/// devices: calls for those are a 503, not a 404. Without a quorum, or when the
+/// node cannot catch up, every call is a 503.
+///
+/// Until the whole cluster has cut over to replicated ownership, the node checks
+/// itself and every peer instead: two nodes that claim {id} are a 409, and a peer
+/// that cannot be asked is a 503.
+///
+/// The caller's device visibility and lease and VM authorization are checked along
+/// the whole way (ingress node, device node, VM node). mTLS between nodes
+/// authenticates the node and never the user. Loopback privilege is never
+/// forwarded, and the scope restrictions of the caller's credential are kept, or
+/// the call is denied when a node cannot enforce them.
+///
+/// Ownership moves to another node only after the current owner has verifiably
+/// stopped: its tunnel and streams are closed and every VM node has acknowledged
+/// the teardown of its active and pending bridges. A clean handoff follows
+/// directly after that. Time alone never moves ownership: when the owner stops
+/// renewing, it stops serving the device and the device leaves the public list,
+/// but no other node may take it.
+///
+/// Limitation: Nexus has no external fence that can prove a lost node stopped, and
+/// no call to force a release. A node that is lost for good can therefore strand
+/// the devices registered to it indefinitely. That blocks only its own devices,
+/// never those of healthy nodes.
 ///
 /// The VM may run on another node than the device. Nexus then binds the lease to
 /// that run of the VM and bridges the device to a listener on the VM's node.
@@ -1829,9 +1863,12 @@ pub struct RemoteDeviceList {
 ///    403  the caller may not use the device, the lease or the VM
 ///    404  no such remote device, or no such target VM; the error says which
 ///    409  the device is already leased, the lease (lease_id or generation) is no
-///         longer the current one, the VM is not the run the lease is bound to, or
+///         longer the current one, the device was registered anew during the call,
+///         the VM is not the run the lease is bound to, or, before the cutover,
 ///         more than one node claims the device
-///    503  the device's owner is unknown because a peer could not be asked
+///    503  the device's owner or the VM's node cannot be reached, or the cluster's
+///         state cannot be read or changed (no quorum, or this node is behind);
+///         before the cutover, also when any peer could not be asked
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoteDeviceLease {
     #[prost(string, tag="1")]
@@ -3851,8 +3888,8 @@ pub struct MachineResourceWaiter {
 //    POST /v1/cluster/schedule-preview
 //         PreviewScheduleRequest -> PreviewScheduleResponse
 //
-// Times named updated_at and started_at in ClusterStateSnapshot are Unix times in
-// milliseconds.
+// Times that are an int64 in ClusterStateSnapshot, such as updated_at and
+// started_at, are Unix times in milliseconds.
 
 /// ConsensusStatus is this node's view of the cluster's leader election.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4003,7 +4040,19 @@ pub struct PreviewScheduleResponse {
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
 }
-/// ClusterStateSnapshot is everything the cluster replicates.
+/// ClusterStateSnapshot is everything the cluster replicates. It is both the
+/// nodes' own snapshot, from which a node restores its state, and the answer of
+/// GET /v1/cluster/state.
+///
+/// The nodes' snapshot must keep all that fences remote devices: the
+/// remote_devices rows, inactive ones included, and the state of the cutover to
+/// replicated ownership (its phase, cutover_id and index, and the coverage
+/// recorded for each node; see RecordRemoteDeviceCoverageRequest), as config or kv
+/// entries or in the state machine's own snapshot data. A restore that lost any of
+/// it could let an old registration back in.
+///
+/// The answer of GET /v1/cluster/state must leave remote_devices out: the rows are
+/// private to the nodes. Clients read GET /v1/remote-devices.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ClusterStateSnapshot {
     #[prost(message, repeated, tag="1")]
@@ -4024,6 +4073,10 @@ pub struct ClusterStateSnapshot {
     pub config: ::prost::alloc::vec::Vec<ClusterConfigSection>,
     #[prost(message, repeated, tag="9")]
     pub kv: ::prost::alloc::vec::Vec<ClusterKeyValue>,
+    /// Only in the nodes' own snapshot, never in the answer of
+    /// GET /v1/cluster/state.
+    #[prost(message, repeated, tag="10")]
+    pub remote_devices: ::prost::alloc::vec::Vec<ClusterRemoteDevice>,
 }
 /// ClusterNode is a member of the cluster.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -4205,6 +4258,67 @@ pub struct ClusterKeyValue {
     #[prost(message, optional, tag="2")]
     pub value: ::core::option::Option<::pbjson_types::Value>,
     #[prost(int64, tag="3")]
+    pub updated_at: i64,
+}
+/// ClusterRemoteDevice is the exclusive registration of one remote device to one
+/// node. When active is false it is the tombstone of a released registration,
+/// kept so that the device's ID and epoch are never lost or used again.
+///
+/// Private to the nodes of the cluster: device_key, session_id, the epoch, the
+/// revision and the tombstones must never reach a public answer. The calls that
+/// change a row are in remote_device_peer.proto.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClusterRemoteDevice {
+    /// Identity of the device, derived from (device_owner, kind, serial). At most
+    /// one row per device_key.
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    /// RemoteDevice.id. It stays the same across reconnects and nodes.
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Node that owns the device; of a tombstone, the last one.
+    #[prost(string, tag="3")]
+    pub owner_node_id: ::prost::alloc::string::String,
+    /// Tunnel session that the registration belongs to.
+    #[prost(string, tag="4")]
+    pub session_id: ::prost::alloc::string::String,
+    /// Goes up by one with every claim of the device_key and never goes back.
+    #[prost(uint64, tag="5")]
+    pub registration_epoch: u64,
+    /// The node owns the device exclusively. It stays true until the owner releases
+    /// the device, also after liveness_expires_at.
+    #[prost(bool, tag="6")]
+    pub active: bool,
+    /// Subject that connected the device.
+    #[prost(string, tag="7")]
+    pub device_owner: ::prost::alloc::string::String,
+    /// For example "adb".
+    #[prost(string, tag="8")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub serial: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub label: ::prost::alloc::string::String,
+    /// See RemoteDevice.busy.
+    #[prost(bool, tag="11")]
+    pub busy: bool,
+    #[prost(int64, tag="12")]
+    pub connected_at: i64,
+    #[prost(int64, tag="13")]
+    pub last_renewed_at: i64,
+    /// After it the device is left out of GET /v1/remote-devices and its owner stops
+    /// serving it. It never lets another node claim the device.
+    #[prost(int64, tag="14")]
+    pub liveness_expires_at: i64,
+    /// Goes up by one with every change of lease, clearing it included; 0 after a
+    /// claim. Orders the changes within one registration_epoch.
+    #[prost(uint64, tag="15")]
+    pub projection_revision: u64,
+    /// Copy of the lease with only what callers may see. Absent when the device is
+    /// free or the row is a tombstone.
+    #[prost(message, optional, tag="16")]
+    pub lease: ::core::option::Option<RemoteDeviceLease>,
+    #[prost(int64, tag="17")]
     pub updated_at: i64,
 }
 // What a job may contain on this machine (source: Nexus
@@ -7047,6 +7161,9 @@ pub struct RemoteDevicePeerError {
     pub vm_id: ::prost::alloc::string::String,
     #[prost(string, tag="7")]
     pub vm_instance_id: ::prost::alloc::string::String,
+    /// Registration epoch the error is about; 0 when it is about none.
+    #[prost(uint64, tag="8")]
+    pub registration_epoch: u64,
 }
 /// Sanitized end-user or agent caller carried across a single peer hop after
 /// ingress authentication. Peer mTLS authenticates node-to-node transport only,
@@ -7087,6 +7204,11 @@ pub struct QueryLocalRemoteDevicesRequest {
     /// Optional; when set, return only this locally connected device if visible.
     #[prost(string, tag="2")]
     pub device_id: ::prost::alloc::string::String,
+    /// Optional; when non-zero, Node A verifies that its local active registration
+    /// for device_id has this registration_epoch (409 STALE_REGISTRATION_EPOCH
+    /// otherwise). Required after the cutover when device_id is set.
+    #[prost(uint64, tag="3")]
+    pub expected_registration_epoch: u64,
 }
 /// One locally connected device visible to the caller, plus internal lease
 /// fencing metadata for authorized mutation lookup (never exposed publicly).
@@ -7102,6 +7224,9 @@ pub struct LocalRemoteDeviceRecord {
     /// Internal monotonic lease generation (0 when free or caller lacks access).
     #[prost(uint64, tag="4")]
     pub active_lease_generation: u64,
+    /// Internal quorum-assigned registration epoch (never exposed publicly).
+    #[prost(uint64, tag="5")]
+    pub registration_epoch: u64,
 }
 /// Answer of POST /v1/peer/remote-devices/query.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -7148,6 +7273,11 @@ pub struct PeerLeaseRemoteDeviceRequest {
     /// Never stored, logged, or forwarded to VM host Node B.
     #[prost(string, tag="3")]
     pub oidc_authorization: ::prost::alloc::string::String,
+    /// Registration epoch from the ingress node's quorum read. Node A compares it
+    /// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+    /// Required non-zero after the cutover.
+    #[prost(uint64, tag="4")]
+    pub expected_registration_epoch: u64,
 }
 /// Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 /// Both expected_lease_id and expected_lease_generation are required (from the
@@ -7163,6 +7293,11 @@ pub struct PeerExtendRemoteDeviceLeaseRequest {
     pub expected_lease_id: ::prost::alloc::string::String,
     #[prost(uint64, tag="4")]
     pub expected_lease_generation: u64,
+    /// Registration epoch from the ingress node's quorum read. Node A compares it
+    /// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+    /// Required non-zero after the cutover.
+    #[prost(uint64, tag="5")]
+    pub expected_registration_epoch: u64,
 }
 /// Body of DELETE /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 /// Both lease_id and lease_generation are required and compared atomically at
@@ -7178,13 +7313,19 @@ pub struct PeerUnleaseRemoteDeviceRequest {
     pub lease_generation: u64,
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
+    /// Registration epoch from the ingress node's quorum read. Node A compares it
+    /// with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+    /// Required non-zero after the cutover.
+    #[prost(uint64, tag="5")]
+    pub expected_registration_epoch: u64,
 }
 /// Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
 /// Sends canonical vm_id and expected vm_instance_id from live resolution (never
 /// a re-resolvable name alone). Duplicate create is idempotent ONLY for an
-/// identical active live binding; stale create after teardown or restart is
-/// rejected before binding (409 STALE_GENERATION or VM_INSTANCE_MISMATCH). Node B
-/// calls /confirm before every new bind.
+/// identical active live binding; stale create after teardown or restart, or one
+/// that a DELETE overtook, is rejected before binding (409 STALE_GENERATION,
+/// STALE_REGISTRATION_EPOCH or VM_INSTANCE_MISMATCH). Node B calls /confirm before
+/// every new bind.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateRemoteDevicePeerBridgeRequest {
     #[prost(string, tag="1")]
@@ -7224,6 +7365,10 @@ pub struct CreateRemoteDevicePeerBridgeRequest {
     /// authorization before binding.
     #[prost(message, optional, tag="12")]
     pub caller: ::core::option::Option<PeerCallerIdentity>,
+    /// Registration epoch the lease belongs to. Node B fences the bridge with it and
+    /// lease_generation together. Required non-zero after the cutover.
+    #[prost(uint64, tag="13")]
+    pub registration_epoch: u64,
 }
 /// Answer of POST /v1/peer/remote-devices/bridges.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7244,10 +7389,14 @@ pub struct CreateRemoteDevicePeerBridgeResponse {
     /// RFC 3339 UTC expiry confirmed by Node B.
     #[prost(string, tag="7")]
     pub expires_at: ::prost::alloc::string::String,
+    /// Registration epoch of the request.
+    #[prost(uint64, tag="8")]
+    pub registration_epoch: u64,
 }
 /// Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 /// Pinned to stored device_node_id; Node B rechecks live VM authorization for
-/// caller and verifies (lease_generation, vm_id, vm_instance_id) atomically.
+/// caller and verifies (registration_epoch, lease_generation, vm_id,
+/// vm_instance_id) atomically.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateRemoteDevicePeerBridgeRequest {
     #[prost(uint64, tag="1")]
@@ -7262,6 +7411,9 @@ pub struct UpdateRemoteDevicePeerBridgeRequest {
     /// Sanitized caller for live VM authorization recheck on extension.
     #[prost(message, optional, tag="5")]
     pub caller: ::core::option::Option<PeerCallerIdentity>,
+    /// Registration epoch the lease belongs to. Required non-zero after the cutover.
+    #[prost(uint64, tag="6")]
+    pub registration_epoch: u64,
 }
 /// Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7274,10 +7426,18 @@ pub struct UpdateRemoteDevicePeerBridgeResponse {
     pub vm_instance_id: ::prost::alloc::string::String,
     #[prost(string, tag="4")]
     pub expires_at: ::prost::alloc::string::String,
+    /// Registration epoch of the request.
+    #[prost(uint64, tag="5")]
+    pub registration_epoch: u64,
 }
 /// Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
-/// Pinned to stored device_node_id; delayed deletes with an older generation
-/// or mismatched vm_instance_id are rejected and never tear down a replacement.
+/// Pinned to stored device_node_id, or to the transport peer when Node B has not
+/// seen the create. 204 No Content is the only proof of teardown: Node B
+/// serializes this call with the create, durably fences the lease against a late
+/// one, also when the DELETE arrives first, and waits for the streams to end before
+/// it answers. A repeated call gets 204 again. 404 and 409 prove nothing, and Node A
+/// then keeps ownership. See "Teardown" above. A delayed delete with an older
+/// epoch or generation, or another vm_instance_id, never tears down a replacement.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteRemoteDevicePeerBridgeRequest {
     #[prost(uint64, tag="1")]
@@ -7288,11 +7448,14 @@ pub struct DeleteRemoteDevicePeerBridgeRequest {
     pub vm_instance_id: ::prost::alloc::string::String,
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
+    /// Registration epoch the lease belongs to. Required non-zero after the cutover.
+    #[prost(uint64, tag="5")]
+    pub registration_epoch: u64,
 }
 /// Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
 /// (Node B -> Node A). Called by Node B before EVERY new bind (not only on
 /// cold start) to confirm Node A still holds an unexpired pending or active
-/// reservation for this exact lease generation and VM instance (blocking
+/// reservation for this exact epoch, lease generation and VM instance (blocking
 /// delayed first delivery of a create A already cancelled). Pinned to the stored
 /// vm_node_id. Node B does not bind when this call fails or gets no answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7309,6 +7472,9 @@ pub struct ConfirmRemoteDevicePeerLeaseRequest {
     pub vm_node_id: ::prost::alloc::string::String,
     #[prost(string, tag="6")]
     pub bridge_token: ::prost::alloc::string::String,
+    /// Registration epoch the lease belongs to. Required non-zero after the cutover.
+    #[prost(uint64, tag="7")]
+    pub registration_epoch: u64,
 }
 /// Answer of POST /v1/peer/remote-devices/leases/{lease_id}/confirm.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7323,10 +7489,14 @@ pub struct ConfirmRemoteDevicePeerLeaseResponse {
     /// Why active is false.
     #[prost(message, optional, tag="3")]
     pub error: ::core::option::Option<RemoteDevicePeerError>,
+    /// Registration epoch of the request.
+    #[prost(uint64, tag="4")]
+    pub registration_epoch: u64,
 }
 /// Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
 /// fail-closed teardown notification on VM stop/crash/delete or local expiry).
-/// Pinned to stored vm_node_id and fenced by generation + vm_instance_id + token.
+/// Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
+/// token.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct NotifyRemoteDevicePeerLeaseEndedRequest {
     #[prost(uint64, tag="1")]
@@ -7339,6 +7509,9 @@ pub struct NotifyRemoteDevicePeerLeaseEndedRequest {
     pub bridge_token: ::prost::alloc::string::String,
     #[prost(string, tag="5")]
     pub reason: ::prost::alloc::string::String,
+    /// Registration epoch the lease belongs to. Required non-zero after the cutover.
+    #[prost(uint64, tag="6")]
+    pub registration_epoch: u64,
 }
 /// First JSON text frame sent by Node B on WebSocket
 /// GET /v1/peer/remote-devices/leases/{lease_id}/stream.
@@ -7361,6 +7534,9 @@ pub struct RemoteDevicePeerStreamOpenRequest {
     pub vm_node_id: ::prost::alloc::string::String,
     #[prost(string, tag="7")]
     pub bridge_token: ::prost::alloc::string::String,
+    /// Registration epoch the lease belongs to. Required non-zero after the cutover.
+    #[prost(uint64, tag="8")]
+    pub registration_epoch: u64,
 }
 /// Reply JSON text frame sent by Node A on WebSocket
 /// GET /v1/peer/remote-devices/leases/{lease_id}/stream.
@@ -7384,17 +7560,223 @@ pub struct RemoteDevicePeerStreamCloseFrame {
     #[prost(string, tag="2")]
     pub side: ::prost::alloc::string::String,
 }
+/// Body of POST /v1/peer/remote-devices/ownership/claim (Node A -> Raft leader).
+/// Registers a device to Node A for one tunnel session. A deterministic
+/// compare-and-set: it succeeds only when device_key has no row or an inactive one
+/// (active == false) AND expected_prev_epoch equals the epoch that row keeps (0
+/// for a device_key that was never registered). An active row is 409
+/// ALREADY_OWNED, also when its liveness has expired or it is Node A's own older
+/// session; another epoch is 409 STALE_REGISTRATION_EPOCH.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimRemoteDeviceOwnershipRequest {
+    /// Canonical authenticated device identity derived from (device_owner, kind,
+    /// serial).
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    /// Proposed stable device_id when never registered; ignored when a tombstone
+    /// already has one.
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Claiming node's cluster ID; the leader verifies that it equals the transport
+    /// peer ID.
+    #[prost(string, tag="3")]
+    pub owner_node_id: ::prost::alloc::string::String,
+    /// Unique high-entropy ID minted for this live WebSocket tunnel session.
+    #[prost(string, tag="4")]
+    pub session_id: ::prost::alloc::string::String,
+    /// Must equal the current durable registration_epoch for device_key (0 if new).
+    #[prost(uint64, tag="5")]
+    pub expected_prev_epoch: u64,
+    /// Subject that connected the device.
+    #[prost(string, tag="6")]
+    pub device_owner: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub kind: ::prost::alloc::string::String,
+    /// Never empty.
+    #[prost(string, tag="8")]
+    pub serial: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub label: ::prost::alloc::string::String,
+    /// See RemoteDevice.busy.
+    #[prost(bool, tag="10")]
+    pub busy: bool,
+    /// RFC 3339 UTC connection timestamp.
+    #[prost(string, tag="11")]
+    pub connected_at: ::prost::alloc::string::String,
+}
+/// Answer of POST /v1/peer/remote-devices/ownership/claim.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimRemoteDeviceOwnershipResponse {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    /// Authoritative stable device ID (preserved across reconnects for device_key).
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// The new epoch, expected_prev_epoch + 1.
+    #[prost(uint64, tag="3")]
+    pub registration_epoch: u64,
+    /// Initial lease projection revision (always 0 on a fresh claim).
+    #[prost(uint64, tag="4")]
+    pub projection_revision: u64,
+    /// RFC 3339 UTC advisory liveness expiry (stops local service and public display
+    /// on expiry; never grants ownership takeover).
+    #[prost(string, tag="5")]
+    pub liveness_expires_at: ::prost::alloc::string::String,
+}
+/// Body of POST /v1/peer/remote-devices/ownership/renew (Node A -> Raft leader).
+/// Deterministic compare-and-set requiring the exact (device_key, device_id,
+/// owner_node_id, session_id, expected_registration_epoch) and active == true, so
+/// a renewal delayed past the release never revives the registration.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewRemoteDeviceOwnershipRequest {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Verified against the transport peer ID.
+    #[prost(string, tag="3")]
+    pub owner_node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub session_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="5")]
+    pub expected_registration_epoch: u64,
+    /// Current label; replaces the stored one.
+    #[prost(string, tag="6")]
+    pub label: ::prost::alloc::string::String,
+    /// Current value of RemoteDevice.busy; replaces the stored one.
+    #[prost(bool, tag="7")]
+    pub busy: bool,
+}
+/// Answer of POST /v1/peer/remote-devices/ownership/renew.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewRemoteDeviceOwnershipResponse {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="3")]
+    pub registration_epoch: u64,
+    /// Updated RFC 3339 UTC advisory liveness expiry.
+    #[prost(string, tag="4")]
+    pub liveness_expires_at: ::prost::alloc::string::String,
+}
+/// Body of POST /v1/peer/remote-devices/ownership/release (Node A -> Raft leader).
+/// Proposed ONLY after verified local quiescence: admission stopped, tunnel and
+/// all active streams closed and joined, renewals cancelled, pending creates
+/// aborted, and the teardown of every active or pending VM host bridge
+/// acknowledged with 204 (a bare 404 or 409 is no proof). Deterministic
+/// compare-and-set on the exact session and epoch. The row stays as a tombstone.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleaseRemoteDeviceOwnershipRequest {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Verified against the transport peer ID.
+    #[prost(string, tag="3")]
+    pub owner_node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub session_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="5")]
+    pub expected_registration_epoch: u64,
+    /// For people and logs. It is no evidence that Node A stopped.
+    #[prost(string, tag="6")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// Answer of POST /v1/peer/remote-devices/ownership/release.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleaseRemoteDeviceOwnershipResponse {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Epoch that was released; the next claim names it as expected_prev_epoch.
+    #[prost(uint64, tag="3")]
+    pub registration_epoch: u64,
+    /// True once the release is committed. Otherwise Node A still owns the device.
+    #[prost(bool, tag="4")]
+    pub released: bool,
+}
+/// Body of POST /v1/peer/remote-devices/ownership/lease-projection
+/// (Node A -> Raft leader). Replicates the caller-safe public RemoteDeviceLease
+/// (or clears it when lease is absent), fenced by BOTH the registration epoch and
+/// session AND a compare-and-set on the monotonic per-epoch projection_revision,
+/// so a delayed clear or extension can never overwrite a newer lease state (409
+/// STALE_PROJECTION_REVISION).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SyncRemoteDeviceLeaseProjectionRequest {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    /// Verified against the transport peer ID.
+    #[prost(string, tag="3")]
+    pub owner_node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub session_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="5")]
+    pub expected_registration_epoch: u64,
+    /// Must equal the row's current projection_revision, which is 0 after a claim;
+    /// the committed revision becomes +1, also when the lease is cleared.
+    #[prost(uint64, tag="6")]
+    pub expected_projection_revision: u64,
+    /// Public caller-safe lease projection; absent clears the lease projection.
+    /// Never carries bridge_token, lease_generation, or private peer metadata.
+    #[prost(message, optional, tag="7")]
+    pub lease: ::core::option::Option<RemoteDeviceLease>,
+}
+/// Answer of POST /v1/peer/remote-devices/ownership/lease-projection.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SyncRemoteDeviceLeaseProjectionResponse {
+    #[prost(string, tag="1")]
+    pub device_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub device_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="3")]
+    pub registration_epoch: u64,
+    /// The committed revision, expected_projection_revision + 1.
+    #[prost(uint64, tag="4")]
+    pub projection_revision: u64,
+}
+/// Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
+/// Records that node_id has frozen unregistered admission (every new tunnel is
+/// claimed before it is reported as registered) and drained or claimed all tunnels
+/// from before cutover_id.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordRemoteDeviceCoverageRequest {
+    /// The calling node; the leader verifies that it equals the transport peer ID
+    /// (403 UNAUTHORIZED_PEER otherwise).
+    #[prost(string, tag="1")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Cutover that the coverage counts for, and no other.
+    #[prost(string, tag="2")]
+    pub cutover_id: ::prost::alloc::string::String,
+    /// Raft index at which the node was covered; not below the index that began the
+    /// cutover.
+    #[prost(uint64, tag="3")]
+    pub covered_at_index: u64,
+}
+/// Answer of POST /v1/peer/remote-devices/ownership/coverage.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RecordRemoteDeviceCoverageResponse {
+    #[prost(string, tag="1")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub cutover_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag="3")]
+    pub covered_at_index: u64,
+}
 // The internal contract between the nodes of one Nexus cluster for leasing a
-// remote device on one node to a VM on another. Only Nexus calls these routes;
-// clients use GET /v1/remote-devices and /v1/remote-devices/{id}/lease
-// (vm_api.proto), whose shapes do not change.
+// remote device on one node to a VM on another, and for recording which node owns
+// a device. Only Nexus calls these routes; clients use GET /v1/remote-devices and
+// /v1/remote-devices/{id}/lease (vm_api.proto), whose shapes do not change.
 //
 // Nodes: C (ingress) took the client's call, A (device node) holds the device's
-// tunnel and owns its lease, B (VM node) runs the VM. Any two may be the same
-// node, which then makes no peer call to itself.
+// tunnel and owns its lease, B (VM node) runs the VM, L is the Raft leader. Any
+// two may be the same node, which then makes no peer call to itself.
 //
 //    route under /v1/peer/remote-devices     from -> to  request -> answer
-//    POST   /query                           C -> any    QueryLocalRemoteDevicesRequest -> QueryLocalRemoteDevicesResponse
+//    POST   /query                           C -> A      QueryLocalRemoteDevicesRequest -> QueryLocalRemoteDevicesResponse
 //    POST   /{id}/lease                      C -> A      PeerLeaseRemoteDeviceRequest -> RemoteDeviceLease
 //    PATCH  /{id}/lease                      C -> A      PeerExtendRemoteDeviceLeaseRequest -> RemoteDeviceLease
 //    DELETE /{id}/lease                      C -> A      PeerUnleaseRemoteDeviceRequest -> 204
@@ -7405,10 +7787,19 @@ pub struct RemoteDevicePeerStreamCloseFrame {
 //    POST   /leases/{lease_id}/confirm       B -> A      ConfirmRemoteDevicePeerLeaseRequest -> ConfirmRemoteDevicePeerLeaseResponse
 //    DELETE /leases/{lease_id}               B -> A      NotifyRemoteDevicePeerLeaseEndedRequest -> 204
 //    GET    /leases/{lease_id}/stream        B -> A      WebSocket, see "Streams"
+//    POST   /ownership/claim                 A -> L      ClaimRemoteDeviceOwnershipRequest -> ClaimRemoteDeviceOwnershipResponse
+//    POST   /ownership/renew                 A -> L      RenewRemoteDeviceOwnershipRequest -> RenewRemoteDeviceOwnershipResponse
+//    POST   /ownership/release               A -> L      ReleaseRemoteDeviceOwnershipRequest -> ReleaseRemoteDeviceOwnershipResponse
+//    POST   /ownership/lease-projection      A -> L      SyncRemoteDeviceLeaseProjectionRequest -> SyncRemoteDeviceLeaseProjectionResponse
+//    POST   /ownership/coverage              node -> L   RecordRemoteDeviceCoverageRequest -> RecordRemoteDeviceCoverageResponse
+//
+// Before the cutover (see "Cutover") C sends /query to every peer, afterwards
+// only to the node that the device is registered to.
 //
 // Errors are a RemoteDevicePeerError. Bodies are ProtoJSON written with the
-// wire helpers, so a uint64 lease_generation is a JSON string and an error code
-// is its full enum value name. Times are RFC 3339, UTC.
+// wire helpers, so a uint64 such as lease_generation or registration_epoch is a
+// JSON string, a 0 is left out, and an error code is its full enum value name.
+// Times are RFC 3339, UTC.
 //
 // Transport trust. Every route takes only a cluster peer's certificate; OIDC
 // users, agent certificates and API keys get 403 UNAUTHORIZED_PEER. The
@@ -7421,22 +7812,61 @@ pub struct RemoteDevicePeerStreamCloseFrame {
 //      PATCH and DELETE /bridges/{lease_id} only from A, and A takes /confirm,
 //      /stream and DELETE /leases/{lease_id} only from B. Another cluster peer
 //      gets 403 UNAUTHORIZED_PEER.
+//    - Node -> L: owner_node_id must be the transport peer; on /ownership/coverage,
+//      which has no owner_node_id, node_id must be. A witness is refused. Both are
+//      403 UNAUTHORIZED_PEER.
 //
 // Single hop. A peer query answers from the node's own devices and is never
 // forwarded, so queries cannot loop.
 //
+// Ownership. The cluster records by quorum which node owns a device, one
+// ClusterRemoteDevice (cluster_api.proto) per device_key. device_key is derived
+// from the authenticated (device_owner, kind, serial), so it outlives tunnels and
+// device nodes. Ownership is exclusive:
+//    - Each tunnel gets a new session_id. A claims every device of the tunnel
+//      before it reports it as registered, and each claim raises the device's
+//      registration_epoch by one. A reconnect, also to the same node, is a new
+//      claim that needs the old session's release first.
+//    - Only the exact session and epoch may renew, release or change the lease
+//      projection. A released row stays as a tombstone, so a delayed call of an
+//      old session always fails.
+//    - liveness_expires_at is advisory. After it A stops serving the device and
+//      the public list leaves it out, but the row stays active: a timeout never
+//      lets another node claim the device.
+//    - A releases only after it verifiably stopped; see "Teardown". After a fault
+//      the device waits for that, or for proof that the old session is isolated.
+//      There is no call to force a release, so a node that is lost for good can
+//      strand its own devices indefinitely, and only those.
+//    - When the answer of an /ownership call is lost, its outcome is unknown. A
+//      then reads the row with a quorum read and compares session, epoch and
+//      revision. It neither rolls back nor repeats the call blindly.
+//
 // Fencing. Every lease has a lease_generation, strictly increasing per device
 // on A and kept across restarts of A, and is bound to one vm_instance_id, one
-// run of the VM. A call that names another generation or instance fails with
-// 409 and is never retried against, nor affects, the lease that replaced it.
+// run of the VM. It also belongs to one registration_epoch. The two counters are
+// separate: the epoch fences device nodes and tunnel sessions, the generation the
+// leases within them. A call that names another epoch, generation or instance
+// fails with 409 and is never retried against, nor affects, the lease that
+// replaced it.
+//
+// Cutover. Epochs count once every node knows them and the cluster has cut over,
+// which cannot be undone. First each node stops accepting devices without a claim,
+// drains or claims the devices of its older tunnels, and records that with
+// /ownership/coverage; the cluster cuts over only when all nodes have. From then
+// on registration_epoch or expected_registration_epoch is required in every call
+// that targets a device, lease or bridge: 0 is 400 VALIDATION, and one that is not
+// current is 409 STALE_REGISTRATION_EPOCH. Before the cutover 0 means that the
+// sender has no epoch.
 //
 // Bridge setup:
 //    1. A resolves the live VM on B (/resolve-vm).
 //    2. A durably advances its generation counter, pins vm_node_id (B) and
-//       records the pending reservation, all before it sends the create.
+//       records the pending reservation and the teardown it will owe B, all before
+//       it sends the create. A restarted A so knows every node it must clean up.
 //    3. A sends the create with the canonical vm_id and expected vm_instance_id.
-//    4. B checks both against the live VM and the generation against its durable
-//       high-water mark per (device_node_id, device_id).
+//    4. B checks both against the live VM, the epoch and generation against its
+//       durable high-water mark per (device_node_id, device_id), and that no
+//       DELETE has fenced this create; see "Teardown".
 //    5. B calls /confirm before every new bind, not only after a cold start. The
 //       high-water mark alone cannot rule out the delayed first delivery of a
 //       newer create that A has already cancelled. A confirms only that exact
@@ -7450,6 +7880,27 @@ pub struct RemoteDevicePeerStreamCloseFrame {
 // of that listener, also while the firewall admits other VMs. B removes the
 // listener and firewall rule by itself when the lease expires or the VM stops,
 // crashes or is deleted, whether or not it can reach A.
+//
+// A gives up a device only on proof that B stopped. That proof is the 204 of
+// DELETE /bridges/{lease_id}, which B gives only when all of this holds:
+//    - B handled the DELETE and any create of that lease one after the other,
+//      never at the same time.
+//    - B has durably fenced the lease, so that no late create can bind it, also
+//      when the DELETE came before the create. B may not know the device_id then,
+//      so it stores the refusal under what the DELETE itself says: the
+//      authenticated peer (device_node_id), the lease_id of the path,
+//      registration_epoch, lease_generation, vm_id and vm_instance_id. A create
+//      that matches it fails with 409 STALE_GENERATION. The fence so covers the
+//      exact (device_node_id, device_id, registration_epoch, lease_generation).
+//    - The listener and firewall rule are gone and every stream has ended, not
+//      only been told to.
+// The DELETE is idempotent: a repeated one gets 204 again. A 404, a 409, any other
+// error or no answer proves nothing. A then keeps the device and tries again. Only
+// a typed answer that proves the same would do, and none is defined.
+//
+// Before /ownership/release, A stops taking leases and streams, closes the tunnel
+// and waits for its streams to end, cancels its renewals, aborts pending creates
+// and has that proof for every active or pending bridge of the session.
 //
 // Streams. For each accepted socket B opens the /stream WebSocket. Its first
 // text frame is a RemoteDevicePeerStreamOpenRequest and A's answering text frame
@@ -7473,11 +7924,13 @@ pub enum RemoteDevicePeerErrorCode {
     DeviceNotFound = 3,
     /// 404. No such live target VM.
     VmNotFound = 4,
-    /// 409. More than one node, the local one included, claims the device.
+    /// 409. More than one node, the local one included, claims the device. Only
+    /// before the cutover to replicated ownership.
     AmbiguousDevice = 5,
     /// 409. The device has another lease.
     AlreadyLeased = 6,
-    /// No lease or bridge with this lease_id.
+    /// No lease or bridge with this lease_id. As the answer to a bridge DELETE it
+    /// does not prove a teardown.
     LeaseNotFound = 7,
     /// 409. The lease_id or lease_generation is not the current one.
     StaleGeneration = 8,
@@ -7487,11 +7940,19 @@ pub enum RemoteDevicePeerErrorCode {
     InvalidToken = 10,
     /// The lease or pending reservation has expired.
     Expired = 11,
-    /// The body is malformed or misses a required field.
+    /// 400. The body is malformed or misses a required field; after the cutover also
+    /// when a registration epoch is 0 in a call that targets a device, lease or
+    /// bridge.
     Validation = 12,
-    /// 503. A needed node did not answer, so ownership or state is unknown; the
-    /// call fails closed.
+    /// 503. A needed node did not answer, or the cluster has no quorum or this node
+    /// is behind, so ownership or state is unknown; the call fails closed.
     Unavailable = 13,
+    /// 409. The device's registration_epoch is no longer current.
+    StaleRegistrationEpoch = 14,
+    /// 409. Another active session already owns this device_key.
+    AlreadyOwned = 15,
+    /// 409. The lease projection revision no longer matches the current row.
+    StaleProjectionRevision = 16,
 }
 impl RemoteDevicePeerErrorCode {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -7514,6 +7975,9 @@ impl RemoteDevicePeerErrorCode {
             Self::Expired => "REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED",
             Self::Validation => "REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION",
             Self::Unavailable => "REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE",
+            Self::StaleRegistrationEpoch => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH",
+            Self::AlreadyOwned => "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED",
+            Self::StaleProjectionRevision => "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -7533,6 +7997,9 @@ impl RemoteDevicePeerErrorCode {
             "REMOTE_DEVICE_PEER_ERROR_CODE_EXPIRED" => Some(Self::Expired),
             "REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION" => Some(Self::Validation),
             "REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE" => Some(Self::Unavailable),
+            "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH" => Some(Self::StaleRegistrationEpoch),
+            "REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED" => Some(Self::AlreadyOwned),
+            "REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION" => Some(Self::StaleProjectionRevision),
             _ => None,
         }
     }
@@ -7562,6 +8029,12 @@ impl RemoteDevicePeerErrorCode {
 /// client, sent on connect and again on every change. A device left out is
 /// unregistered and its lease ends; one with the same kind and serial keeps its
 /// ID and lease. Without devices, all are unregistered.
+///
+/// Nexus takes or refuses each device by itself. One with a missing serial, or
+/// with a serial that the frame has twice for its kind, or one that another node
+/// of the cluster already owns, is left out of "registered" and reported in an
+/// "error" frame, for example with code "bad_device" or "already_owned". The
+/// other devices in the frame are registered as usual.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RegisterRemoteDevicesFrame {
     /// Frame discriminator, always "register".
@@ -7576,7 +8049,8 @@ pub struct RemoteDeviceRegistration {
     /// Required. For example "adb".
     #[prost(string, tag="1")]
     pub kind: ::prost::alloc::string::String,
-    /// Required; at most 256 bytes.
+    /// Required; at most 256 bytes. Unique per kind in the frame. With the kind and
+    /// the authenticated owner it identifies the device across reconnects.
     #[prost(string, tag="2")]
     pub serial: ::prost::alloc::string::String,
     /// Name for people; at most 256 bytes.
@@ -7674,7 +8148,7 @@ pub struct RemoteDeviceTunnelErrorFrame {
     #[prost(string, tag="1")]
     pub r#type: ::prost::alloc::string::String,
     /// Open string, for example "bad_message", "unknown_type", "bad_device",
-    /// "bad_frame" or "frame_too_large".
+    /// "already_owned", "bad_frame" or "frame_too_large".
     #[prost(string, tag="2")]
     pub code: ::prost::alloc::string::String,
     /// For people.

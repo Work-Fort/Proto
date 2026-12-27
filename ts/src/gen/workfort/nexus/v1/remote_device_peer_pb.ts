@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { ExtendRemoteDeviceLeaseRequest, LeaseRemoteDeviceRequest, RemoteDevice } from "./vm_api_pb.js";
+import type { ExtendRemoteDeviceLeaseRequest, LeaseRemoteDeviceRequest, RemoteDevice, RemoteDeviceLease } from "./vm_api_pb.js";
 import { file_workfort_nexus_v1_vm_api } from "./vm_api_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/remote_device_peer.proto.
  */
 export const file_workfort_nexus_v1_remote_device_peer: GenFile = /*@__PURE__*/
-  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3BlZXIucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIsoBChVSZW1vdGVEZXZpY2VQZWVyRXJyb3ISOgoEY29kZRgBIAEoDjIsLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIRCglkZXZpY2VfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgFIAEoBBINCgV2bV9pZBgGIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgHIAEoCSKMAQoSUGVlckNhbGxlcklkZW50aXR5Eg8KB3N1YmplY3QYASABKAkSEwoLYXV0aF9tZXRob2QYAiABKAkSDQoFZW1haWwYAyABKAkSDgoGZ3JvdXBzGAQgAygJEhYKDm9yaWdpbl9ub2RlX2lkGAUgASgJEhkKEWNyZWRlbnRpYWxfc2NvcGVzGAYgAygJImoKHlF1ZXJ5TG9jYWxSZW1vdGVEZXZpY2VzUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSEQoJZGV2aWNlX2lkGAIgASgJIpsBChdMb2NhbFJlbW90ZURldmljZVJlY29yZBIvCgZkZXZpY2UYASABKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USFQoNb3duZXJfbm9kZV9pZBgCIAEoCRIXCg9hY3RpdmVfbGVhc2VfaWQYAyABKAkSHwoXYWN0aXZlX2xlYXNlX2dlbmVyYXRpb24YBCABKAQibwofUXVlcnlMb2NhbFJlbW90ZURldmljZXNSZXNwb25zZRIPCgdub2RlX2lkGAEgASgJEjsKB2RldmljZXMYAiADKAsyKi53b3JrZm9ydC5uZXh1cy52MS5Mb2NhbFJlbW90ZURldmljZVJlY29yZCKBAQogUmVzb2x2ZVJlbW90ZURldmljZVBlZXJWbVJlcXVlc3QSNQoGY2FsbGVyGAEgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5Eg4KBnZtX3JlZhgCIAEoCRIWCg5kZXZpY2Vfbm9kZV9pZBgDIAEoCSJwCiFSZXNvbHZlUmVtb3RlRGV2aWNlUGVlclZtUmVzcG9uc2USDQoFdm1faWQYASABKAkSFgoOdm1faW5zdGFuY2VfaWQYAiABKAkSEAoIdm1fb3duZXIYAyABKAkSEgoKdm1fbm9kZV9pZBgEIAEoCSKvAQocUGVlckxlYXNlUmVtb3RlRGV2aWNlUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSPAoHcmVxdWVzdBgCIAEoCzIrLndvcmtmb3J0Lm5leHVzLnYxLkxlYXNlUmVtb3RlRGV2aWNlUmVxdWVzdBIaChJvaWRjX2F1dGhvcml6YXRpb24YAyABKAki3QEKIlBlZXJFeHRlbmRSZW1vdGVEZXZpY2VMZWFzZVJlcXVlc3QSNQoGY2FsbGVyGAEgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EkIKB3JlcXVlc3QYAiABKAsyMS53b3JrZm9ydC5uZXh1cy52MS5FeHRlbmRSZW1vdGVEZXZpY2VMZWFzZVJlcXVlc3QSGQoRZXhwZWN0ZWRfbGVhc2VfaWQYAyABKAkSIQoZZXhwZWN0ZWRfbGVhc2VfZ2VuZXJhdGlvbhgEIAEoBCKTAQoeUGVlclVubGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIQCghsZWFzZV9pZBgCIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAMgASgEEg4KBnJlYXNvbhgEIAEoCSLGAgojQ3JlYXRlUmVtb3RlRGV2aWNlUGVlckJyaWRnZVJlcXVlc3QSEAoIbGVhc2VfaWQYASABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgCIAEoBBIRCglkZXZpY2VfaWQYAyABKAkSEwoLZGV2aWNlX2tpbmQYBCABKAkSFQoNZGV2aWNlX3NlcmlhbBgFIAEoCRIUCgxkZXZpY2Vfb3duZXIYBiABKAkSDQoFdm1faWQYByABKAkSFgoOdm1faW5zdGFuY2VfaWQYCCABKAkSFgoOZGV2aWNlX25vZGVfaWQYCSABKAkSFAoMYnJpZGdlX3Rva2VuGAogASgJEhIKCmV4cGlyZXNfYXQYCyABKAkSNQoGY2FsbGVyGAwgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5IrEBCiRDcmVhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVzcG9uc2USEAoIbGVhc2VfaWQYASABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgCIAEoBBINCgV2bV9pZBgDIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgEIAEoCRIQCgh2bV9vd25lchgFIAEoCRIQCghlbmRwb2ludBgGIAEoCRISCgpleHBpcmVzX2F0GAcgASgJIrEBCiNVcGRhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVxdWVzdBIYChBsZWFzZV9nZW5lcmF0aW9uGAEgASgEEg0KBXZtX2lkGAIgASgJEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhIKCmV4cGlyZXNfYXQYBCABKAkSNQoGY2FsbGVyGAUgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5In4KJFVwZGF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXNwb25zZRIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhIKCmV4cGlyZXNfYXQYBCABKAkidgojRGVsZXRlUmVtb3RlRGV2aWNlUGVlckJyaWRnZVJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBINCgV2bV9pZBgCIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRIOCgZyZWFzb24YBCABKAkiowEKI0NvbmZpcm1SZW1vdGVEZXZpY2VQZWVyTGVhc2VSZXF1ZXN0EhgKEGxlYXNlX2dlbmVyYXRpb24YASABKAQSEQoJZGV2aWNlX2lkGAIgASgJEg0KBXZtX2lkGAMgASgJEhYKDnZtX2luc3RhbmNlX2lkGAQgASgJEhIKCnZtX25vZGVfaWQYBSABKAkSFAoMYnJpZGdlX3Rva2VuGAYgASgJIoMBCiRDb25maXJtUmVtb3RlRGV2aWNlUGVlckxlYXNlUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEhIKCmV4cGlyZXNfYXQYAiABKAkSNwoFZXJyb3IYAyABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VQZWVyRXJyb3IikAEKJ05vdGlmeVJlbW90ZURldmljZVBlZXJMZWFzZUVuZGVkUmVxdWVzdBIYChBsZWFzZV9nZW5lcmF0aW9uGAEgASgEEg0KBXZtX2lkGAIgASgJEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhQKDGJyaWRnZV90b2tlbhgEIAEoCRIOCgZyZWFzb24YBSABKAkiswEKIVJlbW90ZURldmljZVBlZXJTdHJlYW1PcGVuUmVxdWVzdBIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEhEKCWRldmljZV9pZBgDIAEoCRINCgV2bV9pZBgEIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgFIAEoCRISCgp2bV9ub2RlX2lkGAYgASgJEhQKDGJyaWRnZV90b2tlbhgHIAEoCSJ8CiJSZW1vdGVEZXZpY2VQZWVyU3RyZWFtT3BlblJlc3BvbnNlEgoKAm9rGAEgASgIEhEKCXN0cmVhbV9pZBgCIAEoDRI3CgVlcnJvchgDIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvciJACiBSZW1vdGVEZXZpY2VQZWVyU3RyZWFtQ2xvc2VGcmFtZRIOCgZyZWFzb24YASABKAkSDAoEc2lkZRgCIAEoCSrOBQoZUmVtb3RlRGV2aWNlUGVlckVycm9yQ29kZRItCilSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEjMKL1JFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1VOQVVUSE9SSVpFRF9QRUVSEAESKwonUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfRk9SQklEREVOEAISMgouUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfREVWSUNFX05PVF9GT1VORBADEi4KKlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1ZNX05PVF9GT1VORBAEEjIKLlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0FNQklHVU9VU19ERVZJQ0UQBRIwCixSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9BTFJFQURZX0xFQVNFRBAGEjEKLVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0xFQVNFX05PVF9GT1VORBAHEjIKLlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1NUQUxFX0dFTkVSQVRJT04QCBI2CjJSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9WTV9JTlNUQU5DRV9NSVNNQVRDSBAJEi8KK1JFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0lOVkFMSURfVE9LRU4QChIpCiVSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9FWFBJUkVEEAsSLAooUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVkFMSURBVElPThAMEi0KKVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1VOQVZBSUxBQkxFEA1CPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_workfort_nexus_v1_vm_api]);
+  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3BlZXIucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIuYBChVSZW1vdGVEZXZpY2VQZWVyRXJyb3ISOgoEY29kZRgBIAEoDjIsLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRIRCglkZXZpY2VfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgFIAEoBBINCgV2bV9pZBgGIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgHIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYCCABKAQijAEKElBlZXJDYWxsZXJJZGVudGl0eRIPCgdzdWJqZWN0GAEgASgJEhMKC2F1dGhfbWV0aG9kGAIgASgJEg0KBWVtYWlsGAMgASgJEg4KBmdyb3VwcxgEIAMoCRIWCg5vcmlnaW5fbm9kZV9pZBgFIAEoCRIZChFjcmVkZW50aWFsX3Njb3BlcxgGIAMoCSKPAQoeUXVlcnlMb2NhbFJlbW90ZURldmljZXNSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIRCglkZXZpY2VfaWQYAiABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEIrcBChdMb2NhbFJlbW90ZURldmljZVJlY29yZBIvCgZkZXZpY2UYASABKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USFQoNb3duZXJfbm9kZV9pZBgCIAEoCRIXCg9hY3RpdmVfbGVhc2VfaWQYAyABKAkSHwoXYWN0aXZlX2xlYXNlX2dlbmVyYXRpb24YBCABKAQSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEIm8KH1F1ZXJ5TG9jYWxSZW1vdGVEZXZpY2VzUmVzcG9uc2USDwoHbm9kZV9pZBgBIAEoCRI7CgdkZXZpY2VzGAIgAygLMioud29ya2ZvcnQubmV4dXMudjEuTG9jYWxSZW1vdGVEZXZpY2VSZWNvcmQigQEKIFJlc29sdmVSZW1vdGVEZXZpY2VQZWVyVm1SZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIOCgZ2bV9yZWYYAiABKAkSFgoOZGV2aWNlX25vZGVfaWQYAyABKAkicAohUmVzb2x2ZVJlbW90ZURldmljZVBlZXJWbVJlc3BvbnNlEg0KBXZtX2lkGAEgASgJEhYKDnZtX2luc3RhbmNlX2lkGAIgASgJEhAKCHZtX293bmVyGAMgASgJEhIKCnZtX25vZGVfaWQYBCABKAki1AEKHFBlZXJMZWFzZVJlbW90ZURldmljZVJlcXVlc3QSNQoGY2FsbGVyGAEgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EjwKB3JlcXVlc3QYAiABKAsyKy53b3JrZm9ydC5uZXh1cy52MS5MZWFzZVJlbW90ZURldmljZVJlcXVlc3QSGgoSb2lkY19hdXRob3JpemF0aW9uGAMgASgJEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgEIAEoBCKCAgoiUGVlckV4dGVuZFJlbW90ZURldmljZUxlYXNlUmVxdWVzdBI1CgZjYWxsZXIYASABKAsyJS53b3JrZm9ydC5uZXh1cy52MS5QZWVyQ2FsbGVySWRlbnRpdHkSQgoHcmVxdWVzdBgCIAEoCzIxLndvcmtmb3J0Lm5leHVzLnYxLkV4dGVuZFJlbW90ZURldmljZUxlYXNlUmVxdWVzdBIZChFleHBlY3RlZF9sZWFzZV9pZBgDIAEoCRIhChlleHBlY3RlZF9sZWFzZV9nZW5lcmF0aW9uGAQgASgEEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBCK4AQoeUGVlclVubGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0EjUKBmNhbGxlchgBIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIQCghsZWFzZV9pZBgCIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAMgASgEEg4KBnJlYXNvbhgEIAEoCRIjChtleHBlY3RlZF9yZWdpc3RyYXRpb25fZXBvY2gYBSABKAQi4gIKI0NyZWF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSEQoJZGV2aWNlX2lkGAMgASgJEhMKC2RldmljZV9raW5kGAQgASgJEhUKDWRldmljZV9zZXJpYWwYBSABKAkSFAoMZGV2aWNlX293bmVyGAYgASgJEg0KBXZtX2lkGAcgASgJEhYKDnZtX2luc3RhbmNlX2lkGAggASgJEhYKDmRldmljZV9ub2RlX2lkGAkgASgJEhQKDGJyaWRnZV90b2tlbhgKIAEoCRISCgpleHBpcmVzX2F0GAsgASgJEjUKBmNhbGxlchgMIAEoCzIlLndvcmtmb3J0Lm5leHVzLnYxLlBlZXJDYWxsZXJJZGVudGl0eRIaChJyZWdpc3RyYXRpb25fZXBvY2gYDSABKAQizQEKJENyZWF0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXNwb25zZRIQCghsZWFzZV9pZBgBIAEoCRIYChBsZWFzZV9nZW5lcmF0aW9uGAIgASgEEg0KBXZtX2lkGAMgASgJEhYKDnZtX2luc3RhbmNlX2lkGAQgASgJEhAKCHZtX293bmVyGAUgASgJEhAKCGVuZHBvaW50GAYgASgJEhIKCmV4cGlyZXNfYXQYByABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAggASgEIs0BCiNVcGRhdGVSZW1vdGVEZXZpY2VQZWVyQnJpZGdlUmVxdWVzdBIYChBsZWFzZV9nZW5lcmF0aW9uGAEgASgEEg0KBXZtX2lkGAIgASgJEhYKDnZtX2luc3RhbmNlX2lkGAMgASgJEhIKCmV4cGlyZXNfYXQYBCABKAkSNQoGY2FsbGVyGAUgASgLMiUud29ya2ZvcnQubmV4dXMudjEuUGVlckNhbGxlcklkZW50aXR5EhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBCKaAQokVXBkYXRlUmVtb3RlRGV2aWNlUGVlckJyaWRnZVJlc3BvbnNlEhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSFgoOdm1faW5zdGFuY2VfaWQYAyABKAkSEgoKZXhwaXJlc19hdBgEIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYBSABKAQikgEKI0RlbGV0ZVJlbW90ZURldmljZVBlZXJCcmlkZ2VSZXF1ZXN0EhgKEGxlYXNlX2dlbmVyYXRpb24YASABKAQSDQoFdm1faWQYAiABKAkSFgoOdm1faW5zdGFuY2VfaWQYAyABKAkSDgoGcmVhc29uGAQgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBCK/AQojQ29uZmlybVJlbW90ZURldmljZVBlZXJMZWFzZVJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBIRCglkZXZpY2VfaWQYAiABKAkSDQoFdm1faWQYAyABKAkSFgoOdm1faW5zdGFuY2VfaWQYBCABKAkSEgoKdm1fbm9kZV9pZBgFIAEoCRIUCgxicmlkZ2VfdG9rZW4YBiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAcgASgEIp8BCiRDb25maXJtUmVtb3RlRGV2aWNlUGVlckxlYXNlUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEhIKCmV4cGlyZXNfYXQYAiABKAkSNwoFZXJyb3IYAyABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VQZWVyRXJyb3ISGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAQgASgEIqwBCidOb3RpZnlSZW1vdGVEZXZpY2VQZWVyTGVhc2VFbmRlZFJlcXVlc3QSGAoQbGVhc2VfZ2VuZXJhdGlvbhgBIAEoBBINCgV2bV9pZBgCIAEoCRIWCg52bV9pbnN0YW5jZV9pZBgDIAEoCRIUCgxicmlkZ2VfdG9rZW4YBCABKAkSDgoGcmVhc29uGAUgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgGIAEoBCLPAQohUmVtb3RlRGV2aWNlUGVlclN0cmVhbU9wZW5SZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEhgKEGxlYXNlX2dlbmVyYXRpb24YAiABKAQSEQoJZGV2aWNlX2lkGAMgASgJEg0KBXZtX2lkGAQgASgJEhYKDnZtX2luc3RhbmNlX2lkGAUgASgJEhIKCnZtX25vZGVfaWQYBiABKAkSFAoMYnJpZGdlX3Rva2VuGAcgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgIIAEoBCJ8CiJSZW1vdGVEZXZpY2VQZWVyU3RyZWFtT3BlblJlc3BvbnNlEgoKAm9rGAEgASgIEhEKCXN0cmVhbV9pZBgCIAEoDRI3CgVlcnJvchgDIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVBlZXJFcnJvciJACiBSZW1vdGVEZXZpY2VQZWVyU3RyZWFtQ2xvc2VGcmFtZRIOCgZyZWFzb24YASABKAkSDAoEc2lkZRgCIAEoCSL5AQohQ2xhaW1SZW1vdGVEZXZpY2VPd25lcnNoaXBSZXF1ZXN0EhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhUKDW93bmVyX25vZGVfaWQYAyABKAkSEgoKc2Vzc2lvbl9pZBgEIAEoCRIbChNleHBlY3RlZF9wcmV2X2Vwb2NoGAUgASgEEhQKDGRldmljZV9vd25lchgGIAEoCRIMCgRraW5kGAcgASgJEg4KBnNlcmlhbBgIIAEoCRINCgVsYWJlbBgJIAEoCRIMCgRidXN5GAogASgIEhQKDGNvbm5lY3RlZF9hdBgLIAEoCSKhAQoiQ2xhaW1SZW1vdGVEZXZpY2VPd25lcnNoaXBSZXNwb25zZRISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIaChJyZWdpc3RyYXRpb25fZXBvY2gYAyABKAQSGwoTcHJvamVjdGlvbl9yZXZpc2lvbhgEIAEoBBIbChNsaXZlbmVzc19leHBpcmVzX2F0GAUgASgJIrcBCiFSZW5ld1JlbW90ZURldmljZU93bmVyc2hpcFJlcXVlc3QSEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSFQoNb3duZXJfbm9kZV9pZBgDIAEoCRISCgpzZXNzaW9uX2lkGAQgASgJEiMKG2V4cGVjdGVkX3JlZ2lzdHJhdGlvbl9lcG9jaBgFIAEoBBINCgVsYWJlbBgGIAEoCRIMCgRidXN5GAcgASgIIoQBCiJSZW5ld1JlbW90ZURldmljZU93bmVyc2hpcFJlc3BvbnNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgDIAEoBBIbChNsaXZlbmVzc19leHBpcmVzX2F0GAQgASgJIqwBCiNSZWxlYXNlUmVtb3RlRGV2aWNlT3duZXJzaGlwUmVxdWVzdBISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIVCg1vd25lcl9ub2RlX2lkGAMgASgJEhIKCnNlc3Npb25faWQYBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEg4KBnJlYXNvbhgGIAEoCSJ7CiRSZWxlYXNlUmVtb3RlRGV2aWNlT3duZXJzaGlwUmVzcG9uc2USEgoKZGV2aWNlX2tleRgBIAEoCRIRCglkZXZpY2VfaWQYAiABKAkSGgoScmVnaXN0cmF0aW9uX2Vwb2NoGAMgASgEEhAKCHJlbGVhc2VkGAQgASgIIvoBCiZTeW5jUmVtb3RlRGV2aWNlTGVhc2VQcm9qZWN0aW9uUmVxdWVzdBISCgpkZXZpY2Vfa2V5GAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIVCg1vd25lcl9ub2RlX2lkGAMgASgJEhIKCnNlc3Npb25faWQYBCABKAkSIwobZXhwZWN0ZWRfcmVnaXN0cmF0aW9uX2Vwb2NoGAUgASgEEiQKHGV4cGVjdGVkX3Byb2plY3Rpb25fcmV2aXNpb24YBiABKAQSMwoFbGVhc2UYByABKAsyJC53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VMZWFzZSKJAQonU3luY1JlbW90ZURldmljZUxlYXNlUHJvamVjdGlvblJlc3BvbnNlEhIKCmRldmljZV9rZXkYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEhoKEnJlZ2lzdHJhdGlvbl9lcG9jaBgDIAEoBBIbChNwcm9qZWN0aW9uX3JldmlzaW9uGAQgASgEImIKIVJlY29yZFJlbW90ZURldmljZUNvdmVyYWdlUmVxdWVzdBIPCgdub2RlX2lkGAEgASgJEhIKCmN1dG92ZXJfaWQYAiABKAkSGAoQY292ZXJlZF9hdF9pbmRleBgDIAEoBCJjCiJSZWNvcmRSZW1vdGVEZXZpY2VDb3ZlcmFnZVJlc3BvbnNlEg8KB25vZGVfaWQYASABKAkSEgoKY3V0b3Zlcl9pZBgCIAEoCRIYChBjb3ZlcmVkX2F0X2luZGV4GAMgASgEKvgGChlSZW1vdGVEZXZpY2VQZWVyRXJyb3JDb2RlEi0KKVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1VOU1BFQ0lGSUVEEAASMwovUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVU5BVVRIT1JJWkVEX1BFRVIQARIrCidSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9GT1JCSURERU4QAhIyCi5SRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9ERVZJQ0VfTk9UX0ZPVU5EEAMSLgoqUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVk1fTk9UX0ZPVU5EEAQSMgouUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfQU1CSUdVT1VTX0RFVklDRRAFEjAKLFJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0FMUkVBRFlfTEVBU0VEEAYSMQotUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfTEVBU0VfTk9UX0ZPVU5EEAcSMgouUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfU1RBTEVfR0VORVJBVElPThAIEjYKMlJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX1ZNX0lOU1RBTkNFX01JU01BVENIEAkSLworUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfSU5WQUxJRF9UT0tFThAKEikKJVJFTU9URV9ERVZJQ0VfUEVFUl9FUlJPUl9DT0RFX0VYUElSRUQQCxIsCihSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9WQUxJREFUSU9OEAwSLQopUkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfVU5BVkFJTEFCTEUQDRI6CjZSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9TVEFMRV9SRUdJU1RSQVRJT05fRVBPQ0gQDhIvCitSRU1PVEVfREVWSUNFX1BFRVJfRVJST1JfQ09ERV9BTFJFQURZX09XTkVEEA8SOwo3UkVNT1RFX0RFVklDRV9QRUVSX0VSUk9SX0NPREVfU1RBTEVfUFJPSkVDVElPTl9SRVZJU0lPThAQQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_workfort_nexus_v1_vm_api]);
 
 /**
  * Structured error returned by internal peer remote-device HTTP routes and
@@ -55,6 +55,13 @@ export type RemoteDevicePeerError = Message<"workfort.nexus.v1.RemoteDevicePeerE
    * @generated from field: string vm_instance_id = 7;
    */
   vmInstanceId: string;
+
+  /**
+   * Registration epoch the error is about; 0 when it is about none.
+   *
+   * @generated from field: uint64 registration_epoch = 8;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -143,6 +150,15 @@ export type QueryLocalRemoteDevicesRequest = Message<"workfort.nexus.v1.QueryLoc
    * @generated from field: string device_id = 2;
    */
   deviceId: string;
+
+  /**
+   * Optional; when non-zero, Node A verifies that its local active registration
+   * for device_id has this registration_epoch (409 STALE_REGISTRATION_EPOCH
+   * otherwise). Required after the cutover when device_id is set.
+   *
+   * @generated from field: uint64 expected_registration_epoch = 3;
+   */
+  expectedRegistrationEpoch: bigint;
 };
 
 /**
@@ -182,6 +198,13 @@ export type LocalRemoteDeviceRecord = Message<"workfort.nexus.v1.LocalRemoteDevi
    * @generated from field: uint64 active_lease_generation = 4;
    */
   activeLeaseGeneration: bigint;
+
+  /**
+   * Internal quorum-assigned registration epoch (never exposed publicly).
+   *
+   * @generated from field: uint64 registration_epoch = 5;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -308,6 +331,15 @@ export type PeerLeaseRemoteDeviceRequest = Message<"workfort.nexus.v1.PeerLeaseR
    * @generated from field: string oidc_authorization = 3;
    */
   oidcAuthorization: string;
+
+  /**
+   * Registration epoch from the ingress node's quorum read. Node A compares it
+   * with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+   * Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 expected_registration_epoch = 4;
+   */
+  expectedRegistrationEpoch: bigint;
 };
 
 /**
@@ -345,6 +377,15 @@ export type PeerExtendRemoteDeviceLeaseRequest = Message<"workfort.nexus.v1.Peer
    * @generated from field: uint64 expected_lease_generation = 4;
    */
   expectedLeaseGeneration: bigint;
+
+  /**
+   * Registration epoch from the ingress node's quorum read. Node A compares it
+   * with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+   * Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 expected_registration_epoch = 5;
+   */
+  expectedRegistrationEpoch: bigint;
 };
 
 /**
@@ -382,6 +423,15 @@ export type PeerUnleaseRemoteDeviceRequest = Message<"workfort.nexus.v1.PeerUnle
    * @generated from field: string reason = 4;
    */
   reason: string;
+
+  /**
+   * Registration epoch from the ingress node's quorum read. Node A compares it
+   * with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+   * Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 expected_registration_epoch = 5;
+   */
+  expectedRegistrationEpoch: bigint;
 };
 
 /**
@@ -395,9 +445,10 @@ export const PeerUnleaseRemoteDeviceRequestSchema: GenMessage<PeerUnleaseRemoteD
  * Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
  * Sends canonical vm_id and expected vm_instance_id from live resolution (never
  * a re-resolvable name alone). Duplicate create is idempotent ONLY for an
- * identical active live binding; stale create after teardown or restart is
- * rejected before binding (409 STALE_GENERATION or VM_INSTANCE_MISMATCH). Node B
- * calls /confirm before every new bind.
+ * identical active live binding; stale create after teardown or restart, or one
+ * that a DELETE overtook, is rejected before binding (409 STALE_GENERATION,
+ * STALE_REGISTRATION_EPOCH or VM_INSTANCE_MISMATCH). Node B calls /confirm before
+ * every new bind.
  *
  * @generated from message workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest
  */
@@ -481,6 +532,14 @@ export type CreateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Cre
    * @generated from field: workfort.nexus.v1.PeerCallerIdentity caller = 12;
    */
   caller?: PeerCallerIdentity | undefined;
+
+  /**
+   * Registration epoch the lease belongs to. Node B fences the bridge with it and
+   * lease_generation together. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 13;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -534,6 +593,13 @@ export type CreateRemoteDevicePeerBridgeResponse = Message<"workfort.nexus.v1.Cr
    * @generated from field: string expires_at = 7;
    */
   expiresAt: string;
+
+  /**
+   * Registration epoch of the request.
+   *
+   * @generated from field: uint64 registration_epoch = 8;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -546,7 +612,8 @@ export const CreateRemoteDevicePeerBridgeResponseSchema: GenMessage<CreateRemote
 /**
  * Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
  * Pinned to stored device_node_id; Node B rechecks live VM authorization for
- * caller and verifies (lease_generation, vm_id, vm_instance_id) atomically.
+ * caller and verifies (registration_epoch, lease_generation, vm_id,
+ * vm_instance_id) atomically.
  *
  * @generated from message workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest
  */
@@ -579,6 +646,13 @@ export type UpdateRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Upd
    * @generated from field: workfort.nexus.v1.PeerCallerIdentity caller = 5;
    */
   caller?: PeerCallerIdentity | undefined;
+
+  /**
+   * Registration epoch the lease belongs to. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 6;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -613,6 +687,13 @@ export type UpdateRemoteDevicePeerBridgeResponse = Message<"workfort.nexus.v1.Up
    * @generated from field: string expires_at = 4;
    */
   expiresAt: string;
+
+  /**
+   * Registration epoch of the request.
+   *
+   * @generated from field: uint64 registration_epoch = 5;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -624,8 +705,13 @@ export const UpdateRemoteDevicePeerBridgeResponseSchema: GenMessage<UpdateRemote
 
 /**
  * Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
- * Pinned to stored device_node_id; delayed deletes with an older generation
- * or mismatched vm_instance_id are rejected and never tear down a replacement.
+ * Pinned to stored device_node_id, or to the transport peer when Node B has not
+ * seen the create. 204 No Content is the only proof of teardown: Node B
+ * serializes this call with the create, durably fences the lease against a late
+ * one, also when the DELETE arrives first, and waits for the streams to end before
+ * it answers. A repeated call gets 204 again. 404 and 409 prove nothing, and Node A
+ * then keeps ownership. See "Teardown" above. A delayed delete with an older
+ * epoch or generation, or another vm_instance_id, never tears down a replacement.
  *
  * @generated from message workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest
  */
@@ -649,6 +735,13 @@ export type DeleteRemoteDevicePeerBridgeRequest = Message<"workfort.nexus.v1.Del
    * @generated from field: string reason = 4;
    */
   reason: string;
+
+  /**
+   * Registration epoch the lease belongs to. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 5;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -662,7 +755,7 @@ export const DeleteRemoteDevicePeerBridgeRequestSchema: GenMessage<DeleteRemoteD
  * Body of POST /v1/peer/remote-devices/leases/{lease_id}/confirm
  * (Node B -> Node A). Called by Node B before EVERY new bind (not only on
  * cold start) to confirm Node A still holds an unexpired pending or active
- * reservation for this exact lease generation and VM instance (blocking
+ * reservation for this exact epoch, lease generation and VM instance (blocking
  * delayed first delivery of a create A already cancelled). Pinned to the stored
  * vm_node_id. Node B does not bind when this call fails or gets no answer.
  *
@@ -698,6 +791,13 @@ export type ConfirmRemoteDevicePeerLeaseRequest = Message<"workfort.nexus.v1.Con
    * @generated from field: string bridge_token = 6;
    */
   bridgeToken: string;
+
+  /**
+   * Registration epoch the lease belongs to. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 7;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -734,6 +834,13 @@ export type ConfirmRemoteDevicePeerLeaseResponse = Message<"workfort.nexus.v1.Co
    * @generated from field: workfort.nexus.v1.RemoteDevicePeerError error = 3;
    */
   error?: RemoteDevicePeerError | undefined;
+
+  /**
+   * Registration epoch of the request.
+   *
+   * @generated from field: uint64 registration_epoch = 4;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -746,7 +853,8 @@ export const ConfirmRemoteDevicePeerLeaseResponseSchema: GenMessage<ConfirmRemot
 /**
  * Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A
  * fail-closed teardown notification on VM stop/crash/delete or local expiry).
- * Pinned to stored vm_node_id and fenced by generation + vm_instance_id + token.
+ * Pinned to stored vm_node_id and fenced by epoch + generation + vm_instance_id +
+ * token.
  *
  * @generated from message workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest
  */
@@ -775,6 +883,13 @@ export type NotifyRemoteDevicePeerLeaseEndedRequest = Message<"workfort.nexus.v1
    * @generated from field: string reason = 5;
    */
   reason: string;
+
+  /**
+   * Registration epoch the lease belongs to. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 6;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -829,6 +944,13 @@ export type RemoteDevicePeerStreamOpenRequest = Message<"workfort.nexus.v1.Remot
    * @generated from field: string bridge_token = 7;
    */
   bridgeToken: string;
+
+  /**
+   * Registration epoch the lease belongs to. Required non-zero after the cutover.
+   *
+   * @generated from field: uint64 registration_epoch = 8;
+   */
+  registrationEpoch: bigint;
 };
 
 /**
@@ -898,6 +1020,502 @@ export const RemoteDevicePeerStreamCloseFrameSchema: GenMessage<RemoteDevicePeer
   messageDesc(file_workfort_nexus_v1_remote_device_peer, 20);
 
 /**
+ * Body of POST /v1/peer/remote-devices/ownership/claim (Node A -> Raft leader).
+ * Registers a device to Node A for one tunnel session. A deterministic
+ * compare-and-set: it succeeds only when device_key has no row or an inactive one
+ * (active == false) AND expected_prev_epoch equals the epoch that row keeps (0
+ * for a device_key that was never registered). An active row is 409
+ * ALREADY_OWNED, also when its liveness has expired or it is Node A's own older
+ * session; another epoch is 409 STALE_REGISTRATION_EPOCH.
+ *
+ * @generated from message workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest
+ */
+export type ClaimRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest"> & {
+  /**
+   * Canonical authenticated device identity derived from (device_owner, kind,
+   * serial).
+   *
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * Proposed stable device_id when never registered; ignored when a tombstone
+   * already has one.
+   *
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Claiming node's cluster ID; the leader verifies that it equals the transport
+   * peer ID.
+   *
+   * @generated from field: string owner_node_id = 3;
+   */
+  ownerNodeId: string;
+
+  /**
+   * Unique high-entropy ID minted for this live WebSocket tunnel session.
+   *
+   * @generated from field: string session_id = 4;
+   */
+  sessionId: string;
+
+  /**
+   * Must equal the current durable registration_epoch for device_key (0 if new).
+   *
+   * @generated from field: uint64 expected_prev_epoch = 5;
+   */
+  expectedPrevEpoch: bigint;
+
+  /**
+   * Subject that connected the device.
+   *
+   * @generated from field: string device_owner = 6;
+   */
+  deviceOwner: string;
+
+  /**
+   * @generated from field: string kind = 7;
+   */
+  kind: string;
+
+  /**
+   * Never empty.
+   *
+   * @generated from field: string serial = 8;
+   */
+  serial: string;
+
+  /**
+   * @generated from field: string label = 9;
+   */
+  label: string;
+
+  /**
+   * See RemoteDevice.busy.
+   *
+   * @generated from field: bool busy = 10;
+   */
+  busy: boolean;
+
+  /**
+   * RFC 3339 UTC connection timestamp.
+   *
+   * @generated from field: string connected_at = 11;
+   */
+  connectedAt: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest.
+ * Use `create(ClaimRemoteDeviceOwnershipRequestSchema)` to create a new message.
+ */
+export const ClaimRemoteDeviceOwnershipRequestSchema: GenMessage<ClaimRemoteDeviceOwnershipRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 21);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/ownership/claim.
+ *
+ * @generated from message workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse
+ */
+export type ClaimRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * Authoritative stable device ID (preserved across reconnects for device_key).
+   *
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * The new epoch, expected_prev_epoch + 1.
+   *
+   * @generated from field: uint64 registration_epoch = 3;
+   */
+  registrationEpoch: bigint;
+
+  /**
+   * Initial lease projection revision (always 0 on a fresh claim).
+   *
+   * @generated from field: uint64 projection_revision = 4;
+   */
+  projectionRevision: bigint;
+
+  /**
+   * RFC 3339 UTC advisory liveness expiry (stops local service and public display
+   * on expiry; never grants ownership takeover).
+   *
+   * @generated from field: string liveness_expires_at = 5;
+   */
+  livenessExpiresAt: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse.
+ * Use `create(ClaimRemoteDeviceOwnershipResponseSchema)` to create a new message.
+ */
+export const ClaimRemoteDeviceOwnershipResponseSchema: GenMessage<ClaimRemoteDeviceOwnershipResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 22);
+
+/**
+ * Body of POST /v1/peer/remote-devices/ownership/renew (Node A -> Raft leader).
+ * Deterministic compare-and-set requiring the exact (device_key, device_id,
+ * owner_node_id, session_id, expected_registration_epoch) and active == true, so
+ * a renewal delayed past the release never revives the registration.
+ *
+ * @generated from message workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest
+ */
+export type RenewRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Verified against the transport peer ID.
+   *
+   * @generated from field: string owner_node_id = 3;
+   */
+  ownerNodeId: string;
+
+  /**
+   * @generated from field: string session_id = 4;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: uint64 expected_registration_epoch = 5;
+   */
+  expectedRegistrationEpoch: bigint;
+
+  /**
+   * Current label; replaces the stored one.
+   *
+   * @generated from field: string label = 6;
+   */
+  label: string;
+
+  /**
+   * Current value of RemoteDevice.busy; replaces the stored one.
+   *
+   * @generated from field: bool busy = 7;
+   */
+  busy: boolean;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.RenewRemoteDeviceOwnershipRequest.
+ * Use `create(RenewRemoteDeviceOwnershipRequestSchema)` to create a new message.
+ */
+export const RenewRemoteDeviceOwnershipRequestSchema: GenMessage<RenewRemoteDeviceOwnershipRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 23);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/ownership/renew.
+ *
+ * @generated from message workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse
+ */
+export type RenewRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * @generated from field: uint64 registration_epoch = 3;
+   */
+  registrationEpoch: bigint;
+
+  /**
+   * Updated RFC 3339 UTC advisory liveness expiry.
+   *
+   * @generated from field: string liveness_expires_at = 4;
+   */
+  livenessExpiresAt: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.RenewRemoteDeviceOwnershipResponse.
+ * Use `create(RenewRemoteDeviceOwnershipResponseSchema)` to create a new message.
+ */
+export const RenewRemoteDeviceOwnershipResponseSchema: GenMessage<RenewRemoteDeviceOwnershipResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 24);
+
+/**
+ * Body of POST /v1/peer/remote-devices/ownership/release (Node A -> Raft leader).
+ * Proposed ONLY after verified local quiescence: admission stopped, tunnel and
+ * all active streams closed and joined, renewals cancelled, pending creates
+ * aborted, and the teardown of every active or pending VM host bridge
+ * acknowledged with 204 (a bare 404 or 409 is no proof). Deterministic
+ * compare-and-set on the exact session and epoch. The row stays as a tombstone.
+ *
+ * @generated from message workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest
+ */
+export type ReleaseRemoteDeviceOwnershipRequest = Message<"workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Verified against the transport peer ID.
+   *
+   * @generated from field: string owner_node_id = 3;
+   */
+  ownerNodeId: string;
+
+  /**
+   * @generated from field: string session_id = 4;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: uint64 expected_registration_epoch = 5;
+   */
+  expectedRegistrationEpoch: bigint;
+
+  /**
+   * For people and logs. It is no evidence that Node A stopped.
+   *
+   * @generated from field: string reason = 6;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ReleaseRemoteDeviceOwnershipRequest.
+ * Use `create(ReleaseRemoteDeviceOwnershipRequestSchema)` to create a new message.
+ */
+export const ReleaseRemoteDeviceOwnershipRequestSchema: GenMessage<ReleaseRemoteDeviceOwnershipRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 25);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/ownership/release.
+ *
+ * @generated from message workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse
+ */
+export type ReleaseRemoteDeviceOwnershipResponse = Message<"workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Epoch that was released; the next claim names it as expected_prev_epoch.
+   *
+   * @generated from field: uint64 registration_epoch = 3;
+   */
+  registrationEpoch: bigint;
+
+  /**
+   * True once the release is committed. Otherwise Node A still owns the device.
+   *
+   * @generated from field: bool released = 4;
+   */
+  released: boolean;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ReleaseRemoteDeviceOwnershipResponse.
+ * Use `create(ReleaseRemoteDeviceOwnershipResponseSchema)` to create a new message.
+ */
+export const ReleaseRemoteDeviceOwnershipResponseSchema: GenMessage<ReleaseRemoteDeviceOwnershipResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 26);
+
+/**
+ * Body of POST /v1/peer/remote-devices/ownership/lease-projection
+ * (Node A -> Raft leader). Replicates the caller-safe public RemoteDeviceLease
+ * (or clears it when lease is absent), fenced by BOTH the registration epoch and
+ * session AND a compare-and-set on the monotonic per-epoch projection_revision,
+ * so a delayed clear or extension can never overwrite a newer lease state (409
+ * STALE_PROJECTION_REVISION).
+ *
+ * @generated from message workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest
+ */
+export type SyncRemoteDeviceLeaseProjectionRequest = Message<"workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * Verified against the transport peer ID.
+   *
+   * @generated from field: string owner_node_id = 3;
+   */
+  ownerNodeId: string;
+
+  /**
+   * @generated from field: string session_id = 4;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: uint64 expected_registration_epoch = 5;
+   */
+  expectedRegistrationEpoch: bigint;
+
+  /**
+   * Must equal the row's current projection_revision, which is 0 after a claim;
+   * the committed revision becomes +1, also when the lease is cleared.
+   *
+   * @generated from field: uint64 expected_projection_revision = 6;
+   */
+  expectedProjectionRevision: bigint;
+
+  /**
+   * Public caller-safe lease projection; absent clears the lease projection.
+   * Never carries bridge_token, lease_generation, or private peer metadata.
+   *
+   * @generated from field: workfort.nexus.v1.RemoteDeviceLease lease = 7;
+   */
+  lease?: RemoteDeviceLease | undefined;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.
+ * Use `create(SyncRemoteDeviceLeaseProjectionRequestSchema)` to create a new message.
+ */
+export const SyncRemoteDeviceLeaseProjectionRequestSchema: GenMessage<SyncRemoteDeviceLeaseProjectionRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 27);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/ownership/lease-projection.
+ *
+ * @generated from message workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse
+ */
+export type SyncRemoteDeviceLeaseProjectionResponse = Message<"workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse"> & {
+  /**
+   * @generated from field: string device_key = 1;
+   */
+  deviceKey: string;
+
+  /**
+   * @generated from field: string device_id = 2;
+   */
+  deviceId: string;
+
+  /**
+   * @generated from field: uint64 registration_epoch = 3;
+   */
+  registrationEpoch: bigint;
+
+  /**
+   * The committed revision, expected_projection_revision + 1.
+   *
+   * @generated from field: uint64 projection_revision = 4;
+   */
+  projectionRevision: bigint;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionResponse.
+ * Use `create(SyncRemoteDeviceLeaseProjectionResponseSchema)` to create a new message.
+ */
+export const SyncRemoteDeviceLeaseProjectionResponseSchema: GenMessage<SyncRemoteDeviceLeaseProjectionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 28);
+
+/**
+ * Body of POST /v1/peer/remote-devices/ownership/coverage (node -> Raft leader).
+ * Records that node_id has frozen unregistered admission (every new tunnel is
+ * claimed before it is reported as registered) and drained or claimed all tunnels
+ * from before cutover_id.
+ *
+ * @generated from message workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
+ */
+export type RecordRemoteDeviceCoverageRequest = Message<"workfort.nexus.v1.RecordRemoteDeviceCoverageRequest"> & {
+  /**
+   * The calling node; the leader verifies that it equals the transport peer ID
+   * (403 UNAUTHORIZED_PEER otherwise).
+   *
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * Cutover that the coverage counts for, and no other.
+   *
+   * @generated from field: string cutover_id = 2;
+   */
+  cutoverId: string;
+
+  /**
+   * Raft index at which the node was covered; not below the index that began the
+   * cutover.
+   *
+   * @generated from field: uint64 covered_at_index = 3;
+   */
+  coveredAtIndex: bigint;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.RecordRemoteDeviceCoverageRequest.
+ * Use `create(RecordRemoteDeviceCoverageRequestSchema)` to create a new message.
+ */
+export const RecordRemoteDeviceCoverageRequestSchema: GenMessage<RecordRemoteDeviceCoverageRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 29);
+
+/**
+ * Answer of POST /v1/peer/remote-devices/ownership/coverage.
+ *
+ * @generated from message workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
+ */
+export type RecordRemoteDeviceCoverageResponse = Message<"workfort.nexus.v1.RecordRemoteDeviceCoverageResponse"> & {
+  /**
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * @generated from field: string cutover_id = 2;
+   */
+  cutoverId: string;
+
+  /**
+   * @generated from field: uint64 covered_at_index = 3;
+   */
+  coveredAtIndex: bigint;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.RecordRemoteDeviceCoverageResponse.
+ * Use `create(RecordRemoteDeviceCoverageResponseSchema)` to create a new message.
+ */
+export const RecordRemoteDeviceCoverageResponseSchema: GenMessage<RecordRemoteDeviceCoverageResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_remote_device_peer, 30);
+
+/**
  * RemoteDevicePeerErrorCode says why a peer route refused a call.
  *
  * @generated from enum workfort.nexus.v1.RemoteDevicePeerErrorCode
@@ -939,7 +1557,8 @@ export enum RemoteDevicePeerErrorCode {
   VM_NOT_FOUND = 4,
 
   /**
-   * 409. More than one node, the local one included, claims the device.
+   * 409. More than one node, the local one included, claims the device. Only
+   * before the cutover to replicated ownership.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_AMBIGUOUS_DEVICE = 5;
    */
@@ -953,7 +1572,8 @@ export enum RemoteDevicePeerErrorCode {
   ALREADY_LEASED = 6,
 
   /**
-   * No lease or bridge with this lease_id.
+   * No lease or bridge with this lease_id. As the answer to a bridge DELETE it
+   * does not prove a teardown.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_LEASE_NOT_FOUND = 7;
    */
@@ -988,19 +1608,42 @@ export enum RemoteDevicePeerErrorCode {
   EXPIRED = 11,
 
   /**
-   * The body is malformed or misses a required field.
+   * 400. The body is malformed or misses a required field; after the cutover also
+   * when a registration epoch is 0 in a call that targets a device, lease or
+   * bridge.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_VALIDATION = 12;
    */
   VALIDATION = 12,
 
   /**
-   * 503. A needed node did not answer, so ownership or state is unknown; the
-   * call fails closed.
+   * 503. A needed node did not answer, or the cluster has no quorum or this node
+   * is behind, so ownership or state is unknown; the call fails closed.
    *
    * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_UNAVAILABLE = 13;
    */
   UNAVAILABLE = 13,
+
+  /**
+   * 409. The device's registration_epoch is no longer current.
+   *
+   * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_STALE_REGISTRATION_EPOCH = 14;
+   */
+  STALE_REGISTRATION_EPOCH = 14,
+
+  /**
+   * 409. Another active session already owns this device_key.
+   *
+   * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_ALREADY_OWNED = 15;
+   */
+  ALREADY_OWNED = 15,
+
+  /**
+   * 409. The lease projection revision no longer matches the current row.
+   *
+   * @generated from enum value: REMOTE_DEVICE_PEER_ERROR_CODE_STALE_PROJECTION_REVISION = 16;
+   */
+  STALE_PROJECTION_REVISION = 16,
 }
 
 /**
