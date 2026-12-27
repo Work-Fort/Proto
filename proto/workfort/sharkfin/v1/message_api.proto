@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
@@ -22,6 +23,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   GET    M/reactions          -> ListReactionsResponse
 //   PUT    M/reactions/{emoji}  -> AddReactionResponse, no request body
 //   DELETE M/reactions/{emoji}  -> AddReactionResponse, no request body
+//   PUT    M/reactions/custom/{custom_emoji_id}
+//                               -> AddReactionResponse, no request body
+//   DELETE M/reactions/custom/{custom_emoji_id}
+//                               -> AddReactionResponse, no request body
 //   POST   M/a2ui-respond       AnswerQuestionRequest -> AnswerQuestionResponse
 //   POST   M/a2ui-checklist     ToggleChecklistItemRequest
 //                               -> ToggleChecklistItemResponse
@@ -31,7 +36,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   GET    /api/v1/attachments/{id}                 -> AttachmentDetails
 //
 // The bare array becomes ListMessagesResponse (docs/service-calls.md, "Bare
-// arrays"). Errors are plain text. The same types are used on the WebSocket
+// arrays"). {custom_emoji_id} is the ID of a CustomMediaAsset of kind EMOJI, and
+// {emoji} never is; DELETE also works for a retired asset. Errors are plain
+// text, except the refusals that CustomMediaError describes. The same types are
+// used on the WebSocket
 // (socket.proto). There a request names a message with message_id, or with
 // channel and seq, not both; over REST the path does and these are ignored.
 // IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
@@ -70,6 +78,14 @@ message ChannelMessage {
   // The sender gave the mentions, so names in the body are only text. Only over
   // the WebSocket.
   bool mentions_explicit = 16;
+  // Custom emojis in the body.
+  repeated CustomEmojiSpan custom_emoji_spans = 17;
+  // Each asset of custom_emoji_spans once, by ID. Spans without an asset_id share
+  // one redacted entry.
+  repeated CustomMediaRef custom_emojis = 18;
+  // The message is this sticker. Show it instead of the body, which is its :name:
+  // when it was sent, or a generic placeholder when the sticker is redacted.
+  CustomMediaRef sticker = 19;
 }
 
 // ListMessagesRequest is the `history` WebSocket request. Over REST the same

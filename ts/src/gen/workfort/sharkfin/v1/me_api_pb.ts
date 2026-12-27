@@ -6,13 +6,15 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { CustomMediaRef } from "./custom_media_pb.js";
+import { file_workfort_sharkfin_v1_custom_media } from "./custom_media_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/sharkfin/v1/me_api.proto.
  */
 export const file_workfort_sharkfin_v1_me_api: GenFile = /*@__PURE__*/
-  fileDesc("CiF3b3JrZm9ydC9zaGFya2Zpbi92MS9tZV9hcGkucHJvdG8SFHdvcmtmb3J0LnNoYXJrZmluLnYxIugBCgxVc2VyUHJlc2VuY2USEAoIdXNlcm5hbWUYASABKAkSDAoEdHlwZRgCIAEoCRIOCgZvbmxpbmUYAyABKAgSDQoFc3RhdGUYBCABKAkSEQoJd29ya19pdGVtGAUgASgJEi0KCWxhc3Rfc2VlbhgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPgoLY29ubmVjdGlvbnMYByABKAsyKS53b3JrZm9ydC5zaGFya2Zpbi52MS5QcmVzZW5jZUNvbm5lY3Rpb25zEhcKD3Jlc29sdmVkX2hhbmRsZRgIIAEoCSJCChNQcmVzZW5jZUNvbm5lY3Rpb25zEgoKAndzGAEgASgFEg0KBXdhdGNoGAIgASgFEhAKCHByZXNlbmNlGAMgASgIIk0KGExpc3RVc2VyUHJlc2VuY2VSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLndvcmtmb3J0LnNoYXJrZmluLnYxLlVzZXJQcmVzZW5jZSL/AwoRUHVibGlzaGVkTWV0YWRhdGESEgoFbW9kZWwYASABKAlIAIgBARIcCg9yZXF1ZXN0ZWRfbW9kZWwYAiABKAlIAYgBARIbCg5yZXNvbHZlZF9tb2RlbBgDIAEoCUgCiAEBEhUKCHByb3ZpZGVyGAQgASgJSAOIAQESFAoHYWNjb3VudBgFIAEoCUgEiAEBEh0KEHByb2ZpbGVfcmV2aXNpb24YBiABKAlIBYgBARIUCgdoYXJuZXNzGAcgASgJSAaIAQESHAoPaGFybmVzc192ZXJzaW9uGAggASgJSAeIAQESFAoHcnVudGltZRgJIAEoCUgIiAEBEh0KEGFkanV0YW50X3ZlcnNpb24YCiABKAlICYgBARIYCgtob2xkX3RhcmdldBgLIAEoCUgKiAEBEhIKBWxhYmVsGAwgASgJSAuIAQFCCAoGX21vZGVsQhIKEF9yZXF1ZXN0ZWRfbW9kZWxCEQoPX3Jlc29sdmVkX21vZGVsQgsKCV9wcm92aWRlckIKCghfYWNjb3VudEITChFfcHJvZmlsZV9yZXZpc2lvbkIKCghfaGFybmVzc0ISChBfaGFybmVzc192ZXJzaW9uQgoKCF9ydW50aW1lQhMKEV9hZGp1dGFudF92ZXJzaW9uQg4KDF9ob2xkX3RhcmdldEIICgZfbGFiZWwiYQoSTXlNZXRhZGF0YVJlc3BvbnNlEhAKCHVzZXJuYW1lGAEgASgJEjkKCG1ldGFkYXRhGAIgASgLMicud29ya2ZvcnQuc2hhcmtmaW4udjEuUHVibGlzaGVkTWV0YWRhdGEiPgoRTm90aWZpY2F0aW9uTW9kZXMSFAoMZGVza3RvcF9tb2RlGAEgASgJEhMKC21vYmlsZV9tb2RlGAIgASgJIpsBChFSZWFjdGlvbldha2VNb2RlcxIMCgRtb2RlGAEgASgJEkcKCGNoYW5uZWxzGAIgAygLMjUud29ya2ZvcnQuc2hhcmtmaW4udjEuUmVhY3Rpb25XYWtlTW9kZXMuQ2hhbm5lbHNFbnRyeRovCg1DaGFubmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiOwoaU2V0UmVhY3Rpb25XYWtlTW9kZVJlcXVlc3QSDAoEbW9kZRgBIAEoCRIPCgdjaGFubmVsGAIgASgJIpMBCgxDaGFubmVsV2F0Y2gSDwoHY2hhbm5lbBgBIAEoCRIUCgxjaGFubmVsX3V1aWQYAiABKAkSFAoMbm90aWZ5X2xldmVsGAMgASgJEhcKD25vdGlmeV9jcml0aWNhbBgEIAEoCBISCgpleHBpcmVzX2F0GAUgASgJEhkKEXJlbWFpbmluZ19zZWNvbmRzGAYgASgDIlEKGkxpc3RDaGFubmVsV2F0Y2hlc1Jlc3BvbnNlEjMKB3dhdGNoZXMYASADKAsyIi53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsV2F0Y2hCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("CiF3b3JrZm9ydC9zaGFya2Zpbi92MS9tZV9hcGkucHJvdG8SFHdvcmtmb3J0LnNoYXJrZmluLnYxIugBCgxVc2VyUHJlc2VuY2USEAoIdXNlcm5hbWUYASABKAkSDAoEdHlwZRgCIAEoCRIOCgZvbmxpbmUYAyABKAgSDQoFc3RhdGUYBCABKAkSEQoJd29ya19pdGVtGAUgASgJEi0KCWxhc3Rfc2VlbhgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPgoLY29ubmVjdGlvbnMYByABKAsyKS53b3JrZm9ydC5zaGFya2Zpbi52MS5QcmVzZW5jZUNvbm5lY3Rpb25zEhcKD3Jlc29sdmVkX2hhbmRsZRgIIAEoCSJCChNQcmVzZW5jZUNvbm5lY3Rpb25zEgoKAndzGAEgASgFEg0KBXdhdGNoGAIgASgFEhAKCHByZXNlbmNlGAMgASgIIk0KGExpc3RVc2VyUHJlc2VuY2VSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLndvcmtmb3J0LnNoYXJrZmluLnYxLlVzZXJQcmVzZW5jZSL/AwoRUHVibGlzaGVkTWV0YWRhdGESEgoFbW9kZWwYASABKAlIAIgBARIcCg9yZXF1ZXN0ZWRfbW9kZWwYAiABKAlIAYgBARIbCg5yZXNvbHZlZF9tb2RlbBgDIAEoCUgCiAEBEhUKCHByb3ZpZGVyGAQgASgJSAOIAQESFAoHYWNjb3VudBgFIAEoCUgEiAEBEh0KEHByb2ZpbGVfcmV2aXNpb24YBiABKAlIBYgBARIUCgdoYXJuZXNzGAcgASgJSAaIAQESHAoPaGFybmVzc192ZXJzaW9uGAggASgJSAeIAQESFAoHcnVudGltZRgJIAEoCUgIiAEBEh0KEGFkanV0YW50X3ZlcnNpb24YCiABKAlICYgBARIYCgtob2xkX3RhcmdldBgLIAEoCUgKiAEBEhIKBWxhYmVsGAwgASgJSAuIAQFCCAoGX21vZGVsQhIKEF9yZXF1ZXN0ZWRfbW9kZWxCEQoPX3Jlc29sdmVkX21vZGVsQgsKCV9wcm92aWRlckIKCghfYWNjb3VudEITChFfcHJvZmlsZV9yZXZpc2lvbkIKCghfaGFybmVzc0ISChBfaGFybmVzc192ZXJzaW9uQgoKCF9ydW50aW1lQhMKEV9hZGp1dGFudF92ZXJzaW9uQg4KDF9ob2xkX3RhcmdldEIICgZfbGFiZWwiYQoSTXlNZXRhZGF0YVJlc3BvbnNlEhAKCHVzZXJuYW1lGAEgASgJEjkKCG1ldGFkYXRhGAIgASgLMicud29ya2ZvcnQuc2hhcmtmaW4udjEuUHVibGlzaGVkTWV0YWRhdGEiPgoRTm90aWZpY2F0aW9uTW9kZXMSFAoMZGVza3RvcF9tb2RlGAEgASgJEhMKC21vYmlsZV9tb2RlGAIgASgJIpsBChFSZWFjdGlvbldha2VNb2RlcxIMCgRtb2RlGAEgASgJEkcKCGNoYW5uZWxzGAIgAygLMjUud29ya2ZvcnQuc2hhcmtmaW4udjEuUmVhY3Rpb25XYWtlTW9kZXMuQ2hhbm5lbHNFbnRyeRovCg1DaGFubmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiOwoaU2V0UmVhY3Rpb25XYWtlTW9kZVJlcXVlc3QSDAoEbW9kZRgBIAEoCRIPCgdjaGFubmVsGAIgASgJItwBChRSZWFjdGlvbldha2VNZXRhZGF0YRIMCgRraW5kGAEgASgJEhMKC3JlYWN0aW9uX2lkGAIgASgDEg0KBWVtb2ppGAMgASgJEhEKCXRhcmdldF9pZBgEIAEoAxISCgp0YXJnZXRfc2VxGAUgASgDEhYKDnRhcmdldF9leGNlcnB0GAYgASgJEhcKD2N1c3RvbV9lbW9qaV9pZBgHIAEoCRI6CgxjdXN0b21fZW1vamkYCCABKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5DdXN0b21NZWRpYVJlZiKTAQoMQ2hhbm5lbFdhdGNoEg8KB2NoYW5uZWwYASABKAkSFAoMY2hhbm5lbF91dWlkGAIgASgJEhQKDG5vdGlmeV9sZXZlbBgDIAEoCRIXCg9ub3RpZnlfY3JpdGljYWwYBCABKAgSEgoKZXhwaXJlc19hdBgFIAEoCRIZChFyZW1haW5pbmdfc2Vjb25kcxgGIAEoAyJRChpMaXN0Q2hhbm5lbFdhdGNoZXNSZXNwb25zZRIzCgd3YXRjaGVzGAEgAygLMiIud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhbm5lbFdhdGNoQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_sharkfin_v1_custom_media]);
 
 /**
  * UserPresence is a user's live presence.
@@ -327,6 +329,75 @@ export const SetReactionWakeModeRequestSchema: GenMessage<SetReactionWakeModeReq
   messageDesc(file_workfort_sharkfin_v1_me_api, 7);
 
 /**
+ * ReactionWakeMetadata is the `metadata` of the workfort.common.v1.Notification
+ * that a reaction sends on /notifications/subscribe?include_reactions=1. It is the
+ * same live and when replayed with since_reaction_id. The notification's id is
+ * "rxn:<reaction_id>". `metadata` is a Struct, so Sharkfin writes the IDs as JSON
+ * numbers; decode them with this message, which reads numbers and strings.
+ *
+ * @generated from message workfort.sharkfin.v1.ReactionWakeMetadata
+ */
+export type ReactionWakeMetadata = Message<"workfort.sharkfin.v1.ReactionWakeMetadata"> & {
+  /**
+   * Always "reaction". Other notifications have no kind or another one.
+   *
+   * @generated from field: string kind = 1;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: int64 reaction_id = 2;
+   */
+  reactionId: bigint;
+
+  /**
+   * As in ReactionGroup: for a custom emoji its :name:, only to show.
+   *
+   * @generated from field: string emoji = 3;
+   */
+  emoji: string;
+
+  /**
+   * Global ID and seq of the message that was reacted to.
+   *
+   * @generated from field: int64 target_id = 4;
+   */
+  targetId: bigint;
+
+  /**
+   * @generated from field: int64 target_seq = 5;
+   */
+  targetSeq: bigint;
+
+  /**
+   * Start of its text.
+   *
+   * @generated from field: string target_excerpt = 6;
+   */
+  targetExcerpt: string;
+
+  /**
+   * As in ReactionGroup, resolved when the notification is sent: a replayed one
+   * can show the asset renamed or retired, with the same ID.
+   *
+   * @generated from field: string custom_emoji_id = 7;
+   */
+  customEmojiId: string;
+
+  /**
+   * @generated from field: workfort.sharkfin.v1.CustomMediaRef custom_emoji = 8;
+   */
+  customEmoji?: CustomMediaRef | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.ReactionWakeMetadata.
+ * Use `create(ReactionWakeMetadataSchema)` to create a new message.
+ */
+export const ReactionWakeMetadataSchema: GenMessage<ReactionWakeMetadata> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_me_api, 8);
+
+/**
  * ChannelWatch is the caller's notification level for a channel.
  *
  * @generated from message workfort.sharkfin.v1.ChannelWatch
@@ -377,7 +448,7 @@ export type ChannelWatch = Message<"workfort.sharkfin.v1.ChannelWatch"> & {
  * Use `create(ChannelWatchSchema)` to create a new message.
  */
 export const ChannelWatchSchema: GenMessage<ChannelWatch> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_me_api, 8);
+  messageDesc(file_workfort_sharkfin_v1_me_api, 9);
 
 /**
  * ListChannelWatchesResponse is the wrapper for GET /api/v1/watches.
@@ -396,5 +467,5 @@ export type ListChannelWatchesResponse = Message<"workfort.sharkfin.v1.ListChann
  * Use `create(ListChannelWatchesResponseSchema)` to create a new message.
  */
 export const ListChannelWatchesResponseSchema: GenMessage<ListChannelWatchesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_me_api, 9);
+  messageDesc(file_workfort_sharkfin_v1_me_api, 10);
 

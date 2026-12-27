@@ -618,9 +618,489 @@ pub struct ClientCapabilities {
     #[prost(message, repeated, tag="2")]
     pub teams: ::prost::alloc::vec::Vec<ChannelTeam>,
 }
+/// CustomMediaAsset is one emoji or sticker of the catalog. It doesn't say who
+/// uploaded it: that is only in CustomMediaAuditRecord.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaAsset {
+    /// Opaque. Never changes and is never used again.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(enumeration="CustomMediaKind", tag="2")]
+    pub kind: i32,
+    #[prost(enumeration="CustomMediaScope", tag="3")]
+    pub scope: i32,
+    /// Empty unless scope is TEAM.
+    #[prost(string, tag="4")]
+    pub team_id: ::prost::alloc::string::String,
+    /// Shortcode without colons: \[a-z0-9_-\]{2,32}. Unique among the active assets
+    /// of the scope, emojis and stickers together. Can change.
+    #[prost(string, tag="5")]
+    pub name: ::prost::alloc::string::String,
+    /// Label for screen readers.
+    #[prost(string, tag="6")]
+    pub alt_text: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub animated: bool,
+    /// Pixels.
+    #[prost(uint32, tag="8")]
+    pub width: u32,
+    #[prost(uint32, tag="9")]
+    pub height: u32,
+    /// Size of the stored file.
+    #[prost(uint64, tag="10")]
+    pub bytes: u64,
+    /// /api/v1/custom-media/{id}/content. Empty when retired.
+    #[prost(string, tag="11")]
+    pub media_url: ::prost::alloc::string::String,
+    /// /api/v1/custom-media/{id}/still, made by the server, for people who prefer
+    /// reduced motion. Empty when not animated or retired.
+    #[prost(string, tag="12")]
+    pub still_url: ::prost::alloc::string::String,
+    /// Final: see above.
+    #[prost(bool, tag="13")]
+    pub retired: bool,
+    #[prost(message, optional, tag="14")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CustomMediaRef is an asset as a message or reaction shows it, resolved when
+/// it is read. The asset is the one that was sent, also after a rename or when
+/// another asset now has its name.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaRef {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(enumeration="CustomMediaKind", tag="2")]
+    pub kind: i32,
+    /// Current name without colons, or the last one of a retired asset. Show it as
+    /// :name: when there is no image.
+    #[prost(string, tag="3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub alt_text: ::prost::alloc::string::String,
+    /// As in CustomMediaAsset: empty when retired.
+    #[prost(string, tag="5")]
+    pub media_url: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub still_url: ::prost::alloc::string::String,
+    #[prost(bool, tag="7")]
+    pub animated: bool,
+    #[prost(uint32, tag="8")]
+    pub width: u32,
+    #[prost(uint32, tag="9")]
+    pub height: u32,
+    #[prost(bool, tag="10")]
+    pub retired: bool,
+    /// The reader may not see the asset. Only kind is set besides this field; show
+    /// a generic placeholder. See CustomEmojiSpan and ReactionGroup for the text
+    /// and IDs around it.
+    #[prost(bool, tag="11")]
+    pub redacted: bool,
+}
+/// CustomEmojiSpan binds one :name: in the body of a message to an emoji.
+///
+/// Offsets count Unicode code points from 0 (Go runes, JavaScript
+/// Array.from(body)), not bytes, UTF-16 units or graphemes. They are half-open,
+/// [start, end), and apply to the exact stored GFM source, which is never
+/// normalized. In "🚀é :wave:" with a decomposed é (e + U+0301) the span of :wave:
+/// is [4, 10).
+///
+/// Spans are sorted by start, don't overlap and lie within the body. Each covers
+/// exactly :name:, colons included, in plain text: not in a code block, inline
+/// code or a link destination. Sharkfin refuses anything else with INVALID_SPAN;
+/// it never repairs a span. If Sharkfin changes a body before storing it, it moves
+/// the spans along or refuses the message.
+///
+/// Text without a span stays text, also when it looks like :name:. Readers never
+/// bind it themselves.
+///
+/// For a reader who may not see the asset, Sharkfin leaves asset_id and
+/// fallback_name empty, puts a generic placeholder in place of the covered text in
+/// the body, and adjusts the offsets of that body, so that nothing of the asset is
+/// left.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomEmojiSpan {
+    #[prost(uint32, tag="1")]
+    pub start: u32,
+    #[prost(uint32, tag="2")]
+    pub end: u32,
+    /// An active asset of kind EMOJI with the covered name when the message is sent.
+    #[prost(string, tag="3")]
+    pub asset_id: ::prost::alloc::string::String,
+    /// The name, without colons, when the message was sent. Set by Sharkfin, which
+    /// ignores it in a request. Never changes.
+    #[prost(string, tag="4")]
+    pub fallback_name: ::prost::alloc::string::String,
+}
+/// ListCustomMediaRequest holds the query parameters of GET
+/// /api/v1/custom-media.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListCustomMediaRequest {
+    /// Unspecified: both.
+    #[prost(enumeration="CustomMediaKind", tag="1")]
+    pub kind: i32,
+    /// Text to find in names and alt texts.
+    #[prost(string, tag="2")]
+    pub q: ::prost::alloc::string::String,
+    /// next_cursor of the page before. Opaque.
+    #[prost(string, tag="3")]
+    pub cursor: ::prost::alloc::string::String,
+    /// Default 50, at most 200.
+    #[prost(uint32, tag="4")]
+    pub limit: u32,
+    #[prost(bool, tag="5")]
+    pub include_retired: bool,
+}
+/// ListCustomMediaResponse is one page of the catalog.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCustomMediaResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assets: ::prost::alloc::vec::Vec<CustomMediaAsset>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_cursor: ::prost::alloc::string::String,
+}
+/// UploadCustomMediaRequest holds the text parts of the multipart/form-data body
+/// of POST /api/v1/custom-media. Each field is a part with the field's name and
+/// its plain value (UTF-8). They come first; the last part is `file`, the binary
+/// WebP file with Content-Type image/webp. Any other part is refused.
+///
+/// Sharkfin checks the file itself, whatever the client did: it accepts only WebP
+/// by content, stops reading at the byte limit, decodes every frame within the
+/// limits of CustomMediaLimits and a bound on time and memory, removes metadata,
+/// and makes the still image of an animated file.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadCustomMediaRequest {
+    /// Required.
+    #[prost(enumeration="CustomMediaKind", tag="1")]
+    pub kind: i32,
+    /// Required. See CustomMediaAsset.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    /// Required.
+    #[prost(string, tag="3")]
+    pub alt_text: ::prost::alloc::string::String,
+    /// Required, and only FORT is accepted.
+    #[prost(enumeration="CustomMediaScope", tag="4")]
+    pub scope: i32,
+    /// Must be empty or left out with FORT.
+    #[prost(string, tag="5")]
+    pub team_id: ::prost::alloc::string::String,
+}
+/// UpdateCustomMediaRequest is the body of PATCH /api/v1/custom-media/{id}. A
+/// field left out stays as it is. A retired asset can't change (ASSET_RETIRED).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateCustomMediaRequest {
+    #[prost(string, optional, tag="1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub alt_text: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RetireCustomMediaResponse is the answer of DELETE /api/v1/custom-media/{id}.
+/// Retiring a retired asset again gives the same answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetireCustomMediaResponse {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    /// Always true.
+    #[prost(bool, tag="2")]
+    pub retired: bool,
+}
+/// ListCustomMediaAuditRequest holds the query parameters of GET
+/// /api/v1/admin/custom-media/audit.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListCustomMediaAuditRequest {
+    /// next_cursor of the page before. Opaque.
+    #[prost(string, tag="1")]
+    pub cursor: ::prost::alloc::string::String,
+    /// Default 50, at most 200.
+    #[prost(uint32, tag="2")]
+    pub limit: u32,
+}
+/// ListCustomMediaAuditResponse is one page of records, newest asset first.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCustomMediaAuditResponse {
+    #[prost(message, repeated, tag="1")]
+    pub records: ::prost::alloc::vec::Vec<CustomMediaAuditRecord>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_cursor: ::prost::alloc::string::String,
+}
+/// CustomMediaAuditRecord says who added and retired an asset. Only for callers
+/// with emoji:manage; never part of the catalog, messages or events.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaAuditRecord {
+    #[prost(message, optional, tag="1")]
+    pub asset: ::core::option::Option<CustomMediaAsset>,
+    /// Usernames.
+    #[prost(string, tag="2")]
+    pub created_by: ::prost::alloc::string::String,
+    /// Empty, and retired_at unset, while the asset is active.
+    #[prost(string, tag="3")]
+    pub retired_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub retired_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// CustomMediaLimits are the limits for uploads, stored in Sharkfin's database.
+/// A PUT replaces all of them: each must be there and above 0, or it is refused
+/// with INVALID_LIMITS. New limits don't affect assets that exist.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaLimits {
+    /// Default 262144 (256 KiB).
+    #[prost(uint64, tag="1")]
+    pub emoji_max_bytes: u64,
+    /// Largest width and height in pixels. Default 128.
+    #[prost(uint32, tag="2")]
+    pub emoji_max_dimension: u32,
+    /// Default 2097152 (2 MiB).
+    #[prost(uint64, tag="3")]
+    pub sticker_max_bytes: u64,
+    /// Default 512.
+    #[prost(uint32, tag="4")]
+    pub sticker_max_dimension: u32,
+    /// Frames of an animated file. Default 100.
+    #[prost(uint32, tag="5")]
+    pub max_frames: u32,
+    /// Canvas width × height × frames. Default 16000000.
+    #[prost(uint64, tag="6")]
+    pub max_total_pixels: u64,
+    /// Active assets in the fort, emojis and stickers together.
+    #[prost(uint32, tag="7")]
+    pub max_assets: u32,
+}
+/// CustomMediaUpdated is the `custom_media.updated` event of /ws. Only
+/// connections whose user has emoji:use and may see the asset get it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaUpdated {
+    /// Open: "created", "updated" or "retired".
+    #[prost(string, tag="1")]
+    pub action: ::prost::alloc::string::String,
+    /// The asset after the change.
+    #[prost(message, optional, tag="2")]
+    pub asset: ::core::option::Option<CustomMediaAsset>,
+}
+/// CustomMediaError is the JSON body of an error of the routes above. The routes
+/// that send messages and change reactions answer with it when the refusal is one
+/// of these codes; their other errors stay plain text. On /ws it is
+/// SocketError.custom_media. Treat an unknown code as a refusal.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomMediaError {
+    #[prost(enumeration="CustomMediaErrorCode", tag="1")]
+    pub code: i32,
+    /// For people. Never names an asset that the caller may not see.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+}
+// Reusable custom WebP emojis and stickers: the catalog, its administration,
+// and how messages and reactions refer to it.
+//
+// Access depends only on Sharkfin's own permissions in its database, never on
+// the network, the issuer or the type of the caller:
+//
+//    emoji:use     browse the catalog, read images, get catalog events, and use
+//                  emojis, stickers and custom reactions. Signed-in users have it
+//                  by default.
+//    emoji:manage  upload, rename, change the alt text, retire, and read the
+//                  audit list and the limits. Only by grant.
+//
+// REST (Sharkfin):
+//    GET    /api/v1/custom-media               query ListCustomMediaRequest
+//                                              -> ListCustomMediaResponse
+//    POST   /api/v1/custom-media               multipart/form-data, see
+//                                              UploadCustomMediaRequest
+//                                              -> CustomMediaAsset (201)
+//    PATCH  /api/v1/custom-media/{id}          UpdateCustomMediaRequest
+//                                              -> CustomMediaAsset
+//    DELETE /api/v1/custom-media/{id}          -> RetireCustomMediaResponse
+//    GET    /api/v1/custom-media/{id}/content  -> the WebP file
+//    GET    /api/v1/custom-media/{id}/still    -> its first frame as WebP, only
+//                                              for an animated asset
+//    GET    /api/v1/admin/custom-media/audit   query ListCustomMediaAuditRequest
+//                                              -> ListCustomMediaAuditResponse
+//    GET    /api/v1/admin/custom-media/limits  -> CustomMediaLimits
+//    PUT    /api/v1/admin/custom-media/limits  CustomMediaLimits
+//                                              -> CustomMediaLimits
+//
+// PUT limits needs the permission to change server settings besides
+// emoji:manage. Refusals of these routes are CustomMediaError, except 401 (not
+// signed in), which is plain text.
+//
+// Images. /content and /still accept the same-origin session cookie, so that a
+// plain <img> works, or a Bearer token or mTLS for clients that fetch the file
+// themselves and show it from a blob: URL. Such a client drops the blob when the
+// asset is retired, on sign-out and when the account changes. The URLs are paths
+// on Sharkfin and are never signed or transferable: knowing one gives no access.
+// The answer has Cache-Control: private, no-cache (Sharkfin authorizes the caller
+// again before a 304) or no-store, and never immutable.
+//
+// Retiring an asset is final. It stops new use and reads of both images, and
+// keeps the ID and the readable text of old messages. Its name becomes free, but
+// a new upload with that name is another asset with another ID, and nothing old
+// ever points to it.
+//
+// uint64 fields are JSON strings. Enums are their full value names, also in
+// query parameters and form fields.
+
+/// CustomMediaKind is what an asset can be used for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CustomMediaKind {
+    Unspecified = 0,
+    /// In the text of a message and as a reaction.
+    Emoji = 1,
+    /// As a message of its own. Never as a reaction.
+    Sticker = 2,
+}
+impl CustomMediaKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CUSTOM_MEDIA_KIND_UNSPECIFIED",
+            Self::Emoji => "CUSTOM_MEDIA_KIND_EMOJI",
+            Self::Sticker => "CUSTOM_MEDIA_KIND_STICKER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CUSTOM_MEDIA_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "CUSTOM_MEDIA_KIND_EMOJI" => Some(Self::Emoji),
+            "CUSTOM_MEDIA_KIND_STICKER" => Some(Self::Sticker),
+            _ => None,
+        }
+    }
+}
+/// CustomMediaScope is who can use an asset. Sharkfin refuses a write with any
+/// value but FORT, unknown ones included; there is no default.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CustomMediaScope {
+    Unspecified = 0,
+    /// Everyone with emoji:use.
+    Fort = 1,
+    /// One team. Reserved: refused with INVALID_SCOPE until team sets exist.
+    Team = 2,
+}
+impl CustomMediaScope {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CUSTOM_MEDIA_SCOPE_UNSPECIFIED",
+            Self::Fort => "CUSTOM_MEDIA_SCOPE_FORT",
+            Self::Team => "CUSTOM_MEDIA_SCOPE_TEAM",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CUSTOM_MEDIA_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CUSTOM_MEDIA_SCOPE_FORT" => Some(Self::Fort),
+            "CUSTOM_MEDIA_SCOPE_TEAM" => Some(Self::Team),
+            _ => None,
+        }
+    }
+}
+/// CustomMediaErrorCode says why a call was refused, with the HTTP status.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CustomMediaErrorCode {
+    Unspecified = 0,
+    /// 400. scope is not FORT, or team_id is set.
+    InvalidScope = 1,
+    /// 400. kind is missing or unknown, or the asset has the wrong one: a sticker as
+    /// an emoji or reaction, or an emoji as a sticker.
+    InvalidKind = 2,
+    /// 400. name or alt_text is missing or malformed.
+    InvalidMetadata = 3,
+    /// 400. The file is missing, not WebP or can't be decoded.
+    InvalidMedia = 4,
+    /// 413. The file has too many bytes for its kind.
+    FileTooLarge = 5,
+    /// 400. The image is too wide or too high for its kind.
+    DimensionsExceeded = 6,
+    /// 400. Too many frames or pixels in all, or decoding took too much time or
+    /// memory.
+    AnimationLimitExceeded = 7,
+    /// 409. The fort has max_assets active assets.
+    QuotaExceeded = 8,
+    /// 409. An active asset of the scope has the name.
+    NameTaken = 9,
+    /// 404. No such asset, or the caller may not see it. Also for the still image of
+    /// an asset that isn't animated.
+    NotFound = 10,
+    /// 410. The asset is retired: no new use, change or image. Removing an existing
+    /// reaction still works.
+    AssetRetired = 11,
+    /// 400. A CustomEmojiSpan breaks a rule, or its text isn't the asset's name.
+    InvalidSpan = 12,
+    /// 400. The body of a message with a sticker isn't the sticker's :name:.
+    InvalidStickerFallback = 13,
+    /// 400. A reaction has both emoji and custom_emoji_id, or neither.
+    SelectorConflict = 14,
+    /// 400. A limit is missing or 0.
+    InvalidLimits = 15,
+    /// 403. The caller lacks the permission.
+    PermissionDenied = 16,
+}
+impl CustomMediaErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED",
+            Self::InvalidScope => "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+            Self::InvalidKind => "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+            Self::InvalidMetadata => "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA",
+            Self::InvalidMedia => "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA",
+            Self::FileTooLarge => "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE",
+            Self::DimensionsExceeded => "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED",
+            Self::AnimationLimitExceeded => "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED",
+            Self::QuotaExceeded => "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED",
+            Self::NameTaken => "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN",
+            Self::NotFound => "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+            Self::AssetRetired => "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+            Self::InvalidSpan => "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+            Self::InvalidStickerFallback => "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK",
+            Self::SelectorConflict => "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+            Self::InvalidLimits => "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS",
+            Self::PermissionDenied => "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE" => Some(Self::InvalidScope),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND" => Some(Self::InvalidKind),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA" => Some(Self::InvalidMetadata),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA" => Some(Self::InvalidMedia),
+            "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE" => Some(Self::FileTooLarge),
+            "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED" => Some(Self::DimensionsExceeded),
+            "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED" => Some(Self::AnimationLimitExceeded),
+            "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED" => Some(Self::QuotaExceeded),
+            "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN" => Some(Self::NameTaken),
+            "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND" => Some(Self::NotFound),
+            "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED" => Some(Self::AssetRetired),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN" => Some(Self::InvalidSpan),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK" => Some(Self::InvalidStickerFallback),
+            "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT" => Some(Self::SelectorConflict),
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS" => Some(Self::InvalidLimits),
+            "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED" => Some(Self::PermissionDenied),
+            _ => None,
+        }
+    }
+}
 // Sharkfin's REST API as other services call it. Message IDs and seqs are
 // int64: ProtoJSON writes a string and reads both the JSON number Sharkfin
-// sends today and a string. Errors are plain text.
+// sends today and a string. Errors are plain text, except the refusals that
+// CustomMediaError describes.
 
 /// SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -649,6 +1129,13 @@ pub struct SendMessageRequest {
     /// Who may use the card.
     #[prost(string, repeated, tag="9")]
     pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Custom emojis in the body. Needs emoji:use.
+    #[prost(message, repeated, tag="10")]
+    pub custom_emoji_spans: ::prost::alloc::vec::Vec<CustomEmojiSpan>,
+    /// Active asset of kind STICKER. The body must then be exactly its :name:, for
+    /// readers without images, and custom_emoji_spans empty. Needs emoji:use.
+    #[prost(string, optional, tag="11")]
+    pub sticker_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// SendMessageResponse is its answer.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -673,6 +1160,13 @@ pub struct SendMessageResponse {
     pub unresolved_mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(string, repeated, tag="9")]
     pub unreadable_mentions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// As stored; see ChannelMessage.
+    #[prost(message, repeated, tag="10")]
+    pub custom_emoji_spans: ::prost::alloc::vec::Vec<CustomEmojiSpan>,
+    #[prost(message, repeated, tag="11")]
+    pub custom_emojis: ::prost::alloc::vec::Vec<CustomMediaRef>,
+    #[prost(message, optional, tag="12")]
+    pub sticker: ::core::option::Option<CustomMediaRef>,
 }
 /// CreateChannelRequest is the body of POST /api/v1/channels.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -775,14 +1269,21 @@ pub struct ListWebhooksResponse {
     pub webhooks: ::prost::alloc::vec::Vec<MessageWebhook>,
 }
 /// AddReactionRequest is the body of POST
-/// /api/v1/channels/{channel}/messages/{seq}/reactions.
+/// /api/v1/channels/{channel}/messages/{seq}/reactions. Set exactly one of emoji
+/// and custom_emoji_id; both or neither is refused with SELECTOR_CONFLICT.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddReactionRequest {
+    /// A Unicode emoji or one of the built-in aliases, such as :party: for 🎉. Never
+    /// looked up in the catalog of custom emojis.
     #[prost(string, tag="1")]
     pub emoji: ::prost::alloc::string::String,
     /// Remove it when it is there.
     #[prost(bool, tag="2")]
     pub toggle: bool,
+    /// ID of a CustomMediaAsset of kind EMOJI. Never read as an alias. A retired one
+    /// can only be removed.
+    #[prost(string, tag="3")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
 }
 /// AddReactionResponse is its answer.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -803,16 +1304,32 @@ pub struct AddReactionResponse {
     pub changed: bool,
     #[prost(message, repeated, tag="8")]
     pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+    /// As in ReactionGroup, for a custom emoji.
+    #[prost(string, tag="9")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub custom_emoji: ::core::option::Option<CustomMediaRef>,
 }
-/// ReactionGroup is everyone who reacted with one emoji.
+/// ReactionGroup is everyone who reacted with one emoji. Custom emojis are
+/// grouped by custom_emoji_id, never by emoji: two groups can have the same text.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReactionGroup {
+    /// The Unicode emoji. For a custom emoji its :name:, only to show where there is
+    /// no image. Don't send that text back as an emoji: it may be a built-in alias
+    /// for something else.
     #[prost(string, tag="1")]
     pub emoji: ::prost::alloc::string::String,
     #[prost(int32, tag="2")]
     pub count: i32,
     #[prost(string, repeated, tag="3")]
     pub users: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Empty for a Unicode emoji, and when custom_emoji is redacted. The text in
+    /// emoji is then a generic placeholder.
+    #[prost(string, tag="4")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
+    /// Only for a custom emoji.
+    #[prost(message, optional, tag="5")]
+    pub custom_emoji: ::core::option::Option<CustomMediaRef>,
 }
 /// AskQuestionRequest is the body of POST /api/v1/channels/{channel}/ask, which
 /// posts a question card, and the `ask` WebSocket request.
@@ -2112,6 +2629,36 @@ pub struct SetReactionWakeModeRequest {
     #[prost(string, tag="2")]
     pub channel: ::prost::alloc::string::String,
 }
+/// ReactionWakeMetadata is the `metadata` of the workfort.common.v1.Notification
+/// that a reaction sends on /notifications/subscribe?include_reactions=1. It is the
+/// same live and when replayed with since_reaction_id. The notification's id is
+/// "rxn:<reaction_id>". `metadata` is a Struct, so Sharkfin writes the IDs as JSON
+/// numbers; decode them with this message, which reads numbers and strings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReactionWakeMetadata {
+    /// Always "reaction". Other notifications have no kind or another one.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub reaction_id: i64,
+    /// As in ReactionGroup: for a custom emoji its :name:, only to show.
+    #[prost(string, tag="3")]
+    pub emoji: ::prost::alloc::string::String,
+    /// Global ID and seq of the message that was reacted to.
+    #[prost(int64, tag="4")]
+    pub target_id: i64,
+    #[prost(int64, tag="5")]
+    pub target_seq: i64,
+    /// Start of its text.
+    #[prost(string, tag="6")]
+    pub target_excerpt: ::prost::alloc::string::String,
+    /// As in ReactionGroup, resolved when the notification is sent: a replayed one
+    /// can show the asset renamed or retired, with the same ID.
+    #[prost(string, tag="7")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub custom_emoji: ::core::option::Option<CustomMediaRef>,
+}
 /// ChannelWatch is the caller's notification level for a channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChannelWatch {
@@ -2228,6 +2775,10 @@ pub struct MessagePosted {
 //    GET    M/reactions          -> ListReactionsResponse
 //    PUT    M/reactions/{emoji}  -> AddReactionResponse, no request body
 //    DELETE M/reactions/{emoji}  -> AddReactionResponse, no request body
+//    PUT    M/reactions/custom/{custom_emoji_id}
+//                                -> AddReactionResponse, no request body
+//    DELETE M/reactions/custom/{custom_emoji_id}
+//                                -> AddReactionResponse, no request body
 //    POST   M/a2ui-respond       AnswerQuestionRequest -> AnswerQuestionResponse
 //    POST   M/a2ui-checklist     ToggleChecklistItemRequest
 //                                -> ToggleChecklistItemResponse
@@ -2237,7 +2788,10 @@ pub struct MessagePosted {
 //    GET    /api/v1/attachments/{id}                 -> AttachmentDetails
 //
 // The bare array becomes ListMessagesResponse (docs/service-calls.md, "Bare
-// arrays"). Errors are plain text. The same types are used on the WebSocket
+// arrays"). {custom_emoji_id} is the ID of a CustomMediaAsset of kind EMOJI, and
+// {emoji} never is; DELETE also works for a retired asset. Errors are plain
+// text, except the refusals that CustomMediaError describes. The same types are
+// used on the WebSocket
 // (socket.proto). There a request names a message with message_id, or with
 // channel and seq, not both; over REST the path does and these are ignored.
 // IDs and seqs are int64: ProtoJSON writes a string and reads both the JSON
@@ -2293,6 +2847,17 @@ pub struct ChannelMessage {
     /// the WebSocket.
     #[prost(bool, tag="16")]
     pub mentions_explicit: bool,
+    /// Custom emojis in the body.
+    #[prost(message, repeated, tag="17")]
+    pub custom_emoji_spans: ::prost::alloc::vec::Vec<CustomEmojiSpan>,
+    /// Each asset of custom_emoji_spans once, by ID. Spans without an asset_id share
+    /// one redacted entry.
+    #[prost(message, repeated, tag="18")]
+    pub custom_emojis: ::prost::alloc::vec::Vec<CustomMediaRef>,
+    /// The message is this sticker. Show it instead of the body, which is its :name:
+    /// when it was sent, or a generic placeholder when the sticker is redacted.
+    #[prost(message, optional, tag="19")]
+    pub sticker: ::core::option::Option<CustomMediaRef>,
 }
 /// ListMessagesRequest is the `history` WebSocket request. Over REST the same
 /// names, without thread_id, are query parameters.
@@ -3004,6 +3569,7 @@ pub struct ListSharkfinPolicyRevisionsResponse {
 //    a2ui.withdrawn          QuestionClosed
 //    a2ui.checklist_updated  ChecklistUpdated
 //    card.updated            CardUpdated
+//    custom_media.updated    CustomMediaUpdated
 //    handle.changed          HandleHolderChange (the webhook has HandleChanged)
 //    hold.changed            workfort.flow.v1.Hold, as Flow sent it
 //
@@ -3037,6 +3603,9 @@ pub struct SocketFrame {
 pub struct SocketError {
     #[prost(string, tag="1")]
     pub message: ::prost::alloc::string::String,
+    /// Only for the refusals it describes.
+    #[prost(message, optional, tag="2")]
+    pub custom_media: ::core::option::Option<CustomMediaError>,
 }
 /// SocketVersion is the reply to `version`.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3089,7 +3658,7 @@ pub struct ChatUser {
 /// SocketSendMessageRequest is the `send_message` request. Unlike
 /// SendMessageRequest its metadata is text, and it has no mentions and no
 /// idempotency key. Of SendMessageResponse the reply has id, seq, channel and
-/// unreadable_mentions.
+/// unreadable_mentions, and the custom emojis and sticker.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SocketSendMessageRequest {
     #[prost(string, tag="1")]
@@ -3113,6 +3682,11 @@ pub struct SocketSendMessageRequest {
     /// Who may use the card.
     #[prost(string, repeated, tag="8")]
     pub r#for: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// As in SendMessageRequest.
+    #[prost(message, repeated, tag="9")]
+    pub custom_emoji_spans: ::prost::alloc::vec::Vec<CustomEmojiSpan>,
+    #[prost(string, optional, tag="10")]
+    pub sticker_id: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// ListFeedRequest is the `feed` request: the latest messages of all channels
 /// the caller joined, without direct messages.
@@ -3339,7 +3913,8 @@ pub struct Handle {
     pub created_by: ::prost::alloc::string::String,
 }
 /// ReactToMessageRequest is the `reaction_add`, `reaction_remove` and
-/// `reaction_toggle` request. Set message_id, or channel and seq.
+/// `reaction_toggle` request. Set message_id, or channel and seq. Set exactly one
+/// of emoji and custom_emoji_id, as in AddReactionRequest.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReactToMessageRequest {
     #[prost(int64, tag="1")]
@@ -3350,6 +3925,8 @@ pub struct ReactToMessageRequest {
     pub seq: i64,
     #[prost(string, tag="4")]
     pub emoji: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
 }
 /// ListReactionsRequest is the `reaction_list` request. Set message_id, or
 /// channel and seq.
@@ -3404,6 +3981,13 @@ pub struct NewMessage {
     /// the notification.
     #[prost(string, tag="15")]
     pub notify: ::prost::alloc::string::String,
+    /// As in ChannelMessage.
+    #[prost(message, repeated, tag="16")]
+    pub custom_emoji_spans: ::prost::alloc::vec::Vec<CustomEmojiSpan>,
+    #[prost(message, repeated, tag="17")]
+    pub custom_emojis: ::prost::alloc::vec::Vec<CustomMediaRef>,
+    #[prost(message, optional, tag="18")]
+    pub sticker: ::core::option::Option<CustomMediaRef>,
 }
 /// PresenceChanged is the `presence` event. The user it is about doesn't get it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3520,6 +4104,11 @@ pub struct ReactionChanged {
     /// All reactions the message has now.
     #[prost(message, repeated, tag="8")]
     pub reactions: ::prost::alloc::vec::Vec<ReactionGroup>,
+    /// As in ReactionGroup, for a custom emoji.
+    #[prost(string, tag="9")]
+    pub custom_emoji_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub custom_emoji: ::core::option::Option<CustomMediaRef>,
 }
 /// QuestionClosed is the `a2ui.responded` and `a2ui.withdrawn` event: a question
 /// card was answered, or closed without an answer. The webhook has

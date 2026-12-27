@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.sharkfin.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/custom_media.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
@@ -119,6 +120,28 @@ message SetReactionWakeModeRequest {
   string mode = 1;
   // Name, alias or UUID. Empty sets the general mode.
   string channel = 2;
+}
+
+// ReactionWakeMetadata is the `metadata` of the workfort.common.v1.Notification
+// that a reaction sends on /notifications/subscribe?include_reactions=1. It is the
+// same live and when replayed with since_reaction_id. The notification's id is
+// "rxn:<reaction_id>". `metadata` is a Struct, so Sharkfin writes the IDs as JSON
+// numbers; decode them with this message, which reads numbers and strings.
+message ReactionWakeMetadata {
+  // Always "reaction". Other notifications have no kind or another one.
+  string kind = 1;
+  int64 reaction_id = 2;
+  // As in ReactionGroup: for a custom emoji its :name:, only to show.
+  string emoji = 3;
+  // Global ID and seq of the message that was reacted to.
+  int64 target_id = 4;
+  int64 target_seq = 5;
+  // Start of its text.
+  string target_excerpt = 6;
+  // As in ReactionGroup, resolved when the notification is sent: a replayed one
+  // can show the asset renamed or retired, with the same ID.
+  string custom_emoji_id = 7;
+  CustomMediaRef custom_emoji = 8;
 }
 
 // ChannelWatch is the caller's notification level for a channel.

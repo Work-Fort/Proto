@@ -597,6 +597,117 @@ func (x *SetReactionWakeModeRequest) GetChannel() string {
 	return ""
 }
 
+// ReactionWakeMetadata is the `metadata` of the workfort.common.v1.Notification
+// that a reaction sends on /notifications/subscribe?include_reactions=1. It is the
+// same live and when replayed with since_reaction_id. The notification's id is
+// "rxn:<reaction_id>". `metadata` is a Struct, so Sharkfin writes the IDs as JSON
+// numbers; decode them with this message, which reads numbers and strings.
+type ReactionWakeMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Always "reaction". Other notifications have no kind or another one.
+	Kind       string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	ReactionId int64  `protobuf:"varint,2,opt,name=reaction_id,json=reactionId,proto3" json:"reaction_id,omitempty"`
+	// As in ReactionGroup: for a custom emoji its :name:, only to show.
+	Emoji string `protobuf:"bytes,3,opt,name=emoji,proto3" json:"emoji,omitempty"`
+	// Global ID and seq of the message that was reacted to.
+	TargetId  int64 `protobuf:"varint,4,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	TargetSeq int64 `protobuf:"varint,5,opt,name=target_seq,json=targetSeq,proto3" json:"target_seq,omitempty"`
+	// Start of its text.
+	TargetExcerpt string `protobuf:"bytes,6,opt,name=target_excerpt,json=targetExcerpt,proto3" json:"target_excerpt,omitempty"`
+	// As in ReactionGroup, resolved when the notification is sent: a replayed one
+	// can show the asset renamed or retired, with the same ID.
+	CustomEmojiId string          `protobuf:"bytes,7,opt,name=custom_emoji_id,json=customEmojiId,proto3" json:"custom_emoji_id,omitempty"`
+	CustomEmoji   *CustomMediaRef `protobuf:"bytes,8,opt,name=custom_emoji,json=customEmoji,proto3" json:"custom_emoji,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReactionWakeMetadata) Reset() {
+	*x = ReactionWakeMetadata{}
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReactionWakeMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReactionWakeMetadata) ProtoMessage() {}
+
+func (x *ReactionWakeMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReactionWakeMetadata.ProtoReflect.Descriptor instead.
+func (*ReactionWakeMetadata) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ReactionWakeMetadata) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ReactionWakeMetadata) GetReactionId() int64 {
+	if x != nil {
+		return x.ReactionId
+	}
+	return 0
+}
+
+func (x *ReactionWakeMetadata) GetEmoji() string {
+	if x != nil {
+		return x.Emoji
+	}
+	return ""
+}
+
+func (x *ReactionWakeMetadata) GetTargetId() int64 {
+	if x != nil {
+		return x.TargetId
+	}
+	return 0
+}
+
+func (x *ReactionWakeMetadata) GetTargetSeq() int64 {
+	if x != nil {
+		return x.TargetSeq
+	}
+	return 0
+}
+
+func (x *ReactionWakeMetadata) GetTargetExcerpt() string {
+	if x != nil {
+		return x.TargetExcerpt
+	}
+	return ""
+}
+
+func (x *ReactionWakeMetadata) GetCustomEmojiId() string {
+	if x != nil {
+		return x.CustomEmojiId
+	}
+	return ""
+}
+
+func (x *ReactionWakeMetadata) GetCustomEmoji() *CustomMediaRef {
+	if x != nil {
+		return x.CustomEmoji
+	}
+	return nil
+}
+
 // ChannelWatch is the caller's notification level for a channel.
 type ChannelWatch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -617,7 +728,7 @@ type ChannelWatch struct {
 
 func (x *ChannelWatch) Reset() {
 	*x = ChannelWatch{}
-	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -629,7 +740,7 @@ func (x *ChannelWatch) String() string {
 func (*ChannelWatch) ProtoMessage() {}
 
 func (x *ChannelWatch) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -642,7 +753,7 @@ func (x *ChannelWatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelWatch.ProtoReflect.Descriptor instead.
 func (*ChannelWatch) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ChannelWatch) GetChannel() string {
@@ -697,7 +808,7 @@ type ListChannelWatchesResponse struct {
 
 func (x *ListChannelWatchesResponse) Reset() {
 	*x = ListChannelWatchesResponse{}
-	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -709,7 +820,7 @@ func (x *ListChannelWatchesResponse) String() string {
 func (*ListChannelWatchesResponse) ProtoMessage() {}
 
 func (x *ListChannelWatchesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_me_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -722,7 +833,7 @@ func (x *ListChannelWatchesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChannelWatchesResponse.ProtoReflect.Descriptor instead.
 func (*ListChannelWatchesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListChannelWatchesResponse) GetWatches() []*ChannelWatch {
@@ -736,7 +847,7 @@ var File_workfort_sharkfin_v1_me_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_me_api_proto_rawDesc = "" +
 	"\n" +
-	"!workfort/sharkfin/v1/me_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x02\n" +
+	"!workfort/sharkfin/v1/me_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/sharkfin/v1/custom_media.proto\"\xb8\x02\n" +
 	"\fUserPresence\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x16\n" +
@@ -798,7 +909,18 @@ const file_workfort_sharkfin_v1_me_api_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
 	"\x1aSetReactionWakeModeRequest\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12\x18\n" +
-	"\achannel\x18\x02 \x01(\tR\achannel\"\xe3\x01\n" +
+	"\achannel\x18\x02 \x01(\tR\achannel\"\xb5\x02\n" +
+	"\x14ReactionWakeMetadata\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1f\n" +
+	"\vreaction_id\x18\x02 \x01(\x03R\n" +
+	"reactionId\x12\x14\n" +
+	"\x05emoji\x18\x03 \x01(\tR\x05emoji\x12\x1b\n" +
+	"\ttarget_id\x18\x04 \x01(\x03R\btargetId\x12\x1d\n" +
+	"\n" +
+	"target_seq\x18\x05 \x01(\x03R\ttargetSeq\x12%\n" +
+	"\x0etarget_excerpt\x18\x06 \x01(\tR\rtargetExcerpt\x12&\n" +
+	"\x0fcustom_emoji_id\x18\a \x01(\tR\rcustomEmojiId\x12G\n" +
+	"\fcustom_emoji\x18\b \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\vcustomEmoji\"\xe3\x01\n" +
 	"\fChannelWatch\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12!\n" +
 	"\fchannel_uuid\x18\x02 \x01(\tR\vchannelUuid\x12!\n" +
@@ -822,7 +944,7 @@ func file_workfort_sharkfin_v1_me_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_me_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_me_api_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_workfort_sharkfin_v1_me_api_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_workfort_sharkfin_v1_me_api_proto_goTypes = []any{
 	(*UserPresence)(nil),               // 0: workfort.sharkfin.v1.UserPresence
 	(*PresenceConnections)(nil),        // 1: workfort.sharkfin.v1.PresenceConnections
@@ -832,23 +954,26 @@ var file_workfort_sharkfin_v1_me_api_proto_goTypes = []any{
 	(*NotificationModes)(nil),          // 5: workfort.sharkfin.v1.NotificationModes
 	(*ReactionWakeModes)(nil),          // 6: workfort.sharkfin.v1.ReactionWakeModes
 	(*SetReactionWakeModeRequest)(nil), // 7: workfort.sharkfin.v1.SetReactionWakeModeRequest
-	(*ChannelWatch)(nil),               // 8: workfort.sharkfin.v1.ChannelWatch
-	(*ListChannelWatchesResponse)(nil), // 9: workfort.sharkfin.v1.ListChannelWatchesResponse
-	nil,                                // 10: workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
-	(*timestamppb.Timestamp)(nil),      // 11: google.protobuf.Timestamp
+	(*ReactionWakeMetadata)(nil),       // 8: workfort.sharkfin.v1.ReactionWakeMetadata
+	(*ChannelWatch)(nil),               // 9: workfort.sharkfin.v1.ChannelWatch
+	(*ListChannelWatchesResponse)(nil), // 10: workfort.sharkfin.v1.ListChannelWatchesResponse
+	nil,                                // 11: workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
+	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
+	(*CustomMediaRef)(nil),             // 13: workfort.sharkfin.v1.CustomMediaRef
 }
 var file_workfort_sharkfin_v1_me_api_proto_depIdxs = []int32{
-	11, // 0: workfort.sharkfin.v1.UserPresence.last_seen:type_name -> google.protobuf.Timestamp
+	12, // 0: workfort.sharkfin.v1.UserPresence.last_seen:type_name -> google.protobuf.Timestamp
 	1,  // 1: workfort.sharkfin.v1.UserPresence.connections:type_name -> workfort.sharkfin.v1.PresenceConnections
 	0,  // 2: workfort.sharkfin.v1.ListUserPresenceResponse.users:type_name -> workfort.sharkfin.v1.UserPresence
 	3,  // 3: workfort.sharkfin.v1.MyMetadataResponse.metadata:type_name -> workfort.sharkfin.v1.PublishedMetadata
-	10, // 4: workfort.sharkfin.v1.ReactionWakeModes.channels:type_name -> workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
-	8,  // 5: workfort.sharkfin.v1.ListChannelWatchesResponse.watches:type_name -> workfort.sharkfin.v1.ChannelWatch
-	6,  // [6:6] is the sub-list for method output_type
-	6,  // [6:6] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	11, // 4: workfort.sharkfin.v1.ReactionWakeModes.channels:type_name -> workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
+	13, // 5: workfort.sharkfin.v1.ReactionWakeMetadata.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	9,  // 6: workfort.sharkfin.v1.ListChannelWatchesResponse.watches:type_name -> workfort.sharkfin.v1.ChannelWatch
+	7,  // [7:7] is the sub-list for method output_type
+	7,  // [7:7] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_me_api_proto_init() }
@@ -856,6 +981,7 @@ func file_workfort_sharkfin_v1_me_api_proto_init() {
 	if File_workfort_sharkfin_v1_me_api_proto != nil {
 		return
 	}
+	file_workfort_sharkfin_v1_custom_media_proto_init()
 	file_workfort_sharkfin_v1_me_api_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -863,7 +989,7 @@ func file_workfort_sharkfin_v1_me_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_me_api_proto_rawDesc), len(file_workfort_sharkfin_v1_me_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1304,12 +1304,18 @@ impl serde::Serialize for AddReactionRequest {
         if self.toggle {
             len += 1;
         }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.AddReactionRequest", len)?;
         if !self.emoji.is_empty() {
             struct_ser.serialize_field("emoji", &self.emoji)?;
         }
         if self.toggle {
             struct_ser.serialize_field("toggle", &self.toggle)?;
+        }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
         }
         struct_ser.end()
     }
@@ -1323,12 +1329,15 @@ impl<'de> serde::Deserialize<'de> for AddReactionRequest {
         const FIELDS: &[&str] = &[
             "emoji",
             "toggle",
+            "custom_emoji_id",
+            "customEmojiId",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Emoji,
             Toggle,
+            CustomEmojiId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1353,6 +1362,7 @@ impl<'de> serde::Deserialize<'de> for AddReactionRequest {
                         match value {
                             "emoji" => Ok(GeneratedField::Emoji),
                             "toggle" => Ok(GeneratedField::Toggle),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1374,6 +1384,7 @@ impl<'de> serde::Deserialize<'de> for AddReactionRequest {
             {
                 let mut emoji__ = None;
                 let mut toggle__ = None;
+                let mut custom_emoji_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Emoji => {
@@ -1388,6 +1399,12 @@ impl<'de> serde::Deserialize<'de> for AddReactionRequest {
                             }
                             toggle__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1396,6 +1413,7 @@ impl<'de> serde::Deserialize<'de> for AddReactionRequest {
                 Ok(AddReactionRequest {
                     emoji: emoji__.unwrap_or_default(),
                     toggle: toggle__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
                 })
             }
         }
@@ -1434,6 +1452,12 @@ impl serde::Serialize for AddReactionResponse {
         if !self.reactions.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
+        if self.custom_emoji.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.AddReactionResponse", len)?;
         if self.message_id != 0 {
             #[allow(clippy::needless_borrow)]
@@ -1463,6 +1487,12 @@ impl serde::Serialize for AddReactionResponse {
         if !self.reactions.is_empty() {
             struct_ser.serialize_field("reactions", &self.reactions)?;
         }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
+        }
+        if let Some(v) = self.custom_emoji.as_ref() {
+            struct_ser.serialize_field("custom_emoji", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1483,6 +1513,10 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
             "added",
             "changed",
             "reactions",
+            "custom_emoji_id",
+            "customEmojiId",
+            "custom_emoji",
+            "customEmoji",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1495,6 +1529,8 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
             Added,
             Changed,
             Reactions,
+            CustomEmojiId,
+            CustomEmoji,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -1525,6 +1561,8 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
                             "added" => Ok(GeneratedField::Added),
                             "changed" => Ok(GeneratedField::Changed),
                             "reactions" => Ok(GeneratedField::Reactions),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
+                            "customEmoji" | "custom_emoji" => Ok(GeneratedField::CustomEmoji),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -1552,6 +1590,8 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
                 let mut added__ = None;
                 let mut changed__ = None;
                 let mut reactions__ = None;
+                let mut custom_emoji_id__ = None;
+                let mut custom_emoji__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::MessageId => {
@@ -1606,6 +1646,18 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
                             }
                             reactions__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmoji => {
+                            if custom_emoji__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmoji"));
+                            }
+                            custom_emoji__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -1620,6 +1672,8 @@ impl<'de> serde::Deserialize<'de> for AddReactionResponse {
                     added: added__.unwrap_or_default(),
                     changed: changed__.unwrap_or_default(),
                     reactions: reactions__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
+                    custom_emoji: custom_emoji__,
                 })
             }
         }
@@ -5543,6 +5597,15 @@ impl serde::Serialize for ChannelMessage {
         if self.mentions_explicit {
             len += 1;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            len += 1;
+        }
+        if !self.custom_emojis.is_empty() {
+            len += 1;
+        }
+        if self.sticker.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ChannelMessage", len)?;
         if self.id != 0 {
             #[allow(clippy::needless_borrow)]
@@ -5598,6 +5661,15 @@ impl serde::Serialize for ChannelMessage {
         if self.mentions_explicit {
             struct_ser.serialize_field("mentions_explicit", &self.mentions_explicit)?;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            struct_ser.serialize_field("custom_emoji_spans", &self.custom_emoji_spans)?;
+        }
+        if !self.custom_emojis.is_empty() {
+            struct_ser.serialize_field("custom_emojis", &self.custom_emojis)?;
+        }
+        if let Some(v) = self.sticker.as_ref() {
+            struct_ser.serialize_field("sticker", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -5631,6 +5703,11 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
             "mentions",
             "mentions_explicit",
             "mentionsExplicit",
+            "custom_emoji_spans",
+            "customEmojiSpans",
+            "custom_emojis",
+            "customEmojis",
+            "sticker",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -5651,6 +5728,9 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
             SentAt,
             Mentions,
             MentionsExplicit,
+            CustomEmojiSpans,
+            CustomEmojis,
+            Sticker,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -5689,6 +5769,9 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
                             "sentAt" | "sent_at" => Ok(GeneratedField::SentAt),
                             "mentions" => Ok(GeneratedField::Mentions),
                             "mentionsExplicit" | "mentions_explicit" => Ok(GeneratedField::MentionsExplicit),
+                            "customEmojiSpans" | "custom_emoji_spans" => Ok(GeneratedField::CustomEmojiSpans),
+                            "customEmojis" | "custom_emojis" => Ok(GeneratedField::CustomEmojis),
+                            "sticker" => Ok(GeneratedField::Sticker),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -5724,6 +5807,9 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
                 let mut sent_at__ = None;
                 let mut mentions__ = None;
                 let mut mentions_explicit__ = None;
+                let mut custom_emoji_spans__ = None;
+                let mut custom_emojis__ = None;
+                let mut sticker__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -5828,6 +5914,24 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
                             }
                             mentions_explicit__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiSpans => {
+                            if custom_emoji_spans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiSpans"));
+                            }
+                            custom_emoji_spans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmojis => {
+                            if custom_emojis__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojis"));
+                            }
+                            custom_emojis__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sticker => {
+                            if sticker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sticker"));
+                            }
+                            sticker__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -5850,6 +5954,9 @@ impl<'de> serde::Deserialize<'de> for ChannelMessage {
                     sent_at: sent_at__.unwrap_or_default(),
                     mentions: mentions__.unwrap_or_default(),
                     mentions_explicit: mentions_explicit__.unwrap_or_default(),
+                    custom_emoji_spans: custom_emoji_spans__.unwrap_or_default(),
+                    custom_emojis: custom_emojis__.unwrap_or_default(),
+                    sticker: sticker__,
                 })
             }
         }
@@ -9866,6 +9973,1628 @@ impl<'de> serde::Deserialize<'de> for CreateSharkfinApiKeyRequest {
         deserializer.deserialize_struct("workfort.sharkfin.v1.CreateSharkfinApiKeyRequest", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CustomEmojiSpan {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.start != 0 {
+            len += 1;
+        }
+        if self.end != 0 {
+            len += 1;
+        }
+        if !self.asset_id.is_empty() {
+            len += 1;
+        }
+        if !self.fallback_name.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomEmojiSpan", len)?;
+        if self.start != 0 {
+            struct_ser.serialize_field("start", &self.start)?;
+        }
+        if self.end != 0 {
+            struct_ser.serialize_field("end", &self.end)?;
+        }
+        if !self.asset_id.is_empty() {
+            struct_ser.serialize_field("asset_id", &self.asset_id)?;
+        }
+        if !self.fallback_name.is_empty() {
+            struct_ser.serialize_field("fallback_name", &self.fallback_name)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomEmojiSpan {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "start",
+            "end",
+            "asset_id",
+            "assetId",
+            "fallback_name",
+            "fallbackName",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Start,
+            End,
+            AssetId,
+            FallbackName,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "start" => Ok(GeneratedField::Start),
+                            "end" => Ok(GeneratedField::End),
+                            "assetId" | "asset_id" => Ok(GeneratedField::AssetId),
+                            "fallbackName" | "fallback_name" => Ok(GeneratedField::FallbackName),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomEmojiSpan;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomEmojiSpan")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomEmojiSpan, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut start__ = None;
+                let mut end__ = None;
+                let mut asset_id__ = None;
+                let mut fallback_name__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Start => {
+                            if start__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("start"));
+                            }
+                            start__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::End => {
+                            if end__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("end"));
+                            }
+                            end__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::AssetId => {
+                            if asset_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assetId"));
+                            }
+                            asset_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FallbackName => {
+                            if fallback_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fallbackName"));
+                            }
+                            fallback_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomEmojiSpan {
+                    start: start__.unwrap_or_default(),
+                    end: end__.unwrap_or_default(),
+                    asset_id: asset_id__.unwrap_or_default(),
+                    fallback_name: fallback_name__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomEmojiSpan", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaAsset {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.kind != 0 {
+            len += 1;
+        }
+        if self.scope != 0 {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.alt_text.is_empty() {
+            len += 1;
+        }
+        if self.animated {
+            len += 1;
+        }
+        if self.width != 0 {
+            len += 1;
+        }
+        if self.height != 0 {
+            len += 1;
+        }
+        if self.bytes != 0 {
+            len += 1;
+        }
+        if !self.media_url.is_empty() {
+            len += 1;
+        }
+        if !self.still_url.is_empty() {
+            len += 1;
+        }
+        if self.retired {
+            len += 1;
+        }
+        if self.created_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaAsset", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.kind != 0 {
+            let v = CustomMediaKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if self.scope != 0 {
+            let v = CustomMediaScope::try_from(self.scope)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.scope)))?;
+            struct_ser.serialize_field("scope", &v)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.alt_text.is_empty() {
+            struct_ser.serialize_field("alt_text", &self.alt_text)?;
+        }
+        if self.animated {
+            struct_ser.serialize_field("animated", &self.animated)?;
+        }
+        if self.width != 0 {
+            struct_ser.serialize_field("width", &self.width)?;
+        }
+        if self.height != 0 {
+            struct_ser.serialize_field("height", &self.height)?;
+        }
+        if self.bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("bytes", ToString::to_string(&self.bytes).as_str())?;
+        }
+        if !self.media_url.is_empty() {
+            struct_ser.serialize_field("media_url", &self.media_url)?;
+        }
+        if !self.still_url.is_empty() {
+            struct_ser.serialize_field("still_url", &self.still_url)?;
+        }
+        if self.retired {
+            struct_ser.serialize_field("retired", &self.retired)?;
+        }
+        if let Some(v) = self.created_at.as_ref() {
+            struct_ser.serialize_field("created_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaAsset {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "kind",
+            "scope",
+            "team_id",
+            "teamId",
+            "name",
+            "alt_text",
+            "altText",
+            "animated",
+            "width",
+            "height",
+            "bytes",
+            "media_url",
+            "mediaUrl",
+            "still_url",
+            "stillUrl",
+            "retired",
+            "created_at",
+            "createdAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Kind,
+            Scope,
+            TeamId,
+            Name,
+            AltText,
+            Animated,
+            Width,
+            Height,
+            Bytes,
+            MediaUrl,
+            StillUrl,
+            Retired,
+            CreatedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "scope" => Ok(GeneratedField::Scope),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            "name" => Ok(GeneratedField::Name),
+                            "altText" | "alt_text" => Ok(GeneratedField::AltText),
+                            "animated" => Ok(GeneratedField::Animated),
+                            "width" => Ok(GeneratedField::Width),
+                            "height" => Ok(GeneratedField::Height),
+                            "bytes" => Ok(GeneratedField::Bytes),
+                            "mediaUrl" | "media_url" => Ok(GeneratedField::MediaUrl),
+                            "stillUrl" | "still_url" => Ok(GeneratedField::StillUrl),
+                            "retired" => Ok(GeneratedField::Retired),
+                            "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaAsset;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaAsset")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaAsset, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut kind__ = None;
+                let mut scope__ = None;
+                let mut team_id__ = None;
+                let mut name__ = None;
+                let mut alt_text__ = None;
+                let mut animated__ = None;
+                let mut width__ = None;
+                let mut height__ = None;
+                let mut bytes__ = None;
+                let mut media_url__ = None;
+                let mut still_url__ = None;
+                let mut retired__ = None;
+                let mut created_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<CustomMediaKind>()? as i32);
+                        }
+                        GeneratedField::Scope => {
+                            if scope__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scope"));
+                            }
+                            scope__ = Some(map_.next_value::<CustomMediaScope>()? as i32);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AltText => {
+                            if alt_text__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("altText"));
+                            }
+                            alt_text__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Animated => {
+                            if animated__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("animated"));
+                            }
+                            animated__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Width => {
+                            if width__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("width"));
+                            }
+                            width__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Height => {
+                            if height__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("height"));
+                            }
+                            height__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Bytes => {
+                            if bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bytes"));
+                            }
+                            bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MediaUrl => {
+                            if media_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mediaUrl"));
+                            }
+                            media_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StillUrl => {
+                            if still_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stillUrl"));
+                            }
+                            still_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Retired => {
+                            if retired__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retired"));
+                            }
+                            retired__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CreatedAt => {
+                            if created_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdAt"));
+                            }
+                            created_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaAsset {
+                    id: id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    scope: scope__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    alt_text: alt_text__.unwrap_or_default(),
+                    animated: animated__.unwrap_or_default(),
+                    width: width__.unwrap_or_default(),
+                    height: height__.unwrap_or_default(),
+                    bytes: bytes__.unwrap_or_default(),
+                    media_url: media_url__.unwrap_or_default(),
+                    still_url: still_url__.unwrap_or_default(),
+                    retired: retired__.unwrap_or_default(),
+                    created_at: created_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaAsset", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaAuditRecord {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.asset.is_some() {
+            len += 1;
+        }
+        if !self.created_by.is_empty() {
+            len += 1;
+        }
+        if !self.retired_by.is_empty() {
+            len += 1;
+        }
+        if self.retired_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaAuditRecord", len)?;
+        if let Some(v) = self.asset.as_ref() {
+            struct_ser.serialize_field("asset", v)?;
+        }
+        if !self.created_by.is_empty() {
+            struct_ser.serialize_field("created_by", &self.created_by)?;
+        }
+        if !self.retired_by.is_empty() {
+            struct_ser.serialize_field("retired_by", &self.retired_by)?;
+        }
+        if let Some(v) = self.retired_at.as_ref() {
+            struct_ser.serialize_field("retired_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaAuditRecord {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "asset",
+            "created_by",
+            "createdBy",
+            "retired_by",
+            "retiredBy",
+            "retired_at",
+            "retiredAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Asset,
+            CreatedBy,
+            RetiredBy,
+            RetiredAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "asset" => Ok(GeneratedField::Asset),
+                            "createdBy" | "created_by" => Ok(GeneratedField::CreatedBy),
+                            "retiredBy" | "retired_by" => Ok(GeneratedField::RetiredBy),
+                            "retiredAt" | "retired_at" => Ok(GeneratedField::RetiredAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaAuditRecord;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaAuditRecord")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaAuditRecord, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut asset__ = None;
+                let mut created_by__ = None;
+                let mut retired_by__ = None;
+                let mut retired_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Asset => {
+                            if asset__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("asset"));
+                            }
+                            asset__ = map_.next_value()?;
+                        }
+                        GeneratedField::CreatedBy => {
+                            if created_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("createdBy"));
+                            }
+                            created_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RetiredBy => {
+                            if retired_by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retiredBy"));
+                            }
+                            retired_by__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RetiredAt => {
+                            if retired_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retiredAt"));
+                            }
+                            retired_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaAuditRecord {
+                    asset: asset__,
+                    created_by: created_by__.unwrap_or_default(),
+                    retired_by: retired_by__.unwrap_or_default(),
+                    retired_at: retired_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaAuditRecord", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaError {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.code != 0 {
+            len += 1;
+        }
+        if !self.message.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaError", len)?;
+        if self.code != 0 {
+            let v = CustomMediaErrorCode::try_from(self.code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.code)))?;
+            struct_ser.serialize_field("code", &v)?;
+        }
+        if !self.message.is_empty() {
+            struct_ser.serialize_field("message", &self.message)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaError {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "code",
+            "message",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Code,
+            Message,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "code" => Ok(GeneratedField::Code),
+                            "message" => Ok(GeneratedField::Message),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaError;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaError")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaError, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut code__ = None;
+                let mut message__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Code => {
+                            if code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("code"));
+                            }
+                            code__ = Some(map_.next_value::<CustomMediaErrorCode>()? as i32);
+                        }
+                        GeneratedField::Message => {
+                            if message__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("message"));
+                            }
+                            message__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaError {
+                    code: code__.unwrap_or_default(),
+                    message: message__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaError", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaErrorCode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED",
+            Self::InvalidScope => "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+            Self::InvalidKind => "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+            Self::InvalidMetadata => "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA",
+            Self::InvalidMedia => "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA",
+            Self::FileTooLarge => "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE",
+            Self::DimensionsExceeded => "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED",
+            Self::AnimationLimitExceeded => "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED",
+            Self::QuotaExceeded => "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED",
+            Self::NameTaken => "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN",
+            Self::NotFound => "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+            Self::AssetRetired => "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+            Self::InvalidSpan => "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+            Self::InvalidStickerFallback => "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK",
+            Self::SelectorConflict => "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+            Self::InvalidLimits => "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS",
+            Self::PermissionDenied => "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaErrorCode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA",
+            "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE",
+            "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED",
+            "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED",
+            "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED",
+            "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN",
+            "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND",
+            "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK",
+            "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT",
+            "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS",
+            "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaErrorCode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CUSTOM_MEDIA_ERROR_CODE_UNSPECIFIED" => Ok(CustomMediaErrorCode::Unspecified),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_SCOPE" => Ok(CustomMediaErrorCode::InvalidScope),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_KIND" => Ok(CustomMediaErrorCode::InvalidKind),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_METADATA" => Ok(CustomMediaErrorCode::InvalidMetadata),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_MEDIA" => Ok(CustomMediaErrorCode::InvalidMedia),
+                    "CUSTOM_MEDIA_ERROR_CODE_FILE_TOO_LARGE" => Ok(CustomMediaErrorCode::FileTooLarge),
+                    "CUSTOM_MEDIA_ERROR_CODE_DIMENSIONS_EXCEEDED" => Ok(CustomMediaErrorCode::DimensionsExceeded),
+                    "CUSTOM_MEDIA_ERROR_CODE_ANIMATION_LIMIT_EXCEEDED" => Ok(CustomMediaErrorCode::AnimationLimitExceeded),
+                    "CUSTOM_MEDIA_ERROR_CODE_QUOTA_EXCEEDED" => Ok(CustomMediaErrorCode::QuotaExceeded),
+                    "CUSTOM_MEDIA_ERROR_CODE_NAME_TAKEN" => Ok(CustomMediaErrorCode::NameTaken),
+                    "CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND" => Ok(CustomMediaErrorCode::NotFound),
+                    "CUSTOM_MEDIA_ERROR_CODE_ASSET_RETIRED" => Ok(CustomMediaErrorCode::AssetRetired),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_SPAN" => Ok(CustomMediaErrorCode::InvalidSpan),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_STICKER_FALLBACK" => Ok(CustomMediaErrorCode::InvalidStickerFallback),
+                    "CUSTOM_MEDIA_ERROR_CODE_SELECTOR_CONFLICT" => Ok(CustomMediaErrorCode::SelectorConflict),
+                    "CUSTOM_MEDIA_ERROR_CODE_INVALID_LIMITS" => Ok(CustomMediaErrorCode::InvalidLimits),
+                    "CUSTOM_MEDIA_ERROR_CODE_PERMISSION_DENIED" => Ok(CustomMediaErrorCode::PermissionDenied),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaKind {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CUSTOM_MEDIA_KIND_UNSPECIFIED",
+            Self::Emoji => "CUSTOM_MEDIA_KIND_EMOJI",
+            Self::Sticker => "CUSTOM_MEDIA_KIND_STICKER",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaKind {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CUSTOM_MEDIA_KIND_UNSPECIFIED",
+            "CUSTOM_MEDIA_KIND_EMOJI",
+            "CUSTOM_MEDIA_KIND_STICKER",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaKind;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CUSTOM_MEDIA_KIND_UNSPECIFIED" => Ok(CustomMediaKind::Unspecified),
+                    "CUSTOM_MEDIA_KIND_EMOJI" => Ok(CustomMediaKind::Emoji),
+                    "CUSTOM_MEDIA_KIND_STICKER" => Ok(CustomMediaKind::Sticker),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaLimits {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.emoji_max_bytes != 0 {
+            len += 1;
+        }
+        if self.emoji_max_dimension != 0 {
+            len += 1;
+        }
+        if self.sticker_max_bytes != 0 {
+            len += 1;
+        }
+        if self.sticker_max_dimension != 0 {
+            len += 1;
+        }
+        if self.max_frames != 0 {
+            len += 1;
+        }
+        if self.max_total_pixels != 0 {
+            len += 1;
+        }
+        if self.max_assets != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaLimits", len)?;
+        if self.emoji_max_bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("emoji_max_bytes", ToString::to_string(&self.emoji_max_bytes).as_str())?;
+        }
+        if self.emoji_max_dimension != 0 {
+            struct_ser.serialize_field("emoji_max_dimension", &self.emoji_max_dimension)?;
+        }
+        if self.sticker_max_bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("sticker_max_bytes", ToString::to_string(&self.sticker_max_bytes).as_str())?;
+        }
+        if self.sticker_max_dimension != 0 {
+            struct_ser.serialize_field("sticker_max_dimension", &self.sticker_max_dimension)?;
+        }
+        if self.max_frames != 0 {
+            struct_ser.serialize_field("max_frames", &self.max_frames)?;
+        }
+        if self.max_total_pixels != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("max_total_pixels", ToString::to_string(&self.max_total_pixels).as_str())?;
+        }
+        if self.max_assets != 0 {
+            struct_ser.serialize_field("max_assets", &self.max_assets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaLimits {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "emoji_max_bytes",
+            "emojiMaxBytes",
+            "emoji_max_dimension",
+            "emojiMaxDimension",
+            "sticker_max_bytes",
+            "stickerMaxBytes",
+            "sticker_max_dimension",
+            "stickerMaxDimension",
+            "max_frames",
+            "maxFrames",
+            "max_total_pixels",
+            "maxTotalPixels",
+            "max_assets",
+            "maxAssets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            EmojiMaxBytes,
+            EmojiMaxDimension,
+            StickerMaxBytes,
+            StickerMaxDimension,
+            MaxFrames,
+            MaxTotalPixels,
+            MaxAssets,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "emojiMaxBytes" | "emoji_max_bytes" => Ok(GeneratedField::EmojiMaxBytes),
+                            "emojiMaxDimension" | "emoji_max_dimension" => Ok(GeneratedField::EmojiMaxDimension),
+                            "stickerMaxBytes" | "sticker_max_bytes" => Ok(GeneratedField::StickerMaxBytes),
+                            "stickerMaxDimension" | "sticker_max_dimension" => Ok(GeneratedField::StickerMaxDimension),
+                            "maxFrames" | "max_frames" => Ok(GeneratedField::MaxFrames),
+                            "maxTotalPixels" | "max_total_pixels" => Ok(GeneratedField::MaxTotalPixels),
+                            "maxAssets" | "max_assets" => Ok(GeneratedField::MaxAssets),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaLimits;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaLimits")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaLimits, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut emoji_max_bytes__ = None;
+                let mut emoji_max_dimension__ = None;
+                let mut sticker_max_bytes__ = None;
+                let mut sticker_max_dimension__ = None;
+                let mut max_frames__ = None;
+                let mut max_total_pixels__ = None;
+                let mut max_assets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::EmojiMaxBytes => {
+                            if emoji_max_bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("emojiMaxBytes"));
+                            }
+                            emoji_max_bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::EmojiMaxDimension => {
+                            if emoji_max_dimension__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("emojiMaxDimension"));
+                            }
+                            emoji_max_dimension__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::StickerMaxBytes => {
+                            if sticker_max_bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stickerMaxBytes"));
+                            }
+                            sticker_max_bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::StickerMaxDimension => {
+                            if sticker_max_dimension__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stickerMaxDimension"));
+                            }
+                            sticker_max_dimension__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MaxFrames => {
+                            if max_frames__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxFrames"));
+                            }
+                            max_frames__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MaxTotalPixels => {
+                            if max_total_pixels__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxTotalPixels"));
+                            }
+                            max_total_pixels__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::MaxAssets => {
+                            if max_assets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxAssets"));
+                            }
+                            max_assets__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaLimits {
+                    emoji_max_bytes: emoji_max_bytes__.unwrap_or_default(),
+                    emoji_max_dimension: emoji_max_dimension__.unwrap_or_default(),
+                    sticker_max_bytes: sticker_max_bytes__.unwrap_or_default(),
+                    sticker_max_dimension: sticker_max_dimension__.unwrap_or_default(),
+                    max_frames: max_frames__.unwrap_or_default(),
+                    max_total_pixels: max_total_pixels__.unwrap_or_default(),
+                    max_assets: max_assets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaLimits", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaRef {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.kind != 0 {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.alt_text.is_empty() {
+            len += 1;
+        }
+        if !self.media_url.is_empty() {
+            len += 1;
+        }
+        if !self.still_url.is_empty() {
+            len += 1;
+        }
+        if self.animated {
+            len += 1;
+        }
+        if self.width != 0 {
+            len += 1;
+        }
+        if self.height != 0 {
+            len += 1;
+        }
+        if self.retired {
+            len += 1;
+        }
+        if self.redacted {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaRef", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.kind != 0 {
+            let v = CustomMediaKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.alt_text.is_empty() {
+            struct_ser.serialize_field("alt_text", &self.alt_text)?;
+        }
+        if !self.media_url.is_empty() {
+            struct_ser.serialize_field("media_url", &self.media_url)?;
+        }
+        if !self.still_url.is_empty() {
+            struct_ser.serialize_field("still_url", &self.still_url)?;
+        }
+        if self.animated {
+            struct_ser.serialize_field("animated", &self.animated)?;
+        }
+        if self.width != 0 {
+            struct_ser.serialize_field("width", &self.width)?;
+        }
+        if self.height != 0 {
+            struct_ser.serialize_field("height", &self.height)?;
+        }
+        if self.retired {
+            struct_ser.serialize_field("retired", &self.retired)?;
+        }
+        if self.redacted {
+            struct_ser.serialize_field("redacted", &self.redacted)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaRef {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "kind",
+            "name",
+            "alt_text",
+            "altText",
+            "media_url",
+            "mediaUrl",
+            "still_url",
+            "stillUrl",
+            "animated",
+            "width",
+            "height",
+            "retired",
+            "redacted",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Kind,
+            Name,
+            AltText,
+            MediaUrl,
+            StillUrl,
+            Animated,
+            Width,
+            Height,
+            Retired,
+            Redacted,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "name" => Ok(GeneratedField::Name),
+                            "altText" | "alt_text" => Ok(GeneratedField::AltText),
+                            "mediaUrl" | "media_url" => Ok(GeneratedField::MediaUrl),
+                            "stillUrl" | "still_url" => Ok(GeneratedField::StillUrl),
+                            "animated" => Ok(GeneratedField::Animated),
+                            "width" => Ok(GeneratedField::Width),
+                            "height" => Ok(GeneratedField::Height),
+                            "retired" => Ok(GeneratedField::Retired),
+                            "redacted" => Ok(GeneratedField::Redacted),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaRef;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaRef")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaRef, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut kind__ = None;
+                let mut name__ = None;
+                let mut alt_text__ = None;
+                let mut media_url__ = None;
+                let mut still_url__ = None;
+                let mut animated__ = None;
+                let mut width__ = None;
+                let mut height__ = None;
+                let mut retired__ = None;
+                let mut redacted__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<CustomMediaKind>()? as i32);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AltText => {
+                            if alt_text__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("altText"));
+                            }
+                            alt_text__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MediaUrl => {
+                            if media_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mediaUrl"));
+                            }
+                            media_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StillUrl => {
+                            if still_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stillUrl"));
+                            }
+                            still_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Animated => {
+                            if animated__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("animated"));
+                            }
+                            animated__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Width => {
+                            if width__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("width"));
+                            }
+                            width__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Height => {
+                            if height__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("height"));
+                            }
+                            height__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Retired => {
+                            if retired__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retired"));
+                            }
+                            retired__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Redacted => {
+                            if redacted__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("redacted"));
+                            }
+                            redacted__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaRef {
+                    id: id__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    alt_text: alt_text__.unwrap_or_default(),
+                    media_url: media_url__.unwrap_or_default(),
+                    still_url: still_url__.unwrap_or_default(),
+                    animated: animated__.unwrap_or_default(),
+                    width: width__.unwrap_or_default(),
+                    height: height__.unwrap_or_default(),
+                    retired: retired__.unwrap_or_default(),
+                    redacted: redacted__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaRef", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaScope {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CUSTOM_MEDIA_SCOPE_UNSPECIFIED",
+            Self::Fort => "CUSTOM_MEDIA_SCOPE_FORT",
+            Self::Team => "CUSTOM_MEDIA_SCOPE_TEAM",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaScope {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CUSTOM_MEDIA_SCOPE_UNSPECIFIED",
+            "CUSTOM_MEDIA_SCOPE_FORT",
+            "CUSTOM_MEDIA_SCOPE_TEAM",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaScope;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CUSTOM_MEDIA_SCOPE_UNSPECIFIED" => Ok(CustomMediaScope::Unspecified),
+                    "CUSTOM_MEDIA_SCOPE_FORT" => Ok(CustomMediaScope::Fort),
+                    "CUSTOM_MEDIA_SCOPE_TEAM" => Ok(CustomMediaScope::Team),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CustomMediaUpdated {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.action.is_empty() {
+            len += 1;
+        }
+        if self.asset.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.CustomMediaUpdated", len)?;
+        if !self.action.is_empty() {
+            struct_ser.serialize_field("action", &self.action)?;
+        }
+        if let Some(v) = self.asset.as_ref() {
+            struct_ser.serialize_field("asset", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomMediaUpdated {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "action",
+            "asset",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Action,
+            Asset,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "action" => Ok(GeneratedField::Action),
+                            "asset" => Ok(GeneratedField::Asset),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CustomMediaUpdated;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.CustomMediaUpdated")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CustomMediaUpdated, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut action__ = None;
+                let mut asset__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Action => {
+                            if action__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("action"));
+                            }
+                            action__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Asset => {
+                            if asset__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("asset"));
+                            }
+                            asset__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CustomMediaUpdated {
+                    action: action__.unwrap_or_default(),
+                    asset: asset__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.CustomMediaUpdated", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for DirectMessage {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -13038,6 +14767,514 @@ impl<'de> serde::Deserialize<'de> for ListChatUsersResponse {
             }
         }
         deserializer.deserialize_struct("workfort.sharkfin.v1.ListChatUsersResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListCustomMediaAuditRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.cursor.is_empty() {
+            len += 1;
+        }
+        if self.limit != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ListCustomMediaAuditRequest", len)?;
+        if !self.cursor.is_empty() {
+            struct_ser.serialize_field("cursor", &self.cursor)?;
+        }
+        if self.limit != 0 {
+            struct_ser.serialize_field("limit", &self.limit)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListCustomMediaAuditRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "cursor",
+            "limit",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Cursor,
+            Limit,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "cursor" => Ok(GeneratedField::Cursor),
+                            "limit" => Ok(GeneratedField::Limit),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListCustomMediaAuditRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ListCustomMediaAuditRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListCustomMediaAuditRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut cursor__ = None;
+                let mut limit__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Cursor => {
+                            if cursor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cursor"));
+                            }
+                            cursor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListCustomMediaAuditRequest {
+                    cursor: cursor__.unwrap_or_default(),
+                    limit: limit__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ListCustomMediaAuditRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListCustomMediaAuditResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.records.is_empty() {
+            len += 1;
+        }
+        if !self.next_cursor.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ListCustomMediaAuditResponse", len)?;
+        if !self.records.is_empty() {
+            struct_ser.serialize_field("records", &self.records)?;
+        }
+        if !self.next_cursor.is_empty() {
+            struct_ser.serialize_field("next_cursor", &self.next_cursor)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListCustomMediaAuditResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "records",
+            "next_cursor",
+            "nextCursor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Records,
+            NextCursor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "records" => Ok(GeneratedField::Records),
+                            "nextCursor" | "next_cursor" => Ok(GeneratedField::NextCursor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListCustomMediaAuditResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ListCustomMediaAuditResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListCustomMediaAuditResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut records__ = None;
+                let mut next_cursor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Records => {
+                            if records__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("records"));
+                            }
+                            records__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextCursor => {
+                            if next_cursor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextCursor"));
+                            }
+                            next_cursor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListCustomMediaAuditResponse {
+                    records: records__.unwrap_or_default(),
+                    next_cursor: next_cursor__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ListCustomMediaAuditResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListCustomMediaRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.kind != 0 {
+            len += 1;
+        }
+        if !self.q.is_empty() {
+            len += 1;
+        }
+        if !self.cursor.is_empty() {
+            len += 1;
+        }
+        if self.limit != 0 {
+            len += 1;
+        }
+        if self.include_retired {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ListCustomMediaRequest", len)?;
+        if self.kind != 0 {
+            let v = CustomMediaKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if !self.q.is_empty() {
+            struct_ser.serialize_field("q", &self.q)?;
+        }
+        if !self.cursor.is_empty() {
+            struct_ser.serialize_field("cursor", &self.cursor)?;
+        }
+        if self.limit != 0 {
+            struct_ser.serialize_field("limit", &self.limit)?;
+        }
+        if self.include_retired {
+            struct_ser.serialize_field("include_retired", &self.include_retired)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListCustomMediaRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "q",
+            "cursor",
+            "limit",
+            "include_retired",
+            "includeRetired",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            Q,
+            Cursor,
+            Limit,
+            IncludeRetired,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "q" => Ok(GeneratedField::Q),
+                            "cursor" => Ok(GeneratedField::Cursor),
+                            "limit" => Ok(GeneratedField::Limit),
+                            "includeRetired" | "include_retired" => Ok(GeneratedField::IncludeRetired),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListCustomMediaRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ListCustomMediaRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListCustomMediaRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut q__ = None;
+                let mut cursor__ = None;
+                let mut limit__ = None;
+                let mut include_retired__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<CustomMediaKind>()? as i32);
+                        }
+                        GeneratedField::Q => {
+                            if q__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("q"));
+                            }
+                            q__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Cursor => {
+                            if cursor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cursor"));
+                            }
+                            cursor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Limit => {
+                            if limit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("limit"));
+                            }
+                            limit__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::IncludeRetired => {
+                            if include_retired__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("includeRetired"));
+                            }
+                            include_retired__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListCustomMediaRequest {
+                    kind: kind__.unwrap_or_default(),
+                    q: q__.unwrap_or_default(),
+                    cursor: cursor__.unwrap_or_default(),
+                    limit: limit__.unwrap_or_default(),
+                    include_retired: include_retired__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ListCustomMediaRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListCustomMediaResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.assets.is_empty() {
+            len += 1;
+        }
+        if !self.next_cursor.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ListCustomMediaResponse", len)?;
+        if !self.assets.is_empty() {
+            struct_ser.serialize_field("assets", &self.assets)?;
+        }
+        if !self.next_cursor.is_empty() {
+            struct_ser.serialize_field("next_cursor", &self.next_cursor)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListCustomMediaResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "assets",
+            "next_cursor",
+            "nextCursor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Assets,
+            NextCursor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "assets" => Ok(GeneratedField::Assets),
+                            "nextCursor" | "next_cursor" => Ok(GeneratedField::NextCursor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListCustomMediaResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ListCustomMediaResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListCustomMediaResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut assets__ = None;
+                let mut next_cursor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Assets => {
+                            if assets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assets"));
+                            }
+                            assets__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextCursor => {
+                            if next_cursor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextCursor"));
+                            }
+                            next_cursor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListCustomMediaResponse {
+                    assets: assets__.unwrap_or_default(),
+                    next_cursor: next_cursor__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ListCustomMediaResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListDirectMessagesResponse {
@@ -17864,6 +20101,15 @@ impl serde::Serialize for NewMessage {
         if !self.notify.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            len += 1;
+        }
+        if !self.custom_emojis.is_empty() {
+            len += 1;
+        }
+        if self.sticker.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.NewMessage", len)?;
         if self.id != 0 {
             #[allow(clippy::needless_borrow)]
@@ -17916,6 +20162,15 @@ impl serde::Serialize for NewMessage {
         if !self.notify.is_empty() {
             struct_ser.serialize_field("notify", &self.notify)?;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            struct_ser.serialize_field("custom_emoji_spans", &self.custom_emoji_spans)?;
+        }
+        if !self.custom_emojis.is_empty() {
+            struct_ser.serialize_field("custom_emojis", &self.custom_emojis)?;
+        }
+        if let Some(v) = self.sticker.as_ref() {
+            struct_ser.serialize_field("sticker", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -17947,6 +20202,11 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
             "metadata",
             "attachments",
             "notify",
+            "custom_emoji_spans",
+            "customEmojiSpans",
+            "custom_emojis",
+            "customEmojis",
+            "sticker",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -17966,6 +20226,9 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
             Metadata,
             Attachments,
             Notify,
+            CustomEmojiSpans,
+            CustomEmojis,
+            Sticker,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -18003,6 +20266,9 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
                             "metadata" => Ok(GeneratedField::Metadata),
                             "attachments" => Ok(GeneratedField::Attachments),
                             "notify" => Ok(GeneratedField::Notify),
+                            "customEmojiSpans" | "custom_emoji_spans" => Ok(GeneratedField::CustomEmojiSpans),
+                            "customEmojis" | "custom_emojis" => Ok(GeneratedField::CustomEmojis),
+                            "sticker" => Ok(GeneratedField::Sticker),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -18037,6 +20303,9 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
                 let mut metadata__ = None;
                 let mut attachments__ = None;
                 let mut notify__ = None;
+                let mut custom_emoji_spans__ = None;
+                let mut custom_emojis__ = None;
+                let mut sticker__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -18135,6 +20404,24 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
                             }
                             notify__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiSpans => {
+                            if custom_emoji_spans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiSpans"));
+                            }
+                            custom_emoji_spans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmojis => {
+                            if custom_emojis__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojis"));
+                            }
+                            custom_emojis__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sticker => {
+                            if sticker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sticker"));
+                            }
+                            sticker__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -18156,6 +20443,9 @@ impl<'de> serde::Deserialize<'de> for NewMessage {
                     metadata: metadata__,
                     attachments: attachments__.unwrap_or_default(),
                     notify: notify__.unwrap_or_default(),
+                    custom_emoji_spans: custom_emoji_spans__.unwrap_or_default(),
+                    custom_emojis: custom_emojis__.unwrap_or_default(),
+                    sticker: sticker__,
                 })
             }
         }
@@ -20696,6 +22986,9 @@ impl serde::Serialize for ReactToMessageRequest {
         if !self.emoji.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ReactToMessageRequest", len)?;
         if self.message_id != 0 {
             #[allow(clippy::needless_borrow)]
@@ -20713,6 +23006,9 @@ impl serde::Serialize for ReactToMessageRequest {
         if !self.emoji.is_empty() {
             struct_ser.serialize_field("emoji", &self.emoji)?;
         }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
+        }
         struct_ser.end()
     }
 }
@@ -20728,6 +23024,8 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
             "channel",
             "seq",
             "emoji",
+            "custom_emoji_id",
+            "customEmojiId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -20736,6 +23034,7 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
             Channel,
             Seq,
             Emoji,
+            CustomEmojiId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -20762,6 +23061,7 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
                             "channel" => Ok(GeneratedField::Channel),
                             "seq" => Ok(GeneratedField::Seq),
                             "emoji" => Ok(GeneratedField::Emoji),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -20785,6 +23085,7 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
                 let mut channel__ = None;
                 let mut seq__ = None;
                 let mut emoji__ = None;
+                let mut custom_emoji_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::MessageId => {
@@ -20815,6 +23116,12 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
                             }
                             emoji__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -20825,6 +23132,7 @@ impl<'de> serde::Deserialize<'de> for ReactToMessageRequest {
                     channel: channel__.unwrap_or_default(),
                     seq: seq__.unwrap_or_default(),
                     emoji: emoji__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
                 })
             }
         }
@@ -20863,6 +23171,12 @@ impl serde::Serialize for ReactionChanged {
         if !self.reactions.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
+        if self.custom_emoji.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ReactionChanged", len)?;
         if !self.channel.is_empty() {
             struct_ser.serialize_field("channel", &self.channel)?;
@@ -20892,6 +23206,12 @@ impl serde::Serialize for ReactionChanged {
         if !self.reactions.is_empty() {
             struct_ser.serialize_field("reactions", &self.reactions)?;
         }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
+        }
+        if let Some(v) = self.custom_emoji.as_ref() {
+            struct_ser.serialize_field("custom_emoji", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -20913,6 +23233,10 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
             "emoji",
             "username",
             "reactions",
+            "custom_emoji_id",
+            "customEmojiId",
+            "custom_emoji",
+            "customEmoji",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -20925,6 +23249,8 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
             Emoji,
             Username,
             Reactions,
+            CustomEmojiId,
+            CustomEmoji,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -20955,6 +23281,8 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
                             "emoji" => Ok(GeneratedField::Emoji),
                             "username" => Ok(GeneratedField::Username),
                             "reactions" => Ok(GeneratedField::Reactions),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
+                            "customEmoji" | "custom_emoji" => Ok(GeneratedField::CustomEmoji),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -20982,6 +23310,8 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
                 let mut emoji__ = None;
                 let mut username__ = None;
                 let mut reactions__ = None;
+                let mut custom_emoji_id__ = None;
+                let mut custom_emoji__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Channel => {
@@ -21036,6 +23366,18 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
                             }
                             reactions__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmoji => {
+                            if custom_emoji__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmoji"));
+                            }
+                            custom_emoji__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -21050,6 +23392,8 @@ impl<'de> serde::Deserialize<'de> for ReactionChanged {
                     emoji: emoji__.unwrap_or_default(),
                     username: username__.unwrap_or_default(),
                     reactions: reactions__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
+                    custom_emoji: custom_emoji__,
                 })
             }
         }
@@ -21073,6 +23417,12 @@ impl serde::Serialize for ReactionGroup {
         if !self.users.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
+        if self.custom_emoji.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ReactionGroup", len)?;
         if !self.emoji.is_empty() {
             struct_ser.serialize_field("emoji", &self.emoji)?;
@@ -21082,6 +23432,12 @@ impl serde::Serialize for ReactionGroup {
         }
         if !self.users.is_empty() {
             struct_ser.serialize_field("users", &self.users)?;
+        }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
+        }
+        if let Some(v) = self.custom_emoji.as_ref() {
+            struct_ser.serialize_field("custom_emoji", v)?;
         }
         struct_ser.end()
     }
@@ -21096,6 +23452,10 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
             "emoji",
             "count",
             "users",
+            "custom_emoji_id",
+            "customEmojiId",
+            "custom_emoji",
+            "customEmoji",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -21103,6 +23463,8 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
             Emoji,
             Count,
             Users,
+            CustomEmojiId,
+            CustomEmoji,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -21128,6 +23490,8 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
                             "emoji" => Ok(GeneratedField::Emoji),
                             "count" => Ok(GeneratedField::Count),
                             "users" => Ok(GeneratedField::Users),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
+                            "customEmoji" | "custom_emoji" => Ok(GeneratedField::CustomEmoji),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -21150,6 +23514,8 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
                 let mut emoji__ = None;
                 let mut count__ = None;
                 let mut users__ = None;
+                let mut custom_emoji_id__ = None;
+                let mut custom_emoji__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Emoji => {
@@ -21172,6 +23538,18 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
                             }
                             users__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmoji => {
+                            if custom_emoji__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmoji"));
+                            }
+                            custom_emoji__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -21181,10 +23559,244 @@ impl<'de> serde::Deserialize<'de> for ReactionGroup {
                     emoji: emoji__.unwrap_or_default(),
                     count: count__.unwrap_or_default(),
                     users: users__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
+                    custom_emoji: custom_emoji__,
                 })
             }
         }
         deserializer.deserialize_struct("workfort.sharkfin.v1.ReactionGroup", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ReactionWakeMetadata {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if self.reaction_id != 0 {
+            len += 1;
+        }
+        if !self.emoji.is_empty() {
+            len += 1;
+        }
+        if self.target_id != 0 {
+            len += 1;
+        }
+        if self.target_seq != 0 {
+            len += 1;
+        }
+        if !self.target_excerpt.is_empty() {
+            len += 1;
+        }
+        if !self.custom_emoji_id.is_empty() {
+            len += 1;
+        }
+        if self.custom_emoji.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.ReactionWakeMetadata", len)?;
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if self.reaction_id != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("reaction_id", ToString::to_string(&self.reaction_id).as_str())?;
+        }
+        if !self.emoji.is_empty() {
+            struct_ser.serialize_field("emoji", &self.emoji)?;
+        }
+        if self.target_id != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("target_id", ToString::to_string(&self.target_id).as_str())?;
+        }
+        if self.target_seq != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("target_seq", ToString::to_string(&self.target_seq).as_str())?;
+        }
+        if !self.target_excerpt.is_empty() {
+            struct_ser.serialize_field("target_excerpt", &self.target_excerpt)?;
+        }
+        if !self.custom_emoji_id.is_empty() {
+            struct_ser.serialize_field("custom_emoji_id", &self.custom_emoji_id)?;
+        }
+        if let Some(v) = self.custom_emoji.as_ref() {
+            struct_ser.serialize_field("custom_emoji", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ReactionWakeMetadata {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "reaction_id",
+            "reactionId",
+            "emoji",
+            "target_id",
+            "targetId",
+            "target_seq",
+            "targetSeq",
+            "target_excerpt",
+            "targetExcerpt",
+            "custom_emoji_id",
+            "customEmojiId",
+            "custom_emoji",
+            "customEmoji",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            ReactionId,
+            Emoji,
+            TargetId,
+            TargetSeq,
+            TargetExcerpt,
+            CustomEmojiId,
+            CustomEmoji,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "reactionId" | "reaction_id" => Ok(GeneratedField::ReactionId),
+                            "emoji" => Ok(GeneratedField::Emoji),
+                            "targetId" | "target_id" => Ok(GeneratedField::TargetId),
+                            "targetSeq" | "target_seq" => Ok(GeneratedField::TargetSeq),
+                            "targetExcerpt" | "target_excerpt" => Ok(GeneratedField::TargetExcerpt),
+                            "customEmojiId" | "custom_emoji_id" => Ok(GeneratedField::CustomEmojiId),
+                            "customEmoji" | "custom_emoji" => Ok(GeneratedField::CustomEmoji),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ReactionWakeMetadata;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.ReactionWakeMetadata")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ReactionWakeMetadata, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut reaction_id__ = None;
+                let mut emoji__ = None;
+                let mut target_id__ = None;
+                let mut target_seq__ = None;
+                let mut target_excerpt__ = None;
+                let mut custom_emoji_id__ = None;
+                let mut custom_emoji__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ReactionId => {
+                            if reaction_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reactionId"));
+                            }
+                            reaction_id__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Emoji => {
+                            if emoji__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("emoji"));
+                            }
+                            emoji__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TargetId => {
+                            if target_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetId"));
+                            }
+                            target_id__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::TargetSeq => {
+                            if target_seq__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetSeq"));
+                            }
+                            target_seq__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::TargetExcerpt => {
+                            if target_excerpt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("targetExcerpt"));
+                            }
+                            target_excerpt__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmojiId => {
+                            if custom_emoji_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiId"));
+                            }
+                            custom_emoji_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmoji => {
+                            if custom_emoji__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmoji"));
+                            }
+                            custom_emoji__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ReactionWakeMetadata {
+                    kind: kind__.unwrap_or_default(),
+                    reaction_id: reaction_id__.unwrap_or_default(),
+                    emoji: emoji__.unwrap_or_default(),
+                    target_id: target_id__.unwrap_or_default(),
+                    target_seq: target_seq__.unwrap_or_default(),
+                    target_excerpt: target_excerpt__.unwrap_or_default(),
+                    custom_emoji_id: custom_emoji_id__.unwrap_or_default(),
+                    custom_emoji: custom_emoji__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.ReactionWakeMetadata", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ReactionWakeModes {
@@ -23208,6 +25820,118 @@ impl<'de> serde::Deserialize<'de> for ResolveQuestionResponse {
         deserializer.deserialize_struct("workfort.sharkfin.v1.ResolveQuestionResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RetireCustomMediaResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.retired {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.RetireCustomMediaResponse", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.retired {
+            struct_ser.serialize_field("retired", &self.retired)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RetireCustomMediaResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "retired",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Retired,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "retired" => Ok(GeneratedField::Retired),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RetireCustomMediaResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.RetireCustomMediaResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RetireCustomMediaResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut retired__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Retired => {
+                            if retired__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("retired"));
+                            }
+                            retired__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RetireCustomMediaResponse {
+                    id: id__.unwrap_or_default(),
+                    retired: retired__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.RetireCustomMediaResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for RewriteMessageRefsRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -23739,6 +26463,12 @@ impl serde::Serialize for SendMessageRequest {
         if !self.r#for.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            len += 1;
+        }
+        if self.sticker_id.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SendMessageRequest", len)?;
         if !self.body.is_empty() {
             struct_ser.serialize_field("body", &self.body)?;
@@ -23769,6 +26499,12 @@ impl serde::Serialize for SendMessageRequest {
         if !self.r#for.is_empty() {
             struct_ser.serialize_field("for", &self.r#for)?;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            struct_ser.serialize_field("custom_emoji_spans", &self.custom_emoji_spans)?;
+        }
+        if let Some(v) = self.sticker_id.as_ref() {
+            struct_ser.serialize_field("sticker_id", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -23792,6 +26528,10 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
             "replyTo",
             "a2ui",
             "for",
+            "custom_emoji_spans",
+            "customEmojiSpans",
+            "sticker_id",
+            "stickerId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -23805,6 +26545,8 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
             ReplyTo,
             A2ui,
             For,
+            CustomEmojiSpans,
+            StickerId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -23836,6 +26578,8 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
                             "replyTo" | "reply_to" => Ok(GeneratedField::ReplyTo),
                             "a2ui" => Ok(GeneratedField::A2ui),
                             "for" => Ok(GeneratedField::For),
+                            "customEmojiSpans" | "custom_emoji_spans" => Ok(GeneratedField::CustomEmojiSpans),
+                            "stickerId" | "sticker_id" => Ok(GeneratedField::StickerId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -23864,6 +26608,8 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
                 let mut reply_to__ = None;
                 let mut a2ui__ = None;
                 let mut r#for__ = None;
+                let mut custom_emoji_spans__ = None;
+                let mut sticker_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Body => {
@@ -23922,6 +26668,18 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
                             }
                             r#for__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiSpans => {
+                            if custom_emoji_spans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiSpans"));
+                            }
+                            custom_emoji_spans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StickerId => {
+                            if sticker_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stickerId"));
+                            }
+                            sticker_id__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -23937,6 +26695,8 @@ impl<'de> serde::Deserialize<'de> for SendMessageRequest {
                     reply_to: reply_to__.unwrap_or_default(),
                     a2ui: a2ui__,
                     r#for: r#for__.unwrap_or_default(),
+                    custom_emoji_spans: custom_emoji_spans__.unwrap_or_default(),
+                    sticker_id: sticker_id__,
                 })
             }
         }
@@ -23978,6 +26738,15 @@ impl serde::Serialize for SendMessageResponse {
         if !self.unreadable_mentions.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            len += 1;
+        }
+        if !self.custom_emojis.is_empty() {
+            len += 1;
+        }
+        if self.sticker.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SendMessageResponse", len)?;
         if self.id != 0 {
             #[allow(clippy::needless_borrow)]
@@ -24010,6 +26779,15 @@ impl serde::Serialize for SendMessageResponse {
         if !self.unreadable_mentions.is_empty() {
             struct_ser.serialize_field("unreadable_mentions", &self.unreadable_mentions)?;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            struct_ser.serialize_field("custom_emoji_spans", &self.custom_emoji_spans)?;
+        }
+        if !self.custom_emojis.is_empty() {
+            struct_ser.serialize_field("custom_emojis", &self.custom_emojis)?;
+        }
+        if let Some(v) = self.sticker.as_ref() {
+            struct_ser.serialize_field("sticker", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -24032,6 +26810,11 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
             "unresolvedMentions",
             "unreadable_mentions",
             "unreadableMentions",
+            "custom_emoji_spans",
+            "customEmojiSpans",
+            "custom_emojis",
+            "customEmojis",
+            "sticker",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24045,6 +26828,9 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
             Attachments,
             UnresolvedMentions,
             UnreadableMentions,
+            CustomEmojiSpans,
+            CustomEmojis,
+            Sticker,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -24076,6 +26862,9 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
                             "attachments" => Ok(GeneratedField::Attachments),
                             "unresolvedMentions" | "unresolved_mentions" => Ok(GeneratedField::UnresolvedMentions),
                             "unreadableMentions" | "unreadable_mentions" => Ok(GeneratedField::UnreadableMentions),
+                            "customEmojiSpans" | "custom_emoji_spans" => Ok(GeneratedField::CustomEmojiSpans),
+                            "customEmojis" | "custom_emojis" => Ok(GeneratedField::CustomEmojis),
+                            "sticker" => Ok(GeneratedField::Sticker),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -24104,6 +26893,9 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
                 let mut attachments__ = None;
                 let mut unresolved_mentions__ = None;
                 let mut unreadable_mentions__ = None;
+                let mut custom_emoji_spans__ = None;
+                let mut custom_emojis__ = None;
+                let mut sticker__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -24164,6 +26956,24 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
                             }
                             unreadable_mentions__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiSpans => {
+                            if custom_emoji_spans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiSpans"));
+                            }
+                            custom_emoji_spans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CustomEmojis => {
+                            if custom_emojis__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojis"));
+                            }
+                            custom_emojis__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sticker => {
+                            if sticker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sticker"));
+                            }
+                            sticker__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -24179,6 +26989,9 @@ impl<'de> serde::Deserialize<'de> for SendMessageResponse {
                     attachments: attachments__.unwrap_or_default(),
                     unresolved_mentions: unresolved_mentions__.unwrap_or_default(),
                     unreadable_mentions: unreadable_mentions__.unwrap_or_default(),
+                    custom_emoji_spans: custom_emoji_spans__.unwrap_or_default(),
+                    custom_emojis: custom_emojis__.unwrap_or_default(),
+                    sticker: sticker__,
                 })
             }
         }
@@ -29150,9 +31963,15 @@ impl serde::Serialize for SocketError {
         if !self.message.is_empty() {
             len += 1;
         }
+        if self.custom_media.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SocketError", len)?;
         if !self.message.is_empty() {
             struct_ser.serialize_field("message", &self.message)?;
+        }
+        if let Some(v) = self.custom_media.as_ref() {
+            struct_ser.serialize_field("custom_media", v)?;
         }
         struct_ser.end()
     }
@@ -29165,11 +31984,14 @@ impl<'de> serde::Deserialize<'de> for SocketError {
     {
         const FIELDS: &[&str] = &[
             "message",
+            "custom_media",
+            "customMedia",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Message,
+            CustomMedia,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -29193,6 +32015,7 @@ impl<'de> serde::Deserialize<'de> for SocketError {
                     {
                         match value {
                             "message" => Ok(GeneratedField::Message),
+                            "customMedia" | "custom_media" => Ok(GeneratedField::CustomMedia),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -29213,6 +32036,7 @@ impl<'de> serde::Deserialize<'de> for SocketError {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut message__ = None;
+                let mut custom_media__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Message => {
@@ -29221,6 +32045,12 @@ impl<'de> serde::Deserialize<'de> for SocketError {
                             }
                             message__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomMedia => {
+                            if custom_media__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customMedia"));
+                            }
+                            custom_media__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -29228,6 +32058,7 @@ impl<'de> serde::Deserialize<'de> for SocketError {
                 }
                 Ok(SocketError {
                     message: message__.unwrap_or_default(),
+                    custom_media: custom_media__,
                 })
             }
         }
@@ -29412,6 +32243,12 @@ impl serde::Serialize for SocketSendMessageRequest {
         if !self.r#for.is_empty() {
             len += 1;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            len += 1;
+        }
+        if self.sticker_id.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.SocketSendMessageRequest", len)?;
         if !self.channel.is_empty() {
             struct_ser.serialize_field("channel", &self.channel)?;
@@ -29439,6 +32276,12 @@ impl serde::Serialize for SocketSendMessageRequest {
         if !self.r#for.is_empty() {
             struct_ser.serialize_field("for", &self.r#for)?;
         }
+        if !self.custom_emoji_spans.is_empty() {
+            struct_ser.serialize_field("custom_emoji_spans", &self.custom_emoji_spans)?;
+        }
+        if let Some(v) = self.sticker_id.as_ref() {
+            struct_ser.serialize_field("sticker_id", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -29460,6 +32303,10 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
             "replyTo",
             "a2ui",
             "for",
+            "custom_emoji_spans",
+            "customEmojiSpans",
+            "sticker_id",
+            "stickerId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -29472,6 +32319,8 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
             ReplyTo,
             A2ui,
             For,
+            CustomEmojiSpans,
+            StickerId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -29502,6 +32351,8 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
                             "replyTo" | "reply_to" => Ok(GeneratedField::ReplyTo),
                             "a2ui" => Ok(GeneratedField::A2ui),
                             "for" => Ok(GeneratedField::For),
+                            "customEmojiSpans" | "custom_emoji_spans" => Ok(GeneratedField::CustomEmojiSpans),
+                            "stickerId" | "sticker_id" => Ok(GeneratedField::StickerId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -29529,6 +32380,8 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
                 let mut reply_to__ = None;
                 let mut a2ui__ = None;
                 let mut r#for__ = None;
+                let mut custom_emoji_spans__ = None;
+                let mut sticker_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Channel => {
@@ -29581,6 +32434,18 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
                             }
                             r#for__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CustomEmojiSpans => {
+                            if custom_emoji_spans__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("customEmojiSpans"));
+                            }
+                            custom_emoji_spans__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StickerId => {
+                            if sticker_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stickerId"));
+                            }
+                            sticker_id__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -29595,6 +32460,8 @@ impl<'de> serde::Deserialize<'de> for SocketSendMessageRequest {
                     reply_to: reply_to__.unwrap_or_default(),
                     a2ui: a2ui__,
                     r#for: r#for__.unwrap_or_default(),
+                    custom_emoji_spans: custom_emoji_spans__.unwrap_or_default(),
+                    sticker_id: sticker_id__,
                 })
             }
         }
@@ -31422,6 +34289,119 @@ impl<'de> serde::Deserialize<'de> for UpdateChannelRequest {
         deserializer.deserialize_struct("workfort.sharkfin.v1.UpdateChannelRequest", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for UpdateCustomMediaRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.name.is_some() {
+            len += 1;
+        }
+        if self.alt_text.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.UpdateCustomMediaRequest", len)?;
+        if let Some(v) = self.name.as_ref() {
+            struct_ser.serialize_field("name", v)?;
+        }
+        if let Some(v) = self.alt_text.as_ref() {
+            struct_ser.serialize_field("alt_text", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateCustomMediaRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "alt_text",
+            "altText",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            AltText,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "altText" | "alt_text" => Ok(GeneratedField::AltText),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateCustomMediaRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.UpdateCustomMediaRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateCustomMediaRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut alt_text__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = map_.next_value()?;
+                        }
+                        GeneratedField::AltText => {
+                            if alt_text__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("altText"));
+                            }
+                            alt_text__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateCustomMediaRequest {
+                    name: name__,
+                    alt_text: alt_text__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.UpdateCustomMediaRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for UpdateWebhookRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -31610,6 +34590,175 @@ impl<'de> serde::Deserialize<'de> for UploadAttachmentResponse {
             }
         }
         deserializer.deserialize_struct("workfort.sharkfin.v1.UploadAttachmentResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UploadCustomMediaRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.kind != 0 {
+            len += 1;
+        }
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.alt_text.is_empty() {
+            len += 1;
+        }
+        if self.scope != 0 {
+            len += 1;
+        }
+        if !self.team_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.UploadCustomMediaRequest", len)?;
+        if self.kind != 0 {
+            let v = CustomMediaKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.alt_text.is_empty() {
+            struct_ser.serialize_field("alt_text", &self.alt_text)?;
+        }
+        if self.scope != 0 {
+            let v = CustomMediaScope::try_from(self.scope)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.scope)))?;
+            struct_ser.serialize_field("scope", &v)?;
+        }
+        if !self.team_id.is_empty() {
+            struct_ser.serialize_field("team_id", &self.team_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UploadCustomMediaRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "name",
+            "alt_text",
+            "altText",
+            "scope",
+            "team_id",
+            "teamId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            Name,
+            AltText,
+            Scope,
+            TeamId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "name" => Ok(GeneratedField::Name),
+                            "altText" | "alt_text" => Ok(GeneratedField::AltText),
+                            "scope" => Ok(GeneratedField::Scope),
+                            "teamId" | "team_id" => Ok(GeneratedField::TeamId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UploadCustomMediaRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.UploadCustomMediaRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UploadCustomMediaRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut name__ = None;
+                let mut alt_text__ = None;
+                let mut scope__ = None;
+                let mut team_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<CustomMediaKind>()? as i32);
+                        }
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AltText => {
+                            if alt_text__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("altText"));
+                            }
+                            alt_text__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Scope => {
+                            if scope__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("scope"));
+                            }
+                            scope__ = Some(map_.next_value::<CustomMediaScope>()? as i32);
+                        }
+                        GeneratedField::TeamId => {
+                            if team_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("teamId"));
+                            }
+                            team_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UploadCustomMediaRequest {
+                    kind: kind__.unwrap_or_default(),
+                    name: name__.unwrap_or_default(),
+                    alt_text: alt_text__.unwrap_or_default(),
+                    scope: scope__.unwrap_or_default(),
+                    team_id: team_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.UploadCustomMediaRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UserPresence {

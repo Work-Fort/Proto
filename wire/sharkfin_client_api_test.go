@@ -87,14 +87,18 @@ func TestSharkfinClientBodies(t *testing.T) {
 	const (
 		at     = `"2026-12-20T15:21:58Z"`
 		target = `"message_id":4821,"channel":"c","seq":12`
-		group  = `{"emoji":"e","count":2,"users":["a","b"]}`
+		asset  = `{"id":"cm_1","kind":"CUSTOM_MEDIA_KIND_EMOJI","name":"e","alt_text":"t","media_url":"u","still_url":"s","animated":true,"width":1,"height":2,"retired":true,"redacted":true}`
+		custom = `"custom_emoji_id":"cm_1","custom_emoji":` + asset
+		spans  = `"custom_emoji_spans":[{"start":1,"end":5,"asset_id":"cm_1","fallback_name":"e"}]`
+		images = spans + `,"custom_emojis":[` + asset + `],"sticker":` + asset
+		group  = `{"emoji":"e","count":2,"users":["a","b"],` + custom + `}`
 		team   = `{"id":"team_1","slug":"s","name":"n"}`
 		file   = `"id":"att_1","filename":"f","content_type":"image/png","size_bytes":9,"width":1,"height":2,"duration_ms":3,"inline":true,"url":"u","url_expires_at":` + at
 		answer = `{"message_id":4821,"responder":"r","choices":["A"],"other_text":"o","reply_message_id":5,"reply_seq":6,"responded_at":` + at + `,"withdrawn":true,"reason":"x"}`
 		item   = `{"item_id":"A","checked":true,"checked_by":"b","checked_at":` + at + `}`
 		card   = `{"messages":[{"version":"1.0"}],"revision":2,"surfaceId":"main"}`
 		parent = `"parent_id":3,"parent_uuid":"pu","parent_name":"pn"`
-		msg    = `"id":1,"seq":2,"channel":"c","from":"f","from_type":"user","body":"b","metadata":"{}","thread_id":3,"attachments":[{` + file + `}],"sent_at":` + at + `,"mentions":["m"],"mentions_explicit":true`
+		msg    = `"id":1,"seq":2,"channel":"c","from":"f","from_type":"user","body":"b","metadata":"{}","thread_id":3,"attachments":[{` + file + `}],"sent_at":` + at + `,"mentions":["m"],"mentions_explicit":true,` + images
 		state  = `"reactions":[` + group + `],"prompt_responses":[` + answer + `],"checklist_state":[` + item + `]`
 		event  = `"channel":"c","channel_uuid":"u","channel_type":"channel","message_id":4821,"seq":12`
 		record = `{"id":1,"uuid":"u","name":"n","display_name":"d",` + parent + `,"public":true,"member":true,"notify_level":"all","notify_critical":true,"archived":true,"archived_at":` + at + `,"archived_by":"a","starred":true,"aliases":["o"],"team":` + team + `,"default":true}`
@@ -135,7 +139,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{"channel":"c","before":0,"after":0,"before_seq":0,"after_seq":0,"limit":5,"thread_id":0}`, &sharkfinv1.ListMessagesRequest{}, ""},
 		{`{"channel":"c","messages":[{` + msg + `}]}`, &sharkfinv1.ListMessagesResponse{}, ""},
 		{`{` + target + `,"channel_uuid":"u","reactions":[` + group + `]}`, &sharkfinv1.ListReactionsResponse{}, ""},
-		{`{` + target + `,"channel_uuid":"u","emoji":"e","added":true,"changed":true,"reactions":[` + group + `]}`, &sharkfinv1.AddReactionResponse{}, ""},
+		{`{` + target + `,"channel_uuid":"u","emoji":"e","added":true,"changed":true,"reactions":[` + group + `],` + custom + `}`, &sharkfinv1.AddReactionResponse{}, ""},
 		{`{"channel":"c","message_id":0}`, &sharkfinv1.MarkReadRequest{}, ""},
 		{`{"channel":"c","channel_uuid":"u","latest_message_id":9,"cursors":[{"username":"u","display_name":"d","type":"user","last_read_message_id":8,"updated_at":` + at + `}]}`, &sharkfinv1.ListReadCursorsResponse{}, ""},
 		{`{` + target + `,"choices":["A"],"other_text":"","sender_metadata":{"a":"b"}}`, &sharkfinv1.AnswerQuestionRequest{}, ""},
@@ -144,7 +148,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{` + target + `,"channel_uuid":"u","item_id":"A","checked":true,"changed":true,"done":1,"total":2,"completed":true,"checklist_state":[` + item + `],"reply_id":7,"reply_seq":8,"response":` + answer + `}`, &sharkfinv1.ToggleChecklistItemResponse{}, ""},
 		{`{` + file + `,"status":"attached","channel":"c","channel_uuid":"u"}`, &sharkfinv1.AttachmentDetails{}, ""},
 		{`{"channel":"c","question":"q","options":[{"id":"A","label":"l","image":"i","media":"m"}],"multi":true,"checklist":true,"other":true,"for":["f"],"attachment_ids":["a"],"media":"m","other_label":"o","sender_metadata":{"a":"b"},"reply_to":["r"]}`, &sharkfinv1.AskQuestionRequest{}, ""},
-		{`{"id":1,"seq":2,"channel":"c","unreadable_mentions":["m"]}`, &sharkfinv1.SendMessageResponse{}, "sent_at body metadata attachments unresolved_mentions"},
+		{`{"id":1,"seq":2,"channel":"c","unreadable_mentions":["m"],` + images + `}`, &sharkfinv1.SendMessageResponse{}, "sent_at body metadata attachments unresolved_mentions"},
 		{`{"format":"legacy"}`, &sharkfinv1.UpdateWebhookRequest{}, ""},
 		{`{"id":"w","url":"u","format":"proto","active":true}`, &sharkfinv1.MessageWebhook{}, ""},
 
@@ -165,12 +169,12 @@ func TestSharkfinClientBodies(t *testing.T) {
 
 		// socket.proto: frames, requests and replies
 		{`{"type":"reply","d":{"a":"b"},"ref":"1","ok":false}`, &sharkfinv1.SocketFrame{}, ""},
-		{`{"message":"m"}`, &sharkfinv1.SocketError{}, ""},
+		{`{"message":"m","custom_media":{"code":"CUSTOM_MEDIA_ERROR_CODE_NOT_FOUND","message":"m"}}`, &sharkfinv1.SocketError{}, ""},
 		{`{"version":"v"}`, &sharkfinv1.SocketVersion{}, ""},
 		{`{"permissions":["p"],"teams":[` + team + `]}`, &sharkfinv1.ClientCapabilities{}, ""},
 		{`{"state":"idle","work_item":"w"}`, &sharkfinv1.SetPresenceStateRequest{}, ""},
 		{`{"users":[{"username":"u","online":true,"type":"agent","state":"idle","work_item":"w","last_seen":` + at + `,"metadata":{"a":"b"},"autocomplete_hidden":true}]}`, &sharkfinv1.ListChatUsersResponse{}, ""},
-		{`{"channel":"c","body":"b","thread_id":0,"metadata":"{}","attachment_ids":["a"],"reply_to":["r"],"a2ui":[{"version":"1.0"}],"for":["f"]}`, &sharkfinv1.SocketSendMessageRequest{}, ""},
+		{`{"channel":"c","body":"b","thread_id":0,"metadata":"{}","attachment_ids":["a"],"reply_to":["r"],"a2ui":[{"version":"1.0"}],"for":["f"],` + spans + `,"sticker_id":"cm_2"}`, &sharkfinv1.SocketSendMessageRequest{}, ""},
 		{`{"before_id":0,"limit":5,"mentions_only":true}`, &sharkfinv1.ListFeedRequest{}, ""},
 		{`{"messages":[{` + msg + `,` + state + `}],"has_more":true}`, &sharkfinv1.ListFeedResponse{}, ""},
 		{`{"channel":"c","mentions_only":true,"thread_id":0}`, &sharkfinv1.ListUnreadMessagesRequest{}, ""},
@@ -191,7 +195,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{"slug":"s","holder":"h","previous_holder":"p","changed":true}`, &sharkfinv1.HandleHolderChange{}, ""},
 		{`{"all":true}`, &sharkfinv1.ListHandlesRequest{}, ""},
 		{`{"handles":[{"slug":"s","mode":"exclusive","holder":"h","holder_online":true,"members":["m"],"created_by":"c"}]}`, &sharkfinv1.ListHandlesResponse{}, ""},
-		{`{` + target + `,"emoji":"e"}`, &sharkfinv1.ReactToMessageRequest{}, ""},
+		{`{` + target + `,"emoji":"e","custom_emoji_id":"cm_1"}`, &sharkfinv1.ReactToMessageRequest{}, ""},
 		{`{` + target + `}`, &sharkfinv1.ListReactionsRequest{}, ""},
 
 		// socket.proto: events
@@ -202,7 +206,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{"id":1,"uuid":"u","name":"n","aliases":["o"]}`, &sharkfinv1.ChannelAliasesChanged{}, ""},
 		{`{"id":1,"uuid":"u","name":"n","archived":false,"archived_by":"a","archived_at":` + at + `}`, &sharkfinv1.ChannelArchived{}, ""},
 		{`{"channel":"c","channel_uuid":"u","username":"n","type":"user","last_read_message_id":8,"updated_at":` + at + `}`, &sharkfinv1.ReadCursorMoved{}, ""},
-		{`{` + event + `,"emoji":"e","username":"n","reactions":[` + group + `]}`, &sharkfinv1.ReactionChanged{}, ""},
+		{`{` + event + `,"emoji":"e","username":"n","reactions":[` + group + `],` + custom + `}`, &sharkfinv1.ReactionChanged{}, ""},
 		{`{` + event + `,"response":` + answer + `,"source":"flow"}`, &sharkfinv1.QuestionClosed{}, ""},
 		{`{` + event + `,"item_id":"A","checked":true,"by":"b","done":1,"total":2,"completed":true,"checklist_state":[` + item + `]}`, &sharkfinv1.ChecklistUpdated{}, ""},
 		{`{"channel":"c","channel_type":"dm","from":"f","message_id":4821}`, &sharkfinv1.PresenceMessageNotice{}, ""},
