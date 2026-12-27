@@ -1078,6 +1078,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/repos/{repo}/upstream/issues/{number}/reopen` | `ReopenUpstreamIssueRequest` → `UpstreamIssue` |
 | GET | `/api/v1/repos/{repo}/upstream/prs` | `ListUpstreamPullRequestsResponse` |
 | GET | `/api/v1/repos/{repo}/upstream/prs/{number}` | `UpstreamPullRequest` |
+| PATCH | `/api/v1/repos/{repo}/upstream/prs/{number}` | `PatchUpstreamPullRequestRequest` → `UpstreamPullRequest` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/close` | `CloseUpstreamPullRequestRequest` → `UpstreamPullRequest` |
 | GET | `/api/v1/repos/{repo}/upstream/prs/{number}/diff` | `RepoDiff` |
 | POST | `/api/v1/repos/{repo}/upstream/prs/{number}/merge` | `MergeUpstreamPullRequestRequest` → `MergeUpstreamPullRequestResponse` |

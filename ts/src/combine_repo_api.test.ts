@@ -10,6 +10,7 @@ import {
   ForgeDiffSchema,
   ImportRepoResponseSchema,
   ListPullRequestsResponseSchema,
+  PatchUpstreamPullRequestRequestSchema,
   RepoWebhookSchema,
   SetForgeDesiredRequestSchema,
   SubmitPullRequestReviewRequestSchema,
@@ -26,6 +27,7 @@ describe("Combine's repository, pull request, CI, forge, upstream and webhook en
   it.each([
     ["import_repo_response", ImportRepoResponseSchema],
     ["update_repo_upstream_request", UpdateRepoUpstreamRequestSchema],
+    ["patch_upstream_pull_request_request", PatchUpstreamPullRequestRequestSchema],
     ["compare_refs_response", CompareRefsResponseSchema],
     ["list_pull_requests_response", ListPullRequestsResponseSchema],
     ["submit_pull_request_review_request", SubmitPullRequestReviewRequestSchema],

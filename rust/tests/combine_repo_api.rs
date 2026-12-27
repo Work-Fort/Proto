@@ -5,9 +5,9 @@ use serde_json::{json, Value};
 use workfort_proto::wire::{from_wire_json, to_wire_json};
 use workfort_proto::workfort::combine::v1::{
     CleanUpWebBundlesResponse, CompareRefsResponse, DispatchCiWorkflowRequest,
-    ForgeDesiredSettings, ForgeDiff, ImportRepoResponse, ListPullRequestsResponse, RepoWebhook,
-    SetForgeDesiredRequest, SubmitPullRequestReviewRequest, UpdateRepoUpstreamRequest,
-    UpdateRepoWebhookRequest,
+    ForgeDesiredSettings, ForgeDiff, ImportRepoResponse, ListPullRequestsResponse,
+    PatchUpstreamPullRequestRequest, RepoWebhook, SetForgeDesiredRequest,
+    SubmitPullRequestReviewRequest, UpdateRepoUpstreamRequest, UpdateRepoWebhookRequest,
 };
 
 macro_rules! assert_round_trip {
@@ -42,6 +42,10 @@ fn samples_round_trip() {
     assert_round_trip!(
         &sample("update_repo_upstream_request"),
         UpdateRepoUpstreamRequest
+    );
+    assert_round_trip!(
+        &sample("patch_upstream_pull_request_request"),
+        PatchUpstreamPullRequestRequest
     );
     assert_round_trip!(&sample("compare_refs_response"), CompareRefsResponse);
     assert_round_trip!(

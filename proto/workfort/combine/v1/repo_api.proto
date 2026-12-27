@@ -243,7 +243,8 @@ message ListUpstreamPullRequestsResponse {
 }
 
 // UpstreamPullRequest is a pull request on the upstream forge: the answer of
-// GET .../upstream/prs/{number} and POST .../upstream/prs/{number}/close.
+// GET and PATCH .../upstream/prs/{number} and POST
+// .../upstream/prs/{number}/close.
 message UpstreamPullRequest {
   int64 number = 1;
   string title = 2;
@@ -331,4 +332,17 @@ message CloseUpstreamPullRequestRequest {
   // Posted first, when set.
   string comment = 1;
   string on_behalf_of = 2;
+}
+
+// PatchUpstreamPullRequestRequest is the body of PATCH
+// /api/v1/repos/{repo}/upstream/prs/{number}, answered with the changed
+// UpstreamPullRequest. Fields that are not set stay as they are.
+message PatchUpstreamPullRequestRequest {
+  // New target branch, by its name on the upstream.
+  optional string base = 1;
+  optional string title = 2;
+  // Empty clears it.
+  optional string body = 3;
+  // Who asked for it, for the audit log.
+  string on_behalf_of = 4;
 }

@@ -1750,7 +1750,8 @@ func (x *ListUpstreamPullRequestsResponse) GetPullRequests() []*UpstreamPullRequ
 }
 
 // UpstreamPullRequest is a pull request on the upstream forge: the answer of
-// GET .../upstream/prs/{number} and POST .../upstream/prs/{number}/close.
+// GET and PATCH .../upstream/prs/{number} and POST
+// .../upstream/prs/{number}/close.
 type UpstreamPullRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Number int64                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
@@ -2402,6 +2403,80 @@ func (x *CloseUpstreamPullRequestRequest) GetOnBehalfOf() string {
 	return ""
 }
 
+// PatchUpstreamPullRequestRequest is the body of PATCH
+// /api/v1/repos/{repo}/upstream/prs/{number}, answered with the changed
+// UpstreamPullRequest. Fields that are not set stay as they are.
+type PatchUpstreamPullRequestRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// New target branch, by its name on the upstream.
+	Base  *string `protobuf:"bytes,1,opt,name=base,proto3,oneof" json:"base,omitempty"`
+	Title *string `protobuf:"bytes,2,opt,name=title,proto3,oneof" json:"title,omitempty"`
+	// Empty clears it.
+	Body *string `protobuf:"bytes,3,opt,name=body,proto3,oneof" json:"body,omitempty"`
+	// Who asked for it, for the audit log.
+	OnBehalfOf    string `protobuf:"bytes,4,opt,name=on_behalf_of,json=onBehalfOf,proto3" json:"on_behalf_of,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PatchUpstreamPullRequestRequest) Reset() {
+	*x = PatchUpstreamPullRequestRequest{}
+	mi := &file_workfort_combine_v1_repo_api_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PatchUpstreamPullRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PatchUpstreamPullRequestRequest) ProtoMessage() {}
+
+func (x *PatchUpstreamPullRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_repo_api_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PatchUpstreamPullRequestRequest.ProtoReflect.Descriptor instead.
+func (*PatchUpstreamPullRequestRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_repo_api_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *PatchUpstreamPullRequestRequest) GetBase() string {
+	if x != nil && x.Base != nil {
+		return *x.Base
+	}
+	return ""
+}
+
+func (x *PatchUpstreamPullRequestRequest) GetTitle() string {
+	if x != nil && x.Title != nil {
+		return *x.Title
+	}
+	return ""
+}
+
+func (x *PatchUpstreamPullRequestRequest) GetBody() string {
+	if x != nil && x.Body != nil {
+		return *x.Body
+	}
+	return ""
+}
+
+func (x *PatchUpstreamPullRequestRequest) GetOnBehalfOf() string {
+	if x != nil {
+		return x.OnBehalfOf
+	}
+	return ""
+}
+
 var File_workfort_combine_v1_repo_api_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_repo_api_proto_rawDesc = "" +
@@ -2659,7 +2734,16 @@ const file_workfort_combine_v1_repo_api_proto_rawDesc = "" +
 	"\x1fCloseUpstreamPullRequestRequest\x12\x18\n" +
 	"\acomment\x18\x01 \x01(\tR\acomment\x12 \n" +
 	"\fon_behalf_of\x18\x02 \x01(\tR\n" +
-	"onBehalfOfBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
+	"onBehalfOf\"\xac\x01\n" +
+	"\x1fPatchUpstreamPullRequestRequest\x12\x17\n" +
+	"\x04base\x18\x01 \x01(\tH\x00R\x04base\x88\x01\x01\x12\x19\n" +
+	"\x05title\x18\x02 \x01(\tH\x01R\x05title\x88\x01\x01\x12\x17\n" +
+	"\x04body\x18\x03 \x01(\tH\x02R\x04body\x88\x01\x01\x12 \n" +
+	"\fon_behalf_of\x18\x04 \x01(\tR\n" +
+	"onBehalfOfB\a\n" +
+	"\x05_baseB\b\n" +
+	"\x06_titleB\a\n" +
+	"\x05_bodyBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
 
 var (
 	file_workfort_combine_v1_repo_api_proto_rawDescOnce sync.Once
@@ -2673,7 +2757,7 @@ func file_workfort_combine_v1_repo_api_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_repo_api_proto_rawDescData
 }
 
-var file_workfort_combine_v1_repo_api_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_workfort_combine_v1_repo_api_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_workfort_combine_v1_repo_api_proto_goTypes = []any{
 	(*ApiError)(nil),                          // 0: workfort.combine.v1.ApiError
 	(*UserRef)(nil),                           // 1: workfort.combine.v1.UserRef
@@ -2700,40 +2784,41 @@ var file_workfort_combine_v1_repo_api_proto_goTypes = []any{
 	(*MergeUpstreamPullRequestRequest)(nil),   // 22: workfort.combine.v1.MergeUpstreamPullRequestRequest
 	(*MergeUpstreamPullRequestResponse)(nil),  // 23: workfort.combine.v1.MergeUpstreamPullRequestResponse
 	(*CloseUpstreamPullRequestRequest)(nil),   // 24: workfort.combine.v1.CloseUpstreamPullRequestRequest
-	(*timestamppb.Timestamp)(nil),             // 25: google.protobuf.Timestamp
+	(*PatchUpstreamPullRequestRequest)(nil),   // 25: workfort.combine.v1.PatchUpstreamPullRequestRequest
+	(*timestamppb.Timestamp)(nil),             // 26: google.protobuf.Timestamp
 }
 var file_workfort_combine_v1_repo_api_proto_depIdxs = []int32{
 	1,  // 0: workfort.combine.v1.Issue.author:type_name -> workfort.combine.v1.UserRef
 	1,  // 1: workfort.combine.v1.Issue.assignee:type_name -> workfort.combine.v1.UserRef
-	25, // 2: workfort.combine.v1.Issue.created_at:type_name -> google.protobuf.Timestamp
-	25, // 3: workfort.combine.v1.Issue.updated_at:type_name -> google.protobuf.Timestamp
-	25, // 4: workfort.combine.v1.Issue.closed_at:type_name -> google.protobuf.Timestamp
+	26, // 2: workfort.combine.v1.Issue.created_at:type_name -> google.protobuf.Timestamp
+	26, // 3: workfort.combine.v1.Issue.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 4: workfort.combine.v1.Issue.closed_at:type_name -> google.protobuf.Timestamp
 	1,  // 5: workfort.combine.v1.IssueComment.author:type_name -> workfort.combine.v1.UserRef
-	25, // 6: workfort.combine.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
-	25, // 7: workfort.combine.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 6: workfort.combine.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
+	26, // 7: workfort.combine.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 8: workfort.combine.v1.PullRequest.author:type_name -> workfort.combine.v1.UserRef
 	1,  // 9: workfort.combine.v1.PullRequest.merged_by:type_name -> workfort.combine.v1.UserRef
 	1,  // 10: workfort.combine.v1.PullRequest.assignee:type_name -> workfort.combine.v1.UserRef
-	25, // 11: workfort.combine.v1.PullRequest.created_at:type_name -> google.protobuf.Timestamp
-	25, // 12: workfort.combine.v1.PullRequest.updated_at:type_name -> google.protobuf.Timestamp
-	25, // 13: workfort.combine.v1.PullRequest.merged_at:type_name -> google.protobuf.Timestamp
-	25, // 14: workfort.combine.v1.PullRequest.closed_at:type_name -> google.protobuf.Timestamp
+	26, // 11: workfort.combine.v1.PullRequest.created_at:type_name -> google.protobuf.Timestamp
+	26, // 12: workfort.combine.v1.PullRequest.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 13: workfort.combine.v1.PullRequest.merged_at:type_name -> google.protobuf.Timestamp
+	26, // 14: workfort.combine.v1.PullRequest.closed_at:type_name -> google.protobuf.Timestamp
 	13, // 15: workfort.combine.v1.ListCiChecksResponse.summary:type_name -> workfort.combine.v1.CiCheckSummary
 	14, // 16: workfort.combine.v1.ListCiChecksResponse.checks:type_name -> workfort.combine.v1.CiCheck
-	25, // 17: workfort.combine.v1.CiCheck.started_at:type_name -> google.protobuf.Timestamp
-	25, // 18: workfort.combine.v1.CiCheck.completed_at:type_name -> google.protobuf.Timestamp
+	26, // 17: workfort.combine.v1.CiCheck.started_at:type_name -> google.protobuf.Timestamp
+	26, // 18: workfort.combine.v1.CiCheck.completed_at:type_name -> google.protobuf.Timestamp
 	16, // 19: workfort.combine.v1.CiJobLog.job:type_name -> workfort.combine.v1.CiJob
 	17, // 20: workfort.combine.v1.CiJobLog.steps:type_name -> workfort.combine.v1.CiJobStep
-	25, // 21: workfort.combine.v1.CiJob.started_at:type_name -> google.protobuf.Timestamp
-	25, // 22: workfort.combine.v1.CiJob.completed_at:type_name -> google.protobuf.Timestamp
+	26, // 21: workfort.combine.v1.CiJob.started_at:type_name -> google.protobuf.Timestamp
+	26, // 22: workfort.combine.v1.CiJob.completed_at:type_name -> google.protobuf.Timestamp
 	17, // 23: workfort.combine.v1.CiJob.steps:type_name -> workfort.combine.v1.CiJobStep
-	25, // 24: workfort.combine.v1.CiJobStep.started_at:type_name -> google.protobuf.Timestamp
-	25, // 25: workfort.combine.v1.CiJobStep.completed_at:type_name -> google.protobuf.Timestamp
+	26, // 24: workfort.combine.v1.CiJobStep.started_at:type_name -> google.protobuf.Timestamp
+	26, // 25: workfort.combine.v1.CiJobStep.completed_at:type_name -> google.protobuf.Timestamp
 	19, // 26: workfort.combine.v1.ListUpstreamPullRequestsResponse.pull_requests:type_name -> workfort.combine.v1.UpstreamPullRequest
-	25, // 27: workfort.combine.v1.UpstreamPullRequest.created_at:type_name -> google.protobuf.Timestamp
-	25, // 28: workfort.combine.v1.UpstreamPullRequest.updated_at:type_name -> google.protobuf.Timestamp
-	25, // 29: workfort.combine.v1.UpstreamPullRequest.merged_at:type_name -> google.protobuf.Timestamp
-	25, // 30: workfort.combine.v1.ReviewUpstreamPullRequestResponse.submitted_at:type_name -> google.protobuf.Timestamp
+	26, // 27: workfort.combine.v1.UpstreamPullRequest.created_at:type_name -> google.protobuf.Timestamp
+	26, // 28: workfort.combine.v1.UpstreamPullRequest.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 29: workfort.combine.v1.UpstreamPullRequest.merged_at:type_name -> google.protobuf.Timestamp
+	26, // 30: workfort.combine.v1.ReviewUpstreamPullRequestResponse.submitted_at:type_name -> google.protobuf.Timestamp
 	31, // [31:31] is the sub-list for method output_type
 	31, // [31:31] is the sub-list for method input_type
 	31, // [31:31] is the sub-list for extension type_name
@@ -2753,13 +2838,14 @@ func file_workfort_combine_v1_repo_api_proto_init() {
 	file_workfort_combine_v1_repo_api_proto_msgTypes[9].OneofWrappers = []any{}
 	file_workfort_combine_v1_repo_api_proto_msgTypes[10].OneofWrappers = []any{}
 	file_workfort_combine_v1_repo_api_proto_msgTypes[19].OneofWrappers = []any{}
+	file_workfort_combine_v1_repo_api_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_repo_api_proto_rawDesc), len(file_workfort_combine_v1_repo_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
