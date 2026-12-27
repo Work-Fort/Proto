@@ -71,6 +71,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/setting_error_invalid.json` | `workfort.combine.v1.ApiError` (`400`, `invalid_setting`) |
 | `combine/v1/import_repo_response.json` | `workfort.combine.v1.ImportRepoResponse` (`POST /api/v1/repos/import`: a private repository and its first sync) |
 | `combine/v1/update_repo_upstream_request.json` | `workfort.combine.v1.UpdateRepoUpstreamRequest` (`PATCH /api/v1/repos/{repo}/upstream`: replaces the branches, empties the tags) |
+| `combine/v1/patch_upstream_pull_request_request.json` | `workfort.combine.v1.PatchUpstreamPullRequestRequest` (`PATCH /api/v1/repos/{repo}/upstream/prs/{number}`: changes the base, clears the body, keeps the title) |
 | `combine/v1/compare_refs_response.json` | `workfort.combine.v1.CompareRefsResponse` (`GET /api/v1/repos/{repo}/compare`: a renamed file and a truncated one) |
 | `combine/v1/list_pull_requests_response.json` | `workfort.combine.v1.ListPullRequestsResponse` (the wrapper for `GET /api/v1/pulls`: one open pull request with its review and CI state) |
 | `combine/v1/submit_pull_request_review_request.json` | `workfort.combine.v1.SubmitPullRequestReviewRequest` (`POST /api/v1/repos/{repo}/pulls/{number}/reviews`: with a line comment) |

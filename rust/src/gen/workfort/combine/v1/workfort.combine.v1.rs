@@ -2989,7 +2989,8 @@ pub struct ListUpstreamPullRequestsResponse {
     pub pull_requests: ::prost::alloc::vec::Vec<UpstreamPullRequest>,
 }
 /// UpstreamPullRequest is a pull request on the upstream forge: the answer of
-/// GET .../upstream/prs/{number} and POST .../upstream/prs/{number}/close.
+/// GET and PATCH .../upstream/prs/{number} and POST
+/// .../upstream/prs/{number}/close.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpstreamPullRequest {
     #[prost(int64, tag="1")]
@@ -3129,6 +3130,23 @@ pub struct CloseUpstreamPullRequestRequest {
     #[prost(string, tag="1")]
     pub comment: ::prost::alloc::string::String,
     #[prost(string, tag="2")]
+    pub on_behalf_of: ::prost::alloc::string::String,
+}
+/// PatchUpstreamPullRequestRequest is the body of PATCH
+/// /api/v1/repos/{repo}/upstream/prs/{number}, answered with the changed
+/// UpstreamPullRequest. Fields that are not set stay as they are.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchUpstreamPullRequestRequest {
+    /// New target branch, by its name on the upstream.
+    #[prost(string, optional, tag="1")]
+    pub base: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub title: ::core::option::Option<::prost::alloc::string::String>,
+    /// Empty clears it.
+    #[prost(string, optional, tag="3")]
+    pub body: ::core::option::Option<::prost::alloc::string::String>,
+    /// Who asked for it, for the audit log.
+    #[prost(string, tag="4")]
     pub on_behalf_of: ::prost::alloc::string::String,
 }
 // Webhooks of a repository (source: Combine

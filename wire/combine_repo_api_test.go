@@ -42,6 +42,9 @@ func combineRepoSamples() map[string]proto.Message {
 		"combine/v1/update_repo_upstream_request.json": &combinev1.UpdateRepoUpstreamRequest{
 			PublicBranches: list("main", "release/*"), PublicTags: list(), SyncMode: proto.String("manual"), AllowTrunkPush: proto.Bool(false),
 		},
+		"combine/v1/patch_upstream_pull_request_request.json": &combinev1.PatchUpstreamPullRequestRequest{
+			Base: proto.String("main"), Body: proto.String(""), OnBehalfOf: "alice",
+		},
 		"combine/v1/compare_refs_response.json": &combinev1.CompareRefsResponse{
 			BaseRef: "main", HeadRef: "feat/a", Mode: "three_dot", BaseSha: "00ee", HeadSha: "00ff", MergeBaseSha: "00dd", TotalCommits: 1,
 			Commits: []*combinev1.RepoCommit{commit},
@@ -137,6 +140,9 @@ func TestCombineRepoBodies(t *testing.T) {
 		{"sync conflict", `{"error":"e","sync":` + sync + `}`, &combinev1.SyncUpstreamConflict{}, ""},
 		{"unpublish", `{"upstream_branch":"b","expected_sha":"00ff","dry_run":true}`, &combinev1.UnpublishBranchRequest{}, ""},
 		{"unpublish answer", `{"repo":"r","upstream_branch":"b","upstream_url":"u","commit":"00ff","dry_run":true,"deleted":true,"already_gone":true}`, &combinev1.UnpublishBranchResponse{}, ""},
+		{"upstream pull request patch", `{"base":"main","title":"t","body":"b","on_behalf_of":"o"}`, &combinev1.PatchUpstreamPullRequestRequest{}, ""},
+		{"upstream pull request patch, body cleared", `{"body":""}`, &combinev1.PatchUpstreamPullRequestRequest{}, ""},
+		{"upstream pull request patch, nothing", `{}`, &combinev1.PatchUpstreamPullRequestRequest{}, ""},
 
 		{"branch", `{"name":"main","sha":"00ff","is_default":true}`, &combinev1.RepoBranch{}, ""},
 		{"tag", `{"name":"v1","sha":"00ff"}`, &combinev1.RepoTag{}, ""},
