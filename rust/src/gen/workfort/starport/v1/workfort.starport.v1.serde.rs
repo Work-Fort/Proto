@@ -2537,6 +2537,15 @@ impl serde::Serialize for IngressBinding {
         if !self.revision_id.is_empty() {
             len += 1;
         }
+        if self.pylon_endpoint_revision != 0 {
+            len += 1;
+        }
+        if self.private_listener_verified {
+            len += 1;
+        }
+        if self.access_policy_verified {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.IngressBinding", len)?;
         if !self.ingress_slot.is_empty() {
             struct_ser.serialize_field("ingress_slot", &self.ingress_slot)?;
@@ -2586,6 +2595,17 @@ impl serde::Serialize for IngressBinding {
         if !self.revision_id.is_empty() {
             struct_ser.serialize_field("revision_id", &self.revision_id)?;
         }
+        if self.pylon_endpoint_revision != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("pylon_endpoint_revision", ToString::to_string(&self.pylon_endpoint_revision).as_str())?;
+        }
+        if self.private_listener_verified {
+            struct_ser.serialize_field("private_listener_verified", &self.private_listener_verified)?;
+        }
+        if self.access_policy_verified {
+            struct_ser.serialize_field("access_policy_verified", &self.access_policy_verified)?;
+        }
         struct_ser.end()
     }
 }
@@ -2621,6 +2641,12 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
             "verifiedAt",
             "revision_id",
             "revisionId",
+            "pylon_endpoint_revision",
+            "pylonEndpointRevision",
+            "private_listener_verified",
+            "privateListenerVerified",
+            "access_policy_verified",
+            "accessPolicyVerified",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2639,6 +2665,9 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
             ProtectedHopVerified,
             VerifiedAt,
             RevisionId,
+            PylonEndpointRevision,
+            PrivateListenerVerified,
+            AccessPolicyVerified,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2675,6 +2704,9 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                             "protectedHopVerified" | "protected_hop_verified" => Ok(GeneratedField::ProtectedHopVerified),
                             "verifiedAt" | "verified_at" => Ok(GeneratedField::VerifiedAt),
                             "revisionId" | "revision_id" => Ok(GeneratedField::RevisionId),
+                            "pylonEndpointRevision" | "pylon_endpoint_revision" => Ok(GeneratedField::PylonEndpointRevision),
+                            "privateListenerVerified" | "private_listener_verified" => Ok(GeneratedField::PrivateListenerVerified),
+                            "accessPolicyVerified" | "access_policy_verified" => Ok(GeneratedField::AccessPolicyVerified),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2708,6 +2740,9 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                 let mut protected_hop_verified__ = None;
                 let mut verified_at__ = None;
                 let mut revision_id__ = None;
+                let mut pylon_endpoint_revision__ = None;
+                let mut private_listener_verified__ = None;
+                let mut access_policy_verified__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::IngressSlot => {
@@ -2796,6 +2831,26 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                             }
                             revision_id__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PylonEndpointRevision => {
+                            if pylon_endpoint_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pylonEndpointRevision"));
+                            }
+                            pylon_endpoint_revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PrivateListenerVerified => {
+                            if private_listener_verified__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("privateListenerVerified"));
+                            }
+                            private_listener_verified__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AccessPolicyVerified => {
+                            if access_policy_verified__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("accessPolicyVerified"));
+                            }
+                            access_policy_verified__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2816,6 +2871,9 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                     protected_hop_verified: protected_hop_verified__.unwrap_or_default(),
                     verified_at: verified_at__,
                     revision_id: revision_id__.unwrap_or_default(),
+                    pylon_endpoint_revision: pylon_endpoint_revision__.unwrap_or_default(),
+                    private_listener_verified: private_listener_verified__.unwrap_or_default(),
+                    access_policy_verified: access_policy_verified__.unwrap_or_default(),
                 })
             }
         }
@@ -3638,6 +3696,7 @@ impl serde::Serialize for InstallationLifecycleState {
             Self::Stopped => "INSTALLATION_LIFECYCLE_STATE_STOPPED",
             Self::Failed => "INSTALLATION_LIFECYCLE_STATE_FAILED",
             Self::Uninstalling => "INSTALLATION_LIFECYCLE_STATE_UNINSTALLING",
+            Self::Uninstalled => "INSTALLATION_LIFECYCLE_STATE_UNINSTALLED",
         };
         serializer.serialize_str(variant)
     }
@@ -3656,6 +3715,7 @@ impl<'de> serde::Deserialize<'de> for InstallationLifecycleState {
             "INSTALLATION_LIFECYCLE_STATE_STOPPED",
             "INSTALLATION_LIFECYCLE_STATE_FAILED",
             "INSTALLATION_LIFECYCLE_STATE_UNINSTALLING",
+            "INSTALLATION_LIFECYCLE_STATE_UNINSTALLED",
         ];
 
         struct GeneratedVisitor;
@@ -3703,6 +3763,7 @@ impl<'de> serde::Deserialize<'de> for InstallationLifecycleState {
                     "INSTALLATION_LIFECYCLE_STATE_STOPPED" => Ok(InstallationLifecycleState::Stopped),
                     "INSTALLATION_LIFECYCLE_STATE_FAILED" => Ok(InstallationLifecycleState::Failed),
                     "INSTALLATION_LIFECYCLE_STATE_UNINSTALLING" => Ok(InstallationLifecycleState::Uninstalling),
+                    "INSTALLATION_LIFECYCLE_STATE_UNINSTALLED" => Ok(InstallationLifecycleState::Uninstalled),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }
@@ -4630,6 +4691,9 @@ impl serde::Serialize for ManagedDatabase {
         if !self.retained_drive_refs.is_empty() {
             len += 1;
         }
+        if !self.credential_ref_id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.ManagedDatabase", len)?;
         if !self.database_id.is_empty() {
             struct_ser.serialize_field("database_id", &self.database_id)?;
@@ -4680,6 +4744,9 @@ impl serde::Serialize for ManagedDatabase {
         if !self.retained_drive_refs.is_empty() {
             struct_ser.serialize_field("retained_drive_refs", &self.retained_drive_refs)?;
         }
+        if !self.credential_ref_id.is_empty() {
+            struct_ser.serialize_field("credential_ref_id", &self.credential_ref_id)?;
+        }
         struct_ser.end()
     }
 }
@@ -4717,6 +4784,8 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
             "lastBackupAt",
             "retained_drive_refs",
             "retainedDriveRefs",
+            "credential_ref_id",
+            "credentialRefId",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4736,6 +4805,7 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
             RetentionPolicy,
             LastBackupAt,
             RetainedDriveRefs,
+            CredentialRefId,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -4773,6 +4843,7 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
                             "retentionPolicy" | "retention_policy" => Ok(GeneratedField::RetentionPolicy),
                             "lastBackupAt" | "last_backup_at" => Ok(GeneratedField::LastBackupAt),
                             "retainedDriveRefs" | "retained_drive_refs" => Ok(GeneratedField::RetainedDriveRefs),
+                            "credentialRefId" | "credential_ref_id" => Ok(GeneratedField::CredentialRefId),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -4807,6 +4878,7 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
                 let mut retention_policy__ = None;
                 let mut last_backup_at__ = None;
                 let mut retained_drive_refs__ = None;
+                let mut credential_ref_id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::DatabaseId => {
@@ -4903,6 +4975,12 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
                             }
                             retained_drive_refs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CredentialRefId => {
+                            if credential_ref_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("credentialRefId"));
+                            }
+                            credential_ref_id__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -4924,6 +5002,7 @@ impl<'de> serde::Deserialize<'de> for ManagedDatabase {
                     retention_policy: retention_policy__.unwrap_or_default(),
                     last_backup_at: last_backup_at__,
                     retained_drive_refs: retained_drive_refs__.unwrap_or_default(),
+                    credential_ref_id: credential_ref_id__.unwrap_or_default(),
                 })
             }
         }
@@ -8601,6 +8680,7 @@ impl serde::Serialize for StarportErrorCode {
             Self::ComponentNotReady => "STARPORT_ERROR_CODE_COMPONENT_NOT_READY",
             Self::JobFailed => "STARPORT_ERROR_CODE_JOB_FAILED",
             Self::SecretsMissing => "STARPORT_ERROR_CODE_SECRETS_MISSING",
+            Self::InstallationUninstalled => "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED",
         };
         serializer.serialize_str(variant)
     }
@@ -8632,6 +8712,7 @@ impl<'de> serde::Deserialize<'de> for StarportErrorCode {
             "STARPORT_ERROR_CODE_COMPONENT_NOT_READY",
             "STARPORT_ERROR_CODE_JOB_FAILED",
             "STARPORT_ERROR_CODE_SECRETS_MISSING",
+            "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED",
         ];
 
         struct GeneratedVisitor;
@@ -8692,6 +8773,7 @@ impl<'de> serde::Deserialize<'de> for StarportErrorCode {
                     "STARPORT_ERROR_CODE_COMPONENT_NOT_READY" => Ok(StarportErrorCode::ComponentNotReady),
                     "STARPORT_ERROR_CODE_JOB_FAILED" => Ok(StarportErrorCode::JobFailed),
                     "STARPORT_ERROR_CODE_SECRETS_MISSING" => Ok(StarportErrorCode::SecretsMissing),
+                    "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED" => Ok(StarportErrorCode::InstallationUninstalled),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

@@ -32,27 +32,58 @@ type starportRequest struct {
 	Field      string          `json:"field"`
 }
 
+// starportChange sets, or without a value removes, the member at a path.
+type starportChange struct {
+	Path  []any           `json:"path"`
+	Value json.RawMessage `json:"value"`
+}
+
 type starportRefusal struct {
-	ID     string          `json:"id"`
-	Base   string          `json:"base"`
-	Path   []any           `json:"path"`
-	Value  json.RawMessage `json:"value"`
-	Status int             `json:"status"`
-	Error  string          `json:"error"`
-	Field  string          `json:"field"`
+	ID   string `json:"id"`
+	Base string `json:"base"`
+	starportChange
+	Status int    `json:"status"`
+	Error  string `json:"error"`
+	Field  string `json:"field"`
+}
+
+type starportSecret struct {
+	RefID   string `json:"ref_id"`
+	Version string `json:"version"`
+}
+
+type starportImage struct {
+	RepositoryID string `json:"factory_repository_id"`
+	Digest       string `json:"digest"`
+}
+
+// starportApproval is what an operator approved for one purpose.
+type starportApproval struct {
+	Purpose    string           `json:"purpose"`
+	Image      starportImage    `json:"image"`
+	NetworkRef string           `json:"network_ref"`
+	Secrets    []starportSecret `json:"secrets"`
+}
+
+// starportCredential is what the SQL role of a database accepts, and what it did.
+type starportCredential struct {
+	Version string   `json:"credential_version"`
+	Retired []string `json:"retired_versions"`
 }
 
 type starportCall struct {
-	Grants               []string `json:"grants"`
-	AuthorityUnavailable bool     `json:"authority_unavailable"`
-	ProjectID            string   `json:"project_id"`
-	InstallationID       string   `json:"installation_id"`
-	Route                string   `json:"route"`
-	IdempotencyKey       string   `json:"idempotency_key"`
-	ExpectedGeneration   string   `json:"expected_generation"`
-	Payload              string   `json:"payload"`
-	Image                string   `json:"image"`
-	Secrets              []string `json:"secrets"`
+	Grants               []string         `json:"grants"`
+	AuthorityUnavailable bool             `json:"authority_unavailable"`
+	ApprovalsRevoked     bool             `json:"approvals_revoked"`
+	ProjectID            string           `json:"project_id"`
+	InstallationID       string           `json:"installation_id"`
+	Route                string           `json:"route"`
+	IdempotencyKey       string           `json:"idempotency_key"`
+	ExpectedGeneration   string           `json:"expected_generation"`
+	Payload              string           `json:"payload"`
+	Purpose              string           `json:"purpose"`
+	Image                starportImage    `json:"image"`
+	Secrets              []starportSecret `json:"secrets"`
 	starportAnswer
 }
 
@@ -65,19 +96,69 @@ type starportAnswer struct {
 	CurrentGeneration string `json:"current_generation"`
 }
 
-// starportRoute is what an operator configured for a slot, or Pylon's route.
+type starportListener struct {
+	Scope    string `json:"scope"`
+	Address  string `json:"address"`
+	Protocol string `json:"protocol"`
+	Port     int    `json:"port"`
+}
+
+type starportAccess struct {
+	Mode           string `json:"mode"`
+	PolicyRef      string `json:"policy_ref"`
+	RequiredRoleID string `json:"required_role_id"`
+}
+
+// starportSlot is what an operator configured for an ingress slot.
+type starportSlot struct {
+	ProjectID      string           `json:"project_id"`
+	InstallationID string           `json:"installation_id"`
+	EndpointSource string           `json:"endpoint_source"`
+	RouteID        string           `json:"pylon_route_id"`
+	EndpointID     string           `json:"pylon_endpoint_id"`
+	Host           string           `json:"host"`
+	Listener       starportListener `json:"listener"`
+	Access         starportAccess   `json:"access"`
+}
+
+// starportRoute is the operator's route in Pylon.
 type starportRoute struct {
-	ProjectID            string `json:"project_id"`
-	InstallationID       string `json:"installation_id"`
-	EndpointSource       string `json:"endpoint_source"`
-	RouteID              string `json:"pylon_route_id"`
-	EndpointID           string `json:"pylon_endpoint_id"`
-	Host                 string `json:"host"`
-	Revision             string `json:"revision"`
-	AccessMode           string `json:"access_mode"`
-	ForwardAuthorization bool   `json:"forward_authorization"`
-	PreserveHost         bool   `json:"preserve_host"`
-	Upstream             string `json:"upstream"`
+	ProjectID            string           `json:"project_id"`
+	RouteID              string           `json:"pylon_route_id"`
+	EndpointID           string           `json:"pylon_endpoint_id"`
+	Host                 string           `json:"host"`
+	Revision             int64            `json:"revision,string"`
+	State                string           `json:"state"`
+	Listener             starportListener `json:"listener"`
+	Access               starportAccess   `json:"access"`
+	ForwardAuthorization bool             `json:"forward_authorization"`
+	PreserveHost         bool             `json:"preserve_host"`
+}
+
+// starportEndpoint is Starport's own endpoint in Pylon.
+type starportEndpoint struct {
+	EndpointID     string `json:"pylon_endpoint_id"`
+	ProjectID      string `json:"project_id"`
+	Source         string `json:"source"`
+	InstallationID string `json:"installation_id"`
+	Revision       int64  `json:"revision,string"`
+	Disabled       bool   `json:"disabled"`
+	Hop            string `json:"hop"`
+}
+
+type starportReadback struct {
+	ID     string          `json:"id"`
+	Intent json.RawMessage `json:"intent"`
+	Slot   struct {
+		Listener *starportListener `json:"listener"`
+		Access   *starportAccess   `json:"access"`
+	} `json:"slot"`
+	Route            *starportRoute    `json:"route"`
+	Endpoint         *starportEndpoint `json:"endpoint"`
+	PylonUnavailable bool              `json:"pylon_unavailable"`
+	Binding          json.RawMessage   `json:"binding"`
+	Error            string            `json:"error"`
+	Status           int               `json:"status"`
 }
 
 type starportVectors struct {
@@ -94,8 +175,8 @@ type starportVectors struct {
 		Body   json.RawMessage `json:"body"`
 	} `json:"errors"`
 	Approved struct {
-		Images  []string `json:"images"`
-		Secrets []string `json:"secrets"`
+		NetworkRef string             `json:"network_ref"`
+		Jobs       []starportApproval `json:"jobs"`
 	} `json:"approved"`
 	CallSequences []struct {
 		ID    string         `json:"id"`
@@ -103,6 +184,8 @@ type starportVectors struct {
 	} `json:"call_sequences"`
 	Migrations []struct {
 		ID       string          `json:"id"`
+		Kind     string          `json:"kind"`
+		Approval string          `json:"approval"`
 		Rollout  json.RawMessage `json:"rollout"`
 		Recorded *struct {
 			Migration json.RawMessage `json:"migration"`
@@ -124,16 +207,45 @@ type starportVectors struct {
 		Access string `json:"access"`
 		Action string `json:"action"`
 	} `json:"secret_recovery"`
-	IngressSlot      starportRoute `json:"ingress_slot"`
-	IngressReadbacks []struct {
-		ID               string          `json:"id"`
-		Intent           json.RawMessage `json:"intent"`
-		Route            *starportRoute  `json:"route"`
-		PylonUnavailable bool            `json:"pylon_unavailable"`
-		Binding          json.RawMessage `json:"binding"`
-		Error            string          `json:"error"`
-		Status           int             `json:"status"`
-	} `json:"ingress_readbacks"`
+	IngressSlot      starportSlot       `json:"ingress_slot"`
+	IngressReadbacks []starportReadback `json:"ingress_readbacks"`
+	IngressSwitches  []struct {
+		ID      string `json:"id"`
+		Changes []struct {
+			AfterCall   int             `json:"after_call"`
+			Route       json.RawMessage `json:"route"`
+			Endpoint    json.RawMessage `json:"endpoint"`
+			Unavailable bool            `json:"unavailable"`
+		} `json:"changes"`
+		Calls []string `json:"calls"`
+		State string   `json:"state"`
+		Error string   `json:"error"`
+	} `json:"ingress_switches"`
+	Credentials struct {
+		Database struct {
+			RoleName string `json:"role_name"`
+			RefID    string `json:"credential_ref_id"`
+			starportCredential
+		} `json:"database"`
+		Cases []struct {
+			ID      string           `json:"id"`
+			Base    string           `json:"base"`
+			Changes []starportChange `json:"changes"`
+			// Target is what the revision of a rollback has.
+			Target                  json.RawMessage    `json:"target"`
+			BackupCredentialVersion string             `json:"backup_credential_version"`
+			SecretMissing           bool               `json:"secret_missing"`
+			Status                  int                `json:"status"`
+			Error                   string             `json:"error"`
+			Field                   string             `json:"field"`
+			After                   starportCredential `json:"after"`
+			Serves                  *bool              `json:"serves"`
+			Operation               struct {
+				State string `json:"state"`
+				Error string `json:"error"`
+			} `json:"operation"`
+		} `json:"cases"`
+	} `json:"credentials"`
 	PinWrites []struct {
 		ID      string            `json:"id"`
 		Running map[string]string `json:"running"`
@@ -158,7 +270,8 @@ func loadStarportVectors(t *testing.T) starportVectors {
 		t.Fatal(err)
 	}
 	if len(v.Messages) == 0 || len(v.Requests) == 0 || len(v.Refusals) == 0 || len(v.RefusedBodies) == 0 || len(v.Errors) == 0 ||
-		len(v.CallSequences) == 0 || len(v.Migrations) == 0 || len(v.SecretRecovery) == 0 || len(v.IngressReadbacks) == 0 || len(v.PinWrites) == 0 {
+		len(v.CallSequences) == 0 || len(v.Migrations) == 0 || len(v.SecretRecovery) == 0 || len(v.IngressReadbacks) == 0 || len(v.PinWrites) == 0 ||
+		len(v.IngressSwitches) == 0 || len(v.Credentials.Cases) == 0 || len(v.Approved.Jobs) == 0 {
 		t.Fatal("missing vectors")
 	}
 	return v
@@ -178,6 +291,7 @@ var starportStatus = map[starportv1.StarportErrorCode]int{
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROLLBACK_BLOCKED:          409,
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_SINGLE_WRITER_CONFLICT:    409,
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN: 409,
+	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED:  409,
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_EXPOSURE_UNSUPPORTED:      422,
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH:   422,
 	starportv1.StarportErrorCode_STARPORT_ERROR_CODE_MIGRATION_NOT_AUTOMATIC:   422,
@@ -385,6 +499,9 @@ func TestStarportMessages(t *testing.T) {
 				if r.UninstallRequested != (v.ID != "installation") || (r.UninstalledAt != nil) != (v.ID == "installation-uninstalled") {
 					t.Errorf("uninstall intent %v, done %v", r.UninstallRequested, r.UninstalledAt)
 				}
+				if (r.UninstalledAt != nil) != (r.LifecycleState == starportv1.InstallationLifecycleState_INSTALLATION_LIFECYCLE_STATE_UNINSTALLED) {
+					t.Errorf("uninstalled_at %v in state %s", r.UninstalledAt, r.LifecycleState)
+				}
 			case *starportv1.ReleaseRevision:
 				// The revision is the release of the request with its defaults.
 				for _, req := range loadStarportVectors(t).Requests {
@@ -503,17 +620,20 @@ func starportPatch(t *testing.T, node any, path []any, value json.RawMessage) an
 }
 
 // starportPatched is the changed base request.
-func starportPatched(t *testing.T, vectors starportVectors, r starportRefusal) (string, []byte) {
+func starportPatched(t *testing.T, vectors starportVectors, base string, changes ...starportChange) (string, []byte) {
 	t.Helper()
-	i := slices.IndexFunc(vectors.Requests, func(v starportRequest) bool { return v.ID == r.Base && v.Status == 202 })
+	i := slices.IndexFunc(vectors.Requests, func(v starportRequest) bool { return v.ID == base && v.Status == 202 })
 	if i < 0 {
-		t.Fatalf("no accepted request %s", r.Base)
+		t.Fatalf("no accepted request %s", base)
 	}
 	var body any
 	if err := json.Unmarshal(vectors.Requests[i].Body, &body); err != nil {
 		t.Fatal(err)
 	}
-	raw, err := json.Marshal(starportPatch(t, body, r.Path, r.Value))
+	for _, c := range changes {
+		body = starportPatch(t, body, c.Path, c.Value)
+	}
+	raw, err := json.Marshal(body)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -524,7 +644,7 @@ func TestStarportRefusals(t *testing.T) {
 	vectors := loadStarportVectors(t)
 	for _, v := range vectors.Refusals {
 		t.Run(v.ID, func(t *testing.T) {
-			typ, raw := starportPatched(t, vectors, v)
+			typ, raw := starportPatched(t, vectors, v.Base, v.starportChange)
 			c := starportRefused(t, decodeStrict(t, typ, raw))
 			if c.code.String() != v.Error || starportStatus[c.code] != v.Status || c.field != v.Field {
 				t.Errorf("%s (%d) for %q, want %s (%d) for %q", c.code, starportStatus[c.code], c.field, v.Error, v.Status, v.Field)
@@ -540,7 +660,7 @@ func TestStarportRefusedBodies(t *testing.T) {
 	vectors := loadStarportVectors(t)
 	for _, v := range vectors.RefusedBodies {
 		t.Run(v.ID, func(t *testing.T) {
-			typ, raw := starportPatched(t, vectors, v)
+			typ, raw := starportPatched(t, vectors, v.Base, v.starportChange)
 			mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(typ))
 			if err != nil {
 				t.Fatal(err)
@@ -585,7 +705,8 @@ func TestStarportErrors(t *testing.T) {
 }
 
 // TestStarportCallSequences runs the calls against a small model of the order of
-// checks: access, then the key, then the generation.
+// checks: access and approvals, then the key, then whether the installation is
+// uninstalled, then the generation.
 func TestStarportCallSequences(t *testing.T) {
 	vectors := loadStarportVectors(t)
 	refuse := func(code starportv1.StarportErrorCode) starportAnswer {
@@ -597,7 +718,7 @@ func TestStarportCallSequences(t *testing.T) {
 				request string
 				answer  starportAnswer
 			}
-			generation := 1
+			generation, uninstalled := 1, false
 			keys := map[string]stored{}
 			call := func(c starportCall) starportAnswer {
 				if c.AuthorityUnavailable {
@@ -620,24 +741,39 @@ func TestStarportCallSequences(t *testing.T) {
 				if !has(allowed...) {
 					return denied
 				}
-				if c.Route == "/jobs" {
-					if !slices.Contains(vectors.Approved.Images, c.Image) {
-						denied.Field = "job.image"
+				if c.Purpose != "" {
+					field := map[string]string{"/jobs": "job", "/rollouts": "release.pre_switch_job"}[c.Route]
+					if field == "" || (c.Route == "/rollouts") != (c.Purpose == "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION") {
+						t.Fatalf("%s with %s", c.Route, c.Purpose)
+					}
+					i := slices.IndexFunc(vectors.Approved.Jobs, func(a starportApproval) bool {
+						return !c.ApprovalsRevoked && a.Purpose == c.Purpose && a.Image == c.Image
+					})
+					if i < 0 {
+						denied.Field = field + ".image"
+						return denied
+					}
+					approval := vectors.Approved.Jobs[i]
+					if approval.NetworkRef != vectors.Approved.NetworkRef {
+						denied.Field = field
 						return denied
 					}
 					for i, s := range c.Secrets {
-						if !slices.Contains(vectors.Approved.Secrets, s) {
-							denied.Field = fmt.Sprintf("job.secret_files[%d]", i)
+						if !slices.Contains(approval.Secrets, s) {
+							denied.Field = fmt.Sprintf("%s.secret_files[%d]", field, i)
 							return denied
 						}
 					}
 				}
-				request := fmt.Sprint(c.ExpectedGeneration, c.Payload, c.Image, c.Secrets)
+				request := fmt.Sprint(c.ExpectedGeneration, c.Payload, c.Purpose, c.Image, c.Secrets)
 				if s, ok := keys[c.Route+" "+c.IdempotencyKey]; ok {
 					if s.request != request {
 						return refuse(starportv1.StarportErrorCode_STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT)
 					}
 					return s.answer
+				}
+				if uninstalled {
+					return refuse(starportv1.StarportErrorCode_STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED)
 				}
 				if c.ExpectedGeneration != strconv.Itoa(generation) {
 					stale := refuse(starportv1.StarportErrorCode_STARPORT_ERROR_CODE_STALE_GENERATION)
@@ -647,6 +783,7 @@ func TestStarportCallSequences(t *testing.T) {
 				if c.Route != "/jobs" && c.Route != "/database/backups" {
 					generation++
 				}
+				uninstalled = c.Route == "/uninstall"
 				answer := starportAnswer{Status: 202, OperationID: fmt.Sprintf("spo_%d", len(keys)+1), Generation: strconv.Itoa(generation)}
 				keys[c.Route+" "+c.IdempotencyKey] = stored{request, answer}
 				return answer
@@ -660,15 +797,21 @@ func TestStarportCallSequences(t *testing.T) {
 	}
 }
 
-// TestStarportMigrations checks that a migration runs at most once for its
-// binding and that an unknown outcome blocks the switch.
+// TestStarportMigrations checks that only a deploy or rollout runs a migration, at
+// most once for its binding and only while it is approved, and that an unknown
+// outcome blocks the switch.
 func TestStarportMigrations(t *testing.T) {
 	const typ = "workfort.starport.v1.MigrationBinding"
 	for _, v := range loadStarportVectors(t).Migrations {
 		t.Run(v.ID, func(t *testing.T) {
 			rollout := decodeStrict(t, typ, v.Rollout)
 			action, code := "run", ""
-			if v.Recorded != nil && proto.Equal(decodeStrict(t, typ, v.Recorded.Migration), rollout) {
+			if _, ok := starportv1.OperationKind_value[v.Kind]; !ok {
+				t.Fatalf("kind %q", v.Kind)
+			}
+			if v.Kind != "OPERATION_KIND_DEPLOY" && v.Kind != "OPERATION_KIND_ROLLOUT" {
+				action = "switch"
+			} else if v.Recorded != nil && proto.Equal(decodeStrict(t, typ, v.Recorded.Migration), rollout) {
 				switch starportv1.OneShotJobState(starportv1.OneShotJobState_value[v.Recorded.State]) {
 				case starportv1.OneShotJobState_ONE_SHOT_JOB_STATE_PENDING, starportv1.OneShotJobState_ONE_SHOT_JOB_STATE_RUNNING:
 					action = "wait"
@@ -678,6 +821,16 @@ func TestStarportMigrations(t *testing.T) {
 					action, code = "fail", starportv1.StarportErrorCode_STARPORT_ERROR_CODE_JOB_FAILED.String()
 				default:
 					action, code = "block", starportv1.StarportErrorCode_STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN.String()
+				}
+			} else {
+				switch v.Approval {
+				case "approved":
+				case "revoked":
+					action, code = "fail", starportv1.StarportErrorCode_STARPORT_ERROR_CODE_PERMISSION_DENIED.String()
+				case "unavailable":
+					action, code = "block", starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE.String()
+				default:
+					t.Fatalf("approval %q", v.Approval)
 				}
 			}
 			if action != v.Action || code != v.Error {
@@ -704,31 +857,60 @@ func TestStarportSecretRecovery(t *testing.T) {
 	}
 }
 
-// TestStarportIngressReadbacks compares the route with the slot and the intent.
+// starportFound is what a readback shows. ok needs all of it to be as the slot and
+// the intent require.
+type starportFound struct {
+	ok, forwards, preserves, protected, listener, access bool
+}
+
+func starportCompare(slot starportSlot, in *starportv1.IngressIntent, r starportRoute, e starportEndpoint) starportFound {
+	f := starportFound{
+		forwards:  r.ForwardAuthorization,
+		preserves: r.PreserveHost,
+		protected: e.Hop == "https_verified" || e.Hop == "loopback",
+		// Private is what the listener is, not what the access mode says.
+		listener: r.Listener == slot.Listener && (r.Listener.Scope == "BIND_SCOPE_LOOPBACK" || r.Listener.Scope == "BIND_SCOPE_PRIVATE"),
+		access:   r.Access == slot.Access && (r.Access.Mode == "ROUTE_ACCESS_MODE_OPEN") == in.AppNativeAuth,
+	}
+	same := r.ProjectID == slot.ProjectID && r.RouteID == slot.RouteID && r.EndpointID == slot.EndpointID && r.Host == slot.Host &&
+		e.EndpointID == slot.EndpointID && e.ProjectID == slot.ProjectID && e.Source == slot.EndpointSource && e.InstallationID == slot.InstallationID
+	f.ok = same && r.State == "ROUTE_STATE_ACTIVE" && !e.Disabled && f.listener && f.access &&
+		f.forwards == in.ForwardAuthorization && (f.preserves || !in.PreserveHost) &&
+		(f.protected || !in.RequireProtectedUpstreamHop && !in.ForwardAuthorization)
+	return f
+}
+
+// TestStarportIngressReadbacks compares the route and the endpoint with the slot
+// and the intent.
 func TestStarportIngressReadbacks(t *testing.T) {
 	vectors := loadStarportVectors(t)
-	slot := vectors.IngressSlot
 	for _, v := range vectors.IngressReadbacks {
 		t.Run(v.ID, func(t *testing.T) {
+			slot := vectors.IngressSlot
+			if v.Slot.Listener != nil {
+				slot.Listener = *v.Slot.Listener
+			}
+			if v.Slot.Access != nil {
+				slot.Access = *v.Slot.Access
+			}
 			in := decodeStrict(t, "workfort.starport.v1.IngressIntent", v.Intent).(*starportv1.IngressIntent)
 			b := decodeStrict(t, "workfort.starport.v1.IngressBinding", v.Binding).(*starportv1.IngressBinding)
-			if v.PylonUnavailable != (v.Route == nil) {
-				t.Fatal("either a route or no Pylon")
+			if v.PylonUnavailable != (v.Route == nil) || (v.Route == nil) != (v.Endpoint == nil) {
+				t.Fatal("either a route and an endpoint or no Pylon")
 			}
 			state, code := starportv1.IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
-			var forwards, preserves, protected bool
-			if r := v.Route; r != nil {
-				forwards, preserves = r.ForwardAuthorization, r.PreserveHost
-				protected = r.Upstream == "https_verified" || r.Upstream == "loopback"
-				same := r.ProjectID == slot.ProjectID && r.InstallationID == slot.InstallationID && r.EndpointSource == slot.EndpointSource &&
-					r.RouteID == slot.RouteID && r.EndpointID == slot.EndpointID && r.Host == slot.Host
+			var found starportFound
+			if v.Route != nil {
+				found = starportCompare(slot, in, *v.Route, *v.Endpoint)
 				state, code = starportv1.IngressBindingState_INGRESS_BINDING_STATE_MISMATCH, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH
-				if same && (r.AccessMode == "open") == in.AppNativeAuth && forwards == in.ForwardAuthorization && (preserves || !in.PreserveHost) &&
-					(protected || !in.RequireProtectedUpstreamHop && !in.ForwardAuthorization) {
+				if found.ok {
 					state, code = starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND, 0
 				}
-				if strconv.FormatInt(b.PylonRouteRevision, 10) != r.Revision {
-					t.Errorf("route revision %d", b.PylonRouteRevision)
+				if b.PylonRouteRevision != v.Route.Revision || b.PylonEndpointRevision != v.Endpoint.Revision {
+					t.Errorf("route revision %d, endpoint revision %d", b.PylonRouteRevision, b.PylonEndpointRevision)
+				}
+				if v.Route.Revision == v.Endpoint.Revision {
+					t.Error("the same revision doesn't show which one is meant")
 				}
 			}
 			want := ""
@@ -738,8 +920,9 @@ func TestStarportIngressReadbacks(t *testing.T) {
 			if b.State != state || v.Error != want || v.Status != starportStatus[code] {
 				t.Errorf("%s %s (%d), want %s %s", b.State, v.Error, v.Status, state, want)
 			}
-			if got := []bool{b.ForwardAuthorizationVerified, b.PreserveHostVerified, b.ProtectedHopVerified}; !slices.Equal(got, []bool{forwards, preserves, protected}) {
-				t.Errorf("verified %v", got)
+			got := []bool{b.ForwardAuthorizationVerified, b.PreserveHostVerified, b.ProtectedHopVerified, b.PrivateListenerVerified, b.AccessPolicyVerified}
+			if verified := []bool{found.forwards, found.preserves, found.protected, found.listener, found.access}; !slices.Equal(got, verified) {
+				t.Errorf("verified %v, want %v", got, verified)
 			}
 			if (b.RevisionId != "") != (state == starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND) {
 				t.Errorf("traffic goes to %q in state %s", b.RevisionId, b.State)
@@ -747,6 +930,188 @@ func TestStarportIngressReadbacks(t *testing.T) {
 			// What is reported is the operator's route, never a substituted one.
 			if b.PylonRouteId != slot.RouteID || b.PylonEndpointId != slot.EndpointID || b.Host != slot.Host {
 				t.Errorf("binding names %s, %s, %s", b.PylonRouteId, b.PylonEndpointId, b.Host)
+			}
+		})
+	}
+}
+
+// TestStarportIngressSwitches moves traffic in a small model of Pylon, which
+// compares only the endpoint's revision and doesn't notice a changed route.
+func TestStarportIngressSwitches(t *testing.T) {
+	vectors := loadStarportVectors(t)
+	i := slices.IndexFunc(vectors.IngressReadbacks, func(v starportReadback) bool { return v.ID == "bound" })
+	bound := vectors.IngressReadbacks[i]
+	in := decodeStrict(t, "workfort.starport.v1.IngressIntent", bound.Intent).(*starportv1.IngressIntent)
+	for _, v := range vectors.IngressSwitches {
+		t.Run(v.ID, func(t *testing.T) {
+			route, endpoint, unavailable := *bound.Route, *bound.Endpoint, false
+			var calls []string
+			// call makes one call to Pylon; then others may change something.
+			call := func(name string, answer func() string) bool {
+				if unavailable {
+					calls = append(calls, name+" -> unavailable")
+					return false
+				}
+				calls = append(calls, name+" -> "+answer())
+				for _, c := range v.Changes {
+					if c.AfterCall != len(calls) {
+						continue
+					}
+					unavailable = c.Unavailable
+					if c.Route != nil {
+						if err := json.Unmarshal(c.Route, &route); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if c.Endpoint != nil {
+						if err := json.Unmarshal(c.Endpoint, &endpoint); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				return true
+			}
+			// read reads both, one after the other.
+			read := func() (r starportRoute, e starportEndpoint, ok bool) {
+				ok = call("GET route", func() string { r = route; return strconv.FormatInt(r.Revision, 10) }) &&
+					call("GET endpoint", func() string { e = endpoint; return strconv.FormatInt(e.Revision, 10) })
+				return r, e, ok
+			}
+			patch := func(base int64) (done, ok bool) {
+				ok = call(fmt.Sprintf("PATCH endpoint base_revision %d", base), func() string {
+					if base != endpoint.Revision {
+						return "stale_revision"
+					}
+					endpoint.Revision++
+					done = true
+					return strconv.FormatInt(endpoint.Revision, 10)
+				})
+				return done, ok
+			}
+			run := func() (starportv1.IngressBindingState, starportv1.StarportErrorCode) {
+				const (
+					gone     = starportv1.IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE
+					mismatch = starportv1.IngressBindingState_INGRESS_BINDING_STATE_MISMATCH
+				)
+				for range 3 {
+					r, e, ok := read()
+					if !ok {
+						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
+					}
+					if !starportCompare(vectors.IngressSlot, in, r, e).ok {
+						return mismatch, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH
+					}
+					done, ok := patch(e.Revision)
+					if !ok {
+						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
+					}
+					if !done {
+						continue
+					}
+					if r, e, ok = read(); !ok {
+						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
+					}
+					if !starportCompare(vectors.IngressSlot, in, r, e).ok {
+						patch(e.Revision)
+						return mismatch, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH
+					}
+					return starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND, 0
+				}
+				t.Fatal("always stale")
+				return 0, 0
+			}
+			state, code := run()
+			want := ""
+			if code != 0 {
+				want = code.String()
+			}
+			if !slices.Equal(calls, v.Calls) || state.String() != v.State || want != v.Error {
+				t.Errorf("\n got %q %s %s\nwant %q %s %s", calls, state, want, v.Calls, v.State, v.Error)
+			}
+		})
+	}
+}
+
+// TestStarportCredentials checks that only a rotation changes the credential of a
+// database, and that a retired version never comes back.
+func TestStarportCredentials(t *testing.T) {
+	vectors := loadStarportVectors(t)
+	db := vectors.Credentials.Database
+	for _, v := range vectors.Credentials.Cases {
+		t.Run(v.ID, func(t *testing.T) {
+			typ, raw := starportPatched(t, vectors, v.Base, v.Changes...)
+			m := decodeStrict(t, typ, raw)
+			c := starportRefused(t, m)
+			if c.code != 0 {
+				t.Fatalf("refused without the database: %s for %s", c.code, c.field)
+			}
+			after, serves := db.starportCredential, true
+			opState, opError := "", ""
+			files := func(list []*starportv1.SecretFileRef, field string) {
+				for i, f := range list {
+					c.need(f.RefId != db.RefID || f.Version == db.Version, fmt.Sprintf("%s[%d].version", field, i))
+				}
+			}
+			switch r := m.(type) {
+			case *starportv1.RolloutRequest:
+				if d := r.Release.Database; d != nil {
+					c.need(d.RoleName == db.RoleName, "release.database.role_name")
+					c.need(d.CredentialRefId == db.RefID, "release.database.credential_ref_id")
+					c.need(d.CredentialVersion == db.Version, "release.database.credential_version")
+				}
+				for i, m := range r.Release.Components {
+					files(m.SecretFiles, fmt.Sprintf("release.components[%d].secret_files", i))
+				}
+				files(r.Release.PreSwitchJob.GetSecretFiles(), "release.pre_switch_job.secret_files")
+			case *starportv1.RunOneShotJobRequest:
+				files(r.Job.SecretFiles, "job.secret_files")
+			case *starportv1.RollbackRequest:
+				var target struct {
+					RoleName string `json:"role_name"`
+					RefID    string `json:"credential_ref_id"`
+					Version  string `json:"credential_version"`
+					Files    []struct {
+						RefID   string `json:"ref_id"`
+						Version string `json:"version"`
+					} `json:"secret_files"`
+				}
+				if err := json.Unmarshal(v.Target, &target); err != nil {
+					t.Fatal(err)
+				}
+				blocked := target.RefID != "" && (target.RoleName != db.RoleName || target.RefID != db.RefID || target.Version != db.Version)
+				for _, f := range target.Files {
+					blocked = blocked || f.RefID == db.RefID && f.Version != db.Version
+				}
+				if blocked {
+					c.code = starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROLLBACK_BLOCKED
+				}
+			case *starportv1.RotateDatabaseCredentialsRequest:
+				c.need(r.CredentialVersion != db.Version && !slices.Contains(db.Retired, r.CredentialVersion), "credential_version")
+				if c.code == 0 {
+					after = starportCredential{Version: r.CredentialVersion, Retired: append(slices.Clone(db.Retired), db.Version)}
+				}
+			case *starportv1.RestoreDatabaseRequest:
+				if v.BackupCredentialVersion == "" || v.BackupCredentialVersion == db.Version || v.Serves == nil {
+					t.Fatal("the backup doesn't have another password")
+				}
+				if v.SecretMissing {
+					serves, opState, opError = false, "OPERATION_STATE_BLOCKED", "STARPORT_ERROR_CODE_SECRETS_MISSING"
+				}
+			default:
+				t.Fatalf("no rules for %T", m)
+			}
+			status, code := 202, ""
+			if c.code != 0 {
+				status, code = starportStatus[c.code], c.code.String()
+			}
+			if status != v.Status || code != v.Error || c.field != v.Field {
+				t.Errorf("%s (%d) for %q, want %s (%d) for %q", code, status, c.field, v.Error, v.Status, v.Field)
+			}
+			if !reflect.DeepEqual(after, v.After) {
+				t.Errorf("credential %+v, want %+v", after, v.After)
+			}
+			if v.Serves != nil && *v.Serves != serves || v.Operation.State != opState || v.Operation.Error != opError {
+				t.Errorf("serves %v, operation %s %s", serves, opState, opError)
 			}
 		})
 	}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Starport's API. See proto/workfort/starport/v1/starport.proto. `messages` are answers. `requests` are bodies with the route, the permission and the status if nothing else is wrong; `error` is the StarportErrorCode and `field` the StarportError.field of a refusal. `refusals` are the request `base` with the member at `path` set to `value`, or removed if there is none. `refused_bodies` are the same with a field or enum value that Starport doesn't know: a reader that ignores those would accept them. `errors` has each StarportErrorCode with its HTTP status; without one it is only in Operation.error or OneShotJobRun.error. `call_sequences` are calls in order by one caller, each sequence on a fresh project prj_1 with installation spi_1 at generation 1 and no operation running: `grants` are the caller's at that moment, `payload` stands for the rest of the body, `approved` lists what jobs may use, and each accepted call has ended before the next. `migrations` say what Starport does with a rollout after it has looked up the recorded run. `secret_recovery` says what it does when secret files are gone. `ingress_readbacks` compare an intent and the operator's `ingress_slot` with the route read from Pylon; `error` and `status` are those of a rollout. `pin_writes` are changes of Factory pins in order during a rollout; an empty digest deletes the pin. All values are made up.",
+  "description": "Contract vectors for Starport's API. See proto/workfort/starport/v1/starport.proto. `messages` are answers. `requests` are bodies with the route, the permission and the status if nothing else is wrong; `error` is the StarportErrorCode and `field` the StarportError.field of a refusal. `refusals` are the request `base` with the member at `path` set to `value`, or removed if there is none. `refused_bodies` are the same with a field or enum value that Starport doesn't know: a reader that ignores those would accept them. `errors` has each StarportErrorCode with its HTTP status; without one it is only in Operation.error or OneShotJobRun.error. `call_sequences` are calls in order by one caller, each sequence on a fresh project prj_1 with installation spi_1 at generation 1 and no operation running: `grants` are the caller's at that moment, `payload` stands for the rest of the body, `purpose`, `image` and `secrets` are those of the job or of the pre_switch_job, `approved` has the installation's network and what an operator approved for its jobs, `approvals_revoked` means that all of that was withdrawn, and each accepted call has ended before the next. `migrations` say what Starport does before traffic moves in an operation of `kind`, to a revision with a pre_switch_job, after it has looked up the recorded run and checked the approval: `block` waits with `error`, `switch` goes on without a run. `secret_recovery` says what it does when secret files are gone. `ingress_readbacks` compare an intent and the operator's `ingress_slot`, with the members of `slot` in place of its own, with the route and the endpoint read from Pylon; `hop` is how Pylon reaches the endpoint; `error` and `status` are those of a rollout. `ingress_switches` are the calls to Pylon, in order and with the revision in the answer, that move the traffic of the slot; they start from the route and the endpoint of the readback `bound`, and `changes` are what others do after that many calls. `credentials` are requests on an installation whose database is `database`: `base` with `changes` as in `refusals`, `target` is what the revision of a rollback has, `after` is the database's credential when the operation has ended or waits, and what the job runs is approved. `pin_writes` are changes of Factory pins in order during a rollout; an empty digest deletes the pin. All values are made up.",
   "messages": [
     {
       "id": "installation",
@@ -31,6 +31,7 @@
           "resources": { "cores": 2, "memory_mib": 2048 },
           "private_port": 5432,
           "role_name": "app",
+          "credential_ref_id": "sec_db",
           "credential_version": "ver_1",
           "backup_policy": { "interval_hours": 24, "keep_count": 7 },
           "retention_policy": "DATABASE_RETENTION_POLICY_RETAIN",
@@ -47,9 +48,12 @@
             "pylon_endpoint_id": "ep_1",
             "host": "wiki.example.com",
             "pylon_route_revision": "4",
+            "pylon_endpoint_revision": "9",
             "forward_authorization_verified": true,
             "preserve_host_verified": true,
             "protected_hop_verified": true,
+            "private_listener_verified": true,
+            "access_policy_verified": true,
             "verified_at": "2026-12-28T03:00:00Z",
             "revision_id": "spr_2"
           }
@@ -89,6 +93,7 @@
           "resources": { "cores": 2, "memory_mib": 2048 },
           "private_port": 5432,
           "role_name": "app",
+          "credential_ref_id": "sec_db",
           "credential_version": "ver_1",
           "backup_policy": { "interval_hours": 24, "keep_count": 7 },
           "retention_policy": "DATABASE_RETENTION_POLICY_RETAIN",
@@ -103,14 +108,14 @@
     },
     {
       "id": "installation-uninstalled",
-      "title": "The database keeps its identity and drive",
+      "title": "Final. The database keeps its identity and drive",
       "type": "workfort.starport.v1.Installation",
       "body": {
         "installation_id": "spi_1",
         "project_id": "prj_1",
         "slug": "wiki",
         "display_name": "Wiki",
-        "lifecycle_state": "INSTALLATION_LIFECYCLE_STATE_UNINSTALLING",
+        "lifecycle_state": "INSTALLATION_LIFECYCLE_STATE_UNINSTALLED",
         "desired_state": "INSTALLATION_DESIRED_STATE_STOPPED",
         "generation": "3",
         "active_revision_id": "spr_2",
@@ -129,6 +134,7 @@
           "resources": { "cores": 2, "memory_mib": 2048 },
           "private_port": 5432,
           "role_name": "app",
+          "credential_ref_id": "sec_db",
           "credential_version": "ver_1",
           "backup_policy": { "interval_hours": 24, "keep_count": 7 },
           "retention_policy": "DATABASE_RETENTION_POLICY_RETAIN",
@@ -173,6 +179,7 @@
               "resources": { "cores": 2, "memory_mib": 2048 },
               "private_port": 5432,
               "role_name": "app",
+              "credential_ref_id": "sec_db",
               "credential_version": "ver_1",
               "backup_policy": { "interval_hours": 24, "keep_count": 7 },
               "retention_policy": "DATABASE_RETENTION_POLICY_RETAIN",
@@ -189,9 +196,12 @@
                 "pylon_endpoint_id": "ep_1",
                 "host": "wiki.example.com",
                 "pylon_route_revision": "4",
+                "pylon_endpoint_revision": "9",
                 "forward_authorization_verified": true,
                 "preserve_host_verified": true,
                 "protected_hop_verified": true,
+                "private_listener_verified": true,
+                "access_policy_verified": true,
                 "verified_at": "2026-12-28T03:00:00Z",
                 "revision_id": "spr_2"
               }
@@ -434,6 +444,7 @@
           "resources": { "cores": 2, "memory_mib": 2048 },
           "private_port": 5432,
           "role_name": "app",
+          "credential_ref_id": "sec_db",
           "credential_version": "ver_1",
           "backup_policy": { "interval_hours": 24, "keep_count": 7 },
           "retention_policy": "DATABASE_RETENTION_POLICY_RETAIN",
@@ -450,9 +461,12 @@
             "pylon_endpoint_id": "ep_1",
             "host": "wiki.example.com",
             "pylon_route_revision": "4",
+            "pylon_endpoint_revision": "9",
             "forward_authorization_verified": true,
             "preserve_host_verified": true,
             "protected_hop_verified": true,
+            "private_listener_verified": true,
+            "access_policy_verified": true,
             "verified_at": "2026-12-28T03:00:00Z",
             "revision_id": "spr_2"
           }
@@ -1604,8 +1618,8 @@
         "field": "release.components[0].image.digest"
       }
     },
-    { "status": 401, "body": {"code": "STARPORT_ERROR_CODE_UNAUTHENTICATED", "message": "Sign in first."} },
-    { "status": 403, "body": {"code": "STARPORT_ERROR_CODE_PERMISSION_DENIED", "message": "This needs starport:run_job."} },
+    { "status": 401, "body": { "code": "STARPORT_ERROR_CODE_UNAUTHENTICATED", "message": "Sign in first." } },
+    { "status": 403, "body": { "code": "STARPORT_ERROR_CODE_PERMISSION_DENIED", "message": "This needs starport:run_job." } },
     {
       "status": 403,
       "body": {
@@ -1614,8 +1628,16 @@
         "field": "job.image"
       }
     },
-    { "status": 404, "body": {"code": "STARPORT_ERROR_CODE_NOT_FOUND", "message": "Not found."} },
-    { "status": 409, "body": {"code": "STARPORT_ERROR_CODE_ALREADY_EXISTS", "message": "The slug is taken."} },
+    {
+      "status": 403,
+      "body": {
+        "code": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+        "message": "The image isn't approved for migrations of this installation.",
+        "field": "release.pre_switch_job.image"
+      }
+    },
+    { "status": 404, "body": { "code": "STARPORT_ERROR_CODE_NOT_FOUND", "message": "Not found." } },
+    { "status": 409, "body": { "code": "STARPORT_ERROR_CODE_ALREADY_EXISTS", "message": "The slug is taken." } },
     {
       "status": 409,
       "body": { "code": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT", "message": "This idempotency_key was used for another request." }
@@ -1624,13 +1646,14 @@
       "status": 409,
       "body": { "code": "STARPORT_ERROR_CODE_STALE_GENERATION", "message": "The installation has changed.", "current_generation": "3" }
     },
-    {
-      "status": 409,
-      "body": { "code": "STARPORT_ERROR_CODE_OPERATION_IN_PROGRESS", "message": "A rollout is running.", "operation_id": "spo_2" }
-    },
+    { "status": 409, "body": { "code": "STARPORT_ERROR_CODE_OPERATION_IN_PROGRESS", "message": "A rollout is running.", "operation_id": "spo_2" } },
     {
       "status": 409,
       "body": { "code": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED", "message": "The data was changed in a way that revision can't read." }
+    },
+    {
+      "status": 409,
+      "body": { "code": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED", "message": "The database password was changed since that revision." }
     },
     {
       "status": 409,
@@ -1640,28 +1663,51 @@
       "status": 409,
       "body": { "code": "STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN", "message": "The migration may have run.", "operation_id": "spo_2" }
     },
-    {
-      "status": 422,
-      "body": { "code": "STARPORT_ERROR_CODE_EXPOSURE_UNSUPPORTED", "message": "Publishing to the internet isn't supported." }
-    },
+    { "status": 422, "body": { "code": "STARPORT_ERROR_CODE_EXPOSURE_UNSUPPORTED", "message": "Publishing to the internet isn't supported." } },
     {
       "status": 422,
       "body": { "code": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH", "message": "The route isn't what the ingress slot requires." }
     },
     {
       "status": 422,
-      "body": {
-        "code": "STARPORT_ERROR_CODE_MIGRATION_NOT_AUTOMATIC",
-        "message": "Starport doesn't run a destructive migration by itself."
-      }
+      "body": { "code": "STARPORT_ERROR_CODE_MIGRATION_NOT_AUTOMATIC", "message": "Starport doesn't run a destructive migration by itself." }
     },
-    { "status": 500, "body": {"code": "STARPORT_ERROR_CODE_INTERNAL", "message": "Something went wrong."} },
-    { "status": 503, "body": {"code": "STARPORT_ERROR_CODE_UNAVAILABLE", "message": "Permissions can't be checked now."} },
-    { "body": {"code": "STARPORT_ERROR_CODE_COMPONENT_NOT_READY", "message": "api didn't become ready in time."} },
-    { "body": {"code": "STARPORT_ERROR_CODE_JOB_FAILED", "message": "The job failed."} },
-    { "body": {"code": "STARPORT_ERROR_CODE_SECRETS_MISSING", "message": "A secret version can't be resolved."} }
+    { "status": 500, "body": { "code": "STARPORT_ERROR_CODE_INTERNAL", "message": "Something went wrong." } },
+    { "status": 503, "body": { "code": "STARPORT_ERROR_CODE_UNAVAILABLE", "message": "Permissions can't be checked now." } },
+    { "status": 409, "body": { "code": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED", "message": "The installation was uninstalled." } },
+    { "body": { "code": "STARPORT_ERROR_CODE_COMPONENT_NOT_READY", "message": "api didn't become ready in time." } },
+    { "body": { "code": "STARPORT_ERROR_CODE_JOB_FAILED", "message": "The job failed." } },
+    { "body": { "code": "STARPORT_ERROR_CODE_SECRETS_MISSING", "message": "A secret version can't be resolved." } }
   ],
-  "approved": { "images": ["sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"], "secrets": ["sec_db"] },
+  "approved": {
+    "network_ref": "net_1",
+    "jobs": [
+      {
+        "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP",
+        "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+        "network_ref": "net_1",
+        "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }]
+      },
+      {
+        "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+        "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+        "network_ref": "net_1",
+        "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }]
+      },
+      {
+        "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+        "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" },
+        "network_ref": "net_2",
+        "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }]
+      },
+      {
+        "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_MAINTENANCE",
+        "image": { "factory_repository_id": "repo_tools", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+        "network_ref": "net_1",
+        "secrets": []
+      }
+    ]
+  },
   "call_sequences": [
     {
       "id": "lost-reply",
@@ -1906,11 +1952,12 @@
           "idempotency_key": "b",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "secrets": ["sec_db"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
           "status": 202,
           "operation_id": "spo_2",
-          "generation": "1"
+          "generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
         },
         {
           "grants": ["project:prj_1 starport:write"],
@@ -1947,10 +1994,11 @@
           "idempotency_key": "a",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "secrets": ["sec_db"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
           "status": 403,
-          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
         },
         {
           "grants": ["project:prj_1 starport:admin"],
@@ -1959,10 +2007,11 @@
           "idempotency_key": "a",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "secrets": ["sec_db"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
           "status": 403,
-          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
         },
         {
           "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
@@ -1971,11 +2020,12 @@
           "idempotency_key": "a",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-          "secrets": ["sec_db"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
           "field": "job.image",
           "status": 403,
-          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
         },
         {
           "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
@@ -1984,11 +2034,40 @@
           "idempotency_key": "a",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "secrets": ["sec_master"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_master", "version": "ver_1" }],
           "field": "job.secret_files[0]",
           "status": 403,
-          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
+        },
+        {
+          "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/jobs",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_0" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "job.secret_files[0]"
+        },
+        {
+          "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/jobs",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_MAINTENANCE",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "job.image"
         },
         {
           "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
@@ -1997,11 +2076,12 @@
           "idempotency_key": "a",
           "installation_id": "spi_1",
           "expected_generation": "1",
-          "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "secrets": ["sec_db"],
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
           "status": 202,
           "operation_id": "spo_1",
-          "generation": "1"
+          "generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP"
         },
         {
           "grants": ["installation:spi_1 starport:read", "installation:spi_1 starport:run_job"],
@@ -2014,19 +2094,357 @@
           "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
         }
       ]
+    },
+    {
+      "id": "migration-authority",
+      "title": "A pre_switch_job needs its own approval, whatever the caller may do. A refusal stores nothing: the same key and generation still work",
+      "calls": [
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.image"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.image"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_other", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.image"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_tools", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+          "secrets": [],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.image"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_0" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.secret_files[0]"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_master", "version": "ver_1" }],
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.secret_files[0]"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 202,
+          "operation_id": "spo_1",
+          "generation": "2"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "approvals_revoked": true,
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "release.pre_switch_job.image"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_PRE_SWITCH_MIGRATION",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 202,
+          "operation_id": "spo_1",
+          "generation": "2"
+        }
+      ]
+    },
+    {
+      "id": "uninstalled",
+      "title": "After an uninstall nothing new is accepted, and a replay still gives the original operation",
+      "calls": [
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "payload": "A",
+          "status": 202,
+          "operation_id": "spo_1",
+          "generation": "2"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/uninstall",
+          "idempotency_key": "b",
+          "expected_generation": "2",
+          "status": 202,
+          "operation_id": "spo_2",
+          "generation": "3"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollbacks",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/stop",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/start",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/uninstall",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/database/backups",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/database/restore",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/database/rotate-credentials",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/jobs",
+          "idempotency_key": "c",
+          "expected_generation": "3",
+          "purpose": "ONE_SHOT_JOB_PURPOSE_AD_HOC_BOOTSTRAP",
+          "image": { "factory_repository_id": "repo_migrate", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" },
+          "secrets": [{ "ref_id": "sec_db", "version": "ver_1" }],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/start",
+          "idempotency_key": "d",
+          "expected_generation": "1",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "payload": "A",
+          "status": 202,
+          "operation_id": "spo_1",
+          "generation": "2"
+        },
+        {
+          "grants": ["project:prj_1 starport:admin", "project:prj_1 starport:run_job"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/uninstall",
+          "idempotency_key": "b",
+          "expected_generation": "2",
+          "status": 202,
+          "operation_id": "spo_2",
+          "generation": "3"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "payload": "B",
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "grants": ["project:prj_1 starport:write"],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/uninstall",
+          "idempotency_key": "b",
+          "expected_generation": "2",
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "grants": [],
+          "project_id": "prj_1",
+          "installation_id": "spi_1",
+          "route": "/rollouts",
+          "idempotency_key": "a",
+          "expected_generation": "1",
+          "payload": "A",
+          "status": 404,
+          "error": "STARPORT_ERROR_CODE_NOT_FOUND"
+        }
+      ]
     }
   ],
   "migrations": [
     {
       "id": "first",
       "title": "Nothing is recorded",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "action": "run"
     },
     {
       "id": "lost-reply-completed",
       "title": "It had completed: go on, never run it again",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
@@ -2035,7 +2453,9 @@
     },
     {
       "id": "still-running",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_RUNNING"
@@ -2045,7 +2465,9 @@
     {
       "id": "unknown",
       "title": "The old revision keeps serving",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_OUTCOME_UNKNOWN"
@@ -2055,7 +2477,9 @@
     },
     {
       "id": "failed",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_FAILED"
@@ -2066,7 +2490,9 @@
     {
       "id": "other-revision",
       "title": "A run for another revision says nothing",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_1", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
@@ -2075,7 +2501,9 @@
     },
     {
       "id": "other-database",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_2" },
         "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
@@ -2084,12 +2512,105 @@
     },
     {
       "id": "other-rollout",
+      "kind": "OPERATION_KIND_ROLLOUT",
       "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "approved",
       "recorded": {
         "migration": { "rollout_operation_id": "spo_1", "target_revision_id": "spr_2", "database_id": "spd_1" },
         "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
       },
       "action": "run"
+    },
+    {
+      "id": "approval-revoked",
+      "title": "Checked again before the start, also after a restart: nothing runs",
+      "kind": "OPERATION_KIND_ROLLOUT",
+      "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "revoked",
+      "action": "fail",
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED"
+    },
+    {
+      "id": "approval-unavailable",
+      "title": "Nothing runs until it can be checked",
+      "kind": "OPERATION_KIND_ROLLOUT",
+      "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "unavailable",
+      "action": "block",
+      "error": "STARPORT_ERROR_CODE_UNAVAILABLE"
+    },
+    {
+      "id": "approval-revoked-after-completion",
+      "title": "There is nothing left to start",
+      "kind": "OPERATION_KIND_ROLLOUT",
+      "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "revoked",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
+      },
+      "action": "switch"
+    },
+    {
+      "id": "approval-revoked-unknown",
+      "title": "A revoked approval doesn't settle what happened",
+      "kind": "OPERATION_KIND_ROLLOUT",
+      "rollout": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+      "approval": "revoked",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_OUTCOME_UNKNOWN"
+      },
+      "action": "block",
+      "error": "STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN"
+    },
+    {
+      "id": "not-by-db-rotate-credentials",
+      "title": "The pre_switch_job of the revision isn't run again",
+      "kind": "OPERATION_KIND_DB_ROTATE_CREDENTIALS",
+      "rollout": { "rollout_operation_id": "spo_3", "target_revision_id": "spr_3", "database_id": "spd_1" },
+      "approval": "approved",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
+      },
+      "action": "switch"
+    },
+    {
+      "id": "not-by-rollback",
+      "title": "The pre_switch_job of the revision isn't run again",
+      "kind": "OPERATION_KIND_ROLLBACK",
+      "rollout": { "rollout_operation_id": "spo_3", "target_revision_id": "spr_3", "database_id": "spd_1" },
+      "approval": "approved",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
+      },
+      "action": "switch"
+    },
+    {
+      "id": "not-by-start",
+      "title": "The pre_switch_job of the revision isn't run again",
+      "kind": "OPERATION_KIND_START",
+      "rollout": { "rollout_operation_id": "spo_3", "target_revision_id": "spr_3", "database_id": "spd_1" },
+      "approval": "approved",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
+      },
+      "action": "switch"
+    },
+    {
+      "id": "not-by-db-restore",
+      "title": "The pre_switch_job of the revision isn't run again",
+      "kind": "OPERATION_KIND_DB_RESTORE",
+      "rollout": { "rollout_operation_id": "spo_3", "target_revision_id": "spr_3", "database_id": "spd_1" },
+      "approval": "approved",
+      "recorded": {
+        "migration": { "rollout_operation_id": "spo_2", "target_revision_id": "spr_2", "database_id": "spd_1" },
+        "state": "ONE_SHOT_JOB_STATE_SUCCEEDED"
+      },
+      "action": "switch"
     }
   ],
   "secret_recovery": [
@@ -2168,7 +2689,9 @@
     "endpoint_source": "starport-1",
     "pylon_route_id": "rt_1",
     "pylon_endpoint_id": "ep_1",
-    "host": "wiki.example.com"
+    "host": "wiki.example.com",
+    "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+    "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" }
   },
   "ingress_readbacks": [
     {
@@ -2186,16 +2709,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2211,7 +2741,10 @@
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
         "protected_hop_verified": true,
-        "revision_id": "spr_2"
+        "revision_id": "spr_2",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       }
     },
     {
@@ -2229,16 +2762,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "loopback"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "loopback"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2254,30 +2794,36 @@
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
         "protected_hop_verified": true,
-        "revision_id": "spr_2"
+        "revision_id": "spr_2",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       }
     },
     {
       "id": "bound-plain",
       "title": "Nothing special required",
-      "intent": {
-        "ingress_slot": "main",
-        "front_component": "web",
-        "front_port": "https",
-        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
-      },
+      "intent": { "ingress_slot": "main", "front_component": "web", "front_port": "https", "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE" },
+      "slot": { "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED", "required_role_id": "role_wiki" } },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "authenticated",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED", "required_role_id": "role_wiki" },
         "forward_authorization": false,
-        "preserve_host": false,
-        "upstream": "private_http"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2290,7 +2836,10 @@
         "host": "wiki.example.com",
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
-        "revision_id": "spr_2"
+        "revision_id": "spr_2",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       }
     },
     {
@@ -2305,16 +2854,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": false,
-        "preserve_host": false,
-        "upstream": "private_http"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2327,7 +2883,10 @@
         "host": "wiki.example.com",
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
-        "revision_id": "spr_2"
+        "revision_id": "spr_2",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       }
     },
     {
@@ -2344,16 +2903,23 @@
       },
       "route": {
         "project_id": "prj_2",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2368,7 +2934,10 @@
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2387,16 +2956,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_2",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_2",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2411,7 +2987,10 @@
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2430,16 +3009,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_other",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_other",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2454,7 +3040,10 @@
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2473,16 +3062,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-2",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-2",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2497,7 +3093,10 @@
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2517,16 +3116,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "other.example.com",
         "revision": "5",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2541,7 +3147,10 @@
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2549,24 +3158,26 @@
     {
       "id": "access-mode-wrong",
       "title": "A route without a sign-in for an app without its own",
-      "intent": {
-        "ingress_slot": "main",
-        "front_component": "web",
-        "front_port": "https",
-        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
-      },
+      "intent": { "ingress_slot": "main", "front_component": "web", "front_port": "https", "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE" },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": false,
-        "preserve_host": false,
-        "upstream": "private_http"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2578,7 +3189,9 @@
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "pylon_route_revision": "4",
-        "verified_at": "2026-12-28T03:00:00Z"
+        "verified_at": "2026-12-28T03:00:00Z",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2598,16 +3211,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": false,
-        "preserve_host": true,
-        "upstream": "https_verified"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2621,7 +3241,10 @@
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
         "preserve_host_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2637,16 +3260,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": false,
-        "upstream": "https_verified"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2660,7 +3290,10 @@
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2679,16 +3312,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": false,
-        "upstream": "https_verified"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2702,7 +3342,10 @@
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
-        "protected_hop_verified": true
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2722,16 +3365,23 @@
       },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "open",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
         "forward_authorization": true,
-        "preserve_host": true,
-        "upstream": "private_http"
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2745,7 +3395,10 @@
         "pylon_route_revision": "4",
         "verified_at": "2026-12-28T03:00:00Z",
         "forward_authorization_verified": true,
-        "preserve_host_verified": true
+        "preserve_host_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2759,18 +3412,26 @@
         "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
         "require_protected_upstream_hop": true
       },
+      "slot": { "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED", "required_role_id": "role_wiki" } },
       "route": {
         "project_id": "prj_1",
-        "installation_id": "spi_1",
-        "endpoint_source": "starport-1",
         "pylon_route_id": "rt_1",
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "revision": "4",
-        "access_mode": "authenticated",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED", "required_role_id": "role_wiki" },
         "forward_authorization": false,
-        "preserve_host": false,
-        "upstream": "private_http"
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
       },
       "binding": {
         "ingress_slot": "main",
@@ -2782,7 +3443,532 @@
         "pylon_endpoint_id": "ep_1",
         "host": "wiki.example.com",
         "pylon_route_revision": "4",
-        "verified_at": "2026-12-28T03:00:00Z"
+        "verified_at": "2026-12-28T03:00:00Z",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "listener-address-changed",
+      "title": "An open route on another address isn't the approved one",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.9.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "listener-every-address",
+      "title": "No address means every private address",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "listener-scope-changed",
+      "title": "Another interface",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_LOOPBACK", "address": "", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "listener-port-changed",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 8443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "policy-changed",
+      "title": "The mode is the same, the policy is not the approved one",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_other" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "route-disabled",
+      "title": "Nothing gets through it",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_DISABLED",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true,
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "endpoint-disabled",
+      "title": "An operator turned it off; Starport can't turn it on",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "4",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "10",
+        "hop": "https_verified",
+        "disabled": true
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "4",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "10",
+        "private_listener_verified": true,
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "endpoint-of-other-project",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "4",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_2",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "10",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "4",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "10",
+        "private_listener_verified": true,
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "listener-not-private",
+      "title": "The slot and the route agree, but the interface isn't known to be private",
+      "intent": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "app_native_auth": true,
+        "forward_authorization": true,
+        "preserve_host": true,
+        "require_protected_upstream_hop": true,
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE"
+      },
+      "slot": { "listener": { "scope": "BIND_SCOPE_FROM_THE_FUTURE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 } },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "5",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_FROM_THE_FUTURE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_wiki" },
+        "forward_authorization": true,
+        "preserve_host": true
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "https_verified"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "5",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "forward_authorization_verified": true,
+        "preserve_host_verified": true,
+        "protected_hop_verified": true,
+        "pylon_endpoint_revision": "9",
+        "access_policy_verified": true
+      },
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
+      "status": 422
+    },
+    {
+      "id": "role-dropped",
+      "title": "An older Pylon ignores required_role_id",
+      "intent": { "ingress_slot": "main", "front_component": "web", "front_port": "https", "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE" },
+      "slot": { "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED", "required_role_id": "role_wiki" } },
+      "route": {
+        "project_id": "prj_1",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "revision": "4",
+        "state": "ROUTE_STATE_ACTIVE",
+        "listener": { "scope": "BIND_SCOPE_PRIVATE", "address": "10.0.0.5", "protocol": "ROUTE_PROTOCOL_HTTPS", "port": 443 },
+        "access": { "mode": "ROUTE_ACCESS_MODE_AUTHENTICATED" },
+        "forward_authorization": false,
+        "preserve_host": false
+      },
+      "endpoint": {
+        "pylon_endpoint_id": "ep_1",
+        "project_id": "prj_1",
+        "source": "starport-1",
+        "installation_id": "spi_1",
+        "revision": "9",
+        "hop": "private_http"
+      },
+      "binding": {
+        "ingress_slot": "main",
+        "front_component": "web",
+        "front_port": "https",
+        "visibility": "EXPOSURE_VISIBILITY_INTERNAL_PRIVATE",
+        "state": "INGRESS_BINDING_STATE_MISMATCH",
+        "pylon_route_id": "rt_1",
+        "pylon_endpoint_id": "ep_1",
+        "host": "wiki.example.com",
+        "pylon_route_revision": "4",
+        "verified_at": "2026-12-28T03:00:00Z",
+        "pylon_endpoint_revision": "9",
+        "private_listener_verified": true
       },
       "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH",
       "status": 422
@@ -2892,5 +4078,252 @@
         "web.deployed": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     }
-  ]
+  ],
+  "ingress_switches": [
+    {
+      "id": "revisions-differ",
+      "title": "The base_revision is that of the endpoint; both are read again before BOUND",
+      "calls": ["GET route -> 4", "GET endpoint -> 9", "PATCH endpoint base_revision 9 -> 10", "GET route -> 4", "GET endpoint -> 10"],
+      "state": "INGRESS_BINDING_STATE_BOUND"
+    },
+    {
+      "id": "stale-endpoint",
+      "title": "Read both again, check, and go on with the new revision",
+      "changes": [{ "after_call": 2, "endpoint": { "revision": "10" } }],
+      "calls": [
+        "GET route -> 4",
+        "GET endpoint -> 9",
+        "PATCH endpoint base_revision 9 -> stale_revision",
+        "GET route -> 4",
+        "GET endpoint -> 10",
+        "PATCH endpoint base_revision 10 -> 11",
+        "GET route -> 4",
+        "GET endpoint -> 11"
+      ],
+      "state": "INGRESS_BINDING_STATE_BOUND"
+    },
+    {
+      "id": "endpoint-disabled-before",
+      "title": "Disabled in between: the endpoint isn't changed",
+      "changes": [{ "after_call": 2, "endpoint": { "revision": "10", "disabled": true } }],
+      "calls": ["GET route -> 4", "GET endpoint -> 9", "PATCH endpoint base_revision 9 -> stale_revision", "GET route -> 4", "GET endpoint -> 10"],
+      "state": "INGRESS_BINDING_STATE_MISMATCH",
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH"
+    },
+    {
+      "id": "stale-and-route-drift",
+      "title": "The route is read again too, not only the endpoint",
+      "changes": [{ "after_call": 2, "route": { "revision": "5", "host": "other.example.com" }, "endpoint": { "revision": "10" } }],
+      "calls": ["GET route -> 4", "GET endpoint -> 9", "PATCH endpoint base_revision 9 -> stale_revision", "GET route -> 5", "GET endpoint -> 10"],
+      "state": "INGRESS_BINDING_STATE_MISMATCH",
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH"
+    },
+    {
+      "id": "route-drift-only",
+      "title": "Pylon accepts the endpoint although the route has changed: the last check finds it and the endpoint is pointed back",
+      "changes": [{ "after_call": 2, "route": { "revision": "5", "access": { "mode": "ROUTE_ACCESS_MODE_OPEN", "policy_ref": "pol_other" } } }],
+      "calls": [
+        "GET route -> 4",
+        "GET endpoint -> 9",
+        "PATCH endpoint base_revision 9 -> 10",
+        "GET route -> 5",
+        "GET endpoint -> 10",
+        "PATCH endpoint base_revision 10 -> 11"
+      ],
+      "state": "INGRESS_BINDING_STATE_MISMATCH",
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH"
+    },
+    {
+      "id": "endpoint-disabled-after",
+      "title": "Pointed back, and still disabled",
+      "changes": [{ "after_call": 3, "endpoint": { "revision": "11", "disabled": true } }],
+      "calls": [
+        "GET route -> 4",
+        "GET endpoint -> 9",
+        "PATCH endpoint base_revision 9 -> 10",
+        "GET route -> 4",
+        "GET endpoint -> 11",
+        "PATCH endpoint base_revision 11 -> 12"
+      ],
+      "state": "INGRESS_BINDING_STATE_MISMATCH",
+      "error": "STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH"
+    },
+    {
+      "id": "pylon-lost-after",
+      "title": "Not BOUND without the last check, and no mismatch either",
+      "changes": [{ "after_call": 3, "unavailable": true }],
+      "calls": ["GET route -> 4", "GET endpoint -> 9", "PATCH endpoint base_revision 9 -> 10", "GET route -> unavailable"],
+      "state": "INGRESS_BINDING_STATE_UNAVAILABLE",
+      "error": "STARPORT_ERROR_CODE_UNAVAILABLE"
+    }
+  ],
+  "credentials": {
+    "database": { "role_name": "app", "credential_ref_id": "sec_db", "credential_version": "ver_1", "retired_versions": ["ver_0"] },
+    "cases": [
+      { "id": "rollout-same", "base": "rollout", "status": 202, "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] } },
+      {
+        "id": "rollout-older-image",
+        "title": "The way back to an older image: a new release with the present credential",
+        "base": "rollout",
+        "changes": [
+          {
+            "path": ["release", "components", 1, "image", "digest"],
+            "value": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          { "path": ["release", "pre_switch_job"] }
+        ],
+        "status": 202,
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollout-retired-version",
+        "base": "rollout",
+        "changes": [
+          { "path": ["release", "database", "credential_version"], "value": "ver_0" },
+          { "path": ["release", "components", 1, "secret_files", 0, "version"], "value": "ver_0" },
+          { "path": ["release", "pre_switch_job", "secret_files", 0, "version"], "value": "ver_0" }
+        ],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "release.database.credential_version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollout-new-version",
+        "title": "Only a rotation changes it",
+        "base": "rollout",
+        "changes": [
+          { "path": ["release", "database", "credential_version"], "value": "ver_2" },
+          { "path": ["release", "components", 1, "secret_files", 0, "version"], "value": "ver_2" },
+          { "path": ["release", "pre_switch_job", "secret_files", 0, "version"], "value": "ver_2" }
+        ],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "release.database.credential_version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollout-other-role",
+        "base": "rollout",
+        "changes": [{ "path": ["release", "database", "role_name"], "value": "app2" }],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "release.database.role_name",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollout-other-secret",
+        "base": "rollout",
+        "changes": [{ "path": ["release", "database", "credential_ref_id"], "value": "sec_db2" }],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "release.database.credential_ref_id",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollout-retired-file",
+        "title": "Also in a release that doesn't name the database",
+        "base": "rollout",
+        "changes": [
+          { "path": ["release", "database"] },
+          { "path": ["release", "pre_switch_job"] },
+          { "path": ["release", "components", 1, "secret_files", 0, "version"], "value": "ver_0" }
+        ],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "release.components[1].secret_files[0].version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "job-retired-file",
+        "base": "job",
+        "changes": [{ "path": ["job", "secret_files", 0, "version"], "value": "ver_0" }],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "job.secret_files[0].version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollback-same",
+        "base": "rollback",
+        "target": { "role_name": "app", "credential_ref_id": "sec_db", "credential_version": "ver_1" },
+        "status": 202,
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollback-across-rotation",
+        "title": "The old password never comes back",
+        "base": "rollback",
+        "target": { "role_name": "app", "credential_ref_id": "sec_db", "credential_version": "ver_0" },
+        "status": 409,
+        "error": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollback-other-role",
+        "base": "rollback",
+        "target": { "role_name": "app0", "credential_ref_id": "sec_db", "credential_version": "ver_1" },
+        "status": 409,
+        "error": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollback-other-secret",
+        "base": "rollback",
+        "target": { "role_name": "app", "credential_ref_id": "sec_db0", "credential_version": "ver_1" },
+        "status": 409,
+        "error": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rollback-retired-file",
+        "title": "A revision without a database whose component has the old password",
+        "base": "rollback",
+        "target": { "secret_files": [{ "filename": "db-password", "ref_id": "sec_db", "version": "ver_0" }] },
+        "status": 409,
+        "error": "STARPORT_ERROR_CODE_ROLLBACK_BLOCKED",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      { "id": "rotate", "base": "rotate", "status": 202, "after": { "credential_version": "ver_2", "retired_versions": ["ver_0", "ver_1"] } },
+      {
+        "id": "rotate-to-present",
+        "base": "rotate",
+        "changes": [{ "path": ["credential_version"], "value": "ver_1" }],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "credential_version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "rotate-to-retired",
+        "title": "Not for an administrator either",
+        "base": "rotate",
+        "changes": [{ "path": ["credential_version"], "value": "ver_0" }],
+        "status": 400,
+        "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "credential_version",
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] }
+      },
+      {
+        "id": "restore-before-rotation",
+        "title": "The backup has the old password; the role gets the present one before it serves",
+        "base": "restore",
+        "backup_credential_version": "ver_0",
+        "status": 202,
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] },
+        "serves": true
+      },
+      {
+        "id": "restore-without-secret",
+        "title": "It waits, and doesn't serve with the old password",
+        "base": "restore",
+        "backup_credential_version": "ver_0",
+        "secret_missing": true,
+        "status": 202,
+        "after": { "credential_version": "ver_1", "retired_versions": ["ver_0"] },
+        "serves": false,
+        "operation": { "state": "OPERATION_STATE_BLOCKED", "error": "STARPORT_ERROR_CODE_SECRETS_MISSING" }
+      }
+    ]
+  }
 }

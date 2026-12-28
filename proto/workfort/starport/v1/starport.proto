@@ -71,11 +71,28 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //     none gives any access.
 //
 // Order of checks. For every request, a replay included:
-//   1. Who the caller is and what they may do, now: 401, 403 or 404. If that can't
+//   1. Who the caller is and what they may do, now, and whether what the request
+//      runs is still approved (see "Approvals"): 401, 403 or 404. If that can't
 //      be determined the answer is 503 UNAVAILABLE and nothing happens. 503 is
 //      never the answer to a caller who is known to lack a permission.
 //   2. The idempotency_key.
-//   3. expected_generation, and then everything else.
+//   3. Whether the installation is uninstalled: 409 INSTALLATION_UNINSTALLED.
+//   4. expected_generation, and then everything else.
+//
+// Approvals. An operator approves in Starport's own configuration what an
+// installation may use: ingress slots, secrets and job images. No request can add
+// an approval and no permission replaces one. An approval for a job is for one
+// purpose and names the exact image (repository and digest), the private network
+// the job may join and each secret with its version. It is needed for a
+// pre_switch_job as much as for an ad hoc job: starport:write alone never runs an
+// image that wasn't approved. Without it the answer is 403 PERMISSION_DENIED,
+// `field` names the image, the secret file or, for the network, the job, and
+// nothing is stored: no revision, operation or generation. Starport checks the
+// approval again for a replay and each time before it starts the job, also after
+// a restart. If it is gone by then the job doesn't start and the operation fails
+// with PERMISSION_DENIED. For a CreateInstallationRequest the approvals are those
+// made for its project and slug. They are bound to the new installation_id, so a
+// later installation with the same slug doesn't have them.
 //
 // Idempotency. Every POST needs an idempotency_key of at most 128 characters. It
 // counts per caller, route and path. The same key with the same request gives the
@@ -84,6 +101,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 // another request is 409 IDEMPOTENCY_CONFLICT. Starport stores the intent, the
 // generation, a fingerprint of the request and the Operation in one transaction,
 // before it does anything. A refused request doesn't use up its key.
+//
+// Uninstalled. UNINSTALLED is final: the installation and everything below it can
+// be read, but every new POST is 409 INSTALLATION_UNINSTALLED, whatever generation
+// it names. A replay of an earlier request still gives its original Operation to a
+// caller who may make that request.
 //
 // Generations. Installation.generation starts at 1 and goes up by 1 with each
 // change of what should run: rollout, rollback, stop, start, uninstall, restore
@@ -122,21 +144,47 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 // generation are still the desired ones and the installation should run. A new
 // version is a new revision.
 //
+// Database credential. The SQL role, the secret and its version belong to the
+// database, not to a revision, and only RotateDatabaseCredentialsRequest changes
+// the version. As soon as the SQL role has a new version, the one before is
+// retired for good: Starport never gives it to the role again and no request can
+// name it.
+//   - A release or job that names another role, secret or version than the
+//     database has is 400, also if the version was never used. The first revision
+//     with a database sets them.
+//   - A rollback to a revision with another one is 409 ROLLBACK_BLOCKED. To go
+//     back to older images, roll out a new release with them and the credential
+//     the database has now.
+//   - A restore gives the role the version the database has now before anything can
+//     connect, whatever the backup holds.
+//
 // Migrations. A revision may have a pre_switch_job that runs before traffic moves
-// to it. Its run is bound to (rollout_operation_id, target_revision_id,
-// database_id) and runs at most once for them: after a lost reply Starport looks
-// up what happened, and never starts a completed one again. While the outcome is
-// unknown the rollout is BLOCKED with MIGRATION_OUTCOME_UNKNOWN, and the old
-// revision keeps serving.
+// to it. Only a DEPLOY or ROLLOUT runs it; a rollback, start, restore or
+// credential rotation never does, although its revision may have one. Its run is
+// bound to (rollout_operation_id, target_revision_id, database_id) and runs at
+// most once for them: after a lost reply Starport looks up what happened, and
+// never starts a completed one again. While the outcome is unknown the rollout is
+// BLOCKED with MIGRATION_OUTCOME_UNKNOWN, and the old revision keeps serving.
 //
 // Ingress. An intent names an ingress slot that an operator has set up for the
-// installation. Starport takes route and endpoint from there. Before traffic
-// moves it reads the route back from Pylon and checks project, endpoint source,
-// installation, host, access and everything the intent requires. If something
-// differs, also later, it moves no traffic and reports ROUTE_READBACK_MISMATCH; it
-// never repairs a route that someone else changed. It changes the route's endpoint
-// based on the revision it has read (Pylon's base_revision). If Pylon can't be
-// reached that is UNAVAILABLE, to try again, and no mismatch.
+// installation. Starport takes from there the route, the endpoint, the host, the
+// private listener (interface, address, protocol and port) and the access policy
+// (mode, policy and required role). Before traffic moves it reads the route and
+// the endpoint from Pylon and checks project, endpoint source, installation, all
+// of the above and everything the intent requires, and that neither is disabled.
+// Whether an ingress is private follows from its listener alone, never from the
+// access mode. If something differs, also later, Starport moves no traffic and
+// reports ROUTE_READBACK_MISMATCH; it never repairs what someone else changed. If
+// Pylon can't be reached that is UNAVAILABLE, to try again, and no mismatch.
+//
+// Moving traffic. The route belongs to the operator and Starport never changes it.
+// It only updates its own endpoint, with the revision of the endpoint it has read
+// as UpdateEndpointRequest.base_revision. The revision of the route is another
+// counter and is never used for that. If Pylon answers stale_revision, Starport
+// reads both again and goes on only if every check still holds. After the update it
+// reads both once more, and only then reports BOUND. Pylon doesn't change or read
+// the two together, so a route can change in between: if the last check fails, the
+// rollout fails and Starport points its endpoint back to where it was.
 //
 // Errors. A refused or failed call has a StarportError as its body.
 // StarportErrorCode has the HTTP status of each code.
@@ -302,8 +350,9 @@ message DatabaseRevisionSpec {
   // Required: the secret with the password of the role. A component or job that
   // connects names it in a SecretFileRef with the same ref_id and version.
   string credential_ref_id = 7;
-  // Required: its immutable version. Another one than the database has makes
-  // Starport change the password of the SQL role itself, not only the files.
+  // Required: its immutable version. Once there is a database, role_name,
+  // credential_ref_id and this one must be those it has; another is 400. See
+  // "Database credential" at the top of this file.
   string credential_version = 8;
   // Missing: only backups that someone asks for.
   DatabaseBackupPolicy backup_policy = 9;
@@ -407,7 +456,8 @@ message ReleaseSpec {
   DatabaseRevisionSpec database = 2;
   // At most one per ingress slot. Empty: no traffic from outside.
   repeated IngressIntent ingress = 3;
-  // Runs before traffic moves to the revision. Needs a database.
+  // Runs before traffic moves to the revision. Needs a database and an approval
+  // for PRE_SWITCH_MIGRATION; see "Approvals" at the top of this file.
   OneShotJobSpec pre_switch_job = 4;
   // DESTRUCTIVE_NO_ROLLBACK and MAJOR_DB_UPGRADE are refused in v0.1 with 422
   // MIGRATION_NOT_AUTOMATIC.
@@ -459,8 +509,10 @@ enum InstallationLifecycleState {
   INSTALLATION_LIFECYCLE_STATE_STOPPED = 4;
   // It should run but doesn't, and Starport can't change that by itself.
   INSTALLATION_LIFECYCLE_STATE_FAILED = 5;
-  // It is being removed or, with uninstalled_at, was removed.
+  // It is being removed.
   INSTALLATION_LIFECYCLE_STATE_UNINSTALLING = 6;
+  // It was removed. Final; it has uninstalled_at and keeps managed_database.
+  INSTALLATION_LIFECYCLE_STATE_UNINSTALLED = 7;
 }
 
 // InstallationDesiredState is what an installation should do.
@@ -498,8 +550,8 @@ message Installation {
   // Whether someone asked to uninstall it. Stored with the operation, survives
   // restarts and never becomes false again: Starport goes on until it is done.
   bool uninstall_requested = 14;
-  // When that was finished. The installation can still be read then, but not
-  // changed.
+  // When that was finished. There exactly in the state UNINSTALLED: the
+  // installation can still be read then, but not changed.
   google.protobuf.Timestamp uninstalled_at = 15;
   google.protobuf.Timestamp created_at = 16;
   google.protobuf.Timestamp updated_at = 17;
@@ -548,8 +600,8 @@ message ManagedDatabase {
   // On the private network only.
   int32 private_port = 9;
   string role_name = 10;
-  // The version that the SQL role accepts now. During a rotation it can differ
-  // from the one in the revision.
+  // The version that the SQL role accepts now. It never goes back to an earlier
+  // one. During a rotation it can differ from the one in the active revision.
   string credential_version = 11;
   DatabaseBackupPolicy backup_policy = 12;
   // Always RETAIN in v0.1.
@@ -558,6 +610,8 @@ message ManagedDatabase {
   google.protobuf.Timestamp last_backup_at = 14;
   // Drives that a restore replaced. They are kept and never attached again.
   repeated string retained_drive_refs = 15;
+  // The secret that credential_version is a version of.
+  string credential_ref_id = 16;
 }
 
 // DatabaseBackupState is how far a backup is.
@@ -600,12 +654,13 @@ message ListDatabaseBackupsResponse {
 // IngressBindingState says whether an ingress slot works as intended.
 enum IngressBindingState {
   INGRESS_BINDING_STATE_UNSPECIFIED = 0;
-  // Not verified yet. No traffic was moved.
+  // Not verified yet, or Pylon doesn't serve the route yet.
   INGRESS_BINDING_STATE_PENDING = 1;
-  // Verified, and traffic goes to the component.
+  // Route and endpoint were read again after the last change of the endpoint and
+  // are as required, and traffic goes to the component.
   INGRESS_BINDING_STATE_BOUND = 2;
-  // Pylon's route isn't what the slot and the intent require. An operator has to
-  // look at it.
+  // Pylon's route or endpoint isn't what the slot and the intent require, or is
+  // disabled. An operator has to look at it.
   INGRESS_BINDING_STATE_MISMATCH = 3;
   // Pylon can't be reached, so nothing is known. Starport tries again.
   INGRESS_BINDING_STATE_UNAVAILABLE = 4;
@@ -617,23 +672,36 @@ message IngressBinding {
   string ingress_slot = 1;
   string front_component = 2;
   string front_port = 3;
+  // As in the intent. private_listener_verified says whether it was found so.
   ExposureVisibility visibility = 4;
   IngressBindingState state = 5;
   string pylon_route_id = 6;
   string pylon_endpoint_id = 7;
   // Host name of the route.
   string host = 8;
-  // Route revision that was read back; the base_revision of the next change.
+  // Route.revision that was read back. Only to notice changes: Starport never
+  // changes the route.
   int64 pylon_route_revision = 9;
-  // The next three are true only if the route that was read back has it. They are
-  // false in the states PENDING and UNAVAILABLE.
+  // The next three, private_listener_verified and access_policy_verified are true
+  // only if what was read back has it. They are false in the states PENDING and
+  // UNAVAILABLE.
   bool forward_authorization_verified = 10;
   bool preserve_host_verified = 11;
   bool protected_hop_verified = 12;
-  // When the route was last read back. Missing if it never was.
+  // When route and endpoint were last read back. Missing if they never were.
   google.protobuf.Timestamp verified_at = 13;
-  // The revision that the traffic goes to. Empty if it goes nowhere.
+  // The revision that the traffic was verified to go to. Only with BOUND.
   string revision_id = 14;
+  // EndpointEntry.revision that was read back, another counter than
+  // pylon_route_revision. It is the base_revision of the next change of the
+  // endpoint.
+  int64 pylon_endpoint_revision = 15;
+  // The route listens on exactly the slot's interface, address, protocol and port,
+  // and that interface is loopback or private.
+  bool private_listener_verified = 16;
+  // The route has exactly the slot's access mode, policy and required role, and
+  // the mode fits app_native_auth.
+  bool access_policy_verified = 17;
 }
 
 // OneShotJobPurpose says why a job runs.
@@ -731,7 +799,9 @@ enum OperationState {
   // resolved.
   OPERATION_STATE_BLOCKED = 3;
   OPERATION_STATE_SUCCEEDED = 4;
-  // Ended without success. The revision that was active before still is.
+  // Ended without success. The revision that was active before still is. A
+  // DB_ROTATE_CREDENTIALS can only end so while the SQL role has the old version;
+  // after that it is BLOCKED until it succeeds.
   OPERATION_STATE_FAILED = 5;
 }
 
@@ -888,10 +958,11 @@ message RolloutRequest {
 }
 
 // RollbackRequest moves the installation back to an earlier revision. It never
-// runs a pre_switch_job and never changes data. If a revision after that one was
-// DESTRUCTIVE_NO_ROLLBACK or MAJOR_DB_UPGRADE, or its images aren't kept any more,
-// the answer is 409 ROLLBACK_BLOCKED. If that revision has another
-// credential_version, the SQL role gets the password of that version again.
+// runs a pre_switch_job and never changes data or a password. The answer is 409
+// ROLLBACK_BLOCKED if a revision after that one was DESTRUCTIVE_NO_ROLLBACK or
+// MAJOR_DB_UPGRADE, if its images aren't kept any more, or if that revision, also
+// in a SecretFileRef, has another role_name, credential_ref_id or
+// credential_version than the database has now.
 message RollbackRequest {
   // Required.
   string idempotency_key = 1;
@@ -940,7 +1011,11 @@ message CreateDatabaseBackupRequest {
 // RestoreDatabaseRequest reads a backup into a fresh drive and then moves the
 // database to it. It never writes to the drive that is in use: Starport first
 // makes sure that nothing can write to that one any more, then switches, and keeps
-// it in ManagedDatabase.retained_drive_refs. There are never two writers.
+// it in ManagedDatabase.retained_drive_refs. There are never two writers. The SQL
+// role gets the credential_version that the database has now before anything can
+// connect to the restored one, not what it had when the backup was made. If that
+// version can't be resolved the operation is BLOCKED with SECRETS_MISSING and the
+// restored database serves nothing.
 message RestoreDatabaseRequest {
   // Required.
   string idempotency_key = 1;
@@ -960,21 +1035,22 @@ message RestoreDatabaseRequest {
 // RotateDatabaseCredentialsRequest makes a new revision: the active one, with
 // credential_version and every SecretFileRef to the same secret on the new
 // version. Starport changes the password of the SQL role and rolls the revision
-// out.
+// out. It doesn't run the pre_switch_job that the revision has from the active one.
+// When the SQL role has the new version there is no way back to the old one.
 message RotateDatabaseCredentialsRequest {
   // Required.
   string idempotency_key = 1;
   // Required, above 0.
   int64 expected_generation = 2;
-  // Required: another version than the present one.
+  // Required: a version that this database never had. The present one and every
+  // retired one are 400, for an administrator too.
   string credential_version = 3;
 }
 
 // RunOneShotJobRequest runs a job in the installation's private network. It needs
 // starport:run_job; starport:write and starport:admin aren't enough. The image, the
-// network and each secret must also have been approved for jobs of this
-// installation. If one isn't, the answer is 403 PERMISSION_DENIED and `field` names
-// it.
+// network and each secret version must also have been approved for this purpose; see
+// "Approvals" at the top of this file.
 message RunOneShotJobRequest {
   // Required.
   string idempotency_key = 1;
@@ -1007,7 +1083,8 @@ enum StarportErrorCode {
   STARPORT_ERROR_CODE_STALE_GENERATION = 7;
   // 409: another operation of the installation hasn't ended.
   STARPORT_ERROR_CODE_OPERATION_IN_PROGRESS = 8;
-  // 409: the installation can't go back to that revision.
+  // 409: the installation can't go back to that revision: its data, images or
+  // database credential aren't there any more.
   STARPORT_ERROR_CODE_ROLLBACK_BLOCKED = 9;
   // 409: something else may still write to the drive of the database.
   STARPORT_ERROR_CODE_SINGLE_WRITER_CONFLICT = 10;
@@ -1015,7 +1092,7 @@ enum StarportErrorCode {
   STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN = 11;
   // 422: v0.1 can't publish to the internet.
   STARPORT_ERROR_CODE_EXPOSURE_UNSUPPORTED = 12;
-  // 422: Pylon's route isn't what the slot and the intent require.
+  // 422: Pylon's route or endpoint isn't what the slot and the intent require.
   STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH = 13;
   // 500: a fault in Starport.
   STARPORT_ERROR_CODE_INTERNAL = 14;
@@ -1031,6 +1108,8 @@ enum StarportErrorCode {
   STARPORT_ERROR_CODE_JOB_FAILED = 18;
   // Only in Operation.error: a secret version can't be resolved, or not any more.
   STARPORT_ERROR_CODE_SECRETS_MISSING = 19;
+  // 409: the installation was uninstalled. That is final.
+  STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED = 20;
 }
 
 // StarportError is the body of a refused or failed call, and why an operation or

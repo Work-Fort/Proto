@@ -317,8 +317,10 @@ const (
 	InstallationLifecycleState_INSTALLATION_LIFECYCLE_STATE_STOPPED InstallationLifecycleState = 4
 	// It should run but doesn't, and Starport can't change that by itself.
 	InstallationLifecycleState_INSTALLATION_LIFECYCLE_STATE_FAILED InstallationLifecycleState = 5
-	// It is being removed or, with uninstalled_at, was removed.
+	// It is being removed.
 	InstallationLifecycleState_INSTALLATION_LIFECYCLE_STATE_UNINSTALLING InstallationLifecycleState = 6
+	// It was removed. Final; it has uninstalled_at and keeps managed_database.
+	InstallationLifecycleState_INSTALLATION_LIFECYCLE_STATE_UNINSTALLED InstallationLifecycleState = 7
 )
 
 // Enum value maps for InstallationLifecycleState.
@@ -331,6 +333,7 @@ var (
 		4: "INSTALLATION_LIFECYCLE_STATE_STOPPED",
 		5: "INSTALLATION_LIFECYCLE_STATE_FAILED",
 		6: "INSTALLATION_LIFECYCLE_STATE_UNINSTALLING",
+		7: "INSTALLATION_LIFECYCLE_STATE_UNINSTALLED",
 	}
 	InstallationLifecycleState_value = map[string]int32{
 		"INSTALLATION_LIFECYCLE_STATE_UNSPECIFIED":  0,
@@ -340,6 +343,7 @@ var (
 		"INSTALLATION_LIFECYCLE_STATE_STOPPED":      4,
 		"INSTALLATION_LIFECYCLE_STATE_FAILED":       5,
 		"INSTALLATION_LIFECYCLE_STATE_UNINSTALLING": 6,
+		"INSTALLATION_LIFECYCLE_STATE_UNINSTALLED":  7,
 	}
 )
 
@@ -544,12 +548,13 @@ type IngressBindingState int32
 
 const (
 	IngressBindingState_INGRESS_BINDING_STATE_UNSPECIFIED IngressBindingState = 0
-	// Not verified yet. No traffic was moved.
+	// Not verified yet, or Pylon doesn't serve the route yet.
 	IngressBindingState_INGRESS_BINDING_STATE_PENDING IngressBindingState = 1
-	// Verified, and traffic goes to the component.
+	// Route and endpoint were read again after the last change of the endpoint and
+	// are as required, and traffic goes to the component.
 	IngressBindingState_INGRESS_BINDING_STATE_BOUND IngressBindingState = 2
-	// Pylon's route isn't what the slot and the intent require. An operator has to
-	// look at it.
+	// Pylon's route or endpoint isn't what the slot and the intent require, or is
+	// disabled. An operator has to look at it.
 	IngressBindingState_INGRESS_BINDING_STATE_MISMATCH IngressBindingState = 3
 	// Pylon can't be reached, so nothing is known. Starport tries again.
 	IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE IngressBindingState = 4
@@ -807,7 +812,9 @@ const (
 	// resolved.
 	OperationState_OPERATION_STATE_BLOCKED   OperationState = 3
 	OperationState_OPERATION_STATE_SUCCEEDED OperationState = 4
-	// Ended without success. The revision that was active before still is.
+	// Ended without success. The revision that was active before still is. A
+	// DB_ROTATE_CREDENTIALS can only end so while the SQL role has the old version;
+	// after that it is BLOCKED until it succeeds.
 	OperationState_OPERATION_STATE_FAILED OperationState = 5
 )
 
@@ -1109,7 +1116,8 @@ const (
 	StarportErrorCode_STARPORT_ERROR_CODE_STALE_GENERATION StarportErrorCode = 7
 	// 409: another operation of the installation hasn't ended.
 	StarportErrorCode_STARPORT_ERROR_CODE_OPERATION_IN_PROGRESS StarportErrorCode = 8
-	// 409: the installation can't go back to that revision.
+	// 409: the installation can't go back to that revision: its data, images or
+	// database credential aren't there any more.
 	StarportErrorCode_STARPORT_ERROR_CODE_ROLLBACK_BLOCKED StarportErrorCode = 9
 	// 409: something else may still write to the drive of the database.
 	StarportErrorCode_STARPORT_ERROR_CODE_SINGLE_WRITER_CONFLICT StarportErrorCode = 10
@@ -1117,7 +1125,7 @@ const (
 	StarportErrorCode_STARPORT_ERROR_CODE_MIGRATION_OUTCOME_UNKNOWN StarportErrorCode = 11
 	// 422: v0.1 can't publish to the internet.
 	StarportErrorCode_STARPORT_ERROR_CODE_EXPOSURE_UNSUPPORTED StarportErrorCode = 12
-	// 422: Pylon's route isn't what the slot and the intent require.
+	// 422: Pylon's route or endpoint isn't what the slot and the intent require.
 	StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH StarportErrorCode = 13
 	// 500: a fault in Starport.
 	StarportErrorCode_STARPORT_ERROR_CODE_INTERNAL StarportErrorCode = 14
@@ -1133,6 +1141,8 @@ const (
 	StarportErrorCode_STARPORT_ERROR_CODE_JOB_FAILED StarportErrorCode = 18
 	// Only in Operation.error: a secret version can't be resolved, or not any more.
 	StarportErrorCode_STARPORT_ERROR_CODE_SECRETS_MISSING StarportErrorCode = 19
+	// 409: the installation was uninstalled. That is final.
+	StarportErrorCode_STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED StarportErrorCode = 20
 )
 
 // Enum value maps for StarportErrorCode.
@@ -1158,6 +1168,7 @@ var (
 		17: "STARPORT_ERROR_CODE_COMPONENT_NOT_READY",
 		18: "STARPORT_ERROR_CODE_JOB_FAILED",
 		19: "STARPORT_ERROR_CODE_SECRETS_MISSING",
+		20: "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED",
 	}
 	StarportErrorCode_value = map[string]int32{
 		"STARPORT_ERROR_CODE_UNSPECIFIED":               0,
@@ -1180,6 +1191,7 @@ var (
 		"STARPORT_ERROR_CODE_COMPONENT_NOT_READY":       17,
 		"STARPORT_ERROR_CODE_JOB_FAILED":                18,
 		"STARPORT_ERROR_CODE_SECRETS_MISSING":           19,
+		"STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED":  20,
 	}
 )
 
@@ -1772,8 +1784,9 @@ type DatabaseRevisionSpec struct {
 	// Required: the secret with the password of the role. A component or job that
 	// connects names it in a SecretFileRef with the same ref_id and version.
 	CredentialRefId string `protobuf:"bytes,7,opt,name=credential_ref_id,json=credentialRefId,proto3" json:"credential_ref_id,omitempty"`
-	// Required: its immutable version. Another one than the database has makes
-	// Starport change the password of the SQL role itself, not only the files.
+	// Required: its immutable version. Once there is a database, role_name,
+	// credential_ref_id and this one must be those it has; another is 400. See
+	// "Database credential" at the top of this file.
 	CredentialVersion string `protobuf:"bytes,8,opt,name=credential_version,json=credentialVersion,proto3" json:"credential_version,omitempty"`
 	// Missing: only backups that someone asks for.
 	BackupPolicy *DatabaseBackupPolicy `protobuf:"bytes,9,opt,name=backup_policy,json=backupPolicy,proto3" json:"backup_policy,omitempty"`
@@ -2178,7 +2191,8 @@ type ReleaseSpec struct {
 	Database *DatabaseRevisionSpec `protobuf:"bytes,2,opt,name=database,proto3" json:"database,omitempty"`
 	// At most one per ingress slot. Empty: no traffic from outside.
 	Ingress []*IngressIntent `protobuf:"bytes,3,rep,name=ingress,proto3" json:"ingress,omitempty"`
-	// Runs before traffic moves to the revision. Needs a database.
+	// Runs before traffic moves to the revision. Needs a database and an approval
+	// for PRE_SWITCH_MIGRATION; see "Approvals" at the top of this file.
 	PreSwitchJob *OneShotJobSpec `protobuf:"bytes,4,opt,name=pre_switch_job,json=preSwitchJob,proto3" json:"pre_switch_job,omitempty"`
 	// DESTRUCTIVE_NO_ROLLBACK and MAJOR_DB_UPGRADE are refused in v0.1 with 422
 	// MIGRATION_NOT_AUTOMATIC.
@@ -2499,8 +2513,8 @@ type Installation struct {
 	// Whether someone asked to uninstall it. Stored with the operation, survives
 	// restarts and never becomes false again: Starport goes on until it is done.
 	UninstallRequested bool `protobuf:"varint,14,opt,name=uninstall_requested,json=uninstallRequested,proto3" json:"uninstall_requested,omitempty"`
-	// When that was finished. The installation can still be read then, but not
-	// changed.
+	// When that was finished. There exactly in the state UNINSTALLED: the
+	// installation can still be read then, but not changed.
 	UninstalledAt *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=uninstalled_at,json=uninstalledAt,proto3" json:"uninstalled_at,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
@@ -2748,8 +2762,8 @@ type ManagedDatabase struct {
 	// On the private network only.
 	PrivatePort int32  `protobuf:"varint,9,opt,name=private_port,json=privatePort,proto3" json:"private_port,omitempty"`
 	RoleName    string `protobuf:"bytes,10,opt,name=role_name,json=roleName,proto3" json:"role_name,omitempty"`
-	// The version that the SQL role accepts now. During a rotation it can differ
-	// from the one in the revision.
+	// The version that the SQL role accepts now. It never goes back to an earlier
+	// one. During a rotation it can differ from the one in the active revision.
 	CredentialVersion string                `protobuf:"bytes,11,opt,name=credential_version,json=credentialVersion,proto3" json:"credential_version,omitempty"`
 	BackupPolicy      *DatabaseBackupPolicy `protobuf:"bytes,12,opt,name=backup_policy,json=backupPolicy,proto3" json:"backup_policy,omitempty"`
 	// Always RETAIN in v0.1.
@@ -2758,8 +2772,10 @@ type ManagedDatabase struct {
 	LastBackupAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=last_backup_at,json=lastBackupAt,proto3" json:"last_backup_at,omitempty"`
 	// Drives that a restore replaced. They are kept and never attached again.
 	RetainedDriveRefs []string `protobuf:"bytes,15,rep,name=retained_drive_refs,json=retainedDriveRefs,proto3" json:"retained_drive_refs,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The secret that credential_version is a version of.
+	CredentialRefId string `protobuf:"bytes,16,opt,name=credential_ref_id,json=credentialRefId,proto3" json:"credential_ref_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ManagedDatabase) Reset() {
@@ -2895,6 +2911,13 @@ func (x *ManagedDatabase) GetRetainedDriveRefs() []string {
 		return x.RetainedDriveRefs
 	}
 	return nil
+}
+
+func (x *ManagedDatabase) GetCredentialRefId() string {
+	if x != nil {
+		return x.CredentialRefId
+	}
+	return ""
 }
 
 // DatabaseBackup is one backup of a managed database.
@@ -3099,29 +3122,42 @@ func (x *ListDatabaseBackupsResponse) GetNextPageToken() string {
 // IngressBinding is what Starport found in Pylon for one ingress slot. All of it
 // comes from the operator's configuration and Pylon, nothing from a request.
 type IngressBinding struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	IngressSlot     string                 `protobuf:"bytes,1,opt,name=ingress_slot,json=ingressSlot,proto3" json:"ingress_slot,omitempty"`
-	FrontComponent  string                 `protobuf:"bytes,2,opt,name=front_component,json=frontComponent,proto3" json:"front_component,omitempty"`
-	FrontPort       string                 `protobuf:"bytes,3,opt,name=front_port,json=frontPort,proto3" json:"front_port,omitempty"`
-	Visibility      ExposureVisibility     `protobuf:"varint,4,opt,name=visibility,proto3,enum=workfort.starport.v1.ExposureVisibility" json:"visibility,omitempty"`
-	State           IngressBindingState    `protobuf:"varint,5,opt,name=state,proto3,enum=workfort.starport.v1.IngressBindingState" json:"state,omitempty"`
-	PylonRouteId    string                 `protobuf:"bytes,6,opt,name=pylon_route_id,json=pylonRouteId,proto3" json:"pylon_route_id,omitempty"`
-	PylonEndpointId string                 `protobuf:"bytes,7,opt,name=pylon_endpoint_id,json=pylonEndpointId,proto3" json:"pylon_endpoint_id,omitempty"`
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	IngressSlot    string                 `protobuf:"bytes,1,opt,name=ingress_slot,json=ingressSlot,proto3" json:"ingress_slot,omitempty"`
+	FrontComponent string                 `protobuf:"bytes,2,opt,name=front_component,json=frontComponent,proto3" json:"front_component,omitempty"`
+	FrontPort      string                 `protobuf:"bytes,3,opt,name=front_port,json=frontPort,proto3" json:"front_port,omitempty"`
+	// As in the intent. private_listener_verified says whether it was found so.
+	Visibility      ExposureVisibility  `protobuf:"varint,4,opt,name=visibility,proto3,enum=workfort.starport.v1.ExposureVisibility" json:"visibility,omitempty"`
+	State           IngressBindingState `protobuf:"varint,5,opt,name=state,proto3,enum=workfort.starport.v1.IngressBindingState" json:"state,omitempty"`
+	PylonRouteId    string              `protobuf:"bytes,6,opt,name=pylon_route_id,json=pylonRouteId,proto3" json:"pylon_route_id,omitempty"`
+	PylonEndpointId string              `protobuf:"bytes,7,opt,name=pylon_endpoint_id,json=pylonEndpointId,proto3" json:"pylon_endpoint_id,omitempty"`
 	// Host name of the route.
 	Host string `protobuf:"bytes,8,opt,name=host,proto3" json:"host,omitempty"`
-	// Route revision that was read back; the base_revision of the next change.
+	// Route.revision that was read back. Only to notice changes: Starport never
+	// changes the route.
 	PylonRouteRevision int64 `protobuf:"varint,9,opt,name=pylon_route_revision,json=pylonRouteRevision,proto3" json:"pylon_route_revision,omitempty"`
-	// The next three are true only if the route that was read back has it. They are
-	// false in the states PENDING and UNAVAILABLE.
+	// The next three, private_listener_verified and access_policy_verified are true
+	// only if what was read back has it. They are false in the states PENDING and
+	// UNAVAILABLE.
 	ForwardAuthorizationVerified bool `protobuf:"varint,10,opt,name=forward_authorization_verified,json=forwardAuthorizationVerified,proto3" json:"forward_authorization_verified,omitempty"`
 	PreserveHostVerified         bool `protobuf:"varint,11,opt,name=preserve_host_verified,json=preserveHostVerified,proto3" json:"preserve_host_verified,omitempty"`
 	ProtectedHopVerified         bool `protobuf:"varint,12,opt,name=protected_hop_verified,json=protectedHopVerified,proto3" json:"protected_hop_verified,omitempty"`
-	// When the route was last read back. Missing if it never was.
+	// When route and endpoint were last read back. Missing if they never were.
 	VerifiedAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=verified_at,json=verifiedAt,proto3" json:"verified_at,omitempty"`
-	// The revision that the traffic goes to. Empty if it goes nowhere.
-	RevisionId    string `protobuf:"bytes,14,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The revision that the traffic was verified to go to. Only with BOUND.
+	RevisionId string `protobuf:"bytes,14,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
+	// EndpointEntry.revision that was read back, another counter than
+	// pylon_route_revision. It is the base_revision of the next change of the
+	// endpoint.
+	PylonEndpointRevision int64 `protobuf:"varint,15,opt,name=pylon_endpoint_revision,json=pylonEndpointRevision,proto3" json:"pylon_endpoint_revision,omitempty"`
+	// The route listens on exactly the slot's interface, address, protocol and port,
+	// and that interface is loopback or private.
+	PrivateListenerVerified bool `protobuf:"varint,16,opt,name=private_listener_verified,json=privateListenerVerified,proto3" json:"private_listener_verified,omitempty"`
+	// The route has exactly the slot's access mode, policy and required role, and
+	// the mode fits app_native_auth.
+	AccessPolicyVerified bool `protobuf:"varint,17,opt,name=access_policy_verified,json=accessPolicyVerified,proto3" json:"access_policy_verified,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *IngressBinding) Reset() {
@@ -3250,6 +3286,27 @@ func (x *IngressBinding) GetRevisionId() string {
 		return x.RevisionId
 	}
 	return ""
+}
+
+func (x *IngressBinding) GetPylonEndpointRevision() int64 {
+	if x != nil {
+		return x.PylonEndpointRevision
+	}
+	return 0
+}
+
+func (x *IngressBinding) GetPrivateListenerVerified() bool {
+	if x != nil {
+		return x.PrivateListenerVerified
+	}
+	return false
+}
+
+func (x *IngressBinding) GetAccessPolicyVerified() bool {
+	if x != nil {
+		return x.AccessPolicyVerified
+	}
+	return false
 }
 
 // MigrationBinding is the identity of a PRE_SWITCH_MIGRATION run. There is at most
@@ -4219,10 +4276,11 @@ func (x *RolloutRequest) GetRelease() *ReleaseSpec {
 }
 
 // RollbackRequest moves the installation back to an earlier revision. It never
-// runs a pre_switch_job and never changes data. If a revision after that one was
-// DESTRUCTIVE_NO_ROLLBACK or MAJOR_DB_UPGRADE, or its images aren't kept any more,
-// the answer is 409 ROLLBACK_BLOCKED. If that revision has another
-// credential_version, the SQL role gets the password of that version again.
+// runs a pre_switch_job and never changes data or a password. The answer is 409
+// ROLLBACK_BLOCKED if a revision after that one was DESTRUCTIVE_NO_ROLLBACK or
+// MAJOR_DB_UPGRADE, if its images aren't kept any more, or if that revision, also
+// in a SecretFileRef, has another role_name, credential_ref_id or
+// credential_version than the database has now.
 type RollbackRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -4513,7 +4571,11 @@ func (x *CreateDatabaseBackupRequest) GetExpectedGeneration() int64 {
 // RestoreDatabaseRequest reads a backup into a fresh drive and then moves the
 // database to it. It never writes to the drive that is in use: Starport first
 // makes sure that nothing can write to that one any more, then switches, and keeps
-// it in ManagedDatabase.retained_drive_refs. There are never two writers.
+// it in ManagedDatabase.retained_drive_refs. There are never two writers. The SQL
+// role gets the credential_version that the database has now before anything can
+// connect to the restored one, not what it had when the backup was made. If that
+// version can't be resolved the operation is BLOCKED with SECRETS_MISSING and the
+// restored database serves nothing.
 type RestoreDatabaseRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -4601,14 +4663,16 @@ func (x *RestoreDatabaseRequest) GetTargetStorageGib() int32 {
 // RotateDatabaseCredentialsRequest makes a new revision: the active one, with
 // credential_version and every SecretFileRef to the same secret on the new
 // version. Starport changes the password of the SQL role and rolls the revision
-// out.
+// out. It doesn't run the pre_switch_job that the revision has from the active one.
+// When the SQL role has the new version there is no way back to the old one.
 type RotateDatabaseCredentialsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
 	IdempotencyKey string `protobuf:"bytes,1,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	// Required, above 0.
 	ExpectedGeneration int64 `protobuf:"varint,2,opt,name=expected_generation,json=expectedGeneration,proto3" json:"expected_generation,omitempty"`
-	// Required: another version than the present one.
+	// Required: a version that this database never had. The present one and every
+	// retired one are 400, for an administrator too.
 	CredentialVersion string `protobuf:"bytes,3,opt,name=credential_version,json=credentialVersion,proto3" json:"credential_version,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -4667,9 +4731,8 @@ func (x *RotateDatabaseCredentialsRequest) GetCredentialVersion() string {
 
 // RunOneShotJobRequest runs a job in the installation's private network. It needs
 // starport:run_job; starport:write and starport:admin aren't enough. The image, the
-// network and each secret must also have been approved for jobs of this
-// installation. If one isn't, the answer is 403 PERMISSION_DENIED and `field` names
-// it.
+// network and each secret version must also have been approved for this purpose; see
+// "Approvals" at the top of this file.
 type RunOneShotJobRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -4982,7 +5045,7 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"updated_by\x18\x13 \x01(\v2\x1c.workfort.common.v1.ActorRefR\tupdatedBy\"\x8d\x01\n" +
 	"\x19ListInstallationsResponse\x12H\n" +
 	"\rinstallations\x18\x01 \x03(\v2\".workfort.starport.v1.InstallationR\rinstallations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x81\x06\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xad\x06\n" +
 	"\x0fManagedDatabase\x12\x1f\n" +
 	"\vdatabase_id\x18\x01 \x01(\tR\n" +
 	"databaseId\x12'\n" +
@@ -5001,7 +5064,8 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"\rbackup_policy\x18\f \x01(\v2*.workfort.starport.v1.DatabaseBackupPolicyR\fbackupPolicy\x12X\n" +
 	"\x10retention_policy\x18\r \x01(\x0e2-.workfort.starport.v1.DatabaseRetentionPolicyR\x0fretentionPolicy\x12@\n" +
 	"\x0elast_backup_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\flastBackupAt\x12.\n" +
-	"\x13retained_drive_refs\x18\x0f \x03(\tR\x11retainedDriveRefs\"\x9a\x04\n" +
+	"\x13retained_drive_refs\x18\x0f \x03(\tR\x11retainedDriveRefs\x12*\n" +
+	"\x11credential_ref_id\x18\x10 \x01(\tR\x0fcredentialRefId\"\x9a\x04\n" +
 	"\x0eDatabaseBackup\x12\x1b\n" +
 	"\tbackup_id\x18\x01 \x01(\tR\bbackupId\x12\x1f\n" +
 	"\vdatabase_id\x18\x02 \x01(\tR\n" +
@@ -5024,7 +5088,7 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"\fcompleted_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\"\x85\x01\n" +
 	"\x1bListDatabaseBackupsResponse\x12>\n" +
 	"\abackups\x18\x01 \x03(\v2$.workfort.starport.v1.DatabaseBackupR\abackups\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xae\x05\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd8\x06\n" +
 	"\x0eIngressBinding\x12!\n" +
 	"\fingress_slot\x18\x01 \x01(\tR\vingressSlot\x12'\n" +
 	"\x0ffront_component\x18\x02 \x01(\tR\x0efrontComponent\x12\x1d\n" +
@@ -5045,7 +5109,10 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"\vverified_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"verifiedAt\x12\x1f\n" +
 	"\vrevision_id\x18\x0e \x01(\tR\n" +
-	"revisionId\"\x93\x01\n" +
+	"revisionId\x126\n" +
+	"\x17pylon_endpoint_revision\x18\x0f \x01(\x03R\x15pylonEndpointRevision\x12:\n" +
+	"\x19private_listener_verified\x18\x10 \x01(\bR\x17privateListenerVerified\x124\n" +
+	"\x16access_policy_verified\x18\x11 \x01(\bR\x14accessPolicyVerified\"\x93\x01\n" +
 	"\x10MigrationBinding\x120\n" +
 	"\x14rollout_operation_id\x18\x01 \x01(\tR\x12rolloutOperationId\x12,\n" +
 	"\x12target_revision_id\x18\x02 \x01(\tR\x10targetRevisionId\x12\x1f\n" +
@@ -5218,7 +5285,7 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"#MIGRATION_COMPATIBILITY_UNSPECIFIED\x10\x00\x12/\n" +
 	"+MIGRATION_COMPATIBILITY_COMPATIBLE_BACKWARD\x10\x01\x123\n" +
 	"/MIGRATION_COMPATIBILITY_DESTRUCTIVE_NO_ROLLBACK\x10\x02\x12,\n" +
-	"(MIGRATION_COMPATIBILITY_MAJOR_DB_UPGRADE\x10\x03*\xce\x02\n" +
+	"(MIGRATION_COMPATIBILITY_MAJOR_DB_UPGRADE\x10\x03*\xfc\x02\n" +
 	"\x1aInstallationLifecycleState\x12,\n" +
 	"(INSTALLATION_LIFECYCLE_STATE_UNSPECIFIED\x10\x00\x12+\n" +
 	"'INSTALLATION_LIFECYCLE_STATE_INSTALLING\x10\x01\x12(\n" +
@@ -5226,7 +5293,8 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"%INSTALLATION_LIFECYCLE_STATE_STOPPING\x10\x03\x12(\n" +
 	"$INSTALLATION_LIFECYCLE_STATE_STOPPED\x10\x04\x12'\n" +
 	"#INSTALLATION_LIFECYCLE_STATE_FAILED\x10\x05\x12-\n" +
-	")INSTALLATION_LIFECYCLE_STATE_UNINSTALLING\x10\x06*\x96\x01\n" +
+	")INSTALLATION_LIFECYCLE_STATE_UNINSTALLING\x10\x06\x12,\n" +
+	"(INSTALLATION_LIFECYCLE_STATE_UNINSTALLED\x10\a*\x96\x01\n" +
 	"\x18InstallationDesiredState\x12*\n" +
 	"&INSTALLATION_DESIRED_STATE_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"INSTALLATION_DESIRED_STATE_RUNNING\x10\x01\x12&\n" +
@@ -5304,7 +5372,7 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"\x17IMAGE_PIN_STATE_PENDING\x10\x01\x12\x1a\n" +
 	"\x16IMAGE_PIN_STATE_PINNED\x10\x02\x12\x1b\n" +
 	"\x17IMAGE_PIN_STATE_DRIFTED\x10\x03\x12\x1b\n" +
-	"\x17IMAGE_PIN_STATE_UNKNOWN\x10\x04*\xe6\x06\n" +
+	"\x17IMAGE_PIN_STATE_UNKNOWN\x10\x04*\x98\a\n" +
 	"\x11StarportErrorCode\x12#\n" +
 	"\x1fSTARPORT_ERROR_CODE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$STARPORT_ERROR_CODE_INVALID_ARGUMENT\x10\x01\x12'\n" +
@@ -5326,7 +5394,8 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"+STARPORT_ERROR_CODE_MIGRATION_NOT_AUTOMATIC\x10\x10\x12+\n" +
 	"'STARPORT_ERROR_CODE_COMPONENT_NOT_READY\x10\x11\x12\"\n" +
 	"\x1eSTARPORT_ERROR_CODE_JOB_FAILED\x10\x12\x12'\n" +
-	"#STARPORT_ERROR_CODE_SECRETS_MISSING\x10\x13BCZAgithub.com/Work-Fort/Proto/gen/go/workfort/starport/v1;starportv1b\x06proto3"
+	"#STARPORT_ERROR_CODE_SECRETS_MISSING\x10\x13\x120\n" +
+	",STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED\x10\x14BCZAgithub.com/Work-Fort/Proto/gen/go/workfort/starport/v1;starportv1b\x06proto3"
 
 var (
 	file_workfort_starport_v1_starport_proto_rawDescOnce sync.Once

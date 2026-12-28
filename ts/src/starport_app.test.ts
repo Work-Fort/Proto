@@ -26,8 +26,8 @@ const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks,
   refusals: Refusal[];
   refused_bodies: Refusal[];
   errors: { status?: number; body: JsonValue }[];
-  ingress_readbacks: { id: string; intent: JsonValue; binding: JsonValue; error?: string }[];
-  migrations: { id: string; rollout: JsonValue; recorded?: { migration: JsonValue }; action: string }[];
+  ingress_readbacks: { id: string; intent: JsonValue; endpoint?: { revision: string }; binding: JsonValue; error?: string }[];
+  migrations: { id: string; kind: string; approval: string; rollout: JsonValue; recorded?: { migration: JsonValue }; action: string }[];
 };
 
 const schema = (type: string) => starport.messages.find((m) => m.typeName === type)!;
@@ -70,24 +70,31 @@ describe("starport app vectors", () => {
     }
   });
 
-  it.each(ingress_readbacks)("ingress $id", ({ intent, binding, error }) => {
+  it.each(ingress_readbacks)("ingress $id", ({ intent, endpoint, binding, error }) => {
     check(proto.IngressIntentSchema, intent);
     check(proto.IngressBindingSchema, binding);
-    const { state, revisionId } = fromJson(proto.IngressBindingSchema, binding);
+    const { state, revisionId, pylonEndpointRevision } = fromJson(proto.IngressBindingSchema, binding);
+    expect(pylonEndpointRevision).toBe(BigInt(endpoint?.revision ?? 0));
     expect(state === proto.IngressBindingState.BOUND).toBe(error === undefined);
     expect(revisionId !== "").toBe(error === undefined);
   });
 
-  it.each(migrations)("migration $id", ({ rollout, recorded, action }) => {
+  it.each(migrations)("migration $id", ({ kind, approval, rollout, recorded, action }) => {
     check(proto.MigrationBindingSchema, rollout);
     if (recorded) check(proto.MigrationBindingSchema, recorded.migration);
-    expect(action === "run").toBe(JSON.stringify(recorded?.migration) !== JSON.stringify(rollout));
+    const known = JSON.stringify(recorded?.migration) === JSON.stringify(rollout);
+    expect(action === "run").toBe(kind === "OPERATION_KIND_ROLLOUT" && approval === "approved" && !known);
   });
 
   it("keeps the database after an uninstall", () => {
     const before = fromJson(proto.InstallationSchema, message("installation")).managedDatabase!;
-    const { managedDatabase: after, uninstallRequested } = fromJson(proto.InstallationSchema, message("installation-uninstalled"));
+    const {
+      managedDatabase: after,
+      uninstallRequested,
+      lifecycleState,
+    } = fromJson(proto.InstallationSchema, message("installation-uninstalled"));
     expect(uninstallRequested).toBe(true);
+    expect(lifecycleState).toBe(proto.InstallationLifecycleState.UNINSTALLED);
     expect([after!.databaseId, after!.driveRef]).toEqual([before.databaseId, before.driveRef]);
     expect(after!.retentionPolicy).toBe(proto.DatabaseRetentionPolicy.RETAIN);
   });

@@ -133,15 +133,27 @@ fn intents_bindings_and_migrations() {
         let bound = binding.state() == IngressBindingState::Bound;
         assert_eq!(bound, v.get("error").is_none(), "{}", v["id"]);
         assert_eq!(bound, !binding.revision_id.is_empty(), "{}", v["id"]);
+        if let Some(endpoint) = v.get("endpoint") {
+            assert_eq!(
+                endpoint["revision"],
+                binding.pylon_endpoint_revision.to_string()
+            );
+            assert_ne!(
+                binding.pylon_endpoint_revision,
+                binding.pylon_route_revision
+            );
+        }
     }
     for v in vectors("migrations") {
         let rollout: MigrationBinding = check(&v["rollout"]);
-        let Some(recorded) = v.get("recorded") else {
-            assert_eq!(v["action"], "run");
-            continue;
-        };
-        let known: MigrationBinding = check(&recorded["migration"]);
-        assert_eq!(v["action"] == "run", known != rollout, "{}", v["id"]);
+        let known = v
+            .get("recorded")
+            .map(|r| check::<MigrationBinding>(&r["migration"]));
+        let kind = OperationKind::from_str_name(v["kind"].as_str().unwrap()).unwrap();
+        let runs = kind == OperationKind::Rollout
+            && known.as_ref() != Some(&rollout)
+            && v["approval"] == "approved";
+        assert_eq!(v["action"] == "run", runs, "{}", v["id"]);
     }
 }
 
@@ -150,6 +162,10 @@ fn an_uninstall_keeps_the_database() {
     let running: Installation = check(&body("messages", "installation"));
     let gone: Installation = check(&body("messages", "installation-uninstalled"));
     assert!(gone.uninstall_requested && gone.uninstalled_at.is_some());
+    assert_eq!(
+        gone.lifecycle_state(),
+        InstallationLifecycleState::Uninstalled
+    );
     let (before, after) = (
         running.managed_database.unwrap(),
         gone.managed_database.unwrap(),
