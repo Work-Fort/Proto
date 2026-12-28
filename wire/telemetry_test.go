@@ -3,6 +3,7 @@ package wire_test
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -62,12 +63,17 @@ func telemetrySamples() map[string]proto.Message {
 	start := end.AddDate(0, 0, -7)
 	consented := timestamppb.New(time.Date(2026, 12, 20, 9, 30, 0, 0, time.UTC))
 
+	const receiver, receiverRevision = "https://telemetry.example.com", "0b6f4f0e-6a55-4c0e-8f0a-3d1b8a4c7e21"
+	const feed, feedRevision = "https://releases.example.com:8443", "c2a9e7d4-1f83-4b6d-9e57-60f2b1d8a3c5"
+
 	example := telemetryReport()
 	example.InstallId = ""
-	off := &pylonv1.TelemetrySettings{Preview: example, PreviewIsExample: true, AvailableConsentVersion: 1}
+	off := &pylonv1.TelemetrySettings{Preview: example, PreviewIsExample: true, AvailableConsentVersion: 1,
+		DestinationOrigin: receiver, DestinationRevision: receiverRevision}
 	on := &pylonv1.TelemetrySettings{
 		Enabled: true, ConsentVersion: 1, ConsentedAt: consented,
 		Preview: telemetryReport(), AvailableConsentVersion: 1,
+		DestinationOrigin: receiver, DestinationRevision: receiverRevision,
 	}
 	sent := proto.Clone(on).(*pylonv1.TelemetrySettings)
 	sent.LastSentAt = timestamppb.New(end)
@@ -96,18 +102,21 @@ func telemetrySamples() map[string]proto.Message {
 		"pylon/v1/telemetry_report_unavailable.json":         telemetryReportPartial(),
 		"pylon/v1/get_telemetry_settings_response_off.json":  &pylonv1.GetTelemetrySettingsResponse{Settings: off},
 		"pylon/v1/get_telemetry_settings_response_sent.json": &pylonv1.GetTelemetrySettingsResponse{Settings: sent},
-		"pylon/v1/patch_telemetry_settings_request_on.json":  &pylonv1.PatchTelemetrySettingsRequest{Enabled: proto.Bool(true), ConsentVersion: proto.Uint32(1)},
+		"pylon/v1/patch_telemetry_settings_request_on.json":  &pylonv1.PatchTelemetrySettingsRequest{Enabled: proto.Bool(true), ConsentVersion: proto.Uint32(1), ExpectedDestinationRevision: proto.String(receiverRevision)},
 		"pylon/v1/patch_telemetry_settings_request_off.json": &pylonv1.PatchTelemetrySettingsRequest{Enabled: proto.Bool(false)},
 		"pylon/v1/patch_telemetry_settings_response_on.json": &pylonv1.PatchTelemetrySettingsResponse{Settings: on},
-		"pylon/v1/get_update_notices_response_off.json":      &pylonv1.GetUpdateNoticesResponse{Settings: &pylonv1.UpdateNoticeSettings{}},
-		"pylon/v1/patch_update_notices_request.json":         &pylonv1.PatchUpdateNoticesRequest{UpdateNoticesEnabled: proto.Bool(true)},
-		"pylon/v1/patch_update_notices_response.json":        &pylonv1.PatchUpdateNoticesResponse{Settings: &pylonv1.UpdateNoticeSettings{UpdateNoticesEnabled: true}},
+		"pylon/v1/get_update_notices_response_off.json":      &pylonv1.GetUpdateNoticesResponse{Settings: &pylonv1.UpdateNoticeSettings{DestinationOrigin: feed, DestinationRevision: feedRevision}},
+		"pylon/v1/patch_update_notices_request.json":         &pylonv1.PatchUpdateNoticesRequest{UpdateNoticesEnabled: proto.Bool(true), ExpectedDestinationRevision: proto.String(feedRevision)},
+		"pylon/v1/patch_update_notices_request_off.json":     &pylonv1.PatchUpdateNoticesRequest{UpdateNoticesEnabled: proto.Bool(false)},
+		"pylon/v1/patch_update_notices_response.json":        &pylonv1.PatchUpdateNoticesResponse{Settings: &pylonv1.UpdateNoticeSettings{UpdateNoticesEnabled: true, DestinationOrigin: feed, DestinationRevision: feedRevision}},
 		"pylon/v1/get_update_notices_response_advisory.json": &pylonv1.GetUpdateNoticesResponse{
 			Settings: &pylonv1.UpdateNoticeSettings{
 				UpdateNoticesEnabled:   true,
 				LastCheckedAt:          timestamppb.New(end),
 				LatestAvailableVersion: proto.String("v1.0.1"),
 				SecurityAdvisoryUrl:    proto.String("https://example.com/advisories/1"),
+				DestinationOrigin:      feed,
+				DestinationRevision:    feedRevision,
 			},
 		},
 	}
@@ -263,10 +272,10 @@ func TestTelemetryAndUpdateNoticesAreSeparate(t *testing.T) {
 		}
 		return out
 	}
-	if got := names(&pylonv1.PatchUpdateNoticesRequest{}); !slices.Equal(got, []string{"update_notices_enabled"}) {
+	if got := names(&pylonv1.PatchUpdateNoticesRequest{}); !slices.Equal(got, []string{"update_notices_enabled", "expected_destination_revision"}) {
 		t.Errorf("update notices request: %v", got)
 	}
-	if got := names(&pylonv1.PatchTelemetrySettingsRequest{}); !slices.Equal(got, []string{"enabled", "consent_version"}) {
+	if got := names(&pylonv1.PatchTelemetrySettingsRequest{}); !slices.Equal(got, []string{"enabled", "consent_version", "expected_destination_revision"}) {
 		t.Errorf("telemetry request: %v", got)
 	}
 }
@@ -278,6 +287,9 @@ func TestTelemetryPatchPresence(t *testing.T) {
 		`{"enabled":false}`:                &pylonv1.PatchTelemetrySettingsRequest{Enabled: proto.Bool(false)},
 		`{ }`:                              &pylonv1.PatchUpdateNoticesRequest{},
 		`{"update_notices_enabled":false}`: &pylonv1.PatchUpdateNoticesRequest{UpdateNoticesEnabled: proto.Bool(false)},
+		// An empty revision is written, so it can't pass for a missing one.
+		`{"expected_destination_revision":""}`:  &pylonv1.PatchTelemetrySettingsRequest{ExpectedDestinationRevision: proto.String("")},
+		`{"expected_destination_revision":"" }`: &pylonv1.PatchUpdateNoticesRequest{ExpectedDestinationRevision: proto.String("")},
 	} {
 		got := want.ProtoReflect().New().Interface()
 		if err := wire.Unmarshal([]byte(body), got); err != nil || !proto.Equal(got, want) {
@@ -303,22 +315,24 @@ func TestTelemetryIsoWeek(t *testing.T) {
 func consentOutcome(s *pylonv1.TelemetrySettings, r *pylonv1.PatchTelemetrySettingsRequest) (string, uint32) {
 	version := r.GetConsentVersion()
 	switch {
-	case r.Enabled == nil && r.ConsentVersion == nil:
+	case r.Enabled == nil && r.ConsentVersion == nil && r.ExpectedDestinationRevision == nil:
 		return "unchanged", s.ConsentVersion
 	case !r.GetEnabled():
-		if r.Enabled == nil || r.ConsentVersion != nil {
+		if r.Enabled == nil || r.ConsentVersion != nil || r.ExpectedDestinationRevision != nil {
 			return "refused", s.ConsentVersion
 		}
 		if !s.Enabled {
 			return "unchanged", s.ConsentVersion
 		}
 		return "off", 0
-	case version == 0:
+	case version == 0 || r.GetExpectedDestinationRevision() == "":
 		return "refused", s.ConsentVersion
+	case version != s.AvailableConsentVersion && (!s.Enabled || version != s.ConsentVersion):
+		return "refused", s.ConsentVersion
+	case r.GetExpectedDestinationRevision() != s.DestinationRevision:
+		return "conflict", s.ConsentVersion
 	case s.Enabled && version == s.ConsentVersion:
 		return "unchanged", s.ConsentVersion
-	case version != s.AvailableConsentVersion:
-		return "refused", s.ConsentVersion
 	case s.Enabled:
 		return "renewed", version
 	}
@@ -353,8 +367,8 @@ func TestTelemetryConsent(t *testing.T) {
 			if outcome != v.Outcome || version != v.ConsentVersion {
 				t.Errorf("got %s with version %d, want %s with version %d", outcome, version, v.Outcome, v.ConsentVersion)
 			}
-			if v.Outcome == "refused" && v.ConsentVersion != before.ConsentVersion {
-				t.Error("a refused request changes the stored version")
+			if (v.Outcome == "refused" || v.Outcome == "conflict") && v.ConsentVersion != before.ConsentVersion {
+				t.Error("a refused or stale request changes the stored version")
 			}
 			if req.GetEnabled() && req.ConsentVersion != nil && *req.ConsentVersion == 0 && v.Outcome == "refused" {
 				zeroRefused++
@@ -363,5 +377,114 @@ func TestTelemetryConsent(t *testing.T) {
 	}
 	if zeroRefused != 2 {
 		t.Errorf("%d vectors refuse version 0, want one while off and one while on", zeroRefused)
+	}
+}
+
+// noticesOutcome applies the rules of PatchUpdateNoticesRequest to what is
+// stored, and returns the outcome and the stored switch afterwards.
+func noticesOutcome(s *pylonv1.UpdateNoticeSettings, r *pylonv1.PatchUpdateNoticesRequest) (string, bool) {
+	on := s.UpdateNoticesEnabled
+	switch {
+	case r.UpdateNoticesEnabled == nil && r.ExpectedDestinationRevision == nil:
+		return "unchanged", on
+	case !r.GetUpdateNoticesEnabled():
+		if r.UpdateNoticesEnabled == nil || r.ExpectedDestinationRevision != nil {
+			return "refused", on
+		}
+		if !on {
+			return "unchanged", false
+		}
+		return "off", false
+	case r.GetExpectedDestinationRevision() == "":
+		return "refused", on
+	case r.GetExpectedDestinationRevision() != s.DestinationRevision:
+		return "conflict", on
+	case on:
+		return "unchanged", true
+	}
+	return "on", true
+}
+
+func TestUpdateNoticesDestination(t *testing.T) {
+	raw, err := os.ReadFile("../contract-tests/update_notices_destination.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Requests []struct {
+			ID      string          `json:"id"`
+			Before  json.RawMessage `json:"before"`
+			Body    json.RawMessage `json:"body"`
+			Outcome string          `json:"outcome"`
+			Enabled bool            `json:"enabled"`
+		} `json:"requests"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Requests) == 0 {
+		t.Fatal("no vectors")
+	}
+	for _, v := range doc.Requests {
+		t.Run(v.ID, func(t *testing.T) {
+			before := decodeStrict(t, "workfort.pylon.v1.UpdateNoticeSettings", v.Before).(*pylonv1.UpdateNoticeSettings)
+			req := decodeStrict(t, "workfort.pylon.v1.PatchUpdateNoticesRequest", v.Body).(*pylonv1.PatchUpdateNoticesRequest)
+			outcome, enabled := noticesOutcome(before, req)
+			if outcome != v.Outcome || enabled != v.Enabled {
+				t.Errorf("got %s with enabled %t, want %s with enabled %t", outcome, enabled, v.Outcome, v.Enabled)
+			}
+			if (v.Outcome == "refused" || v.Outcome == "conflict") && v.Enabled != before.UpdateNoticesEnabled {
+				t.Error("a refused or stale request changes the switch")
+			}
+		})
+	}
+}
+
+// The settings show where data goes; the report that is sent never does. The
+// origins in the samples are origins only.
+func TestTelemetryDestinationIsOnlyInSettings(t *testing.T) {
+	names := []protoreflect.Name{"destination_origin", "destination_revision", "expected_destination_revision"}
+	report := (&pylonv1.TelemetryReport{}).ProtoReflect().Descriptor()
+	for _, name := range names {
+		if report.Fields().ByName(name) != nil {
+			t.Errorf("TelemetryReport has %s", name)
+		}
+	}
+	revisions := map[string]string{}
+	for file, m := range telemetrySamples() {
+		var origin, revision string
+		switch m := m.(type) {
+		case interface {
+			GetSettings() *pylonv1.TelemetrySettings
+		}:
+			s := m.GetSettings()
+			origin, revision = s.DestinationOrigin, s.DestinationRevision
+			for _, r := range []*pylonv1.TelemetryReport{s.Preview, s.LastSentReport} {
+				raw, err := wire.Marshal(r)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if strings.Contains(string(raw), "destination") || strings.Contains(string(raw), origin) || strings.Contains(string(raw), revision) {
+					t.Errorf("%s: a report names its destination: %s", file, raw)
+				}
+			}
+		case interface {
+			GetSettings() *pylonv1.UpdateNoticeSettings
+		}:
+			origin, revision = m.GetSettings().DestinationOrigin, m.GetSettings().DestinationRevision
+		default:
+			continue
+		}
+		u, err := url.Parse(origin)
+		if err != nil || u.Scheme != "https" || u.Host == "" || u.Port() == "443" || origin != "https://"+strings.ToLower(u.Host) {
+			t.Errorf("%s: %q isn't an https origin (err %v)", file, origin, err)
+		}
+		if revision == "" {
+			t.Errorf("%s: no destination_revision", file)
+		}
+		revisions[origin] = revision
+	}
+	if len(revisions) != 2 {
+		t.Errorf("got destinations %v, want one for telemetry and one for update notices", revisions)
 	}
 }

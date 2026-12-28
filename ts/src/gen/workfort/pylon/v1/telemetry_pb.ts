@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/telemetry.proto.
  */
 export const file_workfort_pylon_v1_telemetry: GenFile = /*@__PURE__*/
-  fileDesc("CiF3b3JrZm9ydC9weWxvbi92MS90ZWxlbWV0cnkucHJvdG8SEXdvcmtmb3J0LnB5bG9uLnYxIq4GCg9UZWxlbWV0cnlSZXBvcnQSFgoOc2NoZW1hX3ZlcnNpb24YASABKA0SFwoPY29uc2VudF92ZXJzaW9uGAIgASgNEhIKCmluc3RhbGxfaWQYAyABKAkSEAoIaXNvX3dlZWsYBCABKAkSFQoNcHlsb25fdmVyc2lvbhgFIAEoCRIbCg5idW5kbGVfdmVyc2lvbhgGIAEoCUgAiAEBEj8KEmNvbm5lY3RlZF9zZXJ2aWNlcxgHIAMoDjIjLndvcmtmb3J0LnB5bG9uLnYxLkNhbm9uaWNhbFNlcnZpY2USRAoRY29uZmlndXJlZF9hZ2VudHMYCCABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgBiAEBEkYKE2NoYXRfcGVvcGxlX3NlbmRpbmcYCSABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgCiAEBEkYKE2NoYXRfYWdlbnRzX3NlbmRpbmcYCiABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgDiAEBEkcKEmZsb3dfaXRlbXNfY3JlYXRlZBgLIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBIgBARJJChRmbG93X2l0ZW1zX3dvcmtlZF9vbhgMIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBYgBARJGChFmbG93X3N0ZXBfY2hhbmdlcxgNIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBogBAUIRCg9fYnVuZGxlX3ZlcnNpb25CFAoSX2NvbmZpZ3VyZWRfYWdlbnRzQhYKFF9jaGF0X3Blb3BsZV9zZW5kaW5nQhYKFF9jaGF0X2FnZW50c19zZW5kaW5nQhUKE19mbG93X2l0ZW1zX2NyZWF0ZWRCFwoVX2Zsb3dfaXRlbXNfd29ya2VkX29uQhQKEl9mbG93X3N0ZXBfY2hhbmdlcyLTAgoRVGVsZW1ldHJ5U2V0dGluZ3MSDwoHZW5hYmxlZBgBIAEoCBIXCg9jb25zZW50X3ZlcnNpb24YAiABKA0SMAoMY29uc2VudGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCgdwcmV2aWV3GAQgASgLMiIud29ya2ZvcnQucHlsb24udjEuVGVsZW1ldHJ5UmVwb3J0EhoKEnByZXZpZXdfaXNfZXhhbXBsZRgFIAEoCBIwCgxsYXN0X3NlbnRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjwKEGxhc3Rfc2VudF9yZXBvcnQYByABKAsyIi53b3JrZm9ydC5weWxvbi52MS5UZWxlbWV0cnlSZXBvcnQSIQoZYXZhaWxhYmxlX2NvbnNlbnRfdmVyc2lvbhgIIAEoDSIdChtHZXRUZWxlbWV0cnlTZXR0aW5nc1JlcXVlc3QiVgocR2V0VGVsZW1ldHJ5U2V0dGluZ3NSZXNwb25zZRI2CghzZXR0aW5ncxgBIAEoCzIkLndvcmtmb3J0LnB5bG9uLnYxLlRlbGVtZXRyeVNldHRpbmdzInMKHVBhdGNoVGVsZW1ldHJ5U2V0dGluZ3NSZXF1ZXN0EhQKB2VuYWJsZWQYASABKAhIAIgBARIcCg9jb25zZW50X3ZlcnNpb24YAiABKA1IAYgBAUIKCghfZW5hYmxlZEISChBfY29uc2VudF92ZXJzaW9uIlgKHlBhdGNoVGVsZW1ldHJ5U2V0dGluZ3NSZXNwb25zZRI2CghzZXR0aW5ncxgBIAEoCzIkLndvcmtmb3J0LnB5bG9uLnYxLlRlbGVtZXRyeVNldHRpbmdzKsoCChBDYW5vbmljYWxTZXJ2aWNlEiEKHUNBTk9OSUNBTF9TRVJWSUNFX1VOU1BFQ0lGSUVEEAASHgoaQ0FOT05JQ0FMX1NFUlZJQ0VfQURKVVRBTlQQARIiCh5DQU5PTklDQUxfU0VSVklDRV9TVVBQTFlfREVQT1QQAhIcChhDQU5PTklDQUxfU0VSVklDRV9BUk1PUlkQAxIdChlDQU5PTklDQUxfU0VSVklDRV9DT01CSU5FEAQSHQoZQ0FOT05JQ0FMX1NFUlZJQ0VfRkFDVE9SWRAFEhoKFkNBTk9OSUNBTF9TRVJWSUNFX0ZMT1cQBhIaChZDQU5PTklDQUxfU0VSVklDRV9ISVZFEAcSGwoXQ0FOT05JQ0FMX1NFUlZJQ0VfTkVYVVMQCBIeChpDQU5PTklDQUxfU0VSVklDRV9TSEFSS0ZJThAJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_common_v1_usage_bucket]);
+  fileDesc("CiF3b3JrZm9ydC9weWxvbi92MS90ZWxlbWV0cnkucHJvdG8SEXdvcmtmb3J0LnB5bG9uLnYxIq4GCg9UZWxlbWV0cnlSZXBvcnQSFgoOc2NoZW1hX3ZlcnNpb24YASABKA0SFwoPY29uc2VudF92ZXJzaW9uGAIgASgNEhIKCmluc3RhbGxfaWQYAyABKAkSEAoIaXNvX3dlZWsYBCABKAkSFQoNcHlsb25fdmVyc2lvbhgFIAEoCRIbCg5idW5kbGVfdmVyc2lvbhgGIAEoCUgAiAEBEj8KEmNvbm5lY3RlZF9zZXJ2aWNlcxgHIAMoDjIjLndvcmtmb3J0LnB5bG9uLnYxLkNhbm9uaWNhbFNlcnZpY2USRAoRY29uZmlndXJlZF9hZ2VudHMYCCABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgBiAEBEkYKE2NoYXRfcGVvcGxlX3NlbmRpbmcYCSABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgCiAEBEkYKE2NoYXRfYWdlbnRzX3NlbmRpbmcYCiABKA4yJC53b3JrZm9ydC5jb21tb24udjEuU21hbGxDb3VudEJ1Y2tldEgDiAEBEkcKEmZsb3dfaXRlbXNfY3JlYXRlZBgLIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBIgBARJJChRmbG93X2l0ZW1zX3dvcmtlZF9vbhgMIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBYgBARJGChFmbG93X3N0ZXBfY2hhbmdlcxgNIAEoDjImLndvcmtmb3J0LmNvbW1vbi52MS5GbG93QWN0aXZpdHlCdWNrZXRIBogBAUIRCg9fYnVuZGxlX3ZlcnNpb25CFAoSX2NvbmZpZ3VyZWRfYWdlbnRzQhYKFF9jaGF0X3Blb3BsZV9zZW5kaW5nQhYKFF9jaGF0X2FnZW50c19zZW5kaW5nQhUKE19mbG93X2l0ZW1zX2NyZWF0ZWRCFwoVX2Zsb3dfaXRlbXNfd29ya2VkX29uQhQKEl9mbG93X3N0ZXBfY2hhbmdlcyKNAwoRVGVsZW1ldHJ5U2V0dGluZ3MSDwoHZW5hYmxlZBgBIAEoCBIXCg9jb25zZW50X3ZlcnNpb24YAiABKA0SMAoMY29uc2VudGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCgdwcmV2aWV3GAQgASgLMiIud29ya2ZvcnQucHlsb24udjEuVGVsZW1ldHJ5UmVwb3J0EhoKEnByZXZpZXdfaXNfZXhhbXBsZRgFIAEoCBIwCgxsYXN0X3NlbnRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjwKEGxhc3Rfc2VudF9yZXBvcnQYByABKAsyIi53b3JrZm9ydC5weWxvbi52MS5UZWxlbWV0cnlSZXBvcnQSIQoZYXZhaWxhYmxlX2NvbnNlbnRfdmVyc2lvbhgIIAEoDRIaChJkZXN0aW5hdGlvbl9vcmlnaW4YCSABKAkSHAoUZGVzdGluYXRpb25fcmV2aXNpb24YCiABKAkiHQobR2V0VGVsZW1ldHJ5U2V0dGluZ3NSZXF1ZXN0IlYKHEdldFRlbGVtZXRyeVNldHRpbmdzUmVzcG9uc2USNgoIc2V0dGluZ3MYASABKAsyJC53b3JrZm9ydC5weWxvbi52MS5UZWxlbWV0cnlTZXR0aW5ncyLBAQodUGF0Y2hUZWxlbWV0cnlTZXR0aW5nc1JlcXVlc3QSFAoHZW5hYmxlZBgBIAEoCEgAiAEBEhwKD2NvbnNlbnRfdmVyc2lvbhgCIAEoDUgBiAEBEioKHWV4cGVjdGVkX2Rlc3RpbmF0aW9uX3JldmlzaW9uGAMgASgJSAKIAQFCCgoIX2VuYWJsZWRCEgoQX2NvbnNlbnRfdmVyc2lvbkIgCh5fZXhwZWN0ZWRfZGVzdGluYXRpb25fcmV2aXNpb24iWAoeUGF0Y2hUZWxlbWV0cnlTZXR0aW5nc1Jlc3BvbnNlEjYKCHNldHRpbmdzGAEgASgLMiQud29ya2ZvcnQucHlsb24udjEuVGVsZW1ldHJ5U2V0dGluZ3MqygIKEENhbm9uaWNhbFNlcnZpY2USIQodQ0FOT05JQ0FMX1NFUlZJQ0VfVU5TUEVDSUZJRUQQABIeChpDQU5PTklDQUxfU0VSVklDRV9BREpVVEFOVBABEiIKHkNBTk9OSUNBTF9TRVJWSUNFX1NVUFBMWV9ERVBPVBACEhwKGENBTk9OSUNBTF9TRVJWSUNFX0FSTU9SWRADEh0KGUNBTk9OSUNBTF9TRVJWSUNFX0NPTUJJTkUQBBIdChlDQU5PTklDQUxfU0VSVklDRV9GQUNUT1JZEAUSGgoWQ0FOT05JQ0FMX1NFUlZJQ0VfRkxPVxAGEhoKFkNBTk9OSUNBTF9TRVJWSUNFX0hJVkUQBxIbChdDQU5PTklDQUxfU0VSVklDRV9ORVhVUxAIEh4KGkNBTk9OSUNBTF9TRVJWSUNFX1NIQVJLRklOEAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3B5bG9uL3YxO3B5bG9udjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_common_v1_usage_bucket]);
 
 /**
  * TelemetryReport is everything a Fort sends, and also the preview in the
@@ -204,6 +204,31 @@ export type TelemetrySettings = Message<"workfort.pylon.v1.TelemetrySettings"> &
    * @generated from field: uint32 available_consent_version = 8;
    */
   availableConsentVersion: number;
+
+  /**
+   * Origin of the receiver that reports go to: "https://host" or
+   * "https://host:port", with a lowercase host and without the default port 443.
+   * Never the configured URL, nor its path, query string or credentials, which
+   * may hold secrets. Clients show it before an admin agrees. Never part of
+   * TelemetryReport. Output only.
+   *
+   * @generated from field: string destination_origin = 9;
+   */
+  destinationOrigin: string;
+
+  /**
+   * Opaque, never empty. Stands for the whole configured receiver URL, with its
+   * path and query string, and for the time it was configured. Every change
+   * makes a new value, also one that destination_origin doesn't show, and also
+   * going back to an earlier URL (A, B, A) or unsetting it and setting it again
+   * (A, unset, A). A restart with the same URL keeps it. Independent of
+   * UpdateNoticeSettings.destination_revision. Clients only repeat it in
+   * PatchTelemetrySettingsRequest.expected_destination_revision. Never part of
+   * TelemetryReport. Output only.
+   *
+   * @generated from field: string destination_revision = 10;
+   */
+  destinationRevision: string;
 };
 
 /**
@@ -249,15 +274,17 @@ export const GetTelemetrySettingsResponseSchema: GenMessage<GetTelemetrySettings
 
 /**
  * PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
- * Operators only. Pylon refuses an invalid request with 400 and changes
- * nothing.
+ * Operators only. Pylon refuses an invalid request with 400, and a stale
+ * expected_destination_revision with 409. Either way it changes nothing and
+ * sends nothing.
  *
  * @generated from message workfort.pylon.v1.PatchTelemetrySettingsRequest
  */
 export type PatchTelemetrySettingsRequest = Message<"workfort.pylon.v1.PatchTelemetrySettingsRequest"> & {
   /**
    * True records the consent to consent_version, false withdraws it; see "Off"
-   * at the top of this file. Repeating what is stored changes nothing.
+   * at the top of this file. Repeating what is stored changes nothing, but true
+   * still needs the current expected_destination_revision.
    *
    * @generated from field: optional bool enabled = 1;
    */
@@ -276,6 +303,17 @@ export type PatchTelemetrySettingsRequest = Message<"workfort.pylon.v1.PatchTele
    * @generated from field: optional uint32 consent_version = 2;
    */
   consentVersion?: number | undefined;
+
+  /**
+   * TelemetrySettings.destination_revision that the admin saw. Required and not
+   * empty with enabled true, also when telemetry is already on: missing or empty
+   * is refused with 400, and any other value than the current one with 409. With
+   * enabled false or absent it is refused with 400, also when empty. See
+   * "Destination" at the top of this file.
+   *
+   * @generated from field: optional string expected_destination_revision = 3;
+   */
+  expectedDestinationRevision?: string | undefined;
 };
 
 /**

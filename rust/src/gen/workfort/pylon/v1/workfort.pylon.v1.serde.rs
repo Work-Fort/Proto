@@ -10052,12 +10052,18 @@ impl serde::Serialize for PatchTelemetrySettingsRequest {
         if self.consent_version.is_some() {
             len += 1;
         }
+        if self.expected_destination_revision.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchTelemetrySettingsRequest", len)?;
         if let Some(v) = self.enabled.as_ref() {
             struct_ser.serialize_field("enabled", v)?;
         }
         if let Some(v) = self.consent_version.as_ref() {
             struct_ser.serialize_field("consent_version", v)?;
+        }
+        if let Some(v) = self.expected_destination_revision.as_ref() {
+            struct_ser.serialize_field("expected_destination_revision", v)?;
         }
         struct_ser.end()
     }
@@ -10072,12 +10078,15 @@ impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
             "enabled",
             "consent_version",
             "consentVersion",
+            "expected_destination_revision",
+            "expectedDestinationRevision",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Enabled,
             ConsentVersion,
+            ExpectedDestinationRevision,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10102,6 +10111,7 @@ impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
                         match value {
                             "enabled" => Ok(GeneratedField::Enabled),
                             "consentVersion" | "consent_version" => Ok(GeneratedField::ConsentVersion),
+                            "expectedDestinationRevision" | "expected_destination_revision" => Ok(GeneratedField::ExpectedDestinationRevision),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10123,6 +10133,7 @@ impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
             {
                 let mut enabled__ = None;
                 let mut consent_version__ = None;
+                let mut expected_destination_revision__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Enabled => {
@@ -10139,6 +10150,12 @@ impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::ExpectedDestinationRevision => {
+                            if expected_destination_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedDestinationRevision"));
+                            }
+                            expected_destination_revision__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10147,6 +10164,7 @@ impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
                 Ok(PatchTelemetrySettingsRequest {
                     enabled: enabled__,
                     consent_version: consent_version__,
+                    expected_destination_revision: expected_destination_revision__,
                 })
             }
         }
@@ -10259,9 +10277,15 @@ impl serde::Serialize for PatchUpdateNoticesRequest {
         if self.update_notices_enabled.is_some() {
             len += 1;
         }
+        if self.expected_destination_revision.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchUpdateNoticesRequest", len)?;
         if let Some(v) = self.update_notices_enabled.as_ref() {
             struct_ser.serialize_field("update_notices_enabled", v)?;
+        }
+        if let Some(v) = self.expected_destination_revision.as_ref() {
+            struct_ser.serialize_field("expected_destination_revision", v)?;
         }
         struct_ser.end()
     }
@@ -10275,11 +10299,14 @@ impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
         const FIELDS: &[&str] = &[
             "update_notices_enabled",
             "updateNoticesEnabled",
+            "expected_destination_revision",
+            "expectedDestinationRevision",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             UpdateNoticesEnabled,
+            ExpectedDestinationRevision,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -10303,6 +10330,7 @@ impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
                     {
                         match value {
                             "updateNoticesEnabled" | "update_notices_enabled" => Ok(GeneratedField::UpdateNoticesEnabled),
+                            "expectedDestinationRevision" | "expected_destination_revision" => Ok(GeneratedField::ExpectedDestinationRevision),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -10323,6 +10351,7 @@ impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut update_notices_enabled__ = None;
+                let mut expected_destination_revision__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::UpdateNoticesEnabled => {
@@ -10331,6 +10360,12 @@ impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
                             }
                             update_notices_enabled__ = map_.next_value()?;
                         }
+                        GeneratedField::ExpectedDestinationRevision => {
+                            if expected_destination_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectedDestinationRevision"));
+                            }
+                            expected_destination_revision__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -10338,6 +10373,7 @@ impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
                 }
                 Ok(PatchUpdateNoticesRequest {
                     update_notices_enabled: update_notices_enabled__,
+                    expected_destination_revision: expected_destination_revision__,
                 })
             }
         }
@@ -15725,6 +15761,12 @@ impl serde::Serialize for TelemetrySettings {
         if self.available_consent_version != 0 {
             len += 1;
         }
+        if !self.destination_origin.is_empty() {
+            len += 1;
+        }
+        if !self.destination_revision.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.TelemetrySettings", len)?;
         if self.enabled {
             struct_ser.serialize_field("enabled", &self.enabled)?;
@@ -15750,6 +15792,12 @@ impl serde::Serialize for TelemetrySettings {
         if self.available_consent_version != 0 {
             struct_ser.serialize_field("available_consent_version", &self.available_consent_version)?;
         }
+        if !self.destination_origin.is_empty() {
+            struct_ser.serialize_field("destination_origin", &self.destination_origin)?;
+        }
+        if !self.destination_revision.is_empty() {
+            struct_ser.serialize_field("destination_revision", &self.destination_revision)?;
+        }
         struct_ser.end()
     }
 }
@@ -15774,6 +15822,10 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
             "lastSentReport",
             "available_consent_version",
             "availableConsentVersion",
+            "destination_origin",
+            "destinationOrigin",
+            "destination_revision",
+            "destinationRevision",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -15786,6 +15838,8 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
             LastSentAt,
             LastSentReport,
             AvailableConsentVersion,
+            DestinationOrigin,
+            DestinationRevision,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -15816,6 +15870,8 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
                             "lastSentAt" | "last_sent_at" => Ok(GeneratedField::LastSentAt),
                             "lastSentReport" | "last_sent_report" => Ok(GeneratedField::LastSentReport),
                             "availableConsentVersion" | "available_consent_version" => Ok(GeneratedField::AvailableConsentVersion),
+                            "destinationOrigin" | "destination_origin" => Ok(GeneratedField::DestinationOrigin),
+                            "destinationRevision" | "destination_revision" => Ok(GeneratedField::DestinationRevision),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -15843,6 +15899,8 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
                 let mut last_sent_at__ = None;
                 let mut last_sent_report__ = None;
                 let mut available_consent_version__ = None;
+                let mut destination_origin__ = None;
+                let mut destination_revision__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Enabled => {
@@ -15897,6 +15955,18 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::DestinationOrigin => {
+                            if destination_origin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("destinationOrigin"));
+                            }
+                            destination_origin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DestinationRevision => {
+                            if destination_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("destinationRevision"));
+                            }
+                            destination_revision__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -15911,6 +15981,8 @@ impl<'de> serde::Deserialize<'de> for TelemetrySettings {
                     last_sent_at: last_sent_at__,
                     last_sent_report: last_sent_report__,
                     available_consent_version: available_consent_version__.unwrap_or_default(),
+                    destination_origin: destination_origin__.unwrap_or_default(),
+                    destination_revision: destination_revision__.unwrap_or_default(),
                 })
             }
         }
@@ -17241,6 +17313,12 @@ impl serde::Serialize for UpdateNoticeSettings {
         if self.security_advisory_url.is_some() {
             len += 1;
         }
+        if !self.destination_origin.is_empty() {
+            len += 1;
+        }
+        if !self.destination_revision.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.UpdateNoticeSettings", len)?;
         if self.update_notices_enabled {
             struct_ser.serialize_field("update_notices_enabled", &self.update_notices_enabled)?;
@@ -17253,6 +17331,12 @@ impl serde::Serialize for UpdateNoticeSettings {
         }
         if let Some(v) = self.security_advisory_url.as_ref() {
             struct_ser.serialize_field("security_advisory_url", v)?;
+        }
+        if !self.destination_origin.is_empty() {
+            struct_ser.serialize_field("destination_origin", &self.destination_origin)?;
+        }
+        if !self.destination_revision.is_empty() {
+            struct_ser.serialize_field("destination_revision", &self.destination_revision)?;
         }
         struct_ser.end()
     }
@@ -17272,6 +17356,10 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
             "latestAvailableVersion",
             "security_advisory_url",
             "securityAdvisoryUrl",
+            "destination_origin",
+            "destinationOrigin",
+            "destination_revision",
+            "destinationRevision",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -17280,6 +17368,8 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
             LastCheckedAt,
             LatestAvailableVersion,
             SecurityAdvisoryUrl,
+            DestinationOrigin,
+            DestinationRevision,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -17306,6 +17396,8 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
                             "lastCheckedAt" | "last_checked_at" => Ok(GeneratedField::LastCheckedAt),
                             "latestAvailableVersion" | "latest_available_version" => Ok(GeneratedField::LatestAvailableVersion),
                             "securityAdvisoryUrl" | "security_advisory_url" => Ok(GeneratedField::SecurityAdvisoryUrl),
+                            "destinationOrigin" | "destination_origin" => Ok(GeneratedField::DestinationOrigin),
+                            "destinationRevision" | "destination_revision" => Ok(GeneratedField::DestinationRevision),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -17329,6 +17421,8 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
                 let mut last_checked_at__ = None;
                 let mut latest_available_version__ = None;
                 let mut security_advisory_url__ = None;
+                let mut destination_origin__ = None;
+                let mut destination_revision__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::UpdateNoticesEnabled => {
@@ -17355,6 +17449,18 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
                             }
                             security_advisory_url__ = map_.next_value()?;
                         }
+                        GeneratedField::DestinationOrigin => {
+                            if destination_origin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("destinationOrigin"));
+                            }
+                            destination_origin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DestinationRevision => {
+                            if destination_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("destinationRevision"));
+                            }
+                            destination_revision__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -17365,6 +17471,8 @@ impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
                     last_checked_at: last_checked_at__,
                     latest_available_version: latest_available_version__,
                     security_advisory_url: security_advisory_url__,
+                    destination_origin: destination_origin__.unwrap_or_default(),
+                    destination_revision: destination_revision__.unwrap_or_default(),
                 })
             }
         }

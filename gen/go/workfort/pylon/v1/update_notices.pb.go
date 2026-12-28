@@ -38,6 +38,20 @@ type UpdateNoticeSettings struct {
 	// version. Unset: the last check found none, or there was no check; see
 	// last_checked_at. Output only.
 	SecurityAdvisoryUrl *string `protobuf:"bytes,4,opt,name=security_advisory_url,json=securityAdvisoryUrl,proto3,oneof" json:"security_advisory_url,omitempty"`
+	// Origin of the release feed that Pylon checks: "https://host" or
+	// "https://host:port", with a lowercase host and without the default port 443.
+	// Never the configured URL, nor its path, query string or credentials, which
+	// may hold secrets. Clients show it before an admin turns notices on. Output
+	// only.
+	DestinationOrigin string `protobuf:"bytes,5,opt,name=destination_origin,json=destinationOrigin,proto3" json:"destination_origin,omitempty"`
+	// Opaque, never empty. Stands for the whole configured feed URL, with its path
+	// and query string, and for the time it was configured. Every change makes a
+	// new value, also one that destination_origin doesn't show, and also going
+	// back to an earlier URL (A, B, A) or unsetting it and setting it again (A,
+	// unset, A). A restart with the same URL keeps it. Independent of
+	// TelemetrySettings.destination_revision. Clients only repeat it in
+	// PatchUpdateNoticesRequest.expected_destination_revision. Output only.
+	DestinationRevision string `protobuf:"bytes,6,opt,name=destination_revision,json=destinationRevision,proto3" json:"destination_revision,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -96,6 +110,20 @@ func (x *UpdateNoticeSettings) GetLatestAvailableVersion() string {
 func (x *UpdateNoticeSettings) GetSecurityAdvisoryUrl() string {
 	if x != nil && x.SecurityAdvisoryUrl != nil {
 		return *x.SecurityAdvisoryUrl
+	}
+	return ""
+}
+
+func (x *UpdateNoticeSettings) GetDestinationOrigin() string {
+	if x != nil {
+		return x.DestinationOrigin
+	}
+	return ""
+}
+
+func (x *UpdateNoticeSettings) GetDestinationRevision() string {
+	if x != nil {
+		return x.DestinationRevision
 	}
 	return ""
 }
@@ -182,13 +210,23 @@ func (x *GetUpdateNoticesResponse) GetSettings() *UpdateNoticeSettings {
 	return nil
 }
 
-// PatchUpdateNoticesRequest changes only what it names. Operators only.
+// PatchUpdateNoticesRequest changes only what it names; {} changes nothing.
+// Operators only. Pylon refuses an invalid request with 400, and a stale
+// expected_destination_revision with 409. Either way it changes nothing and
+// sends nothing. contract-tests/update_notices_destination.json has the cases.
 type PatchUpdateNoticesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// See UpdateNoticeSettings.update_notices_enabled. Absent: unchanged.
 	UpdateNoticesEnabled *bool `protobuf:"varint,1,opt,name=update_notices_enabled,json=updateNoticesEnabled,proto3,oneof" json:"update_notices_enabled,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// UpdateNoticeSettings.destination_revision that the admin saw. Required and
+	// not empty with update_notices_enabled true, also when notices are already
+	// on: missing or empty is refused with 400, and any other value than the
+	// current one with 409. With update_notices_enabled false or absent it is
+	// refused with 400, also when empty. See "Destination" at the top of this
+	// file.
+	ExpectedDestinationRevision *string `protobuf:"bytes,2,opt,name=expected_destination_revision,json=expectedDestinationRevision,proto3,oneof" json:"expected_destination_revision,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *PatchUpdateNoticesRequest) Reset() {
@@ -226,6 +264,13 @@ func (x *PatchUpdateNoticesRequest) GetUpdateNoticesEnabled() bool {
 		return *x.UpdateNoticesEnabled
 	}
 	return false
+}
+
+func (x *PatchUpdateNoticesRequest) GetExpectedDestinationRevision() string {
+	if x != nil && x.ExpectedDestinationRevision != nil {
+		return *x.ExpectedDestinationRevision
+	}
+	return ""
 }
 
 // PatchUpdateNoticesResponse is the stored settings and status.
@@ -277,20 +322,24 @@ var File_workfort_pylon_v1_update_notices_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_update_notices_proto_rawDesc = "" +
 	"\n" +
-	"&workfort/pylon/v1/update_notices.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbf\x02\n" +
+	"&workfort/pylon/v1/update_notices.proto\x12\x11workfort.pylon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa1\x03\n" +
 	"\x14UpdateNoticeSettings\x124\n" +
 	"\x16update_notices_enabled\x18\x01 \x01(\bR\x14updateNoticesEnabled\x12B\n" +
 	"\x0flast_checked_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rlastCheckedAt\x12=\n" +
 	"\x18latest_available_version\x18\x03 \x01(\tH\x00R\x16latestAvailableVersion\x88\x01\x01\x127\n" +
-	"\x15security_advisory_url\x18\x04 \x01(\tH\x01R\x13securityAdvisoryUrl\x88\x01\x01B\x1b\n" +
+	"\x15security_advisory_url\x18\x04 \x01(\tH\x01R\x13securityAdvisoryUrl\x88\x01\x01\x12-\n" +
+	"\x12destination_origin\x18\x05 \x01(\tR\x11destinationOrigin\x121\n" +
+	"\x14destination_revision\x18\x06 \x01(\tR\x13destinationRevisionB\x1b\n" +
 	"\x19_latest_available_versionB\x18\n" +
 	"\x16_security_advisory_url\"\x19\n" +
 	"\x17GetUpdateNoticesRequest\"_\n" +
 	"\x18GetUpdateNoticesResponse\x12C\n" +
-	"\bsettings\x18\x01 \x01(\v2'.workfort.pylon.v1.UpdateNoticeSettingsR\bsettings\"q\n" +
+	"\bsettings\x18\x01 \x01(\v2'.workfort.pylon.v1.UpdateNoticeSettingsR\bsettings\"\xdc\x01\n" +
 	"\x19PatchUpdateNoticesRequest\x129\n" +
-	"\x16update_notices_enabled\x18\x01 \x01(\bH\x00R\x14updateNoticesEnabled\x88\x01\x01B\x19\n" +
-	"\x17_update_notices_enabled\"a\n" +
+	"\x16update_notices_enabled\x18\x01 \x01(\bH\x00R\x14updateNoticesEnabled\x88\x01\x01\x12G\n" +
+	"\x1dexpected_destination_revision\x18\x02 \x01(\tH\x01R\x1bexpectedDestinationRevision\x88\x01\x01B\x19\n" +
+	"\x17_update_notices_enabledB \n" +
+	"\x1e_expected_destination_revision\"a\n" +
 	"\x1aPatchUpdateNoticesResponse\x12C\n" +
 	"\bsettings\x18\x01 \x01(\v2'.workfort.pylon.v1.UpdateNoticeSettingsR\bsettingsB=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 
