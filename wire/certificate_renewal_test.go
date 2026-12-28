@@ -331,11 +331,83 @@ func TestCertificateRenewalVectors(t *testing.T) {
 		"renewal-partial-install-recovery", "renewal-recovery-after-expiry", "renewal-expired", "renewal-observed-fingerprints",
 		"renewal-upload-answer-lost", "renewal-prior-version-changed", "renewal-pin-changed", "renewal-wrong-operator",
 		"renewal-profile-grant-missing", "renewal-grant-revoked", "renewal-actions-separate", "renewal-people-only",
-		"renewal-signing-outcome-unknown",
+		"renewal-signing-outcome-unknown", "renewal-supersede-grant-narrower", "renewal-supersede-finished",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)
 		}
+	}
+}
+
+// TestCertificateRenewalRefusedSupersede pins that a refused replacement leaves
+// the operation it names as it was, and that the issuer makes no other one.
+func TestCertificateRenewalRefusedSupersede(t *testing.T) {
+	want := map[string]struct {
+		code       string
+		state, end issuerv1.CertificateRenewalState
+	}{
+		"renewal-supersede-grant-narrower": {
+			"PERMISSION_DENIED",
+			issuerv1.CertificateRenewalState_CERTIFICATE_RENEWAL_STATE_PARTIAL_INSTALL,
+			issuerv1.CertificateRenewalState_CERTIFICATE_RENEWAL_STATE_COMPLETED,
+		},
+		"renewal-supersede-finished": {
+			"GENERATION_MISMATCH",
+			issuerv1.CertificateRenewalState_CERTIFICATE_RENEWAL_STATE_COMPLETED,
+			issuerv1.CertificateRenewalState_CERTIFICATE_RENEWAL_STATE_COMPLETED,
+		},
+	}
+	found := 0
+	for _, v := range loadContractVectors(t, "certificate_renewals.json") {
+		w, ok := want[v.ID]
+		if !ok {
+			continue
+		}
+		found++
+		t.Run(v.ID, func(t *testing.T) {
+			var last, before *issuerv1.CertificateRenewalStatus
+			refused, checked := false, false
+			for i, s := range v.Steps {
+				if s.Kind != "call" {
+					continue
+				}
+				var req *issuerv1.PrepareCertificateRenewalRequest
+				if s.RequestType != "" {
+					req, _ = decodeStrict(t, s.RequestType, s.Request).(*issuerv1.PrepareCertificateRenewalRequest)
+				}
+				switch r := decodeStrict(t, s.Expect.ResponseType, s.Expect.Response).(type) {
+				case *issuerv1.CertificateRenewalError:
+					if req == nil || refused || renewalCode(r.GetCode()) != w.code || last.GetState() != w.state ||
+						req.GetSupersedeGeneration() != last.GetOperation().GetGeneration() {
+						t.Fatalf("step %d: unexpected refusal %v in %s", i, r, last.GetState())
+					}
+					if w.code == "PERMISSION_DENIED" && len(req.GetProfiles()) >= len(last.GetOperation().GetEntries()) {
+						t.Errorf("step %d: the request isn't narrower than the operation", i)
+					}
+					refused, before = true, last
+				case interface {
+					GetStatus() *issuerv1.CertificateRenewalStatus
+				}:
+					st := r.GetStatus()
+					if last != nil && st.GetOperation().GetOperationId() != last.GetOperation().GetOperationId() {
+						t.Errorf("step %d: another operation was made", i)
+					}
+					if refused && !checked {
+						checked = true
+						if !proto.Equal(before, st) {
+							t.Errorf("step %d: the refusal changed the operation", i)
+						}
+					}
+					last = st
+				}
+			}
+			if !checked || last.GetState() != w.end {
+				t.Errorf("checked=%v, ends in %s", checked, last.GetState())
+			}
+		})
+	}
+	if found != len(want) {
+		t.Errorf("%d of %d vectors", found, len(want))
 	}
 }
 

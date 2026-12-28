@@ -156,8 +156,13 @@ pub struct PrepareCertificateRenewalRequest {
     pub idempotency_key: ::prost::alloc::string::String,
     /// Generation of the unfinished operation that this one replaces, as in
     /// CertificateRenewalError.current_generation. 0: replace none; then Prepare is
-    /// refused with OPERATION_IN_PROGRESS while there is one. A JSON string in
-    /// ProtoJSON.
+    /// refused with OPERATION_IN_PROGRESS while there is one. Any other value must be
+    /// exactly the generation of the operation that is unfinished now, and needs a
+    /// current grant to prepare for the profiles of both operations. Without the
+    /// grant Prepare is refused with PERMISSION_DENIED; with another value, with
+    /// OPERATION_IN_PROGRESS if an operation is unfinished and GENERATION_MISMATCH if
+    /// none is. See "Replacing an operation" at the top of this file. A JSON string
+    /// in ProtoJSON.
     #[prost(int64, tag="4")]
     pub supersede_generation: i64,
 }

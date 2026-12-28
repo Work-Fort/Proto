@@ -40,8 +40,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/issuer/v1;issuer
 //
 // Every call needs a grant that is current at that moment, also GetStatus and an
 // identical replay. A grant names the operator, the issuer, the profiles and the
-// action. It must cover every profile of the operation. The actions are separate
-// and none includes another:
+// action. It must cover every profile of the operation, and for a Prepare that
+// replaces an unfinished operation also every profile of that one (see
+// "Replacing an operation"). The actions are separate and none includes another:
 //
 //   prepare         Prepare
 //   complete        Complete
@@ -65,6 +66,37 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/issuer/v1;issuer
 // Prepare doesn't replace it by accident: see supersede_generation. Once a newer
 // generation exists, an unfinished older operation is CLOSED with SUPERSEDED,
 // and never writes again. A COMPLETED one stays COMPLETED.
+//
+// Replacing an operation
+// ----------------------
+// Replacing an unfinished operation ends it for its operator, maybe in the
+// middle of an install. So it needs authority over what it ends, not only over
+// what it starts. In one critical section, the same one that guards generations
+// and writes, the issuer:
+//
+//   1. compares supersede_generation with the generation of the operation that is
+//      unfinished now. They must be equal. A higher, lower or finished generation
+//      never matches, and nothing else is replaced instead;
+//   2. checks that the caller has a current grant to prepare for every profile of
+//      the unfinished operation and every requested profile: the union of both.
+//      This holds whoever prepared the unfinished operation, the caller included.
+//      A grant for profile A alone never ends an operation for A and B, or for B;
+//   3. closes the old operation with SUPERSEDED, takes the next generation and
+//      stores the new operation, all in one atomic step.
+//
+// If 1 or 2 fails or can't be checked, Prepare is refused and nothing changes: no
+// generation is taken, no operation is made, and the unfinished one keeps its
+// state, its staged certificates and its right to install and to RetryInstall.
+//
+// Every other path that takes a generation, command-line tools included, follows
+// the same three steps with the identity that uses it: it names the unfinished
+// generation exactly and needs the authority to prepare for the union of the
+// profiles. Otherwise it takes no generation. No path may skip this because it
+// has direct access to the issuer.
+//
+// An identical replay of a Prepare that replaced an operation gives its own
+// operation again. It replaces nothing, so it needs a grant for the profiles of
+// its own operation only.
 //
 // Order of events
 // ---------------
@@ -150,11 +182,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/issuer/v1;issuer
 // Refusals
 // --------
 // Checks run in this order: authentication, shape of the request, operator,
-// grant, generation, CLOSED, identical replay, state, time, content. A refused
-// call changes nothing, except that an operation found to be expired or
-// superseded is closed. A request with a field that the issuer doesn't know is
-// refused with INVALID_REQUEST, in JSON and in the binary format, unlike most
-// WorkFort APIs: so a certificate sent to RetryInstall is refused, not ignored.
+// grant, generation, CLOSED, identical replay, state, time, content. Prepare
+// checks the grant for the requested profiles, the identical replay,
+// supersede_generation, and then the grant for the profiles that it would
+// replace. A refused call changes nothing, except that an operation found to be
+// expired or superseded is closed. A request with a field that the issuer doesn't
+// know is refused with INVALID_REQUEST, in JSON and in the binary format, unlike
+// most WorkFort APIs: so a certificate sent to RetryInstall is refused, not
+// ignored.
 //
 // The body is a CertificateRenewalError, except for 401, which has a
 // workfort.common.v1.Problem:
@@ -162,12 +197,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/issuer/v1;issuer
 //   code                    HTTP  meaning
 //   INVALID_REQUEST         400   a missing, malformed or unknown field
 //   PERMISSION_DENIED       403   no current grant for the issuer, all profiles
-//                                 and the action
+//                                 and the action; for Prepare also the profiles
+//                                 of the operation that it would replace
 //   OPERATION_NOT_FOUND     404   no such operation of this operator
 //   IDEMPOTENCY_CONFLICT    409   the idempotency_key was used for another body
 //   OPERATION_IN_PROGRESS   409   another operation is unfinished, and
 //                                 supersede_generation doesn't name it
-//   GENERATION_MISMATCH     409   not the generation of the operation
+//   GENERATION_MISMATCH     409   not the generation of the operation; for
+//                                 Prepare, supersede_generation isn't 0 and no
+//                                 operation is unfinished
 //   SUPERSEDED              409   the issuer has a newer generation
 //   EXPIRED                 409   expires_at passed before the certificates were
 //                                 staged
@@ -415,8 +453,13 @@ message PrepareCertificateRenewalRequest {
   string idempotency_key = 3;
   // Generation of the unfinished operation that this one replaces, as in
   // CertificateRenewalError.current_generation. 0: replace none; then Prepare is
-  // refused with OPERATION_IN_PROGRESS while there is one. A JSON string in
-  // ProtoJSON.
+  // refused with OPERATION_IN_PROGRESS while there is one. Any other value must be
+  // exactly the generation of the operation that is unfinished now, and needs a
+  // current grant to prepare for the profiles of both operations. Without the
+  // grant Prepare is refused with PERMISSION_DENIED; with another value, with
+  // OPERATION_IN_PROGRESS if an operation is unfinished and GENERATION_MISMATCH if
+  // none is. See "Replacing an operation" at the top of this file. A JSON string
+  // in ProtoJSON.
   int64 supersede_generation = 4;
 }
 
