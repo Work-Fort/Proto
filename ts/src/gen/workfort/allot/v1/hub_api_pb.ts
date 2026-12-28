@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/allot/v1/hub_api.proto.
  */
 export const file_workfort_allot_v1_hub_api: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9hbGxvdC92MS9odWJfYXBpLnByb3RvEhF3b3JrZm9ydC5hbGxvdC52MSK4AQoNSW5nZXN0UmVxdWVzdBIPCgdtYWNoaW5lGAEgASgJEjIKCG1lc3NhZ2VzGAIgAygLMiAud29ya2ZvcnQuYWxsb3QudjEuSW5nZXN0TWVzc2FnZRIyCghyZWFkaW5ncxgDIAMoCzIgLndvcmtmb3J0LmFsbG90LnYxLkluZ2VzdFJlYWRpbmcSLgoGbGltaXRzGAQgAygLMh4ud29ya2ZvcnQuYWxsb3QudjEuSW5nZXN0TGltaXQi0gEKDUluZ2VzdE1lc3NhZ2USEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRIKCgJpZBgDIAEoCRIKCgJ0cxgEIAEoAxIPCgdwcm9qZWN0GAUgASgJEg8KB3Nlc3Npb24YBiABKAkSDQoFbW9kZWwYByABKAkSDgoGZmFtaWx5GAggASgJEg0KBWlucHV0GAkgASgDEg4KBm91dHB1dBgKIAEoAxIMCgRjdzVtGAsgASgDEgwKBGN3MWgYDCABKAMSCgoCY3IYDSABKAMipAEKDUluZ2VzdFJlYWRpbmcSEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRIKCgJ0cxgDIAEoAxIOCgZzb3VyY2UYBCABKAkSDgoGd2luZG93GAUgASgJEhQKB3BlcmNlbnQYBiABKAFIAIgBARIRCglyZXNldHNfYXQYByABKAMSDwoHc2Vzc2lvbhgIIAEoCUIKCghfcGVyY2VudCKPAQoLSW5nZXN0TGltaXQSEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRIKCgJ0cxgDIAEoAxIQCghyZXRyeV9hdBgEIAEoAxIRCglyZXNldHNfYXQYBSABKAMSDwoHc2Vzc2lvbhgGIAEoCRINCgVtb2RlbBgHIAEoCRIMCgRjb2RlGAggASgJInUKDkluZ2VzdFJlc3BvbnNlEgoKAm9rGAEgASgIEhAKCG1lc3NhZ2VzGAIgASgFEhAKCHJlYWRpbmdzGAMgASgFEg4KBmxpbWl0cxgEIAEoBRISCgpkdXBsaWNhdGVzGAUgASgFEg8KB3JlZnVzZWQYBiABKAUiHwoRSHViSGVhbHRoUmVzcG9uc2USCgoCb2sYASABKAgizwEKE0NoZWNrQnVkZ2V0UmVzcG9uc2USEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRIPCgdwcm9qZWN0GAMgASgJEhAKCHByaW9yaXR5GAQgASgJEg8KB3ZlcmRpY3QYBSABKAkSDQoFYWxsb3cYBiABKAgSDQoFZnJlc2gYByABKAgSDQoFc3RhbGUYCCABKAgSFgoJcmVzZXRzX2F0GAkgASgDSACIAQESDgoGcmVhc29uGAogASgJQgwKCl9yZXNldHNfYXQi1AMKDUFjY291bnRSZXBvcnQSEAoIcHJvdmlkZXIYASABKAkSMAoHd2luZG93cxgCIAMoCzIfLndvcmtmb3J0LmFsbG90LnYxLlJlcG9ydFdpbmRvdxIUCgxnZW5lcmF0ZWRfYXQYAyABKAkSMQoHYWNjb3VudBgEIAEoCzIgLndvcmtmb3J0LmFsbG90LnYxLlJlcG9ydEFjY291bnQSMgoIcHJvamVjdHMYBSADKAsyIC53b3JrZm9ydC5hbGxvdC52MS5SZXBvcnRQcm9qZWN0EjIKCG1hY2hpbmVzGAYgAygLMiAud29ya2ZvcnQuYWxsb3QudjEuUmVwb3J0TWFjaGluZRIqCgRwb29sGAcgASgLMhwud29ya2ZvcnQuYWxsb3QudjEuUXVvdGFQb29sEksKDndpbmRvd19yZXBvcnRzGAggAygLMjMud29ya2ZvcnQuYWxsb3QudjEuQWNjb3VudFJlcG9ydC5XaW5kb3dSZXBvcnRzRW50cnkaVQoSV2luZG93UmVwb3J0c0VudHJ5EgsKA2tleRgBIAEoCRIuCgV2YWx1ZRgCIAEoCzIfLndvcmtmb3J0LmFsbG90LnYxLldpbmRvd1JlcG9ydDoCOAEidAoMUmVwb3J0V2luZG93EgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC3Nob3J0X2xhYmVsGAMgASgJEhMKC2J1ZGdldF9uYW1lGAQgASgJEg8KB3ByaW1hcnkYBSABKAgSDgoGbGlzdGVkGAYgASgIIkkKDVJlcG9ydEFjY291bnQSCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSDAoEcGxhbhgDIAEoCRIPCgdwcmltYXJ5GAQgASgIIjAKDVJlcG9ydE1hY2hpbmUSDAoEbmFtZRgBIAEoCRIRCglsYXN0X3B1c2gYAiABKAkinwMKDFdpbmRvd1JlcG9ydBINCgVrbm93bhgBIAEoCBINCgVzaG93bhgCIAEoCBIUCgdwZXJjZW50GAMgASgBSACIAQESGQoMbGFzdF9yZWFkaW5nGAQgASgBSAGIAQESFwoPbGFzdF9yZWFkaW5nX2F0GAUgASgJEg0KBXN0YXJ0GAYgASgJEhEKCXJlc2V0c19hdBgHIAEoCRISCgVsb2NhbBgIIAEoAUgCiAEBEhYKCWVsc2V3aGVyZRgJIAEoAUgDiAEBEhQKB3Jlc2VydmUYCiABKAFIBIgBARIcCg9yZXNlcnZlX2ZvbGxvd3MYCyABKAlIBYgBARIVCg1yZXNlcnZlX3N0YXRlGAwgASgJEjkKC2NhbGlicmF0aW9uGA0gASgLMiQud29ya2ZvcnQuYWxsb3QudjEuV2luZG93Q2FsaWJyYXRpb25CCgoIX3BlcmNlbnRCDwoNX2xhc3RfcmVhZGluZ0IICgZfbG9jYWxCDAoKX2Vsc2V3aGVyZUIKCghfcmVzZXJ2ZUISChBfcmVzZXJ2ZV9mb2xsb3dzImMKEVdpbmRvd0NhbGlicmF0aW9uEhIKCmNhbGlicmF0ZWQYASABKAgSDQoFc3RlcHMYAiABKAUSHAoUc3RlcHNfZnJvbV9lbHNld2hlcmUYAyABKAUSDQoFZXJyb3IYBCABKAEi7QMKDVJlcG9ydFByb2plY3QSDAoEcGF0aBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3JlbmFtZWQYAyABKAgSFAoMcmVzZXJ2ZV91c2VyGAQgASgIEg4KBm1lcmdlZBgFIAMoCRINCgVzdGF0ZRgGIAEoCRITCgtsYXN0X2FjdGl2ZRgHIAEoCRI/CghieV9tb2RlbBgIIAMoCzItLndvcmtmb3J0LmFsbG90LnYxLlJlcG9ydFByb2plY3QuQnlNb2RlbEVudHJ5EjAKCGFsbF90aW1lGAkgASgLMh4ud29ya2ZvcnQuYWxsb3QudjEuVG9rZW5Ub3RhbHMSRwoMd2luZG93X3VzYWdlGAogAygLMjEud29ya2ZvcnQuYWxsb3QudjEuUmVwb3J0UHJvamVjdC5XaW5kb3dVc2FnZUVudHJ5Gk4KDEJ5TW9kZWxFbnRyeRILCgNrZXkYASABKAkSLQoFdmFsdWUYAiABKAsyHi53b3JrZm9ydC5hbGxvdC52MS5Ub2tlblRvdGFsczoCOAEaWQoQV2luZG93VXNhZ2VFbnRyeRILCgNrZXkYASABKAkSNAoFdmFsdWUYAiABKAsyJS53b3JrZm9ydC5hbGxvdC52MS5Qcm9qZWN0V2luZG93VXNhZ2U6AjgBIusCChJQcm9qZWN0V2luZG93VXNhZ2USFAoHcGVyY2VudBgBIAEoAUgAiAEBEhMKBmJ1ZGdldBgCIAEoAUgBiAEBEhoKDWJ1ZGdldF9zb3VyY2UYAyABKAlIAogBARIbCg5idWRnZXRfZm9sbG93cxgEIAEoCUgDiAEBEhgKC2J1ZGdldF9raW5kGAUgASgJSASIAQESFAoHcmVzZXJ2ZRgGIAEoCUgFiAEBEhkKDHJlc2VydmVfcm9vbRgHIAEoAUgGiAEBEg0KBXN0YXRlGAggASgJEi4KBnRva2VucxgJIAEoCzIeLndvcmtmb3J0LmFsbG90LnYxLlRva2VuVG90YWxzQgoKCF9wZXJjZW50QgkKB19idWRnZXRCEAoOX2J1ZGdldF9zb3VyY2VCEQoPX2J1ZGdldF9mb2xsb3dzQg4KDF9idWRnZXRfa2luZEIKCghfcmVzZXJ2ZUIPCg1fcmVzZXJ2ZV9yb29tIn0KC1Rva2VuVG90YWxzEg0KBWlucHV0GAEgASgDEg4KBm91dHB1dBgCIAEoAxIVCg1jYWNoZV93cml0ZTVtGAMgASgDEhUKDWNhY2hlX3dyaXRlMWgYBCABKAMSEgoKY2FjaGVfcmVhZBgFIAEoAxINCgV0b3RhbBgGIAEoA0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYWxsb3QvdjE7YWxsb3R2MWIGcHJvdG8z", [file_workfort_allot_v1_quota]);
+  fileDesc("Ch93b3JrZm9ydC9hbGxvdC92MS9odWJfYXBpLnByb3RvEhF3b3JrZm9ydC5hbGxvdC52MSK4AQoNSW5nZXN0UmVxdWVzdBIPCgdtYWNoaW5lGAEgASgJEjIKCG1lc3NhZ2VzGAIgAygLMiAud29ya2ZvcnQuYWxsb3QudjEuSW5nZXN0TWVzc2FnZRIyCghyZWFkaW5ncxgDIAMoCzIgLndvcmtmb3J0LmFsbG90LnYxLkluZ2VzdFJlYWRpbmcSLgoGbGltaXRzGAQgAygLMh4ud29ya2ZvcnQuYWxsb3QudjEuSW5nZXN0TGltaXQixgEKEFVzYWdlQXR0cmlidXRpb24SEAoIYWdlbnRfaWQYASABKAkSDwoHcnVudGltZRgCIAEoCRIUCgxmbG93X3RlYW1faWQYAyABKAkSFwoPZmxvd19wcm9qZWN0X2lkGAQgASgJEhgKEGZsb3dfaW5zdGFuY2VfaWQYBSABKAkSGQoRZmxvd193b3JrX2l0ZW1faWQYBiABKAkSGgoSZmxvd193b3JrZXJfcnVuX2lkGAcgASgJEg8KB3R1cm5faWQYCCABKAkijAIKDUluZ2VzdE1lc3NhZ2USEAoIcHJvdmlkZXIYASABKAkSDwoHYWNjb3VudBgCIAEoCRIKCgJpZBgDIAEoCRIKCgJ0cxgEIAEoAxIPCgdwcm9qZWN0GAUgASgJEg8KB3Nlc3Npb24YBiABKAkSDQoFbW9kZWwYByABKAkSDgoGZmFtaWx5GAggASgJEg0KBWlucHV0GAkgASgDEg4KBm91dHB1dBgKIAEoAxIMCgRjdzVtGAsgASgDEgwKBGN3MWgYDCABKAMSCgoCY3IYDSABKAMSOAoLYXR0cmlidXRpb24YDiABKAsyIy53b3JrZm9ydC5hbGxvdC52MS5Vc2FnZUF0dHJpYnV0aW9uIqQBCg1Jbmdlc3RSZWFkaW5nEhAKCHByb3ZpZGVyGAEgASgJEg8KB2FjY291bnQYAiABKAkSCgoCdHMYAyABKAMSDgoGc291cmNlGAQgASgJEg4KBndpbmRvdxgFIAEoCRIUCgdwZXJjZW50GAYgASgBSACIAQESEQoJcmVzZXRzX2F0GAcgASgDEg8KB3Nlc3Npb24YCCABKAlCCgoIX3BlcmNlbnQiyQEKC0luZ2VzdExpbWl0EhAKCHByb3ZpZGVyGAEgASgJEg8KB2FjY291bnQYAiABKAkSCgoCdHMYAyABKAMSEAoIcmV0cnlfYXQYBCABKAMSEQoJcmVzZXRzX2F0GAUgASgDEg8KB3Nlc3Npb24YBiABKAkSDQoFbW9kZWwYByABKAkSDAoEY29kZRgIIAEoCRI4CgthdHRyaWJ1dGlvbhgJIAEoCzIjLndvcmtmb3J0LmFsbG90LnYxLlVzYWdlQXR0cmlidXRpb24idQoOSW5nZXN0UmVzcG9uc2USCgoCb2sYASABKAgSEAoIbWVzc2FnZXMYAiABKAUSEAoIcmVhZGluZ3MYAyABKAUSDgoGbGltaXRzGAQgASgFEhIKCmR1cGxpY2F0ZXMYBSABKAUSDwoHcmVmdXNlZBgGIAEoBSIfChFIdWJIZWFsdGhSZXNwb25zZRIKCgJvaxgBIAEoCCLPAQoTQ2hlY2tCdWRnZXRSZXNwb25zZRIQCghwcm92aWRlchgBIAEoCRIPCgdhY2NvdW50GAIgASgJEg8KB3Byb2plY3QYAyABKAkSEAoIcHJpb3JpdHkYBCABKAkSDwoHdmVyZGljdBgFIAEoCRINCgVhbGxvdxgGIAEoCBINCgVmcmVzaBgHIAEoCBINCgVzdGFsZRgIIAEoCBIWCglyZXNldHNfYXQYCSABKANIAIgBARIOCgZyZWFzb24YCiABKAlCDAoKX3Jlc2V0c19hdCLUAwoNQWNjb3VudFJlcG9ydBIQCghwcm92aWRlchgBIAEoCRIwCgd3aW5kb3dzGAIgAygLMh8ud29ya2ZvcnQuYWxsb3QudjEuUmVwb3J0V2luZG93EhQKDGdlbmVyYXRlZF9hdBgDIAEoCRIxCgdhY2NvdW50GAQgASgLMiAud29ya2ZvcnQuYWxsb3QudjEuUmVwb3J0QWNjb3VudBIyCghwcm9qZWN0cxgFIAMoCzIgLndvcmtmb3J0LmFsbG90LnYxLlJlcG9ydFByb2plY3QSMgoIbWFjaGluZXMYBiADKAsyIC53b3JrZm9ydC5hbGxvdC52MS5SZXBvcnRNYWNoaW5lEioKBHBvb2wYByABKAsyHC53b3JrZm9ydC5hbGxvdC52MS5RdW90YVBvb2wSSwoOd2luZG93X3JlcG9ydHMYCCADKAsyMy53b3JrZm9ydC5hbGxvdC52MS5BY2NvdW50UmVwb3J0LldpbmRvd1JlcG9ydHNFbnRyeRpVChJXaW5kb3dSZXBvcnRzRW50cnkSCwoDa2V5GAEgASgJEi4KBXZhbHVlGAIgASgLMh8ud29ya2ZvcnQuYWxsb3QudjEuV2luZG93UmVwb3J0OgI4ASJ0CgxSZXBvcnRXaW5kb3cSCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLc2hvcnRfbGFiZWwYAyABKAkSEwoLYnVkZ2V0X25hbWUYBCABKAkSDwoHcHJpbWFyeRgFIAEoCBIOCgZsaXN0ZWQYBiABKAgiSQoNUmVwb3J0QWNjb3VudBIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIMCgRwbGFuGAMgASgJEg8KB3ByaW1hcnkYBCABKAgiMAoNUmVwb3J0TWFjaGluZRIMCgRuYW1lGAEgASgJEhEKCWxhc3RfcHVzaBgCIAEoCSKfAwoMV2luZG93UmVwb3J0Eg0KBWtub3duGAEgASgIEg0KBXNob3duGAIgASgIEhQKB3BlcmNlbnQYAyABKAFIAIgBARIZCgxsYXN0X3JlYWRpbmcYBCABKAFIAYgBARIXCg9sYXN0X3JlYWRpbmdfYXQYBSABKAkSDQoFc3RhcnQYBiABKAkSEQoJcmVzZXRzX2F0GAcgASgJEhIKBWxvY2FsGAggASgBSAKIAQESFgoJZWxzZXdoZXJlGAkgASgBSAOIAQESFAoHcmVzZXJ2ZRgKIAEoAUgEiAEBEhwKD3Jlc2VydmVfZm9sbG93cxgLIAEoCUgFiAEBEhUKDXJlc2VydmVfc3RhdGUYDCABKAkSOQoLY2FsaWJyYXRpb24YDSABKAsyJC53b3JrZm9ydC5hbGxvdC52MS5XaW5kb3dDYWxpYnJhdGlvbkIKCghfcGVyY2VudEIPCg1fbGFzdF9yZWFkaW5nQggKBl9sb2NhbEIMCgpfZWxzZXdoZXJlQgoKCF9yZXNlcnZlQhIKEF9yZXNlcnZlX2ZvbGxvd3MiYwoRV2luZG93Q2FsaWJyYXRpb24SEgoKY2FsaWJyYXRlZBgBIAEoCBINCgVzdGVwcxgCIAEoBRIcChRzdGVwc19mcm9tX2Vsc2V3aGVyZRgDIAEoBRINCgVlcnJvchgEIAEoASLtAwoNUmVwb3J0UHJvamVjdBIMCgRwYXRoGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHcmVuYW1lZBgDIAEoCBIUCgxyZXNlcnZlX3VzZXIYBCABKAgSDgoGbWVyZ2VkGAUgAygJEg0KBXN0YXRlGAYgASgJEhMKC2xhc3RfYWN0aXZlGAcgASgJEj8KCGJ5X21vZGVsGAggAygLMi0ud29ya2ZvcnQuYWxsb3QudjEuUmVwb3J0UHJvamVjdC5CeU1vZGVsRW50cnkSMAoIYWxsX3RpbWUYCSABKAsyHi53b3JrZm9ydC5hbGxvdC52MS5Ub2tlblRvdGFscxJHCgx3aW5kb3dfdXNhZ2UYCiADKAsyMS53b3JrZm9ydC5hbGxvdC52MS5SZXBvcnRQcm9qZWN0LldpbmRvd1VzYWdlRW50cnkaTgoMQnlNb2RlbEVudHJ5EgsKA2tleRgBIAEoCRItCgV2YWx1ZRgCIAEoCzIeLndvcmtmb3J0LmFsbG90LnYxLlRva2VuVG90YWxzOgI4ARpZChBXaW5kb3dVc2FnZUVudHJ5EgsKA2tleRgBIAEoCRI0CgV2YWx1ZRgCIAEoCzIlLndvcmtmb3J0LmFsbG90LnYxLlByb2plY3RXaW5kb3dVc2FnZToCOAEi6wIKElByb2plY3RXaW5kb3dVc2FnZRIUCgdwZXJjZW50GAEgASgBSACIAQESEwoGYnVkZ2V0GAIgASgBSAGIAQESGgoNYnVkZ2V0X3NvdXJjZRgDIAEoCUgCiAEBEhsKDmJ1ZGdldF9mb2xsb3dzGAQgASgJSAOIAQESGAoLYnVkZ2V0X2tpbmQYBSABKAlIBIgBARIUCgdyZXNlcnZlGAYgASgJSAWIAQESGQoMcmVzZXJ2ZV9yb29tGAcgASgBSAaIAQESDQoFc3RhdGUYCCABKAkSLgoGdG9rZW5zGAkgASgLMh4ud29ya2ZvcnQuYWxsb3QudjEuVG9rZW5Ub3RhbHNCCgoIX3BlcmNlbnRCCQoHX2J1ZGdldEIQCg5fYnVkZ2V0X3NvdXJjZUIRCg9fYnVkZ2V0X2ZvbGxvd3NCDgoMX2J1ZGdldF9raW5kQgoKCF9yZXNlcnZlQg8KDV9yZXNlcnZlX3Jvb20ifQoLVG9rZW5Ub3RhbHMSDQoFaW5wdXQYASABKAMSDgoGb3V0cHV0GAIgASgDEhUKDWNhY2hlX3dyaXRlNW0YAyABKAMSFQoNY2FjaGVfd3JpdGUxaBgEIAEoAxISCgpjYWNoZV9yZWFkGAUgASgDEg0KBXRvdGFsGAYgASgDQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hbGxvdC92MTthbGxvdHYxYgZwcm90bzM", [file_workfort_allot_v1_quota]);
 
 /**
  * IngestRequest is the body of POST /v1/ingest: what one machine used.
@@ -58,6 +58,89 @@ export type IngestRequest = Message<"workfort.allot.v1.IngestRequest"> & {
  */
 export const IngestRequestSchema: GenMessage<IngestRequest> = /*@__PURE__*/
   messageDesc(file_workfort_allot_v1_hub_api, 0);
+
+/**
+ * UsageAttribution says which agent, runtime and Flow run one ingest record
+ * belongs to. It is set per record, because one batch can mix runs.
+ *
+ * A missing or empty field means unknown. Never guess it, infer it from records
+ * close in time, or backfill it from who owns the team or project now.
+ *
+ * These are the sender's claims, for reporting only. Never use them for
+ * authentication, authorization or permission grants.
+ *
+ * They are not part of any deduplication key: IngestMessage is still keyed by
+ * `provider`, `account` and `id`, and the key of IngestLimit is unchanged too.
+ *
+ * @generated from message workfort.allot.v1.UsageAttribution
+ */
+export type UsageAttribution = Message<"workfort.allot.v1.UsageAttribution"> & {
+  /**
+   * Stable Hive agent ID (ADJUTANT_AGENT_ID).
+   *
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * What fed the record, for example "adjutant-native" or "adjutant-acp".
+   *
+   * @generated from field: string runtime = 2;
+   */
+  runtime: string;
+
+  /**
+   * Immutable Flow team ID, captured at dispatch (FLOW_TEAM_ID).
+   *
+   * @generated from field: string flow_team_id = 3;
+   */
+  flowTeamId: string;
+
+  /**
+   * Immutable Flow project ID, captured at dispatch (FLOW_PROJECT_ID).
+   *
+   * @generated from field: string flow_project_id = 4;
+   */
+  flowProjectId: string;
+
+  /**
+   * Flow workflow instance ID (FLOW_INSTANCE_ID).
+   *
+   * @generated from field: string flow_instance_id = 5;
+   */
+  flowInstanceId: string;
+
+  /**
+   * Flow work item ID (FLOW_WORK_ITEM_ID).
+   *
+   * @generated from field: string flow_work_item_id = 6;
+   */
+  flowWorkItemId: string;
+
+  /**
+   * Durable ID of the Flow worker run, allocated before it starts
+   * (FLOW_WORKER_RUN_ID). It identifies attribution, not a duplicate: one run
+   * has many records.
+   *
+   * @generated from field: string flow_worker_run_id = 7;
+   */
+  flowWorkerRunId: string;
+
+  /**
+   * Stable Adjutant turn ID. Set only when it is exactly the `turn_id` of the
+   * turn's `turn.finished` event.
+   *
+   * @generated from field: string turn_id = 8;
+   */
+  turnId: string;
+};
+
+/**
+ * Describes the message workfort.allot.v1.UsageAttribution.
+ * Use `create(UsageAttributionSchema)` to create a new message.
+ */
+export const UsageAttributionSchema: GenMessage<UsageAttribution> = /*@__PURE__*/
+  messageDesc(file_workfort_allot_v1_hub_api, 1);
 
 /**
  * IngestMessage is the usage of one model response.
@@ -141,6 +224,13 @@ export type IngestMessage = Message<"workfort.allot.v1.IngestMessage"> & {
    * @generated from field: int64 cr = 13;
    */
   cr: bigint;
+
+  /**
+   * Which run used it; absent when unknown.
+   *
+   * @generated from field: workfort.allot.v1.UsageAttribution attribution = 14;
+   */
+  attribution?: UsageAttribution | undefined;
 };
 
 /**
@@ -148,7 +238,7 @@ export type IngestMessage = Message<"workfort.allot.v1.IngestMessage"> & {
  * Use `create(IngestMessageSchema)` to create a new message.
  */
 export const IngestMessageSchema: GenMessage<IngestMessage> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 1);
+  messageDesc(file_workfort_allot_v1_hub_api, 2);
 
 /**
  * IngestReading is a plan percentage the provider reported.
@@ -207,7 +297,7 @@ export type IngestReading = Message<"workfort.allot.v1.IngestReading"> & {
  * Use `create(IngestReadingSchema)` to create a new message.
  */
 export const IngestReadingSchema: GenMessage<IngestReading> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 2);
+  messageDesc(file_workfort_allot_v1_hub_api, 3);
 
 /**
  * IngestLimit is a refusal for quota, on a plan that reports no percentages.
@@ -260,6 +350,13 @@ export type IngestLimit = Message<"workfort.allot.v1.IngestLimit"> & {
    * @generated from field: string code = 8;
    */
   code: string;
+
+  /**
+   * Which run was refused; absent when unknown.
+   *
+   * @generated from field: workfort.allot.v1.UsageAttribution attribution = 9;
+   */
+  attribution?: UsageAttribution | undefined;
 };
 
 /**
@@ -267,7 +364,7 @@ export type IngestLimit = Message<"workfort.allot.v1.IngestLimit"> & {
  * Use `create(IngestLimitSchema)` to create a new message.
  */
 export const IngestLimitSchema: GenMessage<IngestLimit> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 3);
+  messageDesc(file_workfort_allot_v1_hub_api, 4);
 
 /**
  * IngestResponse counts each item once: as new, duplicate or refused.
@@ -313,7 +410,7 @@ export type IngestResponse = Message<"workfort.allot.v1.IngestResponse"> & {
  * Use `create(IngestResponseSchema)` to create a new message.
  */
 export const IngestResponseSchema: GenMessage<IngestResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 4);
+  messageDesc(file_workfort_allot_v1_hub_api, 5);
 
 /**
  * HubHealthResponse is the answer of GET /v1/health. A 503 is a QuotaError.
@@ -332,7 +429,7 @@ export type HubHealthResponse = Message<"workfort.allot.v1.HubHealthResponse"> &
  * Use `create(HubHealthResponseSchema)` to create a new message.
  */
 export const HubHealthResponseSchema: GenMessage<HubHealthResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 5);
+  messageDesc(file_workfort_allot_v1_hub_api, 6);
 
 /**
  * CheckBudgetResponse is the answer of
@@ -406,7 +503,7 @@ export type CheckBudgetResponse = Message<"workfort.allot.v1.CheckBudgetResponse
  * Use `create(CheckBudgetResponseSchema)` to create a new message.
  */
 export const CheckBudgetResponseSchema: GenMessage<CheckBudgetResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 6);
+  messageDesc(file_workfort_allot_v1_hub_api, 7);
 
 /**
  * AccountReport is the answer of GET /v1/status?provider=&account=.
@@ -472,7 +569,7 @@ export type AccountReport = Message<"workfort.allot.v1.AccountReport"> & {
  * Use `create(AccountReportSchema)` to create a new message.
  */
 export const AccountReportSchema: GenMessage<AccountReport> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 7);
+  messageDesc(file_workfort_allot_v1_hub_api, 8);
 
 /**
  * ReportWindow describes one quota window of the plan.
@@ -516,7 +613,7 @@ export type ReportWindow = Message<"workfort.allot.v1.ReportWindow"> & {
  * Use `create(ReportWindowSchema)` to create a new message.
  */
 export const ReportWindowSchema: GenMessage<ReportWindow> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 8);
+  messageDesc(file_workfort_allot_v1_hub_api, 9);
 
 /**
  * ReportAccount is the account a report is about.
@@ -550,7 +647,7 @@ export type ReportAccount = Message<"workfort.allot.v1.ReportAccount"> & {
  * Use `create(ReportAccountSchema)` to create a new message.
  */
 export const ReportAccountSchema: GenMessage<ReportAccount> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 9);
+  messageDesc(file_workfort_allot_v1_hub_api, 10);
 
 /**
  * ReportMachine is a machine that pushed usage of the account.
@@ -574,7 +671,7 @@ export type ReportMachine = Message<"workfort.allot.v1.ReportMachine"> & {
  * Use `create(ReportMachineSchema)` to create a new message.
  */
 export const ReportMachineSchema: GenMessage<ReportMachine> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 10);
+  messageDesc(file_workfort_allot_v1_hub_api, 11);
 
 /**
  * WindowReport is the state of one window. Absent percentages are not known.
@@ -667,7 +764,7 @@ export type WindowReport = Message<"workfort.allot.v1.WindowReport"> & {
  * Use `create(WindowReportSchema)` to create a new message.
  */
 export const WindowReportSchema: GenMessage<WindowReport> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 11);
+  messageDesc(file_workfort_allot_v1_hub_api, 12);
 
 /**
  * WindowCalibration says how well tokens map to percent in a window.
@@ -701,7 +798,7 @@ export type WindowCalibration = Message<"workfort.allot.v1.WindowCalibration"> &
  * Use `create(WindowCalibrationSchema)` to create a new message.
  */
 export const WindowCalibrationSchema: GenMessage<WindowCalibration> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 12);
+  messageDesc(file_workfort_allot_v1_hub_api, 13);
 
 /**
  * ReportProject is one project's use of the account.
@@ -778,7 +875,7 @@ export type ReportProject = Message<"workfort.allot.v1.ReportProject"> & {
  * Use `create(ReportProjectSchema)` to create a new message.
  */
 export const ReportProjectSchema: GenMessage<ReportProject> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 13);
+  messageDesc(file_workfort_allot_v1_hub_api, 14);
 
 /**
  * ProjectWindowUsage is a project's use of one window, against its budget.
@@ -849,7 +946,7 @@ export type ProjectWindowUsage = Message<"workfort.allot.v1.ProjectWindowUsage">
  * Use `create(ProjectWindowUsageSchema)` to create a new message.
  */
 export const ProjectWindowUsageSchema: GenMessage<ProjectWindowUsage> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 14);
+  messageDesc(file_workfort_allot_v1_hub_api, 15);
 
 /**
  * TokenTotals are token counts. Allot writes JSON numbers.
@@ -893,5 +990,5 @@ export type TokenTotals = Message<"workfort.allot.v1.TokenTotals"> & {
  * Use `create(TokenTotalsSchema)` to create a new message.
  */
 export const TokenTotalsSchema: GenMessage<TokenTotals> = /*@__PURE__*/
-  messageDesc(file_workfort_allot_v1_hub_api, 15);
+  messageDesc(file_workfort_allot_v1_hub_api, 16);
 

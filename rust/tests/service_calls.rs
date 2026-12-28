@@ -103,3 +103,18 @@ fn round_trips_remote_device_bodies() {
         from_wire_json(&body.to_string()).unwrap();
     assert_eq!(to_wire_value(&extend).unwrap(), body);
 }
+
+#[test]
+fn round_trips_ingest_attribution_per_record() {
+    let body = serde_json::json!({
+        "messages": [
+            {"id": "r1", "attribution": {"agent_id": "agt_1", "flow_worker_run_id": "run_1"}},
+            {"id": "r2", "attribution": {"runtime": "adjutant-acp"}},
+            {"id": "r3"}
+        ],
+        "limits": [{"code": "429", "attribution": {"turn_id": "turn_1"}}, {"code": "429"}]
+    });
+    let batch: allot::v1::IngestRequest = from_wire_json(&body.to_string()).unwrap();
+    assert!(batch.messages[2].attribution.is_none());
+    assert_eq!(to_wire_value(&batch).unwrap(), body);
+}
