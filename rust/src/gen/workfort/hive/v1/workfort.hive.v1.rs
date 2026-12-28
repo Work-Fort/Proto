@@ -5156,6 +5156,21 @@ pub struct DirectoryTeamMember {
     /// Whether the member may hold the team's Sharkfin handle.
     #[prost(bool, tag="4")]
     pub can_hold_handle: bool,
+    /// IDs of the Hive roles ("rl_...", never names) that a "user" member holds,
+    /// sorted and without duplicates: granted to the person directly, or to any live
+    /// team the person is in. The list belongs to the person, not to this team, so it
+    /// is the same on every team entry for that person.
+    ///
+    /// Exact roles only: holding a child role doesn't add its parent roles, because
+    /// the role hierarchy only composes instructions.
+    ///
+    /// Not reported for "agent" members. A person in no live team isn't in the
+    /// directory at all, so their roles can't be read here.
+    ///
+    /// Left out of ProtoJSON when empty. Empty or missing means that the member holds
+    /// no roles, and grants nothing; an older Hive looks the same.
+    #[prost(string, repeated, tag="5")]
+    pub role_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 // Tool sets: the tools that images for agents are built from, and the reports of
 // those images (source: Hive internal/daemon/rest_tool_sets.go and
