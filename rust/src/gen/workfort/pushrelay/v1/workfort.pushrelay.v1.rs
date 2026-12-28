@@ -21,21 +21,24 @@ pub struct BeginEnrollmentResponse {
     pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
 /// ChallengeEnvelope is the whole payload of the push that proves possession of a
-/// provider token, for an enrollment and for a rotation. A device that isn't
-/// waiting for a challenge ignores it.
+/// provider token, for an enrollment and for a rotation. The device uses it only
+/// for an enrollment or rotation that it began itself and that is still pending.
+/// It ignores every other challenge: one that it didn't ask for, that is too late
+/// or that it had before never leads to a credential.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChallengeEnvelope {
     /// Always 1. A reader ignores a push with a version it doesn't know. FCM has
     /// only strings in its data, so there it is "1", which ProtoJSON reads as well.
     #[prost(uint32, tag="1")]
     pub v: u32,
-    /// Random, can be used once. Not related to the pending handle.
+    /// Random, can be used once. Not related to the pending handle, which is never
+    /// in a push.
     #[prost(string, tag="2")]
     pub challenge: ::prost::alloc::string::String,
 }
 /// CompleteEnrollmentRequest needs both halves: the handle from the answer and
 /// the challenge from the push. Together they work once, checked and used up
-/// atomically.
+/// atomically, and only for an enrollment: the handle of a rotation is refused.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CompleteEnrollmentRequest {
     #[prost(string, tag="1")]
@@ -72,8 +75,17 @@ pub struct BeginTokenRotationResponse {
     #[prost(message, optional, tag="2")]
     pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
-/// CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The handle works
-/// only for the device that began the rotation.
+/// CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The relay binds
+/// the handle to the device, to its provider_generation when the rotation began,
+/// to the proposed token, to rotation as its purpose and to its expiry. In one
+/// atomic step it checks all of that and that the device isn't revoked, uses up
+/// the handle, puts the proposed token in use and raises provider_generation by
+/// one.
+///
+/// So of two rotations that began at the same generation only the first to
+/// complete counts. The other is refused, however late it arrives, and can't
+/// bring back its token. A rotation that is pending when the device is revoked
+/// can't bring back the device.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CompleteTokenRotationRequest {
     #[prost(string, tag="1")]
@@ -91,6 +103,13 @@ pub struct CompleteTokenRotationResponse {
 }
 /// CreateRegistrationRequest asks for a grant with which one Fort can wake the
 /// device. Each Fort and account on the device gets its own.
+///
+/// A grant can't be renewed, only replaced, before it expires or when the Fort
+/// has a new sender key. The device
+///    1. creates a new registration and stores its route,
+///    2. registers it at the Fort,
+///    3. drops the old route, revokes the old registration here and removes it at
+///       the Fort. It repeats what fails, by the old registration_id.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateRegistrationRequest {
     /// The Fort's key, from Sharkfin's GetPushSenderInfoResponse. Only this key can
@@ -104,10 +123,13 @@ pub struct CreateRegistrationRequest {
 /// CreateRegistrationResponse is what the device then registers at the Fort.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateRegistrationResponse {
-    /// Random. Also the route in WakeEnvelope. Not a secret.
+    /// Random and new for every grant. Also the route in WakeEnvelope. Not a
+    /// secret.
     #[prost(string, tag="1")]
     pub registration_id: ::prost::alloc::string::String,
-    /// Starts at 1. Independent of provider_generation.
+    /// Always 1 in v1, since a grant is replaced and never renewed in place. A
+    /// token rotation changes neither this nor registration_id. Whoever handles a
+    /// late result still compares both.
     #[prost(uint32, tag="2")]
     pub generation: u32,
     /// Secret, shown only here. Allows nothing but a wake of this registration.
@@ -124,7 +146,7 @@ pub struct RevokeRegistrationRequest {
     pub registration_id: ::prost::alloc::string::String,
 }
 /// RevokeDeviceRequest ends the device that the credential belongs to, with all
-/// its registrations and its provider token.
+/// its registrations, its provider token and its pending rotations.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RevokeDeviceRequest {
 }
@@ -207,7 +229,19 @@ pub struct WakeEnvelope {
 //              with.
 //    429       Rate limited, with Retry-After.
 //    5xx       Temporary, or the relay's own problem with the provider.
-// The sender never deletes a registration for anything but a 410.
+// The sender never deletes a registration because of an answer other than 410.
+// After a 401 "invalid_token" it keeps the registration but suspends the grant:
+// it sends no wake with that wake token any more, neither a retry nor a later
+// one, until the registration is removed or expires. Another grant isn't
+// affected. "invalid_dpop_proof" says nothing about the grant and suspends
+// nothing; the sender backs off and tries again with a new proof.
+//
+// Status codes of the two complete calls, for a handle that doesn't work:
+//    401       Rotation only: the device credential is unknown or revoked.
+//    409       The handle is unknown, used, expired, superseded or meant for
+//              something else, or the challenge is wrong. The answer doesn't say
+//              which, and nothing changes. The device begins again if it still
+//              needs to.
 
 /// PushProvider is the push service of the device's platform. The relay itself
 /// fixes app, topic and environment.

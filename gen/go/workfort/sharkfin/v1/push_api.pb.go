@@ -237,7 +237,9 @@ type RelayPushRegistration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Random, chosen by the relay. Also the route hint in a wake. Not a secret.
 	RegistrationId string `protobuf:"bytes,1,opt,name=registration_id,json=registrationId,proto3" json:"registration_id,omitempty"`
-	// Generation of the registration. Starts at 1.
+	// Generation of the registration. Always 1 in v1: a new grant has a new
+	// registration_id. Sharkfin still compares both before it acts on the result
+	// of a wake.
 	Generation uint32 `protobuf:"varint,2,opt,name=generation,proto3" json:"generation,omitempty"`
 	// Secret: allows only waking this registration, and only together with a proof
 	// of the Fort's sender key.
@@ -517,10 +519,13 @@ func (x *ListPushRegistrationsResponse) GetRegistrations() []*PushRegistrationMe
 // same mobile filter and policy apply, so a device keeps one cursor for both. It
 // stores next_cursor only after it has durably handled the whole page, and not
 // past a notification that it still has to deliver (Scope's ReplayCursorHold).
-// It never moves the cursor back, except for resync_required.
+// It never moves the cursor back, except for resync_required, and never because
+// of dismissals or dismissals_truncated.
 type GetNotificationsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Oldest first, with an id above `since` and at most next_cursor.
+	// Oldest first, with an id of at most next_cursor. Every id is above `since`,
+	// except with resync_required: then the page starts where the Fort can
+	// continue, and its ids can be below `since`.
 	Notifications []*v1.Notification `protobuf:"bytes,1,rep,name=notifications,proto3" json:"notifications,omitempty"`
 	// What the user has dismissed elsewhere: everything up to and including
 	// up_to_id in that channel. A cutoff, not an event: up_to_id says nothing
@@ -532,13 +537,27 @@ type GetNotificationsResponse struct {
 	NextCursor int64 `protobuf:"varint,3,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
 	// There may be more after next_cursor: ask again. Also with an empty list.
 	HasMore bool `protobuf:"varint,4,opt,name=has_more,json=hasMore,proto3" json:"has_more,omitempty"`
-	// The Fort can't continue from `since`, so notifications may be missing. The
-	// device drops its cursor, continues with next_cursor, which can be lower, and
-	// reads its state again when it is opened.
+	// The Fort can't continue from `since`, for example after it was restored from
+	// a backup. Notifications may be missing, and IDs that the device knows may
+	// now belong to other messages. The device then starts a new replay epoch for
+	// this Fort and account:
+	//   - It does so only if account and session are still the active ones, and
+	//     epoch and cursor are still the ones it asked with. Otherwise it drops
+	//     the whole answer, so that a late reset can't undo newer progress.
+	//   - It ignores everything that still arrives from WebSockets and requests of
+	//     the old epoch.
+	//   - It forgets which IDs it has seen and the dismissal cutoffs of the old
+	//     epoch, so that they don't suppress reused IDs, and takes the cutoffs in
+	//     `dismissals`.
+	//   - It continues with next_cursor, which can be lower than `since`. It
+	//     stores the reset together with the durable handling of the page, under
+	//     the same rules as any next_cursor (ReplayCursorHold).
+	//
+	// It reads its state again when it is opened.
 	ResyncRequired bool `protobuf:"varint,5,opt,name=resync_required,json=resyncRequired,proto3" json:"resync_required,omitempty"`
 	// The list of dismissals is cut off. A channel that isn't in it is unknown;
 	// that it is left out never undoes an earlier dismissal, with or without this
-	// flag.
+	// flag. The flag alone resets nothing: only resync_required does.
 	DismissalsTruncated bool `protobuf:"varint,6,opt,name=dismissals_truncated,json=dismissalsTruncated,proto3" json:"dismissals_truncated,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache

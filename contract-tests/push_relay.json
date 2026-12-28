@@ -67,6 +67,22 @@
               "The credential is never sent to a Fort."
             ]
           }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (no credential)",
+          "route": "POST /v1/enrollments/complete",
+          "request_type": "workfort.pushrelay.v1.CompleteEnrollmentRequest",
+          "request": {
+            "pending_handle": "test-handle-1",
+            "challenge": "test-challenge-1"
+          },
+          "expect": {
+            "http_status": 409,
+            "effects": [
+              "Handle and challenge are used up: no second credential."
+            ]
+          }
         }
       ]
     },
@@ -104,7 +120,7 @@
     },
     {
       "id": "unsolicited-challenge",
-      "title": "A device ignores a challenge that it didn't ask for",
+      "title": "A device ignores a challenge that matches nothing it began",
       "services": [
         "scope"
       ],
@@ -120,6 +136,13 @@
           },
           "effects": [
             "Scope isn't waiting for a challenge, so it does nothing."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "A challenge arrives after its handle has expired, or a second time after it was used.",
+          "effects": [
+            "Scope does nothing and gets no credential."
           ]
         }
       ]
@@ -193,6 +216,256 @@
           "effects": [
             "The relay ignores it: only the current provider generation counts."
           ]
+        }
+      ]
+    },
+    {
+      "id": "token-rotation-concurrent",
+      "title": "Of two rotations from one generation only the first to complete counts",
+      "services": [
+        "scope",
+        "push-relay"
+      ],
+      "given": [
+        "Device dev_1 is enrolled with provider generation 1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations",
+          "request_type": "workfort.pushrelay.v1.BeginTokenRotationRequest",
+          "request": {
+            "provider_token": "test-provider-token-2"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pushrelay.v1.BeginTokenRotationResponse",
+            "response": {
+              "pending_handle": "test-handle-2",
+              "expires_at": "2026-12-29T09:05:00Z"
+            },
+            "effects": [
+              "The handle is bound to dev_1, provider generation 1, test-provider-token-2, rotation and its expiry."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations",
+          "request_type": "workfort.pushrelay.v1.BeginTokenRotationRequest",
+          "request": {
+            "provider_token": "test-provider-token-3"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pushrelay.v1.BeginTokenRotationResponse",
+            "response": {
+              "pending_handle": "test-handle-3",
+              "expires_at": "2026-12-29T09:05:00Z"
+            },
+            "effects": [
+              "Bound to provider generation 1 as well."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "push-relay (FCM data message)",
+          "message_type": "workfort.pushrelay.v1.ChallengeEnvelope",
+          "message": {
+            "v": 1,
+            "challenge": "test-challenge-2"
+          },
+          "effects": [
+            "Sent to test-provider-token-2."
+          ]
+        },
+        {
+          "kind": "message",
+          "from": "push-relay (FCM data message)",
+          "message_type": "workfort.pushrelay.v1.ChallengeEnvelope",
+          "message": {
+            "v": 1,
+            "challenge": "test-challenge-3"
+          },
+          "effects": [
+            "Sent to test-provider-token-3."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations/complete",
+          "request_type": "workfort.pushrelay.v1.CompleteTokenRotationRequest",
+          "request": {
+            "pending_handle": "test-handle-3",
+            "challenge": "test-challenge-3"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pushrelay.v1.CompleteTokenRotationResponse",
+            "response": {
+              "provider_generation": 2
+            },
+            "effects": [
+              "test-provider-token-3 is in use."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations/complete",
+          "request_type": "workfort.pushrelay.v1.CompleteTokenRotationRequest",
+          "request": {
+            "pending_handle": "test-handle-2",
+            "challenge": "test-challenge-2"
+          },
+          "expect": {
+            "http_status": 409,
+            "effects": [
+              "This request was delayed. Handle and challenge are right and not expired, but the device is at generation 2.",
+              "The generation stays 2 and test-provider-token-3 stays in use."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "token-rotation-revoked",
+      "title": "A pending rotation can't bring back a revoked device",
+      "services": [
+        "scope",
+        "push-relay"
+      ],
+      "given": [
+        "Device dev_1 is enrolled with provider generation 1 and has registration reg_1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations",
+          "request_type": "workfort.pushrelay.v1.BeginTokenRotationRequest",
+          "request": {
+            "provider_token": "test-provider-token-2"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pushrelay.v1.BeginTokenRotationResponse",
+            "response": {
+              "pending_handle": "test-handle-2",
+              "expires_at": "2026-12-29T09:05:00Z"
+            },
+            "effects": [
+              "The handle is valid until 09:05."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "push-relay (FCM data message)",
+          "message_type": "workfort.pushrelay.v1.ChallengeEnvelope",
+          "message": {
+            "v": 1,
+            "challenge": "test-challenge-2"
+          },
+          "effects": [
+            "Sent to test-provider-token-2."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/device/revoke",
+          "request_type": "workfort.pushrelay.v1.RevokeDeviceRequest",
+          "request": {},
+          "expect": {
+            "http_status": 204,
+            "effects": [
+              "The pending rotation is void too."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations/complete",
+          "request_type": "workfort.pushrelay.v1.CompleteTokenRotationRequest",
+          "request": {
+            "pending_handle": "test-handle-2",
+            "challenge": "test-challenge-2"
+          },
+          "expect": {
+            "http_status": 401,
+            "effects": [
+              "The device stays revoked: no new token, generation or credential, and reg_1 stays void.",
+              "The same if both requests arrive at once: the relay checks for the revocation in the atomic step that completes the rotation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pending-handle-purpose",
+      "title": "The handle of a rotation can't enroll a device",
+      "services": [
+        "scope",
+        "push-relay"
+      ],
+      "given": [
+        "Device dev_1 is enrolled with provider generation 1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/token-rotations",
+          "request_type": "workfort.pushrelay.v1.BeginTokenRotationRequest",
+          "request": {
+            "provider_token": "test-provider-token-2"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pushrelay.v1.BeginTokenRotationResponse",
+            "response": {
+              "pending_handle": "test-handle-2",
+              "expires_at": "2026-12-29T09:05:00Z"
+            },
+            "effects": [
+              "The handle is for a rotation of dev_1."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "push-relay (FCM data message)",
+          "message_type": "workfort.pushrelay.v1.ChallengeEnvelope",
+          "message": {
+            "v": 1,
+            "challenge": "test-challenge-2"
+          },
+          "effects": [
+            "Sent to test-provider-token-2."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (no credential)",
+          "route": "POST /v1/enrollments/complete",
+          "request_type": "workfort.pushrelay.v1.CompleteEnrollmentRequest",
+          "request": {
+            "pending_handle": "test-handle-2",
+            "challenge": "test-challenge-2"
+          },
+          "expect": {
+            "http_status": 409,
+            "effects": [
+              "No device and no credential are created."
+            ]
+          }
         }
       ]
     },
@@ -354,6 +627,102 @@
               "wake_token": "test-wake-token-2",
               "expires_at": "2027-01-27T09:00:00Z"
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-replace",
+      "title": "A grant is replaced by a new one before it expires",
+      "services": [
+        "scope",
+        "push-relay",
+        "sharkfin"
+      ],
+      "given": [
+        "The phone has reg_1, which expires on 2027-01-27."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/registrations",
+          "request_type": "workfort.pushrelay.v1.CreateRegistrationRequest",
+          "request": {
+            "sender_public_key_jwk": {
+              "kty": "OKP",
+              "crv": "Ed25519",
+              "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pushrelay.v1.CreateRegistrationResponse",
+            "response": {
+              "registration_id": "reg_3",
+              "generation": 1,
+              "wake_token": "test-wake-token-3",
+              "expires_at": "2027-02-20T09:00:00Z"
+            },
+            "effects": [
+              "A new random ID with generation 1. reg_1 still works.",
+              "Scope stores route reg_3 before it goes on."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "POST /api/v1/me/push-registrations",
+          "request_type": "workfort.sharkfin.v1.RegisterPushEndpointRequest",
+          "request": {
+            "relay": {
+              "registration_id": "reg_3",
+              "generation": 1,
+              "wake_token": "test-wake-token-3",
+              "expires_at": "2027-02-20T09:00:00Z"
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.sharkfin.v1.PushRegistrationMetadata",
+            "response": {
+              "registration_id": "reg_3",
+              "generation": 1,
+              "transport": "PUSH_TRANSPORT_RELAY",
+              "created_at": "2027-01-21T09:00:01Z",
+              "expires_at": "2027-02-20T09:00:00Z"
+            },
+            "effects": [
+              "Only now does Scope drop route reg_1."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/registrations/revoke",
+          "request_type": "workfort.pushrelay.v1.RevokeRegistrationRequest",
+          "request": {
+            "registration_id": "reg_1"
+          },
+          "expect": {
+            "http_status": 204,
+            "effects": [
+              "reg_3 still works.",
+              "If this or the next call is interrupted, Scope repeats it with reg_1."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "DELETE /api/v1/me/push-registrations/reg_1",
+          "expect": {
+            "http_status": 204,
+            "effects": [
+              "A late result of a wake with reg_1 doesn't touch reg_3."
+            ]
           }
         }
       ]
@@ -589,7 +958,8 @@
             "http_status": 401,
             "effects": [
               "WWW-Authenticate: DPoP error=\"invalid_dpop_proof\"",
-              "Sharkfin keeps the registration."
+              "Sharkfin keeps the registration.",
+              "The grant isn't suspended: Sharkfin tries again later with a new proof."
             ]
           }
         },
@@ -701,6 +1071,55 @@
           "route": "DELETE /api/v1/me/push-registrations/reg_1",
           "expect": {
             "http_status": 204
+          }
+        }
+      ]
+    },
+    {
+      "id": "revoke-registration-fort-offline",
+      "title": "A revoked grant is a 401: Sharkfin stops using it but keeps the registration",
+      "services": [
+        "scope",
+        "push-relay",
+        "sharkfin"
+      ],
+      "given": [
+        "Mia logged out on the phone. The relay has revoked reg_1, but the Fort couldn't be reached and still has it."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "sharkfin (Authorization: DPoP test-wake-token-1, DPoP: fresh proof, Idempotency-Key: wake-1)",
+          "route": "POST /v1/wake",
+          "request_type": "workfort.pushrelay.v1.WakeRequest",
+          "request": {},
+          "expect": {
+            "http_status": 401,
+            "effects": [
+              "WWW-Authenticate: DPoP error=\"invalid_token\"",
+              "The device isn't woken.",
+              "Sharkfin keeps the registration and suspends the grant.",
+              "An unknown or expired grant gets the same answer."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "There is a new message for mia, and Sharkfin starts another wake job.",
+          "effects": [
+            "Sharkfin sends nothing with test-wake-token-1, also not in later jobs or after a restart.",
+            "Wakes with other grants go on, also with a new one for the same phone."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "DELETE /api/v1/me/push-registrations/reg_1",
+          "expect": {
+            "http_status": 204,
+            "effects": [
+              "Scope repeats this until the Fort is reachable. If it never is, the registration ends at expires_at."
+            ]
           }
         }
       ]
@@ -1022,7 +1441,8 @@
             },
             "effects": [
               "Cache-Control: no-store",
-              "Scope keeps what it knows about #general."
+              "Scope keeps what it knows about #general.",
+              "Scope resets nothing: epoch, seen IDs and cutoffs stay, and the cursor moves on to 275 as usual."
             ]
           }
         }
@@ -1074,7 +1494,371 @@
             "effects": [
               "Cache-Control: no-store",
               "The Fort was restored from a backup and has no message 9000.",
-              "Scope drops 9000 and continues with 301."
+              "Scope starts a new replay epoch and continues with 301, which is below 9000."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-resync-late",
+      "title": "A late reset can't undo newer progress",
+      "services": [
+        "scope",
+        "sharkfin"
+      ],
+      "given": [
+        "Scope has cursor 9000. The Fort was restored from a backup and has no message 9000.",
+        "A wake and the opened app both ask with since=9000. The second answer is delayed."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope is still at 9000 in the epoch it asked in, so it starts a new epoch and stores 301 once 301 is durably handled."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=301&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "305",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "next_cursor": "305"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope stores 305."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "This is the delayed second answer. Epoch and cursor aren't the ones it was asked with, so Scope drops all of it.",
+              "The cursor stays 305, and 301 isn't shown again."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "A WebSocket from before the reset still delivers notification 9001 and a dismissal up to 9001.",
+          "effects": [
+            "Scope ignores both: they are from the old epoch. The cursor stays 305."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notifications-resync-other-session",
+      "title": "A reset for a session that has ended is dropped",
+      "services": [
+        "scope",
+        "sharkfin"
+      ],
+      "given": [
+        "Scope asked with since=9000 in mia's session. Before the answer arrives, mia logs out and ben logs in."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope drops all of it. Ben's cursor, seen IDs and cutoffs stay as they are."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-resync-old-dismissal",
+      "title": "An old high dismissal doesn't hide reused IDs",
+      "services": [
+        "scope",
+        "sharkfin"
+      ],
+      "given": [
+        "Before the Fort was restored, Scope had cursor 9000, had shown a notification 301 and had #design dismissed up to 8990."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "The cutoff of #design is now 275 and no longer 8990.",
+              "Scope shows 301: it is another message than the 301 from before."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=301&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "302",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "next_cursor": "302"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope shows 302, which is below 8990 too."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-resync-crash",
+      "title": "The reset is stored together with the page",
+      "services": [
+        "scope",
+        "sharkfin"
+      ],
+      "given": [
+        "Scope has cursor 9000. The Fort was restored from a backup and has no message 9000."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "The app is killed before 301 is durably handled, so nothing of the reset is stored."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /api/v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.sharkfin.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "channel_type": "public",
+                  "from": "ben",
+                  "from_type": "user",
+                  "title": "#design",
+                  "body": "The new mock-ups are ready",
+                  "urgency": "active",
+                  "route": "/?channel=design&seq=12",
+                  "sent_at": "2026-12-28T09:00:00Z"
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "design",
+                  "channel_uuid": "5b1c7a52-6a0e-4a0f-9a55-0c5d6f1f2b11",
+                  "up_to_id": "275"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "After the restart Scope asks with 9000 again, gets the reset again and shows 301."
             ]
           }
         }

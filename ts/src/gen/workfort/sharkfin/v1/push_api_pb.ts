@@ -108,7 +108,9 @@ export type RelayPushRegistration = Message<"workfort.sharkfin.v1.RelayPushRegis
   registrationId: string;
 
   /**
-   * Generation of the registration. Starts at 1.
+   * Generation of the registration. Always 1 in v1: a new grant has a new
+   * registration_id. Sharkfin still compares both before it acts on the result
+   * of a wake.
    *
    * @generated from field: uint32 generation = 2;
    */
@@ -257,13 +259,16 @@ export const ListPushRegistrationsResponseSchema: GenMessage<ListPushRegistratio
  * same mobile filter and policy apply, so a device keeps one cursor for both. It
  * stores next_cursor only after it has durably handled the whole page, and not
  * past a notification that it still has to deliver (Scope's ReplayCursorHold).
- * It never moves the cursor back, except for resync_required.
+ * It never moves the cursor back, except for resync_required, and never because
+ * of dismissals or dismissals_truncated.
  *
  * @generated from message workfort.sharkfin.v1.GetNotificationsResponse
  */
 export type GetNotificationsResponse = Message<"workfort.sharkfin.v1.GetNotificationsResponse"> & {
   /**
-   * Oldest first, with an id above `since` and at most next_cursor.
+   * Oldest first, with an id of at most next_cursor. Every id is above `since`,
+   * except with resync_required: then the page starts where the Fort can
+   * continue, and its ids can be below `since`.
    *
    * @generated from field: repeated workfort.common.v1.Notification notifications = 1;
    */
@@ -295,9 +300,22 @@ export type GetNotificationsResponse = Message<"workfort.sharkfin.v1.GetNotifica
   hasMore: boolean;
 
   /**
-   * The Fort can't continue from `since`, so notifications may be missing. The
-   * device drops its cursor, continues with next_cursor, which can be lower, and
-   * reads its state again when it is opened.
+   * The Fort can't continue from `since`, for example after it was restored from
+   * a backup. Notifications may be missing, and IDs that the device knows may
+   * now belong to other messages. The device then starts a new replay epoch for
+   * this Fort and account:
+   *   - It does so only if account and session are still the active ones, and
+   *     epoch and cursor are still the ones it asked with. Otherwise it drops
+   *     the whole answer, so that a late reset can't undo newer progress.
+   *   - It ignores everything that still arrives from WebSockets and requests of
+   *     the old epoch.
+   *   - It forgets which IDs it has seen and the dismissal cutoffs of the old
+   *     epoch, so that they don't suppress reused IDs, and takes the cutoffs in
+   *     `dismissals`.
+   *   - It continues with next_cursor, which can be lower than `since`. It
+   *     stores the reset together with the durable handling of the page, under
+   *     the same rules as any next_cursor (ReplayCursorHold).
+   * It reads its state again when it is opened.
    *
    * @generated from field: bool resync_required = 5;
    */
@@ -306,7 +324,7 @@ export type GetNotificationsResponse = Message<"workfort.sharkfin.v1.GetNotifica
   /**
    * The list of dismissals is cut off. A channel that isn't in it is unknown;
    * that it is left out never undoes an earlier dismissal, with or without this
-   * flag.
+   * flag. The flag alone resets nothing: only resync_required does.
    *
    * @generated from field: bool dismissals_truncated = 6;
    */

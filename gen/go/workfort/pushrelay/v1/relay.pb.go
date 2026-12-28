@@ -236,14 +236,17 @@ func (x *BeginEnrollmentResponse) GetExpiresAt() *timestamppb.Timestamp {
 }
 
 // ChallengeEnvelope is the whole payload of the push that proves possession of a
-// provider token, for an enrollment and for a rotation. A device that isn't
-// waiting for a challenge ignores it.
+// provider token, for an enrollment and for a rotation. The device uses it only
+// for an enrollment or rotation that it began itself and that is still pending.
+// It ignores every other challenge: one that it didn't ask for, that is too late
+// or that it had before never leads to a credential.
 type ChallengeEnvelope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Always 1. A reader ignores a push with a version it doesn't know. FCM has
 	// only strings in its data, so there it is "1", which ProtoJSON reads as well.
 	V uint32 `protobuf:"varint,1,opt,name=v,proto3" json:"v,omitempty"`
-	// Random, can be used once. Not related to the pending handle.
+	// Random, can be used once. Not related to the pending handle, which is never
+	// in a push.
 	Challenge     string `protobuf:"bytes,2,opt,name=challenge,proto3" json:"challenge,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -295,7 +298,7 @@ func (x *ChallengeEnvelope) GetChallenge() string {
 
 // CompleteEnrollmentRequest needs both halves: the handle from the answer and
 // the challenge from the push. Together they work once, checked and used up
-// atomically.
+// atomically, and only for an enrollment: the handle of a rotation is refused.
 type CompleteEnrollmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PendingHandle string                 `protobuf:"bytes,1,opt,name=pending_handle,json=pendingHandle,proto3" json:"pending_handle,omitempty"`
@@ -512,8 +515,17 @@ func (x *BeginTokenRotationResponse) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The handle works
-// only for the device that began the rotation.
+// CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The relay binds
+// the handle to the device, to its provider_generation when the rotation began,
+// to the proposed token, to rotation as its purpose and to its expiry. In one
+// atomic step it checks all of that and that the device isn't revoked, uses up
+// the handle, puts the proposed token in use and raises provider_generation by
+// one.
+//
+// So of two rotations that began at the same generation only the first to
+// complete counts. The other is refused, however late it arrives, and can't
+// bring back its token. A rotation that is pending when the device is revoked
+// can't bring back the device.
 type CompleteTokenRotationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PendingHandle string                 `protobuf:"bytes,1,opt,name=pending_handle,json=pendingHandle,proto3" json:"pending_handle,omitempty"`
@@ -615,6 +627,13 @@ func (x *CompleteTokenRotationResponse) GetProviderGeneration() uint32 {
 
 // CreateRegistrationRequest asks for a grant with which one Fort can wake the
 // device. Each Fort and account on the device gets its own.
+//
+// A grant can't be renewed, only replaced, before it expires or when the Fort
+// has a new sender key. The device
+//  1. creates a new registration and stores its route,
+//  2. registers it at the Fort,
+//  3. drops the old route, revokes the old registration here and removes it at
+//     the Fort. It repeats what fails, by the old registration_id.
 type CreateRegistrationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Fort's key, from Sharkfin's GetPushSenderInfoResponse. Only this key can
@@ -673,9 +692,12 @@ func (x *CreateRegistrationRequest) GetTtlSeconds() uint32 {
 // CreateRegistrationResponse is what the device then registers at the Fort.
 type CreateRegistrationResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Random. Also the route in WakeEnvelope. Not a secret.
+	// Random and new for every grant. Also the route in WakeEnvelope. Not a
+	// secret.
 	RegistrationId string `protobuf:"bytes,1,opt,name=registration_id,json=registrationId,proto3" json:"registration_id,omitempty"`
-	// Starts at 1. Independent of provider_generation.
+	// Always 1 in v1, since a grant is replaced and never renewed in place. A
+	// token rotation changes neither this nor registration_id. Whoever handles a
+	// late result still compares both.
 	Generation uint32 `protobuf:"varint,2,opt,name=generation,proto3" json:"generation,omitempty"`
 	// Secret, shown only here. Allows nothing but a wake of this registration.
 	WakeToken     string                 `protobuf:"bytes,3,opt,name=wake_token,json=wakeToken,proto3" json:"wake_token,omitempty"`
@@ -789,7 +811,7 @@ func (x *RevokeRegistrationRequest) GetRegistrationId() string {
 }
 
 // RevokeDeviceRequest ends the device that the credential belongs to, with all
-// its registrations and its provider token.
+// its registrations, its provider token and its pending rotations.
 type RevokeDeviceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields

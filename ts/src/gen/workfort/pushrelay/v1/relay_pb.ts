@@ -72,8 +72,10 @@ export const BeginEnrollmentResponseSchema: GenMessage<BeginEnrollmentResponse> 
 
 /**
  * ChallengeEnvelope is the whole payload of the push that proves possession of a
- * provider token, for an enrollment and for a rotation. A device that isn't
- * waiting for a challenge ignores it.
+ * provider token, for an enrollment and for a rotation. The device uses it only
+ * for an enrollment or rotation that it began itself and that is still pending.
+ * It ignores every other challenge: one that it didn't ask for, that is too late
+ * or that it had before never leads to a credential.
  *
  * @generated from message workfort.pushrelay.v1.ChallengeEnvelope
  */
@@ -87,7 +89,8 @@ export type ChallengeEnvelope = Message<"workfort.pushrelay.v1.ChallengeEnvelope
   v: number;
 
   /**
-   * Random, can be used once. Not related to the pending handle.
+   * Random, can be used once. Not related to the pending handle, which is never
+   * in a push.
    *
    * @generated from field: string challenge = 2;
    */
@@ -104,7 +107,7 @@ export const ChallengeEnvelopeSchema: GenMessage<ChallengeEnvelope> = /*@__PURE_
 /**
  * CompleteEnrollmentRequest needs both halves: the handle from the answer and
  * the challenge from the push. Together they work once, checked and used up
- * atomically.
+ * atomically, and only for an enrollment: the handle of a rotation is refused.
  *
  * @generated from message workfort.pushrelay.v1.CompleteEnrollmentRequest
  */
@@ -207,8 +210,17 @@ export const BeginTokenRotationResponseSchema: GenMessage<BeginTokenRotationResp
   messageDesc(file_workfort_pushrelay_v1_relay, 6);
 
 /**
- * CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The handle works
- * only for the device that began the rotation.
+ * CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The relay binds
+ * the handle to the device, to its provider_generation when the rotation began,
+ * to the proposed token, to rotation as its purpose and to its expiry. In one
+ * atomic step it checks all of that and that the device isn't revoked, uses up
+ * the handle, puts the proposed token in use and raises provider_generation by
+ * one.
+ *
+ * So of two rotations that began at the same generation only the first to
+ * complete counts. The other is refused, however late it arrives, and can't
+ * bring back its token. A rotation that is pending when the device is revoked
+ * can't bring back the device.
  *
  * @generated from message workfort.pushrelay.v1.CompleteTokenRotationRequest
  */
@@ -256,6 +268,13 @@ export const CompleteTokenRotationResponseSchema: GenMessage<CompleteTokenRotati
  * CreateRegistrationRequest asks for a grant with which one Fort can wake the
  * device. Each Fort and account on the device gets its own.
  *
+ * A grant can't be renewed, only replaced, before it expires or when the Fort
+ * has a new sender key. The device
+ *   1. creates a new registration and stores its route,
+ *   2. registers it at the Fort,
+ *   3. drops the old route, revokes the old registration here and removes it at
+ *      the Fort. It repeats what fails, by the old registration_id.
+ *
  * @generated from message workfort.pushrelay.v1.CreateRegistrationRequest
  */
 export type CreateRegistrationRequest = Message<"workfort.pushrelay.v1.CreateRegistrationRequest"> & {
@@ -289,14 +308,17 @@ export const CreateRegistrationRequestSchema: GenMessage<CreateRegistrationReque
  */
 export type CreateRegistrationResponse = Message<"workfort.pushrelay.v1.CreateRegistrationResponse"> & {
   /**
-   * Random. Also the route in WakeEnvelope. Not a secret.
+   * Random and new for every grant. Also the route in WakeEnvelope. Not a
+   * secret.
    *
    * @generated from field: string registration_id = 1;
    */
   registrationId: string;
 
   /**
-   * Starts at 1. Independent of provider_generation.
+   * Always 1 in v1, since a grant is replaced and never renewed in place. A
+   * token rotation changes neither this nor registration_id. Whoever handles a
+   * late result still compares both.
    *
    * @generated from field: uint32 generation = 2;
    */
@@ -344,7 +366,7 @@ export const RevokeRegistrationRequestSchema: GenMessage<RevokeRegistrationReque
 
 /**
  * RevokeDeviceRequest ends the device that the credential belongs to, with all
- * its registrations and its provider token.
+ * its registrations, its provider token and its pending rotations.
  *
  * @generated from message workfort.pushrelay.v1.RevokeDeviceRequest
  */
