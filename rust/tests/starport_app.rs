@@ -144,6 +144,17 @@ fn intents_bindings_and_migrations() {
             );
         }
     }
+    for v in vectors("ingress_switches") {
+        let state = IngressBindingState::from_str_name(v["state"].as_str().unwrap()).unwrap();
+        let bound = state == IngressBindingState::Bound;
+        assert_eq!(bound, v.get("error").is_none(), "{}", v["id"]);
+        // Never pointed back to the old revision through a route that doesn't fit.
+        let calls = v["calls"].as_array().unwrap();
+        let back = calls
+            .iter()
+            .any(|c| c.as_str().unwrap().contains(" to spr_2 "));
+        assert!(bound || !back, "{}", v["id"]);
+    }
     for v in vectors("migrations") {
         let rollout: MigrationBinding = check(&v["rollout"]);
         let known = v

@@ -144,6 +144,9 @@ type starportEndpoint struct {
 	Revision       int64  `json:"revision,string"`
 	Disabled       bool   `json:"disabled"`
 	Hop            string `json:"hop"`
+	// Serves is the revision it points to, empty if it was withdrawn. Only in
+	// ingress_switches.
+	Serves string `json:"serves"`
 }
 
 type starportReadback struct {
@@ -212,14 +215,21 @@ type starportVectors struct {
 	IngressSwitches  []struct {
 		ID      string `json:"id"`
 		Changes []struct {
-			AfterCall   int             `json:"after_call"`
-			Route       json.RawMessage `json:"route"`
-			Endpoint    json.RawMessage `json:"endpoint"`
-			Unavailable bool            `json:"unavailable"`
+			AfterCall       int             `json:"after_call"`
+			Route           json.RawMessage `json:"route"`
+			Endpoint        json.RawMessage `json:"endpoint"`
+			Generation      int64           `json:"generation,string"`
+			Unavailable     *bool           `json:"unavailable"`
+			CandidateFailed bool            `json:"candidate_failed"`
 		} `json:"changes"`
 		Calls []string `json:"calls"`
 		State string   `json:"state"`
 		Error string   `json:"error"`
+		After struct {
+			Serves   *string `json:"serves"`
+			Revision int64   `json:"revision,string"`
+			Disabled bool    `json:"disabled"`
+		} `json:"after"`
 	} `json:"ingress_switches"`
 	Credentials struct {
 		Database struct {
@@ -935,29 +945,55 @@ func TestStarportIngressReadbacks(t *testing.T) {
 	}
 }
 
-// TestStarportIngressSwitches moves traffic in a small model of Pylon, which
-// compares only the endpoint's revision and doesn't notice a changed route.
+// TestStarportIngressSwitches moves and withdraws traffic in a small model of
+// Pylon, which compares only the endpoint's revision and doesn't notice a changed
+// route.
 func TestStarportIngressSwitches(t *testing.T) {
+	const (
+		pending     = starportv1.IngressBindingState_INGRESS_BINDING_STATE_PENDING
+		bound       = starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND
+		mismatch    = starportv1.IngressBindingState_INGRESS_BINDING_STATE_MISMATCH
+		unreachable = starportv1.IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE
+	)
+	codes := map[starportv1.IngressBindingState]string{
+		mismatch:    starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH.String(),
+		unreachable: starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE.String(),
+	}
 	vectors := loadStarportVectors(t)
 	i := slices.IndexFunc(vectors.IngressReadbacks, func(v starportReadback) bool { return v.ID == "bound" })
-	bound := vectors.IngressReadbacks[i]
-	in := decodeStrict(t, "workfort.starport.v1.IngressIntent", bound.Intent).(*starportv1.IngressIntent)
+	start := vectors.IngressReadbacks[i]
+	in := decodeStrict(t, "workfort.starport.v1.IngressIntent", start.Intent).(*starportv1.IngressIntent)
 	for _, v := range vectors.IngressSwitches {
 		t.Run(v.ID, func(t *testing.T) {
-			route, endpoint, unavailable := *bound.Route, *bound.Endpoint, false
+			route, endpoint := *start.Route, *start.Endpoint
+			const old, candidate = "spr_2", "spr_3"
+			active, target := old, candidate
+			endpoint.Serves = active
+			const ours = int64(3)
+			generation := ours
+			var unavailable, candidateFailed, changed bool
 			var calls []string
-			// call makes one call to Pylon; then others may change something.
+			// call makes one call to Pylon; then something may change.
 			call := func(name string, answer func() string) bool {
-				if unavailable {
+				reached := !unavailable
+				changed = false
+				if reached {
+					calls = append(calls, name+" -> "+answer())
+				} else {
 					calls = append(calls, name+" -> unavailable")
-					return false
 				}
-				calls = append(calls, name+" -> "+answer())
 				for _, c := range v.Changes {
 					if c.AfterCall != len(calls) {
 						continue
 					}
-					unavailable = c.Unavailable
+					changed = true
+					candidateFailed = candidateFailed || c.CandidateFailed
+					if c.Unavailable != nil {
+						unavailable = *c.Unavailable
+					}
+					if c.Generation != 0 {
+						generation = c.Generation
+					}
 					if c.Route != nil {
 						if err := json.Unmarshal(c.Route, &route); err != nil {
 							t.Fatal(err)
@@ -969,64 +1005,81 @@ func TestStarportIngressSwitches(t *testing.T) {
 						}
 					}
 				}
-				return true
+				return reached
 			}
-			// read reads both, one after the other.
-			read := func() (r starportRoute, e starportEndpoint, ok bool) {
-				ok = call("GET route", func() string { r = route; return strconv.FormatInt(r.Revision, 10) }) &&
-					call("GET endpoint", func() string { e = endpoint; return strconv.FormatInt(e.Revision, 10) })
-				return r, e, ok
-			}
-			patch := func(base int64) (done, ok bool) {
-				ok = call(fmt.Sprintf("PATCH endpoint base_revision %d", base), func() string {
+			// patch points the endpoint to a revision, or withdraws it if that is empty.
+			patch := func(serves string, base int64) (done, ok bool) {
+				what := "to " + serves
+				if serves == "" {
+					what = "withdraw"
+				}
+				ok = call(fmt.Sprintf("PATCH endpoint %s base_revision %d", what, base), func() string {
 					if base != endpoint.Revision {
 						return "stale_revision"
 					}
 					endpoint.Revision++
+					endpoint.Serves = serves
 					done = true
 					return strconv.FormatInt(endpoint.Revision, 10)
 				})
 				return done, ok
 			}
-			run := func() (starportv1.IngressBindingState, starportv1.StarportErrorCode) {
-				const (
-					gone     = starportv1.IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE
-					mismatch = starportv1.IngressBindingState_INGRESS_BINDING_STATE_MISMATCH
-				)
-				for range 3 {
-					r, e, ok := read()
-					if !ok {
-						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
+			// attempt goes on until the binding has a state. Every round reads both, and
+			// a write is based on nothing older.
+			attempt := func() starportv1.IngressBindingState {
+				for range 5 {
+					var r starportRoute
+					var e starportEndpoint
+					if !call("GET route", func() string { r = route; return strconv.FormatInt(r.Revision, 10) }) ||
+						!call("GET endpoint", func() string { e = endpoint; return strconv.FormatInt(e.Revision, 10) }) {
+						return unreachable
 					}
-					if !starportCompare(vectors.IngressSlot, in, r, e).ok {
-						return mismatch, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH
-					}
-					done, ok := patch(e.Revision)
-					if !ok {
-						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
-					}
-					if !done {
+					known := e.Serves == "" || e.Serves == old || e.Serves == candidate
+					may := known && generation == ours && !e.Disabled && e.EndpointID == vectors.IngressSlot.EndpointID &&
+						e.Source == vectors.IngressSlot.EndpointSource && e.ProjectID == vectors.IngressSlot.ProjectID &&
+						e.InstallationID == vectors.IngressSlot.InstallationID
+					if !known || !starportCompare(vectors.IngressSlot, in, r, e).ok {
+						// The rollout has failed; what may be exposed later is the active one.
+						target = active
+						if !may || e.Serves == "" {
+							return mismatch
+						}
+						done, ok := patch("", e.Revision)
+						if !ok {
+							return unreachable
+						}
+						if done {
+							return mismatch
+						}
 						continue
 					}
-					if r, e, ok = read(); !ok {
-						return gone, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE
+					if candidateFailed {
+						target = active
 					}
-					if !starportCompare(vectors.IngressSlot, in, r, e).ok {
-						patch(e.Revision)
-						return mismatch, starportv1.StarportErrorCode_STARPORT_ERROR_CODE_ROUTE_READBACK_MISMATCH
+					if e.Serves == target {
+						active = target
+						return bound
 					}
-					return starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND, 0
+					if !may {
+						return pending
+					}
+					if _, ok := patch(target, e.Revision); !ok {
+						return unreachable
+					}
 				}
-				t.Fatal("always stale")
-				return 0, 0
+				t.Fatal("never ends")
+				return 0
 			}
-			state, code := run()
-			want := ""
-			if code != 0 {
-				want = code.String()
+			state := attempt()
+			// Something changed after the last call: Starport looks again.
+			for changed && generation == ours {
+				state = attempt()
 			}
-			if !slices.Equal(calls, v.Calls) || state.String() != v.State || want != v.Error {
-				t.Errorf("\n got %q %s %s\nwant %q %s %s", calls, state, want, v.Calls, v.State, v.Error)
+			if !slices.Equal(calls, v.Calls) || state.String() != v.State || codes[state] != v.Error {
+				t.Errorf("\n got %q %s %s\nwant %q %s %s", calls, state, codes[state], v.Calls, v.State, v.Error)
+			}
+			if v.After.Serves == nil || endpoint.Serves != *v.After.Serves || endpoint.Revision != v.After.Revision || endpoint.Disabled != v.After.Disabled {
+				t.Errorf("the endpoint is %+v at the end, want %+v", endpoint, v.After)
 			}
 		})
 	}

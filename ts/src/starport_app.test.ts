@@ -18,7 +18,7 @@ interface Refusal {
   value?: JsonValue;
 }
 
-const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks, migrations } = JSON.parse(
+const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks, ingress_switches, migrations } = JSON.parse(
   readFileSync(new URL("../../contract-tests/starport_app.json", import.meta.url), "utf8"),
 ) as {
   messages: Vector[];
@@ -27,6 +27,7 @@ const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks,
   refused_bodies: Refusal[];
   errors: { status?: number; body: JsonValue }[];
   ingress_readbacks: { id: string; intent: JsonValue; endpoint?: { revision: string }; binding: JsonValue; error?: string }[];
+  ingress_switches: { id: string; calls: string[]; state: string; error?: string; after: { serves: string } }[];
   migrations: { id: string; kind: string; approval: string; rollout: JsonValue; recorded?: { migration: JsonValue }; action: string }[];
 };
 
@@ -77,6 +78,17 @@ describe("starport app vectors", () => {
     expect(pylonEndpointRevision).toBe(BigInt(endpoint?.revision ?? 0));
     expect(state === proto.IngressBindingState.BOUND).toBe(error === undefined);
     expect(revisionId !== "").toBe(error === undefined);
+  });
+
+  it.each(ingress_switches)("switch $id", ({ calls, state, error, after }) => {
+    const { state: read } = fromJson(proto.IngressBindingSchema, { state });
+    expect(read === proto.IngressBindingState.BOUND).toBe(error === undefined);
+    if (read === proto.IngressBindingState.BOUND) {
+      expect(calls.filter((c) => c.startsWith("PATCH")).at(-1)).toContain(` to ${after.serves} `);
+    } else {
+      // Never pointed back to the old revision through a route that doesn't fit.
+      expect(calls.filter((c) => c.includes(" to spr_2 "))).toEqual([]);
+    }
   });
 
   it.each(migrations)("migration $id", ({ kind, approval, rollout, recorded, action }) => {

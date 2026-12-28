@@ -554,9 +554,11 @@ const (
 	// are as required, and traffic goes to the component.
 	IngressBindingState_INGRESS_BINDING_STATE_BOUND IngressBindingState = 2
 	// Pylon's route or endpoint isn't what the slot and the intent require, or is
-	// disabled. An operator has to look at it.
+	// disabled. An operator has to look at it. Starport withdraws its endpoint; see
+	// "Withdrawing traffic" at the top of this file.
 	IngressBindingState_INGRESS_BINDING_STATE_MISMATCH IngressBindingState = 3
-	// Pylon can't be reached, so nothing is known. Starport tries again.
+	// Pylon can't be reached, so nothing is known, also not whether the endpoint was
+	// withdrawn. Starport tries again.
 	IngressBindingState_INGRESS_BINDING_STATE_UNAVAILABLE IngressBindingState = 4
 )
 

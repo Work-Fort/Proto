@@ -2608,14 +2608,16 @@ export enum IngressBindingState {
 
   /**
    * Pylon's route or endpoint isn't what the slot and the intent require, or is
-   * disabled. An operator has to look at it.
+   * disabled. An operator has to look at it. Starport withdraws its endpoint; see
+   * "Withdrawing traffic" at the top of this file.
    *
    * @generated from enum value: INGRESS_BINDING_STATE_MISMATCH = 3;
    */
   MISMATCH = 3,
 
   /**
-   * Pylon can't be reached, so nothing is known. Starport tries again.
+   * Pylon can't be reached, so nothing is known, also not whether the endpoint was
+   * withdrawn. Starport tries again.
    *
    * @generated from enum value: INGRESS_BINDING_STATE_UNAVAILABLE = 4;
    */

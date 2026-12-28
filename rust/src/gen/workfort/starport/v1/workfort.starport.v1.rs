@@ -166,7 +166,7 @@
 // the endpoint from Pylon and checks project, endpoint source, installation, all
 // of the above and everything the intent requires, and that neither is disabled.
 // Whether an ingress is private follows from its listener alone, never from the
-// access mode. If something differs, also later, Starport moves no traffic and
+// access mode. If something differs, also later, Starport moves no traffic there and
 // reports ROUTE_READBACK_MISMATCH; it never repairs what someone else changed. If
 // Pylon can't be reached that is UNAVAILABLE, to try again, and no mismatch.
 //
@@ -175,9 +175,39 @@
 // as UpdateEndpointRequest.base_revision. The revision of the route is another
 // counter and is never used for that. If Pylon answers stale_revision, Starport
 // reads both again and goes on only if every check still holds. After the update it
-// reads both once more, and only then reports BOUND. Pylon doesn't change or read
-// the two together, so a route can change in between: if the last check fails, the
-// rollout fails and Starport points its endpoint back to where it was.
+// reads both once more, and only then reports BOUND.
+//
+// Pylon doesn't change or read the two together, so a route can change in between
+// or right after the last check. Reading back finds that afterwards; it can't
+// promise that both switch at once. For each request it is Pylon that enforces the
+// policy its route has at that moment.
+//
+// Withdrawing traffic. If route and endpoint were read and don't fit what the
+// endpoint serves now (the slot, or the intent of that revision), Starport reports
+// MISMATCH and withdraws its endpoint: it sets the endpoint to
+// ENDPOINT_STATE_STOPPED without an address, so Pylon serves nothing through the
+// route. This holds before, during and after a rollout. Starport never points the
+// endpoint back to the old revision then, because that would serve the old app
+// through a route nobody approved.
+//    - A rollout that finds this fails. The old revision stays active and keeps
+//      running, on the private network only. It gets traffic again only after the
+//      route and the endpoint were read again and every check holds, in the same way
+//      as any other move.
+//    - Starport withdraws only what it put there itself: the endpoint is still its
+//      own, still points to the revision this operation knows and isn't disabled, and
+//      the generation of the installation hasn't changed. It checks that right before
+//      the update, whose base_revision is the endpoint's as read. After a
+//      stale_revision it reads both and checks all of it again.
+//    - It writes nothing over a newer rollout, which checks the route itself and
+//      withdraws if it has to, and nothing over an operator's disable. If the operator
+//      enables the endpoint again and the route still differs, Starport withdraws it
+//      then.
+//    - If Pylon can't be reached the endpoint may still serve. The binding is
+//      UNAVAILABLE and the operation BLOCKED with that code, never taken for
+//      withdrawn, until Starport has read both again and finished.
+// If only the new revision fails, such as a component that stops working, and the
+// checks still hold, the rollout points the endpoint back to the old revision and
+// reads both again as for any other move.
 //
 // Errors. A refused or failed call has a StarportError as its body.
 // StarportErrorCode has the HTTP status of each code.
@@ -1448,9 +1478,11 @@ pub enum IngressBindingState {
     /// are as required, and traffic goes to the component.
     Bound = 2,
     /// Pylon's route or endpoint isn't what the slot and the intent require, or is
-    /// disabled. An operator has to look at it.
+    /// disabled. An operator has to look at it. Starport withdraws its endpoint; see
+    /// "Withdrawing traffic" at the top of this file.
     Mismatch = 3,
-    /// Pylon can't be reached, so nothing is known. Starport tries again.
+    /// Pylon can't be reached, so nothing is known, also not whether the endpoint was
+    /// withdrawn. Starport tries again.
     Unavailable = 4,
 }
 impl IngressBindingState {
