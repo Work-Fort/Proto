@@ -881,11 +881,18 @@ func (x *AppliedProfileStatus) GetInSync() bool {
 	return false
 }
 
-// PutHandoffRequest is the body of PUT /v1/agents/me/handoff.
+// PutHandoffRequest is the body of PUT /v1/agents/{me,id}/handoff. See "Handoff
+// notes" at the top. 409 or 412: the proof is refused; discard the content and
+// don't retry.
 type PutHandoffRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Markdown, at most 32768 bytes, not empty.
-	Content       string `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	Content string `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	// SECRET: the ProvisioningResponse.handoff_context_ref the session booted with,
+	// unchanged. Every writer of the session sends that same value, also after it
+	// read provisioning again. Never put it in a URL, a command-line argument or a
+	// log. Empty or missing: a client from before this field.
+	ContextRef    string `protobuf:"bytes,2,opt,name=context_ref,json=contextRef,proto3" json:"context_ref,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -927,12 +934,27 @@ func (x *PutHandoffRequest) GetContent() string {
 	return ""
 }
 
-// AgentHandoff is the note an agent keeps across a restart.
+func (x *PutHandoffRequest) GetContextRef() string {
+	if x != nil {
+		return x.ContextRef
+	}
+	return ""
+}
+
+// AgentHandoff is the note an agent keeps across a restart: the answer of GET
+// and PUT /v1/agents/{me,id}/handoff, and ProvisioningResponse.handoff. It never
+// holds the writer proof.
 type AgentHandoff struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentId       string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	AgentId   string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	Content   string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Opaque and new for every committed write, also when one session writes the
+	// same content twice. Compare it only for equality. Printable ASCII without
+	// spaces, `"` and `\`, so that DELETE can send it as If-Match:
+	// "<note_version>". Missing: an older Hive sent the note, so it is unverified;
+	// don't use it, and don't delete it.
+	NoteVersion   string `protobuf:"bytes,4,opt,name=note_version,json=noteVersion,proto3" json:"note_version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -986,6 +1008,13 @@ func (x *AgentHandoff) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *AgentHandoff) GetNoteVersion() string {
+	if x != nil {
+		return x.NoteVersion
+	}
+	return ""
 }
 
 // PrincipalDirectory is the answer of GET /v1/directory/principals.
@@ -1779,14 +1808,17 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\n" +
 	"applied_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tappliedAt\x12)\n" +
 	"\x10profile_revision\x18\a \x01(\rR\x0fprofileRevision\x12\x17\n" +
-	"\ain_sync\x18\b \x01(\bR\x06inSync\"-\n" +
+	"\ain_sync\x18\b \x01(\bR\x06inSync\"N\n" +
 	"\x11PutHandoffRequest\x12\x18\n" +
-	"\acontent\x18\x01 \x01(\tR\acontent\"~\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\x12\x1f\n" +
+	"\vcontext_ref\x18\x02 \x01(\tR\n" +
+	"contextRef\"\xa1\x01\n" +
 	"\fAgentHandoff\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x129\n" +
 	"\n" +
-	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"n\n" +
+	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12!\n" +
+	"\fnote_version\x18\x04 \x01(\tR\vnoteVersion\"n\n" +
 	"\x12PrincipalDirectory\x12\x12\n" +
 	"\x04etag\x18\x01 \x01(\tR\x04etag\x12D\n" +
 	"\n" +

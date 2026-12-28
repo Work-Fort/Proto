@@ -24,7 +24,8 @@ const (
 
 // ProvisioningResponse is the answer of GET /v1/agents/me/provisioning, which
 // an agent's runner reads at boot. Its profile may carry base_url and
-// credential_ref: never put them in a prompt or a chat message.
+// credential_ref: never put them in a prompt or a chat message. The same goes for
+// handoff_context_ref.
 type ProvisioningResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Agent *ProvisionedAgent      `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
@@ -52,7 +53,9 @@ type ProvisioningResponse struct {
 	// Scaffold documents left out to stay in the budget.
 	ScaffoldDropped []string `protobuf:"bytes,15,rep,name=scaffold_dropped,json=scaffoldDropped,proto3" json:"scaffold_dropped,omitempty"`
 	// Absent when no profile applies; the runner then uses its environment.
-	Profile               *ProfileRef    `protobuf:"bytes,16,opt,name=profile,proto3" json:"profile,omitempty"`
+	Profile *ProfileRef `protobuf:"bytes,16,opt,name=profile,proto3" json:"profile,omitempty"`
+	// The note the last session left, with its note_version. Hive leaves out a note
+	// it can't verify. See "Handoff notes" in agent_api.proto.
 	Handoff               *AgentHandoff  `protobuf:"bytes,17,opt,name=handoff,proto3" json:"handoff,omitempty"`
 	ShutdownHandoffPrompt string         `protobuf:"bytes,18,opt,name=shutdown_handoff_prompt,json=shutdownHandoffPrompt,proto3" json:"shutdown_handoff_prompt,omitempty"`
 	ToolBindings          []*ToolBinding `protobuf:"bytes,19,rep,name=tool_bindings,json=toolBindings,proto3" json:"tool_bindings,omitempty"`
@@ -61,9 +64,17 @@ type ProvisioningResponse struct {
 	Wakeable *bool `protobuf:"varint,20,opt,name=wakeable,proto3,oneof" json:"wakeable,omitempty"`
 	// Why not: "switched_off", "no_wake_spec", "no_node_url",
 	// "backend_unconfigured" or "spec_not_wakeable".
-	WakeBlocker   string `protobuf:"bytes,21,opt,name=wake_blocker,json=wakeBlocker,proto3" json:"wake_blocker,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WakeBlocker string `protobuf:"bytes,21,opt,name=wake_blocker,json=wakeBlocker,proto3" json:"wake_blocker,omitempty"`
+	// SECRET: opaque proof for the handoff note this session will write. Hive binds
+	// it to the agent, the source session and the agent's authorization generation
+	// before the session's history is built. Keep the value from boot: one read
+	// later in the session doesn't cover the history the session already has. Send
+	// it only as PutHandoffRequest.context_ref; a CLI gets it through its own
+	// environment (HIVE_HANDOFF_CONTEXT_REF). Never put it in a URL, a
+	// command-line argument, a log or a note. Missing from an older Hive.
+	HandoffContextRef string `protobuf:"bytes,22,opt,name=handoff_context_ref,json=handoffContextRef,proto3" json:"handoff_context_ref,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ProvisioningResponse) Reset() {
@@ -239,6 +250,13 @@ func (x *ProvisioningResponse) GetWakeable() bool {
 func (x *ProvisioningResponse) GetWakeBlocker() string {
 	if x != nil {
 		return x.WakeBlocker
+	}
+	return ""
+}
+
+func (x *ProvisioningResponse) GetHandoffContextRef() string {
+	if x != nil {
+		return x.HandoffContextRef
 	}
 	return ""
 }
@@ -888,7 +906,7 @@ var File_workfort_hive_v1_provisioning_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_provisioning_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/hive/v1/provisioning.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/hive/v1/agent_api.proto\x1a\x1bworkfort/hive/v1/refs.proto\x1a#workfort/hive/v1/tool_account.proto\"\xb2\t\n" +
+	"#workfort/hive/v1/provisioning.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/hive/v1/agent_api.proto\x1a\x1bworkfort/hive/v1/refs.proto\x1a#workfort/hive/v1/tool_account.proto\"\xe2\t\n" +
 	"\x14ProvisioningResponse\x128\n" +
 	"\x05agent\x18\x01 \x01(\v2\".workfort.hive.v1.ProvisionedAgentR\x05agent\x12P\n" +
 	"\x12current_assignment\x18\x02 \x01(\v2!.workfort.hive.v1.AgentAssignmentR\x11currentAssignment\x12J\n" +
@@ -913,7 +931,8 @@ const file_workfort_hive_v1_provisioning_proto_rawDesc = "" +
 	"\x17shutdown_handoff_prompt\x18\x12 \x01(\tR\x15shutdownHandoffPrompt\x12B\n" +
 	"\rtool_bindings\x18\x13 \x03(\v2\x1d.workfort.hive.v1.ToolBindingR\ftoolBindings\x12\x1f\n" +
 	"\bwakeable\x18\x14 \x01(\bH\x00R\bwakeable\x88\x01\x01\x12!\n" +
-	"\fwake_blocker\x18\x15 \x01(\tR\vwakeBlockerB\v\n" +
+	"\fwake_blocker\x18\x15 \x01(\tR\vwakeBlocker\x12.\n" +
+	"\x13handoff_context_ref\x18\x16 \x01(\tR\x11handoffContextRefB\v\n" +
 	"\t_wakeable\"\xce\x01\n" +
 	"\x10ProvisionedAgent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +

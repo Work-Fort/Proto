@@ -11,7 +11,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 
 // ProvisioningResponse is the answer of GET /v1/agents/me/provisioning, which
 // an agent's runner reads at boot. Its profile may carry base_url and
-// credential_ref: never put them in a prompt or a chat message.
+// credential_ref: never put them in a prompt or a chat message. The same goes for
+// handoff_context_ref.
 message ProvisioningResponse {
   ProvisionedAgent agent = 1;
   // Absent for a free agent.
@@ -39,6 +40,8 @@ message ProvisioningResponse {
   repeated string scaffold_dropped = 15;
   // Absent when no profile applies; the runner then uses its environment.
   ProfileRef profile = 16;
+  // The note the last session left, with its note_version. Hive leaves out a note
+  // it can't verify. See "Handoff notes" in agent_api.proto.
   AgentHandoff handoff = 17;
   string shutdown_handoff_prompt = 18;
   repeated ToolBinding tool_bindings = 19;
@@ -48,6 +51,14 @@ message ProvisioningResponse {
   // Why not: "switched_off", "no_wake_spec", "no_node_url",
   // "backend_unconfigured" or "spec_not_wakeable".
   string wake_blocker = 21;
+  // SECRET: opaque proof for the handoff note this session will write. Hive binds
+  // it to the agent, the source session and the agent's authorization generation
+  // before the session's history is built. Keep the value from boot: one read
+  // later in the session doesn't cover the history the session already has. Send
+  // it only as PutHandoffRequest.context_ref; a CLI gets it through its own
+  // environment (HIVE_HANDOFF_CONTEXT_REF). Never put it in a URL, a
+  // command-line argument, a log or a note. Missing from an older Hive.
+  string handoff_context_ref = 22;
 }
 
 // ProvisionedAgent is the agent the response is for.
