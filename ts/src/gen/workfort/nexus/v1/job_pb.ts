@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/job.proto.
  */
 export const file_workfort_nexus_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("Cht3b3JrZm9ydC9uZXh1cy92MS9qb2IucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIiQKCEpvYkxpbmtzEgsKA2FwaRgBIAEoCRILCgN3ZWIYAiABKAkiRwoLQXJ0aWZhY3RSZWYSDAoEbmFtZRgBIAEoCRINCgVieXRlcxgCIAEoAxIOCgZzaGEyNTYYAyABKAkSCwoDdXJsGAQgASgJIpcDCgxKb2JTdWJtaXR0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjsKBmxhYmVscxgEIAMoCzIrLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN1Ym1pdHRlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxIQCghwcmlvcml0eRgIIAEoBRIMCgRsYW5lGAkgASgJEg8KB2F0dGVtcHQYCiABKAUSEAoIcmV0cnlfb2YYCyABKAkSKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEilAMKCkpvYlN0YXJ0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjkKBmxhYmVscxgEIAMoCzIpLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0YXJ0ZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDwoHYXR0ZW1wdBgIIAEoBRIMCgRsYW5lGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIPCgdydW50aW1lGAsgASgJEhIKCmNsb3VkX3Bvb2wYDCABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKfBAoPSm9iU3RlcEZpbmlzaGVkEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEg4KBmpvYl9pZBgCIAEoCRINCgVvd25lchgDIAEoCRI+CgZsYWJlbHMYBCADKAsyLi53b3JrZm9ydC5uZXh1cy52MS5Kb2JTdGVwRmluaXNoZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSEgoKc3RlcF9pbmRleBgIIAEoBRIMCgRzdGVwGAkgASgJEgwKBHRvb2wYCiABKAkSDwoHb3V0Y29tZRgLIAEoCRIWCglleGl0X2NvZGUYDCABKAVIAIgBARINCgVlcnJvchgNIAEoCRIRCglza2lwX3doZW4YDiABKAkSEQoJcGFzc193aGVuGA8gASgJEicKBm91dHB1dBgQIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSKQoIbWV0YWRhdGEYESABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDAoKX2V4aXRfY29kZSK5AwoRSm9iQXJ0aWZhY3RzUmVhZHkSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEkAKBmxhYmVscxgEIAMoCzIwLndvcmtmb3J0Lm5leHVzLnYxLkpvYkFydGlmYWN0c1JlYWR5LkxhYmVsc0VudHJ5Eg0KBXN0YXRlGAUgASgJEiYKAmF0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgVsaW5rcxgHIAEoCzIbLndvcmtmb3J0Lm5leHVzLnYxLkpvYkxpbmtzEg4KBmNvbW1pdBgIIAEoCRIxCglhcnRpZmFjdHMYCSADKAsyHi53b3JrZm9ydC5uZXh1cy52MS5BcnRpZmFjdFJlZhIWCg5hcnRpZmFjdF9ieXRlcxgKIAEoAxIpCghtZXRhZGF0YRgLIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKzBAoLSm9iRmluaXNoZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjoKBmxhYmVscxgEIAMoCzIqLndvcmtmb3J0Lm5leHVzLnYxLkpvYkZpbmlzaGVkLkxhYmVsc0VudHJ5Eg0KBXN0YXRlGAUgASgJEiYKAmF0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgVsaW5rcxgHIAEoCzIbLndvcmtmb3J0Lm5leHVzLnYxLkpvYkxpbmtzEg0KBWVycm9yGAggASgJEhQKDGVycm9yX2RldGFpbBgJIAEoCRIpCghtZXRhZGF0YRgKIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSOgoMc2lua19yZWNlaXB0GAsgASgLMiQud29ya2ZvcnQubmV4dXMudjEuT3V0cHV0U2lua1JlY2VpcHQSDwoHcnVudGltZRgMIAEoCRISCgpjbG91ZF9wb29sGA0gASgJEkYKDmJ1bmRsZV9yZWNlaXB0GBQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0QgIYAUgAiAEBGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCEQoPX2J1bmRsZV9yZWNlaXB0Ij4KEU91dHB1dFNpbmtSZWNlaXB0EgwKBHR5cGUYASABKAkSCwoDcmVmGAIgASgJEg4KBmRpZ2VzdBgDIAEoCSJwCg1Kb2JPdXRwdXRTaW5rEgwKBHR5cGUYASABKAkSFgoKcHJvamVjdF9pZBgCIAEoCUICGAESEwoHZ2FtZV9pZBgDIAEoCUICGAESFAoMb3V0cHV0X25hbWVzGAQgAygJEg4KBnRhcmdldBgFIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_combine_v1_web_bundle, file_workfort_common_v1_webhook]);
+  fileDesc("Cht3b3JrZm9ydC9uZXh1cy92MS9qb2IucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIiQKCEpvYkxpbmtzEgsKA2FwaRgBIAEoCRILCgN3ZWIYAiABKAkiRwoLQXJ0aWZhY3RSZWYSDAoEbmFtZRgBIAEoCRINCgVieXRlcxgCIAEoAxIOCgZzaGEyNTYYAyABKAkSCwoDdXJsGAQgASgJIpcDCgxKb2JTdWJtaXR0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjsKBmxhYmVscxgEIAMoCzIrLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN1Ym1pdHRlZC5MYWJlbHNFbnRyeRINCgVzdGF0ZRgFIAEoCRImCgJhdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKgoFbGlua3MYByABKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Kb2JMaW5rcxIQCghwcmlvcml0eRgIIAEoBRIMCgRsYW5lGAkgASgJEg8KB2F0dGVtcHQYCiABKAUSEAoIcmV0cnlfb2YYCyABKAkSKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEilAMKCkpvYlN0YXJ0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjkKBmxhYmVscxgEIAMoCzIpLndvcmtmb3J0Lm5leHVzLnYxLkpvYlN0YXJ0ZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSDwoHYXR0ZW1wdBgIIAEoBRIMCgRsYW5lGAkgASgJEikKCG1ldGFkYXRhGAogASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIPCgdydW50aW1lGAsgASgJEhIKCmNsb3VkX3Bvb2wYDCABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKfBAoPSm9iU3RlcEZpbmlzaGVkEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEg4KBmpvYl9pZBgCIAEoCRINCgVvd25lchgDIAEoCRI+CgZsYWJlbHMYBCADKAsyLi53b3JrZm9ydC5uZXh1cy52MS5Kb2JTdGVwRmluaXNoZWQuTGFiZWxzRW50cnkSDQoFc3RhdGUYBSABKAkSJgoCYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEioKBWxpbmtzGAcgASgLMhsud29ya2ZvcnQubmV4dXMudjEuSm9iTGlua3MSEgoKc3RlcF9pbmRleBgIIAEoBRIMCgRzdGVwGAkgASgJEgwKBHRvb2wYCiABKAkSDwoHb3V0Y29tZRgLIAEoCRIWCglleGl0X2NvZGUYDCABKAVIAIgBARINCgVlcnJvchgNIAEoCRIRCglza2lwX3doZW4YDiABKAkSEQoJcGFzc193aGVuGA8gASgJEicKBm91dHB1dBgQIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSKQoIbWV0YWRhdGEYESABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDAoKX2V4aXRfY29kZSK5AwoRSm9iQXJ0aWZhY3RzUmVhZHkSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEkAKBmxhYmVscxgEIAMoCzIwLndvcmtmb3J0Lm5leHVzLnYxLkpvYkFydGlmYWN0c1JlYWR5LkxhYmVsc0VudHJ5Eg0KBXN0YXRlGAUgASgJEiYKAmF0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgVsaW5rcxgHIAEoCzIbLndvcmtmb3J0Lm5leHVzLnYxLkpvYkxpbmtzEg4KBmNvbW1pdBgIIAEoCRIxCglhcnRpZmFjdHMYCSADKAsyHi53b3JrZm9ydC5uZXh1cy52MS5BcnRpZmFjdFJlZhIWCg5hcnRpZmFjdF9ieXRlcxgKIAEoAxIpCghtZXRhZGF0YRgLIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKzBAoLSm9iRmluaXNoZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESDgoGam9iX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEjoKBmxhYmVscxgEIAMoCzIqLndvcmtmb3J0Lm5leHVzLnYxLkpvYkZpbmlzaGVkLkxhYmVsc0VudHJ5Eg0KBXN0YXRlGAUgASgJEiYKAmF0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIqCgVsaW5rcxgHIAEoCzIbLndvcmtmb3J0Lm5leHVzLnYxLkpvYkxpbmtzEg0KBWVycm9yGAggASgJEhQKDGVycm9yX2RldGFpbBgJIAEoCRIpCghtZXRhZGF0YRgKIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSOgoMc2lua19yZWNlaXB0GAsgASgLMiQud29ya2ZvcnQubmV4dXMudjEuT3V0cHV0U2lua1JlY2VpcHQSDwoHcnVudGltZRgMIAEoCRISCgpjbG91ZF9wb29sGA0gASgJEkYKDmJ1bmRsZV9yZWNlaXB0GBQgASgLMiUud29ya2ZvcnQuY29tYmluZS52MS5XZWJCdW5kbGVSZWNlaXB0QgIYAUgAiAEBGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCEQoPX2J1bmRsZV9yZWNlaXB0IowBChFPdXRwdXRTaW5rUmVjZWlwdBIMCgR0eXBlGAEgASgJEgsKA3JlZhgCIAEoCRIOCgZkaWdlc3QYAyABKAkSPgoJb2NpX2ltYWdlGAQgASgLMiYud29ya2ZvcnQubmV4dXMudjEuT2NpSW1hZ2VTaW5rUmVjZWlwdEgAiAEBQgwKCl9vY2lfaW1hZ2UimAEKE09jaUltYWdlU2lua1JlY2VpcHQSEwoLcmVnaXN0cnlfaWQYASABKAkSFAoMbmFtZXNwYWNlX2lkGAIgASgJEhUKDWltYWdlX3JlcG9faWQYAyABKAkSEgoKb3V0cHV0X2tleRgEIAEoCRISCgptZWRpYV90eXBlGAUgASgJEhcKD21hbmlmZXN0X2RpZ2VzdBgGIAEoCSJwCg1Kb2JPdXRwdXRTaW5rEgwKBHR5cGUYASABKAkSFgoKcHJvamVjdF9pZBgCIAEoCUICGAESEwoHZ2FtZV9pZBgDIAEoCUICGAESFAoMb3V0cHV0X25hbWVzGAQgAygJEg4KBnRhcmdldBgFIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_combine_v1_web_bundle, file_workfort_common_v1_webhook]);
 
 /**
  * JobLinks points at the job in the Nexus API and web UI.
@@ -586,11 +586,20 @@ export type OutputSinkReceipt = Message<"workfort.nexus.v1.OutputSinkReceipt"> &
 
   /**
    * Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
-   * sink type.
+   * sink type. For "oci-image" it is the digest of the accepted top-level OCI
+   * manifest or index, without the "sha256:" prefix, and never the hash of the
+   * layout directory or archive.
    *
    * @generated from field: string digest = 3;
    */
   digest: string;
+
+  /**
+   * Set by the sink type "oci-image" and by no other.
+   *
+   * @generated from field: optional workfort.nexus.v1.OciImageSinkReceipt oci_image = 4;
+   */
+  ociImage?: OciImageSinkReceipt | undefined;
 };
 
 /**
@@ -599,6 +608,98 @@ export type OutputSinkReceipt = Message<"workfort.nexus.v1.OutputSinkReceipt"> &
  */
 export const OutputSinkReceiptSchema: GenMessage<OutputSinkReceipt> = /*@__PURE__*/
   messageDesc(file_workfort_nexus_v1_job, 7);
+
+/**
+ * OciImageSinkReceipt says which image the sink type "oci-image" published, and
+ * where.
+ *
+ * Publishing. The Nexus daemon publishes, outside the build and with its own
+ * identity. The job declares one output, an OCI image layout, and one root (a
+ * manifest or an index) is published from it. The target comes from
+ * JobOutputSink.target and must be one that the authenticated submitter is
+ * authorized for; the job's `owner` alone never authorizes one. The build gets
+ * neither the target nor credentials, so it can't choose another destination or
+ * start a publication. Before Nexus records the receipt, it confirms with the
+ * registry that the authorized repository holds exactly this digest. If it
+ * can't, the upload fails and there is no receipt.
+ *
+ * Verifying. Read Job from Nexus over an authenticated connection; JobFinished
+ * has no attempt and no source commit, so it is only a hint to do that. The
+ * receipt is verified only if all of this holds:
+ *   - Job.id and Job.attempt are the job and attempt that the reader expects;
+ *   - Job.state is "done";
+ *   - Job.resolved_source_commit is a full commit ID, and the expected one;
+ *   - OutputSinkReceipt.type is "oci-image" and `oci_image` is set;
+ *   - registry_id, namespace_id, image_repo_id and output_key are set, and equal
+ *     the ones that the reader recorded when it dispatched the job;
+ *   - media_type is set;
+ *   - OutputSinkReceipt.digest is 64 lowercase hex digits, and manifest_digest
+ *     is "sha256:" followed by exactly that digest.
+ * Anything missing or different means that there is no verified receipt. Readers
+ * never fill a gap from `ref`, Job.run, Job.spec or an earlier attempt.
+ *
+ * Meaning. A verified receipt attests what the daemon published for a job that
+ * ran from the resolved source commit. It doesn't say that the image is
+ * reproducible or safe.
+ *
+ * @generated from message workfort.nexus.v1.OciImageSinkReceipt
+ */
+export type OciImageSinkReceipt = Message<"workfort.nexus.v1.OciImageSinkReceipt"> & {
+  /**
+   * Stable ID of the registry instance, from the configuration of Nexus. Never
+   * a URL or a host name.
+   *
+   * @generated from field: string registry_id = 1;
+   */
+  registryId: string;
+
+  /**
+   * Stable ID of the namespace in that registry. Not its name, which can change.
+   *
+   * @generated from field: string namespace_id = 2;
+   */
+  namespaceId: string;
+
+  /**
+   * Stable ID of the image repository in that namespace. Not its name, which can
+   * change.
+   *
+   * @generated from field: string image_repo_id = 3;
+   */
+  imageRepoId: string;
+
+  /**
+   * Name of the job output that held the image layout: the only entry of
+   * JobOutputSink.output_names.
+   *
+   * @generated from field: string output_key = 4;
+   */
+  outputKey: string;
+
+  /**
+   * Media type of the published root, for example
+   * "application/vnd.oci.image.index.v1+json" or
+   * "application/vnd.oci.image.manifest.v1+json".
+   *
+   * @generated from field: string media_type = 5;
+   */
+  mediaType: string;
+
+  /**
+   * Digest of the published root, "sha256:" and 64 lowercase hex digits. Always
+   * "sha256:" followed by OutputSinkReceipt.digest.
+   *
+   * @generated from field: string manifest_digest = 6;
+   */
+  manifestDigest: string;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.OciImageSinkReceipt.
+ * Use `create(OciImageSinkReceiptSchema)` to create a new message.
+ */
+export const OciImageSinkReceiptSchema: GenMessage<OciImageSinkReceipt> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_job, 8);
 
 /**
  * JobOutputSink says where Nexus uploads a job's outputs once its last step
@@ -654,5 +755,5 @@ export type JobOutputSink = Message<"workfort.nexus.v1.JobOutputSink"> & {
  * Use `create(JobOutputSinkSchema)` to create a new message.
  */
 export const JobOutputSinkSchema: GenMessage<JobOutputSink> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_job, 8);
+  messageDesc(file_workfort_nexus_v1_job, 9);
 

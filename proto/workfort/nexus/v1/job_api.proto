@@ -192,11 +192,20 @@ message Job {
   google.protobuf.Struct pause_pending = 25;
   // The job another machine holds a lease for: {machine, job}.
   google.protobuf.Struct lease_for = 26;
-  // Only in state "done", after an upload to output_sink.
+  // Only in state "done", after an upload to output_sink. Belongs to the current
+  // `attempt`: Nexus clears it when the job is requeued, and neither a later
+  // attempt nor a retry (retry_of) inherits it.
   OutputSinkReceipt sink_receipt = 27;
   // One record for each attempt, step and sandbox generation of a job with
   // spec.isolation. Empty: there is no evidence, so nothing was verified.
   repeated IsolationEvidence isolation_evidence = 28;
+  // Commit that Nexus's own fetch of the job's source resolved and checked out
+  // in the current `attempt`: the full ID in lowercase hex (40 digits, or 64 in
+  // a SHA-256 repository). Never copied from the request, whose spec.build.ref
+  // may be a branch. Empty: no source was fetched in this attempt, or not yet,
+  // so the commit is unknown. Nexus clears it when the job is requeued, and
+  // neither a later attempt nor a retry (retry_of) inherits it.
+  string resolved_source_commit = 29;
 }
 
 // JobDependency is one job of start_after.
