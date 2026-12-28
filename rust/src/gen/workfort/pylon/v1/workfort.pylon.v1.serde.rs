@@ -13759,6 +13759,12 @@ impl serde::Serialize for ServiceEndpoint {
         if self.preserve_host {
             len += 1;
         }
+        if !self.tls_server_name.is_empty() {
+            len += 1;
+        }
+        if self.tls_ca_source != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEndpoint", len)?;
         if !self.endpoint_id.is_empty() {
             struct_ser.serialize_field("endpoint_id", &self.endpoint_id)?;
@@ -13770,6 +13776,14 @@ impl serde::Serialize for ServiceEndpoint {
         }
         if self.preserve_host {
             struct_ser.serialize_field("preserve_host", &self.preserve_host)?;
+        }
+        if !self.tls_server_name.is_empty() {
+            struct_ser.serialize_field("tls_server_name", &self.tls_server_name)?;
+        }
+        if self.tls_ca_source != 0 {
+            let v = UpstreamCaSource::try_from(self.tls_ca_source)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.tls_ca_source)))?;
+            struct_ser.serialize_field("tls_ca_source", &v)?;
         }
         struct_ser.end()
     }
@@ -13786,6 +13800,10 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
             "protocol",
             "preserve_host",
             "preserveHost",
+            "tls_server_name",
+            "tlsServerName",
+            "tls_ca_source",
+            "tlsCaSource",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13793,6 +13811,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
             EndpointId,
             Protocol,
             PreserveHost,
+            TlsServerName,
+            TlsCaSource,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -13818,6 +13838,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                             "endpointId" | "endpoint_id" => Ok(GeneratedField::EndpointId),
                             "protocol" => Ok(GeneratedField::Protocol),
                             "preserveHost" | "preserve_host" => Ok(GeneratedField::PreserveHost),
+                            "tlsServerName" | "tls_server_name" => Ok(GeneratedField::TlsServerName),
+                            "tlsCaSource" | "tls_ca_source" => Ok(GeneratedField::TlsCaSource),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -13840,6 +13862,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                 let mut endpoint_id__ = None;
                 let mut protocol__ = None;
                 let mut preserve_host__ = None;
+                let mut tls_server_name__ = None;
+                let mut tls_ca_source__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::EndpointId => {
@@ -13860,6 +13884,18 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                             }
                             preserve_host__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::TlsServerName => {
+                            if tls_server_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tlsServerName"));
+                            }
+                            tls_server_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::TlsCaSource => {
+                            if tls_ca_source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tlsCaSource"));
+                            }
+                            tls_ca_source__ = Some(map_.next_value::<UpstreamCaSource>()? as i32);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -13869,6 +13905,8 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                     endpoint_id: endpoint_id__.unwrap_or_default(),
                     protocol: protocol__.unwrap_or_default(),
                     preserve_host: preserve_host__.unwrap_or_default(),
+                    tls_server_name: tls_server_name__.unwrap_or_default(),
+                    tls_ca_source: tls_ca_source__.unwrap_or_default(),
                 })
             }
         }
@@ -17874,5 +17912,79 @@ impl<'de> serde::Deserialize<'de> for Upstream {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.Upstream", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpstreamCaSource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "UPSTREAM_CA_SOURCE_UNSPECIFIED",
+            Self::System => "UPSTREAM_CA_SOURCE_SYSTEM",
+            Self::Internal => "UPSTREAM_CA_SOURCE_INTERNAL",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpstreamCaSource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "UPSTREAM_CA_SOURCE_UNSPECIFIED",
+            "UPSTREAM_CA_SOURCE_SYSTEM",
+            "UPSTREAM_CA_SOURCE_INTERNAL",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpstreamCaSource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "UPSTREAM_CA_SOURCE_UNSPECIFIED" => Ok(UpstreamCaSource::Unspecified),
+                    "UPSTREAM_CA_SOURCE_SYSTEM" => Ok(UpstreamCaSource::System),
+                    "UPSTREAM_CA_SOURCE_INTERNAL" => Ok(UpstreamCaSource::Internal),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }

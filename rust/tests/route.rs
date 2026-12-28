@@ -84,3 +84,41 @@ fn authorization_and_host_default_off() {
     assert!(Access::default().encode_to_vec().is_empty());
     assert!(ServiceEndpoint::default().encode_to_vec().is_empty());
 }
+
+#[test]
+fn upstream_verified_against_internal_ca() {
+    let req: CreateRouteRequest = sample("create_route_request_internal_tls.json");
+    let res: GetRouteResponse = sample("get_route_response_internal_tls.json");
+    let stored = res.route.unwrap();
+    let binary = Route::decode(stored.encode_to_vec().as_slice()).unwrap();
+    assert_eq!(binary, stored);
+    for route in [req.route.unwrap(), stored, binary] {
+        let endpoint = endpoint(&route);
+        assert_eq!(endpoint.protocol(), RouteProtocol::Https);
+        assert_eq!(endpoint.tls_server_name, "ledger-7f3a.upstream.example");
+        assert_eq!(endpoint.tls_ca_source(), UpstreamCaSource::Internal);
+    }
+}
+
+#[test]
+fn upstream_tls_identity_unset_by_default() {
+    let req: CreateRouteRequest = sample("create_route_request_http_service.json");
+    let route = req.route.unwrap();
+    assert_eq!(endpoint(&route).tls_server_name, "");
+    assert_eq!(endpoint(&route).tls_ca_source(), UpstreamCaSource::Unspecified);
+
+    let json = to_wire_json(&route).unwrap();
+    assert!(!json.contains("tls_server_name") && !json.contains("tls_ca_source"), "{json}");
+}
+
+#[test]
+fn upstream_tls_identity_refused() {
+    for (name, code, field) in [
+        ("tls_server_name_required", "invalid_route", "route.upstream.service_endpoint.tls_server_name"),
+        ("tls_server_name_plaintext", "invalid_route", "route.upstream.service_endpoint.tls_server_name"),
+        ("tls_ca_source_forbidden", "forbidden", ""),
+    ] {
+        let err: RouteError = sample(&format!("route_error_{name}.json"));
+        assert_eq!((err.code.as_str(), err.field.as_str()), (code, field), "{name}");
+    }
+}

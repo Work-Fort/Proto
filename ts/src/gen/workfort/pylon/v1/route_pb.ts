@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/route.proto.
  */
 export const file_workfort_pylon_v1_route: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9weWxvbi92MS9yb3V0ZS5wcm90bxIRd29ya2ZvcnQucHlsb24udjEi6AIKBVJvdXRlEgoKAmlkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEi0KCGxpc3RlbmVyGAQgASgLMhsud29ya2ZvcnQucHlsb24udjEuTGlzdGVuZXISLQoIdXBzdHJlYW0YBSABKAsyGy53b3JrZm9ydC5weWxvbi52MS5VcHN0cmVhbRIpCgZhY2Nlc3MYBiABKAsyGS53b3JrZm9ydC5weWxvbi52MS5BY2Nlc3MSLgoGc3RhdHVzGAcgASgLMh4ud29ya2ZvcnQucHlsb24udjEuUm91dGVTdGF0dXMSEAoIcmV2aXNpb24YCCABKAMSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAilwIKCExpc3RlbmVyEi0KBGJpbmQYASABKAsyHy53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lckJpbmQSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sEgwKBHBvcnQYAyABKA0SLwoFbWF0Y2gYBCABKAsyIC53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lck1hdGNoEiwKCHRsc19tb2RlGAUgASgOMhoud29ya2ZvcnQucHlsb24udjEuVGxzTW9kZRI7CgtjZXJ0aWZpY2F0ZRgGIAEoCzImLndvcmtmb3J0LnB5bG9uLnYxLkxpc3RlbmVyQ2VydGlmaWNhdGUiJQoTTGlzdGVuZXJDZXJ0aWZpY2F0ZRIOCgZzb3VyY2UYASABKAkiTAoMTGlzdGVuZXJCaW5kEisKBXNjb3BlGAEgASgOMhwud29ya2ZvcnQucHlsb24udjEuQmluZFNjb3BlEg8KB2FkZHJlc3MYAiABKAkiMgoNTGlzdGVuZXJNYXRjaBIMCgRob3N0GAEgASgJEhMKC3BhdGhfcHJlZml4GAIgASgJIowBCghVcHN0cmVhbRI4Cg1zdGF0aWNfYnVuZGxlGAEgASgLMh8ud29ya2ZvcnQucHlsb24udjEuU3RhdGljQnVuZGxlSAASPgoQc2VydmljZV9lbmRwb2ludBgCIAEoCzIiLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbmRwb2ludEgAQgYKBGtpbmQiQgoMU3RhdGljQnVuZGxlEg4KBmFwcF9pZBgBIAEoCRIOCgZkaWdlc3QYAiABKAkSEgoKaW5kZXhfcGF0aBgDIAEoCSJxCg9TZXJ2aWNlRW5kcG9pbnQSEwoLZW5kcG9pbnRfaWQYASABKAkSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sEhUKDXByZXNlcnZlX2hvc3QYAyABKAgioQEKBkFjY2VzcxIwCgRtb2RlGAEgASgOMiIud29ya2ZvcnQucHlsb24udjEuUm91dGVBY2Nlc3NNb2RlEhIKCnBvbGljeV9yZWYYAiABKAkSHQoQcmVxdWlyZWRfcm9sZV9pZBgDIAEoCUgAiAEBEh0KFWZvcndhcmRfYXV0aG9yaXphdGlvbhgEIAEoCEITChFfcmVxdWlyZWRfcm9sZV9pZCKHAQoLUm91dGVTdGF0dXMSLAoFc3RhdGUYASABKA4yHS53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVN0YXRlEg8KB21lc3NhZ2UYAiABKAkSOQoLY2VydGlmaWNhdGUYAyABKAsyJC53b3JrZm9ydC5weWxvbi52MS5DZXJ0aWZpY2F0ZVN0YXR1cyJmChFDZXJ0aWZpY2F0ZVN0YXR1cxItCglub3RfYWZ0ZXIYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnNvdXJjZRgCIAEoCRISCgpsYXN0X2Vycm9yGAMgASgJIj0KEkNyZWF0ZVJvdXRlUmVxdWVzdBInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIj4KE0NyZWF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIdCg9HZXRSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiOwoQR2V0Um91dGVSZXNwb25zZRInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIkoKEUxpc3RSb3V0ZXNSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSDQoFbGltaXQYAiABKA0SEgoKcGFnZV90b2tlbhgDIAEoCSJXChJMaXN0Um91dGVzUmVzcG9uc2USKAoGcm91dGVzGAEgAygLMhgud29ya2ZvcnQucHlsb24udjEuUm91dGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIoQBChJVcGRhdGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkSJwoFcm91dGUYAiABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZRIVCg1iYXNlX3JldmlzaW9uGAMgASgDEhUKCGRpc2FibGVkGAQgASgISACIAQFCCwoJX2Rpc2FibGVkIj4KE1VwZGF0ZVJvdXRlUmVzcG9uc2USJwoFcm91dGUYASABKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZSIgChJEZWxldGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiFQoTRGVsZXRlUm91dGVSZXNwb25zZSI6CgpSb3V0ZUVycm9yEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRINCgVmaWVsZBgDIAEoCSqqAQoNUm91dGVQcm90b2NvbBIeChpST1VURV9QUk9UT0NPTF9VTlNQRUNJRklFRBAAEhcKE1JPVVRFX1BST1RPQ09MX0hUVFAQARIYChRST1VURV9QUk9UT0NPTF9IVFRQUxACEhYKElJPVVRFX1BST1RPQ09MX1RDUBADEhYKElJPVVRFX1BST1RPQ09MX1RMUxAEEhYKElJPVVRFX1BST1RPQ09MX1VEUBAFKlgKCUJpbmRTY29wZRIaChZCSU5EX1NDT1BFX1VOU1BFQ0lGSUVEEAASFwoTQklORF9TQ09QRV9MT09QQkFDSxABEhYKEkJJTkRfU0NPUEVfUFJJVkFURRACKlUKB1Rsc01vZGUSGAoUVExTX01PREVfVU5TUEVDSUZJRUQQABIYChRUTFNfTU9ERV9QQVNTVEhST1VHSBABEhYKElRMU19NT0RFX1RFUk1JTkFURRACKrkBCg9Sb3V0ZUFjY2Vzc01vZGUSIQodUk9VVEVfQUNDRVNTX01PREVfVU5TUEVDSUZJRUQQABIjCh9ST1VURV9BQ0NFU1NfTU9ERV9BVVRIRU5USUNBVEVEEAESHAoYUk9VVEVfQUNDRVNTX01PREVfVElDS0VUEAISGgoWUk9VVEVfQUNDRVNTX01PREVfT1BFThADEiQKIFJPVVRFX0FDQ0VTU19NT0RFX05FVFdPUktfUE9MSUNZEAQqjAEKClJvdXRlU3RhdGUSGwoXUk9VVEVfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNST1VURV9TVEFURV9QRU5ESU5HEAESFgoSUk9VVEVfU1RBVEVfQUNUSVZFEAISGAoUUk9VVEVfU1RBVEVfRElTQUJMRUQQAxIWChJST1VURV9TVEFURV9GQUlMRUQQBEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch13b3JrZm9ydC9weWxvbi92MS9yb3V0ZS5wcm90bxIRd29ya2ZvcnQucHlsb24udjEi6AIKBVJvdXRlEgoKAmlkGAEgASgJEhIKCnByb2plY3RfaWQYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEi0KCGxpc3RlbmVyGAQgASgLMhsud29ya2ZvcnQucHlsb24udjEuTGlzdGVuZXISLQoIdXBzdHJlYW0YBSABKAsyGy53b3JrZm9ydC5weWxvbi52MS5VcHN0cmVhbRIpCgZhY2Nlc3MYBiABKAsyGS53b3JrZm9ydC5weWxvbi52MS5BY2Nlc3MSLgoGc3RhdHVzGAcgASgLMh4ud29ya2ZvcnQucHlsb24udjEuUm91dGVTdGF0dXMSEAoIcmV2aXNpb24YCCABKAMSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAilwIKCExpc3RlbmVyEi0KBGJpbmQYASABKAsyHy53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lckJpbmQSMgoIcHJvdG9jb2wYAiABKA4yIC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZVByb3RvY29sEgwKBHBvcnQYAyABKA0SLwoFbWF0Y2gYBCABKAsyIC53b3JrZm9ydC5weWxvbi52MS5MaXN0ZW5lck1hdGNoEiwKCHRsc19tb2RlGAUgASgOMhoud29ya2ZvcnQucHlsb24udjEuVGxzTW9kZRI7CgtjZXJ0aWZpY2F0ZRgGIAEoCzImLndvcmtmb3J0LnB5bG9uLnYxLkxpc3RlbmVyQ2VydGlmaWNhdGUiJQoTTGlzdGVuZXJDZXJ0aWZpY2F0ZRIOCgZzb3VyY2UYASABKAkiTAoMTGlzdGVuZXJCaW5kEisKBXNjb3BlGAEgASgOMhwud29ya2ZvcnQucHlsb24udjEuQmluZFNjb3BlEg8KB2FkZHJlc3MYAiABKAkiMgoNTGlzdGVuZXJNYXRjaBIMCgRob3N0GAEgASgJEhMKC3BhdGhfcHJlZml4GAIgASgJIowBCghVcHN0cmVhbRI4Cg1zdGF0aWNfYnVuZGxlGAEgASgLMh8ud29ya2ZvcnQucHlsb24udjEuU3RhdGljQnVuZGxlSAASPgoQc2VydmljZV9lbmRwb2ludBgCIAEoCzIiLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbmRwb2ludEgAQgYKBGtpbmQiQgoMU3RhdGljQnVuZGxlEg4KBmFwcF9pZBgBIAEoCRIOCgZkaWdlc3QYAiABKAkSEgoKaW5kZXhfcGF0aBgDIAEoCSLGAQoPU2VydmljZUVuZHBvaW50EhMKC2VuZHBvaW50X2lkGAEgASgJEjIKCHByb3RvY29sGAIgASgOMiAud29ya2ZvcnQucHlsb24udjEuUm91dGVQcm90b2NvbBIVCg1wcmVzZXJ2ZV9ob3N0GAMgASgIEhcKD3Rsc19zZXJ2ZXJfbmFtZRgEIAEoCRI6Cg10bHNfY2Ffc291cmNlGAUgASgOMiMud29ya2ZvcnQucHlsb24udjEuVXBzdHJlYW1DQVNvdXJjZSKhAQoGQWNjZXNzEjAKBG1vZGUYASABKA4yIi53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZUFjY2Vzc01vZGUSEgoKcG9saWN5X3JlZhgCIAEoCRIdChByZXF1aXJlZF9yb2xlX2lkGAMgASgJSACIAQESHQoVZm9yd2FyZF9hdXRob3JpemF0aW9uGAQgASgIQhMKEV9yZXF1aXJlZF9yb2xlX2lkIocBCgtSb3V0ZVN0YXR1cxIsCgVzdGF0ZRgBIAEoDjIdLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlU3RhdGUSDwoHbWVzc2FnZRgCIAEoCRI5CgtjZXJ0aWZpY2F0ZRgDIAEoCzIkLndvcmtmb3J0LnB5bG9uLnYxLkNlcnRpZmljYXRlU3RhdHVzImYKEUNlcnRpZmljYXRlU3RhdHVzEi0KCW5vdF9hZnRlchgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGc291cmNlGAIgASgJEhIKCmxhc3RfZXJyb3IYAyABKAkiPQoSQ3JlYXRlUm91dGVSZXF1ZXN0EicKBXJvdXRlGAEgASgLMhgud29ya2ZvcnQucHlsb24udjEuUm91dGUiPgoTQ3JlYXRlUm91dGVSZXNwb25zZRInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIh0KD0dldFJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCSI7ChBHZXRSb3V0ZVJlc3BvbnNlEicKBXJvdXRlGAEgASgLMhgud29ya2ZvcnQucHlsb24udjEuUm91dGUiSgoRTGlzdFJvdXRlc1JlcXVlc3QSEgoKcHJvamVjdF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoDRISCgpwYWdlX3Rva2VuGAMgASgJIlcKEkxpc3RSb3V0ZXNSZXNwb25zZRIoCgZyb3V0ZXMYASADKAsyGC53b3JrZm9ydC5weWxvbi52MS5Sb3V0ZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkihAEKElVwZGF0ZVJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCRInCgVyb3V0ZRgCIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlEhUKDWJhc2VfcmV2aXNpb24YAyABKAMSFQoIZGlzYWJsZWQYBCABKAhIAIgBAUILCglfZGlzYWJsZWQiPgoTVXBkYXRlUm91dGVSZXNwb25zZRInCgVyb3V0ZRgBIAEoCzIYLndvcmtmb3J0LnB5bG9uLnYxLlJvdXRlIiAKEkRlbGV0ZVJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNEZWxldGVSb3V0ZVJlc3BvbnNlIjoKClJvdXRlRXJyb3ISDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEg0KBWZpZWxkGAMgASgJKqoBCg1Sb3V0ZVByb3RvY29sEh4KGlJPVVRFX1BST1RPQ09MX1VOU1BFQ0lGSUVEEAASFwoTUk9VVEVfUFJPVE9DT0xfSFRUUBABEhgKFFJPVVRFX1BST1RPQ09MX0hUVFBTEAISFgoSUk9VVEVfUFJPVE9DT0xfVENQEAMSFgoSUk9VVEVfUFJPVE9DT0xfVExTEAQSFgoSUk9VVEVfUFJPVE9DT0xfVURQEAUqWAoJQmluZFNjb3BlEhoKFkJJTkRfU0NPUEVfVU5TUEVDSUZJRUQQABIXChNCSU5EX1NDT1BFX0xPT1BCQUNLEAESFgoSQklORF9TQ09QRV9QUklWQVRFEAIqVQoHVGxzTW9kZRIYChRUTFNfTU9ERV9VTlNQRUNJRklFRBAAEhgKFFRMU19NT0RFX1BBU1NUSFJPVUdIEAESFgoSVExTX01PREVfVEVSTUlOQVRFEAIqdgoQVXBzdHJlYW1DQVNvdXJjZRIiCh5VUFNUUkVBTV9DQV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIdChlVUFNUUkVBTV9DQV9TT1VSQ0VfU1lTVEVNEAESHwobVVBTVFJFQU1fQ0FfU09VUkNFX0lOVEVSTkFMEAIquQEKD1JvdXRlQWNjZXNzTW9kZRIhCh1ST1VURV9BQ0NFU1NfTU9ERV9VTlNQRUNJRklFRBAAEiMKH1JPVVRFX0FDQ0VTU19NT0RFX0FVVEhFTlRJQ0FURUQQARIcChhST1VURV9BQ0NFU1NfTU9ERV9USUNLRVQQAhIaChZST1VURV9BQ0NFU1NfTU9ERV9PUEVOEAMSJAogUk9VVEVfQUNDRVNTX01PREVfTkVUV09SS19QT0xJQ1kQBCqMAQoKUm91dGVTdGF0ZRIbChdST1VURV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE1JPVVRFX1NUQVRFX1BFTkRJTkcQARIWChJST1VURV9TVEFURV9BQ1RJVkUQAhIYChRST1VURV9TVEFURV9ESVNBQkxFRBADEhYKElJPVVRFX1NUQVRFX0ZBSUxFRBAEQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * Route takes traffic from one listener to one upstream.
@@ -374,6 +374,40 @@ export type ServiceEndpoint = Message<"workfort.pylon.v1.ServiceEndpoint"> & {
    * @generated from field: bool preserve_host = 3;
    */
   preserveHost: boolean;
+
+  /**
+   * DNS name Pylon expects of the service when it opens TLS to it: Pylon sends
+   * it as the SNI name and requires it as a DNS subject alternative name of the
+   * service's certificate. Optional; empty, the default, changes nothing. It
+   * never changes where Pylon connects (the endpoint's registered address) or
+   * the Host header (see preserve_host).
+   *
+   * A lowercase RFC 1123 host name of at most 253 characters: labels of 1 to 63
+   * letters, digits and "-", none starting or ending with "-". No IP address,
+   * underscore (so not an endpoint ID such as "ep_4c1d"), wildcard, port or
+   * trailing dot. Anything else gets invalid_route.
+   *
+   * Only an operator may set it, and only where protocol makes Pylon open TLS
+   * to the service; see "Upstream TLS identity" at the top of this file. A
+   * Pylon that doesn't know this field ignores it, so check that the stored
+   * route returns it.
+   *
+   * @generated from field: string tls_server_name = 4;
+   */
+  tlsServerName: string;
+
+  /**
+   * Which root CAs verify the service's certificate when Pylon opens TLS to it.
+   * Unspecified, the default, means the system's.
+   *
+   * UPSTREAM_CA_SOURCE_INTERNAL needs a tls_server_name and an operator, and is
+   * only for a route where protocol makes Pylon open TLS to the service; see
+   * "Upstream TLS identity" at the top of this file. A Pylon that doesn't know
+   * this field ignores it, so check that the stored route returns it.
+   *
+   * @generated from field: workfort.pylon.v1.UpstreamCASource tls_ca_source = 5;
+   */
+  tlsCaSource: UpstreamCASource;
 };
 
 /**
@@ -947,6 +981,46 @@ export const TlsModeSchema: GenEnum<TlsMode> = /*@__PURE__*/
   enumDesc(file_workfort_pylon_v1_route, 2);
 
 /**
+ * UpstreamCASource says which root CAs may have issued the certificate of a
+ * service that Pylon opens TLS to. Pylon refuses a value it doesn't know with
+ * invalid_route. See "Upstream TLS identity" at the top of this file.
+ *
+ * @generated from enum workfort.pylon.v1.UpstreamCASource
+ */
+export enum UpstreamCASource {
+  /**
+   * The default: the system's root CAs only, as before this field existed.
+   *
+   * @generated from enum value: UPSTREAM_CA_SOURCE_UNSPECIFIED = 0;
+   */
+  UPSTREAM_CA_SOURCE_UNSPECIFIED = 0,
+
+  /**
+   * The system's root CAs only, named explicitly.
+   *
+   * @generated from enum value: UPSTREAM_CA_SOURCE_SYSTEM = 1;
+   */
+  UPSTREAM_CA_SOURCE_SYSTEM = 1,
+
+  /**
+   * Only the internal CA bundle the operator configured on Pylon
+   * (--route-upstream-ca-cert). Never mixed with the system's root CAs, so a
+   * public CA can't vouch for an internal service. Without a configured bundle
+   * the route fails closed: Pylon falls back neither to the system's root CAs
+   * nor to plaintext.
+   *
+   * @generated from enum value: UPSTREAM_CA_SOURCE_INTERNAL = 2;
+   */
+  UPSTREAM_CA_SOURCE_INTERNAL = 2,
+}
+
+/**
+ * Describes the enum workfort.pylon.v1.UpstreamCASource.
+ */
+export const UpstreamCASourceSchema: GenEnum<UpstreamCASource> = /*@__PURE__*/
+  enumDesc(file_workfort_pylon_v1_route, 3);
+
+/**
  * RouteAccessMode says who may use a route.
  *
  * @generated from enum workfort.pylon.v1.RouteAccessMode
@@ -1026,7 +1100,7 @@ export enum RouteAccessMode {
  * Describes the enum workfort.pylon.v1.RouteAccessMode.
  */
 export const RouteAccessModeSchema: GenEnum<RouteAccessMode> = /*@__PURE__*/
-  enumDesc(file_workfort_pylon_v1_route, 3);
+  enumDesc(file_workfort_pylon_v1_route, 4);
 
 /**
  * RouteState is where a route is in its life.
@@ -1073,5 +1147,5 @@ export enum RouteState {
  * Describes the enum workfort.pylon.v1.RouteState.
  */
 export const RouteStateSchema: GenEnum<RouteState> = /*@__PURE__*/
-  enumDesc(file_workfort_pylon_v1_route, 4);
+  enumDesc(file_workfort_pylon_v1_route, 5);
 

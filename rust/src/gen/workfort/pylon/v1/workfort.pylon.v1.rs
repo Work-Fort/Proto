@@ -1220,6 +1220,32 @@ pub struct ServiceEndpoint {
     /// know this field ignores it, so check that the stored route returns it.
     #[prost(bool, tag="3")]
     pub preserve_host: bool,
+    /// DNS name Pylon expects of the service when it opens TLS to it: Pylon sends
+    /// it as the SNI name and requires it as a DNS subject alternative name of the
+    /// service's certificate. Optional; empty, the default, changes nothing. It
+    /// never changes where Pylon connects (the endpoint's registered address) or
+    /// the Host header (see preserve_host).
+    ///
+    /// A lowercase RFC 1123 host name of at most 253 characters: labels of 1 to 63
+    /// letters, digits and "-", none starting or ending with "-". No IP address,
+    /// underscore (so not an endpoint ID such as "ep_4c1d"), wildcard, port or
+    /// trailing dot. Anything else gets invalid_route.
+    ///
+    /// Only an operator may set it, and only where protocol makes Pylon open TLS
+    /// to the service; see "Upstream TLS identity" at the top of this file. A
+    /// Pylon that doesn't know this field ignores it, so check that the stored
+    /// route returns it.
+    #[prost(string, tag="4")]
+    pub tls_server_name: ::prost::alloc::string::String,
+    /// Which root CAs verify the service's certificate when Pylon opens TLS to it.
+    /// Unspecified, the default, means the system's.
+    ///
+    /// UPSTREAM_CA_SOURCE_INTERNAL needs a tls_server_name and an operator, and is
+    /// only for a route where protocol makes Pylon open TLS to the service; see
+    /// "Upstream TLS identity" at the top of this file. A Pylon that doesn't know
+    /// this field ignores it, so check that the stored route returns it.
+    #[prost(enumeration="UpstreamCaSource", tag="5")]
+    pub tls_ca_source: i32,
 }
 /// Access says who may use a route. Required; see "Access" at the top of this
 /// file.
@@ -1554,6 +1580,51 @@ pub struct RouteError {
 // back (GET /v1/routes/{id}) and check that it returns both fields as set
 // before sending it traffic.
 //
+// Upstream TLS identity
+// ---------------------
+// Where Pylon opens its own TLS connection to a service
+// (ServiceEndpoint.protocol https or tls), two fields say which certificate it
+// accepts there. Both are unset by default, which changes nothing for a route
+// that doesn't set them:
+//
+//    - ServiceEndpoint.tls_server_name is the DNS name the service's
+//      certificate must carry.
+//    - ServiceEndpoint.tls_ca_source is the set of root CAs that may have
+//      issued it.
+//
+// They belong to the route and are never part of the endpoint registry
+// (EndpointEntry, endpoint.proto): whoever may move an endpoint to another
+// address (PATCH /v1/endpoints/{id}) can't change or weaken the identity Pylon
+// expects there. Pylon still connects only to the endpoint's registered
+// address; the name never selects or resolves one.
+//
+// Rules, checked on create and on update:
+//
+//    - A tls_server_name, or tls_ca_source internal, is only for a route where
+//      Pylon opens TLS to the service: protocol https behind an http or https
+//      listener, or protocol tls behind a tcp listener or a tls listener that
+//      terminates. A plain http, tcp or udp upstream (also when protocol is
+//      unspecified), TLS_MODE_PASSTHROUGH and a static bundle get
+//      invalid_route.
+//    - tls_ca_source internal needs a tls_server_name; without one it gets
+//      invalid_route.
+//    - An unknown tls_ca_source gets invalid_route.
+//    - Setting a tls_server_name, or tls_ca_source internal, needs an operator;
+//      others get forbidden. A route with access mode open or with
+//      forward_authorization still needs what it needs without these fields,
+//      including a super admin.
+//
+// Pylon never falls back: when the certificate doesn't verify against the
+// chosen name and CAs, or internal is chosen and Pylon has no internal CA
+// bundle, it sends the service no traffic. It tries neither other CAs nor
+// plaintext.
+//
+// A Pylon that doesn't know these fields ignores them and stores the route
+// without them, so it would verify less than the caller asked for. While
+// Pylons of different versions may answer, read the route back
+// (GET /v1/routes/{id}) and check that it returns tls_server_name and
+// tls_ca_source as set before sending it traffic.
+//
 // Unavailable endpoints
 // ---------------------
 // A route whose service endpoint is missing or stopped (or disabled or
@@ -1571,7 +1642,8 @@ pub struct RouteError {
 //                                 Pylon answers the same in both cases, so it
 //                                 never shows that a route exists
 //    forbidden              403   the caller may see the route but not change
-//                                 it
+//                                 it, or isn't an operator and sets
+//                                 tls_server_name or tls_ca_source internal
 //    invalid_route          422   a field is missing or doesn't fit the
 //                                 listener's protocol. RouteError.field names
 //                                 it. Pylon returns it for at least:
@@ -1600,6 +1672,11 @@ pub struct RouteError {
 //                                 - forward_authorization or preserve_host on
 //                                   a route that can't take it; see those
 //                                   fields
+//                                 - an unknown tls_ca_source, a malformed
+//                                   tls_server_name, either field on a route
+//                                   that can't take it, or tls_ca_source
+//                                   internal without a tls_server_name; see
+//                                   "Upstream TLS identity" above
 //    listener_conflict      409   the listener overlaps another route's on the
 //                                 same transport; see "Listeners and
 //                                 conflicts" above. Also a second ticket
@@ -1747,6 +1824,45 @@ impl TlsMode {
             "TLS_MODE_UNSPECIFIED" => Some(Self::Unspecified),
             "TLS_MODE_PASSTHROUGH" => Some(Self::Passthrough),
             "TLS_MODE_TERMINATE" => Some(Self::Terminate),
+            _ => None,
+        }
+    }
+}
+/// UpstreamCASource says which root CAs may have issued the certificate of a
+/// service that Pylon opens TLS to. Pylon refuses a value it doesn't know with
+/// invalid_route. See "Upstream TLS identity" at the top of this file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum UpstreamCaSource {
+    /// The default: the system's root CAs only, as before this field existed.
+    Unspecified = 0,
+    /// The system's root CAs only, named explicitly.
+    System = 1,
+    /// Only the internal CA bundle the operator configured on Pylon
+    /// (--route-upstream-ca-cert). Never mixed with the system's root CAs, so a
+    /// public CA can't vouch for an internal service. Without a configured bundle
+    /// the route fails closed: Pylon falls back neither to the system's root CAs
+    /// nor to plaintext.
+    Internal = 2,
+}
+impl UpstreamCaSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "UPSTREAM_CA_SOURCE_UNSPECIFIED",
+            Self::System => "UPSTREAM_CA_SOURCE_SYSTEM",
+            Self::Internal => "UPSTREAM_CA_SOURCE_INTERNAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "UPSTREAM_CA_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "UPSTREAM_CA_SOURCE_SYSTEM" => Some(Self::System),
+            "UPSTREAM_CA_SOURCE_INTERNAL" => Some(Self::Internal),
             _ => None,
         }
     }

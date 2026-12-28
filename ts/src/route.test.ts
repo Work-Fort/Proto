@@ -15,6 +15,7 @@ import {
   RouteState,
   ServiceEndpointSchema,
   TlsMode,
+  UpstreamCASource,
 } from "./index.js";
 
 const sample = (name: string) =>
@@ -114,6 +115,42 @@ describe("pylon route contract (public entry)", () => {
     expect(toJson(ServiceEndpointSchema, endpoint)).toEqual({});
     expect(toBinary(AccessSchema, access)).toHaveLength(0);
     expect(toBinary(ServiceEndpointSchema, endpoint)).toHaveLength(0);
+  });
+
+  it("reads a route that checks its service against the internal CA", () => {
+    const req = read(CreateRouteRequestSchema, "pylon/v1/create_route_request_internal_tls.json").route!;
+    const stored = read(GetRouteResponseSchema, "pylon/v1/get_route_response_internal_tls.json");
+    for (const route of [req, stored.route!, fromBinary(RouteSchema, toBinary(RouteSchema, stored.route!))]) {
+      expect(route.upstream?.kind).toMatchObject({
+        case: "serviceEndpoint",
+        value: {
+          protocol: RouteProtocol.HTTPS,
+          tlsServerName: "ledger-7f3a.upstream.example",
+          tlsCaSource: UpstreamCASource.UPSTREAM_CA_SOURCE_INTERNAL,
+        },
+      });
+    }
+    expect(toJson(GetRouteResponseSchema, stored, { useProtoFieldName: true })).toEqual(
+      JSON.parse(sample("pylon/v1/get_route_response_internal_tls.json")),
+    );
+  });
+
+  it("leaves the upstream TLS identity out by default", () => {
+    const route = read(CreateRouteRequestSchema, "pylon/v1/create_route_request_http_service.json").route!;
+    const unset = { tlsServerName: "", tlsCaSource: UpstreamCASource.UPSTREAM_CA_SOURCE_UNSPECIFIED };
+    expect(route.upstream?.kind).toMatchObject({ case: "serviceEndpoint", value: unset });
+
+    const endpoint = create(ServiceEndpointSchema, unset);
+    expect(toJson(ServiceEndpointSchema, endpoint)).toEqual({});
+    expect(toBinary(ServiceEndpointSchema, endpoint)).toHaveLength(0);
+  });
+
+  it.each([
+    ["tls_server_name_required", "invalid_route", "route.upstream.service_endpoint.tls_server_name"],
+    ["tls_server_name_plaintext", "invalid_route", "route.upstream.service_endpoint.tls_server_name"],
+    ["tls_ca_source_forbidden", "forbidden", ""],
+  ])("reads the refusal %s", (name, code, field) => {
+    expect(read(RouteErrorSchema, `pylon/v1/route_error_${name}.json`)).toMatchObject({ code, field });
   });
 
   it("lists all four routes", () => {

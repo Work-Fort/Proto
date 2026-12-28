@@ -201,6 +201,65 @@ func (TlsMode) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{2}
 }
 
+// UpstreamCASource says which root CAs may have issued the certificate of a
+// service that Pylon opens TLS to. Pylon refuses a value it doesn't know with
+// invalid_route. See "Upstream TLS identity" at the top of this file.
+type UpstreamCASource int32
+
+const (
+	// The default: the system's root CAs only, as before this field existed.
+	UpstreamCASource_UPSTREAM_CA_SOURCE_UNSPECIFIED UpstreamCASource = 0
+	// The system's root CAs only, named explicitly.
+	UpstreamCASource_UPSTREAM_CA_SOURCE_SYSTEM UpstreamCASource = 1
+	// Only the internal CA bundle the operator configured on Pylon
+	// (--route-upstream-ca-cert). Never mixed with the system's root CAs, so a
+	// public CA can't vouch for an internal service. Without a configured bundle
+	// the route fails closed: Pylon falls back neither to the system's root CAs
+	// nor to plaintext.
+	UpstreamCASource_UPSTREAM_CA_SOURCE_INTERNAL UpstreamCASource = 2
+)
+
+// Enum value maps for UpstreamCASource.
+var (
+	UpstreamCASource_name = map[int32]string{
+		0: "UPSTREAM_CA_SOURCE_UNSPECIFIED",
+		1: "UPSTREAM_CA_SOURCE_SYSTEM",
+		2: "UPSTREAM_CA_SOURCE_INTERNAL",
+	}
+	UpstreamCASource_value = map[string]int32{
+		"UPSTREAM_CA_SOURCE_UNSPECIFIED": 0,
+		"UPSTREAM_CA_SOURCE_SYSTEM":      1,
+		"UPSTREAM_CA_SOURCE_INTERNAL":    2,
+	}
+)
+
+func (x UpstreamCASource) Enum() *UpstreamCASource {
+	p := new(UpstreamCASource)
+	*p = x
+	return p
+}
+
+func (x UpstreamCASource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UpstreamCASource) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_pylon_v1_route_proto_enumTypes[3].Descriptor()
+}
+
+func (UpstreamCASource) Type() protoreflect.EnumType {
+	return &file_workfort_pylon_v1_route_proto_enumTypes[3]
+}
+
+func (x UpstreamCASource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UpstreamCASource.Descriptor instead.
+func (UpstreamCASource) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{3}
+}
+
 // RouteAccessMode says who may use a route.
 type RouteAccessMode int32
 
@@ -280,11 +339,11 @@ func (x RouteAccessMode) String() string {
 }
 
 func (RouteAccessMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_pylon_v1_route_proto_enumTypes[3].Descriptor()
+	return file_workfort_pylon_v1_route_proto_enumTypes[4].Descriptor()
 }
 
 func (RouteAccessMode) Type() protoreflect.EnumType {
-	return &file_workfort_pylon_v1_route_proto_enumTypes[3]
+	return &file_workfort_pylon_v1_route_proto_enumTypes[4]
 }
 
 func (x RouteAccessMode) Number() protoreflect.EnumNumber {
@@ -293,7 +352,7 @@ func (x RouteAccessMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RouteAccessMode.Descriptor instead.
 func (RouteAccessMode) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{3}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{4}
 }
 
 // RouteState is where a route is in its life.
@@ -341,11 +400,11 @@ func (x RouteState) String() string {
 }
 
 func (RouteState) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_pylon_v1_route_proto_enumTypes[4].Descriptor()
+	return file_workfort_pylon_v1_route_proto_enumTypes[5].Descriptor()
 }
 
 func (RouteState) Type() protoreflect.EnumType {
-	return &file_workfort_pylon_v1_route_proto_enumTypes[4]
+	return &file_workfort_pylon_v1_route_proto_enumTypes[5]
 }
 
 func (x RouteState) Number() protoreflect.EnumNumber {
@@ -354,7 +413,7 @@ func (x RouteState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RouteState.Descriptor instead.
 func (RouteState) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{4}
+	return file_workfort_pylon_v1_route_proto_rawDescGZIP(), []int{5}
 }
 
 // Route takes traffic from one listener to one upstream.
@@ -940,7 +999,31 @@ type ServiceEndpoint struct {
 	// Only behind http and https listeners; true behind tcp, tls or udp gets
 	// invalid_route. A static bundle has no such field. A Pylon that doesn't
 	// know this field ignores it, so check that the stored route returns it.
-	PreserveHost  bool `protobuf:"varint,3,opt,name=preserve_host,json=preserveHost,proto3" json:"preserve_host,omitempty"`
+	PreserveHost bool `protobuf:"varint,3,opt,name=preserve_host,json=preserveHost,proto3" json:"preserve_host,omitempty"`
+	// DNS name Pylon expects of the service when it opens TLS to it: Pylon sends
+	// it as the SNI name and requires it as a DNS subject alternative name of the
+	// service's certificate. Optional; empty, the default, changes nothing. It
+	// never changes where Pylon connects (the endpoint's registered address) or
+	// the Host header (see preserve_host).
+	//
+	// A lowercase RFC 1123 host name of at most 253 characters: labels of 1 to 63
+	// letters, digits and "-", none starting or ending with "-". No IP address,
+	// underscore (so not an endpoint ID such as "ep_4c1d"), wildcard, port or
+	// trailing dot. Anything else gets invalid_route.
+	//
+	// Only an operator may set it, and only where protocol makes Pylon open TLS
+	// to the service; see "Upstream TLS identity" at the top of this file. A
+	// Pylon that doesn't know this field ignores it, so check that the stored
+	// route returns it.
+	TlsServerName string `protobuf:"bytes,4,opt,name=tls_server_name,json=tlsServerName,proto3" json:"tls_server_name,omitempty"`
+	// Which root CAs verify the service's certificate when Pylon opens TLS to it.
+	// Unspecified, the default, means the system's.
+	//
+	// UPSTREAM_CA_SOURCE_INTERNAL needs a tls_server_name and an operator, and is
+	// only for a route where protocol makes Pylon open TLS to the service; see
+	// "Upstream TLS identity" at the top of this file. A Pylon that doesn't know
+	// this field ignores it, so check that the stored route returns it.
+	TlsCaSource   UpstreamCASource `protobuf:"varint,5,opt,name=tls_ca_source,json=tlsCaSource,proto3,enum=workfort.pylon.v1.UpstreamCASource" json:"tls_ca_source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -994,6 +1077,20 @@ func (x *ServiceEndpoint) GetPreserveHost() bool {
 		return x.PreserveHost
 	}
 	return false
+}
+
+func (x *ServiceEndpoint) GetTlsServerName() string {
+	if x != nil {
+		return x.TlsServerName
+	}
+	return ""
+}
+
+func (x *ServiceEndpoint) GetTlsCaSource() UpstreamCASource {
+	if x != nil {
+		return x.TlsCaSource
+	}
+	return UpstreamCASource_UPSTREAM_CA_SOURCE_UNSPECIFIED
 }
 
 // Access says who may use a route. Required; see "Access" at the top of this
@@ -1856,12 +1953,14 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12\x16\n" +
 	"\x06digest\x18\x02 \x01(\tR\x06digest\x12\x1d\n" +
 	"\n" +
-	"index_path\x18\x03 \x01(\tR\tindexPath\"\x95\x01\n" +
+	"index_path\x18\x03 \x01(\tR\tindexPath\"\x86\x02\n" +
 	"\x0fServiceEndpoint\x12\x1f\n" +
 	"\vendpoint_id\x18\x01 \x01(\tR\n" +
 	"endpointId\x12<\n" +
 	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\x12#\n" +
-	"\rpreserve_host\x18\x03 \x01(\bR\fpreserveHost\"\xd8\x01\n" +
+	"\rpreserve_host\x18\x03 \x01(\bR\fpreserveHost\x12&\n" +
+	"\x0ftls_server_name\x18\x04 \x01(\tR\rtlsServerName\x12G\n" +
+	"\rtls_ca_source\x18\x05 \x01(\x0e2#.workfort.pylon.v1.UpstreamCASourceR\vtlsCaSource\"\xd8\x01\n" +
 	"\x06Access\x126\n" +
 	"\x04mode\x18\x01 \x01(\x0e2\".workfort.pylon.v1.RouteAccessModeR\x04mode\x12\x1d\n" +
 	"\n" +
@@ -1925,7 +2024,11 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"\aTlsMode\x12\x18\n" +
 	"\x14TLS_MODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14TLS_MODE_PASSTHROUGH\x10\x01\x12\x16\n" +
-	"\x12TLS_MODE_TERMINATE\x10\x02*\xb9\x01\n" +
+	"\x12TLS_MODE_TERMINATE\x10\x02*v\n" +
+	"\x10UpstreamCASource\x12\"\n" +
+	"\x1eUPSTREAM_CA_SOURCE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19UPSTREAM_CA_SOURCE_SYSTEM\x10\x01\x12\x1f\n" +
+	"\x1bUPSTREAM_CA_SOURCE_INTERNAL\x10\x02*\xb9\x01\n" +
 	"\x0fRouteAccessMode\x12!\n" +
 	"\x1dROUTE_ACCESS_MODE_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fROUTE_ACCESS_MODE_AUTHENTICATED\x10\x01\x12\x1c\n" +
@@ -1952,69 +2055,71 @@ func file_workfort_pylon_v1_route_proto_rawDescGZIP() []byte {
 	return file_workfort_pylon_v1_route_proto_rawDescData
 }
 
-var file_workfort_pylon_v1_route_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_workfort_pylon_v1_route_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_workfort_pylon_v1_route_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_workfort_pylon_v1_route_proto_goTypes = []any{
 	(RouteProtocol)(0),            // 0: workfort.pylon.v1.RouteProtocol
 	(BindScope)(0),                // 1: workfort.pylon.v1.BindScope
 	(TlsMode)(0),                  // 2: workfort.pylon.v1.TlsMode
-	(RouteAccessMode)(0),          // 3: workfort.pylon.v1.RouteAccessMode
-	(RouteState)(0),               // 4: workfort.pylon.v1.RouteState
-	(*Route)(nil),                 // 5: workfort.pylon.v1.Route
-	(*Listener)(nil),              // 6: workfort.pylon.v1.Listener
-	(*ListenerCertificate)(nil),   // 7: workfort.pylon.v1.ListenerCertificate
-	(*ListenerBind)(nil),          // 8: workfort.pylon.v1.ListenerBind
-	(*ListenerMatch)(nil),         // 9: workfort.pylon.v1.ListenerMatch
-	(*Upstream)(nil),              // 10: workfort.pylon.v1.Upstream
-	(*StaticBundle)(nil),          // 11: workfort.pylon.v1.StaticBundle
-	(*ServiceEndpoint)(nil),       // 12: workfort.pylon.v1.ServiceEndpoint
-	(*Access)(nil),                // 13: workfort.pylon.v1.Access
-	(*RouteStatus)(nil),           // 14: workfort.pylon.v1.RouteStatus
-	(*CertificateStatus)(nil),     // 15: workfort.pylon.v1.CertificateStatus
-	(*CreateRouteRequest)(nil),    // 16: workfort.pylon.v1.CreateRouteRequest
-	(*CreateRouteResponse)(nil),   // 17: workfort.pylon.v1.CreateRouteResponse
-	(*GetRouteRequest)(nil),       // 18: workfort.pylon.v1.GetRouteRequest
-	(*GetRouteResponse)(nil),      // 19: workfort.pylon.v1.GetRouteResponse
-	(*ListRoutesRequest)(nil),     // 20: workfort.pylon.v1.ListRoutesRequest
-	(*ListRoutesResponse)(nil),    // 21: workfort.pylon.v1.ListRoutesResponse
-	(*UpdateRouteRequest)(nil),    // 22: workfort.pylon.v1.UpdateRouteRequest
-	(*UpdateRouteResponse)(nil),   // 23: workfort.pylon.v1.UpdateRouteResponse
-	(*DeleteRouteRequest)(nil),    // 24: workfort.pylon.v1.DeleteRouteRequest
-	(*DeleteRouteResponse)(nil),   // 25: workfort.pylon.v1.DeleteRouteResponse
-	(*RouteError)(nil),            // 26: workfort.pylon.v1.RouteError
-	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
+	(UpstreamCASource)(0),         // 3: workfort.pylon.v1.UpstreamCASource
+	(RouteAccessMode)(0),          // 4: workfort.pylon.v1.RouteAccessMode
+	(RouteState)(0),               // 5: workfort.pylon.v1.RouteState
+	(*Route)(nil),                 // 6: workfort.pylon.v1.Route
+	(*Listener)(nil),              // 7: workfort.pylon.v1.Listener
+	(*ListenerCertificate)(nil),   // 8: workfort.pylon.v1.ListenerCertificate
+	(*ListenerBind)(nil),          // 9: workfort.pylon.v1.ListenerBind
+	(*ListenerMatch)(nil),         // 10: workfort.pylon.v1.ListenerMatch
+	(*Upstream)(nil),              // 11: workfort.pylon.v1.Upstream
+	(*StaticBundle)(nil),          // 12: workfort.pylon.v1.StaticBundle
+	(*ServiceEndpoint)(nil),       // 13: workfort.pylon.v1.ServiceEndpoint
+	(*Access)(nil),                // 14: workfort.pylon.v1.Access
+	(*RouteStatus)(nil),           // 15: workfort.pylon.v1.RouteStatus
+	(*CertificateStatus)(nil),     // 16: workfort.pylon.v1.CertificateStatus
+	(*CreateRouteRequest)(nil),    // 17: workfort.pylon.v1.CreateRouteRequest
+	(*CreateRouteResponse)(nil),   // 18: workfort.pylon.v1.CreateRouteResponse
+	(*GetRouteRequest)(nil),       // 19: workfort.pylon.v1.GetRouteRequest
+	(*GetRouteResponse)(nil),      // 20: workfort.pylon.v1.GetRouteResponse
+	(*ListRoutesRequest)(nil),     // 21: workfort.pylon.v1.ListRoutesRequest
+	(*ListRoutesResponse)(nil),    // 22: workfort.pylon.v1.ListRoutesResponse
+	(*UpdateRouteRequest)(nil),    // 23: workfort.pylon.v1.UpdateRouteRequest
+	(*UpdateRouteResponse)(nil),   // 24: workfort.pylon.v1.UpdateRouteResponse
+	(*DeleteRouteRequest)(nil),    // 25: workfort.pylon.v1.DeleteRouteRequest
+	(*DeleteRouteResponse)(nil),   // 26: workfort.pylon.v1.DeleteRouteResponse
+	(*RouteError)(nil),            // 27: workfort.pylon.v1.RouteError
+	(*timestamppb.Timestamp)(nil), // 28: google.protobuf.Timestamp
 }
 var file_workfort_pylon_v1_route_proto_depIdxs = []int32{
-	6,  // 0: workfort.pylon.v1.Route.listener:type_name -> workfort.pylon.v1.Listener
-	10, // 1: workfort.pylon.v1.Route.upstream:type_name -> workfort.pylon.v1.Upstream
-	13, // 2: workfort.pylon.v1.Route.access:type_name -> workfort.pylon.v1.Access
-	14, // 3: workfort.pylon.v1.Route.status:type_name -> workfort.pylon.v1.RouteStatus
-	27, // 4: workfort.pylon.v1.Route.created_at:type_name -> google.protobuf.Timestamp
-	27, // 5: workfort.pylon.v1.Route.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 6: workfort.pylon.v1.Listener.bind:type_name -> workfort.pylon.v1.ListenerBind
+	7,  // 0: workfort.pylon.v1.Route.listener:type_name -> workfort.pylon.v1.Listener
+	11, // 1: workfort.pylon.v1.Route.upstream:type_name -> workfort.pylon.v1.Upstream
+	14, // 2: workfort.pylon.v1.Route.access:type_name -> workfort.pylon.v1.Access
+	15, // 3: workfort.pylon.v1.Route.status:type_name -> workfort.pylon.v1.RouteStatus
+	28, // 4: workfort.pylon.v1.Route.created_at:type_name -> google.protobuf.Timestamp
+	28, // 5: workfort.pylon.v1.Route.updated_at:type_name -> google.protobuf.Timestamp
+	9,  // 6: workfort.pylon.v1.Listener.bind:type_name -> workfort.pylon.v1.ListenerBind
 	0,  // 7: workfort.pylon.v1.Listener.protocol:type_name -> workfort.pylon.v1.RouteProtocol
-	9,  // 8: workfort.pylon.v1.Listener.match:type_name -> workfort.pylon.v1.ListenerMatch
+	10, // 8: workfort.pylon.v1.Listener.match:type_name -> workfort.pylon.v1.ListenerMatch
 	2,  // 9: workfort.pylon.v1.Listener.tls_mode:type_name -> workfort.pylon.v1.TlsMode
-	7,  // 10: workfort.pylon.v1.Listener.certificate:type_name -> workfort.pylon.v1.ListenerCertificate
+	8,  // 10: workfort.pylon.v1.Listener.certificate:type_name -> workfort.pylon.v1.ListenerCertificate
 	1,  // 11: workfort.pylon.v1.ListenerBind.scope:type_name -> workfort.pylon.v1.BindScope
-	11, // 12: workfort.pylon.v1.Upstream.static_bundle:type_name -> workfort.pylon.v1.StaticBundle
-	12, // 13: workfort.pylon.v1.Upstream.service_endpoint:type_name -> workfort.pylon.v1.ServiceEndpoint
+	12, // 12: workfort.pylon.v1.Upstream.static_bundle:type_name -> workfort.pylon.v1.StaticBundle
+	13, // 13: workfort.pylon.v1.Upstream.service_endpoint:type_name -> workfort.pylon.v1.ServiceEndpoint
 	0,  // 14: workfort.pylon.v1.ServiceEndpoint.protocol:type_name -> workfort.pylon.v1.RouteProtocol
-	3,  // 15: workfort.pylon.v1.Access.mode:type_name -> workfort.pylon.v1.RouteAccessMode
-	4,  // 16: workfort.pylon.v1.RouteStatus.state:type_name -> workfort.pylon.v1.RouteState
-	15, // 17: workfort.pylon.v1.RouteStatus.certificate:type_name -> workfort.pylon.v1.CertificateStatus
-	27, // 18: workfort.pylon.v1.CertificateStatus.not_after:type_name -> google.protobuf.Timestamp
-	5,  // 19: workfort.pylon.v1.CreateRouteRequest.route:type_name -> workfort.pylon.v1.Route
-	5,  // 20: workfort.pylon.v1.CreateRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	5,  // 21: workfort.pylon.v1.GetRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	5,  // 22: workfort.pylon.v1.ListRoutesResponse.routes:type_name -> workfort.pylon.v1.Route
-	5,  // 23: workfort.pylon.v1.UpdateRouteRequest.route:type_name -> workfort.pylon.v1.Route
-	5,  // 24: workfort.pylon.v1.UpdateRouteResponse.route:type_name -> workfort.pylon.v1.Route
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	3,  // 15: workfort.pylon.v1.ServiceEndpoint.tls_ca_source:type_name -> workfort.pylon.v1.UpstreamCASource
+	4,  // 16: workfort.pylon.v1.Access.mode:type_name -> workfort.pylon.v1.RouteAccessMode
+	5,  // 17: workfort.pylon.v1.RouteStatus.state:type_name -> workfort.pylon.v1.RouteState
+	16, // 18: workfort.pylon.v1.RouteStatus.certificate:type_name -> workfort.pylon.v1.CertificateStatus
+	28, // 19: workfort.pylon.v1.CertificateStatus.not_after:type_name -> google.protobuf.Timestamp
+	6,  // 20: workfort.pylon.v1.CreateRouteRequest.route:type_name -> workfort.pylon.v1.Route
+	6,  // 21: workfort.pylon.v1.CreateRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	6,  // 22: workfort.pylon.v1.GetRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	6,  // 23: workfort.pylon.v1.ListRoutesResponse.routes:type_name -> workfort.pylon.v1.Route
+	6,  // 24: workfort.pylon.v1.UpdateRouteRequest.route:type_name -> workfort.pylon.v1.Route
+	6,  // 25: workfort.pylon.v1.UpdateRouteResponse.route:type_name -> workfort.pylon.v1.Route
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_route_proto_init() }
@@ -2033,7 +2138,7 @@ func file_workfort_pylon_v1_route_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_route_proto_rawDesc), len(file_workfort_pylon_v1_route_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
