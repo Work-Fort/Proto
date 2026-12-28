@@ -5793,6 +5793,45 @@ pub struct UpdateWorkflowTemplateRequest {
     #[prost(message, optional, tag="8")]
     pub ui_config: ::core::option::Option<::pbjson_types::Value>,
 }
+// How much Flow is used, as ranges only: no IDs, titles, names or exact counts.
+// Bodies are snake_case ProtoJSON.
+//
+//    GET /v1/usage/activity?window_start=&window_end=
+//      GetFlowUsageActivityRequest -> GetFlowUsageActivityResponse
+//
+// Read-only. The caller needs a Fort-wide right to read usage, which doesn't
+// include reading work items; everyone else gets 403. A caller that gets an
+// error treats the ranges as unknown, never as zero.
+
+/// GetFlowUsageActivityRequest travels in the query, with RFC 3339 times. The
+/// window is half-open: what happened at window_start counts, what happened at
+/// window_end doesn't. Both ends are required, and window_start must be before
+/// window_end; otherwise 400.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetFlowUsageActivityRequest {
+    #[prost(message, optional, tag="1")]
+    pub window_start: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="2")]
+    pub window_end: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// GetFlowUsageActivityResponse counts what happened in the window, whether a
+/// person, an agent or automation did it. The counts overlap, so there is no
+/// total: a rule that moves one item four times gives one item worked on and
+/// four step changes.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetFlowUsageActivityResponse {
+    /// Work items created. Missing: unknown.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", tag="1")]
+    pub flow_items_created: i32,
+    /// Distinct work items with at least one committed step change, gate decision,
+    /// or comment or review that isn't a system comment. Creating an item alone
+    /// doesn't count. Missing: unknown.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", tag="2")]
+    pub flow_items_worked_on: i32,
+    /// Committed step changes, each one counted. Missing: unknown.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", tag="3")]
+    pub flow_step_changes: i32,
+}
 // Workers of work items and the shares and drives they may use (source: Flow
 // internal/daemon/rest_workers.go, rest_worker_resources.go and
 // internal/workflow/worker_ops.go).

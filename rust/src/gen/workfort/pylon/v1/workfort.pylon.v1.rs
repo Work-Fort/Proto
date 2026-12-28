@@ -2953,6 +2953,218 @@ pub struct RoutePrivateAddresses {
     #[prost(string, repeated, tag="1")]
     pub addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+/// TelemetryReport is everything a Fort sends, and also the preview in the
+/// settings: Pylon writes both with the same serializer. It has no names,
+/// addresses, messages, titles or exact counts.
+///
+/// An optional field is left out when its value isn't available, for example
+/// because the service isn't connected, refuses the read or fails. Pylon never
+/// writes ZERO or UNSPECIFIED instead, and a reader never takes a missing field
+/// for zero.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TelemetryReport {
+    /// Version of this message's meaning. 1 for the fields here.
+    #[prost(uint32, tag="1")]
+    pub schema_version: u32,
+    /// Version of the consent text that covers this report.
+    #[prost(uint32, tag="2")]
+    pub consent_version: u32,
+    /// Random UUID (version 4, lowercase) made when an admin turned telemetry on;
+    /// it comes from nothing about the Fort. Empty only in the example that Pylon
+    /// shows while telemetry is off. It can end up in screenshots, so it proves
+    /// nothing about who asks.
+    #[prost(string, tag="3")]
+    pub install_id: ::prost::alloc::string::String,
+    /// ISO 8601 week of report_end in UTC, as "YYYY-Www" with the ISO year (for
+    /// example "2026-W53"). A receiver keeps one report for each install_id and
+    /// iso_week.
+    #[prost(string, tag="4")]
+    pub iso_week: ::prost::alloc::string::String,
+    /// Version of Pylon itself, not of the whole stack.
+    #[prost(string, tag="5")]
+    pub pylon_version: ::prost::alloc::string::String,
+    /// Version of the official WorkFort release bundle. Only set when that
+    /// bundle's build stamped it.
+    #[prost(string, optional, tag="6")]
+    pub bundle_version: ::core::option::Option<::prost::alloc::string::String>,
+    /// WorkFort services connected at report_end, sorted by number, without
+    /// duplicates. Connected doesn't mean used.
+    #[prost(enumeration="CanonicalService", repeated, tag="7")]
+    pub connected_services: ::prost::alloc::vec::Vec<i32>,
+    /// From Hive: GetHiveUsageSnapshotResponse.configured_agents.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", optional, tag="8")]
+    pub configured_agents: ::core::option::Option<i32>,
+    /// From Sharkfin: GetSharkfinUsageActivityResponse.chat_people_sending.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", optional, tag="9")]
+    pub chat_people_sending: ::core::option::Option<i32>,
+    /// From Sharkfin: GetSharkfinUsageActivityResponse.chat_agents_sending.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", optional, tag="10")]
+    pub chat_agents_sending: ::core::option::Option<i32>,
+    /// From Flow: GetFlowUsageActivityResponse.flow_items_created.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", optional, tag="11")]
+    pub flow_items_created: ::core::option::Option<i32>,
+    /// From Flow: GetFlowUsageActivityResponse.flow_items_worked_on.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", optional, tag="12")]
+    pub flow_items_worked_on: ::core::option::Option<i32>,
+    /// From Flow: GetFlowUsageActivityResponse.flow_step_changes.
+    #[prost(enumeration="super::super::common::v1::FlowActivityBucket", optional, tag="13")]
+    pub flow_step_changes: ::core::option::Option<i32>,
+}
+/// TelemetrySettings are the consent, what it leads to and what was last sent.
+/// ProtoJSON leaves out empty fields, so a missing enabled means off.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TelemetrySettings {
+    /// False until an admin turns telemetry on.
+    #[prost(bool, tag="1")]
+    pub enabled: bool,
+    /// Version of the consent text that an admin agreed to. Zero while off.
+    #[prost(uint32, tag="2")]
+    pub consent_version: u32,
+    /// When an admin agreed to consent_version. Unset while off.
+    #[prost(message, optional, tag="3")]
+    pub consented_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// While on: the report as Pylon would send it now. While off: an example with
+    /// made-up values and without install_id; see preview_is_example.
+    #[prost(message, optional, tag="4")]
+    pub preview: ::core::option::Option<TelemetryReport>,
+    /// True while telemetry is off: preview is an example and says nothing about
+    /// this Fort. Clients must label it as one.
+    #[prost(bool, tag="5")]
+    pub preview_is_example: bool,
+    /// When a report was last sent. Unset when none was sent since telemetry was
+    /// turned on.
+    #[prost(message, optional, tag="6")]
+    pub last_sent_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// That report, exactly as it was sent. Unset together with last_sent_at.
+    #[prost(message, optional, tag="7")]
+    pub last_sent_report: ::core::option::Option<TelemetryReport>,
+    /// Newest version of the consent text that this Pylon knows. Never zero. Above
+    /// consent_version while on: an admin may agree to the newer text; Pylon and
+    /// its clients don't ask for it.
+    #[prost(uint32, tag="8")]
+    pub available_consent_version: u32,
+}
+/// GetTelemetrySettingsRequest reads the settings. Operators only.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetTelemetrySettingsRequest {
+}
+/// GetTelemetrySettingsResponse is the current settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetTelemetrySettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<TelemetrySettings>,
+}
+/// PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
+/// Operators only. Pylon refuses an invalid request with 400 and changes
+/// nothing.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchTelemetrySettingsRequest {
+    /// True records the consent to consent_version, false withdraws it; see "Off"
+    /// at the top of this file. Repeating what is stored changes nothing.
+    #[prost(bool, optional, tag="1")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Version of the consent text that the admin saw. Required with enabled true,
+    /// refused otherwise. Must be TelemetrySettings.available_consent_version, or
+    /// the stored consent_version. Agreeing to a newer version while on keeps the
+    /// install ID and sets a new consented_at.
+    #[prost(uint32, optional, tag="2")]
+    pub consent_version: ::core::option::Option<u32>,
+}
+/// PatchTelemetrySettingsResponse is the stored settings.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchTelemetrySettingsResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<TelemetrySettings>,
+}
+// Usage telemetry of a Fort: off until an admin turns it on, then one
+// TelemetryReport a week. Bodies are snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//    GET   /api/admin/telemetry  GetTelemetrySettingsRequest
+//                                  -> GetTelemetrySettingsResponse
+//    PATCH /api/admin/telemetry  PatchTelemetrySettingsRequest
+//                                  -> PatchTelemetrySettingsResponse
+//
+// Errors are AdminError (admin_error.proto). Release and security notices are a
+// separate setting (update_notices.proto); neither turns the other on or off.
+//
+// Off
+// ---
+// While telemetry is off, Pylon collects nothing, asks no other service, has no
+// install ID and sends nothing. Turning it off deletes the install ID, the
+// consent and what was last sent, and cancels retries. It doesn't delete
+// reports that were already received. Turning it on again starts over with a
+// new install ID.
+//
+// Consent
+// -------
+// An admin agrees to one version of the consent text, which fixes what may be
+// sent. When a newer Pylon could send more, it keeps to the version that was
+// agreed to until an admin agrees to the newer one. Pylon checks the consent
+// again right before it sends.
+//
+// Activity
+// --------
+// The activity ranges cover the half-open UTC window
+// [max(consented_at, report_end - 7 days), report_end), the same one for every
+// service. report_end is when Pylon puts the report together. configured_agents
+// and connected_services are the state at that time.
+
+/// CanonicalService is a public WorkFort service. The list is closed, so a
+/// report can't carry the name of a custom or private service: Pylon leaves out
+/// a service that isn't here. Pylon isn't here either, because it sends the
+/// report. Receivers must know a new value before Pylon sends it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CanonicalService {
+    Unspecified = 0,
+    Adjutant = 1,
+    Allot = 2,
+    Armory = 3,
+    Combine = 4,
+    Factory = 5,
+    Flow = 6,
+    Hive = 7,
+    Nexus = 8,
+    Sharkfin = 9,
+}
+impl CanonicalService {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CANONICAL_SERVICE_UNSPECIFIED",
+            Self::Adjutant => "CANONICAL_SERVICE_ADJUTANT",
+            Self::Allot => "CANONICAL_SERVICE_ALLOT",
+            Self::Armory => "CANONICAL_SERVICE_ARMORY",
+            Self::Combine => "CANONICAL_SERVICE_COMBINE",
+            Self::Factory => "CANONICAL_SERVICE_FACTORY",
+            Self::Flow => "CANONICAL_SERVICE_FLOW",
+            Self::Hive => "CANONICAL_SERVICE_HIVE",
+            Self::Nexus => "CANONICAL_SERVICE_NEXUS",
+            Self::Sharkfin => "CANONICAL_SERVICE_SHARKFIN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CANONICAL_SERVICE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CANONICAL_SERVICE_ADJUTANT" => Some(Self::Adjutant),
+            "CANONICAL_SERVICE_ALLOT" => Some(Self::Allot),
+            "CANONICAL_SERVICE_ARMORY" => Some(Self::Armory),
+            "CANONICAL_SERVICE_COMBINE" => Some(Self::Combine),
+            "CANONICAL_SERVICE_FACTORY" => Some(Self::Factory),
+            "CANONICAL_SERVICE_FLOW" => Some(Self::Flow),
+            "CANONICAL_SERVICE_HIVE" => Some(Self::Hive),
+            "CANONICAL_SERVICE_NEXUS" => Some(Self::Nexus),
+            "CANONICAL_SERVICE_SHARKFIN" => Some(Self::Sharkfin),
+            _ => None,
+        }
+    }
+}
 /// ThemeUpdated is the `theme.updated` event.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ThemeUpdated {
@@ -2973,6 +3185,66 @@ pub struct ThemeUpdated {
     /// Schemaless escape hatch.
     #[prost(message, optional, tag="7")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
+}
+// Notices about new releases and security problems. Bodies are snake_case
+// ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//    GET   /api/admin/update-notices  GetUpdateNoticesRequest
+//                                       -> GetUpdateNoticesResponse
+//    PATCH /api/admin/update-notices  PatchUpdateNoticesRequest
+//                                       -> PatchUpdateNoticesResponse
+//
+// Errors are AdminError (admin_error.proto).
+//
+// This has nothing to do with usage telemetry (telemetry.proto): each has its
+// own switch, and neither needs or changes the other. A check for updates only
+// reads what is published. It never carries an install ID or usage.
+
+/// UpdateNoticeSettings are whether Pylon checks for updates, and what the last
+/// check found. ProtoJSON leaves out empty fields, so a missing
+/// update_notices_enabled means off.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateNoticeSettings {
+    /// False until an admin turns notices on. While false, Pylon doesn't check.
+    #[prost(bool, tag="1")]
+    pub update_notices_enabled: bool,
+    /// When Pylon last completed a check. Unset: never. Output only.
+    #[prost(message, optional, tag="2")]
+    pub last_checked_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Newest published version that the last check found, whether or not it is
+    /// newer than what runs. Unset: unknown. Output only.
+    #[prost(string, optional, tag="3")]
+    pub latest_available_version: ::core::option::Option<::prost::alloc::string::String>,
+    /// https URL of a published security advisory that affects this Fort's
+    /// version. Unset: the last check found none, or there was no check; see
+    /// last_checked_at. Output only.
+    #[prost(string, optional, tag="4")]
+    pub security_advisory_url: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// GetUpdateNoticesRequest reads the settings and status. Operators only.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetUpdateNoticesRequest {
+}
+/// GetUpdateNoticesResponse is the current settings and status.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetUpdateNoticesResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<UpdateNoticeSettings>,
+}
+/// PatchUpdateNoticesRequest changes only what it names. Operators only.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchUpdateNoticesRequest {
+    /// See UpdateNoticeSettings.update_notices_enabled. Absent: unchanged.
+    #[prost(bool, optional, tag="1")]
+    pub update_notices_enabled: ::core::option::Option<bool>,
+}
+/// PatchUpdateNoticesResponse is the stored settings and status.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PatchUpdateNoticesResponse {
+    #[prost(message, optional, tag="1")]
+    pub settings: ::core::option::Option<UpdateNoticeSettings>,
 }
 include!("workfort.pylon.v1.serde.rs");
 // @@protoc_insertion_point(module)

@@ -1,0 +1,74 @@
+import { fromJson, type DescMessage, type JsonValue } from "@bufbuild/protobuf";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import * as proto from "./index.js";
+
+/** Reads a sample without ignoring anything and checks that it is written back unchanged. */
+const sample = <D extends DescMessage>(schema: D, name: string) => {
+  const url = new URL(`../../samples/${name}.json`, import.meta.url);
+  const json = JSON.parse(readFileSync(url, "utf8")) as JsonValue;
+  const msg = fromJson(schema, json);
+  expect(proto.toWireJson(schema, msg), name).toEqual(json);
+  return msg;
+};
+
+describe("usage telemetry and update notices (public entry)", () => {
+  it("reads the producers' ranges", () => {
+    const hive = sample(proto.GetHiveUsageSnapshotResponseSchema, "hive/v1/get_hive_usage_snapshot_response");
+    expect(hive.configuredAgents).toBe(proto.SmallCountBucket.SIX_TO_TWENTY);
+    const chat = sample(
+      proto.GetSharkfinUsageActivityResponseSchema,
+      "sharkfin/v1/get_sharkfin_usage_activity_response",
+    );
+    expect(chat.chatAgentsSending).toBe(proto.SmallCountBucket.ZERO);
+    const flow = sample(proto.GetFlowUsageActivityResponseSchema, "flow/v1/get_flow_usage_activity_response");
+    expect(flow.flowStepChanges).toBe(proto.FlowActivityBucket.ONE_HUNDRED_ONE_PLUS);
+    sample(proto.GetSharkfinUsageActivityRequestSchema, "sharkfin/v1/get_sharkfin_usage_activity_request");
+    sample(proto.GetFlowUsageActivityRequestSchema, "flow/v1/get_flow_usage_activity_request");
+  });
+
+  it("tells unavailable from zero", () => {
+    const full = sample(proto.TelemetryReportSchema, "pylon/v1/telemetry_report");
+    expect(full.chatAgentsSending).toBe(proto.SmallCountBucket.ZERO);
+    expect(full.connectedServices).toEqual([
+      proto.CanonicalService.FLOW,
+      proto.CanonicalService.HIVE,
+      proto.CanonicalService.SHARKFIN,
+    ]);
+    const partial = sample(proto.TelemetryReportSchema, "pylon/v1/telemetry_report_unavailable");
+    expect([
+      partial.bundleVersion,
+      partial.configuredAgents,
+      partial.chatPeopleSending,
+      partial.chatAgentsSending,
+      partial.flowItemsCreated,
+      partial.flowItemsWorkedOn,
+      partial.flowStepChanges,
+    ]).toEqual(Array(7).fill(undefined));
+    expect(JSON.stringify(proto.toWireJson(proto.TelemetryReportSchema, partial))).not.toMatch(/ZERO|UNSPECIFIED|null/);
+  });
+
+  it("reads the telemetry settings", () => {
+    const off = sample(proto.GetTelemetrySettingsResponseSchema, "pylon/v1/get_telemetry_settings_response_off").settings!;
+    expect(off).toMatchObject({ enabled: false, previewIsExample: true, consentVersion: 0 });
+    expect(off.preview!.installId).toBe("");
+    expect(off.lastSentReport).toBeUndefined();
+    const sent = sample(proto.GetTelemetrySettingsResponseSchema, "pylon/v1/get_telemetry_settings_response_sent").settings!;
+    expect(sent.preview).toEqual(sample(proto.TelemetryReportSchema, "pylon/v1/telemetry_report"));
+    expect(sent.lastSentReport).toEqual(sample(proto.TelemetryReportSchema, "pylon/v1/telemetry_report_unavailable"));
+    const stop = sample(proto.PatchTelemetrySettingsRequestSchema, "pylon/v1/patch_telemetry_settings_request_off");
+    expect([stop.enabled, stop.consentVersion]).toEqual([false, undefined]);
+    sample(proto.PatchTelemetrySettingsRequestSchema, "pylon/v1/patch_telemetry_settings_request_on");
+    sample(proto.PatchTelemetrySettingsResponseSchema, "pylon/v1/patch_telemetry_settings_response_on");
+  });
+
+  it("reads the update notices", () => {
+    const off = sample(proto.GetUpdateNoticesResponseSchema, "pylon/v1/get_update_notices_response_off").settings!;
+    expect([off.updateNoticesEnabled, off.lastCheckedAt, off.latestAvailableVersion]).toEqual([false, undefined, undefined]);
+    const found = sample(proto.GetUpdateNoticesResponseSchema, "pylon/v1/get_update_notices_response_advisory").settings!;
+    expect([found.updateNoticesEnabled, found.latestAvailableVersion]).toEqual([true, "v1.0.1"]);
+    sample(proto.PatchUpdateNoticesRequestSchema, "pylon/v1/patch_update_notices_request");
+    sample(proto.PatchUpdateNoticesResponseSchema, "pylon/v1/patch_update_notices_response");
+  });
+});

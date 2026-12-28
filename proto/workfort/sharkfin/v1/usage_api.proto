@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/usage_bucket.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// How much Sharkfin is used, as ranges only: no IDs, names, channels, messages
+// or exact counts. Bodies are snake_case ProtoJSON.
+//
+//   GET /api/v1/usage/activity?window_start=&window_end=
+//     GetSharkfinUsageActivityRequest -> GetSharkfinUsageActivityResponse
+//
+// Read-only. The caller needs a Fort-wide right to read usage, which doesn't
+// include reading messages or listing accounts; everyone else gets 403. A
+// caller that gets an error treats the ranges as unknown, never as zero.
+
+// GetSharkfinUsageActivityRequest travels in the query, with RFC 3339 times.
+// The window is half-open: a message sent at window_start counts, one sent at
+// window_end doesn't. Both ends are required, and window_start must be before
+// window_end; otherwise 400.
+message GetSharkfinUsageActivityRequest {
+  google.protobuf.Timestamp window_start = 1;
+  google.protobuf.Timestamp window_end = 2;
+}
+
+// GetSharkfinUsageActivityResponse counts distinct accounts that sent at least
+// one message in the window, by type of account. Service accounts are in
+// neither range.
+message GetSharkfinUsageActivityResponse {
+  // People, also external ones. Missing: unknown.
+  workfort.common.v1.SmallCountBucket chat_people_sending = 1;
+  // Agents. Missing: unknown.
+  workfort.common.v1.SmallCountBucket chat_agents_sending = 2;
+}

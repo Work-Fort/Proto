@@ -201,6 +201,10 @@ exists here and at least one side still uses a hand-written struct.
 | Nexus → Pylon | VM lifecycle webhooks (`vm.created`, `vm.started`, `vm.stopped`, `vm.deleted`, `vm.moved`) | `VmEvent` with `VmEndpoint` (`nexus/v1/vm.proto`) | Defined; not sent yet |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
+| Pylon → Hive | configured agents as a range (`GET /v1/usage/snapshot`) | `GetHiveUsageSnapshotResponse` (`hive/v1/usage_api.proto`) | Defined; new here |
+| Pylon → Sharkfin | chat senders as ranges (`GET /api/v1/usage/activity`) | `GetSharkfinUsageActivityResponse` (`sharkfin/v1/usage_api.proto`) | Defined; new here |
+| Pylon → Flow | work item activity as ranges (`GET /v1/usage/activity`) | `GetFlowUsageActivityResponse` (`flow/v1/usage_api.proto`) | Defined; new here |
+| Pylon → telemetry receiver | weekly usage report, only after an admin's consent | `TelemetryReport` (`pylon/v1/telemetry.proto`) | Defined; new here |
 | Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
@@ -209,6 +213,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
+| Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
