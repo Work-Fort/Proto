@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Notices about new releases and security problems. Bodies are snake_case
+// ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//   GET   /api/admin/update-notices  GetUpdateNoticesRequest
+//                                      -> GetUpdateNoticesResponse
+//   PATCH /api/admin/update-notices  PatchUpdateNoticesRequest
+//                                      -> PatchUpdateNoticesResponse
+//
+// Errors are AdminError (admin_error.proto).
+//
+// This has nothing to do with usage telemetry (telemetry.proto): each has its
+// own switch, and neither needs or changes the other. A check for updates only
+// reads what is published. It never carries an install ID or usage.
+
+// UpdateNoticeSettings are whether Pylon checks for updates, and what the last
+// check found. ProtoJSON leaves out empty fields, so a missing
+// update_notices_enabled means off.
+message UpdateNoticeSettings {
+  // False until an admin turns notices on. While false, Pylon doesn't check.
+  bool update_notices_enabled = 1;
+  // When Pylon last completed a check. Unset: never. Output only.
+  google.protobuf.Timestamp last_checked_at = 2;
+  // Newest published version that the last check found, whether or not it is
+  // newer than what runs. Unset: unknown. Output only.
+  optional string latest_available_version = 3;
+  // https URL of a published security advisory that affects this Fort's
+  // version. Unset: the last check found none, or there was no check; see
+  // last_checked_at. Output only.
+  optional string security_advisory_url = 4;
+}
+
+// GetUpdateNoticesRequest reads the settings and status. Operators only.
+message GetUpdateNoticesRequest {}
+
+// GetUpdateNoticesResponse is the current settings and status.
+message GetUpdateNoticesResponse {
+  UpdateNoticeSettings settings = 1;
+}
+
+// PatchUpdateNoticesRequest changes only what it names. Operators only.
+message PatchUpdateNoticesRequest {
+  // See UpdateNoticeSettings.update_notices_enabled. Absent: unchanged.
+  optional bool update_notices_enabled = 1;
+}
+
+// PatchUpdateNoticesResponse is the stored settings and status.
+message PatchUpdateNoticesResponse {
+  UpdateNoticeSettings settings = 1;
+}

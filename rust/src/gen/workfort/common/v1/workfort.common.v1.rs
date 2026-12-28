@@ -1237,6 +1237,97 @@ pub struct ThemePayload {
     #[prost(message, optional, tag="3")]
     pub knobs: ::core::option::Option<::pbjson_types::Struct>,
 }
+// Ranges for usage counts. A service that is asked how much it is used answers
+// with one of these ranges and never with the count itself.
+//
+// UNSPECIFIED means unknown and is never written. Unknown isn't zero: whoever
+// can't get a count leaves the field out, and only a count of 0 is ZERO. The
+// limits of a value never change; a new range would need a new enum.
+
+/// SmallCountBucket is the range of a count of people or agents.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SmallCountBucket {
+    Unspecified = 0,
+    /// Exactly 0.
+    Zero = 1,
+    /// 1 to 5.
+    OneToFive = 2,
+    /// 6 to 20.
+    SixToTwenty = 3,
+    /// 21 or more.
+    TwentyOnePlus = 4,
+}
+impl SmallCountBucket {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SMALL_COUNT_BUCKET_UNSPECIFIED",
+            Self::Zero => "SMALL_COUNT_BUCKET_ZERO",
+            Self::OneToFive => "SMALL_COUNT_BUCKET_ONE_TO_FIVE",
+            Self::SixToTwenty => "SMALL_COUNT_BUCKET_SIX_TO_TWENTY",
+            Self::TwentyOnePlus => "SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SMALL_COUNT_BUCKET_UNSPECIFIED" => Some(Self::Unspecified),
+            "SMALL_COUNT_BUCKET_ZERO" => Some(Self::Zero),
+            "SMALL_COUNT_BUCKET_ONE_TO_FIVE" => Some(Self::OneToFive),
+            "SMALL_COUNT_BUCKET_SIX_TO_TWENTY" => Some(Self::SixToTwenty),
+            "SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS" => Some(Self::TwentyOnePlus),
+            _ => None,
+        }
+    }
+}
+/// FlowActivityBucket is the range of a count of work items or step changes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FlowActivityBucket {
+    Unspecified = 0,
+    /// Exactly 0.
+    Zero = 1,
+    /// 1 to 5.
+    OneToFive = 2,
+    /// 6 to 20.
+    SixToTwenty = 3,
+    /// 21 to 100.
+    TwentyOneToHundred = 4,
+    /// 101 or more.
+    OneHundredOnePlus = 5,
+}
+impl FlowActivityBucket {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FLOW_ACTIVITY_BUCKET_UNSPECIFIED",
+            Self::Zero => "FLOW_ACTIVITY_BUCKET_ZERO",
+            Self::OneToFive => "FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE",
+            Self::SixToTwenty => "FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY",
+            Self::TwentyOneToHundred => "FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED",
+            Self::OneHundredOnePlus => "FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FLOW_ACTIVITY_BUCKET_UNSPECIFIED" => Some(Self::Unspecified),
+            "FLOW_ACTIVITY_BUCKET_ZERO" => Some(Self::Zero),
+            "FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE" => Some(Self::OneToFive),
+            "FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY" => Some(Self::SixToTwenty),
+            "FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED" => Some(Self::TwentyOneToHundred),
+            "FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS" => Some(Self::OneHundredOnePlus),
+            _ => None,
+        }
+    }
+}
 /// WebhookEnvelope is the Standard Webhooks request body:
 ///
 ///    {"type": "...", "timestamp": "<RFC3339>", "data": {...}}

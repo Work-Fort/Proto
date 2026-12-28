@@ -1261,6 +1261,101 @@ impl<'de> serde::Deserialize<'de> for BrowserCheckState {
         deserializer.deserialize_any(GeneratedVisitor)
     }
 }
+impl serde::Serialize for CanonicalService {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CANONICAL_SERVICE_UNSPECIFIED",
+            Self::Adjutant => "CANONICAL_SERVICE_ADJUTANT",
+            Self::SupplyDepot => "CANONICAL_SERVICE_SUPPLY_DEPOT",
+            Self::Armory => "CANONICAL_SERVICE_ARMORY",
+            Self::Combine => "CANONICAL_SERVICE_COMBINE",
+            Self::Factory => "CANONICAL_SERVICE_FACTORY",
+            Self::Flow => "CANONICAL_SERVICE_FLOW",
+            Self::Hive => "CANONICAL_SERVICE_HIVE",
+            Self::Nexus => "CANONICAL_SERVICE_NEXUS",
+            Self::Sharkfin => "CANONICAL_SERVICE_SHARKFIN",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CanonicalService {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CANONICAL_SERVICE_UNSPECIFIED",
+            "CANONICAL_SERVICE_ADJUTANT",
+            "CANONICAL_SERVICE_SUPPLY_DEPOT",
+            "CANONICAL_SERVICE_ARMORY",
+            "CANONICAL_SERVICE_COMBINE",
+            "CANONICAL_SERVICE_FACTORY",
+            "CANONICAL_SERVICE_FLOW",
+            "CANONICAL_SERVICE_HIVE",
+            "CANONICAL_SERVICE_NEXUS",
+            "CANONICAL_SERVICE_SHARKFIN",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CanonicalService;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CANONICAL_SERVICE_UNSPECIFIED" => Ok(CanonicalService::Unspecified),
+                    "CANONICAL_SERVICE_ADJUTANT" => Ok(CanonicalService::Adjutant),
+                    "CANONICAL_SERVICE_SUPPLY_DEPOT" => Ok(CanonicalService::SupplyDepot),
+                    "CANONICAL_SERVICE_ARMORY" => Ok(CanonicalService::Armory),
+                    "CANONICAL_SERVICE_COMBINE" => Ok(CanonicalService::Combine),
+                    "CANONICAL_SERVICE_FACTORY" => Ok(CanonicalService::Factory),
+                    "CANONICAL_SERVICE_FLOW" => Ok(CanonicalService::Flow),
+                    "CANONICAL_SERVICE_HIVE" => Ok(CanonicalService::Hive),
+                    "CANONICAL_SERVICE_NEXUS" => Ok(CanonicalService::Nexus),
+                    "CANONICAL_SERVICE_SHARKFIN" => Ok(CanonicalService::Sharkfin),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CeremonyOrigin {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -6311,6 +6406,340 @@ impl<'de> serde::Deserialize<'de> for GetRouteResponse {
         deserializer.deserialize_struct("workfort.pylon.v1.GetRouteResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GetTelemetrySettingsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let len = 0;
+        let struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetTelemetrySettingsRequest", len)?;
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetTelemetrySettingsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                            Ok(GeneratedField::__SkipField__)
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetTelemetrySettingsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetTelemetrySettingsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetTelemetrySettingsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                while map_.next_key::<GeneratedField>()?.is_some() {
+                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                }
+                Ok(GetTelemetrySettingsRequest {
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetTelemetrySettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetTelemetrySettingsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetTelemetrySettingsResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetTelemetrySettingsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetTelemetrySettingsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetTelemetrySettingsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetTelemetrySettingsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetTelemetrySettingsResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetTelemetrySettingsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetUpdateNoticesRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let len = 0;
+        let struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetUpdateNoticesRequest", len)?;
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetUpdateNoticesRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                            Ok(GeneratedField::__SkipField__)
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetUpdateNoticesRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetUpdateNoticesRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetUpdateNoticesRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                while map_.next_key::<GeneratedField>()?.is_some() {
+                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                }
+                Ok(GetUpdateNoticesRequest {
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetUpdateNoticesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetUpdateNoticesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.GetUpdateNoticesResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetUpdateNoticesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetUpdateNoticesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.GetUpdateNoticesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetUpdateNoticesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetUpdateNoticesResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.GetUpdateNoticesResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for GrantHostSuffixRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -9607,6 +10036,407 @@ impl<'de> serde::Deserialize<'de> for PatchSettingsRequest {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.PatchSettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PatchTelemetrySettingsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.enabled.is_some() {
+            len += 1;
+        }
+        if self.consent_version.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchTelemetrySettingsRequest", len)?;
+        if let Some(v) = self.enabled.as_ref() {
+            struct_ser.serialize_field("enabled", v)?;
+        }
+        if let Some(v) = self.consent_version.as_ref() {
+            struct_ser.serialize_field("consent_version", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enabled",
+            "consent_version",
+            "consentVersion",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Enabled,
+            ConsentVersion,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "consentVersion" | "consent_version" => Ok(GeneratedField::ConsentVersion),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PatchTelemetrySettingsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.PatchTelemetrySettingsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PatchTelemetrySettingsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enabled__ = None;
+                let mut consent_version__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = map_.next_value()?;
+                        }
+                        GeneratedField::ConsentVersion => {
+                            if consent_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("consentVersion"));
+                            }
+                            consent_version__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PatchTelemetrySettingsRequest {
+                    enabled: enabled__,
+                    consent_version: consent_version__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.PatchTelemetrySettingsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PatchTelemetrySettingsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchTelemetrySettingsResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PatchTelemetrySettingsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PatchTelemetrySettingsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.PatchTelemetrySettingsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PatchTelemetrySettingsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PatchTelemetrySettingsResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.PatchTelemetrySettingsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PatchUpdateNoticesRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.update_notices_enabled.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchUpdateNoticesRequest", len)?;
+        if let Some(v) = self.update_notices_enabled.as_ref() {
+            struct_ser.serialize_field("update_notices_enabled", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "update_notices_enabled",
+            "updateNoticesEnabled",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            UpdateNoticesEnabled,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "updateNoticesEnabled" | "update_notices_enabled" => Ok(GeneratedField::UpdateNoticesEnabled),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PatchUpdateNoticesRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.PatchUpdateNoticesRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PatchUpdateNoticesRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut update_notices_enabled__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::UpdateNoticesEnabled => {
+                            if update_notices_enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updateNoticesEnabled"));
+                            }
+                            update_notices_enabled__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PatchUpdateNoticesRequest {
+                    update_notices_enabled: update_notices_enabled__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.PatchUpdateNoticesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PatchUpdateNoticesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.settings.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.PatchUpdateNoticesResponse", len)?;
+        if let Some(v) = self.settings.as_ref() {
+            struct_ser.serialize_field("settings", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PatchUpdateNoticesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "settings",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Settings,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "settings" => Ok(GeneratedField::Settings),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PatchUpdateNoticesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.PatchUpdateNoticesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PatchUpdateNoticesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut settings__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Settings => {
+                            if settings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("settings"));
+                            }
+                            settings__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(PatchUpdateNoticesResponse {
+                    settings: settings__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.PatchUpdateNoticesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PolicyGrant {
@@ -14531,6 +15361,562 @@ impl<'de> serde::Deserialize<'de> for StaticBundle {
         deserializer.deserialize_struct("workfort.pylon.v1.StaticBundle", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for TelemetryReport {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.schema_version != 0 {
+            len += 1;
+        }
+        if self.consent_version != 0 {
+            len += 1;
+        }
+        if !self.install_id.is_empty() {
+            len += 1;
+        }
+        if !self.iso_week.is_empty() {
+            len += 1;
+        }
+        if !self.pylon_version.is_empty() {
+            len += 1;
+        }
+        if self.bundle_version.is_some() {
+            len += 1;
+        }
+        if !self.connected_services.is_empty() {
+            len += 1;
+        }
+        if self.configured_agents.is_some() {
+            len += 1;
+        }
+        if self.chat_people_sending.is_some() {
+            len += 1;
+        }
+        if self.chat_agents_sending.is_some() {
+            len += 1;
+        }
+        if self.flow_items_created.is_some() {
+            len += 1;
+        }
+        if self.flow_items_worked_on.is_some() {
+            len += 1;
+        }
+        if self.flow_step_changes.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.TelemetryReport", len)?;
+        if self.schema_version != 0 {
+            struct_ser.serialize_field("schema_version", &self.schema_version)?;
+        }
+        if self.consent_version != 0 {
+            struct_ser.serialize_field("consent_version", &self.consent_version)?;
+        }
+        if !self.install_id.is_empty() {
+            struct_ser.serialize_field("install_id", &self.install_id)?;
+        }
+        if !self.iso_week.is_empty() {
+            struct_ser.serialize_field("iso_week", &self.iso_week)?;
+        }
+        if !self.pylon_version.is_empty() {
+            struct_ser.serialize_field("pylon_version", &self.pylon_version)?;
+        }
+        if let Some(v) = self.bundle_version.as_ref() {
+            struct_ser.serialize_field("bundle_version", v)?;
+        }
+        if !self.connected_services.is_empty() {
+            let v = self.connected_services.iter().cloned().map(|v| {
+                CanonicalService::try_from(v)
+                    .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", v)))
+                }).collect::<std::result::Result<Vec<_>, _>>()?;
+            struct_ser.serialize_field("connected_services", &v)?;
+        }
+        if let Some(v) = self.configured_agents.as_ref() {
+            let v = super::super::common::v1::SmallCountBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("configured_agents", &v)?;
+        }
+        if let Some(v) = self.chat_people_sending.as_ref() {
+            let v = super::super::common::v1::SmallCountBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("chat_people_sending", &v)?;
+        }
+        if let Some(v) = self.chat_agents_sending.as_ref() {
+            let v = super::super::common::v1::SmallCountBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("chat_agents_sending", &v)?;
+        }
+        if let Some(v) = self.flow_items_created.as_ref() {
+            let v = super::super::common::v1::FlowActivityBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("flow_items_created", &v)?;
+        }
+        if let Some(v) = self.flow_items_worked_on.as_ref() {
+            let v = super::super::common::v1::FlowActivityBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("flow_items_worked_on", &v)?;
+        }
+        if let Some(v) = self.flow_step_changes.as_ref() {
+            let v = super::super::common::v1::FlowActivityBucket::try_from(*v)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", *v)))?;
+            struct_ser.serialize_field("flow_step_changes", &v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for TelemetryReport {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "schema_version",
+            "schemaVersion",
+            "consent_version",
+            "consentVersion",
+            "install_id",
+            "installId",
+            "iso_week",
+            "isoWeek",
+            "pylon_version",
+            "pylonVersion",
+            "bundle_version",
+            "bundleVersion",
+            "connected_services",
+            "connectedServices",
+            "configured_agents",
+            "configuredAgents",
+            "chat_people_sending",
+            "chatPeopleSending",
+            "chat_agents_sending",
+            "chatAgentsSending",
+            "flow_items_created",
+            "flowItemsCreated",
+            "flow_items_worked_on",
+            "flowItemsWorkedOn",
+            "flow_step_changes",
+            "flowStepChanges",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            SchemaVersion,
+            ConsentVersion,
+            InstallId,
+            IsoWeek,
+            PylonVersion,
+            BundleVersion,
+            ConnectedServices,
+            ConfiguredAgents,
+            ChatPeopleSending,
+            ChatAgentsSending,
+            FlowItemsCreated,
+            FlowItemsWorkedOn,
+            FlowStepChanges,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "schemaVersion" | "schema_version" => Ok(GeneratedField::SchemaVersion),
+                            "consentVersion" | "consent_version" => Ok(GeneratedField::ConsentVersion),
+                            "installId" | "install_id" => Ok(GeneratedField::InstallId),
+                            "isoWeek" | "iso_week" => Ok(GeneratedField::IsoWeek),
+                            "pylonVersion" | "pylon_version" => Ok(GeneratedField::PylonVersion),
+                            "bundleVersion" | "bundle_version" => Ok(GeneratedField::BundleVersion),
+                            "connectedServices" | "connected_services" => Ok(GeneratedField::ConnectedServices),
+                            "configuredAgents" | "configured_agents" => Ok(GeneratedField::ConfiguredAgents),
+                            "chatPeopleSending" | "chat_people_sending" => Ok(GeneratedField::ChatPeopleSending),
+                            "chatAgentsSending" | "chat_agents_sending" => Ok(GeneratedField::ChatAgentsSending),
+                            "flowItemsCreated" | "flow_items_created" => Ok(GeneratedField::FlowItemsCreated),
+                            "flowItemsWorkedOn" | "flow_items_worked_on" => Ok(GeneratedField::FlowItemsWorkedOn),
+                            "flowStepChanges" | "flow_step_changes" => Ok(GeneratedField::FlowStepChanges),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = TelemetryReport;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.TelemetryReport")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<TelemetryReport, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut schema_version__ = None;
+                let mut consent_version__ = None;
+                let mut install_id__ = None;
+                let mut iso_week__ = None;
+                let mut pylon_version__ = None;
+                let mut bundle_version__ = None;
+                let mut connected_services__ = None;
+                let mut configured_agents__ = None;
+                let mut chat_people_sending__ = None;
+                let mut chat_agents_sending__ = None;
+                let mut flow_items_created__ = None;
+                let mut flow_items_worked_on__ = None;
+                let mut flow_step_changes__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::SchemaVersion => {
+                            if schema_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("schemaVersion"));
+                            }
+                            schema_version__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::ConsentVersion => {
+                            if consent_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("consentVersion"));
+                            }
+                            consent_version__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::InstallId => {
+                            if install_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("installId"));
+                            }
+                            install_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::IsoWeek => {
+                            if iso_week__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("isoWeek"));
+                            }
+                            iso_week__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PylonVersion => {
+                            if pylon_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pylonVersion"));
+                            }
+                            pylon_version__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BundleVersion => {
+                            if bundle_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bundleVersion"));
+                            }
+                            bundle_version__ = map_.next_value()?;
+                        }
+                        GeneratedField::ConnectedServices => {
+                            if connected_services__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("connectedServices"));
+                            }
+                            connected_services__ = Some(map_.next_value::<Vec<CanonicalService>>()?.into_iter().map(|x| x as i32).collect());
+                        }
+                        GeneratedField::ConfiguredAgents => {
+                            if configured_agents__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("configuredAgents"));
+                            }
+                            configured_agents__ = map_.next_value::<::std::option::Option<super::super::common::v1::SmallCountBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::ChatPeopleSending => {
+                            if chat_people_sending__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chatPeopleSending"));
+                            }
+                            chat_people_sending__ = map_.next_value::<::std::option::Option<super::super::common::v1::SmallCountBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::ChatAgentsSending => {
+                            if chat_agents_sending__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chatAgentsSending"));
+                            }
+                            chat_agents_sending__ = map_.next_value::<::std::option::Option<super::super::common::v1::SmallCountBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::FlowItemsCreated => {
+                            if flow_items_created__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("flowItemsCreated"));
+                            }
+                            flow_items_created__ = map_.next_value::<::std::option::Option<super::super::common::v1::FlowActivityBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::FlowItemsWorkedOn => {
+                            if flow_items_worked_on__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("flowItemsWorkedOn"));
+                            }
+                            flow_items_worked_on__ = map_.next_value::<::std::option::Option<super::super::common::v1::FlowActivityBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::FlowStepChanges => {
+                            if flow_step_changes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("flowStepChanges"));
+                            }
+                            flow_step_changes__ = map_.next_value::<::std::option::Option<super::super::common::v1::FlowActivityBucket>>()?.map(|x| x as i32);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(TelemetryReport {
+                    schema_version: schema_version__.unwrap_or_default(),
+                    consent_version: consent_version__.unwrap_or_default(),
+                    install_id: install_id__.unwrap_or_default(),
+                    iso_week: iso_week__.unwrap_or_default(),
+                    pylon_version: pylon_version__.unwrap_or_default(),
+                    bundle_version: bundle_version__,
+                    connected_services: connected_services__.unwrap_or_default(),
+                    configured_agents: configured_agents__,
+                    chat_people_sending: chat_people_sending__,
+                    chat_agents_sending: chat_agents_sending__,
+                    flow_items_created: flow_items_created__,
+                    flow_items_worked_on: flow_items_worked_on__,
+                    flow_step_changes: flow_step_changes__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.TelemetryReport", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for TelemetrySettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.enabled {
+            len += 1;
+        }
+        if self.consent_version != 0 {
+            len += 1;
+        }
+        if self.consented_at.is_some() {
+            len += 1;
+        }
+        if self.preview.is_some() {
+            len += 1;
+        }
+        if self.preview_is_example {
+            len += 1;
+        }
+        if self.last_sent_at.is_some() {
+            len += 1;
+        }
+        if self.last_sent_report.is_some() {
+            len += 1;
+        }
+        if self.available_consent_version != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.TelemetrySettings", len)?;
+        if self.enabled {
+            struct_ser.serialize_field("enabled", &self.enabled)?;
+        }
+        if self.consent_version != 0 {
+            struct_ser.serialize_field("consent_version", &self.consent_version)?;
+        }
+        if let Some(v) = self.consented_at.as_ref() {
+            struct_ser.serialize_field("consented_at", v)?;
+        }
+        if let Some(v) = self.preview.as_ref() {
+            struct_ser.serialize_field("preview", v)?;
+        }
+        if self.preview_is_example {
+            struct_ser.serialize_field("preview_is_example", &self.preview_is_example)?;
+        }
+        if let Some(v) = self.last_sent_at.as_ref() {
+            struct_ser.serialize_field("last_sent_at", v)?;
+        }
+        if let Some(v) = self.last_sent_report.as_ref() {
+            struct_ser.serialize_field("last_sent_report", v)?;
+        }
+        if self.available_consent_version != 0 {
+            struct_ser.serialize_field("available_consent_version", &self.available_consent_version)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for TelemetrySettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enabled",
+            "consent_version",
+            "consentVersion",
+            "consented_at",
+            "consentedAt",
+            "preview",
+            "preview_is_example",
+            "previewIsExample",
+            "last_sent_at",
+            "lastSentAt",
+            "last_sent_report",
+            "lastSentReport",
+            "available_consent_version",
+            "availableConsentVersion",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Enabled,
+            ConsentVersion,
+            ConsentedAt,
+            Preview,
+            PreviewIsExample,
+            LastSentAt,
+            LastSentReport,
+            AvailableConsentVersion,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enabled" => Ok(GeneratedField::Enabled),
+                            "consentVersion" | "consent_version" => Ok(GeneratedField::ConsentVersion),
+                            "consentedAt" | "consented_at" => Ok(GeneratedField::ConsentedAt),
+                            "preview" => Ok(GeneratedField::Preview),
+                            "previewIsExample" | "preview_is_example" => Ok(GeneratedField::PreviewIsExample),
+                            "lastSentAt" | "last_sent_at" => Ok(GeneratedField::LastSentAt),
+                            "lastSentReport" | "last_sent_report" => Ok(GeneratedField::LastSentReport),
+                            "availableConsentVersion" | "available_consent_version" => Ok(GeneratedField::AvailableConsentVersion),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = TelemetrySettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.TelemetrySettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<TelemetrySettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enabled__ = None;
+                let mut consent_version__ = None;
+                let mut consented_at__ = None;
+                let mut preview__ = None;
+                let mut preview_is_example__ = None;
+                let mut last_sent_at__ = None;
+                let mut last_sent_report__ = None;
+                let mut available_consent_version__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Enabled => {
+                            if enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enabled"));
+                            }
+                            enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ConsentVersion => {
+                            if consent_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("consentVersion"));
+                            }
+                            consent_version__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::ConsentedAt => {
+                            if consented_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("consentedAt"));
+                            }
+                            consented_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::Preview => {
+                            if preview__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preview"));
+                            }
+                            preview__ = map_.next_value()?;
+                        }
+                        GeneratedField::PreviewIsExample => {
+                            if preview_is_example__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("previewIsExample"));
+                            }
+                            preview_is_example__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LastSentAt => {
+                            if last_sent_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastSentAt"));
+                            }
+                            last_sent_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::LastSentReport => {
+                            if last_sent_report__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastSentReport"));
+                            }
+                            last_sent_report__ = map_.next_value()?;
+                        }
+                        GeneratedField::AvailableConsentVersion => {
+                            if available_consent_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("availableConsentVersion"));
+                            }
+                            available_consent_version__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(TelemetrySettings {
+                    enabled: enabled__.unwrap_or_default(),
+                    consent_version: consent_version__.unwrap_or_default(),
+                    consented_at: consented_at__,
+                    preview: preview__,
+                    preview_is_example: preview_is_example__.unwrap_or_default(),
+                    last_sent_at: last_sent_at__,
+                    last_sent_report: last_sent_report__,
+                    available_consent_version: available_consent_version__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.TelemetrySettings", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ThemeUpdated {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -15833,6 +17219,156 @@ impl<'de> serde::Deserialize<'de> for UpdateNetworkPolicyResponse {
             }
         }
         deserializer.deserialize_struct("workfort.pylon.v1.UpdateNetworkPolicyResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpdateNoticeSettings {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.update_notices_enabled {
+            len += 1;
+        }
+        if self.last_checked_at.is_some() {
+            len += 1;
+        }
+        if self.latest_available_version.is_some() {
+            len += 1;
+        }
+        if self.security_advisory_url.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.UpdateNoticeSettings", len)?;
+        if self.update_notices_enabled {
+            struct_ser.serialize_field("update_notices_enabled", &self.update_notices_enabled)?;
+        }
+        if let Some(v) = self.last_checked_at.as_ref() {
+            struct_ser.serialize_field("last_checked_at", v)?;
+        }
+        if let Some(v) = self.latest_available_version.as_ref() {
+            struct_ser.serialize_field("latest_available_version", v)?;
+        }
+        if let Some(v) = self.security_advisory_url.as_ref() {
+            struct_ser.serialize_field("security_advisory_url", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpdateNoticeSettings {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "update_notices_enabled",
+            "updateNoticesEnabled",
+            "last_checked_at",
+            "lastCheckedAt",
+            "latest_available_version",
+            "latestAvailableVersion",
+            "security_advisory_url",
+            "securityAdvisoryUrl",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            UpdateNoticesEnabled,
+            LastCheckedAt,
+            LatestAvailableVersion,
+            SecurityAdvisoryUrl,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "updateNoticesEnabled" | "update_notices_enabled" => Ok(GeneratedField::UpdateNoticesEnabled),
+                            "lastCheckedAt" | "last_checked_at" => Ok(GeneratedField::LastCheckedAt),
+                            "latestAvailableVersion" | "latest_available_version" => Ok(GeneratedField::LatestAvailableVersion),
+                            "securityAdvisoryUrl" | "security_advisory_url" => Ok(GeneratedField::SecurityAdvisoryUrl),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpdateNoticeSettings;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.pylon.v1.UpdateNoticeSettings")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<UpdateNoticeSettings, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut update_notices_enabled__ = None;
+                let mut last_checked_at__ = None;
+                let mut latest_available_version__ = None;
+                let mut security_advisory_url__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::UpdateNoticesEnabled => {
+                            if update_notices_enabled__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("updateNoticesEnabled"));
+                            }
+                            update_notices_enabled__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LastCheckedAt => {
+                            if last_checked_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lastCheckedAt"));
+                            }
+                            last_checked_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::LatestAvailableVersion => {
+                            if latest_available_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("latestAvailableVersion"));
+                            }
+                            latest_available_version__ = map_.next_value()?;
+                        }
+                        GeneratedField::SecurityAdvisoryUrl => {
+                            if security_advisory_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("securityAdvisoryUrl"));
+                            }
+                            security_advisory_url__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(UpdateNoticeSettings {
+                    update_notices_enabled: update_notices_enabled__.unwrap_or_default(),
+                    last_checked_at: last_checked_at__,
+                    latest_available_version: latest_available_version__,
+                    security_advisory_url: security_advisory_url__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.pylon.v1.UpdateNoticeSettings", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UpdateRouteRequest {

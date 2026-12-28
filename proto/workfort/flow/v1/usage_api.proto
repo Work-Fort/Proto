@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/usage_bucket.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// How much Flow is used, as ranges only: no IDs, titles, names or exact counts.
+// Bodies are snake_case ProtoJSON.
+//
+//   GET /v1/usage/activity?window_start=&window_end=
+//     GetFlowUsageActivityRequest -> GetFlowUsageActivityResponse
+//
+// Read-only. The caller needs a Fort-wide right to read usage, which doesn't
+// include reading work items; everyone else gets 403. A caller that gets an
+// error treats the ranges as unknown, never as zero.
+
+// GetFlowUsageActivityRequest travels in the query, with RFC 3339 times. The
+// window is half-open: what happened at window_start counts, what happened at
+// window_end doesn't. Both ends are required, and window_start must be before
+// window_end; otherwise 400.
+message GetFlowUsageActivityRequest {
+  google.protobuf.Timestamp window_start = 1;
+  google.protobuf.Timestamp window_end = 2;
+}
+
+// GetFlowUsageActivityResponse counts what happened in the window, whether a
+// person, an agent or automation did it. The counts overlap, so there is no
+// total: a rule that moves one item four times gives one item worked on and
+// four step changes.
+message GetFlowUsageActivityResponse {
+  // Work items created. Missing: unknown.
+  workfort.common.v1.FlowActivityBucket flow_items_created = 1;
+  // Distinct work items with at least one committed step change, gate decision,
+  // or comment or review that isn't a system comment. Creating an item alone
+  // doesn't count. Missing: unknown.
+  workfort.common.v1.FlowActivityBucket flow_items_worked_on = 2;
+  // Committed step changes, each one counted. Missing: unknown.
+  workfort.common.v1.FlowActivityBucket flow_step_changes = 3;
+}

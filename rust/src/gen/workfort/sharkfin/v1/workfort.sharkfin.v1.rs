@@ -4185,6 +4185,39 @@ pub struct PresenceMessageNotice {
     #[prost(int64, tag="4")]
     pub message_id: i64,
 }
+// How much Sharkfin is used, as ranges only: no IDs, names, channels, messages
+// or exact counts. Bodies are snake_case ProtoJSON.
+//
+//    GET /api/v1/usage/activity?window_start=&window_end=
+//      GetSharkfinUsageActivityRequest -> GetSharkfinUsageActivityResponse
+//
+// Read-only. The caller needs a Fort-wide right to read usage, which doesn't
+// include reading messages or listing accounts; everyone else gets 403. A
+// caller that gets an error treats the ranges as unknown, never as zero.
+
+/// GetSharkfinUsageActivityRequest travels in the query, with RFC 3339 times.
+/// The window is half-open: a message sent at window_start counts, one sent at
+/// window_end doesn't. Both ends are required, and window_start must be before
+/// window_end; otherwise 400.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSharkfinUsageActivityRequest {
+    #[prost(message, optional, tag="1")]
+    pub window_start: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="2")]
+    pub window_end: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// GetSharkfinUsageActivityResponse counts distinct accounts that sent at least
+/// one message in the window, by type of account. Service accounts are in
+/// neither range.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSharkfinUsageActivityResponse {
+    /// People, also external ones. Missing: unknown.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", tag="1")]
+    pub chat_people_sending: i32,
+    /// Agents. Missing: unknown.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", tag="2")]
+    pub chat_agents_sending: i32,
+}
 /// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
 /// server-sent events of GET /api/v1/wake/events (source: Sharkfin
 /// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.

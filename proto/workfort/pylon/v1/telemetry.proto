@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/usage_bucket.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Usage telemetry of a Fort: off until an admin turns it on, then one
+// TelemetryReport a week. Bodies are snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; operators only):
+//
+//   GET   /api/admin/telemetry  GetTelemetrySettingsRequest
+//                                 -> GetTelemetrySettingsResponse
+//   PATCH /api/admin/telemetry  PatchTelemetrySettingsRequest
+//                                 -> PatchTelemetrySettingsResponse
+//
+// Errors are AdminError (admin_error.proto). Release and security notices are a
+// separate setting (update_notices.proto); neither turns the other on or off.
+//
+// Off
+// ---
+// While telemetry is off, Pylon collects nothing, asks no other service, has no
+// install ID and sends nothing. Turning it off deletes the install ID, the
+// consent and what was last sent, and cancels retries. It doesn't delete
+// reports that were already received. Turning it on again starts over with a
+// new install ID.
+//
+// Consent
+// -------
+// An admin agrees to one version of the consent text, which fixes what may be
+// sent. When a newer Pylon could send more, it keeps to the version that was
+// agreed to until an admin agrees to the newer one. Pylon checks the consent
+// again right before it sends.
+//
+// Agreeing to a newer version while telemetry is on keeps the install ID, sets
+// a new consented_at, which restarts the activity window, and discards reports
+// that are still queued under the older version.
+//
+// Activity
+// --------
+// The activity ranges cover the half-open UTC window
+// [max(consented_at, report_end - 7 days), report_end), the same one for every
+// service. report_end is when Pylon puts the report together. configured_agents
+// and connected_services are the state at that time.
+//
+// Receivers
+// ---------
+// A receiver refuses a report unless all of this holds:
+//
+//   - Keys are the exact snake_case names of TelemetryReport, each at most
+//     once. Unknown keys and null are refused.
+//   - Enums are written as names that the receiver knows, never as numbers and
+//     never as UNSPECIFIED.
+//   - connected_services is sorted by enum number, without duplicates.
+//   - pylon_version, and bundle_version if present, are release versions such as
+//     "v1.2.3" or "v1.2.3-rc.1": 1 to 64 ASCII letters, digits, "." and "-". No
+//     build metadata ("+..."), path or hostname.
+//
+// A missing optional field is valid and means unavailable, not ZERO.
+
+// CanonicalService is a public WorkFort service. The list is closed, so a
+// report can't carry the name of a custom or private service: Pylon leaves out
+// a service that isn't here. Pylon isn't here either, because it sends the
+// report. Receivers must know a new value before Pylon sends it.
+enum CanonicalService {
+  CANONICAL_SERVICE_UNSPECIFIED = 0;
+  CANONICAL_SERVICE_ADJUTANT = 1;
+  CANONICAL_SERVICE_SUPPLY_DEPOT = 2;
+  CANONICAL_SERVICE_ARMORY = 3;
+  CANONICAL_SERVICE_COMBINE = 4;
+  CANONICAL_SERVICE_FACTORY = 5;
+  CANONICAL_SERVICE_FLOW = 6;
+  CANONICAL_SERVICE_HIVE = 7;
+  CANONICAL_SERVICE_NEXUS = 8;
+  CANONICAL_SERVICE_SHARKFIN = 9;
+}
+
+// TelemetryReport is everything a Fort sends, and also the preview in the
+// settings: Pylon writes both with the same serializer. It has no names,
+// addresses, messages, titles or exact counts.
+//
+// An optional field is left out when its value isn't available, for example
+// because the service isn't connected, refuses the read or fails. Pylon never
+// writes ZERO or UNSPECIFIED instead, and a reader never takes a missing field
+// for zero. The optional enums must be unset, not set to UNSPECIFIED: a set
+// optional field is written even when its value is 0. So a producer's
+// UNSPECIFIED isn't copied into the report.
+message TelemetryReport {
+  // Version of this message's meaning. 1 for the fields here.
+  uint32 schema_version = 1;
+  // Version of the consent text that covers this report.
+  uint32 consent_version = 2;
+  // Random UUID (version 4, lowercase) made when an admin turned telemetry on;
+  // it comes from nothing about the Fort. Empty only in the example that Pylon
+  // shows while telemetry is off. It can end up in screenshots, so it proves
+  // nothing about who asks.
+  string install_id = 3;
+  // ISO 8601 week of report_end in UTC, as "YYYY-Www" with the ISO year (for
+  // example "2026-W53"). A receiver keeps one report for each install_id and
+  // iso_week.
+  string iso_week = 4;
+  // Version of Pylon itself, not of the whole stack.
+  string pylon_version = 5;
+  // Version of the official WorkFort release bundle. Only set when that
+  // bundle's build stamped it.
+  optional string bundle_version = 6;
+  // WorkFort services connected at report_end, sorted by number, without
+  // duplicates. Connected doesn't mean used.
+  repeated CanonicalService connected_services = 7;
+  // From Hive: GetHiveUsageSnapshotResponse.configured_agents.
+  optional workfort.common.v1.SmallCountBucket configured_agents = 8;
+  // From Sharkfin: GetSharkfinUsageActivityResponse.chat_people_sending.
+  optional workfort.common.v1.SmallCountBucket chat_people_sending = 9;
+  // From Sharkfin: GetSharkfinUsageActivityResponse.chat_agents_sending.
+  optional workfort.common.v1.SmallCountBucket chat_agents_sending = 10;
+  // From Flow: GetFlowUsageActivityResponse.flow_items_created.
+  optional workfort.common.v1.FlowActivityBucket flow_items_created = 11;
+  // From Flow: GetFlowUsageActivityResponse.flow_items_worked_on.
+  optional workfort.common.v1.FlowActivityBucket flow_items_worked_on = 12;
+  // From Flow: GetFlowUsageActivityResponse.flow_step_changes.
+  optional workfort.common.v1.FlowActivityBucket flow_step_changes = 13;
+}
+
+// TelemetrySettings are the consent, what it leads to and what was last sent.
+// ProtoJSON leaves out empty fields, so a missing enabled means off.
+message TelemetrySettings {
+  // False until an admin turns telemetry on.
+  bool enabled = 1;
+  // Version of the consent text that an admin agreed to. Zero while off.
+  uint32 consent_version = 2;
+  // When an admin agreed to consent_version. Unset while off.
+  google.protobuf.Timestamp consented_at = 3;
+  // While on: the report as Pylon would send it now. While off: an example with
+  // made-up values and without install_id; see preview_is_example.
+  TelemetryReport preview = 4;
+  // True while telemetry is off: preview is an example and says nothing about
+  // this Fort. Clients must label it as one.
+  bool preview_is_example = 5;
+  // When a report was last sent. Unset when none was sent since telemetry was
+  // turned on.
+  google.protobuf.Timestamp last_sent_at = 6;
+  // That report, exactly as it was sent. Unset together with last_sent_at.
+  TelemetryReport last_sent_report = 7;
+  // Newest version of the consent text that this Pylon knows. Never zero. Above
+  // consent_version while on: an admin may agree to the newer text; Pylon and
+  // its clients don't ask for it.
+  uint32 available_consent_version = 8;
+}
+
+// GetTelemetrySettingsRequest reads the settings. Operators only.
+message GetTelemetrySettingsRequest {}
+
+// GetTelemetrySettingsResponse is the current settings.
+message GetTelemetrySettingsResponse {
+  TelemetrySettings settings = 1;
+}
+
+// PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
+// Operators only. Pylon refuses an invalid request with 400 and changes
+// nothing.
+message PatchTelemetrySettingsRequest {
+  // True records the consent to consent_version, false withdraws it; see "Off"
+  // at the top of this file. Repeating what is stored changes nothing.
+  optional bool enabled = 1;
+  // Version of the consent text that the admin saw. Required with enabled true,
+  // refused otherwise. Always positive: 0 is refused, also while telemetry is
+  // off and the stored version is 0.
+  //
+  // While off, only TelemetrySettings.available_consent_version turns telemetry
+  // on. While on, that version agrees to the newer text (see "Consent" at the
+  // top of this file), and the stored consent_version changes nothing. Any other
+  // version is refused. contract-tests/telemetry_consent.json has the cases.
+  optional uint32 consent_version = 2;
+}
+
+// PatchTelemetrySettingsResponse is the stored settings.
+message PatchTelemetrySettingsResponse {
+  TelemetrySettings settings = 1;
+}

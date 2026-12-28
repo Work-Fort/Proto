@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Ranges for usage counts. A service that is asked how much it is used answers
+// with one of these ranges and never with the count itself.
+//
+// UNSPECIFIED means unknown and is never written. Unknown isn't zero: whoever
+// can't get a count leaves the field out, and only a count of 0 is ZERO. The
+// limits of a value never change; a new range would need a new enum.
+
+// SmallCountBucket is the range of a count of people or agents.
+enum SmallCountBucket {
+  SMALL_COUNT_BUCKET_UNSPECIFIED = 0;
+  // Exactly 0.
+  SMALL_COUNT_BUCKET_ZERO = 1;
+  // 1 to 5.
+  SMALL_COUNT_BUCKET_ONE_TO_FIVE = 2;
+  // 6 to 20.
+  SMALL_COUNT_BUCKET_SIX_TO_TWENTY = 3;
+  // 21 or more.
+  SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS = 4;
+}
+
+// FlowActivityBucket is the range of a count of work items or step changes.
+enum FlowActivityBucket {
+  FLOW_ACTIVITY_BUCKET_UNSPECIFIED = 0;
+  // Exactly 0.
+  FLOW_ACTIVITY_BUCKET_ZERO = 1;
+  // 1 to 5.
+  FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE = 2;
+  // 6 to 20.
+  FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY = 3;
+  // 21 to 100.
+  FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED = 4;
+  // 101 or more.
+  FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS = 5;
+}

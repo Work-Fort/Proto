@@ -104,6 +104,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range networkPolicySamples() {
 		samples[name] = msg
 	}
+	for name, msg := range telemetrySamples() {
+		samples[name] = msg
+	}
 	for name, msg := range certificateSettingsSamples() {
 		samples[name] = msg
 	}

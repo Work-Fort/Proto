@@ -12595,6 +12595,238 @@ impl<'de> serde::Deserialize<'de> for GetSharkfinPolicyResponse {
         deserializer.deserialize_struct("workfort.sharkfin.v1.GetSharkfinPolicyResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GetSharkfinUsageActivityRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.window_start.is_some() {
+            len += 1;
+        }
+        if self.window_end.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.GetSharkfinUsageActivityRequest", len)?;
+        if let Some(v) = self.window_start.as_ref() {
+            struct_ser.serialize_field("window_start", v)?;
+        }
+        if let Some(v) = self.window_end.as_ref() {
+            struct_ser.serialize_field("window_end", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetSharkfinUsageActivityRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "window_start",
+            "windowStart",
+            "window_end",
+            "windowEnd",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            WindowStart,
+            WindowEnd,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "windowStart" | "window_start" => Ok(GeneratedField::WindowStart),
+                            "windowEnd" | "window_end" => Ok(GeneratedField::WindowEnd),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetSharkfinUsageActivityRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.GetSharkfinUsageActivityRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetSharkfinUsageActivityRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut window_start__ = None;
+                let mut window_end__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::WindowStart => {
+                            if window_start__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("windowStart"));
+                            }
+                            window_start__ = map_.next_value()?;
+                        }
+                        GeneratedField::WindowEnd => {
+                            if window_end__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("windowEnd"));
+                            }
+                            window_end__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetSharkfinUsageActivityRequest {
+                    window_start: window_start__,
+                    window_end: window_end__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.GetSharkfinUsageActivityRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetSharkfinUsageActivityResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.chat_people_sending != 0 {
+            len += 1;
+        }
+        if self.chat_agents_sending != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.GetSharkfinUsageActivityResponse", len)?;
+        if self.chat_people_sending != 0 {
+            let v = super::super::common::v1::SmallCountBucket::try_from(self.chat_people_sending)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.chat_people_sending)))?;
+            struct_ser.serialize_field("chat_people_sending", &v)?;
+        }
+        if self.chat_agents_sending != 0 {
+            let v = super::super::common::v1::SmallCountBucket::try_from(self.chat_agents_sending)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.chat_agents_sending)))?;
+            struct_ser.serialize_field("chat_agents_sending", &v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetSharkfinUsageActivityResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "chat_people_sending",
+            "chatPeopleSending",
+            "chat_agents_sending",
+            "chatAgentsSending",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ChatPeopleSending,
+            ChatAgentsSending,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "chatPeopleSending" | "chat_people_sending" => Ok(GeneratedField::ChatPeopleSending),
+                            "chatAgentsSending" | "chat_agents_sending" => Ok(GeneratedField::ChatAgentsSending),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetSharkfinUsageActivityResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.sharkfin.v1.GetSharkfinUsageActivityResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetSharkfinUsageActivityResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut chat_people_sending__ = None;
+                let mut chat_agents_sending__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ChatPeopleSending => {
+                            if chat_people_sending__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chatPeopleSending"));
+                            }
+                            chat_people_sending__ = Some(map_.next_value::<super::super::common::v1::SmallCountBucket>()? as i32);
+                        }
+                        GeneratedField::ChatAgentsSending => {
+                            if chat_agents_sending__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chatAgentsSending"));
+                            }
+                            chat_agents_sending__ = Some(map_.next_value::<super::super::common::v1::SmallCountBucket>()? as i32);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetSharkfinUsageActivityResponse {
+                    chat_people_sending: chat_people_sending__.unwrap_or_default(),
+                    chat_agents_sending: chat_agents_sending__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.sharkfin.v1.GetSharkfinUsageActivityResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Handle {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

@@ -5329,6 +5329,29 @@ pub struct ToolSetSkippedAgent {
     #[prost(string, tag="2")]
     pub reason: ::prost::alloc::string::String,
 }
+// How much Hive is used, as ranges only: no IDs, names or exact counts. Bodies
+// are snake_case ProtoJSON.
+//
+//    GET /v1/usage/snapshot  GetHiveUsageSnapshotRequest
+//                              -> GetHiveUsageSnapshotResponse
+//
+// Read-only. The caller needs a Fort-wide right to read usage, which doesn't
+// include listing agents; everyone else gets 403. A caller that gets an error
+// treats the ranges as unknown, never as zero.
+
+/// GetHiveUsageSnapshotRequest has no parameters.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetHiveUsageSnapshotRequest {
+}
+/// GetHiveUsageSnapshotResponse is the state at the time of the request.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetHiveUsageSnapshotResponse {
+    /// All agents registered in Hive now, also disabled ones and ones without a
+    /// team. Configured, not active. Missing: unknown. Hive has no count of people,
+    /// because it doesn't have a complete list of them.
+    #[prost(enumeration="super::super::common::v1::SmallCountBucket", tag="1")]
+    pub configured_agents: i32,
+}
 // What a caller sets for itself: preferences by namespace, and who may use its
 // devices (source: Hive internal/daemon/rest_preferences.go and
 // rest_devices.go).

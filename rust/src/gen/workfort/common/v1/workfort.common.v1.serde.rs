@@ -1685,6 +1685,89 @@ impl<'de> serde::Deserialize<'de> for EventMeta {
         deserializer.deserialize_struct("workfort.common.v1.EventMeta", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for FlowActivityBucket {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "FLOW_ACTIVITY_BUCKET_UNSPECIFIED",
+            Self::Zero => "FLOW_ACTIVITY_BUCKET_ZERO",
+            Self::OneToFive => "FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE",
+            Self::SixToTwenty => "FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY",
+            Self::TwentyOneToHundred => "FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED",
+            Self::OneHundredOnePlus => "FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for FlowActivityBucket {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "FLOW_ACTIVITY_BUCKET_UNSPECIFIED",
+            "FLOW_ACTIVITY_BUCKET_ZERO",
+            "FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE",
+            "FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY",
+            "FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED",
+            "FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FlowActivityBucket;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "FLOW_ACTIVITY_BUCKET_UNSPECIFIED" => Ok(FlowActivityBucket::Unspecified),
+                    "FLOW_ACTIVITY_BUCKET_ZERO" => Ok(FlowActivityBucket::Zero),
+                    "FLOW_ACTIVITY_BUCKET_ONE_TO_FIVE" => Ok(FlowActivityBucket::OneToFive),
+                    "FLOW_ACTIVITY_BUCKET_SIX_TO_TWENTY" => Ok(FlowActivityBucket::SixToTwenty),
+                    "FLOW_ACTIVITY_BUCKET_TWENTY_ONE_TO_HUNDRED" => Ok(FlowActivityBucket::TwentyOneToHundred),
+                    "FLOW_ACTIVITY_BUCKET_ONE_HUNDRED_ONE_PLUS" => Ok(FlowActivityBucket::OneHundredOnePlus),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for MergePolicy {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5081,6 +5164,86 @@ impl<'de> serde::Deserialize<'de> for SlashCommandManifest {
             }
         }
         deserializer.deserialize_struct("workfort.common.v1.SlashCommandManifest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SmallCountBucket {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "SMALL_COUNT_BUCKET_UNSPECIFIED",
+            Self::Zero => "SMALL_COUNT_BUCKET_ZERO",
+            Self::OneToFive => "SMALL_COUNT_BUCKET_ONE_TO_FIVE",
+            Self::SixToTwenty => "SMALL_COUNT_BUCKET_SIX_TO_TWENTY",
+            Self::TwentyOnePlus => "SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for SmallCountBucket {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "SMALL_COUNT_BUCKET_UNSPECIFIED",
+            "SMALL_COUNT_BUCKET_ZERO",
+            "SMALL_COUNT_BUCKET_ONE_TO_FIVE",
+            "SMALL_COUNT_BUCKET_SIX_TO_TWENTY",
+            "SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SmallCountBucket;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "SMALL_COUNT_BUCKET_UNSPECIFIED" => Ok(SmallCountBucket::Unspecified),
+                    "SMALL_COUNT_BUCKET_ZERO" => Ok(SmallCountBucket::Zero),
+                    "SMALL_COUNT_BUCKET_ONE_TO_FIVE" => Ok(SmallCountBucket::OneToFive),
+                    "SMALL_COUNT_BUCKET_SIX_TO_TWENTY" => Ok(SmallCountBucket::SixToTwenty),
+                    "SMALL_COUNT_BUCKET_TWENTY_ONE_PLUS" => Ok(SmallCountBucket::TwentyOnePlus),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }
 impl serde::Serialize for ThemePayload {
