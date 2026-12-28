@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "description": "Contract vectors for VmHealthCheck.observe_only. See proto/workfort/nexus/v1/vm_api.proto. `requests` are bodies of the message in `type`; `observe_only` is the value a reader gets, and `accepted` says whether a Nexus that supports the field takes the check. `vms` are workfort.nexus.v1.Vm read back before the start; `may_start` says whether a caller that requires observe-only may start the VM. `explicit_false` are bodies that write the default; the field is omitted when they are written again.",
+  "requests": [
+    {
+      "id": "create-default",
+      "title": "Without the field, health restarts work as before",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "observe_only": false,
+      "accepted": true,
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "max_restarts": 5
+        }
+      }
+    },
+    {
+      "id": "create-observe-only",
+      "title": "Probes without health restarts",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "observe_only": true,
+      "accepted": true,
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": true
+        }
+      }
+    },
+    {
+      "id": "create-observe-only-max-restarts",
+      "title": "A restart limit contradicts observe-only",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "observe_only": true,
+      "accepted": false,
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": true,
+          "max_restarts": 3
+        }
+      }
+    },
+    {
+      "id": "create-observe-only-negative-max-restarts",
+      "title": "Any nonzero restart limit is refused",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "observe_only": true,
+      "accepted": false,
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": true,
+          "max_restarts": -1
+        }
+      }
+    },
+    {
+      "id": "create-observe-only-crash-policy",
+      "title": "Restarts after a crash stay independent",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "observe_only": true,
+      "accepted": true,
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "always",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": true
+        }
+      }
+    },
+    {
+      "id": "set-default",
+      "title": "Replacing the check without the field turns observe-only off",
+      "type": "workfort.nexus.v1.SetVmHealthCheckRequest",
+      "observe_only": false,
+      "accepted": true,
+      "body": {
+        "http": {
+          "port": 8080,
+          "path": "/readyz"
+        },
+        "interval_sec": 10,
+        "failure_threshold": 3
+      }
+    },
+    {
+      "id": "set-observe-only",
+      "title": "Replacing the check with an observe-only one",
+      "type": "workfort.nexus.v1.SetVmHealthCheckRequest",
+      "observe_only": true,
+      "accepted": true,
+      "body": {
+        "command": [
+          "check-ready"
+        ],
+        "observe_only": true
+      }
+    },
+    {
+      "id": "set-observe-only-max-restarts",
+      "title": "A restart limit contradicts observe-only here too",
+      "type": "workfort.nexus.v1.SetVmHealthCheckRequest",
+      "observe_only": true,
+      "accepted": false,
+      "body": {
+        "http": {
+          "port": 8080,
+          "path": "/readyz"
+        },
+        "interval_sec": 10,
+        "failure_threshold": 3,
+        "observe_only": true,
+        "max_restarts": 3
+      }
+    }
+  ],
+  "vms": [
+    {
+      "id": "supported",
+      "title": "The node kept observe_only",
+      "may_start": true,
+      "body": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "state": "created",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": true
+        }
+      }
+    },
+    {
+      "id": "unsupported",
+      "title": "An older node dropped observe_only and would restart the VM",
+      "may_start": false,
+      "body": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "state": "created",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "max_restarts": 3
+        }
+      }
+    },
+    {
+      "id": "no-check",
+      "title": "No health check at all",
+      "may_start": false,
+      "body": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "state": "created",
+        "restart_policy": "none"
+      }
+    }
+  ],
+  "explicit_false": [
+    {
+      "id": "create",
+      "type": "workfort.nexus.v1.CreateVmRequest",
+      "body": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3,
+          "observe_only": false
+        }
+      },
+      "written": {
+        "name": "db",
+        "image": "registry.example.com/db:1",
+        "restart_policy": "none",
+        "health_check": {
+          "http": {
+            "port": 8080,
+            "path": "/readyz"
+          },
+          "interval_sec": 10,
+          "failure_threshold": 3
+        }
+      }
+    },
+    {
+      "id": "set",
+      "type": "workfort.nexus.v1.SetVmHealthCheckRequest",
+      "body": {
+        "http": {
+          "port": 8080,
+          "path": "/readyz"
+        },
+        "interval_sec": 10,
+        "failure_threshold": 3,
+        "observe_only": false
+      },
+      "written": {
+        "http": {
+          "port": 8080,
+          "path": "/readyz"
+        },
+        "interval_sec": 10,
+        "failure_threshold": 3
+      }
+    }
+  ]
+}

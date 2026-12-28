@@ -70850,6 +70850,9 @@ impl serde::Serialize for SetVmHealthCheckRequest {
         if self.disabled {
             len += 1;
         }
+        if self.observe_only {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.SetVmHealthCheckRequest", len)?;
         if let Some(v) = self.http.as_ref() {
             struct_ser.serialize_field("http", v)?;
@@ -70881,6 +70884,9 @@ impl serde::Serialize for SetVmHealthCheckRequest {
         if self.disabled {
             struct_ser.serialize_field("disabled", &self.disabled)?;
         }
+        if self.observe_only {
+            struct_ser.serialize_field("observe_only", &self.observe_only)?;
+        }
         struct_ser.end()
     }
 }
@@ -70908,6 +70914,8 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
             "max_restarts",
             "maxRestarts",
             "disabled",
+            "observe_only",
+            "observeOnly",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -70922,6 +70930,7 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
             TimeoutThresholdSec,
             MaxRestarts,
             Disabled,
+            ObserveOnly,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -70954,6 +70963,7 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
                             "timeoutThresholdSec" | "timeout_threshold_sec" => Ok(GeneratedField::TimeoutThresholdSec),
                             "maxRestarts" | "max_restarts" => Ok(GeneratedField::MaxRestarts),
                             "disabled" => Ok(GeneratedField::Disabled),
+                            "observeOnly" | "observe_only" => Ok(GeneratedField::ObserveOnly),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -70983,6 +70993,7 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
                 let mut timeout_threshold_sec__ = None;
                 let mut max_restarts__ = None;
                 let mut disabled__ = None;
+                let mut observe_only__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Http => {
@@ -71060,6 +71071,12 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
                             }
                             disabled__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ObserveOnly => {
+                            if observe_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("observeOnly"));
+                            }
+                            observe_only__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -71076,6 +71093,7 @@ impl<'de> serde::Deserialize<'de> for SetVmHealthCheckRequest {
                     timeout_threshold_sec: timeout_threshold_sec__.unwrap_or_default(),
                     max_restarts: max_restarts__.unwrap_or_default(),
                     disabled: disabled__.unwrap_or_default(),
+                    observe_only: observe_only__.unwrap_or_default(),
                 })
             }
         }
@@ -79658,6 +79676,9 @@ impl serde::Serialize for VmHealthCheck {
         if self.max_restarts != 0 {
             len += 1;
         }
+        if self.observe_only {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.VmHealthCheck", len)?;
         if let Some(v) = self.http.as_ref() {
             struct_ser.serialize_field("http", v)?;
@@ -79686,6 +79707,9 @@ impl serde::Serialize for VmHealthCheck {
         if self.max_restarts != 0 {
             struct_ser.serialize_field("max_restarts", &self.max_restarts)?;
         }
+        if self.observe_only {
+            struct_ser.serialize_field("observe_only", &self.observe_only)?;
+        }
         struct_ser.end()
     }
 }
@@ -79712,6 +79736,8 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
             "timeoutThresholdSec",
             "max_restarts",
             "maxRestarts",
+            "observe_only",
+            "observeOnly",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -79725,6 +79751,7 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
             FailureThreshold,
             TimeoutThresholdSec,
             MaxRestarts,
+            ObserveOnly,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -79756,6 +79783,7 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
                             "failureThreshold" | "failure_threshold" => Ok(GeneratedField::FailureThreshold),
                             "timeoutThresholdSec" | "timeout_threshold_sec" => Ok(GeneratedField::TimeoutThresholdSec),
                             "maxRestarts" | "max_restarts" => Ok(GeneratedField::MaxRestarts),
+                            "observeOnly" | "observe_only" => Ok(GeneratedField::ObserveOnly),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -79784,6 +79812,7 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
                 let mut failure_threshold__ = None;
                 let mut timeout_threshold_sec__ = None;
                 let mut max_restarts__ = None;
+                let mut observe_only__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Http => {
@@ -79855,6 +79884,12 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::ObserveOnly => {
+                            if observe_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("observeOnly"));
+                            }
+                            observe_only__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -79870,6 +79905,7 @@ impl<'de> serde::Deserialize<'de> for VmHealthCheck {
                     failure_threshold: failure_threshold__.unwrap_or_default(),
                     timeout_threshold_sec: timeout_threshold_sec__.unwrap_or_default(),
                     max_restarts: max_restarts__.unwrap_or_default(),
+                    observe_only: observe_only__.unwrap_or_default(),
                 })
             }
         }

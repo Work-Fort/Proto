@@ -45,7 +45,8 @@ message ReplaceVmEnvRequest {
 }
 
 // SetVmHealthCheckRequest is the body of PUT /v1/vms/{id}/health-check. It
-// replaces the whole check. Fields 1 to 9 are those of VmHealthCheck.
+// replaces the whole check. Fields 1 to 9 and observe_only are those of
+// VmHealthCheck.
 message SetVmHealthCheckRequest {
   // Set http or command.
   VmHttpHealthCheck http = 1;
@@ -60,6 +61,10 @@ message SetVmHealthCheckRequest {
   int32 max_restarts = 9;
   // Removes the check. Refused together with any other field.
   bool disabled = 10;
+  // As VmHealthCheck.observe_only, with the same rules for max_restarts and for
+  // reading it back. Absent means false: a request that leaves it out turns
+  // health restarts on again.
+  bool observe_only = 11;
 }
 
 // SetVmResourcesRequest is the body of PUT /v1/vms/{id}/resources. The VM must

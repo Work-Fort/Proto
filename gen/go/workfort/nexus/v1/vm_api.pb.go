@@ -584,8 +584,8 @@ func (x *VmSecretInfo) GetGid() uint32 {
 	return 0
 }
 
-// VmHealthCheck restarts a VM that keeps failing. Set http or command. Absent
-// numbers use Nexus's defaults.
+// VmHealthCheck restarts a VM that keeps failing, unless observe_only is set.
+// Set http or command. Absent numbers use Nexus's defaults.
 type VmHealthCheck struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Http    *VmHttpHealthCheck     `protobuf:"bytes,1,opt,name=http,proto3" json:"http,omitempty"`
@@ -597,9 +597,27 @@ type VmHealthCheck struct {
 	StartPeriodSec      int32   `protobuf:"varint,6,opt,name=start_period_sec,json=startPeriodSec,proto3" json:"start_period_sec,omitempty"`
 	FailureThreshold    int32   `protobuf:"varint,7,opt,name=failure_threshold,json=failureThreshold,proto3" json:"failure_threshold,omitempty"`
 	TimeoutThresholdSec int32   `protobuf:"varint,8,opt,name=timeout_threshold_sec,json=timeoutThresholdSec,proto3" json:"timeout_threshold_sec,omitempty"`
-	MaxRestarts         int32   `protobuf:"varint,9,opt,name=max_restarts,json=maxRestarts,proto3" json:"max_restarts,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Must be absent or 0 with observe_only.
+	MaxRestarts int32 `protobuf:"varint,9,opt,name=max_restarts,json=maxRestarts,proto3" json:"max_restarts,omitempty"`
+	// Probe and report only: never restart the VM because of its health.
+	//
+	// False (default): a VM that keeps failing is restarted, up to max_restarts.
+	//
+	// True: Nexus runs the probes, updates VmHealth.state and emits the "healthy",
+	// "unhealthy" and "health_error" events as usual. It never schedules, resumes
+	// or counts a health restart, also not after the daemon restarts, and never
+	// emits "gave_up" for health; VmHealth.restarts doesn't grow and
+	// VmHealth.gave_up isn't set. A nonzero max_restarts MUST be rejected, and
+	// checked before defaults are applied. Restarts after a crash or exit are
+	// separate and still follow restart_policy.
+	//
+	// A Nexus without this field may ignore it and restart the VM. A caller that
+	// requires observe_only MUST create the VM without starting it, read it back
+	// from its node, and start it only if health_check.observe_only is true there.
+	// Success of the create call proves nothing; missing or false means no support.
+	ObserveOnly   bool `protobuf:"varint,10,opt,name=observe_only,json=observeOnly,proto3" json:"observe_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *VmHealthCheck) Reset() {
@@ -693,6 +711,13 @@ func (x *VmHealthCheck) GetMaxRestarts() int32 {
 		return x.MaxRestarts
 	}
 	return 0
+}
+
+func (x *VmHealthCheck) GetObserveOnly() bool {
+	if x != nil {
+		return x.ObserveOnly
+	}
+	return false
 }
 
 // VmHttpHealthCheck is an HTTP GET to the VM; a 2xx status is healthy.
@@ -3618,7 +3643,7 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04mode\x18\x02 \x01(\rR\x04mode\x12\x10\n" +
 	"\x03uid\x18\x03 \x01(\rR\x03uid\x12\x10\n" +
-	"\x03gid\x18\x04 \x01(\rR\x03gid\"\x83\x03\n" +
+	"\x03gid\x18\x04 \x01(\rR\x03gid\"\xa6\x03\n" +
 	"\rVmHealthCheck\x128\n" +
 	"\x04http\x18\x01 \x01(\v2$.workfort.nexus.v1.VmHttpHealthCheckR\x04http\x12\x18\n" +
 	"\acommand\x18\x02 \x03(\tR\acommand\x12,\n" +
@@ -3629,7 +3654,9 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x10start_period_sec\x18\x06 \x01(\x05R\x0estartPeriodSec\x12+\n" +
 	"\x11failure_threshold\x18\a \x01(\x05R\x10failureThreshold\x122\n" +
 	"\x15timeout_threshold_sec\x18\b \x01(\x05R\x13timeoutThresholdSec\x12!\n" +
-	"\fmax_restarts\x18\t \x01(\x05R\vmaxRestarts\";\n" +
+	"\fmax_restarts\x18\t \x01(\x05R\vmaxRestarts\x12!\n" +
+	"\fobserve_only\x18\n" +
+	" \x01(\bR\vobserveOnly\";\n" +
 	"\x11VmHttpHealthCheck\x12\x12\n" +
 	"\x04port\x18\x01 \x01(\x05R\x04port\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\"\xbf\x01\n" +

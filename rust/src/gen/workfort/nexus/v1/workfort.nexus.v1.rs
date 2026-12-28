@@ -1801,8 +1801,8 @@ pub struct VmSecretInfo {
     #[prost(uint32, tag="4")]
     pub gid: u32,
 }
-/// VmHealthCheck restarts a VM that keeps failing. Set http or command. Absent
-/// numbers use Nexus's defaults.
+/// VmHealthCheck restarts a VM that keeps failing, unless observe_only is set.
+/// Set http or command. Absent numbers use Nexus's defaults.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VmHealthCheck {
     #[prost(message, optional, tag="1")]
@@ -1822,8 +1822,27 @@ pub struct VmHealthCheck {
     pub failure_threshold: i32,
     #[prost(int32, tag="8")]
     pub timeout_threshold_sec: i32,
+    /// Must be absent or 0 with observe_only.
     #[prost(int32, tag="9")]
     pub max_restarts: i32,
+    /// Probe and report only: never restart the VM because of its health.
+    ///
+    /// False (default): a VM that keeps failing is restarted, up to max_restarts.
+    ///
+    /// True: Nexus runs the probes, updates VmHealth.state and emits the "healthy",
+    /// "unhealthy" and "health_error" events as usual. It never schedules, resumes
+    /// or counts a health restart, also not after the daemon restarts, and never
+    /// emits "gave_up" for health; VmHealth.restarts doesn't grow and
+    /// VmHealth.gave_up isn't set. A nonzero max_restarts MUST be rejected, and
+    /// checked before defaults are applied. Restarts after a crash or exit are
+    /// separate and still follow restart_policy.
+    ///
+    /// A Nexus without this field may ignore it and restart the VM. A caller that
+    /// requires observe_only MUST create the VM without starting it, read it back
+    /// from its node, and start it only if health_check.observe_only is true there.
+    /// Success of the create call proves nothing; missing or false means no support.
+    #[prost(bool, tag="10")]
+    pub observe_only: bool,
 }
 /// VmHttpHealthCheck is an HTTP GET to the VM; a 2xx status is healthy.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7772,7 +7791,8 @@ pub struct ReplaceVmEnvRequest {
     pub env: ::core::option::Option<::pbjson_types::Struct>,
 }
 /// SetVmHealthCheckRequest is the body of PUT /v1/vms/{id}/health-check. It
-/// replaces the whole check. Fields 1 to 9 are those of VmHealthCheck.
+/// replaces the whole check. Fields 1 to 9 and observe_only are those of
+/// VmHealthCheck.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetVmHealthCheckRequest {
     /// Set http or command.
@@ -7798,6 +7818,11 @@ pub struct SetVmHealthCheckRequest {
     /// Removes the check. Refused together with any other field.
     #[prost(bool, tag="10")]
     pub disabled: bool,
+    /// As VmHealthCheck.observe_only, with the same rules for max_restarts and for
+    /// reading it back. Absent means false: a request that leaves it out turns
+    /// health restarts on again.
+    #[prost(bool, tag="11")]
+    pub observe_only: bool,
 }
 /// SetVmResourcesRequest is the body of PUT /v1/vms/{id}/resources. The VM must
 /// be stopped. Missing fields stay as they are; 0 means no limit.

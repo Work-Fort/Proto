@@ -146,7 +146,8 @@ func (x *ReplaceVmEnvRequest) GetEnv() *structpb.Struct {
 }
 
 // SetVmHealthCheckRequest is the body of PUT /v1/vms/{id}/health-check. It
-// replaces the whole check. Fields 1 to 9 are those of VmHealthCheck.
+// replaces the whole check. Fields 1 to 9 and observe_only are those of
+// VmHealthCheck.
 type SetVmHealthCheckRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Set http or command.
@@ -161,7 +162,11 @@ type SetVmHealthCheckRequest struct {
 	TimeoutThresholdSec int32   `protobuf:"varint,8,opt,name=timeout_threshold_sec,json=timeoutThresholdSec,proto3" json:"timeout_threshold_sec,omitempty"`
 	MaxRestarts         int32   `protobuf:"varint,9,opt,name=max_restarts,json=maxRestarts,proto3" json:"max_restarts,omitempty"`
 	// Removes the check. Refused together with any other field.
-	Disabled      bool `protobuf:"varint,10,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	Disabled bool `protobuf:"varint,10,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	// As VmHealthCheck.observe_only, with the same rules for max_restarts and for
+	// reading it back. Absent means false: a request that leaves it out turns
+	// health restarts on again.
+	ObserveOnly   bool `protobuf:"varint,11,opt,name=observe_only,json=observeOnly,proto3" json:"observe_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -262,6 +267,13 @@ func (x *SetVmHealthCheckRequest) GetMaxRestarts() int32 {
 func (x *SetVmHealthCheckRequest) GetDisabled() bool {
 	if x != nil {
 		return x.Disabled
+	}
+	return false
+}
+
+func (x *SetVmHealthCheckRequest) GetObserveOnly() bool {
+	if x != nil {
+		return x.ObserveOnly
 	}
 	return false
 }
@@ -675,7 +687,7 @@ const file_workfort_nexus_v1_vm_settings_api_proto_rawDesc = "" +
 	"\n" +
 	"\b_runs_as\"@\n" +
 	"\x13ReplaceVmEnvRequest\x12)\n" +
-	"\x03env\x18\x01 \x01(\v2\x17.google.protobuf.StructR\x03env\"\xa9\x03\n" +
+	"\x03env\x18\x01 \x01(\v2\x17.google.protobuf.StructR\x03env\"\xcc\x03\n" +
 	"\x17SetVmHealthCheckRequest\x128\n" +
 	"\x04http\x18\x01 \x01(\v2$.workfort.nexus.v1.VmHttpHealthCheckR\x04http\x12\x18\n" +
 	"\acommand\x18\x02 \x03(\tR\acommand\x12,\n" +
@@ -688,7 +700,8 @@ const file_workfort_nexus_v1_vm_settings_api_proto_rawDesc = "" +
 	"\x15timeout_threshold_sec\x18\b \x01(\x05R\x13timeoutThresholdSec\x12!\n" +
 	"\fmax_restarts\x18\t \x01(\x05R\vmaxRestarts\x12\x1a\n" +
 	"\bdisabled\x18\n" +
-	" \x01(\bR\bdisabled\"\xa2\x01\n" +
+	" \x01(\bR\bdisabled\x12!\n" +
+	"\fobserve_only\x18\v \x01(\bR\vobserveOnly\"\xa2\x01\n" +
 	"\x15SetVmResourcesRequest\x12\x19\n" +
 	"\x05cores\x18\x01 \x01(\x05H\x00R\x05cores\x88\x01\x01\x12\"\n" +
 	"\n" +
