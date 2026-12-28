@@ -258,6 +258,47 @@ pub struct IngestRequest {
     #[prost(message, repeated, tag="4")]
     pub limits: ::prost::alloc::vec::Vec<IngestLimit>,
 }
+/// UsageAttribution says which agent, runtime and Flow run one ingest record
+/// belongs to. It is set per record, because one batch can mix runs.
+///
+/// A missing or empty field means unknown. Never guess it, infer it from records
+/// close in time, or backfill it from who owns the team or project now.
+///
+/// These are the sender's claims, for reporting only. Never use them for
+/// authentication, authorization or permission grants.
+///
+/// They are not part of any deduplication key: IngestMessage is still keyed by
+/// `provider`, `account` and `id`, and the key of IngestLimit is unchanged too.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UsageAttribution {
+    /// Stable Hive agent ID (ADJUTANT_AGENT_ID).
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// What fed the record, for example "adjutant-native" or "adjutant-acp".
+    #[prost(string, tag="2")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Immutable Flow team ID, captured at dispatch (FLOW_TEAM_ID).
+    #[prost(string, tag="3")]
+    pub flow_team_id: ::prost::alloc::string::String,
+    /// Immutable Flow project ID, captured at dispatch (FLOW_PROJECT_ID).
+    #[prost(string, tag="4")]
+    pub flow_project_id: ::prost::alloc::string::String,
+    /// Flow workflow instance ID (FLOW_INSTANCE_ID).
+    #[prost(string, tag="5")]
+    pub flow_instance_id: ::prost::alloc::string::String,
+    /// Flow work item ID (FLOW_WORK_ITEM_ID).
+    #[prost(string, tag="6")]
+    pub flow_work_item_id: ::prost::alloc::string::String,
+    /// Durable ID of the Flow worker run, allocated before it starts
+    /// (FLOW_WORKER_RUN_ID). It identifies attribution, not a duplicate: one run
+    /// has many records.
+    #[prost(string, tag="7")]
+    pub flow_worker_run_id: ::prost::alloc::string::String,
+    /// Stable Adjutant turn ID. Set only when it is exactly the `turn_id` of the
+    /// turn's `turn.finished` event.
+    #[prost(string, tag="8")]
+    pub turn_id: ::prost::alloc::string::String,
+}
 /// IngestMessage is the usage of one model response.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IngestMessage {
@@ -293,6 +334,9 @@ pub struct IngestMessage {
     /// Cache reads.
     #[prost(int64, tag="13")]
     pub cr: i64,
+    /// Which run used it; absent when unknown.
+    #[prost(message, optional, tag="14")]
+    pub attribution: ::core::option::Option<UsageAttribution>,
 }
 /// IngestReading is a plan percentage the provider reported.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -339,6 +383,9 @@ pub struct IngestLimit {
     /// The provider's error code.
     #[prost(string, tag="8")]
     pub code: ::prost::alloc::string::String,
+    /// Which run was refused; absent when unknown.
+    #[prost(message, optional, tag="9")]
+    pub attribution: ::core::option::Option<UsageAttribution>,
 }
 /// IngestResponse counts each item once: as new, duplicate or refused.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
