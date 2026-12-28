@@ -125,7 +125,7 @@ func TestSharkfinAdminBodies(t *testing.T) {
 		{metadata, &sharkfinv1.PublishedMetadata{}, ""},
 		{`{"username":"u","metadata":` + metadata + `}`, &sharkfinv1.MyMetadataResponse{}, ""},
 		{`{"username":"u","metadata":{}}`, &sharkfinv1.MyMetadataResponse{}, ""},
-		{`{"desktop_mode":"all","mobile_mode":"none"}`, &sharkfinv1.NotificationModes{}, ""},
+		{`{"desktop_mode":"all","mobile_mode":"none","default_channel_notify_level":"mentions"}`, &sharkfinv1.NotificationModes{}, ""},
 		{`{"mode":"all","channels":{"c":"none"}}`, &sharkfinv1.ReactionWakeModes{}, ""},
 		{`{"mode":"default","channel":"c"}`, &sharkfinv1.SetReactionWakeModeRequest{}, ""},
 		{`{"watches":[{"channel":"c","channel_uuid":"u","notify_level":"all","notify_critical":true,"expires_at":` + at + `,"remaining_seconds":90}]}`, &sharkfinv1.ListChannelWatchesResponse{}, ""},

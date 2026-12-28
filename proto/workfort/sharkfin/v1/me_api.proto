@@ -98,12 +98,16 @@ message MyMetadataResponse {
   PublishedMetadata metadata = 2;
 }
 
-// NotificationModes says which messages alert the caller. Each is "all",
-// "starred_mentions", "mentions" or "none". In a PUT an empty one stays as it
-// is.
+// NotificationModes says which messages alert the caller. In a PUT an empty
+// field stays as it is.
 message NotificationModes {
+  // "all", "starred_mentions", "mentions" or "none".
   string desktop_mode = 1;
+  // As desktop_mode.
   string mobile_mode = 2;
+  // The notify level a channel gets when the caller joins it: "all",
+  // "mentions" or "none". A GET returns "mentions" when none is stored.
+  string default_channel_notify_level = 3;
 }
 
 // ReactionWakeModes says which reactions to the caller's messages wake them:
