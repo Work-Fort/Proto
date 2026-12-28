@@ -734,6 +734,18 @@ message IngressBinding {
   // The route has exactly the slot's access mode, policy and required role, and
   // the mode fits app_native_auth.
   bool access_policy_verified = 17;
+  // The next two are the trust that Pylon's route is configured with for the hop
+  // to the app, as last read back. They don't say that a TLS connection worked or
+  // which certificate the app shows: that takes a real handshake, checked
+  // separately before traffic moves. Both are cleared, never kept from an earlier
+  // read, when the route no longer fits or can't be read (MISMATCH, UNAVAILABLE).
+  //
+  // The tls_server_name of the route: the name Pylon expects in the certificate
+  // of the app. Empty if it has none.
+  string upstream_tls_server_name = 18;
+  // The tls_ca_source of the route is INTERNAL: Pylon trusts the internal CA for
+  // this hop.
+  bool upstream_tls_internal_ca_configured = 19;
 }
 
 // OneShotJobPurpose says why a job runs.

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/drive_credential_api.proto.
  */
 export const file_workfort_nexus_v1_drive_credential_api: GenFile = /*@__PURE__*/
-  fileDesc("Cix3b3JrZm9ydC9uZXh1cy92MS9kcml2ZV9jcmVkZW50aWFsX2FwaS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEi3AIKD0RyaXZlQ3JlZGVudGlhbBIQCghkcml2ZV9pZBgBIAEoCRIVCg1lbnJvbGxtZW50X2lkGAIgASgJEg8KB25vZGVfaWQYAyABKAkSOAoGc3RhdHVzGAQgASgOMigud29ya2ZvcnQubmV4dXMudjEuRHJpdmVDcmVkZW50aWFsU3RhdHVzEhcKD2Nzcl9maW5nZXJwcmludBgFIAEoCRITCgtjZXJ0X3NlcmlhbBgGIAEoCRITCgtjZXJ0X3NoYTI1NhgHIAEoCRIuCgpub3RfYmVmb3JlGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglub3RfYWZ0ZXIYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKD2xhc3RfcmVuZXdlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi5wEKHEVucm9sbERyaXZlQ3JlZGVudGlhbFJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAEgASgJEhAKCGRyaXZlX2lkGAIgASgJEhUKDWVucm9sbG1lbnRfaWQYAyABKAkSDwoHbm9kZV9pZBgEIAEoCRIUCgxwcmluY2lwYWxfaWQYBSABKAkSGwoTc3ViamVjdF9jb21tb25fbmFtZRgGIAEoCRIQCghkbnNfc2FucxgHIAMoCRIQCgh1cmlfc2FucxgIIAMoCRIdChBlbnJvbGxtZW50X3Rva2VuGAkgASgJQgOAAQEiVwodRW5yb2xsRHJpdmVDcmVkZW50aWFsUmVzcG9uc2USNgoKY3JlZGVudGlhbBgBIAEoCzIiLndvcmtmb3J0Lm5leHVzLnYxLkRyaXZlQ3JlZGVudGlhbCJKCh9HZXREcml2ZUNyZWRlbnRpYWxTdGF0dXNSZXF1ZXN0EhAKCGRyaXZlX2lkGAEgASgJEhUKDWVucm9sbG1lbnRfaWQYAiABKAkiWgogR2V0RHJpdmVDcmVkZW50aWFsU3RhdHVzUmVzcG9uc2USNgoKY3JlZGVudGlhbBgBIAEoCzIiLndvcmtmb3J0Lm5leHVzLnYxLkRyaXZlQ3JlZGVudGlhbCJgChxSZXRpcmVEcml2ZUNyZWRlbnRpYWxSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgBIAEoCRIQCghkcml2ZV9pZBgCIAEoCRIVCg1lbnJvbGxtZW50X2lkGAMgASgJIlcKHVJldGlyZURyaXZlQ3JlZGVudGlhbFJlc3BvbnNlEjYKCmNyZWRlbnRpYWwYASABKAsyIi53b3JrZm9ydC5uZXh1cy52MS5Ecml2ZUNyZWRlbnRpYWwiVQoTQ3NySXNzdWVyQ2FwYWJpbGl0eRIRCglhdmFpbGFibGUYASABKAgSDwoHbm9kZV9pZBgCIAEoCRIaChJ1bmF2YWlsYWJsZV9yZWFzb24YAyABKAkqgQIKFURyaXZlQ3JlZGVudGlhbFN0YXR1cxInCiNEUklWRV9DUkVERU5USUFMX1NUQVRVU19VTlNQRUNJRklFRBAAEiMKH0RSSVZFX0NSRURFTlRJQUxfU1RBVFVTX1BFTkRJTkcQARIkCiBEUklWRV9DUkVERU5USUFMX1NUQVRVU19FTlJPTExFRBACEisKJ0RSSVZFX0NSRURFTlRJQUxfU1RBVFVTX1VOS05PV05fT1VUQ09NRRADEiIKHkRSSVZFX0NSRURFTlRJQUxfU1RBVFVTX0ZBSUxFRBAEEiMKH0RSSVZFX0NSRURFTlRJQUxfU1RBVFVTX1JFVElSRUQQBUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cix3b3JrZm9ydC9uZXh1cy92MS9kcml2ZV9jcmVkZW50aWFsX2FwaS5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEi9AIKD0RyaXZlQ3JlZGVudGlhbBIQCghkcml2ZV9pZBgBIAEoCRIVCg1lbnJvbGxtZW50X2lkGAIgASgJEg8KB25vZGVfaWQYAyABKAkSOAoGc3RhdHVzGAQgASgOMigud29ya2ZvcnQubmV4dXMudjEuRHJpdmVDcmVkZW50aWFsU3RhdHVzEhcKD2Nzcl9maW5nZXJwcmludBgFIAEoCRITCgtjZXJ0X3NlcmlhbBgGIAEoCRITCgtjZXJ0X3NoYTI1NhgHIAEoCRIuCgpub3RfYmVmb3JlGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglub3RfYWZ0ZXIYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKD2xhc3RfcmVuZXdlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOaXNzdWVyX3Byb2ZpbGUYCyABKAki/wEKHEVucm9sbERyaXZlQ3JlZGVudGlhbFJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAEgASgJEhAKCGRyaXZlX2lkGAIgASgJEhUKDWVucm9sbG1lbnRfaWQYAyABKAkSDwoHbm9kZV9pZBgEIAEoCRIUCgxwcmluY2lwYWxfaWQYBSABKAkSGwoTc3ViamVjdF9jb21tb25fbmFtZRgGIAEoCRIQCghkbnNfc2FucxgHIAMoCRIQCgh1cmlfc2FucxgIIAMoCRIdChBlbnJvbGxtZW50X3Rva2VuGAkgASgJQgOAAQESFgoOaXNzdWVyX3Byb2ZpbGUYCiABKAkiVwodRW5yb2xsRHJpdmVDcmVkZW50aWFsUmVzcG9uc2USNgoKY3JlZGVudGlhbBgBIAEoCzIiLndvcmtmb3J0Lm5leHVzLnYxLkRyaXZlQ3JlZGVudGlhbCJKCh9HZXREcml2ZUNyZWRlbnRpYWxTdGF0dXNSZXF1ZXN0EhAKCGRyaXZlX2lkGAEgASgJEhUKDWVucm9sbG1lbnRfaWQYAiABKAkiWgogR2V0RHJpdmVDcmVkZW50aWFsU3RhdHVzUmVzcG9uc2USNgoKY3JlZGVudGlhbBgBIAEoCzIiLndvcmtmb3J0Lm5leHVzLnYxLkRyaXZlQ3JlZGVudGlhbCJgChxSZXRpcmVEcml2ZUNyZWRlbnRpYWxSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgBIAEoCRIQCghkcml2ZV9pZBgCIAEoCRIVCg1lbnJvbGxtZW50X2lkGAMgASgJIlcKHVJldGlyZURyaXZlQ3JlZGVudGlhbFJlc3BvbnNlEjYKCmNyZWRlbnRpYWwYASABKAsyIi53b3JrZm9ydC5uZXh1cy52MS5Ecml2ZUNyZWRlbnRpYWwibgoTQ3NySXNzdWVyQ2FwYWJpbGl0eRIRCglhdmFpbGFibGUYASABKAgSDwoHbm9kZV9pZBgCIAEoCRIaChJ1bmF2YWlsYWJsZV9yZWFzb24YAyABKAkSFwoPaXNzdWVyX3Byb2ZpbGVzGAQgAygJKoECChVEcml2ZUNyZWRlbnRpYWxTdGF0dXMSJwojRFJJVkVfQ1JFREVOVElBTF9TVEFUVVNfVU5TUEVDSUZJRUQQABIjCh9EUklWRV9DUkVERU5USUFMX1NUQVRVU19QRU5ESU5HEAESJAogRFJJVkVfQ1JFREVOVElBTF9TVEFUVVNfRU5ST0xMRUQQAhIrCidEUklWRV9DUkVERU5USUFMX1NUQVRVU19VTktOT1dOX09VVENPTUUQAxIiCh5EUklWRV9DUkVERU5USUFMX1NUQVRVU19GQUlMRUQQBBIjCh9EUklWRV9DUkVERU5USUFMX1NUQVRVU19SRVRJUkVEEAVCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * DriveCredential is the public state of a credential. It never holds a key, a
@@ -78,6 +78,14 @@ export type DriveCredential = Message<"workfort.nexus.v1.DriveCredential"> & {
    * @generated from field: google.protobuf.Timestamp last_renewed_at = 10;
    */
   lastRenewedAt?: Timestamp | undefined;
+
+  /**
+   * Issuer profile that signs and renews it, as in EnrollDriveCredentialRequest.
+   * Empty: the node's default agent issuer.
+   *
+   * @generated from field: string issuer_profile = 11;
+   */
+  issuerProfile: string;
 };
 
 /**
@@ -119,9 +127,9 @@ export type EnrollDriveCredentialRequest = Message<"workfort.nexus.v1.EnrollDriv
   nodeId: string;
 
   /**
-   * Principal the certificate is for: an opaque ID of the issuer. Nexus only sends
-   * it back, as agent_id in SignAgentEnrollmentCSRRequest and
-   * RenewAgentCertificateRequest when the issuer is Hive.
+   * Principal the certificate is for: an opaque ID of the issuer, whichever that
+   * is. Nexus never interprets it and only sends it back when it asks for a
+   * signing or renewal: to Hive as agent_id, to Starport as principal_id.
    *
    * @generated from field: string principal_id = 5;
    */
@@ -151,6 +159,17 @@ export type EnrollDriveCredentialRequest = Message<"workfort.nexus.v1.EnrollDriv
    * @generated from field: string enrollment_token = 9;
    */
   enrollmentToken: string;
+
+  /**
+   * Name of an issuer profile that an operator set up on the node: opaque, never a
+   * URL. Part of the stored request, so the same idempotency_key with another one
+   * is a conflict. A name the node doesn't have is refused. Empty means the node's
+   * default agent issuer and is refused if there is none; a request for an app
+   * must always name a profile. See "Issuer profiles" at the top of this file.
+   *
+   * @generated from field: string issuer_profile = 10;
+   */
+  issuerProfile: string;
 };
 
 /**
@@ -298,6 +317,16 @@ export type CsrIssuerCapability = Message<"workfort.nexus.v1.CsrIssuerCapability
    * @generated from field: string unavailable_reason = 3;
    */
   unavailableReason: string;
+
+  /**
+   * Names of the issuer profiles the node can use now, for
+   * EnrollDriveCredentialRequest.issuer_profile. Doesn't say whether there is a
+   * default agent issuer. Empty from a node that doesn't know profiles: then none
+   * may be asked for.
+   *
+   * @generated from field: repeated string issuer_profiles = 4;
+   */
+  issuerProfiles: string[];
 };
 
 /**

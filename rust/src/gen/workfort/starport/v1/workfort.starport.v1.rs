@@ -753,6 +753,20 @@ pub struct IngressBinding {
     /// the mode fits app_native_auth.
     #[prost(bool, tag="17")]
     pub access_policy_verified: bool,
+    /// The next two are the trust that Pylon's route is configured with for the hop
+    /// to the app, as last read back. They don't say that a TLS connection worked or
+    /// which certificate the app shows: that takes a real handshake, checked
+    /// separately before traffic moves. Both are cleared, never kept from an earlier
+    /// read, when the route no longer fits or can't be read (MISMATCH, UNAVAILABLE).
+    ///
+    /// The tls_server_name of the route: the name Pylon expects in the certificate
+    /// of the app. Empty if it has none.
+    #[prost(string, tag="18")]
+    pub upstream_tls_server_name: ::prost::alloc::string::String,
+    /// The tls_ca_source of the route is INTERNAL: Pylon trusts the internal CA for
+    /// this hop.
+    #[prost(bool, tag="19")]
+    pub upstream_tls_internal_ca_configured: bool,
 }
 /// MigrationBinding is the identity of a PRE_SWITCH_MIGRATION run. There is at most
 /// one run for it, ever.
@@ -1944,6 +1958,221 @@ impl StarportErrorCode {
             "STARPORT_ERROR_CODE_JOB_FAILED" => Some(Self::JobFailed),
             "STARPORT_ERROR_CODE_SECRETS_MISSING" => Some(Self::SecretsMissing),
             "STARPORT_ERROR_CODE_INSTALLATION_UNINSTALLED" => Some(Self::InstallationUninstalled),
+            _ => None,
+        }
+    }
+}
+/// IssuedUpstreamCertificate is a certificate for the node to install. All of it
+/// is public.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IssuedUpstreamCertificate {
+    /// PEM: the leaf certificate first, then the intermediate CA certificates in
+    /// order. This is the whole chain to serve: don't add the leaf again. Never the
+    /// root CA and never a private key.
+    #[prost(string, tag="1")]
+    pub certificate_pem: ::prost::alloc::string::String,
+    /// PEM: the CA certificates to trust, apart from the chain.
+    #[prost(string, tag="2")]
+    pub ca_pem: ::prost::alloc::string::String,
+    /// Serial of the leaf, lowercase hex.
+    #[prost(string, tag="3")]
+    pub cert_serial: ::prost::alloc::string::String,
+    /// SHA-256 of the DER leaf, lowercase hex.
+    #[prost(string, tag="4")]
+    pub cert_sha256: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub not_before: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub not_after: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Starport's operation at the CA. The same for every answer about this
+    /// certificate.
+    #[prost(string, tag="7")]
+    pub issuer_operation_id: ::prost::alloc::string::String,
+    /// The only SAN of the leaf: the full lowercase DNS name (RFC 1123) bound to the
+    /// installation and slot, for example "wiki-main.app-upstream.example". Never
+    /// only its first label.
+    #[prost(string, tag="8")]
+    pub dns_server_name: ::prost::alloc::string::String,
+}
+/// SignUpstreamTLSEnrollmentCSRRequest asks Starport to have the first certificate
+/// of an enrollment signed. The token is bound to every other field but csr_pem
+/// and csr_fingerprint.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SignUpstreamTlsEnrollmentCsrRequest {
+    /// SECRET: the single-use token from EnrollDriveCredentialRequest. Never log or
+    /// store it. It may be empty only to get the answer of a signing that Starport
+    /// recorded already, for exactly the same enrollment_id, node (as
+    /// authenticated), principal_id, drive_id and csr_fingerprint. Nothing is ever
+    /// newly signed without a valid one: then 403 PERMISSION_DENIED.
+    #[prost(string, tag="1")]
+    pub enrollment_token: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// Must be the node of the client certificate.
+    #[prost(string, tag="3")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Starport's opaque ID of the binding to an installation, slot and generation.
+    /// Nexus sends back what it got in EnrollDriveCredentialRequest.
+    #[prost(string, tag="4")]
+    pub principal_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// PKCS#10 request as PEM, with exactly the one DNS SAN of the enrollment.
+    #[prost(string, tag="6")]
+    pub csr_pem: ::prost::alloc::string::String,
+    /// SHA-256 of the DER request, lowercase hex.
+    #[prost(string, tag="7")]
+    pub csr_fingerprint: ::prost::alloc::string::String,
+}
+/// SignUpstreamTLSEnrollmentCSRResponse is its answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SignUpstreamTlsEnrollmentCsrResponse {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    #[prost(enumeration="UpstreamTlsEnrollmentStatus", tag="2")]
+    pub status: i32,
+    /// Only with ISSUED.
+    #[prost(message, optional, tag="3")]
+    pub certificate: ::core::option::Option<IssuedUpstreamCertificate>,
+}
+/// RenewUpstreamTLSCertificateRequest asks for the next certificate of an
+/// enrollment. It has no token: the node's client certificate, the enrollment and
+/// the current serial take its place.
+///
+/// A serial can be renewed once. After a lost answer the same
+/// (current_cert_serial, csr_fingerprint) gets the identical recorded result. For
+/// another CSR a serial that was used is refused: nothing is ever issued again on
+/// it. An unknown outcome stays UNKNOWN_OUTCOME until it is reconciled, and the
+/// current certificate stays valid until it expires. A retired generation or
+/// enrollment is never renewed, and its recorded result isn't given out either.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewUpstreamTlsCertificateRequest {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    /// Must be the node of the client certificate.
+    #[prost(string, tag="2")]
+    pub node_id: ::prost::alloc::string::String,
+    /// As in SignUpstreamTLSEnrollmentCSRRequest.
+    #[prost(string, tag="3")]
+    pub principal_id: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// As in SignUpstreamTLSEnrollmentCSRRequest, with the same DNS SAN.
+    #[prost(string, tag="5")]
+    pub csr_pem: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub csr_fingerprint: ::prost::alloc::string::String,
+    /// Serial of the certificate to replace, lowercase hex.
+    #[prost(string, tag="7")]
+    pub current_cert_serial: ::prost::alloc::string::String,
+}
+/// RenewUpstreamTLSCertificateResponse is its answer. The node stops renewing when
+/// Starport refuses with PERMISSION_DENIED, or answers RETIRED or UNKNOWN_OUTCOME.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenewUpstreamTlsCertificateResponse {
+    #[prost(string, tag="1")]
+    pub enrollment_id: ::prost::alloc::string::String,
+    #[prost(enumeration="UpstreamTlsEnrollmentStatus", tag="2")]
+    pub status: i32,
+    /// Only with ISSUED.
+    #[prost(message, optional, tag="3")]
+    pub certificate: ::core::option::Option<IssuedUpstreamCertificate>,
+}
+// Certificates for the TLS server of an app, on the hop from Pylon to the app.
+// Starport decides which installation, slot and generation gets one and has it
+// signed. Nexus makes the private key on the drive of the app's node and keeps it
+// there. Hive has no part in this.
+//
+//    Starport -> Nexus     workfort.nexus.v1.EnrollDriveCredentialRequest, with an
+//                          issuer_profile and a single-use token
+//    Nexus    -> Starport  SignUpstreamTLSEnrollmentCSRRequest, later
+//                          RenewUpstreamTLSCertificateRequest
+//
+// REST (Starport). Only nodes call these routes. Bodies are snake_case ProtoJSON,
+// read strictly as in starport.proto. Refused calls answer StarportError:
+//    POST /api/v1/internal/upstream-tls/enrollments/{enrollment_id}/sign
+//           SignUpstreamTLSEnrollmentCSRRequest
+//             -> SignUpstreamTLSEnrollmentCSRResponse
+//    POST /api/v1/internal/upstream-tls/enrollments/{enrollment_id}/renew
+//           RenewUpstreamTLSCertificateRequest
+//             -> RenewUpstreamTLSCertificateResponse
+// The enrollment_id of the body must be the one of the path.
+//
+// Where Nexus calls. The address of Starport comes from the issuer profile in the
+// node's own configuration. No request to Nexus or Starport has a URL, and Nexus
+// never falls back to another issuer.
+//
+// Node identity. The routes accept only a client certificate (mTLS) made for one
+// node's enrollment calls. Starport takes the node from that certificate and
+// refuses a request whose node_id differs. A certificate that nodes share is
+// refused, and so is a node named only in the body.
+//
+// Checks on every signing and every renewal. This is no general signing API.
+// Starport verifies all of this, each time:
+//    - the calling node is the one the enrollment is bound to;
+//    - principal_id and drive_id are those of the enrollment;
+//    - the CSR has a valid signature of its own key, and csr_fingerprint is its
+//      fingerprint;
+//    - the CSR has exactly one SAN: the full lowercase DNS name that Starport bound
+//      to the installation and slot. No wildcard, IP address, URI or email address
+//      and no second name;
+//    - the generation the enrollment was made for is active and not retired.
+// If one fails, nothing is signed.
+//
+// Lost answers. Before it asks the CA, Starport stores the enrollment, the
+// fingerprint of the CSR and its operation ID at the CA, and marks the token as
+// used. The same request gets the recorded certificate again; a second one is
+// never issued for it. When Starport can't learn from the CA whether it issued
+// one, the status is UNKNOWN_OUTCOME and stays so until that is reconciled:
+// nothing else is signed for the enrollment, not even for the same CSR.
+//
+// Checks before installing. Before it puts a returned certificate on a drive,
+// Nexus must verify, and otherwise install nothing:
+//    - the chain, against trust configured on the node independently of the answer.
+//      ca_pem of the same answer is never a reason to trust it;
+//    - the public key of the leaf is that of the key on the drive;
+//    - the leaf has exactly the DNS SAN that was enrolled and no other SAN;
+//    - its extended key usage is serverAuth and nothing else;
+//    - it is valid now, and not_before and not_after are those of the leaf.
+
+/// UpstreamTLSEnrollmentStatus is the state of an enrollment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum UpstreamTlsEnrollmentStatus {
+    Unspecified = 0,
+    /// Nothing has been issued yet.
+    Pending = 1,
+    /// The answer has the certificate.
+    Issued = 2,
+    /// The generation or the enrollment was retired. Final: nothing is signed or
+    /// renewed for it again.
+    Retired = 3,
+    /// A certificate may have been issued. No other is issued until this is
+    /// reconciled.
+    UnknownOutcome = 4,
+}
+impl UpstreamTlsEnrollmentStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED",
+            Self::Pending => "UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING",
+            Self::Issued => "UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED",
+            Self::Retired => "UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED",
+            Self::UnknownOutcome => "UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING" => Some(Self::Pending),
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED" => Some(Self::Issued),
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED" => Some(Self::Retired),
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME" => Some(Self::UnknownOutcome),
             _ => None,
         }
     }

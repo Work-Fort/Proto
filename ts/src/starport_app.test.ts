@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { file_workfort_starport_v1_starport as starport } from "./gen/workfort/starport/v1/starport_pb.js";
+import { file_workfort_starport_v1_upstream_tls as upstreamTls } from "./gen/workfort/starport/v1/upstream_tls_pb.js";
 import * as proto from "./index.js";
 
 interface Vector {
@@ -18,10 +19,11 @@ interface Refusal {
   value?: JsonValue;
 }
 
-const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks, ingress_switches, migrations } = JSON.parse(
+const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks, ingress_switches, migrations, upstream_tls } = JSON.parse(
   readFileSync(new URL("../../contract-tests/starport_app.json", import.meta.url), "utf8"),
 ) as {
   messages: Vector[];
+  upstream_tls: Vector[];
   requests: Vector[];
   refusals: Refusal[];
   refused_bodies: Refusal[];
@@ -31,7 +33,7 @@ const { messages, requests, refusals, refused_bodies, errors, ingress_readbacks,
   migrations: { id: string; kind: string; approval: string; rollout: JsonValue; recorded?: { migration: JsonValue }; action: string }[];
 };
 
-const schema = (type: string) => starport.messages.find((m) => m.typeName === type)!;
+const schema = (type: string) => [...starport.messages, ...upstreamTls.messages].find((m) => m.typeName === type)!;
 const message = (id: string) => messages.find((v) => v.id === id)!.body;
 
 function check(desc: DescMessage, body: JsonValue) {
@@ -54,6 +56,7 @@ function patched({ base, path, value }: Refusal) {
 describe("starport app vectors", () => {
   it.each(messages)("message $id", ({ type, body }) => check(schema(type), body));
   it.each(requests)("request $id", ({ type, body }) => check(schema(type), body));
+  it.each(upstream_tls)("upstream TLS $id", ({ type, body }) => check(schema(type), body));
   it.each(errors)("error $body.code", ({ body }) => check(proto.StarportErrorSchema, body));
 
   it.each(refusals)("refusal $id can be read", (refusal) => {

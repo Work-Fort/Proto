@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package workfort.starport.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;starportv1";
+
+// Certificates for the TLS server of an app, on the hop from Pylon to the app.
+// Starport decides which installation, slot and generation gets one and has it
+// signed. Nexus makes the private key on the drive of the app's node and keeps it
+// there. Hive has no part in this.
+//
+//   Starport -> Nexus     workfort.nexus.v1.EnrollDriveCredentialRequest, with an
+//                         issuer_profile and a single-use token
+//   Nexus    -> Starport  SignUpstreamTLSEnrollmentCSRRequest, later
+//                         RenewUpstreamTLSCertificateRequest
+//
+// REST (Starport). Only nodes call these routes. Bodies are snake_case ProtoJSON,
+// read strictly as in starport.proto. Refused calls answer StarportError:
+//   POST /api/v1/internal/upstream-tls/enrollments/{enrollment_id}/sign
+//          SignUpstreamTLSEnrollmentCSRRequest
+//            -> SignUpstreamTLSEnrollmentCSRResponse
+//   POST /api/v1/internal/upstream-tls/enrollments/{enrollment_id}/renew
+//          RenewUpstreamTLSCertificateRequest
+//            -> RenewUpstreamTLSCertificateResponse
+// The enrollment_id of the body must be the one of the path.
+//
+// Where Nexus calls. The address of Starport comes from the issuer profile in the
+// node's own configuration. No request to Nexus or Starport has a URL, and Nexus
+// never falls back to another issuer.
+//
+// Node identity. The routes accept only a client certificate (mTLS) made for one
+// node's enrollment calls. Starport takes the node from that certificate and
+// refuses a request whose node_id differs. A certificate that nodes share is
+// refused, and so is a node named only in the body.
+//
+// Checks on every signing and every renewal. This is no general signing API.
+// Starport verifies all of this, each time:
+//   - the calling node is the one the enrollment is bound to;
+//   - principal_id and drive_id are those of the enrollment;
+//   - the CSR has a valid signature of its own key, and csr_fingerprint is its
+//     fingerprint;
+//   - the CSR has exactly one SAN: the full lowercase DNS name that Starport bound
+//     to the installation and slot. No wildcard, IP address, URI or email address
+//     and no second name;
+//   - the generation the enrollment was made for is active and not retired.
+// If one fails, nothing is signed.
+//
+// Lost answers. Before it asks the CA, Starport stores the enrollment, the
+// fingerprint of the CSR and its operation ID at the CA, and marks the token as
+// used. The same request gets the recorded certificate again; a second one is
+// never issued for it. When Starport can't learn from the CA whether it issued
+// one, the status is UNKNOWN_OUTCOME and stays so until that is reconciled:
+// nothing else is signed for the enrollment, not even for the same CSR.
+//
+// Checks before installing. Before it puts a returned certificate on a drive,
+// Nexus must verify, and otherwise install nothing:
+//   - the chain, against trust configured on the node independently of the answer.
+//     ca_pem of the same answer is never a reason to trust it;
+//   - the public key of the leaf is that of the key on the drive;
+//   - the leaf has exactly the DNS SAN that was enrolled and no other SAN;
+//   - its extended key usage is serverAuth and nothing else;
+//   - it is valid now, and not_before and not_after are those of the leaf.
+
+// UpstreamTLSEnrollmentStatus is the state of an enrollment.
+enum UpstreamTLSEnrollmentStatus {
+  UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED = 0;
+  // Nothing has been issued yet.
+  UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING = 1;
+  // The answer has the certificate.
+  UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED = 2;
+  // The generation or the enrollment was retired. Final: nothing is signed or
+  // renewed for it again.
+  UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED = 3;
+  // A certificate may have been issued. No other is issued until this is
+  // reconciled.
+  UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME = 4;
+}
+
+// IssuedUpstreamCertificate is a certificate for the node to install. All of it
+// is public.
+message IssuedUpstreamCertificate {
+  // PEM: the leaf certificate first, then the intermediate CA certificates in
+  // order. This is the whole chain to serve: don't add the leaf again. Never the
+  // root CA and never a private key.
+  string certificate_pem = 1;
+  // PEM: the CA certificates to trust, apart from the chain.
+  string ca_pem = 2;
+  // Serial of the leaf, lowercase hex.
+  string cert_serial = 3;
+  // SHA-256 of the DER leaf, lowercase hex.
+  string cert_sha256 = 4;
+  google.protobuf.Timestamp not_before = 5;
+  google.protobuf.Timestamp not_after = 6;
+  // Starport's operation at the CA. The same for every answer about this
+  // certificate.
+  string issuer_operation_id = 7;
+  // The only SAN of the leaf: the full lowercase DNS name (RFC 1123) bound to the
+  // installation and slot, for example "wiki-main.app-upstream.example". Never
+  // only its first label.
+  string dns_server_name = 8;
+}
+
+// SignUpstreamTLSEnrollmentCSRRequest asks Starport to have the first certificate
+// of an enrollment signed. The token is bound to every other field but csr_pem
+// and csr_fingerprint.
+message SignUpstreamTLSEnrollmentCSRRequest {
+  // SECRET: the single-use token from EnrollDriveCredentialRequest. Never log or
+  // store it. It may be empty only to get the answer of a signing that Starport
+  // recorded already, for exactly the same enrollment_id, node (as
+  // authenticated), principal_id, drive_id and csr_fingerprint. Nothing is ever
+  // newly signed without a valid one: then 403 PERMISSION_DENIED.
+  string enrollment_token = 1 [debug_redact = true];
+  string enrollment_id = 2;
+  // Must be the node of the client certificate.
+  string node_id = 3;
+  // Starport's opaque ID of the binding to an installation, slot and generation.
+  // Nexus sends back what it got in EnrollDriveCredentialRequest.
+  string principal_id = 4;
+  string drive_id = 5;
+  // PKCS#10 request as PEM, with exactly the one DNS SAN of the enrollment.
+  string csr_pem = 6;
+  // SHA-256 of the DER request, lowercase hex.
+  string csr_fingerprint = 7;
+}
+
+// SignUpstreamTLSEnrollmentCSRResponse is its answer.
+message SignUpstreamTLSEnrollmentCSRResponse {
+  string enrollment_id = 1;
+  UpstreamTLSEnrollmentStatus status = 2;
+  // Only with ISSUED.
+  IssuedUpstreamCertificate certificate = 3;
+}
+
+// RenewUpstreamTLSCertificateRequest asks for the next certificate of an
+// enrollment. It has no token: the node's client certificate, the enrollment and
+// the current serial take its place.
+//
+// A serial can be renewed once. After a lost answer the same
+// (current_cert_serial, csr_fingerprint) gets the identical recorded result. For
+// another CSR a serial that was used is refused: nothing is ever issued again on
+// it. An unknown outcome stays UNKNOWN_OUTCOME until it is reconciled, and the
+// current certificate stays valid until it expires. A retired generation or
+// enrollment is never renewed, and its recorded result isn't given out either.
+message RenewUpstreamTLSCertificateRequest {
+  string enrollment_id = 1;
+  // Must be the node of the client certificate.
+  string node_id = 2;
+  // As in SignUpstreamTLSEnrollmentCSRRequest.
+  string principal_id = 3;
+  string drive_id = 4;
+  // As in SignUpstreamTLSEnrollmentCSRRequest, with the same DNS SAN.
+  string csr_pem = 5;
+  string csr_fingerprint = 6;
+  // Serial of the certificate to replace, lowercase hex.
+  string current_cert_serial = 7;
+}
+
+// RenewUpstreamTLSCertificateResponse is its answer. The node stops renewing when
+// Starport refuses with PERMISSION_DENIED, or answers RETIRED or UNKNOWN_OUTCOME.
+message RenewUpstreamTLSCertificateResponse {
+  string enrollment_id = 1;
+  UpstreamTLSEnrollmentStatus status = 2;
+  // Only with ISSUED.
+  IssuedUpstreamCertificate certificate = 3;
+}
