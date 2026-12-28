@@ -12820,6 +12820,9 @@ impl serde::Serialize for DirectoryTeamMember {
         if self.can_hold_handle {
             len += 1;
         }
+        if !self.role_ids.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.DirectoryTeamMember", len)?;
         if !self.kind.is_empty() {
             struct_ser.serialize_field("kind", &self.kind)?;
@@ -12832,6 +12835,9 @@ impl serde::Serialize for DirectoryTeamMember {
         }
         if self.can_hold_handle {
             struct_ser.serialize_field("can_hold_handle", &self.can_hold_handle)?;
+        }
+        if !self.role_ids.is_empty() {
+            struct_ser.serialize_field("role_ids", &self.role_ids)?;
         }
         struct_ser.end()
     }
@@ -12848,6 +12854,8 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
             "username",
             "can_hold_handle",
             "canHoldHandle",
+            "role_ids",
+            "roleIds",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12856,6 +12864,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
             Principal,
             Username,
             CanHoldHandle,
+            RoleIds,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -12882,6 +12891,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
                             "principal" => Ok(GeneratedField::Principal),
                             "username" => Ok(GeneratedField::Username),
                             "canHoldHandle" | "can_hold_handle" => Ok(GeneratedField::CanHoldHandle),
+                            "roleIds" | "role_ids" => Ok(GeneratedField::RoleIds),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -12905,6 +12915,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
                 let mut principal__ = None;
                 let mut username__ = None;
                 let mut can_hold_handle__ = None;
+                let mut role_ids__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -12931,6 +12942,12 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
                             }
                             can_hold_handle__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::RoleIds => {
+                            if role_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roleIds"));
+                            }
+                            role_ids__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -12941,6 +12958,7 @@ impl<'de> serde::Deserialize<'de> for DirectoryTeamMember {
                     principal: principal__.unwrap_or_default(),
                     username: username__.unwrap_or_default(),
                     can_hold_handle: can_hold_handle__.unwrap_or_default(),
+                    role_ids: role_ids__.unwrap_or_default(),
                 })
             }
         }

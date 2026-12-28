@@ -299,6 +299,20 @@ type DirectoryTeamMember struct {
 	Username string `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
 	// Whether the member may hold the team's Sharkfin handle.
 	CanHoldHandle bool `protobuf:"varint,4,opt,name=can_hold_handle,json=canHoldHandle,proto3" json:"can_hold_handle,omitempty"`
+	// IDs of the Hive roles ("rl_...", never names) that a "user" member holds,
+	// sorted and without duplicates: granted to the person directly, or to any live
+	// team the person is in. The list belongs to the person, not to this team, so it
+	// is the same on every team entry for that person.
+	//
+	// Exact roles only: holding a child role doesn't add its parent roles, because
+	// the role hierarchy only composes instructions.
+	//
+	// Not reported for "agent" members. A person in no live team isn't in the
+	// directory at all, so their roles can't be read here.
+	//
+	// Left out of ProtoJSON when empty. Empty or missing means that the member holds
+	// no roles, and grants nothing; an older Hive looks the same.
+	RoleIds       []string `protobuf:"bytes,5,rep,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -361,6 +375,13 @@ func (x *DirectoryTeamMember) GetCanHoldHandle() bool {
 	return false
 }
 
+func (x *DirectoryTeamMember) GetRoleIds() []string {
+	if x != nil {
+		return x.RoleIds
+	}
+	return nil
+}
+
 var File_workfort_hive_v1_team_directory_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
@@ -386,12 +407,13 @@ const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
 	"\x0fsharkfin_handle\x18\x03 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x129\n" +
 	"\x19eligible_holder_agent_ids\x18\x04 \x03(\tR\x16eligibleHolderAgentIds\x12$\n" +
 	"\x0elead_agent_ids\x18\x05 \x03(\tR\fleadAgentIdsB\x12\n" +
-	"\x10_sharkfin_handle\"\x8b\x01\n" +
+	"\x10_sharkfin_handle\"\xa6\x01\n" +
 	"\x13DirectoryTeamMember\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12\x1a\n" +
 	"\busername\x18\x03 \x01(\tR\busername\x12&\n" +
-	"\x0fcan_hold_handle\x18\x04 \x01(\bR\rcanHoldHandleB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\x0fcan_hold_handle\x18\x04 \x01(\bR\rcanHoldHandle\x12\x19\n" +
+	"\brole_ids\x18\x05 \x03(\tR\aroleIdsB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_team_directory_proto_rawDescOnce sync.Once

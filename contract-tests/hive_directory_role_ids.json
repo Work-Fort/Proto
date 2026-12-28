@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "description": "Contract vectors for DirectoryTeamMember.role_ids. See proto/workfort/hive/v1/team_directory.proto. Bodies are workfort.hive.v1.TeamDirectory. `role_ids` is what a reader gets for each principal, the same on every team entry of that principal; an empty list means no roles. `explicit_empty` are bodies that write the empty list; the field is omitted when they are written again.",
+  "directories": [
+    {
+      "id": "populated",
+      "title": "A person with roles",
+      "role_ids": {
+        "sub-1": [
+          "rl_editor",
+          "rl_reviewer"
+        ]
+      },
+      "body": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann",
+                "role_ids": [
+                  "rl_editor",
+                  "rl_reviewer"
+                ]
+              }
+            ]
+          }
+        ],
+        "team_count": 1
+      }
+    },
+    {
+      "id": "same-on-every-team",
+      "title": "Roles belong to the person, so every team entry has the same list",
+      "role_ids": {
+        "sub-1": [
+          "rl_editor",
+          "rl_reviewer"
+        ],
+        "sub-2": [
+          "rl_editor"
+        ]
+      },
+      "body": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann",
+                "role_ids": [
+                  "rl_editor",
+                  "rl_reviewer"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "team_2",
+            "slug": "otter",
+            "display_name": "Otter",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann",
+                "role_ids": [
+                  "rl_editor",
+                  "rl_reviewer"
+                ]
+              },
+              {
+                "kind": "user",
+                "principal": "sub-2",
+                "username": "bo",
+                "role_ids": [
+                  "rl_editor"
+                ]
+              }
+            ]
+          }
+        ],
+        "team_count": 2
+      }
+    },
+    {
+      "id": "no-roles",
+      "title": "No roles, or an older Hive: the field is missing",
+      "role_ids": {
+        "sub-1": []
+      },
+      "body": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann"
+              }
+            ]
+          }
+        ],
+        "team_count": 1
+      }
+    },
+    {
+      "id": "agent",
+      "title": "Roles aren't reported for agents",
+      "role_ids": {
+        "moose-dev": [],
+        "sub-1": [
+          "rl_editor"
+        ]
+      },
+      "body": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "agent",
+                "principal": "moose-dev",
+                "username": "moose-dev",
+                "can_hold_handle": true
+              },
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann",
+                "role_ids": [
+                  "rl_editor"
+                ]
+              }
+            ]
+          }
+        ],
+        "team_count": 1
+      }
+    }
+  ],
+  "explicit_empty": [
+    {
+      "id": "empty-list",
+      "body": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann",
+                "role_ids": []
+              }
+            ]
+          }
+        ],
+        "team_count": 1
+      },
+      "written": {
+        "etag": "e1",
+        "teams": [
+          {
+            "id": "team_1",
+            "slug": "moose",
+            "display_name": "Moose",
+            "members": [
+              {
+                "kind": "user",
+                "principal": "sub-1",
+                "username": "ann"
+              }
+            ]
+          }
+        ],
+        "team_count": 1
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_directory.proto.
  */
 export const file_workfort_hive_v1_team_directory: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIpkBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCRIWCg5sZWFkX2FnZW50X2lkcxgFIAMoCUISChBfc2hhcmtmaW5faGFuZGxlImEKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIpkBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCRIWCg5sZWFkX2FnZW50X2lkcxgFIAMoCUISChBfc2hhcmtmaW5faGFuZGxlInMKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIEhAKCHJvbGVfaWRzGAUgAygJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
 
 /**
  * TeamDirectory is the body of GET /v1/directory/teams. The same value is
@@ -214,6 +214,25 @@ export type DirectoryTeamMember = Message<"workfort.hive.v1.DirectoryTeamMember"
    * @generated from field: bool can_hold_handle = 4;
    */
   canHoldHandle: boolean;
+
+  /**
+   * IDs of the Hive roles ("rl_...", never names) that a "user" member holds,
+   * sorted and without duplicates: granted to the person directly, or to any live
+   * team the person is in. The list belongs to the person, not to this team, so it
+   * is the same on every team entry for that person.
+   *
+   * Exact roles only: holding a child role doesn't add its parent roles, because
+   * the role hierarchy only composes instructions.
+   *
+   * Not reported for "agent" members. A person in no live team isn't in the
+   * directory at all, so their roles can't be read here.
+   *
+   * Left out of ProtoJSON when empty. Empty or missing means that the member holds
+   * no roles, and grants nothing; an older Hive looks the same.
+   *
+   * @generated from field: repeated string role_ids = 5;
+   */
+  roleIds: string[];
 };
 
 /**
