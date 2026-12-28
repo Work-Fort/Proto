@@ -1,0 +1,524 @@
+syntax = "proto3";
+
+package workfort.factory.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/factory/v1;factoryv1";
+
+// Factory's control API: a standalone container registry. Images are pushed and
+// pulled with the standard OCI Distribution API under /v2/, which this file
+// doesn't change or extend. Bodies here are snake_case ProtoJSON. Factory needs
+// no Git host and no build service: it says which images exist, never who built
+// them or from what.
+//
+//   Route, below /api/v1                             Permission, on
+//   POST /namespaces                                 registry:admin, Factory
+//        CreateNamespaceRequest -> 201 Namespace
+//   GET  /namespaces                                 see "Finding resources"
+//        ?page_size=&page_token= -> ListNamespacesResponse
+//   POST /namespaces/{namespace_id}/repositories     registry:admin, namespace
+//        CreateImageRepositoryRequest -> 201 ImageRepository
+//   GET  /namespaces/{namespace_id}/repositories     see "Finding resources"
+//        ?page_size=&page_token= -> ListImageRepositoriesResponse
+//   GET  /repositories/{image_repo_id}               registry:read, repository
+//        -> ImageRepository, also without any image
+//   GET  /repositories/{image_repo_id}/images        registry:read, repository
+//        ?page_size=&page_token= -> ListImagesResponse
+//   GET  /repositories/{image_repo_id}/images/{digest}
+//        -> ImageManifest                            registry:read, repository
+//   GET  /repositories/{image_repo_id}/pins          registry:read, repository
+//        ?page_size=&page_token= -> ListPinsResponse
+//   POST /repositories/{image_repo_id}/pins          registry:admin, repository
+//        CreatePinRequest -> 201 ImagePin
+//   PUT  /repositories/{image_repo_id}/pins/{pin_name}
+//        UpdatePinRequest -> 200 ImagePin            registry:admin, repository
+//   POST /repositories/{image_repo_id}/pins/{pin_name}/delete
+//        DeletePinRequest -> 200 DeletePinResponse   registry:admin, repository
+//   GET  /repositories/{image_repo_id}/tag-policy    registry:read, repository
+//        -> TagPolicy
+//   PUT  /repositories/{image_repo_id}/tag-policy    registry:admin, repository
+//        UpdateTagPolicyRequest -> 200 TagPolicy
+//   POST /gc                                         registry:gc, Factory
+//        RunGCRequest -> 200 RunGCResponse
+//
+// Access. Every route needs an authenticated caller; there is no anonymous
+// access.
+//   - A grant is for one resource: the whole Factory, a namespace_id or an
+//     image_repo_id. A grant on a namespace covers its repositories, and one on
+//     the Factory covers everything in it. A grant on one repository says
+//     nothing about another, also in the same namespace.
+//   - registry:admin includes registry:read on the same resource. registry:gc is
+//     a permission of its own: neither of the others includes it, and it
+//     includes neither.
+//   - A caller without registry:read on a resource gets the same 404 as for one
+//     that doesn't exist. A caller who may read it but not do this gets 403. A
+//     route that needs a permission on the Factory itself answers 403.
+//   - Access in another service, such as reading a Git repository, gives none
+//     here.
+//
+// Finding resources. Both lists are open to every authenticated caller and hold
+// only what that caller may see.
+//   - GET /namespaces has each namespace that the caller has registry:read on, or
+//     that has a repository the caller has registry:read on. In the second case
+//     the entry has only factory_id, namespace_id and slug, to navigate by.
+//     Nothing says that other namespaces exist; a caller who may see none gets
+//     200 with an empty list.
+//   - GET /namespaces/{namespace_id}/repositories has each repository of the
+//     namespace that the caller has registry:read on. With registry:read on the
+//     namespace the answer is 200, also with an empty list. Without it, a caller
+//     who can read none of its repositories gets the same 404 NAMESPACE_NOT_FOUND
+//     as for a namespace that doesn't exist.
+//
+// Identity. factory_id, namespace_id and image_repo_id are opaque, assigned by
+// Factory, never change and are never used again, not even after a deletion.
+// Grants, pins, tag policies, storage and the claims of /v2/token are bound to
+// (namespace_id, image_repo_id), never to a name. Slugs, names, origins and pull
+// references are for display and for pulling. Another service stores factory_id
+// with namespace_id, image_repo_id and digest, and resolves by ID after a rename.
+// A new resource with an old name is another resource: nothing carries over.
+//
+// Creating. Every create is explicit and create-only: it never adopts, changes
+// or returns something that existed. An idempotency_key is required, has at most
+// 128 characters and counts per caller, route and path. The same key with the
+// same request gives the original answer with its original status, after the
+// caller was authorized again; nothing runs a second time. That also holds if
+// the resource has changed or was deleted since. The same key with another
+// request is 409 IDEMPOTENCY_CONFLICT. A replay is recognized before a taken
+// name is.
+//
+// Revisions. Pins and tag policies have a revision that is above 0. A change
+// names the revision it is based on in expected_revision; 0 or a missing one is
+// 400. If it isn't the current one the answer is 409 STALE_REVISION and nothing
+// changes. A pin's revisions only go up and are never used again for the same
+// pin_name in a repository, also when the pin is deleted and created again: a
+// request from before the deletion can't match the new pin.
+//
+// What is protected. An active pin, and a tag that the tag policy makes
+// immutable, protect everything reachable from their manifest: an index, its
+// child manifests, and all config and layer blobs. Factory refuses to delete any
+// of it through /v2/ (403 with the OCI code DENIED), and garbage collection keeps
+// it. A blob can be shared by repositories. It stays as long as anything retained
+// in any repository refers to it, whoever may see that repository.
+//
+// Order of changes. Factory puts these changes, in all repositories, in one order
+// with each other and with garbage collection: manifest pushes, finished blob
+// uploads, blob mounts from another repository, deletions of manifests and blobs,
+// and changes of tags, tag policies and pins. When a pin is created or moved,
+// Factory checks in the same step that the whole graph is there; if a part is
+// missing the answer is 409 MANIFEST_INCOMPLETE, or 404 MANIFEST_NOT_FOUND if it
+// is the manifest itself.
+//
+// Write barrier. Garbage collection holds back all of these changes from before
+// it starts to mark until the sweep has ended; for a dry run, until the marking
+// has ended.
+//   - Before it marks, Factory finishes or undoes every change that has begun. A
+//     finished one counts for the marking; an undone one isn't answered with
+//     success.
+//   - A change that arrives later waits, or is refused without any effect: 409
+//     GC_IN_PROGRESS here, 503 under /v2/. A refused create doesn't use up its
+//     idempotency_key.
+//   - A change that waited is checked only after the sweep, against what is left.
+//     A pin on a manifest that was swept is 404 MANIFEST_NOT_FOUND, and a push of
+//     a manifest whose layer was swept gets the OCI code MANIFEST_BLOB_UNKNOWN.
+//   - If a run is cut off, its marks are void: a sweep never goes on with the
+//     marks of an earlier run.
+// So a pin or push that was answered with success never refers to something that
+// a sweep then removes. Reads and pulls go on meanwhile.
+//
+// Replacing a deployed image. Create the ROLLBACK pin on the digest that runs now
+// first, and only when that has succeeded move the DEPLOYED pin to the new
+// digest. In the other order the old image is unprotected in between and garbage
+// collection may remove it. If the ROLLBACK pin exists, move it with
+// UpdatePinRequest, also before the DEPLOYED pin.
+//
+// Errors. A refused or failed call has a FactoryError as its body; /v2/ keeps the
+// error body of the OCI specification. FactoryErrorCode has the HTTP status of
+// each code.
+//
+// Digests are "<algorithm>:<lowercase hex>", such as "sha256:" and 64 characters.
+// int64 values are JSON strings; readers also accept numbers. Times are RFC 3339
+// in UTC. The wire helpers leave out 0, false and empty lists: read a missing one
+// as that.
+//
+// Paging. page_size is 1 to 200; missing or 0 means 50 and a larger one means
+// 200. page_token is the next_page_token of the previous page, bound to the
+// caller, the route and its path; any other is 400. It gives no access: every page
+// is authorized again, with the grants of that moment. What the caller may no
+// longer see is missing from the next page, and if the list itself is no longer
+// readable that page is the 404 of its route. Entries are filtered before they are
+// divided into pages, so neither a short page nor next_page_token hints at hidden
+// ones.
+
+// Namespace groups image repositories.
+message Namespace {
+  // The Factory instance.
+  string factory_id = 1;
+  string namespace_id = 2;
+  // First part of the pull path, such as "library". Unique in the Factory while
+  // the namespace exists.
+  string slug = 3;
+  // ID of the project whose directory roles also give access. Missing: only
+  // explicit grants on the namespace or its repositories do. It never means
+  // public. If created_at is missing too, the caller may not know.
+  optional string project_id = 4;
+  // Missing only in a ListNamespacesResponse, for a caller who may read a
+  // repository in the namespace but not the namespace itself. project_id is then
+  // left out as well, whether there is one or not.
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// ListNamespacesResponse is one page of the namespaces that the caller may see,
+// by slug.
+message ListNamespacesResponse {
+  string factory_id = 1;
+  repeated Namespace namespaces = 2;
+  // Empty on the last page.
+  string next_page_token = 3;
+}
+
+// CreateNamespaceRequest creates a namespace. A taken slug is 409
+// ALREADY_EXISTS.
+message CreateNamespaceRequest {
+  // Required.
+  string idempotency_key = 1;
+  // Required: one path component as OCI repository names allow it, without "/".
+  string slug = 2;
+  // As in Namespace. An empty one is 400: leave it out instead.
+  optional string project_id = 3;
+}
+
+// ImageRepository holds the images of one name. It is no Git repository, and
+// none is needed for it.
+message ImageRepository {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  string namespace_id = 3;
+  // Name in the namespace. Unique there while the repository exists.
+  string name = 4;
+  // "<namespace slug>/<name>", as in /v2/<full_name>/. For display and pulling.
+  string full_name = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// ListImageRepositoriesResponse is one page of the repositories of a namespace
+// that the caller may read, by name.
+message ListImageRepositoriesResponse {
+  string factory_id = 1;
+  repeated ImageRepository repositories = 2;
+  // Empty on the last page.
+  string next_page_token = 3;
+}
+
+// CreateImageRepositoryRequest creates an image repository in the namespace of
+// the path. A taken name is 409 ALREADY_EXISTS. A push never creates one.
+message CreateImageRepositoryRequest {
+  // Required.
+  string idempotency_key = 1;
+  // Required: one or more path components as OCI repository names allow them,
+  // separated by "/".
+  string name = 2;
+}
+
+// ImageTag is a tag that points to a manifest.
+message ImageTag {
+  string name = 1;
+  // "<registry_origin>/<full_name>:<name>". It can point to another image later,
+  // unless the tag is protected.
+  string pull_ref = 2;
+  // Whether the tag policy makes it immutable now: it can't be moved or deleted.
+  bool protected = 3;
+  // When the tag was last pointed to a manifest.
+  google.protobuf.Timestamp updated_at = 4;
+  // Who did that, as in ImageManifest.pushed_by.
+  string pushed_by = 5;
+}
+
+// ImagePlatform is one child manifest of an index, or the platform of a single
+// image.
+message ImagePlatform {
+  string digest = 1;
+  // As in OCI, such as "linux".
+  string os = 2;
+  // As in OCI, such as "arm64".
+  string architecture = 3;
+  // As in OCI, such as "v8". Empty if there is none.
+  string variant = 4;
+  // As in ImageManifest.size_bytes, for this child.
+  int64 size_bytes = 5;
+  string media_type = 6;
+}
+
+// UntrustedClientMetadata is what the client that pushed the image wrote about
+// it. Factory copies it and checks none of it: anyone who may push can claim any
+// source, commit or builder. It is never a build receipt or a proof of origin.
+// Don't base access, deployment or trust on it, and show it as plain text.
+message UntrustedClientMetadata {
+  // Annotations of the manifest or index.
+  map<string, string> annotations = 1;
+  // Labels of the image config. Empty for an index.
+  map<string, string> labels = 2;
+  // Where an imported image is said to come from, such as
+  // "docker.io/valkey/valkey:8".
+  optional string import_source_ref = 3;
+  // The digest it is said to have there.
+  optional string import_source_digest = 4;
+}
+
+// ImageManifest is one manifest or index in a repository.
+message ImageManifest {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  string namespace_id = 3;
+  // As in ImageRepository. For display.
+  string full_name = 4;
+  // Digest of the manifest or index itself, computed by Factory.
+  string digest = 5;
+  string media_type = 6;
+  // Bytes of everything reachable from the manifest, itself included, each blob
+  // counted once. Blobs that other images share count too, so sums over images
+  // are more than the storage in use.
+  int64 size_bytes = 7;
+  // When it was first pushed to this repository.
+  google.protobuf.Timestamp pushed_at = 8;
+  // The authenticated identity that pushed it. That is who uploaded it, not who
+  // built it.
+  string pushed_by = 9;
+  // "<registry_origin>/<full_name>@<digest>", ready to copy.
+  string pull_ref = 10;
+  // Tags that point to it now.
+  repeated ImageTag tags = 11;
+  repeated ImagePlatform platforms = 12;
+  // Active pins on exactly this digest. A child manifest that is only protected
+  // through its index has none.
+  repeated ImagePin pins = 13;
+  // Missing if the client wrote nothing.
+  UntrustedClientMetadata client_metadata = 14;
+}
+
+// ListImagesResponse is one page of the manifests in a repository, the last
+// pushed first and then by digest. Child manifests of an index are only in its
+// platforms, unless they have a tag or pin of their own.
+message ListImagesResponse {
+  string factory_id = 1;
+  repeated ImageManifest images = 2;
+  // Host, and port if needed, for pull references, without a scheme. For display
+  // and pulling: identify the Factory by factory_id, and never connect to an
+  // origin that a caller supplied.
+  string registry_origin = 3;
+  // Empty on the last page.
+  string next_page_token = 4;
+}
+
+// ImagePinKind says why an image is kept. Every kind protects in the same way.
+enum ImagePinKind {
+  // Not a kind. Refused with 400, like any value Factory doesn't know.
+  IMAGE_PIN_KIND_UNSPECIFIED = 0;
+  // Runs now.
+  IMAGE_PIN_KIND_DEPLOYED = 1;
+  // Kept to go back to.
+  IMAGE_PIN_KIND_ROLLBACK = 2;
+  // A release that is kept.
+  IMAGE_PIN_KIND_RELEASE = 3;
+}
+
+// ImagePin keeps one digest, and everything reachable from it, until the pin is
+// moved or deleted.
+message ImagePin {
+  string factory_id = 1;
+  string namespace_id = 2;
+  string image_repo_id = 3;
+  // Unique in the repository, such as "production".
+  string pin_name = 4;
+  string digest = 5;
+  ImagePinKind kind = 6;
+  // Free text for people.
+  string note = 7;
+  // Above 0; see "Revisions" at the top of this file.
+  int64 revision = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  // The authenticated identity that made the last change.
+  string updated_by = 11;
+}
+
+// ListPinsResponse is one page of the active pins of a repository, by pin_name.
+message ListPinsResponse {
+  string factory_id = 1;
+  repeated ImagePin pins = 2;
+  // Empty on the last page.
+  string next_page_token = 3;
+}
+
+// CreatePinRequest creates a pin. If pin_name exists the answer is 409
+// ALREADY_EXISTS, also for the same digest: it never changes a pin.
+message CreatePinRequest {
+  // Required.
+  string idempotency_key = 1;
+  // Required: 1 to 128 characters of a-z, 0-9, ".", "_" and "-", starting with a
+  // letter or digit.
+  string pin_name = 2;
+  // Required: a manifest or index in this repository. A tag is refused.
+  string digest = 3;
+  // Required.
+  ImagePinKind kind = 4;
+  string note = 5;
+}
+
+// UpdatePinRequest replaces digest, kind and note of the pin in the path as a
+// whole. It never creates one: a missing pin is 404 PIN_NOT_FOUND.
+message UpdatePinRequest {
+  // Required, as in CreatePinRequest.
+  string digest = 1;
+  // Required.
+  ImagePinKind kind = 2;
+  // A missing note removes the present one.
+  string note = 3;
+  // Required, above 0.
+  int64 expected_revision = 4;
+}
+
+// DeletePinRequest deletes the pin in the path. It is a POST with a body because
+// proxies may drop the body of a DELETE. A missing pin is 404 PIN_NOT_FOUND.
+message DeletePinRequest {
+  // Required, above 0.
+  int64 expected_revision = 1;
+}
+
+// DeletePinResponse says which pin was deleted. The image stays until garbage
+// collection finds it unreferenced.
+message DeletePinResponse {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  string pin_name = 3;
+  // The revision that was deleted. A new pin with this name gets a higher one.
+  int64 deleted_revision = 4;
+}
+
+// TagPolicy says which tags of a repository can't change.
+message TagPolicy {
+  string factory_id = 1;
+  string namespace_id = 2;
+  string image_repo_id = 3;
+  // A tag that matches one of these can be created, but then not moved or
+  // deleted. A pattern matches the whole tag; "*" stands for any characters, also
+  // none, and everything else for itself. Empty: no tag is immutable.
+  repeated string immutable_patterns = 4;
+  // Above 0, also for a repository whose policy was never set: that has 1.
+  int64 revision = 5;
+  // When the policy last changed. Missing if it was never set.
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// UpdateTagPolicyRequest replaces the patterns as a whole. It applies to
+// existing tags at once: a tag that no longer matches loses its protection.
+message UpdateTagPolicyRequest {
+  // As in TagPolicy. Empty makes every tag mutable. An empty pattern, or one with
+  // characters that neither a tag nor a pattern can have, is 400.
+  repeated string immutable_patterns = 1;
+  // Required, above 0.
+  int64 expected_revision = 2;
+}
+
+// GCMode says whether garbage collection deletes.
+enum GCMode {
+  // Not a mode. Refused with 400 INVALID_GC_MODE, like a missing mode and any
+  // value Factory doesn't know. Never taken for a sweep or a dry run.
+  GC_MODE_UNSPECIFIED = 0;
+  // Only counts.
+  GC_MODE_DRY_RUN = 1;
+  // Deletes what is unreferenced.
+  GC_MODE_SWEEP = 2;
+}
+
+// RunGCRequest starts garbage collection of the whole Factory and waits for it.
+// While one runs, another is 409 GC_IN_PROGRESS, and changes wait or are refused;
+// see "Write barrier" at the top of this file.
+//
+// Factory marks everything reachable from tags, protected or not, and pins in all
+// repositories, and what unfinished uploads need. The rest is unreferenced. If it
+// can't read a part of the graph it stops with an error before it deletes
+// anything.
+message RunGCRequest {
+  // Required.
+  GCMode mode = 1;
+}
+
+// RunGCResponse is the result. It has only totals of the whole Factory, no names.
+message RunGCResponse {
+  string factory_id = 1;
+  // The mode that ran.
+  GCMode mode = 2;
+  // What the mark phase found unreferenced, in both modes.
+  int64 unreferenced_manifests = 3;
+  int64 unreferenced_manifest_bytes = 4;
+  int64 unreferenced_blobs = 5;
+  int64 unreferenced_blob_bytes = 6;
+  // What was deleted. All 0 for a dry run.
+  int64 deleted_manifests = 7;
+  int64 deleted_manifest_bytes = 8;
+  int64 deleted_blobs = 9;
+  int64 deleted_blob_bytes = 10;
+  // Different (image_repo_id, digest) pairs with an active pin.
+  int64 pinned_digests = 11;
+  // Tags that a tag policy makes immutable.
+  int64 protected_tags = 12;
+  // How long the write barrier held back changes, in milliseconds: from before
+  // the marking to the end of the sweep, or of the marking for a dry run.
+  int64 writes_paused_ms = 13;
+}
+
+// FactoryErrorCode says why a call was refused. Treat a code you don't know by
+// its HTTP status.
+enum FactoryErrorCode {
+  FACTORY_ERROR_CODE_UNSPECIFIED = 0;
+  // 400: a value is missing or breaks a rule; `field` names it.
+  FACTORY_ERROR_CODE_INVALID_ARGUMENT = 1;
+  // 400: the GC mode is missing, UNSPECIFIED or unknown.
+  FACTORY_ERROR_CODE_INVALID_GC_MODE = 2;
+  // 401: no valid identity.
+  FACTORY_ERROR_CODE_UNAUTHENTICATED = 3;
+  // 403: the caller lacks the permission on a resource it may read, or on the
+  // Factory.
+  FACTORY_ERROR_CODE_PERMISSION_DENIED = 4;
+  // 404: no such namespace, or the caller may not read it. When its repositories
+  // are listed: nor any repository in it.
+  FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND = 5;
+  // 404: no such image repository, or the caller may not read it.
+  FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND = 6;
+  // 404: the repository has no manifest with this digest. That it exists in
+  // another repository is not said.
+  FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND = 7;
+  // 404: the repository has no such pin.
+  FACTORY_ERROR_CODE_PIN_NOT_FOUND = 8;
+  // 409: the slug, name or pin_name is taken.
+  FACTORY_ERROR_CODE_ALREADY_EXISTS = 9;
+  // 409: the idempotency_key was used for another request.
+  FACTORY_ERROR_CODE_IDEMPOTENCY_CONFLICT = 10;
+  // 409: expected_revision isn't the current one. Read again and decide again.
+  FACTORY_ERROR_CODE_STALE_REVISION = 11;
+  // 409: the manifest is there, but a child manifest or blob it needs is not.
+  FACTORY_ERROR_CODE_MANIFEST_INCOMPLETE = 12;
+  // 409: garbage collection runs. For another run, or a change that doesn't wait
+  // for its end. Nothing was changed: try again later.
+  FACTORY_ERROR_CODE_GC_IN_PROGRESS = 13;
+  // 500: a fault in Factory.
+  FACTORY_ERROR_CODE_INTERNAL = 14;
+  // 503: try again later. For a change, the outcome may be unknown: repeat a
+  // create with the same idempotency_key, and read before repeating another.
+  FACTORY_ERROR_CODE_UNAVAILABLE = 15;
+}
+
+// FactoryError is the body of a refused or failed call.
+message FactoryError {
+  FactoryErrorCode code = 1;
+  // Plain-language explanation; the text may change. Never carries secrets, and
+  // for a 404 never tells "doesn't exist" from "not yours".
+  string message = 2;
+  // With INVALID_ARGUMENT and INVALID_GC_MODE: the request field, such as
+  // "expected_revision".
+  string field = 3;
+  // With STALE_REVISION only: the current revision, for a caller who may also
+  // read it.
+  int64 current_revision = 4;
+}
