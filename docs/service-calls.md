@@ -185,7 +185,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
-| Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`) | Defined; `run` stays an open map |
+| Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`), `IsolationRequirement`, `IsolationEvidence` (`nexus/v1/job_isolation.proto`) | Defined; `run` stays an open map |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | wake events | `WakeEvent` | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |

@@ -77,6 +77,10 @@ type SubmitJobRequest struct {
 	Principal string `protobuf:"bytes,23,opt,name=principal,proto3" json:"principal,omitempty"`
 	// Not for builds.
 	RemoteDevices []*RemoteDeviceSelector `protobuf:"bytes,24,rep,name=remote_devices,json=remoteDevices,proto3" json:"remote_devices,omitempty"` // `lease` is left out: only Nexus daemons use it between themselves.
+	// Isolation that the job must have. Absent: the job runs as before, without
+	// this guarantee. Send it only to a Nexus that says it enforces the profile:
+	// see "Mixed versions" in job_isolation.proto.
+	Isolation     *IsolationRequirement `protobuf:"bytes,25,opt,name=isolation,proto3,oneof" json:"isolation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -275,6 +279,13 @@ func (x *SubmitJobRequest) GetPrincipal() string {
 func (x *SubmitJobRequest) GetRemoteDevices() []*RemoteDeviceSelector {
 	if x != nil {
 		return x.RemoteDevices
+	}
+	return nil
+}
+
+func (x *SubmitJobRequest) GetIsolation() *IsolationRequirement {
+	if x != nil {
+		return x.Isolation
 	}
 	return nil
 }
@@ -775,9 +786,12 @@ type Job struct {
 	// The job another machine holds a lease for: {machine, job}.
 	LeaseFor *structpb.Struct `protobuf:"bytes,26,opt,name=lease_for,json=leaseFor,proto3" json:"lease_for,omitempty"`
 	// Only in state "done", after an upload to output_sink.
-	SinkReceipt   *OutputSinkReceipt `protobuf:"bytes,27,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SinkReceipt *OutputSinkReceipt `protobuf:"bytes,27,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
+	// One record for each attempt, step and sandbox generation of a job with
+	// spec.isolation. Empty: there is no evidence, so nothing was verified.
+	IsolationEvidence []*IsolationEvidence `protobuf:"bytes,28,rep,name=isolation_evidence,json=isolationEvidence,proto3" json:"isolation_evidence,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -999,6 +1013,13 @@ func (x *Job) GetSinkReceipt() *OutputSinkReceipt {
 	return nil
 }
 
+func (x *Job) GetIsolationEvidence() []*IsolationEvidence {
+	if x != nil {
+		return x.IsolationEvidence
+	}
+	return nil
+}
+
 // JobDependency is one job of start_after.
 type JobDependency struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1127,7 +1148,7 @@ var File_workfort_nexus_v1_job_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/nexus/v1/job_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1bworkfort/nexus/v1/job.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xd0\b\n" +
+	"\x1fworkfort/nexus/v1/job_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1bworkfort/nexus/v1/job.proto\x1a%workfort/nexus/v1/job_isolation.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xaa\t\n" +
 	"\x10SubmitJobRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x1a\n" +
@@ -1158,12 +1179,15 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\fcapabilities\x18\x15 \x03(\tR\fcapabilities\x128\n" +
 	"\vtolerations\x18\x16 \x03(\v2\x16.google.protobuf.ValueR\vtolerations\x12\x1c\n" +
 	"\tprincipal\x18\x17 \x01(\tR\tprincipal\x12N\n" +
-	"\x0eremote_devices\x18\x18 \x03(\v2'.workfort.nexus.v1.RemoteDeviceSelectorR\rremoteDevices\x1a9\n" +
+	"\x0eremote_devices\x18\x18 \x03(\v2'.workfort.nexus.v1.RemoteDeviceSelectorR\rremoteDevices\x12J\n" +
+	"\tisolation\x18\x19 \x01(\v2'.workfort.nexus.v1.IsolationRequirementH\x02R\tisolation\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
 	"\r_gpu_settle_sB\b\n" +
-	"\x06_quiet\"\x9d\x02\n" +
+	"\x06_quietB\f\n" +
+	"\n" +
+	"_isolation\"\x9d\x02\n" +
 	"\aJobStep\x12\x12\n" +
 	"\x04tool\x18\x01 \x01(\tR\x04tool\x12\x12\n" +
 	"\x04args\x18\x02 \x03(\tR\x04args\x12\x1f\n" +
@@ -1205,7 +1229,7 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\tR\x05value\x12\x16\n" +
-	"\x06effect\x18\x04 \x01(\tR\x06effect\"\x96\b\n" +
+	"\x06effect\x18\x04 \x01(\tR\x06effect\"\xeb\b\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x1a\n" +
@@ -1239,7 +1263,8 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\bprogress\x18\x18 \x01(\v2\x17.google.protobuf.StructR\bprogress\x12<\n" +
 	"\rpause_pending\x18\x19 \x01(\v2\x17.google.protobuf.StructR\fpausePending\x124\n" +
 	"\tlease_for\x18\x1a \x01(\v2\x17.google.protobuf.StructR\bleaseFor\x12G\n" +
-	"\fsink_receipt\x18\x1b \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\"M\n" +
+	"\fsink_receipt\x18\x1b \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12S\n" +
+	"\x12isolation_evidence\x18\x1c \x03(\v2$.workfort.nexus.v1.IsolationEvidenceR\x11isolationEvidence\"M\n" +
 	"\rJobDependency\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12\x16\n" +
@@ -1279,7 +1304,9 @@ var file_workfort_nexus_v1_job_api_proto_goTypes = []any{
 	(*JobOutputSink)(nil),        // 13: workfort.nexus.v1.JobOutputSink
 	(*structpb.Struct)(nil),      // 14: google.protobuf.Struct
 	(*RemoteDeviceSelector)(nil), // 15: workfort.nexus.v1.RemoteDeviceSelector
-	(*OutputSinkReceipt)(nil),    // 16: workfort.nexus.v1.OutputSinkReceipt
+	(*IsolationRequirement)(nil), // 16: workfort.nexus.v1.IsolationRequirement
+	(*OutputSinkReceipt)(nil),    // 17: workfort.nexus.v1.OutputSinkReceipt
+	(*IsolationEvidence)(nil),    // 18: workfort.nexus.v1.IsolationEvidence
 }
 var file_workfort_nexus_v1_job_api_proto_depIdxs = []int32{
 	10, // 0: workfort.nexus.v1.SubmitJobRequest.labels:type_name -> workfort.nexus.v1.SubmitJobRequest.LabelsEntry
@@ -1293,24 +1320,26 @@ var file_workfort_nexus_v1_job_api_proto_depIdxs = []int32{
 	14, // 8: workfort.nexus.v1.SubmitJobRequest.place:type_name -> google.protobuf.Struct
 	12, // 9: workfort.nexus.v1.SubmitJobRequest.tolerations:type_name -> google.protobuf.Value
 	15, // 10: workfort.nexus.v1.SubmitJobRequest.remote_devices:type_name -> workfort.nexus.v1.RemoteDeviceSelector
-	12, // 11: workfort.nexus.v1.JobStep.gpu_clocks:type_name -> google.protobuf.Value
-	2,  // 12: workfort.nexus.v1.JobStep.disk:type_name -> workfort.nexus.v1.JobStepDisk
-	11, // 13: workfort.nexus.v1.JobBuild.params:type_name -> workfort.nexus.v1.JobBuild.ParamsEntry
-	0,  // 14: workfort.nexus.v1.Job.spec:type_name -> workfort.nexus.v1.SubmitJobRequest
-	14, // 15: workfort.nexus.v1.Job.run:type_name -> google.protobuf.Struct
-	14, // 16: workfort.nexus.v1.Job.start_wait:type_name -> google.protobuf.Struct
-	8,  // 17: workfort.nexus.v1.Job.dependencies:type_name -> workfort.nexus.v1.JobDependency
-	9,  // 18: workfort.nexus.v1.Job.spans:type_name -> workfort.nexus.v1.JobSpan
-	14, // 19: workfort.nexus.v1.Job.progress:type_name -> google.protobuf.Struct
-	14, // 20: workfort.nexus.v1.Job.pause_pending:type_name -> google.protobuf.Struct
-	14, // 21: workfort.nexus.v1.Job.lease_for:type_name -> google.protobuf.Struct
-	16, // 22: workfort.nexus.v1.Job.sink_receipt:type_name -> workfort.nexus.v1.OutputSinkReceipt
-	12, // 23: workfort.nexus.v1.JobSpan.data:type_name -> google.protobuf.Value
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	16, // 11: workfort.nexus.v1.SubmitJobRequest.isolation:type_name -> workfort.nexus.v1.IsolationRequirement
+	12, // 12: workfort.nexus.v1.JobStep.gpu_clocks:type_name -> google.protobuf.Value
+	2,  // 13: workfort.nexus.v1.JobStep.disk:type_name -> workfort.nexus.v1.JobStepDisk
+	11, // 14: workfort.nexus.v1.JobBuild.params:type_name -> workfort.nexus.v1.JobBuild.ParamsEntry
+	0,  // 15: workfort.nexus.v1.Job.spec:type_name -> workfort.nexus.v1.SubmitJobRequest
+	14, // 16: workfort.nexus.v1.Job.run:type_name -> google.protobuf.Struct
+	14, // 17: workfort.nexus.v1.Job.start_wait:type_name -> google.protobuf.Struct
+	8,  // 18: workfort.nexus.v1.Job.dependencies:type_name -> workfort.nexus.v1.JobDependency
+	9,  // 19: workfort.nexus.v1.Job.spans:type_name -> workfort.nexus.v1.JobSpan
+	14, // 20: workfort.nexus.v1.Job.progress:type_name -> google.protobuf.Struct
+	14, // 21: workfort.nexus.v1.Job.pause_pending:type_name -> google.protobuf.Struct
+	14, // 22: workfort.nexus.v1.Job.lease_for:type_name -> google.protobuf.Struct
+	17, // 23: workfort.nexus.v1.Job.sink_receipt:type_name -> workfort.nexus.v1.OutputSinkReceipt
+	18, // 24: workfort.nexus.v1.Job.isolation_evidence:type_name -> workfort.nexus.v1.IsolationEvidence
+	12, // 25: workfort.nexus.v1.JobSpan.data:type_name -> google.protobuf.Value
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_job_api_proto_init() }
@@ -1319,6 +1348,7 @@ func file_workfort_nexus_v1_job_api_proto_init() {
 		return
 	}
 	file_workfort_nexus_v1_job_proto_init()
+	file_workfort_nexus_v1_job_isolation_proto_init()
 	file_workfort_nexus_v1_vm_api_proto_init()
 	file_workfort_nexus_v1_job_api_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_nexus_v1_job_api_proto_msgTypes[3].OneofWrappers = []any{}

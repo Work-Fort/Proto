@@ -4,6 +4,7 @@ package workfort.nexus.v1;
 
 import "google/protobuf/struct.proto";
 import "workfort/nexus/v1/job.proto";
+import "workfort/nexus/v1/job_isolation.proto";
 import "workfort/nexus/v1/vm_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
@@ -70,6 +71,11 @@ message SubmitJobRequest {
   // Not for builds.
   repeated RemoteDeviceSelector remote_devices = 24;
   // `lease` is left out: only Nexus daemons use it between themselves.
+
+  // Isolation that the job must have. Absent: the job runs as before, without
+  // this guarantee. Send it only to a Nexus that says it enforces the profile:
+  // see "Mixed versions" in job_isolation.proto.
+  optional IsolationRequirement isolation = 25;
 }
 
 // JobStep is one run of an allowed tool.
@@ -188,6 +194,9 @@ message Job {
   google.protobuf.Struct lease_for = 26;
   // Only in state "done", after an upload to output_sink.
   OutputSinkReceipt sink_receipt = 27;
+  // One record for each attempt, step and sandbox generation of a job with
+  // spec.isolation. Empty: there is no evidence, so nothing was verified.
+  repeated IsolationEvidence isolation_evidence = 28;
 }
 
 // JobDependency is one job of start_after.
