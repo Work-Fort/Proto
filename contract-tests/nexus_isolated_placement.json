@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for isolated placement. See proto/workfort/nexus/v1/isolated_placement.proto. `messages` and `decisions` hold bodies of the named type that are written back unchanged. In `decisions`, a head stored the binding `intent` for a job with this `replay_safe` and got `body`; `may_replace` says whether it may place a replacement by itself. `refused` are bodies that a strict reader refuses, because of the unknown field or enum name at `path`.",
+  "description": "Contract vectors for isolated placement. See proto/workfort/nexus/v1/isolated_placement.proto. `messages` and `decisions` hold bodies of the named type that are written back unchanged. In `capabilities`, a head asked `member` for its capabilities, for a job with this `isolation`, and got the ListIsolatedCapabilitiesResponse `body`; `may_place` says whether it may place the job there. `invalid_admissions` are AdmitIsolatedPlacementRequest bodies that decode, but that a member answers with a Problem, because raw_job doesn't match the binding in what `mismatch` lists. In `decisions`, a head stored the binding `intent` and got `body`. `head` is the rest of what it stored: the other intents of this generation, whether the job is replay safe, whether an operator cancelled it, the retries left, and the error codes that it retries. `safe_to_replace` says whether the attempt is safe to replace, and `may_dispatch` whether the head may also place a replacement by itself. `refused` are bodies that a strict reader refuses, because of the unknown field or enum name at `path`. `unknown_numbers` are bodies with an undefined enum number at `path`; a strict JSON decoder may accept them, and the reader still has to refuse them.",
   "messages": [
     {
       "id": "capability-offline",
@@ -39,8 +39,42 @@
       }
     },
     {
+      "id": "capabilities",
+      "title": "What a machine can enforce",
+      "type": "workfort.nexus.v1.ListIsolatedCapabilitiesResponse",
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          },
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "eval-model",
+              "eval-model-large"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "capabilities-none",
+      "title": "A machine that can enforce nothing",
+      "type": "workfort.nexus.v1.ListIsolatedCapabilitiesResponse",
+      "body": {
+        "machine": "node-b"
+      }
+    },
+    {
       "id": "admit-request",
-      "title": "The digest and the isolation are those of raw_job",
+      "title": "The digest, the isolation and the ID are those of raw_job",
       "type": "workfort.nexus.v1.AdmitIsolatedPlacementRequest",
       "body": {
         "binding": {
@@ -50,18 +84,18 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
           }
         },
-        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9PRkZMSU5FIiwicmVxdWlyZWRfdm1tIjoicWVtdSJ9fQ=="
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19"
       }
     },
     {
-      "id": "admit-request-flags",
-      "title": "aged and replay_safe are not part of the binding",
+      "id": "admit-request-aged",
+      "title": "aged is not part of the binding",
       "type": "workfort.nexus.v1.AdmitIsolatedPlacementRequest",
       "body": {
         "binding": {
@@ -71,16 +105,15 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:b63a6430205dcea5e4952f586fb6774312da59e759190053dbcf671fdcd988a9",
+          "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
             "required_vmm": "qemu",
             "inference_endpoint": "eval-model"
           }
         },
-        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9JTkZFUkVOQ0UiLCJyZXF1aXJlZF92bW0iOiJxZW11IiwiaW5mZXJlbmNlX2VuZHBvaW50IjoiZXZhbC1tb2RlbCJ9fQ==",
-        "aged": true,
-        "replay_safe": true
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX0lORkVSRU5DRSIsInJlcXVpcmVkX3ZtbSI6InFlbXUiLCJpbmZlcmVuY2VfZW5kcG9pbnQiOiJldmFsLW1vZGVsIn19",
+        "aged": true
       }
     },
     {
@@ -95,7 +128,7 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g18446744073709551615.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:dbdb64e6ab0f313920f12be6dbfa4ddd7e9817e037fbbaa1a85f71d82e78201b",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
@@ -115,7 +148,7 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
@@ -135,12 +168,469 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
           }
         }
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "offline",
+      "title": "An entry meets the requirement",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": true,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          },
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "eval-model",
+              "eval-model-large"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "any-vmm",
+      "title": "The job requires no VMM",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE"
+      },
+      "may_place": true,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "inference",
+      "title": "The endpoint is allowed",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+        "required_vmm": "qemu",
+        "inference_endpoint": "eval-model"
+      },
+      "may_place": true,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          },
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "eval-model",
+              "eval-model-large"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "title": "No entry means no placement",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b"
+      }
+    },
+    {
+      "id": "empty",
+      "title": "An empty answer",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {}
+    },
+    {
+      "id": "no-machine",
+      "title": "An answer without a machine",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-machine",
+      "title": "The answer of another machine",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-c",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-profile",
+      "title": "Only the other profile",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+        "required_vmm": "qemu",
+        "inference_endpoint": "eval-model"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-vmm",
+      "title": "Another VMM",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "firecracker",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-vmm",
+      "title": "No VMM was verified",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "unverified-vsock",
+      "title": "vsock_netns_verified is absent",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "firecracker"
+          },
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-token",
+      "title": "The token belongs to the other profile",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "newer-token",
+      "title": "The token has another version",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+        "required_vmm": "qemu"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v2.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-endpoint",
+      "title": "The endpoint is not allowed",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+        "required_vmm": "qemu",
+        "inference_endpoint": "other-model"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "eval-model",
+              "eval-model-large"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "title": "No single entry meets all of it",
+      "member": "node-b",
+      "isolation": {
+        "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+        "required_vmm": "qemu",
+        "inference_endpoint": "eval-model"
+      },
+      "may_place": false,
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "firecracker",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "eval-model",
+              "eval-model-large"
+            ]
+          },
+          {
+            "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+            "capability_token": "isolation.v1.kata_inference",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "inference_endpoints": [
+              "other-model"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "invalid_admissions": [
+    {
+      "id": "no-id",
+      "title": "raw_job has no ID",
+      "mismatch": [
+        "id"
+      ],
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9PRkZMSU5FIiwicmVxdWlyZWRfdm1tIjoicWVtdSJ9fQ=="
+      }
+    },
+    {
+      "id": "head-job-id",
+      "title": "raw_job has the ID that the job has on the head",
+      "mismatch": [
+        "id"
+      ],
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:95bcaf91c42c408c6a4b1f6fc964165db3fe629ec91cec4f7ec78510e7d08c2c",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJpZCI6ImpvYi0xIiwib3duZXIiOiJhZ2VudDphMSIsInN0ZXBzIjpbeyJ0b29sIjoiZXZhbCIsImFyZ3MiOlsiLS1zdWl0ZSIsImEiXX1dLCJpc29sYXRpb24iOnsicHJvZmlsZSI6IklTT0xBVElPTl9QUk9GSUxFX0tBVEFfT0ZGTElORSIsInJlcXVpcmVkX3ZtbSI6InFlbXUifX0="
+      }
+    },
+    {
+      "id": "other-attempt-id",
+      "title": "raw_job has the ID of another attempt",
+      "mismatch": [
+        "id"
+      ],
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMiIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19"
+      }
+    },
+    {
+      "id": "other-isolation",
+      "title": "raw_job has another isolation",
+      "mismatch": [
+        "isolation"
+      ],
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX0lORkVSRU5DRSIsInJlcXVpcmVkX3ZtbSI6InFlbXUiLCJpbmZlcmVuY2VfZW5kcG9pbnQiOiJldmFsLW1vZGVsIn19"
+      }
+    },
+    {
+      "id": "other-digest",
+      "title": "The digest is that of other bytes",
+      "mismatch": [
+        "digest"
+      ],
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19Cg=="
       }
     }
   ],
@@ -156,14 +646,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_ADMITTED",
         "attempt": {
@@ -174,7 +674,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -196,14 +696,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED",
         "attempt": {
@@ -214,7 +724,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -238,14 +748,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
         "attempt": {
@@ -256,7 +776,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -278,14 +798,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY",
         "attempt": {
@@ -296,7 +826,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -318,14 +848,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_FENCED",
         "attempt": {
@@ -336,7 +876,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -357,14 +897,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT",
         "other_attempts": [
@@ -376,7 +940,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -401,14 +965,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT",
         "other_attempts": [
@@ -420,7 +1008,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -483,14 +1071,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH",
         "attempt": {
@@ -501,7 +1099,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:b63a6430205dcea5e4952f586fb6774312da59e759190053dbcf671fdcd988a9",
+            "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
               "required_vmm": "qemu",
@@ -524,14 +1122,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH",
         "reason": "member_job_id is taken"
@@ -548,14 +1156,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -566,7 +1184,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -587,14 +1205,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -605,7 +1247,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -622,7 +1264,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -644,14 +1286,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -662,7 +1328,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -679,7 +1345,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -704,14 +1370,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -722,7 +1412,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -739,7 +1429,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -802,14 +1492,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -820,7 +1534,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -837,7 +1551,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -858,14 +1572,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
         "attempt": {
@@ -876,7 +1614,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -893,7 +1631,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -952,14 +1690,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE",
         "attempt": {
@@ -970,7 +1718,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -994,14 +1742,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": true,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED",
         "attempt": {
@@ -1012,7 +1770,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1074,14 +1832,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
         "attempt": {
@@ -1092,7 +1860,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1117,14 +1885,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
         "attempt": {
@@ -1135,7 +1913,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1193,14 +1971,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": true,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
         "attempt": {
@@ -1211,7 +1999,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1269,14 +2057,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": true,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
         "attempt": {
@@ -1287,7 +2085,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1344,14 +2142,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": true,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
         "attempt": {
@@ -1362,7 +2170,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1420,14 +2228,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_MISMATCH",
         "attempt": {
@@ -1438,7 +2256,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:b63a6430205dcea5e4952f586fb6774312da59e759190053dbcf671fdcd988a9",
+            "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
               "required_vmm": "qemu",
@@ -1461,14 +2279,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -1479,7 +2307,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g2.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:dfdcd475b0019a70cb6b4f2fa19bc7f3cc044c27f540c6404e648896ede8e834",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1500,14 +2328,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED"
       }
@@ -1523,14 +2361,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -1541,7 +2389,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1565,14 +2413,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "attempt": {
           "binding": {
@@ -1582,7 +2440,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1603,14 +2461,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {}
     },
     {
@@ -1624,14 +2492,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED",
         "attempt": {
@@ -1642,7 +2520,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1666,14 +2544,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL",
         "attempt": {
@@ -1684,7 +2572,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1709,14 +2597,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED",
         "attempt": {
@@ -1727,7 +2625,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1789,14 +2687,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": true,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -1807,7 +2715,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1828,14 +2736,38 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p2",
         "attempt": 2,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
         "attempt": {
@@ -1846,7 +2778,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -1863,7 +2795,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -1888,14 +2820,24 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {
         "outcome": "CANCEL_ISOLATED_OUTCOME_MISMATCH",
         "attempt": {
@@ -1906,7 +2848,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:b63a6430205dcea5e4952f586fb6774312da59e759190053dbcf671fdcd988a9",
+            "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
               "required_vmm": "qemu",
@@ -1929,15 +2871,2332 @@
         "member": "node-b",
         "member_job_id": "node-a.job-1.g1.p1",
         "attempt": 1,
-        "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
         "isolation": {
           "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
           "required_vmm": "qemu"
         }
       },
-      "replay_safe": false,
-      "may_replace": false,
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
       "body": {}
+    },
+    {
+      "id": "resolve-fenced-operator-cancelled",
+      "title": "Fenced, but an operator cancelled the job: nothing is dispatched",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      }
+    },
+    {
+      "id": "refused-operator-cancelled",
+      "title": "Refused, but an operator cancelled the job",
+      "type": "workfort.nexus.v1.AdmitIsolatedPlacementResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      }
+    },
+    {
+      "id": "resolve-terminal-operator-cancelled",
+      "title": "Failed before the start, but an operator cancelled the job",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": true,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "resolve-fenced-no-retries",
+      "title": "A fenced attempt never ran, so another placement is no retry",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 0,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      }
+    },
+    {
+      "id": "resolve-terminal-no-retries",
+      "title": "Safe to replace, but no retries are left",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 0,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "resolve-terminal-not-retryable",
+      "title": "Safe to replace, but the head does not retry this failure",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "resolve-terminal-no-code",
+      "title": "Safe to replace, but the failure has no code",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "resolve-cancelled-on-member",
+      "title": "The job was cancelled on the member, which is no retryable failure",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "cancelled",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "resolve-fenced-prior-failed",
+      "title": "Attempt 1 failed before the start, and attempt 2 is fenced",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": true,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+            "job_state": "failed",
+            "error_code": "isolation_unavailable",
+            "failed_pre_execution": true,
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolve-fenced-prior-failed-no-retries",
+      "title": "Attempt 1 ran out of retries, whatever became of attempt 2",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 0,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": true,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+            "job_state": "failed",
+            "error_code": "isolation_unavailable",
+            "failed_pre_execution": true,
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-no-binding",
+      "title": "A fence of another attempt without its binding proves nothing",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-empty",
+      "title": "An empty record of another attempt",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {}
+        ]
+      }
+    },
+    {
+      "id": "other-not-stored",
+      "title": "The head stored no intent for this attempt",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-generation",
+      "title": "A fence of another generation",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "2",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g2.p1",
+              "attempt": 1,
+              "job_digest": "sha256:dfdcd475b0019a70cb6b4f2fa19bc7f3cc044c27f540c6404e648896ede8e834",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-digest",
+      "title": "The intent was for another job",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:09a29a08bab69dbe9b48029690e92f465f7d21a2dd3e0c71d93ac0b692426f06",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-isolation",
+      "title": "The intent was for another isolation",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_INFERENCE",
+                "required_vmm": "qemu",
+                "inference_endpoint": "eval-model"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-member",
+      "title": "The intent was for another member",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-c",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-is-the-attempt",
+      "title": "The requested attempt is no other attempt",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p2",
+              "attempt": 2,
+              "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-twice",
+      "title": "The same attempt twice",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          },
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-one-of-two",
+      "title": "One valid record does not make up for an unknown one",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p3",
+        "attempt": 3,
+        "job_digest": "sha256:efe1f4dbf203c9fe7a196c6e3040c5c374e2e670e00cbc783ef478d5963df996",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p3",
+            "attempt": 3,
+            "job_digest": "sha256:efe1f4dbf203c9fe7a196c6e3040c5c374e2e670e00cbc783ef478d5963df996",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          },
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p2",
+              "attempt": 2,
+              "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-contradiction",
+      "title": "Another attempt is fenced and running",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p2",
+        "attempt": 2,
+        "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [
+          {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          }
+        ],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+            "job_state": "running"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fence-with-job-state",
+      "title": "A fence with a job state",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "job_state": "running"
+        }
+      }
+    },
+    {
+      "id": "fence-with-error-code",
+      "title": "A fence with an error code",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "error_code": "step_failed"
+        }
+      }
+    },
+    {
+      "id": "fence-with-pre-execution",
+      "title": "A fence of a job that failed",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "failed_pre_execution": true
+        }
+      }
+    },
+    {
+      "id": "fence-with-cleanup",
+      "title": "A fence with a cleanup",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "fence-with-evidence",
+      "title": "A fence with evidence of a sandbox",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "isolation_evidence": [
+            {
+              "job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "step": "s1",
+              "sandbox_generation": "g1",
+              "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "requested_vmm": "qemu",
+              "configured_runtime": "kata-runtime-rs",
+              "configured_vmm": "qemu",
+              "actual_runtime": "kata-runtime-rs",
+              "actual_vmm": "qemu",
+              "kvm_vm_active": true,
+              "kvm_vcpu_active": true,
+              "kernel_identity": "6.12.0-guest",
+              "guest_interfaces": {
+                "values": [
+                  "lo"
+                ]
+              },
+              "guest_routes": {},
+              "effective_exports": {
+                "values": [
+                  "/ rw ephemeral"
+                ]
+              },
+              "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+              "verified_at": "2026-12-28T10:00:05Z",
+              "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+              "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+              "cleanup_at": "2026-12-28T10:05:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fence-with-sink-receipt",
+      "title": "A fence with outputs",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "sink_receipt": {
+            "type": "object-store",
+            "ref": "upload-1",
+            "digest": "7b8c56be0a5f71be141f0cfaa9195e2ff8d1ef89e380560b579a82fd841429c1"
+          }
+        }
+      }
+    },
+    {
+      "id": "fence-with-hypervisor",
+      "title": "A fence with an observed VMM",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+          "verified_hypervisor": "qemu"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-active",
+      "title": "Ended, but still running",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "running",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-done",
+      "title": "Ended as failed, but done",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "done",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-no-state",
+      "title": "Ended, without a job state",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-unknown-state",
+      "title": "Ended, with a job state that the head does not know",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "future_state",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-hypervisor",
+      "title": "Failed before the start, with an observed VMM",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+          "verified_hypervisor": "qemu"
+        }
+      }
+    },
+    {
+      "id": "terminal-with-evidence",
+      "title": "Failed before the start, with evidence of a running VM",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+          "isolation_evidence": [
+            {
+              "job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "step": "s1",
+              "sandbox_generation": "g1",
+              "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "requested_vmm": "qemu",
+              "configured_runtime": "kata-runtime-rs",
+              "configured_vmm": "qemu",
+              "actual_runtime": "kata-runtime-rs",
+              "actual_vmm": "qemu",
+              "kvm_vm_active": true,
+              "kvm_vcpu_active": true,
+              "kernel_identity": "6.12.0-guest",
+              "guest_interfaces": {
+                "values": [
+                  "lo"
+                ]
+              },
+              "guest_routes": {},
+              "effective_exports": {
+                "values": [
+                  "/ rw ephemeral"
+                ]
+              },
+              "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+              "verified_at": "2026-12-28T10:00:05Z",
+              "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+              "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+              "cleanup_at": "2026-12-28T10:05:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "terminal-with-sink-receipt",
+      "title": "Failed before the start, with outputs",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": true,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+          "sink_receipt": {
+            "type": "object-store",
+            "ref": "upload-1",
+            "digest": "7b8c56be0a5f71be141f0cfaa9195e2ff8d1ef89e380560b579a82fd841429c1"
+          }
+        }
+      }
+    },
+    {
+      "id": "terminal-but-fenced",
+      "title": "The outcome says ended and the record says fenced",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "intent": {
+        "head": "node-a",
+        "head_job": "job-1",
+        "head_generation": "1",
+        "member": "node-b",
+        "member_job_id": "node-a.job-1.g1.p1",
+        "attempt": 1,
+        "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+        "isolation": {
+          "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+          "required_vmm": "qemu"
+        }
+      },
+      "head": {
+        "prior_intents": [],
+        "replay_safe": false,
+        "cancel_requested": false,
+        "retries_left": 1,
+        "retryable_codes": [
+          "isolation_unavailable",
+          "step_failed"
+        ]
+      },
+      "safe_to_replace": false,
+      "may_dispatch": false,
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      }
     }
   ],
   "refused": [
@@ -1968,13 +5227,13 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
           }
         },
-        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9PRkZMSU5FIiwicmVxdWlyZWRfdm1tIjoicWVtdSJ9fQ==",
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19",
         "future_field": true
       },
       "path": [
@@ -1993,14 +5252,14 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
           },
           "future_field": "x"
         },
-        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9PRkZMSU5FIiwicmVxdWlyZWRfdm1tIjoicWVtdSJ9fQ=="
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19"
       },
       "path": [
         "binding",
@@ -2019,14 +5278,14 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu",
             "future_field": "x"
           }
         },
-        "raw_job": "eyJvd25lciI6ImFnZW50OmExIiwic3RlcHMiOlt7InRvb2wiOiJldmFsIiwiYXJncyI6WyItLXN1aXRlIiwiYSJdfV0sImlzb2xhdGlvbiI6eyJwcm9maWxlIjoiSVNPTEFUSU9OX1BST0ZJTEVfS0FUQV9PRkZMSU5FIiwicmVxdWlyZWRfdm1tIjoicWVtdSJ9fQ=="
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19"
       },
       "path": [
         "binding",
@@ -2046,7 +5305,7 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
@@ -2070,7 +5329,7 @@
           "member": "node-b",
           "member_job_id": "node-a.job-1.g1.p1",
           "attempt": 1,
-          "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
           "isolation": {
             "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
             "required_vmm": "qemu"
@@ -2096,7 +5355,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2125,7 +5384,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2154,7 +5413,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p2",
             "attempt": 2,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2171,7 +5430,7 @@
               "member": "node-b",
               "member_job_id": "node-a.job-1.g1.p1",
               "attempt": 1,
-              "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
               "isolation": {
                 "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
                 "required_vmm": "qemu"
@@ -2205,7 +5464,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2277,7 +5536,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2348,7 +5607,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2376,7 +5635,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2404,7 +5663,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2431,7 +5690,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2458,7 +5717,7 @@
             "member": "node-b",
             "member_job_id": "node-a.job-1.g1.p1",
             "attempt": 1,
-            "job_digest": "sha256:9298cd0e648a3dfac032366e21a971ed1203b55dbef94e847b2a1ff25e61f295",
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
             "isolation": {
               "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
               "required_vmm": "qemu"
@@ -2470,6 +5729,413 @@
       "path": [
         "attempt",
         "status"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "In a capability list",
+      "type": "workfort.nexus.v1.ListIsolatedCapabilitiesResponse",
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true,
+            "future_field": true
+          }
+        ]
+      },
+      "path": [
+        "capabilities",
+        0,
+        "future_field"
+      ]
+    },
+    {
+      "id": "capabilities-profile-name",
+      "title": "A profile from a newer version",
+      "type": "workfort.nexus.v1.ListIsolatedCapabilitiesResponse",
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          },
+          {
+            "profile": "ISOLATION_PROFILE_FROM_THE_FUTURE",
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      },
+      "path": [
+        "capabilities",
+        1,
+        "profile"
+      ]
+    },
+    {
+      "id": "admit-replay-safe",
+      "title": "replay_safe is no field of a request",
+      "type": "workfort.nexus.v1.AdmitIsolatedPlacementRequest",
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "raw_job": "eyJpZCI6Im5vZGUtYS5qb2ItMS5nMS5wMSIsIm93bmVyIjoiYWdlbnQ6YTEiLCJzdGVwcyI6W3sidG9vbCI6ImV2YWwiLCJhcmdzIjpbIi0tc3VpdGUiLCJhIl19XSwiaXNvbGF0aW9uIjp7InByb2ZpbGUiOiJJU09MQVRJT05fUFJPRklMRV9LQVRBX09GRkxJTkUiLCJyZXF1aXJlZF92bW0iOiJxZW11In19",
+        "replay_safe": true
+      },
+      "path": [
+        "replay_safe"
+      ]
+    }
+  ],
+  "unknown_numbers": [
+    {
+      "id": "admit-outcome",
+      "title": "In the outcome of an admission",
+      "type": "workfort.nexus.v1.AdmitIsolatedPlacementResponse",
+      "body": {
+        "outcome": 99,
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      },
+      "path": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "resolve-outcome",
+      "title": "In the outcome of a resolve-or-fence",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": 99,
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      },
+      "path": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "cancel-outcome",
+      "title": "In the outcome of a cancellation",
+      "type": "workfort.nexus.v1.CancelIsolatedPlacementResponse",
+      "body": {
+        "outcome": 99,
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      },
+      "path": [
+        "outcome"
+      ]
+    },
+    {
+      "id": "status",
+      "title": "In the status",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": 99
+        }
+      },
+      "path": [
+        "attempt",
+        "status"
+      ]
+    },
+    {
+      "id": "other-status",
+      "title": "In the status of another attempt",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p2",
+            "attempt": 2,
+            "job_digest": "sha256:daf9c748fe1c8ec2e439c784afbbc96ef804b2054697d9c42cc68ed986c58419",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        },
+        "other_attempts": [
+          {
+            "binding": {
+              "head": "node-a",
+              "head_job": "job-1",
+              "head_generation": "1",
+              "member": "node-b",
+              "member_job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+              "isolation": {
+                "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+                "required_vmm": "qemu"
+              }
+            },
+            "status": 99
+          }
+        ]
+      },
+      "path": [
+        "other_attempts",
+        0,
+        "status"
+      ]
+    },
+    {
+      "id": "cleanup-status",
+      "title": "In the cleanup",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "isolation_unavailable",
+          "failed_pre_execution": true,
+          "cleanup_status": 99
+        }
+      },
+      "path": [
+        "attempt",
+        "cleanup_status"
+      ]
+    },
+    {
+      "id": "binding-profile",
+      "title": "In the isolation of a stored binding",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": 99,
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED"
+        }
+      },
+      "path": [
+        "attempt",
+        "binding",
+        "isolation",
+        "profile"
+      ]
+    },
+    {
+      "id": "evidence-result",
+      "title": "In the evidence",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse",
+      "body": {
+        "outcome": "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+        "attempt": {
+          "binding": {
+            "head": "node-a",
+            "head_job": "job-1",
+            "head_generation": "1",
+            "member": "node-b",
+            "member_job_id": "node-a.job-1.g1.p1",
+            "attempt": 1,
+            "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+            "isolation": {
+              "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "required_vmm": "qemu"
+            }
+          },
+          "status": "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+          "job_state": "failed",
+          "error_code": "step_failed",
+          "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+          "isolation_evidence": [
+            {
+              "job_id": "node-a.job-1.g1.p1",
+              "attempt": 1,
+              "step": "s1",
+              "sandbox_generation": "g1",
+              "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+              "requested_vmm": "qemu",
+              "configured_runtime": "kata-runtime-rs",
+              "configured_vmm": "qemu",
+              "actual_runtime": "kata-runtime-rs",
+              "actual_vmm": "qemu",
+              "kvm_vm_active": true,
+              "kvm_vcpu_active": true,
+              "kernel_identity": "6.12.0-guest",
+              "guest_interfaces": {
+                "values": [
+                  "lo"
+                ]
+              },
+              "guest_routes": {},
+              "effective_exports": {
+                "values": [
+                  "/ rw ephemeral"
+                ]
+              },
+              "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+              "verified_at": "2026-12-28T10:00:05Z",
+              "verification_result": 99,
+              "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+              "cleanup_at": "2026-12-28T10:05:00Z"
+            }
+          ],
+          "verified_hypervisor": "qemu"
+        }
+      },
+      "path": [
+        "attempt",
+        "isolation_evidence",
+        0,
+        "verification_result"
+      ]
+    },
+    {
+      "id": "request-profile",
+      "title": "In a request",
+      "type": "workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest",
+      "body": {
+        "binding": {
+          "head": "node-a",
+          "head_job": "job-1",
+          "head_generation": "1",
+          "member": "node-b",
+          "member_job_id": "node-a.job-1.g1.p1",
+          "attempt": 1,
+          "job_digest": "sha256:0c0754d818c30fd1e7c970e56abc92cf589535e545a0f14925b350a4866f31b8",
+          "isolation": {
+            "profile": 99,
+            "required_vmm": "qemu"
+          }
+        }
+      },
+      "path": [
+        "binding",
+        "isolation",
+        "profile"
+      ]
+    },
+    {
+      "id": "capability-profile",
+      "title": "In a capability list",
+      "type": "workfort.nexus.v1.ListIsolatedCapabilitiesResponse",
+      "body": {
+        "machine": "node-b",
+        "capabilities": [
+          {
+            "profile": 99,
+            "capability_token": "isolation.v1.kata_offline",
+            "hypervisor": "qemu",
+            "vsock_netns_verified": true
+          }
+        ]
+      },
+      "path": [
+        "capabilities",
+        0,
+        "profile"
       ]
     }
   ]

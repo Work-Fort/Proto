@@ -14,11 +14,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/isolated_placement.proto.
  */
 export const file_workfort_nexus_v1_isolated_placement: GenFile = /*@__PURE__*/
-  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9pc29sYXRlZF9wbGFjZW1lbnQucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIrMBChJJc29sYXRlZENhcGFiaWxpdHkSNAoHcHJvZmlsZRgBIAEoDjIjLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGlvblByb2ZpbGUSGAoQY2FwYWJpbGl0eV90b2tlbhgCIAEoCRISCgpoeXBlcnZpc29yGAMgASgJEhwKFHZzb2NrX25ldG5zX3ZlcmlmaWVkGAQgASgIEhsKE2luZmVyZW5jZV9lbmRwb2ludHMYBSADKAki2wEKGElzb2xhdGVkUGxhY2VtZW50QmluZGluZxIMCgRoZWFkGAEgASgJEhAKCGhlYWRfam9iGAIgASgJEhcKD2hlYWRfZ2VuZXJhdGlvbhgDIAEoBBIOCgZtZW1iZXIYBCABKAkSFQoNbWVtYmVyX2pvYl9pZBgFIAEoCRIPCgdhdHRlbXB0GAYgASgNEhIKCmpvYl9kaWdlc3QYByABKAkSOgoJaXNvbGF0aW9uGAggASgLMicud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0aW9uUmVxdWlyZW1lbnQiyAMKFVN0b3JlZElzb2xhdGVkQXR0ZW1wdBI8CgdiaW5kaW5nGAEgASgLMisud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0ZWRQbGFjZW1lbnRCaW5kaW5nEjgKBnN0YXR1cxgCIAEoDjIoLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGVkQXR0ZW1wdFN0YXR1cxIRCglqb2Jfc3RhdGUYAyABKAkSEgoKZXJyb3JfY29kZRgEIAEoCRIcChRmYWlsZWRfcHJlX2V4ZWN1dGlvbhgFIAEoCBJBCg5jbGVhbnVwX3N0YXR1cxgGIAEoDjIpLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGlvbkNsZWFudXBTdGF0dXMSQAoSaXNvbGF0aW9uX2V2aWRlbmNlGAcgAygLMiQud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0aW9uRXZpZGVuY2USPwoMc2lua19yZWNlaXB0GAggASgLMiQud29ya2ZvcnQubmV4dXMudjEuT3V0cHV0U2lua1JlY2VpcHRIAIgBARIbChN2ZXJpZmllZF9oeXBlcnZpc29yGAkgASgJQg8KDV9zaW5rX3JlY2VpcHQikQEKHUFkbWl0SXNvbGF0ZWRQbGFjZW1lbnRSZXF1ZXN0EjwKB2JpbmRpbmcYASABKAsyKy53b3JrZm9ydC5uZXh1cy52MS5Jc29sYXRlZFBsYWNlbWVudEJpbmRpbmcSDwoHcmF3X2pvYhgCIAEoDBIMCgRhZ2VkGAMgASgIEhMKC3JlcGxheV9zYWZlGAQgASgIIucBCh5BZG1pdElzb2xhdGVkUGxhY2VtZW50UmVzcG9uc2USOAoHb3V0Y29tZRgBIAEoDjInLndvcmtmb3J0Lm5leHVzLnYxLkFkbWl0SXNvbGF0ZWRPdXRjb21lEjkKB2F0dGVtcHQYAiABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5TdG9yZWRJc29sYXRlZEF0dGVtcHQSQAoOb3RoZXJfYXR0ZW1wdHMYAyADKAsyKC53b3JrZm9ydC5uZXh1cy52MS5TdG9yZWRJc29sYXRlZEF0dGVtcHQSDgoGcmVhc29uGAQgASgJImQKJFJlc29sdmVPckZlbmNlSXNvbGF0ZWRBdHRlbXB0UmVxdWVzdBI8CgdiaW5kaW5nGAEgASgLMisud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0ZWRQbGFjZW1lbnRCaW5kaW5nIvABCiVSZXNvbHZlT3JGZW5jZUlzb2xhdGVkQXR0ZW1wdFJlc3BvbnNlEjoKB291dGNvbWUYASABKA4yKS53b3JrZm9ydC5uZXh1cy52MS5SZXNvbHZlSXNvbGF0ZWRPdXRjb21lEjkKB2F0dGVtcHQYAiABKAsyKC53b3JrZm9ydC5uZXh1cy52MS5TdG9yZWRJc29sYXRlZEF0dGVtcHQSQAoOb3RoZXJfYXR0ZW1wdHMYAyADKAsyKC53b3JrZm9ydC5uZXh1cy52MS5TdG9yZWRJc29sYXRlZEF0dGVtcHQSDgoGcmVhc29uGAQgASgJIl4KHkNhbmNlbElzb2xhdGVkUGxhY2VtZW50UmVxdWVzdBI8CgdiaW5kaW5nGAEgASgLMisud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0ZWRQbGFjZW1lbnRCaW5kaW5nIukBCh9DYW5jZWxJc29sYXRlZFBsYWNlbWVudFJlc3BvbnNlEjkKB291dGNvbWUYASABKA4yKC53b3JrZm9ydC5uZXh1cy52MS5DYW5jZWxJc29sYXRlZE91dGNvbWUSOQoHYXR0ZW1wdBgCIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBJACg5vdGhlcl9hdHRlbXB0cxgDIAMoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBIOCgZyZWFzb24YBCABKAkqmQEKFUlzb2xhdGVkQXR0ZW1wdFN0YXR1cxInCiNJU09MQVRFRF9BVFRFTVBUX1NUQVRVU19VTlNQRUNJRklFRBAAEiQKIElTT0xBVEVEX0FUVEVNUFRfU1RBVFVTX0FETUlUVEVEEAESMQotSVNPTEFURURfQVRURU1QVF9TVEFUVVNfRkVOQ0VEX05FVkVSX0FETUlUVEVEEAIq8AIKFEFkbWl0SXNvbGF0ZWRPdXRjb21lEiYKIkFETUlUX0lTT0xBVEVEX09VVENPTUVfVU5TUEVDSUZJRUQQABIjCh9BRE1JVF9JU09MQVRFRF9PVVRDT01FX0FETUlUVEVEEAESKwonQURNSVRfSVNPTEFURURfT1VUQ09NRV9BTFJFQURZX0FETUlUVEVEEAISKwonQURNSVRfSVNPTEFURURfT1VUQ09NRV9SRUZVU0VEX0NBUEFDSVRZEAMSLQopQURNSVRfSVNPTEFURURfT1VUQ09NRV9SRUZVU0VEX0NBUEFCSUxJVFkQBBIhCh1BRE1JVF9JU09MQVRFRF9PVVRDT01FX0ZFTkNFRBAFEjEKLUFETUlUX0lTT0xBVEVEX09VVENPTUVfQ09ORkxJQ1RfUFJJT1JfQVRURU1QVBAGEiwKKEFETUlUX0lTT0xBVEVEX09VVENPTUVfQ09ORkxJQ1RfTUlTTUFUQ0gQByqsAgoWUmVzb2x2ZUlzb2xhdGVkT3V0Y29tZRIoCiRSRVNPTFZFX0lTT0xBVEVEX09VVENPTUVfVU5TUEVDSUZJRUQQABIyCi5SRVNPTFZFX0lTT0xBVEVEX09VVENPTUVfRkVOQ0VEX05FVkVSX0FETUlUVEVEEAESLAooUkVTT0xWRV9JU09MQVRFRF9PVVRDT01FX0FETUlUVEVEX0FDVElWRRACEi8KK1JFU09MVkVfSVNPTEFURURfT1VUQ09NRV9BRE1JVFRFRF9DT01QTEVURUQQAxIuCipSRVNPTFZFX0lTT0xBVEVEX09VVENPTUVfQURNSVRURURfVEVSTUlOQUwQBBIlCiFSRVNPTFZFX0lTT0xBVEVEX09VVENPTUVfTUlTTUFUQ0gQBSqkAgoVQ2FuY2VsSXNvbGF0ZWRPdXRjb21lEicKI0NBTkNFTF9JU09MQVRFRF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASLAooQ0FOQ0VMX0lTT0xBVEVEX09VVENPTUVfQ0FOQ0VMX1JFUVVFU1RFRBABEiwKKENBTkNFTF9JU09MQVRFRF9PVVRDT01FX0FMUkVBRFlfVEVSTUlOQUwQAhItCilDQU5DRUxfSVNPTEFURURfT1VUQ09NRV9BTFJFQURZX0NPTVBMRVRFRBADEjEKLUNBTkNFTF9JU09MQVRFRF9PVVRDT01FX0ZFTkNFRF9ORVZFUl9BRE1JVFRFRBAEEiQKIENBTkNFTF9JU09MQVRFRF9PVVRDT01FX01JU01BVENIEAVCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_workfort_nexus_v1_job, file_workfort_nexus_v1_job_isolation]);
+  fileDesc("Cip3b3JrZm9ydC9uZXh1cy92MS9pc29sYXRlZF9wbGFjZW1lbnQucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIrMBChJJc29sYXRlZENhcGFiaWxpdHkSNAoHcHJvZmlsZRgBIAEoDjIjLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGlvblByb2ZpbGUSGAoQY2FwYWJpbGl0eV90b2tlbhgCIAEoCRISCgpoeXBlcnZpc29yGAMgASgJEhwKFHZzb2NrX25ldG5zX3ZlcmlmaWVkGAQgASgIEhsKE2luZmVyZW5jZV9lbmRwb2ludHMYBSADKAkicAogTGlzdElzb2xhdGVkQ2FwYWJpbGl0aWVzUmVzcG9uc2USDwoHbWFjaGluZRgBIAEoCRI7CgxjYXBhYmlsaXRpZXMYAiADKAsyJS53b3JrZm9ydC5uZXh1cy52MS5Jc29sYXRlZENhcGFiaWxpdHki2wEKGElzb2xhdGVkUGxhY2VtZW50QmluZGluZxIMCgRoZWFkGAEgASgJEhAKCGhlYWRfam9iGAIgASgJEhcKD2hlYWRfZ2VuZXJhdGlvbhgDIAEoBBIOCgZtZW1iZXIYBCABKAkSFQoNbWVtYmVyX2pvYl9pZBgFIAEoCRIPCgdhdHRlbXB0GAYgASgNEhIKCmpvYl9kaWdlc3QYByABKAkSOgoJaXNvbGF0aW9uGAggASgLMicud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0aW9uUmVxdWlyZW1lbnQiyAMKFVN0b3JlZElzb2xhdGVkQXR0ZW1wdBI8CgdiaW5kaW5nGAEgASgLMisud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0ZWRQbGFjZW1lbnRCaW5kaW5nEjgKBnN0YXR1cxgCIAEoDjIoLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGVkQXR0ZW1wdFN0YXR1cxIRCglqb2Jfc3RhdGUYAyABKAkSEgoKZXJyb3JfY29kZRgEIAEoCRIcChRmYWlsZWRfcHJlX2V4ZWN1dGlvbhgFIAEoCBJBCg5jbGVhbnVwX3N0YXR1cxgGIAEoDjIpLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGlvbkNsZWFudXBTdGF0dXMSQAoSaXNvbGF0aW9uX2V2aWRlbmNlGAcgAygLMiQud29ya2ZvcnQubmV4dXMudjEuSXNvbGF0aW9uRXZpZGVuY2USPwoMc2lua19yZWNlaXB0GAggASgLMiQud29ya2ZvcnQubmV4dXMudjEuT3V0cHV0U2lua1JlY2VpcHRIAIgBARIbChN2ZXJpZmllZF9oeXBlcnZpc29yGAkgASgJQg8KDV9zaW5rX3JlY2VpcHQifAodQWRtaXRJc29sYXRlZFBsYWNlbWVudFJlcXVlc3QSPAoHYmluZGluZxgBIAEoCzIrLndvcmtmb3J0Lm5leHVzLnYxLklzb2xhdGVkUGxhY2VtZW50QmluZGluZxIPCgdyYXdfam9iGAIgASgMEgwKBGFnZWQYAyABKAgi5wEKHkFkbWl0SXNvbGF0ZWRQbGFjZW1lbnRSZXNwb25zZRI4CgdvdXRjb21lGAEgASgOMicud29ya2ZvcnQubmV4dXMudjEuQWRtaXRJc29sYXRlZE91dGNvbWUSOQoHYXR0ZW1wdBgCIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBJACg5vdGhlcl9hdHRlbXB0cxgDIAMoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBIOCgZyZWFzb24YBCABKAkiZAokUmVzb2x2ZU9yRmVuY2VJc29sYXRlZEF0dGVtcHRSZXF1ZXN0EjwKB2JpbmRpbmcYASABKAsyKy53b3JrZm9ydC5uZXh1cy52MS5Jc29sYXRlZFBsYWNlbWVudEJpbmRpbmci8AEKJVJlc29sdmVPckZlbmNlSXNvbGF0ZWRBdHRlbXB0UmVzcG9uc2USOgoHb3V0Y29tZRgBIAEoDjIpLndvcmtmb3J0Lm5leHVzLnYxLlJlc29sdmVJc29sYXRlZE91dGNvbWUSOQoHYXR0ZW1wdBgCIAEoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBJACg5vdGhlcl9hdHRlbXB0cxgDIAMoCzIoLndvcmtmb3J0Lm5leHVzLnYxLlN0b3JlZElzb2xhdGVkQXR0ZW1wdBIOCgZyZWFzb24YBCABKAkiXgoeQ2FuY2VsSXNvbGF0ZWRQbGFjZW1lbnRSZXF1ZXN0EjwKB2JpbmRpbmcYASABKAsyKy53b3JrZm9ydC5uZXh1cy52MS5Jc29sYXRlZFBsYWNlbWVudEJpbmRpbmci6QEKH0NhbmNlbElzb2xhdGVkUGxhY2VtZW50UmVzcG9uc2USOQoHb3V0Y29tZRgBIAEoDjIoLndvcmtmb3J0Lm5leHVzLnYxLkNhbmNlbElzb2xhdGVkT3V0Y29tZRI5CgdhdHRlbXB0GAIgASgLMigud29ya2ZvcnQubmV4dXMudjEuU3RvcmVkSXNvbGF0ZWRBdHRlbXB0EkAKDm90aGVyX2F0dGVtcHRzGAMgAygLMigud29ya2ZvcnQubmV4dXMudjEuU3RvcmVkSXNvbGF0ZWRBdHRlbXB0Eg4KBnJlYXNvbhgEIAEoCSqZAQoVSXNvbGF0ZWRBdHRlbXB0U3RhdHVzEicKI0lTT0xBVEVEX0FUVEVNUFRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASJAogSVNPTEFURURfQVRURU1QVF9TVEFUVVNfQURNSVRURUQQARIxCi1JU09MQVRFRF9BVFRFTVBUX1NUQVRVU19GRU5DRURfTkVWRVJfQURNSVRURUQQAirwAgoUQWRtaXRJc29sYXRlZE91dGNvbWUSJgoiQURNSVRfSVNPTEFURURfT1VUQ09NRV9VTlNQRUNJRklFRBAAEiMKH0FETUlUX0lTT0xBVEVEX09VVENPTUVfQURNSVRURUQQARIrCidBRE1JVF9JU09MQVRFRF9PVVRDT01FX0FMUkVBRFlfQURNSVRURUQQAhIrCidBRE1JVF9JU09MQVRFRF9PVVRDT01FX1JFRlVTRURfQ0FQQUNJVFkQAxItCilBRE1JVF9JU09MQVRFRF9PVVRDT01FX1JFRlVTRURfQ0FQQUJJTElUWRAEEiEKHUFETUlUX0lTT0xBVEVEX09VVENPTUVfRkVOQ0VEEAUSMQotQURNSVRfSVNPTEFURURfT1VUQ09NRV9DT05GTElDVF9QUklPUl9BVFRFTVBUEAYSLAooQURNSVRfSVNPTEFURURfT1VUQ09NRV9DT05GTElDVF9NSVNNQVRDSBAHKqwCChZSZXNvbHZlSXNvbGF0ZWRPdXRjb21lEigKJFJFU09MVkVfSVNPTEFURURfT1VUQ09NRV9VTlNQRUNJRklFRBAAEjIKLlJFU09MVkVfSVNPTEFURURfT1VUQ09NRV9GRU5DRURfTkVWRVJfQURNSVRURUQQARIsCihSRVNPTFZFX0lTT0xBVEVEX09VVENPTUVfQURNSVRURURfQUNUSVZFEAISLworUkVTT0xWRV9JU09MQVRFRF9PVVRDT01FX0FETUlUVEVEX0NPTVBMRVRFRBADEi4KKlJFU09MVkVfSVNPTEFURURfT1VUQ09NRV9BRE1JVFRFRF9URVJNSU5BTBAEEiUKIVJFU09MVkVfSVNPTEFURURfT1VUQ09NRV9NSVNNQVRDSBAFKqQCChVDYW5jZWxJc29sYXRlZE91dGNvbWUSJwojQ0FOQ0VMX0lTT0xBVEVEX09VVENPTUVfVU5TUEVDSUZJRUQQABIsCihDQU5DRUxfSVNPTEFURURfT1VUQ09NRV9DQU5DRUxfUkVRVUVTVEVEEAESLAooQ0FOQ0VMX0lTT0xBVEVEX09VVENPTUVfQUxSRUFEWV9URVJNSU5BTBACEi0KKUNBTkNFTF9JU09MQVRFRF9PVVRDT01FX0FMUkVBRFlfQ09NUExFVEVEEAMSMQotQ0FOQ0VMX0lTT0xBVEVEX09VVENPTUVfRkVOQ0VEX05FVkVSX0FETUlUVEVEEAQSJAogQ0FOQ0VMX0lTT0xBVEVEX09VVENPTUVfTUlTTUFUQ0gQBUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_workfort_nexus_v1_job, file_workfort_nexus_v1_job_isolation]);
 
 /**
  * IsolatedCapability says that a node can enforce a profile now. A node lists it
- * with what it reports about itself, only after it verified all of it on the
+ * in ListIsolatedCapabilitiesResponse, only after it verified all of it on the
  * running host. No entry means no. It is no promise: the member checks again
  * before it admits a job and before it starts one.
  *
@@ -76,6 +76,37 @@ export const IsolatedCapabilitySchema: GenMessage<IsolatedCapability> = /*@__PUR
   messageDesc(file_workfort_nexus_v1_isolated_placement, 0);
 
 /**
+ * ListIsolatedCapabilitiesResponse is the answer to GET
+ * /v1/cluster/placements/v2/isolated/capabilities. See "Discovery" at the top of
+ * this file.
+ *
+ * @generated from message workfort.nexus.v1.ListIsolatedCapabilitiesResponse
+ */
+export type ListIsolatedCapabilitiesResponse = Message<"workfort.nexus.v1.ListIsolatedCapabilitiesResponse"> & {
+  /**
+   * Identity of the machine that answers, as IsolatedPlacementBinding.member. The
+   * head refuses the answer if it isn't the member that it asked.
+   *
+   * @generated from field: string machine = 1;
+   */
+  machine: string;
+
+  /**
+   * What the machine can enforce now. Empty: nothing.
+   *
+   * @generated from field: repeated workfort.nexus.v1.IsolatedCapability capabilities = 2;
+   */
+  capabilities: IsolatedCapability[];
+};
+
+/**
+ * Describes the message workfort.nexus.v1.ListIsolatedCapabilitiesResponse.
+ * Use `create(ListIsolatedCapabilitiesResponseSchema)` to create a new message.
+ */
+export const ListIsolatedCapabilitiesResponseSchema: GenMessage<ListIsolatedCapabilitiesResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 1);
+
+/**
  * IsolatedPlacementBinding identifies one attempt to place one job. All of it is
  * required and never changes. Two bindings are the same only if every field is
  * equal.
@@ -113,7 +144,7 @@ export type IsolatedPlacementBinding = Message<"workfort.nexus.v1.IsolatedPlacem
 
   /**
    * ID of the job on the member: at most 48 characters, and scoped to the head,
-   * so that two heads can't choose the same one.
+   * so that two heads can't choose the same one. raw_job must have the same "id".
    *
    * @generated from field: string member_job_id = 5;
    */
@@ -129,7 +160,7 @@ export type IsolatedPlacementBinding = Message<"workfort.nexus.v1.IsolatedPlacem
   /**
    * "sha256:" and the lowercase hex SHA-256 of the bytes of raw_job, exactly as
    * sent, with their "isolation". In JSON, raw_job is base64; the digest is of
-   * the decoded bytes.
+   * the decoded bytes. Every attempt has its own, because raw_job has the ID.
    *
    * @generated from field: string job_digest = 7;
    */
@@ -149,7 +180,7 @@ export type IsolatedPlacementBinding = Message<"workfort.nexus.v1.IsolatedPlacem
  * Use `create(IsolatedPlacementBindingSchema)` to create a new message.
  */
 export const IsolatedPlacementBindingSchema: GenMessage<IsolatedPlacementBinding> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 1);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 2);
 
 /**
  * StoredIsolatedAttempt is a member's own record of an attempt. Everything in it
@@ -227,7 +258,7 @@ export type StoredIsolatedAttempt = Message<"workfort.nexus.v1.StoredIsolatedAtt
  * Use `create(StoredIsolatedAttemptSchema)` to create a new message.
  */
 export const StoredIsolatedAttemptSchema: GenMessage<StoredIsolatedAttempt> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 2);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 3);
 
 /**
  * AdmitIsolatedPlacementRequest is the body of POST
@@ -242,8 +273,9 @@ export type AdmitIsolatedPlacementRequest = Message<"workfort.nexus.v1.AdmitIsol
   binding?: IsolatedPlacementBinding | undefined;
 
   /**
-   * The job in JSON, with its "isolation". The member keeps these bytes as they
-   * are. Base64 in JSON.
+   * The job in JSON (SubmitJobRequest), with its "isolation" and an "id" that
+   * equals binding.member_job_id. The ID is required here; the member never
+   * assigns one. It keeps these bytes as they are. Base64 in JSON.
    *
    * @generated from field: bytes raw_job = 2;
    */
@@ -255,15 +287,6 @@ export type AdmitIsolatedPlacementRequest = Message<"workfort.nexus.v1.AdmitIsol
    * @generated from field: bool aged = 3;
    */
   aged: boolean;
-
-  /**
-   * Whoever submitted the job declared that it may run again after it ran in
-   * part. False or absent: not declared. Never inferred, and not part of the
-   * binding.
-   *
-   * @generated from field: bool replay_safe = 4;
-   */
-  replaySafe: boolean;
 };
 
 /**
@@ -271,7 +294,7 @@ export type AdmitIsolatedPlacementRequest = Message<"workfort.nexus.v1.AdmitIsol
  * Use `create(AdmitIsolatedPlacementRequestSchema)` to create a new message.
  */
 export const AdmitIsolatedPlacementRequestSchema: GenMessage<AdmitIsolatedPlacementRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 3);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 4);
 
 /**
  * AdmitIsolatedPlacementResponse is the answer to an admission.
@@ -315,7 +338,7 @@ export type AdmitIsolatedPlacementResponse = Message<"workfort.nexus.v1.AdmitIso
  * Use `create(AdmitIsolatedPlacementResponseSchema)` to create a new message.
  */
 export const AdmitIsolatedPlacementResponseSchema: GenMessage<AdmitIsolatedPlacementResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 4);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 5);
 
 /**
  * ResolveOrFenceIsolatedAttemptRequest is the body of POST
@@ -337,7 +360,7 @@ export type ResolveOrFenceIsolatedAttemptRequest = Message<"workfort.nexus.v1.Re
  * Use `create(ResolveOrFenceIsolatedAttemptRequestSchema)` to create a new message.
  */
 export const ResolveOrFenceIsolatedAttemptRequestSchema: GenMessage<ResolveOrFenceIsolatedAttemptRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 5);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 6);
 
 /**
  * ResolveOrFenceIsolatedAttemptResponse is the answer to a resolve-or-fence.
@@ -378,7 +401,7 @@ export type ResolveOrFenceIsolatedAttemptResponse = Message<"workfort.nexus.v1.R
  * Use `create(ResolveOrFenceIsolatedAttemptResponseSchema)` to create a new message.
  */
 export const ResolveOrFenceIsolatedAttemptResponseSchema: GenMessage<ResolveOrFenceIsolatedAttemptResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 6);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 7);
 
 /**
  * CancelIsolatedPlacementRequest is the body of POST
@@ -399,7 +422,7 @@ export type CancelIsolatedPlacementRequest = Message<"workfort.nexus.v1.CancelIs
  * Use `create(CancelIsolatedPlacementRequestSchema)` to create a new message.
  */
 export const CancelIsolatedPlacementRequestSchema: GenMessage<CancelIsolatedPlacementRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 7);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 8);
 
 /**
  * CancelIsolatedPlacementResponse is the answer to a cancellation.
@@ -440,7 +463,7 @@ export type CancelIsolatedPlacementResponse = Message<"workfort.nexus.v1.CancelI
  * Use `create(CancelIsolatedPlacementResponseSchema)` to create a new message.
  */
 export const CancelIsolatedPlacementResponseSchema: GenMessage<CancelIsolatedPlacementResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_isolated_placement, 8);
+  messageDesc(file_workfort_nexus_v1_isolated_placement, 9);
 
 /**
  * IsolatedAttemptStatus is what a member stored about an attempt.
@@ -640,7 +663,8 @@ export enum CancelIsolatedOutcome {
   ALREADY_COMPLETED = 3,
 
   /**
-   * It was never admitted, and is fenced by this request or before.
+   * It was never admitted, and is fenced by this request or before. If an
+   * operator cancelled the job, the head still dispatches nothing.
    *
    * @generated from enum value: CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED = 4;
    */

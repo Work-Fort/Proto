@@ -6970,8 +6970,11 @@ pub struct OciArtifactFile {
 }
 // Placement of a job with isolation on another node of the cluster. The head
 // owns the job and decides where it runs; the member runs it. These are calls
-// between nodes, not for clients:
+// between nodes, not for clients, and all of them need the authentication of a
+// peer:
 //
+//    GET  /v1/cluster/placements/v2/isolated/capabilities
+//         -> ListIsolatedCapabilitiesResponse
 //    POST /v1/cluster/placements/v2/isolated
 //         AdmitIsolatedPlacementRequest -> AdmitIsolatedPlacementResponse
 //    POST /v1/cluster/placements/v2/isolated/resolve-or-fence
@@ -6987,8 +6990,21 @@ pub struct OciArtifactFile {
 // APIs. The `wire` helpers of this repo ignore unknown fields, so don't decode
 // with them here. The generated Rust types always ignore them: a Rust reader has
 // to check the field names itself. The member parses raw_job just as strictly.
-// A field added later, also to a message used here, therefore needs a receiver
-// that is known to have it, or a new route.
+// A field or enum value added later, also to a message used here, therefore needs
+// a receiver that is known to have it, or a new route.
+//
+// Strict decoding is not enough for enums: JSON may hold an enum as a number, and
+// Go and TypeScript then keep a number that they don't know. So after decoding,
+// both sides also check every enum at every level, and refuse the whole message
+// if one has a value that isn't defined.
+//
+// Discovery
+// ---------
+// The head asks a member for its capabilities before it places a job there. It
+// places the job only if the answer decodes strictly, `machine` is the member
+// that it asked and authenticated, and one entry meets the whole requirement of
+// the job. A 404, any other error, an empty list or no such entry means no
+// placement.
 //
 // Single authority
 // ----------------
@@ -7002,9 +7018,11 @@ pub struct OciArtifactFile {
 //
 // The member serializes admission, resolve-or-fence and cancellation with each
 // other, and commits what it decided before it answers. It checks that
-// binding.head is the authenticated peer and binding.member is itself, and
-// computes job_digest from raw_job again. A request that fails such a check, or
-// is malformed, gets a workfort.common.v1.Problem, and nothing is stored.
+// binding.head is the authenticated peer and binding.member is itself. For an
+// admission it also computes job_digest from raw_job again, and checks that the
+// "id" in raw_job is there and equals binding.member_job_id, and that the
+// "isolation" in it equals binding.isolation. A request that fails such a check,
+// or is malformed, gets a workfort.common.v1.Problem, and nothing is stored.
 //
 // Fences
 // ------
@@ -7027,18 +7045,44 @@ pub struct OciArtifactFile {
 //
 // Replacement
 // -----------
-// The head may place a replacement by itself only if the response resolves the
-// attempt as above and says one of:
+// Two questions, and the head needs a yes to both before it places the job again
+// by itself. The member's answer decides only the first.
+//
+// 1. Is the attempt safe to replace? Only if the response resolves it as above
+// and says one of:
 //    - the attempt is fenced (attempt.status is FENCED_NEVER_ADMITTED);
 //    - it was admitted and ended as failed or cancelled, cleanup_status is
-//      VERIFIED, and either failed_pre_execution is true or the job was declared
-//      replay_safe. Cleanup alone doesn't prove that there were no side effects.
+//      VERIFIED, and either failed_pre_execution is true or the job is replay
+//      safe. Cleanup alone doesn't prove that there were no side effects.
 //
 // `other_attempts` overrides this. A fence or refusal of attempt N says nothing
-// about N-1. Every record there must allow a replacement by the same rules, or
-// there is none, whatever the outcome for N. A completed job is never run again:
-// the head adopts the result, but only if the record matches an intent that the
-// head itself stored, and has the receipts.
+// about N-1. Every record there must be safe to replace by the same rules, and
+// its binding must equal, in every field, another intent that the head stored for
+// this generation. A record without a binding, with one that the head never
+// stored, or that is there twice, blocks a replacement whatever the outcome for
+// N.
+//
+// A record that contradicts itself or the outcome is safe for nothing: a fence
+// with any field that is only for ADMITTED; failed_pre_execution for a job that
+// is active or done, or together with a sink receipt or an observed VMM; an
+// outcome that doesn't go with attempt.status or job_state.
+//
+// 2. Is the head authorized to dispatch again? It decides that from its own
+// stored state, in the same compare-and-set that stores the next intent:
+//    - no operator cancelled the job. After a cancellation nothing is dispatched,
+//      also if the attempt is fenced;
+//    - if any attempt was admitted and ended, that is a retry: each such attempt
+//      must have failed (not been cancelled) with an error_code that the head
+//      retries, and the job must have retries left. A fenced attempt never ran and
+//      is no retry.
+//
+// Whether a job is replay safe comes only from the immutable intent that the head
+// stored when the job was submitted. It is never a flag of a request or a
+// response, and never inferred. A job can't declare it today, so it is false for
+// every job.
+//
+// A completed job is never run again: the head adopts the result, but only if the
+// record matches an intent that the head itself stored, and has the receipts.
 //
 // Mismatch
 // --------
@@ -7048,7 +7092,7 @@ pub struct OciArtifactFile {
 // conflict is for an operator.
 
 /// IsolatedCapability says that a node can enforce a profile now. A node lists it
-/// with what it reports about itself, only after it verified all of it on the
+/// in ListIsolatedCapabilitiesResponse, only after it verified all of it on the
 /// running host. No entry means no. It is no promise: the member checks again
 /// before it admits a job and before it starts one.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -7076,6 +7120,19 @@ pub struct IsolatedCapability {
     #[prost(string, repeated, tag="5")]
     pub inference_endpoints: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+/// ListIsolatedCapabilitiesResponse is the answer to GET
+/// /v1/cluster/placements/v2/isolated/capabilities. See "Discovery" at the top of
+/// this file.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIsolatedCapabilitiesResponse {
+    /// Identity of the machine that answers, as IsolatedPlacementBinding.member. The
+    /// head refuses the answer if it isn't the member that it asked.
+    #[prost(string, tag="1")]
+    pub machine: ::prost::alloc::string::String,
+    /// What the machine can enforce now. Empty: nothing.
+    #[prost(message, repeated, tag="2")]
+    pub capabilities: ::prost::alloc::vec::Vec<IsolatedCapability>,
+}
 /// IsolatedPlacementBinding identifies one attempt to place one job. All of it is
 /// required and never changes. Two bindings are the same only if every field is
 /// equal.
@@ -7094,7 +7151,7 @@ pub struct IsolatedPlacementBinding {
     #[prost(string, tag="4")]
     pub member: ::prost::alloc::string::String,
     /// ID of the job on the member: at most 48 characters, and scoped to the head,
-    /// so that two heads can't choose the same one.
+    /// so that two heads can't choose the same one. raw_job must have the same "id".
     #[prost(string, tag="5")]
     pub member_job_id: ::prost::alloc::string::String,
     /// At least 1; higher for each placement in a generation.
@@ -7102,7 +7159,7 @@ pub struct IsolatedPlacementBinding {
     pub attempt: u32,
     /// "sha256:" and the lowercase hex SHA-256 of the bytes of raw_job, exactly as
     /// sent, with their "isolation". In JSON, raw_job is base64; the digest is of
-    /// the decoded bytes.
+    /// the decoded bytes. Every attempt has its own, because raw_job has the ID.
     #[prost(string, tag="7")]
     pub job_digest: ::prost::alloc::string::String,
     /// Must equal the "isolation" that the member parsed from raw_job, in every
@@ -7150,18 +7207,14 @@ pub struct StoredIsolatedAttempt {
 pub struct AdmitIsolatedPlacementRequest {
     #[prost(message, optional, tag="1")]
     pub binding: ::core::option::Option<IsolatedPlacementBinding>,
-    /// The job in JSON, with its "isolation". The member keeps these bytes as they
-    /// are. Base64 in JSON.
+    /// The job in JSON (SubmitJobRequest), with its "isolation" and an "id" that
+    /// equals binding.member_job_id. The ID is required here; the member never
+    /// assigns one. It keeps these bytes as they are. Base64 in JSON.
     #[prost(bytes="vec", tag="2")]
     pub raw_job: ::prost::alloc::vec::Vec<u8>,
     /// The job has waited long enough to go ahead of others.
     #[prost(bool, tag="3")]
     pub aged: bool,
-    /// Whoever submitted the job declared that it may run again after it ran in
-    /// part. False or absent: not declared. Never inferred, and not part of the
-    /// binding.
-    #[prost(bool, tag="4")]
-    pub replay_safe: bool,
 }
 /// AdmitIsolatedPlacementResponse is the answer to an admission.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -7379,7 +7432,8 @@ pub enum CancelIsolatedOutcome {
     AlreadyTerminal = 2,
     /// It was done. The result is kept.
     AlreadyCompleted = 3,
-    /// It was never admitted, and is fenced by this request or before.
+    /// It was never admitted, and is fenced by this request or before. If an
+    /// operator cancelled the job, the head still dispatches nothing.
     FencedNeverAdmitted = 4,
     /// The attempt or the member_job_id is stored with another binding. Nothing was
     /// cancelled or fenced.

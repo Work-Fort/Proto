@@ -39,6 +39,9 @@ fn read_vector(v: &Value) -> Result<(), String> {
     let name = v["type"].as_str().unwrap();
     match name.strip_prefix("workfort.nexus.v1.").unwrap() {
         "IsolatedCapability" => read::<IsolatedCapability>(body).map(drop),
+        "ListIsolatedCapabilitiesResponse" => {
+            read::<ListIsolatedCapabilitiesResponse>(body).map(drop)
+        }
         "AdmitIsolatedPlacementRequest" => read::<AdmitIsolatedPlacementRequest>(body).map(drop),
         "AdmitIsolatedPlacementResponse" => read::<AdmitIsolatedPlacementResponse>(body).map(drop),
         "ResolveOrFenceIsolatedAttemptRequest" => {
@@ -69,22 +72,55 @@ fn unknown_fields_and_names_are_refused() {
     }
 }
 
+/// The generated types refuse an enum number that isn't defined.
 #[test]
-fn the_digest_and_the_isolation_are_those_of_raw_job() {
+fn unknown_enum_numbers_are_refused() {
+    for v in vectors("unknown_numbers") {
+        assert!(read_vector(&v).is_err(), "{}", v["id"]);
+    }
+}
+
+#[test]
+fn capability_lists() {
+    for v in vectors("capabilities") {
+        read::<ListIsolatedCapabilitiesResponse>(&v["body"])
+            .unwrap_or_else(|e| panic!("{}: {e}", v["id"]));
+    }
+}
+
+/// What in raw_job doesn't match the binding.
+fn admission_mismatch(body: &Value) -> Vec<&'static str> {
+    let req: AdmitIsolatedPlacementRequest = read(body).unwrap();
+    let binding = req.binding.unwrap();
+    let job: SubmitJobRequest = read(&serde_json::from_slice(&req.raw_job).unwrap()).unwrap();
+    let mut bad = Vec::new();
+    if job.id.is_empty() || job.id != binding.member_job_id {
+        bad.push("id");
+    }
+    if binding.job_digest != format!("sha256:{:x}", Sha256::digest(&req.raw_job)) {
+        bad.push("digest");
+    }
+    if job.isolation.is_none() || job.isolation != binding.isolation {
+        bad.push("isolation");
+    }
+    bad
+}
+
+#[test]
+fn the_id_the_digest_and_the_isolation_are_those_of_raw_job() {
     let mut admissions = 0;
     for v in vectors("messages") {
-        if v["type"] != "workfort.nexus.v1.AdmitIsolatedPlacementRequest" {
-            continue;
+        if v["type"] == "workfort.nexus.v1.AdmitIsolatedPlacementRequest" {
+            admissions += 1;
+            assert!(admission_mismatch(&v["body"]).is_empty(), "{}", v["id"]);
         }
-        admissions += 1;
-        let req: AdmitIsolatedPlacementRequest = read(&v["body"]).unwrap();
-        let binding = req.binding.unwrap();
-        let digest = format!("sha256:{:x}", Sha256::digest(&req.raw_job));
-        assert_eq!(binding.job_digest, digest, "{}", v["id"]);
-        let job: SubmitJobRequest = read(&serde_json::from_slice(&req.raw_job).unwrap()).unwrap();
-        assert_eq!(job.isolation, binding.isolation, "{}", v["id"]);
     }
     assert!(admissions > 0);
+    for v in vectors("invalid_admissions") {
+        let bad = admission_mismatch(&v["body"]);
+        assert!(!bad.is_empty(), "{}", v["id"]);
+        assert_eq!(serde_json::json!(bad), v["mismatch"], "{}", v["id"]);
+    }
 }
 
 #[test]

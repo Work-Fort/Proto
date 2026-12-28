@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -17,18 +18,36 @@ import (
 )
 
 type placementVector struct {
-	ID         string          `json:"id"`
-	Type       string          `json:"type"`
-	Body       json.RawMessage `json:"body"`
-	Intent     json.RawMessage `json:"intent"`
-	ReplaySafe bool            `json:"replay_safe"`
-	MayReplace bool            `json:"may_replace"`
+	ID            string          `json:"id"`
+	Type          string          `json:"type"`
+	Body          json.RawMessage `json:"body"`
+	Intent        json.RawMessage `json:"intent"`
+	Head          placementHead   `json:"head"`
+	SafeToReplace bool            `json:"safe_to_replace"`
+	MayDispatch   bool            `json:"may_dispatch"`
+	Mismatch      []string        `json:"mismatch"`
+	Member        string          `json:"member"`
+	Isolation     json.RawMessage `json:"isolation"`
+	MayPlace      bool            `json:"may_place"`
+}
+
+// placementHead is what a head stored about a job, apart from the intent for the
+// attempt that it asks about.
+type placementHead struct {
+	PriorIntents    []json.RawMessage `json:"prior_intents"`
+	ReplaySafe      bool              `json:"replay_safe"`
+	CancelRequested bool              `json:"cancel_requested"`
+	RetriesLeft     int               `json:"retries_left"`
+	RetryableCodes  []string          `json:"retryable_codes"`
 }
 
 type placementVectors struct {
-	Messages  []placementVector `json:"messages"`
-	Decisions []placementVector `json:"decisions"`
-	Refused   []placementVector `json:"refused"`
+	Messages          []placementVector `json:"messages"`
+	Capabilities      []placementVector `json:"capabilities"`
+	InvalidAdmissions []placementVector `json:"invalid_admissions"`
+	Decisions         []placementVector `json:"decisions"`
+	Refused           []placementVector `json:"refused"`
+	UnknownNumbers    []placementVector `json:"unknown_numbers"`
 }
 
 func loadPlacementVectors(t *testing.T) placementVectors {
@@ -41,39 +60,130 @@ func loadPlacementVectors(t *testing.T) placementVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Messages) == 0 || len(v.Decisions) == 0 || len(v.Refused) == 0 {
-		t.Fatal("no vectors")
+	for _, list := range [][]placementVector{
+		v.Messages, v.Capabilities, v.InvalidAdmissions, v.Decisions, v.Refused, v.UnknownNumbers,
+	} {
+		if len(list) == 0 {
+			t.Fatal("no vectors")
+		}
 	}
 	return v
 }
 
-// attemptAllowsReplacement applies the rules for one stored record.
-func attemptAllowsReplacement(a *nexusv1.StoredIsolatedAttempt, replaySafe bool) bool {
+// checkEnums refuses an enum value that isn't defined, at every level. protojson
+// accepts such a number even without DiscardUnknown.
+func checkEnums(m protoreflect.Message) error {
+	var err error
+	m.Range(func(f protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		check := func(d protoreflect.FieldDescriptor, v protoreflect.Value) {
+			switch {
+			case err != nil:
+			case d.Enum() != nil:
+				if d.Enum().Values().ByNumber(v.Enum()) == nil {
+					err = fmt.Errorf("%s has the unknown value %d", d.FullName(), v.Enum())
+				}
+			case d.Message() != nil:
+				err = checkEnums(v.Message())
+			}
+		}
+		switch {
+		case f.IsList():
+			for i := range v.List().Len() {
+				check(f, v.List().Get(i))
+			}
+		case f.IsMap():
+			v.Map().Range(func(_ protoreflect.MapKey, v protoreflect.Value) bool {
+				check(f.MapValue(), v)
+				return err == nil
+			})
+		default:
+			check(f, v)
+		}
+		return err == nil
+	})
+	return err
+}
+
+// mayPlace applies "Discovery" of isolated_placement.proto.
+func mayPlace(r *nexusv1.ListIsolatedCapabilitiesResponse, member string, need *nexusv1.IsolationRequirement) bool {
+	if r.Machine == "" || r.Machine != member || checkEnums(r.ProtoReflect()) != nil {
+		return false
+	}
+	token := map[nexusv1.IsolationProfile]string{
+		nexusv1.IsolationProfile_ISOLATION_PROFILE_KATA_OFFLINE:   "isolation.v1.kata_offline",
+		nexusv1.IsolationProfile_ISOLATION_PROFILE_KATA_INFERENCE: "isolation.v1.kata_inference",
+	}[need.Profile]
+	return token != "" && slices.ContainsFunc(r.Capabilities, func(c *nexusv1.IsolatedCapability) bool {
+		return c.Profile == need.Profile && c.CapabilityToken == token && c.VsockNetnsVerified &&
+			c.Hypervisor != "" && (need.RequiredVmm == "" || c.Hypervisor == need.RequiredVmm) &&
+			(need.Profile != nexusv1.IsolationProfile_ISOLATION_PROFILE_KATA_INFERENCE ||
+				slices.Contains(c.InferenceEndpoints, need.InferenceEndpoint))
+	})
+}
+
+// admissionMismatch lists what in raw_job doesn't match the binding.
+func admissionMismatch(t *testing.T, req *nexusv1.AdmitIsolatedPlacementRequest) []string {
+	t.Helper()
+	var bad []string
+	job := decodeStrict(t, "workfort.nexus.v1.SubmitJobRequest", req.RawJob).(*nexusv1.SubmitJobRequest)
+	if job.Id == "" || job.Id != req.Binding.MemberJobId {
+		bad = append(bad, "id")
+	}
+	if fmt.Sprintf("sha256:%x", sha256.Sum256(req.RawJob)) != req.Binding.JobDigest {
+		bad = append(bad, "digest")
+	}
+	if job.Isolation == nil || !proto.Equal(job.Isolation, req.Binding.Isolation) {
+		bad = append(bad, "isolation")
+	}
+	return bad
+}
+
+// ended says whether an admitted job ended without completing. Any other state,
+// also one that isn't known, is not an end.
+func ended(a *nexusv1.StoredIsolatedAttempt) bool {
+	return a.JobState == "failed" || a.JobState == "cancelled"
+}
+
+// attemptSafeToReplace applies the rules for one stored record.
+func attemptSafeToReplace(a *nexusv1.StoredIsolatedAttempt, replaySafe bool) bool {
 	switch a.GetStatus() {
 	case nexusv1.IsolatedAttemptStatus_ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED:
-		return true
+		// Nothing but the binding and the status goes with a fence.
+		return proto.Equal(a, &nexusv1.StoredIsolatedAttempt{Binding: a.Binding, Status: a.Status})
 	case nexusv1.IsolatedAttemptStatus_ISOLATED_ATTEMPT_STATUS_ADMITTED:
-		return (a.JobState == "failed" || a.JobState == "cancelled") &&
+		if a.FailedPreExecution && (a.SinkReceipt != nil || a.VerifiedHypervisor != "" ||
+			slices.ContainsFunc(a.IsolationEvidence, func(e *nexusv1.IsolationEvidence) bool {
+				return e.ActualVmm != "" || e.GetKvmVmActive() || e.GetKvmVcpuActive()
+			})) {
+			return false
+		}
+		return ended(a) &&
 			a.CleanupStatus == nexusv1.IsolationCleanupStatus_ISOLATION_CLEANUP_STATUS_VERIFIED &&
 			(a.FailedPreExecution || replaySafe)
 	}
 	return false
 }
 
-// mayReplace applies "Uncertainty" and "Replacement" of isolated_placement.proto.
-func mayReplace(t *testing.T, m proto.Message, intent *nexusv1.IsolatedPlacementBinding, replaySafe bool) bool {
+// placementResponse is any of the three answers.
+type placementResponse interface {
+	proto.Message
+	GetAttempt() *nexusv1.StoredIsolatedAttempt
+	GetOtherAttempts() []*nexusv1.StoredIsolatedAttempt
+}
+
+// safeToReplace applies "Uncertainty" and question 1 of "Replacement" of
+// isolated_placement.proto. prior are the other intents that the head stored for
+// the generation.
+func safeToReplace(t *testing.T, m placementResponse, intent *nexusv1.IsolatedPlacementBinding, prior []*nexusv1.IsolatedPlacementBinding, replaySafe bool) bool {
 	t.Helper()
 	const (
 		fenced   = nexusv1.IsolatedAttemptStatus_ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED
 		admitted = nexusv1.IsolatedAttemptStatus_ISOLATED_ATTEMPT_STATUS_ADMITTED
 	)
-	var attempt *nexusv1.StoredIsolatedAttempt
-	var others []*nexusv1.StoredIsolatedAttempt
 	// The status that goes with an outcome after which a replacement is possible.
 	var want nexusv1.IsolatedAttemptStatus
 	switch r := m.(type) {
 	case *nexusv1.AdmitIsolatedPlacementResponse:
-		attempt, others = r.Attempt, r.OtherAttempts
 		switch r.Outcome {
 		case nexusv1.AdmitIsolatedOutcome_ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY,
 			nexusv1.AdmitIsolatedOutcome_ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY,
@@ -83,7 +193,6 @@ func mayReplace(t *testing.T, m proto.Message, intent *nexusv1.IsolatedPlacement
 			want = admitted
 		}
 	case *nexusv1.ResolveOrFenceIsolatedAttemptResponse:
-		attempt, others = r.Attempt, r.OtherAttempts
 		switch r.Outcome {
 		case nexusv1.ResolveIsolatedOutcome_RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED:
 			want = fenced
@@ -91,7 +200,6 @@ func mayReplace(t *testing.T, m proto.Message, intent *nexusv1.IsolatedPlacement
 			want = admitted
 		}
 	case *nexusv1.CancelIsolatedPlacementResponse:
-		attempt, others = r.Attempt, r.OtherAttempts
 		switch r.Outcome {
 		case nexusv1.CancelIsolatedOutcome_CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED:
 			want = fenced
@@ -101,12 +209,35 @@ func mayReplace(t *testing.T, m proto.Message, intent *nexusv1.IsolatedPlacement
 	default:
 		t.Fatalf("%T is no response", m)
 	}
-	if want == 0 || attempt.GetStatus() != want || !proto.Equal(attempt.GetBinding(), intent) ||
-		!attemptAllowsReplacement(attempt, replaySafe) {
+	attempt := m.GetAttempt()
+	if checkEnums(m.ProtoReflect()) != nil || want == 0 || attempt.GetStatus() != want ||
+		attempt.GetBinding() == nil || !proto.Equal(attempt.GetBinding(), intent) ||
+		!attemptSafeToReplace(attempt, replaySafe) {
 		return false
 	}
-	for _, other := range others {
-		if !attemptAllowsReplacement(other, replaySafe) {
+	// Each stored intent may account for one record.
+	left := slices.Clone(prior)
+	for _, other := range m.GetOtherAttempts() {
+		i := slices.IndexFunc(left, func(b *nexusv1.IsolatedPlacementBinding) bool {
+			return other.GetBinding() != nil && proto.Equal(b, other.GetBinding())
+		})
+		if i < 0 || !attemptSafeToReplace(other, replaySafe) {
+			return false
+		}
+		left = slices.Delete(left, i, i+1)
+	}
+	return true
+}
+
+// headMayDispatch applies question 2 of "Replacement", for a response that is
+// safe to replace.
+func headMayDispatch(m placementResponse, h placementHead) bool {
+	if h.CancelRequested {
+		return false
+	}
+	for _, a := range append([]*nexusv1.StoredIsolatedAttempt{m.GetAttempt()}, m.GetOtherAttempts()...) {
+		if a.GetStatus() == nexusv1.IsolatedAttemptStatus_ISOLATED_ATTEMPT_STATUS_ADMITTED &&
+			(a.JobState != "failed" || !slices.Contains(h.RetryableCodes, a.ErrorCode) || h.RetriesLeft < 1) {
 			return false
 		}
 	}
@@ -122,12 +253,32 @@ func TestIsolatedPlacementMessages(t *testing.T) {
 			if !ok {
 				return
 			}
-			if got := fmt.Sprintf("sha256:%x", sha256.Sum256(req.RawJob)); got != req.Binding.JobDigest {
-				t.Errorf("job_digest is %s, want %s", req.Binding.JobDigest, got)
+			if bad := admissionMismatch(t, req); bad != nil {
+				t.Errorf("raw_job doesn't match the binding: %v", bad)
 			}
-			job := decodeStrict(t, "workfort.nexus.v1.SubmitJobRequest", req.RawJob).(*nexusv1.SubmitJobRequest)
-			if !proto.Equal(job.Isolation, req.Binding.Isolation) {
-				t.Errorf("raw_job has isolation %v, the binding %v", job.Isolation, req.Binding.Isolation)
+		})
+	}
+}
+
+func TestIsolatedPlacementInvalidAdmissions(t *testing.T) {
+	for _, v := range loadPlacementVectors(t).InvalidAdmissions {
+		t.Run(v.ID, func(t *testing.T) {
+			req := decodeStrict(t, "workfort.nexus.v1.AdmitIsolatedPlacementRequest", v.Body).(*nexusv1.AdmitIsolatedPlacementRequest)
+			if got := admissionMismatch(t, req); len(got) == 0 || !slices.Equal(got, v.Mismatch) {
+				t.Errorf("mismatch %v, want %v", got, v.Mismatch)
+			}
+		})
+	}
+}
+
+func TestIsolatedCapabilities(t *testing.T) {
+	for _, v := range loadPlacementVectors(t).Capabilities {
+		t.Run(v.ID, func(t *testing.T) {
+			r := decodeStrict(t, "workfort.nexus.v1.ListIsolatedCapabilitiesResponse", v.Body).(*nexusv1.ListIsolatedCapabilitiesResponse)
+			checkBinary(t, r)
+			need := decodeStrict(t, "workfort.nexus.v1.IsolationRequirement", v.Isolation).(*nexusv1.IsolationRequirement)
+			if got := mayPlace(r, v.Member, need); got != v.MayPlace {
+				t.Errorf("may place: %v, want %v", got, v.MayPlace)
 			}
 		})
 	}
@@ -145,17 +296,25 @@ func TestIsolatedPlacementDecisions(t *testing.T) {
 	}
 	for _, v := range loadPlacementVectors(t).Decisions {
 		t.Run(v.ID, func(t *testing.T) {
-			m := decodeStrict(t, v.Type, v.Body)
-			checkBinary(t, m)
+			r := decodeStrict(t, v.Type, v.Body).(placementResponse)
+			checkBinary(t, r)
 			intent := decodeStrict(t, "workfort.nexus.v1.IsolatedPlacementBinding", v.Intent).(*nexusv1.IsolatedPlacementBinding)
-			if got := mayReplace(t, m, intent, v.ReplaySafe); got != v.MayReplace {
-				t.Errorf("may replace: %v, want %v", got, v.MayReplace)
+			var prior []*nexusv1.IsolatedPlacementBinding
+			for _, raw := range v.Head.PriorIntents {
+				b := decodeStrict(t, "workfort.nexus.v1.IsolatedPlacementBinding", raw).(*nexusv1.IsolatedPlacementBinding)
+				if b.Head != intent.Head || b.HeadJob != intent.HeadJob ||
+					b.HeadGeneration != intent.HeadGeneration || b.Attempt == intent.Attempt {
+					t.Errorf("%v is no other intent of this generation", b)
+				}
+				prior = append(prior, b)
 			}
-			r := m.(interface {
-				proto.Message
-				GetAttempt() *nexusv1.StoredIsolatedAttempt
-				GetOtherAttempts() []*nexusv1.StoredIsolatedAttempt
-			})
+			safe := safeToReplace(t, r, intent, prior, v.Head.ReplaySafe)
+			if safe != v.SafeToReplace {
+				t.Errorf("safe to replace: %v, want %v", safe, v.SafeToReplace)
+			}
+			if got := safe && headMayDispatch(r, v.Head); got != v.MayDispatch {
+				t.Errorf("may dispatch: %v, want %v", got, v.MayDispatch)
+			}
 			f := r.ProtoReflect().Descriptor().Fields().ByName("outcome")
 			outcome, err := protoregistry.GlobalTypes.FindEnumByName(f.Enum().FullName())
 			if err != nil {
@@ -173,16 +332,29 @@ func TestIsolatedPlacementDecisions(t *testing.T) {
 					}
 				}
 			}
-			// The binding of a decision that allows a replacement counts in full.
-			if !v.MayReplace {
+			// The bindings of a decision that allows a replacement count in full.
+			if !v.SafeToReplace {
 				return
 			}
 			fields := intent.ProtoReflect().Descriptor().Fields()
 			for i := range fields.Len() {
-				less := proto.Clone(intent).(*nexusv1.IsolatedPlacementBinding)
-				less.ProtoReflect().Clear(fields.Get(i))
-				if mayReplace(t, m, less, v.ReplaySafe) {
-					t.Errorf("may replace with another %s", fields.Get(i).Name())
+				without := func(b *nexusv1.IsolatedPlacementBinding) *nexusv1.IsolatedPlacementBinding {
+					less := proto.Clone(b).(*nexusv1.IsolatedPlacementBinding)
+					less.ProtoReflect().Clear(fields.Get(i))
+					return less
+				}
+				if safeToReplace(t, r, without(intent), prior, v.Head.ReplaySafe) {
+					t.Errorf("safe to replace with another %s", fields.Get(i).Name())
+				}
+				if len(r.GetOtherAttempts()) == 0 {
+					continue
+				}
+				changed := slices.Clone(prior)
+				for j := range changed {
+					changed[j] = without(changed[j])
+				}
+				if safeToReplace(t, r, intent, changed, v.Head.ReplaySafe) {
+					t.Errorf("safe to replace with another %s of another attempt", fields.Get(i).Name())
 				}
 			}
 		})
@@ -214,6 +386,25 @@ func TestIsolatedPlacementRefused(t *testing.T) {
 				t.Errorf("refused for another reason: %v", err)
 			}
 		})
+	}
+}
+
+// TestIsolatedPlacementUnknownNumbers checks that enum numbers are checked apart
+// from decoding, because protojson accepts any.
+func TestIsolatedPlacementUnknownNumbers(t *testing.T) {
+	for _, v := range loadPlacementVectors(t).UnknownNumbers {
+		t.Run(v.ID, func(t *testing.T) {
+			m := decodeStrict(t, v.Type, v.Body)
+			if checkEnums(m.ProtoReflect()) == nil {
+				t.Error("an unknown enum number is accepted")
+			}
+		})
+	}
+	v := loadPlacementVectors(t)
+	for _, v := range append(v.Messages, v.Decisions...) {
+		if err := checkEnums(decodeStrict(t, v.Type, v.Body).ProtoReflect()); err != nil {
+			t.Errorf("%s: %v", v.ID, err)
+		}
 	}
 }
 

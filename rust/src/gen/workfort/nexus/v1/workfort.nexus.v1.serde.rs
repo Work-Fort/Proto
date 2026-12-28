@@ -105,9 +105,6 @@ impl serde::Serialize for AdmitIsolatedPlacementRequest {
         if self.aged {
             len += 1;
         }
-        if self.replay_safe {
-            len += 1;
-        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.AdmitIsolatedPlacementRequest", len)?;
         if let Some(v) = self.binding.as_ref() {
             struct_ser.serialize_field("binding", v)?;
@@ -119,9 +116,6 @@ impl serde::Serialize for AdmitIsolatedPlacementRequest {
         }
         if self.aged {
             struct_ser.serialize_field("aged", &self.aged)?;
-        }
-        if self.replay_safe {
-            struct_ser.serialize_field("replay_safe", &self.replay_safe)?;
         }
         struct_ser.end()
     }
@@ -137,8 +131,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
             "raw_job",
             "rawJob",
             "aged",
-            "replay_safe",
-            "replaySafe",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -146,7 +138,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
             Binding,
             RawJob,
             Aged,
-            ReplaySafe,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -172,7 +163,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
                             "binding" => Ok(GeneratedField::Binding),
                             "rawJob" | "raw_job" => Ok(GeneratedField::RawJob),
                             "aged" => Ok(GeneratedField::Aged),
-                            "replaySafe" | "replay_safe" => Ok(GeneratedField::ReplaySafe),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -195,7 +185,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
                 let mut binding__ = None;
                 let mut raw_job__ = None;
                 let mut aged__ = None;
-                let mut replay_safe__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Binding => {
@@ -218,12 +207,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
                             }
                             aged__ = Some(map_.next_value()?);
                         }
-                        GeneratedField::ReplaySafe => {
-                            if replay_safe__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("replaySafe"));
-                            }
-                            replay_safe__ = Some(map_.next_value()?);
-                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -233,7 +216,6 @@ impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
                     binding: binding__,
                     raw_job: raw_job__.unwrap_or_default(),
                     aged: aged__.unwrap_or_default(),
-                    replay_safe: replay_safe__.unwrap_or_default(),
                 })
             }
         }
@@ -38876,6 +38858,118 @@ impl<'de> serde::Deserialize<'de> for ListImagesResponse {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.ListImagesResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListIsolatedCapabilitiesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.machine.is_empty() {
+            len += 1;
+        }
+        if !self.capabilities.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ListIsolatedCapabilitiesResponse", len)?;
+        if !self.machine.is_empty() {
+            struct_ser.serialize_field("machine", &self.machine)?;
+        }
+        if !self.capabilities.is_empty() {
+            struct_ser.serialize_field("capabilities", &self.capabilities)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListIsolatedCapabilitiesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "machine",
+            "capabilities",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Machine,
+            Capabilities,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "machine" => Ok(GeneratedField::Machine),
+                            "capabilities" => Ok(GeneratedField::Capabilities),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListIsolatedCapabilitiesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ListIsolatedCapabilitiesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListIsolatedCapabilitiesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut machine__ = None;
+                let mut capabilities__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Machine => {
+                            if machine__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("machine"));
+                            }
+                            machine__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Capabilities => {
+                            if capabilities__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("capabilities"));
+                            }
+                            capabilities__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListIsolatedCapabilitiesResponse {
+                    machine: machine__.unwrap_or_default(),
+                    capabilities: capabilities__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ListIsolatedCapabilitiesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListJobArtifactsResponse {

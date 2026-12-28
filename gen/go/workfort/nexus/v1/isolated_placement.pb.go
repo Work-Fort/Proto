@@ -229,7 +229,8 @@ const (
 	CancelIsolatedOutcome_CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL CancelIsolatedOutcome = 2
 	// It was done. The result is kept.
 	CancelIsolatedOutcome_CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED CancelIsolatedOutcome = 3
-	// It was never admitted, and is fenced by this request or before.
+	// It was never admitted, and is fenced by this request or before. If an
+	// operator cancelled the job, the head still dispatches nothing.
 	CancelIsolatedOutcome_CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED CancelIsolatedOutcome = 4
 	// The attempt or the member_job_id is stored with another binding. Nothing was
 	// cancelled or fenced.
@@ -284,7 +285,7 @@ func (CancelIsolatedOutcome) EnumDescriptor() ([]byte, []int) {
 }
 
 // IsolatedCapability says that a node can enforce a profile now. A node lists it
-// with what it reports about itself, only after it verified all of it on the
+// in ListIsolatedCapabilitiesResponse, only after it verified all of it on the
 // running host. No entry means no. It is no promise: the member checks again
 // before it admits a job and before it starts one.
 type IsolatedCapability struct {
@@ -375,6 +376,64 @@ func (x *IsolatedCapability) GetInferenceEndpoints() []string {
 	return nil
 }
 
+// ListIsolatedCapabilitiesResponse is the answer to GET
+// /v1/cluster/placements/v2/isolated/capabilities. See "Discovery" at the top of
+// this file.
+type ListIsolatedCapabilitiesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identity of the machine that answers, as IsolatedPlacementBinding.member. The
+	// head refuses the answer if it isn't the member that it asked.
+	Machine string `protobuf:"bytes,1,opt,name=machine,proto3" json:"machine,omitempty"`
+	// What the machine can enforce now. Empty: nothing.
+	Capabilities  []*IsolatedCapability `protobuf:"bytes,2,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListIsolatedCapabilitiesResponse) Reset() {
+	*x = ListIsolatedCapabilitiesResponse{}
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListIsolatedCapabilitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListIsolatedCapabilitiesResponse) ProtoMessage() {}
+
+func (x *ListIsolatedCapabilitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListIsolatedCapabilitiesResponse.ProtoReflect.Descriptor instead.
+func (*ListIsolatedCapabilitiesResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListIsolatedCapabilitiesResponse) GetMachine() string {
+	if x != nil {
+		return x.Machine
+	}
+	return ""
+}
+
+func (x *ListIsolatedCapabilitiesResponse) GetCapabilities() []*IsolatedCapability {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
 // IsolatedPlacementBinding identifies one attempt to place one job. All of it is
 // required and never changes. Two bindings are the same only if every field is
 // equal.
@@ -389,13 +448,13 @@ type IsolatedPlacementBinding struct {
 	// Identity of the machine that is to run the job.
 	Member string `protobuf:"bytes,4,opt,name=member,proto3" json:"member,omitempty"`
 	// ID of the job on the member: at most 48 characters, and scoped to the head,
-	// so that two heads can't choose the same one.
+	// so that two heads can't choose the same one. raw_job must have the same "id".
 	MemberJobId string `protobuf:"bytes,5,opt,name=member_job_id,json=memberJobId,proto3" json:"member_job_id,omitempty"`
 	// At least 1; higher for each placement in a generation.
 	Attempt uint32 `protobuf:"varint,6,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// "sha256:" and the lowercase hex SHA-256 of the bytes of raw_job, exactly as
 	// sent, with their "isolation". In JSON, raw_job is base64; the digest is of
-	// the decoded bytes.
+	// the decoded bytes. Every attempt has its own, because raw_job has the ID.
 	JobDigest string `protobuf:"bytes,7,opt,name=job_digest,json=jobDigest,proto3" json:"job_digest,omitempty"`
 	// Must equal the "isolation" that the member parsed from raw_job, in every
 	// field.
@@ -406,7 +465,7 @@ type IsolatedPlacementBinding struct {
 
 func (x *IsolatedPlacementBinding) Reset() {
 	*x = IsolatedPlacementBinding{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[1]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +477,7 @@ func (x *IsolatedPlacementBinding) String() string {
 func (*IsolatedPlacementBinding) ProtoMessage() {}
 
 func (x *IsolatedPlacementBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[1]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +490,7 @@ func (x *IsolatedPlacementBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IsolatedPlacementBinding.ProtoReflect.Descriptor instead.
 func (*IsolatedPlacementBinding) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{1}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *IsolatedPlacementBinding) GetHead() string {
@@ -520,7 +579,7 @@ type StoredIsolatedAttempt struct {
 
 func (x *StoredIsolatedAttempt) Reset() {
 	*x = StoredIsolatedAttempt{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[2]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -532,7 +591,7 @@ func (x *StoredIsolatedAttempt) String() string {
 func (*StoredIsolatedAttempt) ProtoMessage() {}
 
 func (x *StoredIsolatedAttempt) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[2]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,7 +604,7 @@ func (x *StoredIsolatedAttempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StoredIsolatedAttempt.ProtoReflect.Descriptor instead.
 func (*StoredIsolatedAttempt) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{2}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *StoredIsolatedAttempt) GetBinding() *IsolatedPlacementBinding {
@@ -616,22 +675,19 @@ func (x *StoredIsolatedAttempt) GetVerifiedHypervisor() string {
 type AdmitIsolatedPlacementRequest struct {
 	state   protoimpl.MessageState    `protogen:"open.v1"`
 	Binding *IsolatedPlacementBinding `protobuf:"bytes,1,opt,name=binding,proto3" json:"binding,omitempty"`
-	// The job in JSON, with its "isolation". The member keeps these bytes as they
-	// are. Base64 in JSON.
+	// The job in JSON (SubmitJobRequest), with its "isolation" and an "id" that
+	// equals binding.member_job_id. The ID is required here; the member never
+	// assigns one. It keeps these bytes as they are. Base64 in JSON.
 	RawJob []byte `protobuf:"bytes,2,opt,name=raw_job,json=rawJob,proto3" json:"raw_job,omitempty"`
 	// The job has waited long enough to go ahead of others.
-	Aged bool `protobuf:"varint,3,opt,name=aged,proto3" json:"aged,omitempty"`
-	// Whoever submitted the job declared that it may run again after it ran in
-	// part. False or absent: not declared. Never inferred, and not part of the
-	// binding.
-	ReplaySafe    bool `protobuf:"varint,4,opt,name=replay_safe,json=replaySafe,proto3" json:"replay_safe,omitempty"`
+	Aged          bool `protobuf:"varint,3,opt,name=aged,proto3" json:"aged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AdmitIsolatedPlacementRequest) Reset() {
 	*x = AdmitIsolatedPlacementRequest{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[3]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +699,7 @@ func (x *AdmitIsolatedPlacementRequest) String() string {
 func (*AdmitIsolatedPlacementRequest) ProtoMessage() {}
 
 func (x *AdmitIsolatedPlacementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[3]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +712,7 @@ func (x *AdmitIsolatedPlacementRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdmitIsolatedPlacementRequest.ProtoReflect.Descriptor instead.
 func (*AdmitIsolatedPlacementRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{3}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AdmitIsolatedPlacementRequest) GetBinding() *IsolatedPlacementBinding {
@@ -676,13 +732,6 @@ func (x *AdmitIsolatedPlacementRequest) GetRawJob() []byte {
 func (x *AdmitIsolatedPlacementRequest) GetAged() bool {
 	if x != nil {
 		return x.Aged
-	}
-	return false
-}
-
-func (x *AdmitIsolatedPlacementRequest) GetReplaySafe() bool {
-	if x != nil {
-		return x.ReplaySafe
 	}
 	return false
 }
@@ -707,7 +756,7 @@ type AdmitIsolatedPlacementResponse struct {
 
 func (x *AdmitIsolatedPlacementResponse) Reset() {
 	*x = AdmitIsolatedPlacementResponse{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[4]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -719,7 +768,7 @@ func (x *AdmitIsolatedPlacementResponse) String() string {
 func (*AdmitIsolatedPlacementResponse) ProtoMessage() {}
 
 func (x *AdmitIsolatedPlacementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[4]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -732,7 +781,7 @@ func (x *AdmitIsolatedPlacementResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdmitIsolatedPlacementResponse.ProtoReflect.Descriptor instead.
 func (*AdmitIsolatedPlacementResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{4}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AdmitIsolatedPlacementResponse) GetOutcome() AdmitIsolatedOutcome {
@@ -776,7 +825,7 @@ type ResolveOrFenceIsolatedAttemptRequest struct {
 
 func (x *ResolveOrFenceIsolatedAttemptRequest) Reset() {
 	*x = ResolveOrFenceIsolatedAttemptRequest{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[5]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -788,7 +837,7 @@ func (x *ResolveOrFenceIsolatedAttemptRequest) String() string {
 func (*ResolveOrFenceIsolatedAttemptRequest) ProtoMessage() {}
 
 func (x *ResolveOrFenceIsolatedAttemptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[5]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -801,7 +850,7 @@ func (x *ResolveOrFenceIsolatedAttemptRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ResolveOrFenceIsolatedAttemptRequest.ProtoReflect.Descriptor instead.
 func (*ResolveOrFenceIsolatedAttemptRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{5}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ResolveOrFenceIsolatedAttemptRequest) GetBinding() *IsolatedPlacementBinding {
@@ -828,7 +877,7 @@ type ResolveOrFenceIsolatedAttemptResponse struct {
 
 func (x *ResolveOrFenceIsolatedAttemptResponse) Reset() {
 	*x = ResolveOrFenceIsolatedAttemptResponse{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[6]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -840,7 +889,7 @@ func (x *ResolveOrFenceIsolatedAttemptResponse) String() string {
 func (*ResolveOrFenceIsolatedAttemptResponse) ProtoMessage() {}
 
 func (x *ResolveOrFenceIsolatedAttemptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[6]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -853,7 +902,7 @@ func (x *ResolveOrFenceIsolatedAttemptResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ResolveOrFenceIsolatedAttemptResponse.ProtoReflect.Descriptor instead.
 func (*ResolveOrFenceIsolatedAttemptResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{6}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ResolveOrFenceIsolatedAttemptResponse) GetOutcome() ResolveIsolatedOutcome {
@@ -896,7 +945,7 @@ type CancelIsolatedPlacementRequest struct {
 
 func (x *CancelIsolatedPlacementRequest) Reset() {
 	*x = CancelIsolatedPlacementRequest{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -908,7 +957,7 @@ func (x *CancelIsolatedPlacementRequest) String() string {
 func (*CancelIsolatedPlacementRequest) ProtoMessage() {}
 
 func (x *CancelIsolatedPlacementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[7]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -921,7 +970,7 @@ func (x *CancelIsolatedPlacementRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelIsolatedPlacementRequest.ProtoReflect.Descriptor instead.
 func (*CancelIsolatedPlacementRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{7}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CancelIsolatedPlacementRequest) GetBinding() *IsolatedPlacementBinding {
@@ -948,7 +997,7 @@ type CancelIsolatedPlacementResponse struct {
 
 func (x *CancelIsolatedPlacementResponse) Reset() {
 	*x = CancelIsolatedPlacementResponse{}
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[8]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -960,7 +1009,7 @@ func (x *CancelIsolatedPlacementResponse) String() string {
 func (*CancelIsolatedPlacementResponse) ProtoMessage() {}
 
 func (x *CancelIsolatedPlacementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[8]
+	mi := &file_workfort_nexus_v1_isolated_placement_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -973,7 +1022,7 @@ func (x *CancelIsolatedPlacementResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelIsolatedPlacementResponse.ProtoReflect.Descriptor instead.
 func (*CancelIsolatedPlacementResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{8}
+	return file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CancelIsolatedPlacementResponse) GetOutcome() CancelIsolatedOutcome {
@@ -1016,7 +1065,10 @@ const file_workfort_nexus_v1_isolated_placement_proto_rawDesc = "" +
 	"hypervisor\x18\x03 \x01(\tR\n" +
 	"hypervisor\x120\n" +
 	"\x14vsock_netns_verified\x18\x04 \x01(\bR\x12vsockNetnsVerified\x12/\n" +
-	"\x13inference_endpoints\x18\x05 \x03(\tR\x12inferenceEndpoints\"\xae\x02\n" +
+	"\x13inference_endpoints\x18\x05 \x03(\tR\x12inferenceEndpoints\"\x87\x01\n" +
+	" ListIsolatedCapabilitiesResponse\x12\x18\n" +
+	"\amachine\x18\x01 \x01(\tR\amachine\x12I\n" +
+	"\fcapabilities\x18\x02 \x03(\v2%.workfort.nexus.v1.IsolatedCapabilityR\fcapabilities\"\xae\x02\n" +
 	"\x18IsolatedPlacementBinding\x12\x12\n" +
 	"\x04head\x18\x01 \x01(\tR\x04head\x12\x19\n" +
 	"\bhead_job\x18\x02 \x01(\tR\aheadJob\x12'\n" +
@@ -1038,13 +1090,11 @@ const file_workfort_nexus_v1_isolated_placement_proto_rawDesc = "" +
 	"\x12isolation_evidence\x18\a \x03(\v2$.workfort.nexus.v1.IsolationEvidenceR\x11isolationEvidence\x12L\n" +
 	"\fsink_receipt\x18\b \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptH\x00R\vsinkReceipt\x88\x01\x01\x12/\n" +
 	"\x13verified_hypervisor\x18\t \x01(\tR\x12verifiedHypervisorB\x0f\n" +
-	"\r_sink_receipt\"\xb4\x01\n" +
+	"\r_sink_receipt\"\x93\x01\n" +
 	"\x1dAdmitIsolatedPlacementRequest\x12E\n" +
 	"\abinding\x18\x01 \x01(\v2+.workfort.nexus.v1.IsolatedPlacementBindingR\abinding\x12\x17\n" +
 	"\araw_job\x18\x02 \x01(\fR\x06rawJob\x12\x12\n" +
-	"\x04aged\x18\x03 \x01(\bR\x04aged\x12\x1f\n" +
-	"\vreplay_safe\x18\x04 \x01(\bR\n" +
-	"replaySafe\"\x90\x02\n" +
+	"\x04aged\x18\x03 \x01(\bR\x04aged\"\x90\x02\n" +
 	"\x1eAdmitIsolatedPlacementResponse\x12A\n" +
 	"\aoutcome\x18\x01 \x01(\x0e2'.workfort.nexus.v1.AdmitIsolatedOutcomeR\aoutcome\x12B\n" +
 	"\aattempt\x18\x02 \x01(\v2(.workfort.nexus.v1.StoredIsolatedAttemptR\aattempt\x12O\n" +
@@ -1105,52 +1155,54 @@ func file_workfort_nexus_v1_isolated_placement_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_nexus_v1_isolated_placement_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_workfort_nexus_v1_isolated_placement_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_workfort_nexus_v1_isolated_placement_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_workfort_nexus_v1_isolated_placement_proto_goTypes = []any{
 	(IsolatedAttemptStatus)(0),                    // 0: workfort.nexus.v1.IsolatedAttemptStatus
 	(AdmitIsolatedOutcome)(0),                     // 1: workfort.nexus.v1.AdmitIsolatedOutcome
 	(ResolveIsolatedOutcome)(0),                   // 2: workfort.nexus.v1.ResolveIsolatedOutcome
 	(CancelIsolatedOutcome)(0),                    // 3: workfort.nexus.v1.CancelIsolatedOutcome
 	(*IsolatedCapability)(nil),                    // 4: workfort.nexus.v1.IsolatedCapability
-	(*IsolatedPlacementBinding)(nil),              // 5: workfort.nexus.v1.IsolatedPlacementBinding
-	(*StoredIsolatedAttempt)(nil),                 // 6: workfort.nexus.v1.StoredIsolatedAttempt
-	(*AdmitIsolatedPlacementRequest)(nil),         // 7: workfort.nexus.v1.AdmitIsolatedPlacementRequest
-	(*AdmitIsolatedPlacementResponse)(nil),        // 8: workfort.nexus.v1.AdmitIsolatedPlacementResponse
-	(*ResolveOrFenceIsolatedAttemptRequest)(nil),  // 9: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest
-	(*ResolveOrFenceIsolatedAttemptResponse)(nil), // 10: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse
-	(*CancelIsolatedPlacementRequest)(nil),        // 11: workfort.nexus.v1.CancelIsolatedPlacementRequest
-	(*CancelIsolatedPlacementResponse)(nil),       // 12: workfort.nexus.v1.CancelIsolatedPlacementResponse
-	(IsolationProfile)(0),                         // 13: workfort.nexus.v1.IsolationProfile
-	(*IsolationRequirement)(nil),                  // 14: workfort.nexus.v1.IsolationRequirement
-	(IsolationCleanupStatus)(0),                   // 15: workfort.nexus.v1.IsolationCleanupStatus
-	(*IsolationEvidence)(nil),                     // 16: workfort.nexus.v1.IsolationEvidence
-	(*OutputSinkReceipt)(nil),                     // 17: workfort.nexus.v1.OutputSinkReceipt
+	(*ListIsolatedCapabilitiesResponse)(nil),      // 5: workfort.nexus.v1.ListIsolatedCapabilitiesResponse
+	(*IsolatedPlacementBinding)(nil),              // 6: workfort.nexus.v1.IsolatedPlacementBinding
+	(*StoredIsolatedAttempt)(nil),                 // 7: workfort.nexus.v1.StoredIsolatedAttempt
+	(*AdmitIsolatedPlacementRequest)(nil),         // 8: workfort.nexus.v1.AdmitIsolatedPlacementRequest
+	(*AdmitIsolatedPlacementResponse)(nil),        // 9: workfort.nexus.v1.AdmitIsolatedPlacementResponse
+	(*ResolveOrFenceIsolatedAttemptRequest)(nil),  // 10: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest
+	(*ResolveOrFenceIsolatedAttemptResponse)(nil), // 11: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse
+	(*CancelIsolatedPlacementRequest)(nil),        // 12: workfort.nexus.v1.CancelIsolatedPlacementRequest
+	(*CancelIsolatedPlacementResponse)(nil),       // 13: workfort.nexus.v1.CancelIsolatedPlacementResponse
+	(IsolationProfile)(0),                         // 14: workfort.nexus.v1.IsolationProfile
+	(*IsolationRequirement)(nil),                  // 15: workfort.nexus.v1.IsolationRequirement
+	(IsolationCleanupStatus)(0),                   // 16: workfort.nexus.v1.IsolationCleanupStatus
+	(*IsolationEvidence)(nil),                     // 17: workfort.nexus.v1.IsolationEvidence
+	(*OutputSinkReceipt)(nil),                     // 18: workfort.nexus.v1.OutputSinkReceipt
 }
 var file_workfort_nexus_v1_isolated_placement_proto_depIdxs = []int32{
-	13, // 0: workfort.nexus.v1.IsolatedCapability.profile:type_name -> workfort.nexus.v1.IsolationProfile
-	14, // 1: workfort.nexus.v1.IsolatedPlacementBinding.isolation:type_name -> workfort.nexus.v1.IsolationRequirement
-	5,  // 2: workfort.nexus.v1.StoredIsolatedAttempt.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
-	0,  // 3: workfort.nexus.v1.StoredIsolatedAttempt.status:type_name -> workfort.nexus.v1.IsolatedAttemptStatus
-	15, // 4: workfort.nexus.v1.StoredIsolatedAttempt.cleanup_status:type_name -> workfort.nexus.v1.IsolationCleanupStatus
-	16, // 5: workfort.nexus.v1.StoredIsolatedAttempt.isolation_evidence:type_name -> workfort.nexus.v1.IsolationEvidence
-	17, // 6: workfort.nexus.v1.StoredIsolatedAttempt.sink_receipt:type_name -> workfort.nexus.v1.OutputSinkReceipt
-	5,  // 7: workfort.nexus.v1.AdmitIsolatedPlacementRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
-	1,  // 8: workfort.nexus.v1.AdmitIsolatedPlacementResponse.outcome:type_name -> workfort.nexus.v1.AdmitIsolatedOutcome
-	6,  // 9: workfort.nexus.v1.AdmitIsolatedPlacementResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	6,  // 10: workfort.nexus.v1.AdmitIsolatedPlacementResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	5,  // 11: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
-	2,  // 12: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.outcome:type_name -> workfort.nexus.v1.ResolveIsolatedOutcome
-	6,  // 13: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	6,  // 14: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	5,  // 15: workfort.nexus.v1.CancelIsolatedPlacementRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
-	3,  // 16: workfort.nexus.v1.CancelIsolatedPlacementResponse.outcome:type_name -> workfort.nexus.v1.CancelIsolatedOutcome
-	6,  // 17: workfort.nexus.v1.CancelIsolatedPlacementResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	6,  // 18: workfort.nexus.v1.CancelIsolatedPlacementResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	14, // 0: workfort.nexus.v1.IsolatedCapability.profile:type_name -> workfort.nexus.v1.IsolationProfile
+	4,  // 1: workfort.nexus.v1.ListIsolatedCapabilitiesResponse.capabilities:type_name -> workfort.nexus.v1.IsolatedCapability
+	15, // 2: workfort.nexus.v1.IsolatedPlacementBinding.isolation:type_name -> workfort.nexus.v1.IsolationRequirement
+	6,  // 3: workfort.nexus.v1.StoredIsolatedAttempt.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
+	0,  // 4: workfort.nexus.v1.StoredIsolatedAttempt.status:type_name -> workfort.nexus.v1.IsolatedAttemptStatus
+	16, // 5: workfort.nexus.v1.StoredIsolatedAttempt.cleanup_status:type_name -> workfort.nexus.v1.IsolationCleanupStatus
+	17, // 6: workfort.nexus.v1.StoredIsolatedAttempt.isolation_evidence:type_name -> workfort.nexus.v1.IsolationEvidence
+	18, // 7: workfort.nexus.v1.StoredIsolatedAttempt.sink_receipt:type_name -> workfort.nexus.v1.OutputSinkReceipt
+	6,  // 8: workfort.nexus.v1.AdmitIsolatedPlacementRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
+	1,  // 9: workfort.nexus.v1.AdmitIsolatedPlacementResponse.outcome:type_name -> workfort.nexus.v1.AdmitIsolatedOutcome
+	7,  // 10: workfort.nexus.v1.AdmitIsolatedPlacementResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	7,  // 11: workfort.nexus.v1.AdmitIsolatedPlacementResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	6,  // 12: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
+	2,  // 13: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.outcome:type_name -> workfort.nexus.v1.ResolveIsolatedOutcome
+	7,  // 14: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	7,  // 15: workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	6,  // 16: workfort.nexus.v1.CancelIsolatedPlacementRequest.binding:type_name -> workfort.nexus.v1.IsolatedPlacementBinding
+	3,  // 17: workfort.nexus.v1.CancelIsolatedPlacementResponse.outcome:type_name -> workfort.nexus.v1.CancelIsolatedOutcome
+	7,  // 18: workfort.nexus.v1.CancelIsolatedPlacementResponse.attempt:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	7,  // 19: workfort.nexus.v1.CancelIsolatedPlacementResponse.other_attempts:type_name -> workfort.nexus.v1.StoredIsolatedAttempt
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_isolated_placement_proto_init() }
@@ -1160,14 +1212,14 @@ func file_workfort_nexus_v1_isolated_placement_proto_init() {
 	}
 	file_workfort_nexus_v1_job_proto_init()
 	file_workfort_nexus_v1_job_isolation_proto_init()
-	file_workfort_nexus_v1_isolated_placement_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_nexus_v1_isolated_placement_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_isolated_placement_proto_rawDesc), len(file_workfort_nexus_v1_isolated_placement_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
