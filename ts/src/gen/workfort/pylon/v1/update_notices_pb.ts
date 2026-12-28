@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/update_notices.proto.
  */
 export const file_workfort_pylon_v1_update_notices: GenFile = /*@__PURE__*/
-  fileDesc("CiZ3b3JrZm9ydC9weWxvbi92MS91cGRhdGVfbm90aWNlcy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEi7QEKFFVwZGF0ZU5vdGljZVNldHRpbmdzEh4KFnVwZGF0ZV9ub3RpY2VzX2VuYWJsZWQYASABKAgSMwoPbGFzdF9jaGVja2VkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlChhsYXRlc3RfYXZhaWxhYmxlX3ZlcnNpb24YAyABKAlIAIgBARIiChVzZWN1cml0eV9hZHZpc29yeV91cmwYBCABKAlIAYgBAUIbChlfbGF0ZXN0X2F2YWlsYWJsZV92ZXJzaW9uQhgKFl9zZWN1cml0eV9hZHZpc29yeV91cmwiGQoXR2V0VXBkYXRlTm90aWNlc1JlcXVlc3QiVQoYR2V0VXBkYXRlTm90aWNlc1Jlc3BvbnNlEjkKCHNldHRpbmdzGAEgASgLMicud29ya2ZvcnQucHlsb24udjEuVXBkYXRlTm90aWNlU2V0dGluZ3MiWwoZUGF0Y2hVcGRhdGVOb3RpY2VzUmVxdWVzdBIjChZ1cGRhdGVfbm90aWNlc19lbmFibGVkGAEgASgISACIAQFCGQoXX3VwZGF0ZV9ub3RpY2VzX2VuYWJsZWQiVwoaUGF0Y2hVcGRhdGVOb3RpY2VzUmVzcG9uc2USOQoIc2V0dGluZ3MYASABKAsyJy53b3JrZm9ydC5weWxvbi52MS5VcGRhdGVOb3RpY2VTZXR0aW5nc0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiZ3b3JrZm9ydC9weWxvbi92MS91cGRhdGVfbm90aWNlcy5wcm90bxIRd29ya2ZvcnQucHlsb24udjEipwIKFFVwZGF0ZU5vdGljZVNldHRpbmdzEh4KFnVwZGF0ZV9ub3RpY2VzX2VuYWJsZWQYASABKAgSMwoPbGFzdF9jaGVja2VkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlChhsYXRlc3RfYXZhaWxhYmxlX3ZlcnNpb24YAyABKAlIAIgBARIiChVzZWN1cml0eV9hZHZpc29yeV91cmwYBCABKAlIAYgBARIaChJkZXN0aW5hdGlvbl9vcmlnaW4YBSABKAkSHAoUZGVzdGluYXRpb25fcmV2aXNpb24YBiABKAlCGwoZX2xhdGVzdF9hdmFpbGFibGVfdmVyc2lvbkIYChZfc2VjdXJpdHlfYWR2aXNvcnlfdXJsIhkKF0dldFVwZGF0ZU5vdGljZXNSZXF1ZXN0IlUKGEdldFVwZGF0ZU5vdGljZXNSZXNwb25zZRI5CghzZXR0aW5ncxgBIAEoCzInLndvcmtmb3J0LnB5bG9uLnYxLlVwZGF0ZU5vdGljZVNldHRpbmdzIqkBChlQYXRjaFVwZGF0ZU5vdGljZXNSZXF1ZXN0EiMKFnVwZGF0ZV9ub3RpY2VzX2VuYWJsZWQYASABKAhIAIgBARIqCh1leHBlY3RlZF9kZXN0aW5hdGlvbl9yZXZpc2lvbhgCIAEoCUgBiAEBQhkKF191cGRhdGVfbm90aWNlc19lbmFibGVkQiAKHl9leHBlY3RlZF9kZXN0aW5hdGlvbl9yZXZpc2lvbiJXChpQYXRjaFVwZGF0ZU5vdGljZXNSZXNwb25zZRI5CghzZXR0aW5ncxgBIAEoCzInLndvcmtmb3J0LnB5bG9uLnYxLlVwZGF0ZU5vdGljZVNldHRpbmdzQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * UpdateNoticeSettings are whether Pylon checks for updates, and what the last
@@ -52,6 +52,30 @@ export type UpdateNoticeSettings = Message<"workfort.pylon.v1.UpdateNoticeSettin
    * @generated from field: optional string security_advisory_url = 4;
    */
   securityAdvisoryUrl?: string | undefined;
+
+  /**
+   * Origin of the release feed that Pylon checks: "https://host" or
+   * "https://host:port", with a lowercase host and without the default port 443.
+   * Never the configured URL, nor its path, query string or credentials, which
+   * may hold secrets. Clients show it before an admin turns notices on. Output
+   * only.
+   *
+   * @generated from field: string destination_origin = 5;
+   */
+  destinationOrigin: string;
+
+  /**
+   * Opaque, never empty. Stands for the whole configured feed URL, with its path
+   * and query string, and for the time it was configured. Every change makes a
+   * new value, also one that destination_origin doesn't show, and also going
+   * back to an earlier URL (A, B, A) or unsetting it and setting it again (A,
+   * unset, A). A restart with the same URL keeps it. Independent of
+   * TelemetrySettings.destination_revision. Clients only repeat it in
+   * PatchUpdateNoticesRequest.expected_destination_revision. Output only.
+   *
+   * @generated from field: string destination_revision = 6;
+   */
+  destinationRevision: string;
 };
 
 /**
@@ -96,7 +120,10 @@ export const GetUpdateNoticesResponseSchema: GenMessage<GetUpdateNoticesResponse
   messageDesc(file_workfort_pylon_v1_update_notices, 2);
 
 /**
- * PatchUpdateNoticesRequest changes only what it names. Operators only.
+ * PatchUpdateNoticesRequest changes only what it names; {} changes nothing.
+ * Operators only. Pylon refuses an invalid request with 400, and a stale
+ * expected_destination_revision with 409. Either way it changes nothing and
+ * sends nothing. contract-tests/update_notices_destination.json has the cases.
  *
  * @generated from message workfort.pylon.v1.PatchUpdateNoticesRequest
  */
@@ -107,6 +134,18 @@ export type PatchUpdateNoticesRequest = Message<"workfort.pylon.v1.PatchUpdateNo
    * @generated from field: optional bool update_notices_enabled = 1;
    */
   updateNoticesEnabled?: boolean | undefined;
+
+  /**
+   * UpdateNoticeSettings.destination_revision that the admin saw. Required and
+   * not empty with update_notices_enabled true, also when notices are already
+   * on: missing or empty is refused with 400, and any other value than the
+   * current one with 409. With update_notices_enabled false or absent it is
+   * refused with 400, also when empty. See "Destination" at the top of this
+   * file.
+   *
+   * @generated from field: optional string expected_destination_revision = 2;
+   */
+  expectedDestinationRevision?: string | undefined;
 };
 
 /**

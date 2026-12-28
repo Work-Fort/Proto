@@ -21,6 +21,26 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // This has nothing to do with usage telemetry (telemetry.proto): each has its
 // own switch, and neither needs or changes the other. A check for updates only
 // reads what is published. It never carries an install ID or usage.
+//
+// Destination
+// -----------
+// An admin turns notices on for one release feed, which the operator of Pylon
+// configures. The settings show its origin and a revision, and turning notices
+// on repeats the revision that the admin saw:
+//
+//   400  update_notices_enabled true with a missing or empty
+//        expected_destination_revision, or any other invalid request
+//   409  update_notices_enabled true with a revision that isn't the current
+//        one: the feed changed after the admin loaded the settings
+//
+// Both answer AdminError, change nothing and send nothing. Pylon compares the
+// revision and stores the switch against the same configuration, in one step.
+// After a 409 a client loads the settings again, shows the new origin and waits
+// for another explicit click. It never repeats the request by itself.
+//
+// Turning notices off never needs a revision, so it also works from a page that
+// is out of date and for clients that don't know these fields. A client doesn't
+// offer to turn notices on when an older Pylon sends no origin or revision.
 
 // UpdateNoticeSettings are whether Pylon checks for updates, and what the last
 // check found. ProtoJSON leaves out empty fields, so a missing
@@ -37,6 +57,20 @@ message UpdateNoticeSettings {
   // version. Unset: the last check found none, or there was no check; see
   // last_checked_at. Output only.
   optional string security_advisory_url = 4;
+  // Origin of the release feed that Pylon checks: "https://host" or
+  // "https://host:port", with a lowercase host and without the default port 443.
+  // Never the configured URL, nor its path, query string or credentials, which
+  // may hold secrets. Clients show it before an admin turns notices on. Output
+  // only.
+  string destination_origin = 5;
+  // Opaque, never empty. Stands for the whole configured feed URL, with its path
+  // and query string, and for the time it was configured. Every change makes a
+  // new value, also one that destination_origin doesn't show, and also going
+  // back to an earlier URL (A, B, A) or unsetting it and setting it again (A,
+  // unset, A). A restart with the same URL keeps it. Independent of
+  // TelemetrySettings.destination_revision. Clients only repeat it in
+  // PatchUpdateNoticesRequest.expected_destination_revision. Output only.
+  string destination_revision = 6;
 }
 
 // GetUpdateNoticesRequest reads the settings and status. Operators only.
@@ -47,10 +81,20 @@ message GetUpdateNoticesResponse {
   UpdateNoticeSettings settings = 1;
 }
 
-// PatchUpdateNoticesRequest changes only what it names. Operators only.
+// PatchUpdateNoticesRequest changes only what it names; {} changes nothing.
+// Operators only. Pylon refuses an invalid request with 400, and a stale
+// expected_destination_revision with 409. Either way it changes nothing and
+// sends nothing. contract-tests/update_notices_destination.json has the cases.
 message PatchUpdateNoticesRequest {
   // See UpdateNoticeSettings.update_notices_enabled. Absent: unchanged.
   optional bool update_notices_enabled = 1;
+  // UpdateNoticeSettings.destination_revision that the admin saw. Required and
+  // not empty with update_notices_enabled true, also when notices are already
+  // on: missing or empty is refused with 400, and any other value than the
+  // current one with 409. With update_notices_enabled false or absent it is
+  // refused with 400, also when empty. See "Destination" at the top of this
+  // file.
+  optional string expected_destination_revision = 2;
 }
 
 // PatchUpdateNoticesResponse is the stored settings and status.

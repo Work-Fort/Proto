@@ -39,6 +39,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // a new consented_at, which restarts the activity window, and discards reports
 // that are still queued under the older version.
 //
+// Destination
+// -----------
+// Consent is to one receiver, which the operator of Pylon configures. The
+// settings show its origin and a revision, and turning telemetry on repeats the
+// revision that the admin saw:
+//
+//   400  enabled true with a missing or empty expected_destination_revision, or
+//        any other invalid request, also when the revision is stale too
+//   409  enabled true with a revision that isn't the current one: the receiver
+//        changed after the admin loaded the settings
+//
+// Both answer AdminError, change nothing and send nothing. Pylon compares the
+// revision and stores the consent against the same configuration, in one step.
+// After a 409 a client loads the settings again, shows the new origin and waits
+// for another explicit click. It never repeats the request by itself.
+//
+// Turning telemetry off never needs a revision, so it also works from a page
+// that is out of date and for clients that don't know these fields. A client
+// doesn't offer to turn telemetry on when an older Pylon sends no origin or
+// revision.
+//
 // Activity
 // --------
 // The activity ranges cover the half-open UTC window
@@ -148,6 +169,21 @@ message TelemetrySettings {
   // consent_version while on: an admin may agree to the newer text; Pylon and
   // its clients don't ask for it.
   uint32 available_consent_version = 8;
+  // Origin of the receiver that reports go to: "https://host" or
+  // "https://host:port", with a lowercase host and without the default port 443.
+  // Never the configured URL, nor its path, query string or credentials, which
+  // may hold secrets. Clients show it before an admin agrees. Never part of
+  // TelemetryReport. Output only.
+  string destination_origin = 9;
+  // Opaque, never empty. Stands for the whole configured receiver URL, with its
+  // path and query string, and for the time it was configured. Every change
+  // makes a new value, also one that destination_origin doesn't show, and also
+  // going back to an earlier URL (A, B, A) or unsetting it and setting it again
+  // (A, unset, A). A restart with the same URL keeps it. Independent of
+  // UpdateNoticeSettings.destination_revision. Clients only repeat it in
+  // PatchTelemetrySettingsRequest.expected_destination_revision. Never part of
+  // TelemetryReport. Output only.
+  string destination_revision = 10;
 }
 
 // GetTelemetrySettingsRequest reads the settings. Operators only.
@@ -159,11 +195,13 @@ message GetTelemetrySettingsResponse {
 }
 
 // PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
-// Operators only. Pylon refuses an invalid request with 400 and changes
-// nothing.
+// Operators only. Pylon refuses an invalid request with 400, and a stale
+// expected_destination_revision with 409. Either way it changes nothing and
+// sends nothing.
 message PatchTelemetrySettingsRequest {
   // True records the consent to consent_version, false withdraws it; see "Off"
-  // at the top of this file. Repeating what is stored changes nothing.
+  // at the top of this file. Repeating what is stored changes nothing, but true
+  // still needs the current expected_destination_revision.
   optional bool enabled = 1;
   // Version of the consent text that the admin saw. Required with enabled true,
   // refused otherwise. Always positive: 0 is refused, also while telemetry is
@@ -174,6 +212,12 @@ message PatchTelemetrySettingsRequest {
   // top of this file), and the stored consent_version changes nothing. Any other
   // version is refused. contract-tests/telemetry_consent.json has the cases.
   optional uint32 consent_version = 2;
+  // TelemetrySettings.destination_revision that the admin saw. Required and not
+  // empty with enabled true, also when telemetry is already on: missing or empty
+  // is refused with 400, and any other value than the current one with 409. With
+  // enabled false or absent it is refused with 400, also when empty. See
+  // "Destination" at the top of this file.
+  optional string expected_destination_revision = 3;
 }
 
 // PatchTelemetrySettingsResponse is the stored settings.

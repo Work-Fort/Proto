@@ -292,8 +292,23 @@ type TelemetrySettings struct {
 	// consent_version while on: an admin may agree to the newer text; Pylon and
 	// its clients don't ask for it.
 	AvailableConsentVersion uint32 `protobuf:"varint,8,opt,name=available_consent_version,json=availableConsentVersion,proto3" json:"available_consent_version,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Origin of the receiver that reports go to: "https://host" or
+	// "https://host:port", with a lowercase host and without the default port 443.
+	// Never the configured URL, nor its path, query string or credentials, which
+	// may hold secrets. Clients show it before an admin agrees. Never part of
+	// TelemetryReport. Output only.
+	DestinationOrigin string `protobuf:"bytes,9,opt,name=destination_origin,json=destinationOrigin,proto3" json:"destination_origin,omitempty"`
+	// Opaque, never empty. Stands for the whole configured receiver URL, with its
+	// path and query string, and for the time it was configured. Every change
+	// makes a new value, also one that destination_origin doesn't show, and also
+	// going back to an earlier URL (A, B, A) or unsetting it and setting it again
+	// (A, unset, A). A restart with the same URL keeps it. Independent of
+	// UpdateNoticeSettings.destination_revision. Clients only repeat it in
+	// PatchTelemetrySettingsRequest.expected_destination_revision. Never part of
+	// TelemetryReport. Output only.
+	DestinationRevision string `protobuf:"bytes,10,opt,name=destination_revision,json=destinationRevision,proto3" json:"destination_revision,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *TelemetrySettings) Reset() {
@@ -382,6 +397,20 @@ func (x *TelemetrySettings) GetAvailableConsentVersion() uint32 {
 	return 0
 }
 
+func (x *TelemetrySettings) GetDestinationOrigin() string {
+	if x != nil {
+		return x.DestinationOrigin
+	}
+	return ""
+}
+
+func (x *TelemetrySettings) GetDestinationRevision() string {
+	if x != nil {
+		return x.DestinationRevision
+	}
+	return ""
+}
+
 // GetTelemetrySettingsRequest reads the settings. Operators only.
 type GetTelemetrySettingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -465,12 +494,14 @@ func (x *GetTelemetrySettingsResponse) GetSettings() *TelemetrySettings {
 }
 
 // PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
-// Operators only. Pylon refuses an invalid request with 400 and changes
-// nothing.
+// Operators only. Pylon refuses an invalid request with 400, and a stale
+// expected_destination_revision with 409. Either way it changes nothing and
+// sends nothing.
 type PatchTelemetrySettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// True records the consent to consent_version, false withdraws it; see "Off"
-	// at the top of this file. Repeating what is stored changes nothing.
+	// at the top of this file. Repeating what is stored changes nothing, but true
+	// still needs the current expected_destination_revision.
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// Version of the consent text that the admin saw. Required with enabled true,
 	// refused otherwise. Always positive: 0 is refused, also while telemetry is
@@ -481,8 +512,14 @@ type PatchTelemetrySettingsRequest struct {
 	// top of this file), and the stored consent_version changes nothing. Any other
 	// version is refused. contract-tests/telemetry_consent.json has the cases.
 	ConsentVersion *uint32 `protobuf:"varint,2,opt,name=consent_version,json=consentVersion,proto3,oneof" json:"consent_version,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// TelemetrySettings.destination_revision that the admin saw. Required and not
+	// empty with enabled true, also when telemetry is already on: missing or empty
+	// is refused with 400, and any other value than the current one with 409. With
+	// enabled false or absent it is refused with 400, also when empty. See
+	// "Destination" at the top of this file.
+	ExpectedDestinationRevision *string `protobuf:"bytes,3,opt,name=expected_destination_revision,json=expectedDestinationRevision,proto3,oneof" json:"expected_destination_revision,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *PatchTelemetrySettingsRequest) Reset() {
@@ -527,6 +564,13 @@ func (x *PatchTelemetrySettingsRequest) GetConsentVersion() uint32 {
 		return *x.ConsentVersion
 	}
 	return 0
+}
+
+func (x *PatchTelemetrySettingsRequest) GetExpectedDestinationRevision() string {
+	if x != nil && x.ExpectedDestinationRevision != nil {
+		return *x.ExpectedDestinationRevision
+	}
+	return ""
 }
 
 // PatchTelemetrySettingsResponse is the stored settings.
@@ -601,7 +645,7 @@ const file_workfort_pylon_v1_telemetry_proto_rawDesc = "" +
 	"\x14_chat_agents_sendingB\x15\n" +
 	"\x13_flow_items_createdB\x17\n" +
 	"\x15_flow_items_worked_onB\x14\n" +
-	"\x12_flow_step_changes\"\xc9\x03\n" +
+	"\x12_flow_step_changes\"\xab\x04\n" +
 	"\x11TelemetrySettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12'\n" +
 	"\x0fconsent_version\x18\x02 \x01(\rR\x0econsentVersion\x12=\n" +
@@ -611,16 +655,21 @@ const file_workfort_pylon_v1_telemetry_proto_rawDesc = "" +
 	"\flast_sent_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"lastSentAt\x12L\n" +
 	"\x10last_sent_report\x18\a \x01(\v2\".workfort.pylon.v1.TelemetryReportR\x0elastSentReport\x12:\n" +
-	"\x19available_consent_version\x18\b \x01(\rR\x17availableConsentVersion\"\x1d\n" +
+	"\x19available_consent_version\x18\b \x01(\rR\x17availableConsentVersion\x12-\n" +
+	"\x12destination_origin\x18\t \x01(\tR\x11destinationOrigin\x121\n" +
+	"\x14destination_revision\x18\n" +
+	" \x01(\tR\x13destinationRevision\"\x1d\n" +
 	"\x1bGetTelemetrySettingsRequest\"`\n" +
 	"\x1cGetTelemetrySettingsResponse\x12@\n" +
-	"\bsettings\x18\x01 \x01(\v2$.workfort.pylon.v1.TelemetrySettingsR\bsettings\"\x8c\x01\n" +
+	"\bsettings\x18\x01 \x01(\v2$.workfort.pylon.v1.TelemetrySettingsR\bsettings\"\xf7\x01\n" +
 	"\x1dPatchTelemetrySettingsRequest\x12\x1d\n" +
 	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01\x12,\n" +
-	"\x0fconsent_version\x18\x02 \x01(\rH\x01R\x0econsentVersion\x88\x01\x01B\n" +
+	"\x0fconsent_version\x18\x02 \x01(\rH\x01R\x0econsentVersion\x88\x01\x01\x12G\n" +
+	"\x1dexpected_destination_revision\x18\x03 \x01(\tH\x02R\x1bexpectedDestinationRevision\x88\x01\x01B\n" +
 	"\n" +
 	"\b_enabledB\x12\n" +
-	"\x10_consent_version\"b\n" +
+	"\x10_consent_versionB \n" +
+	"\x1e_expected_destination_revision\"b\n" +
 	"\x1ePatchTelemetrySettingsResponse\x12@\n" +
 	"\bsettings\x18\x01 \x01(\v2$.workfort.pylon.v1.TelemetrySettingsR\bsettings*\xca\x02\n" +
 	"\x10CanonicalService\x12!\n" +

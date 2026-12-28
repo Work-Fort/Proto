@@ -3045,6 +3045,23 @@ pub struct TelemetrySettings {
     /// its clients don't ask for it.
     #[prost(uint32, tag="8")]
     pub available_consent_version: u32,
+    /// Origin of the receiver that reports go to: "<https://host"> or
+    /// "<https://host:port",> with a lowercase host and without the default port 443.
+    /// Never the configured URL, nor its path, query string or credentials, which
+    /// may hold secrets. Clients show it before an admin agrees. Never part of
+    /// TelemetryReport. Output only.
+    #[prost(string, tag="9")]
+    pub destination_origin: ::prost::alloc::string::String,
+    /// Opaque, never empty. Stands for the whole configured receiver URL, with its
+    /// path and query string, and for the time it was configured. Every change
+    /// makes a new value, also one that destination_origin doesn't show, and also
+    /// going back to an earlier URL (A, B, A) or unsetting it and setting it again
+    /// (A, unset, A). A restart with the same URL keeps it. Independent of
+    /// UpdateNoticeSettings.destination_revision. Clients only repeat it in
+    /// PatchTelemetrySettingsRequest.expected_destination_revision. Never part of
+    /// TelemetryReport. Output only.
+    #[prost(string, tag="10")]
+    pub destination_revision: ::prost::alloc::string::String,
 }
 /// GetTelemetrySettingsRequest reads the settings. Operators only.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3057,12 +3074,14 @@ pub struct GetTelemetrySettingsResponse {
     pub settings: ::core::option::Option<TelemetrySettings>,
 }
 /// PatchTelemetrySettingsRequest turns telemetry on or off; {} changes nothing.
-/// Operators only. Pylon refuses an invalid request with 400 and changes
-/// nothing.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+/// Operators only. Pylon refuses an invalid request with 400, and a stale
+/// expected_destination_revision with 409. Either way it changes nothing and
+/// sends nothing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PatchTelemetrySettingsRequest {
     /// True records the consent to consent_version, false withdraws it; see "Off"
-    /// at the top of this file. Repeating what is stored changes nothing.
+    /// at the top of this file. Repeating what is stored changes nothing, but true
+    /// still needs the current expected_destination_revision.
     #[prost(bool, optional, tag="1")]
     pub enabled: ::core::option::Option<bool>,
     /// Version of the consent text that the admin saw. Required with enabled true,
@@ -3075,6 +3094,13 @@ pub struct PatchTelemetrySettingsRequest {
     /// version is refused. contract-tests/telemetry_consent.json has the cases.
     #[prost(uint32, optional, tag="2")]
     pub consent_version: ::core::option::Option<u32>,
+    /// TelemetrySettings.destination_revision that the admin saw. Required and not
+    /// empty with enabled true, also when telemetry is already on: missing or empty
+    /// is refused with 400, and any other value than the current one with 409. With
+    /// enabled false or absent it is refused with 400, also when empty. See
+    /// "Destination" at the top of this file.
+    #[prost(string, optional, tag="3")]
+    pub expected_destination_revision: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// PatchTelemetrySettingsResponse is the stored settings.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3113,6 +3139,27 @@ pub struct PatchTelemetrySettingsResponse {
 // Agreeing to a newer version while telemetry is on keeps the install ID, sets
 // a new consented_at, which restarts the activity window, and discards reports
 // that are still queued under the older version.
+//
+// Destination
+// -----------
+// Consent is to one receiver, which the operator of Pylon configures. The
+// settings show its origin and a revision, and turning telemetry on repeats the
+// revision that the admin saw:
+//
+//    400  enabled true with a missing or empty expected_destination_revision, or
+//         any other invalid request, also when the revision is stale too
+//    409  enabled true with a revision that isn't the current one: the receiver
+//         changed after the admin loaded the settings
+//
+// Both answer AdminError, change nothing and send nothing. Pylon compares the
+// revision and stores the consent against the same configuration, in one step.
+// After a 409 a client loads the settings again, shows the new origin and waits
+// for another explicit click. It never repeats the request by itself.
+//
+// Turning telemetry off never needs a revision, so it also works from a page
+// that is out of date and for clients that don't know these fields. A client
+// doesn't offer to turn telemetry on when an older Pylon sends no origin or
+// revision.
 //
 // Activity
 // --------
@@ -3226,6 +3273,26 @@ pub struct ThemeUpdated {
 // This has nothing to do with usage telemetry (telemetry.proto): each has its
 // own switch, and neither needs or changes the other. A check for updates only
 // reads what is published. It never carries an install ID or usage.
+//
+// Destination
+// -----------
+// An admin turns notices on for one release feed, which the operator of Pylon
+// configures. The settings show its origin and a revision, and turning notices
+// on repeats the revision that the admin saw:
+//
+//    400  update_notices_enabled true with a missing or empty
+//         expected_destination_revision, or any other invalid request
+//    409  update_notices_enabled true with a revision that isn't the current
+//         one: the feed changed after the admin loaded the settings
+//
+// Both answer AdminError, change nothing and send nothing. Pylon compares the
+// revision and stores the switch against the same configuration, in one step.
+// After a 409 a client loads the settings again, shows the new origin and waits
+// for another explicit click. It never repeats the request by itself.
+//
+// Turning notices off never needs a revision, so it also works from a page that
+// is out of date and for clients that don't know these fields. A client doesn't
+// offer to turn notices on when an older Pylon sends no origin or revision.
 
 /// UpdateNoticeSettings are whether Pylon checks for updates, and what the last
 /// check found. ProtoJSON leaves out empty fields, so a missing
@@ -3247,6 +3314,22 @@ pub struct UpdateNoticeSettings {
     /// last_checked_at. Output only.
     #[prost(string, optional, tag="4")]
     pub security_advisory_url: ::core::option::Option<::prost::alloc::string::String>,
+    /// Origin of the release feed that Pylon checks: "<https://host"> or
+    /// "<https://host:port",> with a lowercase host and without the default port 443.
+    /// Never the configured URL, nor its path, query string or credentials, which
+    /// may hold secrets. Clients show it before an admin turns notices on. Output
+    /// only.
+    #[prost(string, tag="5")]
+    pub destination_origin: ::prost::alloc::string::String,
+    /// Opaque, never empty. Stands for the whole configured feed URL, with its path
+    /// and query string, and for the time it was configured. Every change makes a
+    /// new value, also one that destination_origin doesn't show, and also going
+    /// back to an earlier URL (A, B, A) or unsetting it and setting it again (A,
+    /// unset, A). A restart with the same URL keeps it. Independent of
+    /// TelemetrySettings.destination_revision. Clients only repeat it in
+    /// PatchUpdateNoticesRequest.expected_destination_revision. Output only.
+    #[prost(string, tag="6")]
+    pub destination_revision: ::prost::alloc::string::String,
 }
 /// GetUpdateNoticesRequest reads the settings and status. Operators only.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3258,12 +3341,23 @@ pub struct GetUpdateNoticesResponse {
     #[prost(message, optional, tag="1")]
     pub settings: ::core::option::Option<UpdateNoticeSettings>,
 }
-/// PatchUpdateNoticesRequest changes only what it names. Operators only.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+/// PatchUpdateNoticesRequest changes only what it names; {} changes nothing.
+/// Operators only. Pylon refuses an invalid request with 400, and a stale
+/// expected_destination_revision with 409. Either way it changes nothing and
+/// sends nothing. contract-tests/update_notices_destination.json has the cases.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PatchUpdateNoticesRequest {
     /// See UpdateNoticeSettings.update_notices_enabled. Absent: unchanged.
     #[prost(bool, optional, tag="1")]
     pub update_notices_enabled: ::core::option::Option<bool>,
+    /// UpdateNoticeSettings.destination_revision that the admin saw. Required and
+    /// not empty with update_notices_enabled true, also when notices are already
+    /// on: missing or empty is refused with 400, and any other value than the
+    /// current one with 409. With update_notices_enabled false or absent it is
+    /// refused with 400, also when empty. See "Destination" at the top of this
+    /// file.
+    #[prost(string, optional, tag="2")]
+    pub expected_destination_revision: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// PatchUpdateNoticesResponse is the stored settings and status.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
