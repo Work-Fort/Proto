@@ -1,0 +1,2619 @@
+{
+  "version": 1,
+  "description": "Contract vectors for detailed usage reports. See proto/workfort/allot/v1/usage_report.proto. `records` is what the hub ingested, in order, and what each caller may read; it is not a wire format.",
+  "vectors": [
+    {
+      "id": "native-paired",
+      "title": "A native turn with two responses is 3,050 tokens, one turn and two responses",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The sender reports no cache writes and no reasoning.",
+        "The turn and its responses are ingested separately and share turn_id."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "rsp_1",
+            "at": "2026-12-27T10:58:00Z",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "turn_id": "trn_1",
+            "attribution": {
+              "agent_id": "agt_native",
+              "runtime": "adjutant-native",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_flow_1",
+              "flow_instance_id": "ins_board",
+              "flow_work_item_id": "wi_1",
+              "flow_worker_run_id": "run_native"
+            },
+            "tokens": {
+              "input": 600,
+              "cached_input": 800,
+              "output": 100,
+              "total": 1500
+            }
+          },
+          {
+            "id": "rsp_2",
+            "at": "2026-12-27T10:59:30Z",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "turn_id": "trn_1",
+            "attribution": {
+              "agent_id": "agt_native",
+              "runtime": "adjutant-native",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_flow_1",
+              "flow_instance_id": "ins_board",
+              "flow_work_item_id": "wi_1",
+              "flow_worker_run_id": "run_native"
+            },
+            "tokens": {
+              "input": 300,
+              "cached_input": 1000,
+              "output": 250,
+              "total": 1550
+            }
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_1",
+            "finished_at": "2026-12-27T11:00:05Z",
+            "status": "ok",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_native",
+              "runtime": "adjutant-native",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_flow_1",
+              "flow_instance_id": "ins_board",
+              "flow_work_item_id": "wi_1",
+              "flow_worker_run_id": "run_native"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_WORKER_RUN_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_worker_run_id": "run_native"
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "900",
+                "cached_input": "1800",
+                "output": "350",
+                "total": "3050",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "cache_write_5m, cache_write_1h and reasoning are absent: not known, not 0.",
+              "The turn's record is not added to the tokens of its responses."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "openai-chatgpt",
+                      "account": "chatgpt-sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "900",
+                "cached_input": "1800",
+                "output": "350",
+                "total": "3050",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_HOUR"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T10:00:00Z"
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2"
+                  }
+                },
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T11:00:00Z"
+                  },
+                  "metrics": {
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "900",
+                "cached_input": "1800",
+                "output": "350",
+                "total": "3050",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The responses are in the hour they were used in, the turn in the hour it finished in.",
+              "The row of 11:00 has no response, so its token metrics and response_count are absent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T10:59:00Z",
+            "end": "2026-12-27T11:00:00Z",
+            "group_by": "USAGE_GROUP_BY_HOUR"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T10:00:00Z"
+                  },
+                  "metrics": {
+                    "input": "300",
+                    "cached_input": "1000",
+                    "output": "250",
+                    "total": "1550",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "300",
+                "cached_input": "1000",
+                "output": "250",
+                "total": "1550",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The bucket starts before the window but has only usage in it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_WORK_ITEM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_work_item_id": "wi_1"
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "900",
+                "cached_input": "1800",
+                "output": "350",
+                "total": "3050",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_DAY"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "day_start": "2026-12-27T00:00:00Z"
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "900",
+                "cached_input": "1800",
+                "output": "350",
+                "total": "3050",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-first",
+      "title": "A turn refused by a limit before any response is one failed turn with unknown tokens",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The machine is new: this turn is all it ever sent."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [],
+        "turns": [
+          {
+            "id": "trn_2",
+            "finished_at": "2026-12-27T09:00:00Z",
+            "status": "error",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_limited"
+                  },
+                  "metrics": {
+                    "turn_count": "1",
+                    "error_turn_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "turn_count": "1",
+                "error_turn_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The turn is shown. Its token metrics are absent, not 0."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-with-scanner",
+      "title": "A failed turn without tokens does not erase the tokens that the scanner measured",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "A scanner reads the two responses from the machine's logs. It does not send turns."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "msg_1",
+            "at": "2026-12-27T09:10:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 400,
+              "cache_write_5m": 20,
+              "cache_write_1h": 0,
+              "output": 80,
+              "total": 600
+            }
+          },
+          {
+            "id": "msg_2",
+            "at": "2026-12-27T09:20:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 50,
+              "cached_input": 600,
+              "cache_write_5m": 0,
+              "cache_write_1h": 30,
+              "output": 20,
+              "total": 700
+            }
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_3",
+            "finished_at": "2026-12-27T09:05:00Z",
+            "status": "error",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_WORKER_RUN_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_worker_run_id": "run_limited"
+                  },
+                  "metrics": {
+                    "input": "150",
+                    "cached_input": "1000",
+                    "cache_write_5m": "20",
+                    "cache_write_1h": "30",
+                    "output": "100",
+                    "total": "1300",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "150",
+                "cached_input": "1000",
+                "cache_write_5m": "20",
+                "cache_write_1h": "30",
+                "output": "100",
+                "total": "1300",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "account-collision",
+      "title": "Accounts with the same name at two providers stay apart, and an alias is the same provider",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "Two providers have an account named sub-a.",
+        "One sender says anthropic for claude.",
+        "Two responses of different providers have the same ID."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "r_1",
+            "at": "2026-12-27T08:00:00Z",
+            "provider": "claude",
+            "account": "sub-a",
+            "model": "example-model",
+            "tokens": {
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          {
+            "id": "r_1",
+            "at": "2026-12-27T08:00:00Z",
+            "provider": "openai-chatgpt",
+            "account": "sub-a",
+            "model": "example-model",
+            "tokens": {
+              "input": 200,
+              "output": 100,
+              "total": 300
+            }
+          },
+          {
+            "id": "r_2",
+            "at": "2026-12-27T08:01:00Z",
+            "provider": "anthropic",
+            "account": "sub-a",
+            "model": "example-model",
+            "tokens": {
+              "input": 20,
+              "output": 5,
+              "total": 25
+            }
+          }
+        ],
+        "turns": [
+          {
+            "id": "t_1",
+            "finished_at": "2026-12-27T08:02:00Z",
+            "status": "ok",
+            "provider": "anthropic",
+            "account": "sub-a",
+            "model": "example-model"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "claude",
+                      "account": "sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "30",
+                    "output": "10",
+                    "total": "40",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "account": {
+                      "provider": "openai-chatgpt",
+                      "account": "sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "200",
+                    "output": "100",
+                    "total": "300",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "230",
+                "output": "110",
+                "total": "340",
+                "response_count": "3",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "Each key has the canonical provider and the account.",
+              "Equal response IDs at two providers are two responses."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_PROVIDER"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "provider": "claude"
+                  },
+                  "metrics": {
+                    "input": "30",
+                    "output": "10",
+                    "total": "40",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "provider": "openai-chatgpt"
+                  },
+                  "metrics": {
+                    "input": "200",
+                    "output": "100",
+                    "total": "300",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "230",
+                "output": "110",
+                "total": "340",
+                "response_count": "3",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "No row is named anthropic."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT",
+            "provider": "anthropic",
+            "account": "sub-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "claude",
+                      "account": "sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "30",
+                    "output": "10",
+                    "total": "40",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "30",
+                "output": "10",
+                "total": "40",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The alias in the filter finds all usage of claude."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT",
+            "provider": "openai-chatgpt",
+            "account": "sub-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "openai-chatgpt",
+                      "account": "sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "200",
+                    "output": "100",
+                    "total": "300",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "200",
+                "output": "100",
+                "total": "300",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT",
+            "account": "sub-a"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "account needs provider"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "moved-board",
+      "title": "Usage from before a board moved keeps the Flow project of its dispatch",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The board ins_moved was in the Flow project prj_umbrella until 2026-12-27T12:00:00Z and is in prj_product since.",
+        "In Hive, the board's product is hive_project_9. No record says so."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "m_1",
+            "at": "2026-12-27T07:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_dev",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_umbrella",
+              "flow_instance_id": "ins_moved",
+              "flow_work_item_id": "wi_1",
+              "flow_worker_run_id": "run_1"
+            },
+            "tokens": {
+              "input": 100,
+              "output": 10,
+              "total": 110
+            }
+          },
+          {
+            "id": "m_2",
+            "at": "2026-12-27T13:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_dev",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_product",
+              "flow_instance_id": "ins_moved",
+              "flow_work_item_id": "wi_2",
+              "flow_worker_run_id": "run_2"
+            },
+            "tokens": {
+              "input": 200,
+              "output": 20,
+              "total": 220
+            }
+          },
+          {
+            "id": "m_3",
+            "at": "2026-12-27T14:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_dev",
+              "flow_team_id": "team_a",
+              "flow_project_id": "prj_product",
+              "flow_instance_id": "ins_moved",
+              "flow_work_item_id": "wi_3",
+              "flow_worker_run_id": "run_3"
+            },
+            "tokens": {
+              "input": 300,
+              "output": 30,
+              "total": 330
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_PROJECT_ID",
+            "flow_team_id": "team_a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_project_id": "prj_product"
+                  },
+                  "metrics": {
+                    "input": "500",
+                    "output": "50",
+                    "total": "550",
+                    "response_count": "2"
+                  }
+                },
+                {
+                  "key": {
+                    "flow_project_id": "prj_umbrella"
+                  },
+                  "metrics": {
+                    "input": "100",
+                    "output": "10",
+                    "total": "110",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "600",
+                "output": "60",
+                "total": "660",
+                "response_count": "3"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The rows have Flow project IDs. hive_project_9 is not in the answer, and the old usage is not moved to prj_product."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_INSTANCE_ID",
+            "flow_project_id": "prj_umbrella"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_instance_id": "ins_moved"
+                  },
+                  "metrics": {
+                    "input": "100",
+                    "output": "10",
+                    "total": "110",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "100",
+                "output": "10",
+                "total": "110",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_INSTANCE_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_instance_id": "ins_moved"
+                  },
+                  "metrics": {
+                    "input": "600",
+                    "output": "60",
+                    "total": "660",
+                    "response_count": "3"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "600",
+                "output": "60",
+                "total": "660",
+                "response_count": "3"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The board is one row across the move."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_WORKER_RUN_ID",
+            "flow_project_id": "prj_product",
+            "flow_instance_id": "ins_moved"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_worker_run_id": "run_2"
+                  },
+                  "metrics": {
+                    "input": "200",
+                    "output": "20",
+                    "total": "220",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "flow_worker_run_id": "run_3"
+                  },
+                  "metrics": {
+                    "input": "300",
+                    "output": "30",
+                    "total": "330",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "500",
+                "output": "50",
+                "total": "550",
+                "response_count": "2"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-teams",
+      "title": "Permissions apply before anything is grouped, summed or paged, also to unattributed usage",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "p_3 has only an agent and p_4 has no attribution.",
+        "lena's machine sent p_2 and named team_b in it."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          },
+          "lena (reads team_a)": {
+            "teams": [
+              "team_a"
+            ]
+          },
+          "omar (reads team_b)": {
+            "teams": [
+              "team_b"
+            ]
+          },
+          "nia (reads agent agt_b)": {
+            "agents": [
+              "agt_b"
+            ]
+          },
+          "kim (no report permission)": {}
+        },
+        "responses": [
+          {
+            "id": "p_1",
+            "at": "2026-12-27T06:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_a",
+              "flow_team_id": "team_a"
+            },
+            "tokens": {
+              "input": 1,
+              "output": 1,
+              "total": 2
+            }
+          },
+          {
+            "id": "p_2",
+            "at": "2026-12-27T06:01:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_b",
+              "flow_team_id": "team_b"
+            },
+            "tokens": {
+              "input": 10,
+              "output": 10,
+              "total": 20
+            }
+          },
+          {
+            "id": "p_3",
+            "at": "2026-12-27T06:02:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_b"
+            },
+            "tokens": {
+              "input": 100,
+              "output": 100,
+              "total": 200
+            }
+          },
+          {
+            "id": "p_4",
+            "at": "2026-12-27T06:03:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "tokens": {
+              "input": 1000,
+              "output": 1000,
+              "total": 2000
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_team_id": "team_a"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "flow_team_id": "team_b"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "10",
+                    "total": "20",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "unattributed": true
+                  },
+                  "metrics": {
+                    "input": "1100",
+                    "output": "1100",
+                    "total": "2200",
+                    "response_count": "2"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "1111",
+                "output": "1111",
+                "total": "2222",
+                "response_count": "4"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lena (reads team_a)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_team_id": "team_a"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "1",
+                "output": "1",
+                "total": "2",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "There is no unattributed row, and the totals do not show that there is more usage.",
+              "Having sent p_2 does not let lena read it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lena (reads team_a)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID",
+            "flow_team_id": "team_b"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "totals": {},
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "Naming team_b in the filter gives no access. The answer is that of a team that does not exist."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lena (reads team_a)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID",
+            "flow_team_id": "team_missing"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "totals": {},
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "omar (reads team_b)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_b"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "10",
+                    "total": "20",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "10",
+                "output": "10",
+                "total": "20",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "p_3 has the same agent but no team, so a permission for a team does not show it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "nia (reads agent agt_b)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_team_id": "team_b"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "10",
+                    "total": "20",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "unattributed": true
+                  },
+                  "metrics": {
+                    "input": "100",
+                    "output": "100",
+                    "total": "200",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "110",
+                "output": "110",
+                "total": "220",
+                "response_count": "2"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "Usage with only an agent is visible to those who may read that agent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_a"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "agent_id": "agt_b"
+                  },
+                  "metrics": {
+                    "input": "110",
+                    "output": "110",
+                    "total": "220",
+                    "response_count": "2"
+                  }
+                },
+                {
+                  "key": {
+                    "unattributed": true
+                  },
+                  "metrics": {
+                    "input": "1000",
+                    "output": "1000",
+                    "total": "2000",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "1111",
+                "output": "1111",
+                "total": "2222",
+                "response_count": "4"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "lena (reads team_a)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID",
+            "page_size": 1
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_a"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "1",
+                "output": "1",
+                "total": "2",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "next_page_token is empty: it does not tell that others have more rows."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "kim (no report permission)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "no permission to read reports"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-and-zero",
+      "title": "A measured 0 is sent and an unknown metric is left out",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "model-a is free."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "z_1",
+            "at": "2026-12-27T05:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-a",
+            "tokens": {
+              "input": 40,
+              "cached_input": 0,
+              "cache_write_5m": 0,
+              "cache_write_1h": 0,
+              "output": 0,
+              "reasoning": 0,
+              "total": 40
+            },
+            "cost": {
+              "micros": 0,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "z_2",
+            "at": "2026-12-27T05:01:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-b",
+            "tokens": {
+              "input": 40,
+              "output": 2,
+              "total": 42
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_MODEL"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "model": "model-a"
+                  },
+                  "metrics": {
+                    "input": "40",
+                    "cached_input": "0",
+                    "cache_write_5m": "0",
+                    "cache_write_1h": "0",
+                    "output": "0",
+                    "reasoning": "0",
+                    "total": "40",
+                    "response_count": "1",
+                    "costs": [
+                      {
+                        "micros": "0",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "model": "model-b"
+                  },
+                  "metrics": {
+                    "input": "40",
+                    "output": "2",
+                    "total": "42",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "80",
+                "output": "2",
+                "total": "82",
+                "response_count": "2"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "totals leaves out what model-b does not report, although model-a does."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-coverage",
+      "title": "A metric that one record lacks is left out, never sent as a partial sum",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "c_2 has no cached_input and reasoning.",
+        "c_3 has only a total."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "c_1",
+            "at": "2026-12-27T04:00:00Z",
+            "provider": "agy",
+            "account": "agy-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 50,
+              "output": 40,
+              "reasoning": 30,
+              "total": 190
+            }
+          },
+          {
+            "id": "c_2",
+            "at": "2026-12-27T04:01:00Z",
+            "provider": "agy",
+            "account": "agy-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          {
+            "id": "c_3",
+            "at": "2026-12-27T04:02:00Z",
+            "provider": "agy",
+            "account": "agy-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-acp"
+            },
+            "tokens": {
+              "total": 500
+            }
+          }
+        ],
+        "turns": [
+          {
+            "id": "t_7",
+            "finished_at": "2026-12-27T04:01:30Z",
+            "status": "ok",
+            "provider": "agy",
+            "account": "agy-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_RUNTIME"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "runtime": "adjutant-acp"
+                  },
+                  "metrics": {
+                    "total": "500",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "runtime": "adjutant-native"
+                  },
+                  "metrics": {
+                    "input": "110",
+                    "output": "45",
+                    "total": "205",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "total": "705",
+                "response_count": "3",
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "cached_input is absent, not 50, and reasoning is absent, not 30.",
+              "total and the counts are complete without a breakdown.",
+              "total has the 30 reasoning tokens once, as part of output."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "currencies",
+      "title": "Costs are summed only within a currency",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The cost of k_4 is not known."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "k_1",
+            "at": "2026-12-27T03:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-a",
+            "tokens": {
+              "total": 10
+            },
+            "cost": {
+              "micros": 1500000,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "k_2",
+            "at": "2026-12-27T03:01:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-a",
+            "tokens": {
+              "total": 10
+            },
+            "cost": {
+              "micros": 250000,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "k_3",
+            "at": "2026-12-27T03:02:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-a",
+            "tokens": {
+              "total": 10
+            },
+            "cost": {
+              "micros": 900000,
+              "currency": "EUR"
+            }
+          },
+          {
+            "id": "k_4",
+            "at": "2026-12-27T03:03:00Z",
+            "provider": "claude",
+            "account": "claude-sub-b",
+            "model": "model-a",
+            "tokens": {
+              "total": 10
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_MODEL",
+            "provider": "claude",
+            "account": "claude-sub-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "model": "model-a"
+                  },
+                  "metrics": {
+                    "total": "30",
+                    "response_count": "3",
+                    "costs": [
+                      {
+                        "micros": "900000",
+                        "currency": "EUR"
+                      },
+                      {
+                        "micros": "1750000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "totals": {
+                "total": "30",
+                "response_count": "3",
+                "costs": [
+                  {
+                    "micros": "900000",
+                    "currency": "EUR"
+                  },
+                  {
+                    "micros": "1750000",
+                    "currency": "USD"
+                  }
+                ]
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "claude",
+                      "account": "claude-sub-a"
+                    }
+                  },
+                  "metrics": {
+                    "total": "30",
+                    "response_count": "3",
+                    "costs": [
+                      {
+                        "micros": "900000",
+                        "currency": "EUR"
+                      },
+                      {
+                        "micros": "1750000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "account": {
+                      "provider": "claude",
+                      "account": "claude-sub-b"
+                    }
+                  },
+                  "metrics": {
+                    "total": "10",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "total": "40",
+                "response_count": "4"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "totals has no costs, since the cost of one response is not known."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Records that are sent again do not count again",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The sender did not get the answer and sent the whole batch again, once with an alias for the provider."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "msg_1",
+            "at": "2026-12-27T09:10:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 400,
+              "cache_write_5m": 20,
+              "cache_write_1h": 0,
+              "output": 80,
+              "total": 600
+            }
+          },
+          {
+            "id": "msg_2",
+            "at": "2026-12-27T09:20:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 50,
+              "cached_input": 600,
+              "cache_write_5m": 0,
+              "cache_write_1h": 30,
+              "output": 20,
+              "total": 700
+            }
+          },
+          {
+            "id": "msg_1",
+            "at": "2026-12-27T09:10:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 400,
+              "cache_write_5m": 20,
+              "cache_write_1h": 0,
+              "output": 80,
+              "total": 600
+            }
+          },
+          {
+            "id": "msg_2",
+            "at": "2026-12-27T09:20:00Z",
+            "provider": "anthropic",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            },
+            "tokens": {
+              "input": 50,
+              "cached_input": 600,
+              "cache_write_5m": 0,
+              "cache_write_1h": 30,
+              "output": 20,
+              "total": 700
+            }
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_3",
+            "finished_at": "2026-12-27T09:05:00Z",
+            "status": "error",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            }
+          },
+          {
+            "id": "trn_3",
+            "finished_at": "2026-12-27T09:05:00Z",
+            "status": "error",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_limited",
+              "runtime": "adjutant-acp",
+              "flow_team_id": "team_a",
+              "flow_worker_run_id": "run_limited"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_limited"
+                  },
+                  "metrics": {
+                    "input": "150",
+                    "cached_input": "1000",
+                    "cache_write_5m": "20",
+                    "cache_write_1h": "30",
+                    "output": "100",
+                    "total": "1300",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "150",
+                "cached_input": "1000",
+                "cache_write_5m": "20",
+                "cache_write_1h": "30",
+                "output": "100",
+                "total": "1300",
+                "response_count": "2",
+                "turn_count": "1",
+                "error_turn_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "The totals are those of all pages",
+      "services": [
+        "allot"
+      ],
+      "given": [],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [
+          {
+            "id": "g_1",
+            "at": "2026-12-27T02:01:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_1"
+            },
+            "tokens": {
+              "input": 1,
+              "output": 1,
+              "total": 2
+            }
+          },
+          {
+            "id": "g_2",
+            "at": "2026-12-27T02:02:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "agent_id": "agt_2"
+            },
+            "tokens": {
+              "input": 2,
+              "output": 2,
+              "total": 4
+            }
+          },
+          {
+            "id": "g_3",
+            "at": "2026-12-27T02:03:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "tokens": {
+              "input": 3,
+              "output": 3,
+              "total": 6
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID",
+            "page_size": 2
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "agent_id": "agt_1"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "response_count": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "agent_id": "agt_2"
+                  },
+                  "metrics": {
+                    "input": "2",
+                    "output": "2",
+                    "total": "4",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "6",
+                "output": "6",
+                "total": "12",
+                "response_count": "3"
+              },
+              "next_page_token": "opaque-1",
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_AGENT_ID",
+            "page_size": 2,
+            "page_token": "opaque-1"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "unattributed": true
+                  },
+                  "metrics": {
+                    "input": "3",
+                    "output": "3",
+                    "total": "6",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "6",
+                "output": "6",
+                "total": "12",
+                "response_count": "3"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The last page has no next_page_token."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "freshness",
+      "title": "Freshness is judged only from usage that the caller may read",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The last usage of team_a was stored at 2026-12-27T01:00:10Z, and none was ever stored for team_b.",
+        "For this hub, data is stale after an hour."
+      ],
+      "records": {
+        "callers": {
+          "lena (reads team_a)": {
+            "teams": [
+              "team_a"
+            ]
+          },
+          "omar (reads team_b)": {
+            "teams": [
+              "team_b"
+            ]
+          }
+        },
+        "responses": [
+          {
+            "id": "f_1",
+            "at": "2026-12-27T01:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "flow_team_id": "team_a"
+            },
+            "tokens": {
+              "total": 5
+            }
+          }
+        ],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "lena (reads team_a)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "flow_team_id": "team_a"
+                  },
+                  "metrics": {
+                    "total": "5",
+                    "response_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "total": "5",
+                "response_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T01:00:10Z",
+              "freshness": "USAGE_FRESHNESS_STALE"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "omar (reads team_b)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_FLOW_TEAM_ID"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "totals": {},
+              "generated_at": "2026-12-27T12:00:00Z",
+              "freshness": "USAGE_FRESHNESS_UNKNOWN"
+            },
+            "effects": [
+              "last_successful_ingest_at is absent: omar does not learn that there is other usage."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid",
+      "title": "Requests that break a rule are refused",
+      "services": [
+        "allot"
+      ],
+      "given": [],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "responses": [],
+        "turns": []
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_DAY"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "start is required"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_DAY"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "end is required"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-27T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_DAY"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "end must be after start"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z"
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "group_by is required"
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_DAY",
+            "page_size": -1
+          },
+          "expect": {
+            "http_status": 400,
+            "response_type": "workfort.allot.v1.QuotaError",
+            "response": {
+              "error": "page_size must not be negative"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -281,6 +281,8 @@ type contractVector struct {
 	Services []string       `json:"services"`
 	Given    []string       `json:"given"`
 	Steps    []contractStep `json:"steps"`
+	// Only in usage_reports.json.
+	Records *usageRecords `json:"records"`
 }
 
 type contractStep struct {

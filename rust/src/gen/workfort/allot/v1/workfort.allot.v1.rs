@@ -585,5 +585,354 @@ pub struct TokenTotals {
     #[prost(int64, tag="6")]
     pub total: i64,
 }
+/// UsageReportRequest is the query of GET /v1/reports/usage. To drill down, send
+/// the value of a row as a filter, with another `group_by`.
+///
+/// Filters match exactly and combine with AND. An empty filter is the same as
+/// none: it does not select unattributed usage.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UsageReportRequest {
+    /// Required. First instant of the window.
+    #[prost(message, optional, tag="1")]
+    pub start: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Required, after `start`. The window ends just before it.
+    #[prost(message, optional, tag="2")]
+    pub end: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Required.
+    #[prost(enumeration="UsageGroupBy", tag="3")]
+    pub group_by: i32,
+    #[prost(string, tag="4")]
+    pub flow_team_id: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub flow_project_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub flow_instance_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub flow_work_item_id: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub flow_worker_run_id: ::prost::alloc::string::String,
+    #[prost(string, tag="9")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub runtime: ::prost::alloc::string::String,
+    /// Canonical provider or an alias.
+    #[prost(string, tag="11")]
+    pub provider: ::prost::alloc::string::String,
+    /// Needs `provider`, since the name alone does not identify an account.
+    #[prost(string, tag="12")]
+    pub account: ::prost::alloc::string::String,
+    #[prost(string, tag="13")]
+    pub model: ::prost::alloc::string::String,
+    /// Maximum rows to return; 0 means the server default. The server caps it and
+    /// may return fewer. A negative value is refused with 400.
+    #[prost(int32, tag="14")]
+    pub page_size: i32,
+    /// next_page_token of the previous page, with the other fields unchanged.
+    /// Empty for the first page. Opaque.
+    #[prost(string, tag="15")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// UsageReportResponse is one page of a report.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UsageReportResponse {
+    /// Rows for hours and days are oldest first; others are in a stable order.
+    /// There is no row for a value or bucket without any record.
+    #[prost(message, repeated, tag="1")]
+    pub rows: ::prost::alloc::vec::Vec<UsageReportRow>,
+    /// Everything in the window that matches the filters and that the caller may
+    /// read, on all pages. It is computed from the records, not from the rows, so
+    /// a metric that one row omits is also absent here. Always sent.
+    #[prost(message, optional, tag="2")]
+    pub totals: ::core::option::Option<UsageMetrics>,
+    /// Empty on the last page.
+    #[prost(string, tag="3")]
+    pub next_page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub generated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// When the hub last stored usage that the caller may read, whatever the
+    /// window and filters. Absent when it never did or when that is not known.
+    #[prost(message, optional, tag="5")]
+    pub last_successful_ingest_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Judged from the same records as `last_successful_ingest_at`; UNKNOWN when
+    /// that is absent.
+    #[prost(enumeration="UsageFreshness", tag="6")]
+    pub freshness: i32,
+}
+/// UsageReportRow is the usage of one value of the dimension.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UsageReportRow {
+    #[prost(message, optional, tag="1")]
+    pub key: ::core::option::Option<UsageReportKey>,
+    #[prost(message, optional, tag="2")]
+    pub metrics: ::core::option::Option<UsageMetrics>,
+}
+/// UsageReportKey is the value of the dimension that the request grouped by.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UsageReportKey {
+    /// Always set. It is the member for `group_by`, or `unattributed`.
+    #[prost(oneof="usage_report_key::Value", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13")]
+    pub value: ::core::option::Option<usage_report_key::Value>,
+}
+/// Nested message and enum types in `UsageReportKey`.
+pub mod usage_report_key {
+    /// Always set. It is the member for `group_by`, or `unattributed`.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(string, tag="1")]
+        FlowTeamId(::prost::alloc::string::String),
+        #[prost(string, tag="2")]
+        FlowProjectId(::prost::alloc::string::String),
+        #[prost(string, tag="3")]
+        FlowInstanceId(::prost::alloc::string::String),
+        #[prost(string, tag="4")]
+        FlowWorkItemId(::prost::alloc::string::String),
+        #[prost(string, tag="5")]
+        FlowWorkerRunId(::prost::alloc::string::String),
+        #[prost(string, tag="6")]
+        AgentId(::prost::alloc::string::String),
+        #[prost(string, tag="7")]
+        Runtime(::prost::alloc::string::String),
+        /// Canonical.
+        #[prost(string, tag="8")]
+        Provider(::prost::alloc::string::String),
+        #[prost(message, tag="9")]
+        Account(super::UsageAccountKey),
+        #[prost(string, tag="10")]
+        Model(::prost::alloc::string::String),
+        /// Start of the UTC hour. It can be before the request's `start`, but the row
+        /// has only usage in the window. Also for `day_start`.
+        #[prost(message, tag="11")]
+        HourStart(::pbjson_types::Timestamp),
+        /// Start of the UTC day.
+        #[prost(message, tag="12")]
+        DayStart(::pbjson_types::Timestamp),
+        /// Always true: these records have no value for this dimension. Others may be
+        /// known. Never used for hours and days.
+        #[prost(bool, tag="13")]
+        Unattributed(bool),
+    }
+}
+/// UsageAccountKey identifies an account. Both fields are always set; usage that
+/// lacks one of them is unattributed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UsageAccountKey {
+    /// Canonical.
+    #[prost(string, tag="1")]
+    pub provider: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub account: ::prost::alloc::string::String,
+}
+/// UsageMetrics are sums over a set of records. It is not TokenTotals, where 0
+/// can also mean that nothing is known.
+///
+/// An absent metric is not known; 0 was measured. Never show an absent one as 0.
+///
+/// A metric is sent only when it is complete. When one response of the set lacks
+/// it, it is absent, never the sum of the others. Each metric is judged on its
+/// own: `total` and the counts can be known without a breakdown.
+///
+/// A turn that failed without any tokens (for example at a limit) does not make
+/// the tokens of the other records incomplete. A turn that succeeded but whose
+/// usage was not measured does. Without any measured response, all token metrics
+/// are absent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UsageMetrics {
+    /// Input tokens that were not read from or written to a cache.
+    #[prost(int64, optional, tag="1")]
+    pub input: ::core::option::Option<i64>,
+    /// Input tokens read from a cache.
+    #[prost(int64, optional, tag="2")]
+    pub cached_input: ::core::option::Option<i64>,
+    /// Five-minute cache writes.
+    #[prost(int64, optional, tag="3")]
+    pub cache_write_5m: ::core::option::Option<i64>,
+    /// One-hour cache writes.
+    #[prost(int64, optional, tag="4")]
+    pub cache_write_1h: ::core::option::Option<i64>,
+    /// Output tokens, including reasoning.
+    #[prost(int64, optional, tag="5")]
+    pub output: ::core::option::Option<i64>,
+    /// The part of `output` that is reasoning. Never add it to `output` or `total`.
+    #[prost(int64, optional, tag="6")]
+    pub reasoning: ::core::option::Option<i64>,
+    /// All tokens, as measured. It may be known when parts of it are not, so it can
+    /// differ from the sum of the fields that are here.
+    #[prost(int64, optional, tag="7")]
+    pub total: ::core::option::Option<i64>,
+    /// Distinct measured responses; absent when the set has none.
+    #[prost(int64, optional, tag="8")]
+    pub response_count: ::core::option::Option<i64>,
+    /// Distinct finished turns; absent when the set has none.
+    #[prost(int64, optional, tag="9")]
+    pub turn_count: ::core::option::Option<i64>,
+    /// The turns of `turn_count` with status "error". Present, also as 0, when
+    /// `turn_count` is.
+    #[prost(int64, optional, tag="10")]
+    pub error_turn_count: ::core::option::Option<i64>,
+    /// One entry per currency, sorted by it; empty when the cost is not known.
+    /// Amounts in different currencies are never added or converted. When one
+    /// response has no known cost, the list is empty.
+    #[prost(message, repeated, tag="11")]
+    pub costs: ::prost::alloc::vec::Vec<UsageCost>,
+}
+/// UsageCost is an amount of money in one currency.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UsageCost {
+    /// Millionths of the currency's main unit: 1500000 is 1.50 USD. Always set; 0
+    /// is known to be free.
+    #[prost(int64, optional, tag="1")]
+    pub micros: ::core::option::Option<i64>,
+    /// ISO 4217 code in upper case, such as "USD".
+    #[prost(string, tag="2")]
+    pub currency: ::prost::alloc::string::String,
+}
+// Detailed usage reports: who used which tokens, by team, project, board, work
+// item, worker run, agent, runtime, provider, account, model or time.
+//
+//    GET /v1/reports/usage   query UsageReportRequest -> UsageReportResponse
+//
+// Refusals are a QuotaError: 400 for a request that breaks a rule below, 401
+// without a valid identity and 403 for a caller who may read no reports at all.
+//
+// Query parameters have the field names of UsageReportRequest, and enums are
+// their full value names. Unlike the older hub calls, keys are snake_case and
+// times are RFC 3339 in UTC, written with "Z". int64 values are JSON strings;
+// readers also accept numbers.
+//
+// Access. The hub applies the caller's current report permissions to the single
+// records, before it filters, groups, sums, judges freshness and makes pages:
+//    - Rows, totals, freshness and page tokens never show that other usage
+//      exists. A filter on something the caller may not read gives the same empty
+//      answer as one on something that does not exist.
+//    - This includes `unattributed` rows. Usage without a Flow team is not
+//      visible to a caller whose permission is only for teams. Usage with only an
+//      agent is visible to callers who may read that agent's usage.
+//    - Attribution is what the sender of a record claims. It is never proof of
+//      access: naming a team in a record or in a filter gives nobody permission.
+//    - Permissions are checked again for each page.
+//
+// Attribution. The flow_* IDs are a snapshot that was taken when the run was
+// dispatched. They stay as they were when a board moves to another project. They
+// are Flow's IDs, not the ID of a Hive project or product, and a report never
+// derives one from them. What was not recorded stays unattributed; the hub does
+// not guess it.
+//
+// Providers. The hub replaces known aliases with the canonical provider before
+// it filters, groups and matches records, and answers only with canonical ones:
+//    claude          also "anthropic"
+//    agy
+//    openai-chatgpt
+// A provider that is not in this list is used as it is.
+//
+// An account is the pair of canonical provider and account name. Accounts with
+// the same name at two providers are two accounts and are never merged.
+//
+// Counting. A model response counts once per canonical provider, account and
+// response ID, and a finished turn once per turn ID, however often it was sent.
+// Both are counted on their own, never per row of a join. A response belongs to
+// the time it was used, a turn to its `finished_at`, so one turn and its
+// responses can be in different buckets, or only one of them in the window.
+
+/// UsageGroupBy is the dimension of the rows. The filter of the same name selects
+/// one value of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum UsageGroupBy {
+    /// Refused with 400.
+    Unspecified = 0,
+    FlowTeamId = 1,
+    FlowProjectId = 2,
+    /// The board.
+    FlowInstanceId = 3,
+    FlowWorkItemId = 4,
+    FlowWorkerRunId = 5,
+    AgentId = 6,
+    Runtime = 7,
+    Provider = 8,
+    /// The pair of provider and account.
+    Account = 9,
+    Model = 10,
+    /// Hours in UTC.
+    Hour = 11,
+    /// Days in UTC.
+    Day = 12,
+}
+impl UsageGroupBy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "USAGE_GROUP_BY_UNSPECIFIED",
+            Self::FlowTeamId => "USAGE_GROUP_BY_FLOW_TEAM_ID",
+            Self::FlowProjectId => "USAGE_GROUP_BY_FLOW_PROJECT_ID",
+            Self::FlowInstanceId => "USAGE_GROUP_BY_FLOW_INSTANCE_ID",
+            Self::FlowWorkItemId => "USAGE_GROUP_BY_FLOW_WORK_ITEM_ID",
+            Self::FlowWorkerRunId => "USAGE_GROUP_BY_FLOW_WORKER_RUN_ID",
+            Self::AgentId => "USAGE_GROUP_BY_AGENT_ID",
+            Self::Runtime => "USAGE_GROUP_BY_RUNTIME",
+            Self::Provider => "USAGE_GROUP_BY_PROVIDER",
+            Self::Account => "USAGE_GROUP_BY_ACCOUNT",
+            Self::Model => "USAGE_GROUP_BY_MODEL",
+            Self::Hour => "USAGE_GROUP_BY_HOUR",
+            Self::Day => "USAGE_GROUP_BY_DAY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "USAGE_GROUP_BY_UNSPECIFIED" => Some(Self::Unspecified),
+            "USAGE_GROUP_BY_FLOW_TEAM_ID" => Some(Self::FlowTeamId),
+            "USAGE_GROUP_BY_FLOW_PROJECT_ID" => Some(Self::FlowProjectId),
+            "USAGE_GROUP_BY_FLOW_INSTANCE_ID" => Some(Self::FlowInstanceId),
+            "USAGE_GROUP_BY_FLOW_WORK_ITEM_ID" => Some(Self::FlowWorkItemId),
+            "USAGE_GROUP_BY_FLOW_WORKER_RUN_ID" => Some(Self::FlowWorkerRunId),
+            "USAGE_GROUP_BY_AGENT_ID" => Some(Self::AgentId),
+            "USAGE_GROUP_BY_RUNTIME" => Some(Self::Runtime),
+            "USAGE_GROUP_BY_PROVIDER" => Some(Self::Provider),
+            "USAGE_GROUP_BY_ACCOUNT" => Some(Self::Account),
+            "USAGE_GROUP_BY_MODEL" => Some(Self::Model),
+            "USAGE_GROUP_BY_HOUR" => Some(Self::Hour),
+            "USAGE_GROUP_BY_DAY" => Some(Self::Day),
+            _ => None,
+        }
+    }
+}
+/// UsageFreshness says whether the usage data is up to date.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum UsageFreshness {
+    Unspecified = 0,
+    /// The hub cannot tell, for example because nothing was ever ingested.
+    Unknown = 1,
+    Fresh = 2,
+    /// The last ingest is too long ago: recent usage may be missing.
+    Stale = 3,
+}
+impl UsageFreshness {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "USAGE_FRESHNESS_UNSPECIFIED",
+            Self::Unknown => "USAGE_FRESHNESS_UNKNOWN",
+            Self::Fresh => "USAGE_FRESHNESS_FRESH",
+            Self::Stale => "USAGE_FRESHNESS_STALE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "USAGE_FRESHNESS_UNSPECIFIED" => Some(Self::Unspecified),
+            "USAGE_FRESHNESS_UNKNOWN" => Some(Self::Unknown),
+            "USAGE_FRESHNESS_FRESH" => Some(Self::Fresh),
+            "USAGE_FRESHNESS_STALE" => Some(Self::Stale),
+            _ => None,
+        }
+    }
+}
 include!("workfort.allot.v1.serde.rs");
 // @@protoc_insertion_point(module)
