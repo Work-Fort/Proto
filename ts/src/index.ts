@@ -72,6 +72,7 @@ export * from "./gen/workfort/combine/v1/app_state_runtime_pb.js";
 export * from "./gen/workfort/combine/v1/import_source_pb.js";
 export * from "./gen/workfort/combine/v1/repo_provisioning_pb.js";
 export * from "./gen/workfort/combine/v1/workflow_action_pb.js";
+export * from "./gen/workfort/combine/v1/build_receipt_pb.js";
 export * from "./gen/workfort/hive/v1/catalog_pb.js";
 export * from "./gen/workfort/hive/v1/refs_pb.js";
 export * from "./gen/workfort/hive/v1/agent_pb.js";

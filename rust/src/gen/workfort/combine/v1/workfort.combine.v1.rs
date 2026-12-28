@@ -884,6 +884,338 @@ pub struct FileLine {
     #[prost(bool, tag="3")]
     pub truncated: bool,
 }
+// Verified build receipts: which container image a build of a repository
+// published, from which commit, with which workflow. Combine writes a receipt
+// only after it has checked its own record of the build against Nexus, which ran
+// it, and Factory, which holds the image.
+//
+//    Route, below /api/v1/repos/{repo}
+//    POST /build-receipts/verify
+//         VerifyBuildReceiptRequest -> 201 BuildReceipt, or 200 if there was one
+//    GET  /build-receipts?commit_sha=&page_size=&page_token=
+//         -> ListBuildReceiptsResponse
+//    GET  /build-receipts/{receipt_id}
+//         -> BuildReceipt
+//
+// Bodies are snake_case ProtoJSON. {repo} is the repository's name, as in
+// repo.proto; Combine resolves it to the immutable repo_id, and everything here
+// belongs to that. A new repository with an old name has none of the old one's
+// builds or receipts.
+//
+// Access. Every route needs an authenticated caller, also for a public
+// repository, and two grants of that caller:
+//    - repo:read in Combine, on the repository. Without it the answer is 404
+//      REPOSITORY_NOT_FOUND, as for one that doesn't exist.
+//    - registry:read in Factory, on the image repository of the build or receipt.
+//      The Factory with the factory_id of the build or receipt decides that for the
+//      caller's own identity. That Combine itself may read the image never counts.
+// Verify also needs build_receipt:verify on the repository, or it is 403. That
+// permission includes neither of the others, and repo:read doesn't include it.
+//
+// namespace_id and image_repo_id are only unique within one Factory, and another
+// Factory may use the same ones. So every check in Factory is about (factory_id,
+// namespace_id, image_repo_id), on every route and for replays. A grant, a
+// revocation or a deletion in one Factory says nothing about another: a grant in
+// Factory A never shows a receipt of Factory B. A factory_id that isn't in Combine's
+// configuration, or no longer, confirms nothing, and no other Factory is asked
+// instead.
+//
+// Both grants are checked for every answer with a receipt: when one is created,
+// found or listed, and when an earlier answer is given again. What that Factory
+// doesn't confirm is no access:
+//    - Verify answers 404 BUILD_NOT_FOUND, as for a build that doesn't exist. It
+//      does so before it looks at any evidence, and records nothing.
+//    - GET of one receipt answers 404 RECEIPT_NOT_FOUND, as for one that doesn't
+//      exist or is another repository's.
+//    - The list leaves the receipt out. A caller who may see none gets 200 with an
+//      empty list.
+// If the check itself can't be made, because a configured Factory can't be asked,
+// the answer is 503 AUTHORIZATION_UNAVAILABLE and has no receipt: never an earlier
+// decision, and never a list with a part missing. It is the same whether or not the
+// build or receipt exists or there is anything to list, so that a failure gives
+// nothing away either.
+//
+// Verifying. The request says only where to look. Commit, image, digest, builder
+// and the addresses of Nexus and Factory are never taken from a caller. A receipt
+// is written only if all of this holds:
+//    1. Combine has a dispatch record of this repo_id for build_job_id and
+//       output_key. Combine wrote it when it started the build and never changes
+//       what it says: the Nexus authority that the build was given to, the commit,
+//       the workflow and its revision, the authorized builder, and the intended
+//       factory_id, namespace_id and image_repo_id. The requested attempt is one
+//       that this record authorizes. A retry with a job ID of its own needs its own
+//       record.
+//       The Nexus authority is the stable identity of one trusted Nexus in
+//       Combine's configuration, which that Nexus proves on each connection. It is
+//       neither an address nor "the default", is never given to another Nexus, and
+//       no caller can choose or see it. Job IDs are only unique within one. There
+//       is one record for (repo_id, build_job_id, output_key): if another Nexus
+//       gives a job an ID that is already taken here, the first record stays, and
+//       the other build gets neither a record nor a receipt.
+//    2. The Nexus of that record, and no other, says about the job (GET
+//       /v1/jobs/{build_job_id}). If its authority is missing in the record or no
+//       longer in the configuration, that is EVIDENCE_MISSING, and Combine asks no
+//       other Nexus. If the one that answers proves another identity, that is
+//       EVIDENCE_MISMATCH, and nothing it says is read. Both have the `field`
+//       "nexus_authority". A new default Nexus with the same job ID didn't run this
+//       build.
+//         - id is build_job_id. Another is EVIDENCE_MISMATCH with "job.id".
+//         - attempt is the requested one. Nexus describes only the current attempt,
+//           and its evidence never counts for another.
+//         - state is "done".
+//         - resolved_source_commit is the full commit ID of the record.
+//         - sink_receipt.type is "oci-image" and sink_receipt.oci_image is set.
+//         - oci_image.registry_id is the factory_id of the record; namespace_id,
+//           image_repo_id and output_key are those of the record too.
+//         - oci_image.media_type is set, sink_receipt.digest is 64 lowercase hex
+//           digits, and oci_image.manifest_digest is "sha256:" and those digits.
+//       The job's `owner` is what a submitter wrote and proves nothing: the builder
+//       comes from the record.
+//    3. The Factory in Combine's configuration with that factory_id has the image
+//       (GET /api/v1/repositories/{image_repo_id}/images/{digest}) with the same
+//       factory_id, namespace_id, image_repo_id, digest and media_type. Combine
+//       never connects to an origin from a request, job or image.
+// Without all of it there is no receipt and no partial one. Labels, annotations
+// and import sources of an image are claims of whoever pushed it: they never make
+// a receipt or fill a gap in one. An image that Combine has no record for, such as
+// an imported one, has no receipt, and needs none.
+//
+// One receipt for each output. There is at most one receipt for (repo_id,
+// build_job_id, attempt, output_key), also when calls run at the same time, and
+// it never changes.
+//    - An idempotency_key counts per caller and repo_id. The same key with the same
+//      request gives the original answer with its original status, after the access
+//      check above; the evidence isn't read again. The same key with another
+//      request is 409 IDEMPOTENCY_CONFLICT. A refused or failed call doesn't use
+//      up its key.
+//    - Another key for the same output verifies again. The same digest and media
+//      type give the receipt that is there, with 200. Another digest or media type
+//      is 409 OUTPUT_CONFLICT. If the evidence is no longer there, the call is
+//      refused like a first one. The receipt stays as it was in each case.
+//
+// What a receipt means. It is history: at verified_at all of the above held. It
+// doesn't say that the image is reproducible or safe, or that it is still there.
+// It doesn't pin the image, keep it from garbage collection or let anybody pull
+// it, and Factory never asks Combine about one. Whether the image is available
+// now, only the Factory with that factory_id says: read it there by image_repo_id
+// and digest, with an access of your own.
+//
+// A receipt outlives its image. Its IDs are never looked up by name and never
+// moved to a new image repository that got an old name. Access stays bound to the
+// IDs as well: once the image repository is deleted in its Factory, so are the
+// grants on it, and only a caller whose registry:read on the namespace or the whole
+// of that Factory is confirmed still sees the receipt. It also outlives a change of
+// Combine's Nexus: it stays readable, and nothing is verified again elsewhere.
+//
+// Errors. A refused or failed call has a BuildReceiptError as its body.
+// BuildReceiptErrorCode has the HTTP status of each code. Combine checks in the
+// order identity, repo:read, build_receipt:verify, request fields, access in
+// Factory, idempotency_key, evidence.
+//
+// Paging. page_size is 1 to 200; missing or 0 means 50 and a larger one means
+// 200. page_token is the next_page_token of the previous page, bound to the
+// caller, the repo_id and commit_sha; any other is 400. It gives no access: every
+// page is authorized again, with the grants of that moment. Receipts are filtered
+// before they are divided into pages, so neither a short page nor next_page_token
+// hints at hidden ones.
+
+/// VerifyBuildReceiptRequest names one output of one execution of a build. It has
+/// no field for a commit, digest, image or address: Combine finds those itself.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerifyBuildReceiptRequest {
+    /// Required, at most 128 characters.
+    #[prost(string, tag="1")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    /// Required: ID of the Nexus job, as in the dispatch record.
+    #[prost(string, tag="2")]
+    pub build_job_id: ::prost::alloc::string::String,
+    /// Required, 1 or more: the attempt of that job (JSON number).
+    #[prost(int32, tag="3")]
+    pub attempt: i32,
+    /// Required: name of the job output that held the image.
+    #[prost(string, tag="4")]
+    pub output_key: ::prost::alloc::string::String,
+}
+/// BuildReceipt is one verified build output. It has no names, tags or pull
+/// references: get those from Factory by ID.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BuildReceipt {
+    /// Opaque, assigned by Combine and never used again.
+    #[prost(string, tag="1")]
+    pub receipt_id: ::prost::alloc::string::String,
+    /// Repo.id of the repository that was built.
+    #[prost(string, tag="2")]
+    pub repo_id: ::prost::alloc::string::String,
+    /// Commit that was built: the full ID in lowercase hex, 40 digits, or 64 in a
+    /// SHA-256 repository.
+    #[prost(string, tag="3")]
+    pub commit_sha: ::prost::alloc::string::String,
+    /// The Nexus job, and the attempt of it (JSON number), that published the image.
+    #[prost(string, tag="4")]
+    pub build_job_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="5")]
+    pub attempt: i32,
+    /// Name of the job output that held the image.
+    #[prost(string, tag="6")]
+    pub output_key: ::prost::alloc::string::String,
+    /// The workflow that was dispatched, such as its path in the repository. For
+    /// display: what it contained is fixed by workflow_revision.
+    #[prost(string, tag="7")]
+    pub workflow_ref: ::prost::alloc::string::String,
+    /// Immutable revision of the workflow, such as the full ID of the commit it was
+    /// read from. Never a branch or tag.
+    #[prost(string, tag="8")]
+    pub workflow_revision: ::prost::alloc::string::String,
+    /// The authenticated identity that Combine authorized to build, from the
+    /// dispatch record. Never the job's `owner`.
+    #[prost(string, tag="9")]
+    pub builder_identity: ::prost::alloc::string::String,
+    /// Stable IDs in Factory. Together with digest they identify the image, also
+    /// after a rename.
+    #[prost(string, tag="10")]
+    pub factory_id: ::prost::alloc::string::String,
+    #[prost(string, tag="11")]
+    pub namespace_id: ::prost::alloc::string::String,
+    #[prost(string, tag="12")]
+    pub image_repo_id: ::prost::alloc::string::String,
+    /// Digest of the published manifest or index: "sha256:" and 64 lowercase hex
+    /// digits.
+    #[prost(string, tag="13")]
+    pub digest: ::prost::alloc::string::String,
+    /// Its media type, such as "application/vnd.oci.image.index.v1+json".
+    #[prost(string, tag="14")]
+    pub media_type: ::prost::alloc::string::String,
+    /// When Combine verified it and wrote the receipt.
+    #[prost(message, optional, tag="15")]
+    pub verified_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListBuildReceiptsResponse is one page of the repository's receipts that the
+/// caller may see, the last verified first and then by receipt_id. With commit_sha,
+/// a full commit ID in lowercase hex, only those of that commit; anything else in
+/// it, such as a short ID, is 400.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBuildReceiptsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub receipts: ::prost::alloc::vec::Vec<BuildReceipt>,
+    /// Empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// BuildReceiptError is the body of a refused or failed call.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BuildReceiptError {
+    #[prost(enumeration="BuildReceiptErrorCode", tag="1")]
+    pub code: i32,
+    /// Plain-language explanation; the text may change. Never carries secrets,
+    /// digests or IDs from the evidence, and for a 404 never tells "doesn't exist"
+    /// from "not yours".
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
+    /// With INVALID_ARGUMENT: the request field or query parameter, such as
+    /// "attempt". With EVIDENCE_MISSING and EVIDENCE_MISMATCH: the part of the
+    /// evidence, such as "nexus_authority", "job.id", "resolved_source_commit" or
+    /// "sink_receipt.oci_image"; an open string, and never its value.
+    #[prost(string, tag="3")]
+    pub field: ::prost::alloc::string::String,
+}
+/// BuildReceiptErrorCode says why a call was refused. Treat a code you don't know
+/// by its HTTP status.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BuildReceiptErrorCode {
+    Unspecified = 0,
+    /// 400: a value is missing or breaks a rule; `field` names it.
+    InvalidArgument = 1,
+    /// 401: no valid identity.
+    Unauthenticated = 2,
+    /// 403: the caller may read the repository, but lacks build_receipt:verify.
+    PermissionDenied = 3,
+    /// 404: no such repository, or the caller may not read it.
+    RepositoryNotFound = 4,
+    /// 404: this repository has no dispatch record for build_job_id and output_key,
+    /// or the caller may not read its image repository in Factory. That another
+    /// repository has one is not said.
+    BuildNotFound = 5,
+    /// 404: this repository has no such receipt, or the caller may not read its image
+    /// repository in Factory.
+    ReceiptNotFound = 6,
+    /// 409: the idempotency_key was used for another request.
+    IdempotencyConflict = 7,
+    /// 409: there is a receipt for this output with another digest or media type. It
+    /// stays as it is.
+    OutputConflict = 8,
+    /// 409: the dispatch record doesn't authorize this attempt, or it isn't the
+    /// current one in Nexus.
+    AttemptMismatch = 9,
+    /// 409: the job's state isn't "done". Trying again only helps while it still
+    /// runs or waits.
+    BuildNotDone = 10,
+    /// 422: Nexus doesn't have the job or a part of the evidence, or the Nexus that
+    /// the build was given to is no longer configured; `field` names it.
+    EvidenceMissing = 11,
+    /// 422: a part of the evidence is malformed, differs from the dispatch record or
+    /// from another part, or is from another Nexus or job; `field` names it.
+    EvidenceMismatch = 12,
+    /// 422: Factory doesn't have this digest in that image repository, or no longer.
+    ImageNotFound = 13,
+    /// 500: a fault in Combine.
+    Internal = 14,
+    /// 503: the caller's access couldn't be checked. Try again later.
+    AuthorizationUnavailable = 15,
+    /// 503: Nexus or Factory couldn't be asked for the evidence, so nothing was
+    /// decided. Try again later, with the same idempotency_key.
+    EvidenceUnavailable = 16,
+}
+impl BuildReceiptErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "BUILD_RECEIPT_ERROR_CODE_UNSPECIFIED",
+            Self::InvalidArgument => "BUILD_RECEIPT_ERROR_CODE_INVALID_ARGUMENT",
+            Self::Unauthenticated => "BUILD_RECEIPT_ERROR_CODE_UNAUTHENTICATED",
+            Self::PermissionDenied => "BUILD_RECEIPT_ERROR_CODE_PERMISSION_DENIED",
+            Self::RepositoryNotFound => "BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND",
+            Self::BuildNotFound => "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            Self::ReceiptNotFound => "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            Self::IdempotencyConflict => "BUILD_RECEIPT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+            Self::OutputConflict => "BUILD_RECEIPT_ERROR_CODE_OUTPUT_CONFLICT",
+            Self::AttemptMismatch => "BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH",
+            Self::BuildNotDone => "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE",
+            Self::EvidenceMissing => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            Self::EvidenceMismatch => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            Self::ImageNotFound => "BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND",
+            Self::Internal => "BUILD_RECEIPT_ERROR_CODE_INTERNAL",
+            Self::AuthorizationUnavailable => "BUILD_RECEIPT_ERROR_CODE_AUTHORIZATION_UNAVAILABLE",
+            Self::EvidenceUnavailable => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BUILD_RECEIPT_ERROR_CODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "BUILD_RECEIPT_ERROR_CODE_INVALID_ARGUMENT" => Some(Self::InvalidArgument),
+            "BUILD_RECEIPT_ERROR_CODE_UNAUTHENTICATED" => Some(Self::Unauthenticated),
+            "BUILD_RECEIPT_ERROR_CODE_PERMISSION_DENIED" => Some(Self::PermissionDenied),
+            "BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND" => Some(Self::RepositoryNotFound),
+            "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND" => Some(Self::BuildNotFound),
+            "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND" => Some(Self::ReceiptNotFound),
+            "BUILD_RECEIPT_ERROR_CODE_IDEMPOTENCY_CONFLICT" => Some(Self::IdempotencyConflict),
+            "BUILD_RECEIPT_ERROR_CODE_OUTPUT_CONFLICT" => Some(Self::OutputConflict),
+            "BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH" => Some(Self::AttemptMismatch),
+            "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE" => Some(Self::BuildNotDone),
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING" => Some(Self::EvidenceMissing),
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH" => Some(Self::EvidenceMismatch),
+            "BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND" => Some(Self::ImageNotFound),
+            "BUILD_RECEIPT_ERROR_CODE_INTERNAL" => Some(Self::Internal),
+            "BUILD_RECEIPT_ERROR_CODE_AUTHORIZATION_UNAVAILABLE" => Some(Self::AuthorizationUnavailable),
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE" => Some(Self::EvidenceUnavailable),
+            _ => None,
+        }
+    }
+}
 // Runs of the upstream forge's CI (source: Combine
 // internal/infra/httpapi/api_forge_ci.go). Checks and job logs are in
 // repo_api.proto.
