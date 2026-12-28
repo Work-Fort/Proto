@@ -1,0 +1,482 @@
+syntax = "proto3";
+
+package workfort.issuer.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/issuer/v1;issuerv1";
+
+// Certificate renewal with hardware keys. An issuer prepares the certificates
+// that it wants renewed, an operator signs each one with a hardware key in a
+// native client, and the issuer checks and installs the result.
+//
+// This is a contract for whoever runs an issuer, not a service of its own. It
+// never signs arbitrary bytes and carries no private key, PIN or credential.
+// Bodies are snake_case ProtoJSON; `bytes` are standard base64 and hold DER.
+//
+// REST, below the issuer's API root:
+//
+//   POST /v1/certificate-renewals
+//          PrepareCertificateRenewalRequest
+//            -> PrepareCertificateRenewalResponse (201; 200 for a replay)
+//   POST /v1/certificate-renewals/{operation_id}/complete
+//          CompleteCertificateRenewalRequest
+//            -> CompleteCertificateRenewalResponse
+//   POST /v1/certificate-renewals/{operation_id}/retry-install
+//          RetryCertificateRenewalInstallRequest
+//            -> RetryCertificateRenewalInstallResponse
+//   GET  /v1/certificate-renewals/{operation_id}
+//          GetCertificateRenewalStatusRequest (path only, no body)
+//            -> GetCertificateRenewalStatusResponse
+//
+// An operation_id in a body must be the one in the path.
+//
+// Who may call
+// ------------
+// The issuer takes the operator from verified authentication, as the pair of
+// identity issuer and subject, and never from a field of a request. The operator
+// is always a person who signed in: agents, services, delegated credentials and
+// browser sessions are refused.
+//
+// Every call needs a grant that is current at that moment, also GetStatus and an
+// identical replay. A grant names the operator, the issuer, the profiles and the
+// action. It must cover every profile of the operation. The actions are separate
+// and none includes another:
+//
+//   prepare         Prepare
+//   complete        Complete
+//   retry_install   RetryInstall
+//   read            GetStatus
+//
+// Complete, RetryInstall and GetStatus are for the operator who prepared the
+// operation only. To anyone else the operation doesn't exist: they get the same
+// OPERATION_NOT_FOUND as for an ID that was never issued. An operation_id is no
+// credential. Taking a grant away after Prepare blocks every later call. If the
+// issuer can't check identity or grants, it refuses the call.
+//
+// Generations
+// -----------
+// An issuer has one counter for renewals. Every renewal takes the next value,
+// by whatever path it is made, command-line tools included, and only the renewal
+// with the highest one may install anything. The issuer checks this in the same
+// critical section as each write, not only when a call arrives.
+//
+// One operation at a time is unfinished (PENDING, STAGED or PARTIAL_INSTALL).
+// Prepare doesn't replace it by accident: see supersede_generation. Once a newer
+// generation exists, an unfinished older operation is CLOSED with SUPERSEDED,
+// and never writes again. A COMPLETED one stays COMPLETED.
+//
+// Order of events
+// ---------------
+//   1. Prepare. The issuer builds the CSR and the TBSCertificate of every
+//      profile and stores them as an immutable operation.
+//   2. The client checks every entry against its own pins (see "Pins"), shows it
+//      to the operator, and has the hardware key sign tbs_der. It stores each
+//      certificate durably, bound to operation_id, generation and entry_digest,
+//      before it starts on the next entry.
+//   3. Complete, with all certificates at once. The issuer checks all of them,
+//      and only then stages all of them durably, in one atomic step. If one
+//      fails, none is staged.
+//   4. The issuer installs the staged certificates one by one and observes what
+//      is really served.
+//   5. GetStatus, until the state is final. RetryInstall, if the install stopped.
+//
+// Pins
+// ----
+// Nothing in a response is a trust anchor. The client has the profiles and the
+// expected signing keys from a source of its own, and before each touch it
+// checks that expected_key is the key it has pinned for the profile, that
+// tbs_der is canonical DER and within the pinned profile, that csr_der is validly
+// signed and has the subject and public key of tbs_der, and that entry_digest is
+// right. An entry with a profile or key that isn't pinned is never signed.
+//
+// Consent and recovery
+// --------------------
+// expires_at ends the consent to sign, and nothing else. Complete must have
+// staged the certificates before it, by the issuer's clock. A PENDING operation
+// that reaches it is CLOSED with EXPIRED.
+//
+// Staging is the cutoff. From then on the install is authorized and expires_at
+// no longer matters: RetryInstall works until the operation is COMPLETED or
+// CLOSED. It never extends the consent, because it uses only the certificates
+// that are staged. No call replaces a staged certificate, and none makes the
+// issuer ask for a second signature.
+//
+// Installing
+// ----------
+// Before every write, on Complete, on RetryInstall and after a restart, the
+// issuer checks again that:
+//
+//   - the operation still has the issuer's highest generation;
+//   - the staged certificate still has its recorded fingerprint, is within its
+//     validity, and matches the issuer's current pins;
+//   - the installed object still has expected_prior_version, or already is
+//     exactly the staged certificate. The second case is a write whose answer was
+//     lost: it counts as uploaded and isn't written again.
+//
+// If a check fails or can't be made, it doesn't write. RetryInstall makes the
+// checks for every entry that isn't uploaded before its first write. A certificate that is
+// still served isn't removed before COMPLETED. That the old and the new one
+// overlap in time doesn't prove that either is served.
+//
+// States
+// ------
+//   from              to               by
+//   PENDING           STAGED           Complete
+//   PENDING           CLOSED           expires_at, a newer generation, an abort
+//   STAGED            PARTIAL_INSTALL  the first certificate that is uploaded
+//   PARTIAL_INSTALL   COMPLETED        every certificate is observed as active
+//   STAGED,           CLOSED           a newer generation, an abort
+//   PARTIAL_INSTALL
+//
+// COMPLETED and CLOSED are final. An abort is a decision of whoever runs the
+// issuer; this contract has no call for it. CLOSED undoes nothing: the entries
+// still say what was installed.
+//
+// Lost answers
+// ------------
+// The issuer knows only what it received. PENDING says that it has no validated
+// certificates. It never says that nothing was signed: a client that started a
+// signature and has no durable result shows the outcome as unknown and leaves it
+// to the operator. It never signs again by itself.
+//
+//   - Prepare: send it again with the same idempotency_key.
+//   - Complete: send the same certificates again, or read the status. A replay
+//     that is identical byte for byte gets the current status, also after
+//     expires_at. It never starts or resumes an install. Signing again can give
+//     other bytes, and that is no replay.
+//   - RetryInstall: send it again. On a COMPLETED operation it writes nothing.
+//
+// Refusals
+// --------
+// Checks run in this order: authentication, shape of the request, operator,
+// grant, generation, CLOSED, identical replay, state, time, content. A refused
+// call changes nothing, except that an operation found to be expired or
+// superseded is closed. A request with a field that the issuer doesn't know is
+// refused with INVALID_REQUEST, in JSON and in the binary format, unlike most
+// WorkFort APIs: so a certificate sent to RetryInstall is refused, not ignored.
+//
+// The body is a CertificateRenewalError, except for 401, which has a
+// workfort.common.v1.Problem:
+//
+//   code                    HTTP  meaning
+//   INVALID_REQUEST         400   a missing, malformed or unknown field
+//   PERMISSION_DENIED       403   no current grant for the issuer, all profiles
+//                                 and the action
+//   OPERATION_NOT_FOUND     404   no such operation of this operator
+//   IDEMPOTENCY_CONFLICT    409   the idempotency_key was used for another body
+//   OPERATION_IN_PROGRESS   409   another operation is unfinished, and
+//                                 supersede_generation doesn't name it
+//   GENERATION_MISMATCH     409   not the generation of the operation
+//   SUPERSEDED              409   the issuer has a newer generation
+//   EXPIRED                 409   expires_at passed before the certificates were
+//                                 staged
+//   ABORTED                 409   the operation was aborted
+//   NOT_STAGED              409   RetryInstall without staged certificates
+//   RESULT_CONFLICT         409   other certificates are staged already
+//   PIN_CHANGED             409   the profile or key no longer matches the
+//                                 issuer's current pins
+//   PRIOR_VERSION_CHANGED   409   something else was installed since Prepare
+//   ENTRY_SET_MISMATCH      422   not every entry exactly once: one is missing,
+//                                 there twice or unknown
+//   ENTRY_DIGEST_MISMATCH   422   not the digest of the entry
+//   CERTIFICATE_INVALID     422   not DER, not exactly tbs_der, not signed by
+//                                 expected_key, or outside its validity
+//   UNAVAILABLE             503   a check or the staging can't be done now
+//
+// Entry digest
+// ------------
+// CertificateRenewalEntry.entry_digest is "v1:sha256:" and the lowercase hex
+// SHA-256 of the canonical form of the entry. The canonical form is a sequence
+// of fields. Each field is written as
+//
+//     <n>:<bytes>\n
+//
+// where <bytes> is the value, <n> its length in bytes and \n one line feed
+// (0x0A), also after the last field. Strings are UTF-8, exactly as given. DER is
+// raw, not base64, so the canonical form isn't text. Numbers, <n> included, are
+// ASCII decimal without sign or leading zeros. An empty value is "0:\n". The
+// fields are, in order:
+//
+//    1. the literal "workfort.issuer.certificate-renewal-entry.v1"
+//    2. operation_id
+//    3. issuer
+//    4. generation
+//    5. operator.identity_issuer
+//    6. operator.subject
+//    7. issued_at, in whole seconds since 1970-01-01T00:00:00Z
+//    8. expires_at, likewise
+//    9. entry_id
+//   10. profile
+//   11. expected_key.key_id
+//   12. expected_key.public_key_fingerprint
+//   13. csr_der
+//   14. tbs_der
+//   15. expected_prior_version
+//
+// So an entry can't be moved to another operation. A field that is added later
+// isn't covered by "v1" and needs a new version. A reader refuses a version that
+// it doesn't know. contract-tests/certificate_renewals.json has fixed examples in
+// "entry_digests". The digest binds; it authenticates nobody.
+//
+// Fingerprints are "sha256:" and the lowercase hex SHA-256 of the complete DER:
+// of the certificate, or of the SubjectPublicKeyInfo for a public key. Serial
+// numbers and dates never identify a certificate here.
+service CertificateRenewalService {
+  // Prepare.
+  rpc PrepareCertificateRenewal(PrepareCertificateRenewalRequest) returns (PrepareCertificateRenewalResponse);
+  // Complete.
+  rpc CompleteCertificateRenewal(CompleteCertificateRenewalRequest) returns (CompleteCertificateRenewalResponse);
+  // RetryInstall.
+  rpc RetryCertificateRenewalInstall(RetryCertificateRenewalInstallRequest) returns (RetryCertificateRenewalInstallResponse);
+  // GetStatus. Changes nothing, except that an operation found to be expired or
+  // superseded is closed.
+  rpc GetCertificateRenewalStatus(GetCertificateRenewalStatusRequest) returns (GetCertificateRenewalStatusResponse);
+}
+
+// CertificateRenewalState is what the issuer knows about an operation. See
+// "States" at the top of this file.
+enum CertificateRenewalState {
+  // Unknown, also a state that is newer than the reader. Never final and never
+  // a reason to sign.
+  CERTIFICATE_RENEWAL_STATE_UNSPECIFIED = 0;
+  // The issuer has no validated certificates. Whether something was signed isn't
+  // known here.
+  CERTIFICATE_RENEWAL_STATE_PENDING = 1;
+  // All certificates are validated and durably staged. None is known to be
+  // uploaded.
+  CERTIFICATE_RENEWAL_STATE_STAGED = 2;
+  // At least one certificate is uploaded, and not every one is observed as
+  // active.
+  CERTIFICATE_RENEWAL_STATE_PARTIAL_INSTALL = 3;
+  // Every entry is observed as active with exactly the staged certificate.
+  CERTIFICATE_RENEWAL_STATE_COMPLETED = 4;
+  // Ended without completing; see close_reason.
+  CERTIFICATE_RENEWAL_STATE_CLOSED = 5;
+}
+
+// CertificateRenewalCloseReason says why an operation is CLOSED.
+enum CertificateRenewalCloseReason {
+  // Not closed, or a reason that is newer than the reader.
+  CERTIFICATE_RENEWAL_CLOSE_REASON_UNSPECIFIED = 0;
+  // expires_at passed before the certificates were staged.
+  CERTIFICATE_RENEWAL_CLOSE_REASON_EXPIRED = 1;
+  // The issuer has a newer generation.
+  CERTIFICATE_RENEWAL_CLOSE_REASON_SUPERSEDED = 2;
+  // Whoever runs the issuer stopped it.
+  CERTIFICATE_RENEWAL_CLOSE_REASON_ABORTED = 3;
+}
+
+// CertificateRenewalErrorCode says why a call was refused, or why an entry isn't
+// installed. A reader treats a code that it doesn't know as a failure without a
+// known reason. See "Refusals" at the top of this file.
+enum CertificateRenewalErrorCode {
+  CERTIFICATE_RENEWAL_ERROR_CODE_UNSPECIFIED = 0;
+  CERTIFICATE_RENEWAL_ERROR_CODE_INVALID_REQUEST = 1;
+  CERTIFICATE_RENEWAL_ERROR_CODE_PERMISSION_DENIED = 2;
+  CERTIFICATE_RENEWAL_ERROR_CODE_OPERATION_NOT_FOUND = 3;
+  CERTIFICATE_RENEWAL_ERROR_CODE_IDEMPOTENCY_CONFLICT = 4;
+  CERTIFICATE_RENEWAL_ERROR_CODE_OPERATION_IN_PROGRESS = 5;
+  CERTIFICATE_RENEWAL_ERROR_CODE_GENERATION_MISMATCH = 6;
+  CERTIFICATE_RENEWAL_ERROR_CODE_SUPERSEDED = 7;
+  CERTIFICATE_RENEWAL_ERROR_CODE_EXPIRED = 8;
+  CERTIFICATE_RENEWAL_ERROR_CODE_ABORTED = 9;
+  CERTIFICATE_RENEWAL_ERROR_CODE_NOT_STAGED = 10;
+  CERTIFICATE_RENEWAL_ERROR_CODE_RESULT_CONFLICT = 11;
+  CERTIFICATE_RENEWAL_ERROR_CODE_PIN_CHANGED = 12;
+  CERTIFICATE_RENEWAL_ERROR_CODE_PRIOR_VERSION_CHANGED = 13;
+  CERTIFICATE_RENEWAL_ERROR_CODE_ENTRY_SET_MISMATCH = 14;
+  CERTIFICATE_RENEWAL_ERROR_CODE_ENTRY_DIGEST_MISMATCH = 15;
+  CERTIFICATE_RENEWAL_ERROR_CODE_CERTIFICATE_INVALID = 16;
+  CERTIFICATE_RENEWAL_ERROR_CODE_UNAVAILABLE = 17;
+  // Only in install_error: the upload failed, and it is certain that nothing was
+  // written.
+  CERTIFICATE_RENEWAL_ERROR_CODE_UPLOAD_FAILED = 18;
+  // Only in install_error: nobody can tell whether the upload was written.
+  // RetryInstall reads the installed object first.
+  CERTIFICATE_RENEWAL_ERROR_CODE_UPLOAD_OUTCOME_UNKNOWN = 19;
+  // Only in install_error: uploaded, but not observed as active everywhere.
+  CERTIFICATE_RENEWAL_ERROR_CODE_ACTIVATION_NOT_OBSERVED = 20;
+}
+
+// CertificateRenewalOperator is the person who prepared the operation, from
+// verified authentication. Compared exactly, and always as a pair.
+message CertificateRenewalOperator {
+  // Who vouches for the identity. Not the issuer of the certificates.
+  string identity_issuer = 1;
+  // Stable subject at that identity issuer. Never a user name or email address.
+  string subject = 2;
+}
+
+// CertificateRenewalKey identifies the hardware key that has to sign an entry.
+// The client compares it with its own pin and never learns a pin from it.
+message CertificateRenewalKey {
+  // Name of the key in the pins of both sides.
+  string key_id = 1;
+  // Fingerprint of the key's SubjectPublicKeyInfo.
+  string public_key_fingerprint = 2;
+}
+
+// CertificateRenewalEntry is one certificate to sign. Immutable.
+message CertificateRenewalEntry {
+  // Unique in the operation.
+  string entry_id = 1;
+  // Versioned digest. See "Entry digest" at the top of this file.
+  string entry_digest = 2;
+  // Name of the certificate profile in the pins of both sides. Unique in the
+  // operation.
+  string profile = 3;
+  CertificateRenewalKey expected_key = 4;
+  // PKCS#10 certification request, signed by the key that gets the certificate.
+  bytes csr_der = 5;
+  // Canonical DER of the TBSCertificate: exactly what is signed.
+  bytes tbs_der = 6;
+  // Opaque version of the object that is installed for the profile now, and that
+  // the new certificate replaces. Empty: nothing is installed.
+  string expected_prior_version = 7;
+}
+
+// CertificateRenewalOperation is what Prepare created. Immutable. It is the same
+// in every answer, so that a client can check it again before it goes on.
+message CertificateRenewalOperation {
+  // Opaque, chosen by the issuer, never reused: [A-Za-z0-9_-]+.
+  string operation_id = 1;
+  // Name of the certificate issuer.
+  string issuer = 2;
+  // At least 1. See "Generations" at the top of this file. A JSON string in
+  // ProtoJSON.
+  int64 generation = 3;
+  CertificateRenewalOperator operator = 4;
+  // Whole seconds, by the issuer's clock.
+  google.protobuf.Timestamp issued_at = 5;
+  // End of the consent to sign. Whole seconds, by the issuer's clock. See
+  // "Consent and recovery" at the top of this file.
+  google.protobuf.Timestamp expires_at = 6;
+  // One for each requested profile, in the order to sign them in.
+  repeated CertificateRenewalEntry entries = 7;
+}
+
+// CertificateRenewalEntryStatus is what the issuer has established for one entry.
+// A flag that is false or absent says "not established", never "didn't happen".
+message CertificateRenewalEntryStatus {
+  string entry_id = 1;
+  // As in CertificateRenewalEntry.
+  string entry_digest = 2;
+  // The issuer received the certificate and validated it. Not whether a hardware
+  // key was touched.
+  bool signed = 3;
+  // The validated certificate is stored durably. Set for all entries at once.
+  bool staged = 4;
+  // The installed object is exactly the staged certificate.
+  bool uploaded = 5;
+  // Everything that serves the profile was observed to serve exactly the staged
+  // certificate: observed_certificate_fingerprints has
+  // staged_certificate_fingerprint and nothing else.
+  bool activated = 6;
+  // Fingerprint of the staged certificate. Empty until it is staged.
+  string staged_certificate_fingerprint = 7;
+  // Fingerprints of the certificates that were last observed as served for the
+  // profile: distinct and sorted. More than one while some places still serve
+  // another certificate. Empty: nothing was observed.
+  repeated string observed_certificate_fingerprints = 8;
+  // When that was observed. Unset: never.
+  google.protobuf.Timestamp observed_at = 9;
+  // Opaque version of the installed object after the upload. Empty until
+  // uploaded.
+  string installed_version = 10;
+  // Why the last attempt to install the entry stopped. UNSPECIFIED: it didn't.
+  CertificateRenewalErrorCode install_error = 11;
+}
+
+// CertificateRenewalStatus is an operation, as the issuer has it now.
+message CertificateRenewalStatus {
+  CertificateRenewalOperation operation = 1;
+  CertificateRenewalState state = 2;
+  // Set with CLOSED only.
+  CertificateRenewalCloseReason close_reason = 3;
+  // One for each entry of the operation, in the same order.
+  repeated CertificateRenewalEntryStatus entries = 4;
+  // When the issuer staged the validated certificates: its receipt. Unset: it has
+  // none.
+  google.protobuf.Timestamp staged_at = 5;
+  // Set with COMPLETED only.
+  google.protobuf.Timestamp completed_at = 6;
+  // Time of the last change.
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message PrepareCertificateRenewalRequest {
+  // Name of the certificate issuer.
+  string issuer = 1;
+  // Profiles to renew: at least one, none twice.
+  repeated string profiles = 2;
+  // Chosen by the client, new for every renewal that the operator starts. The
+  // same operator, key and body get the same operation again, whatever its state.
+  string idempotency_key = 3;
+  // Generation of the unfinished operation that this one replaces, as in
+  // CertificateRenewalError.current_generation. 0: replace none; then Prepare is
+  // refused with OPERATION_IN_PROGRESS while there is one. A JSON string in
+  // ProtoJSON.
+  int64 supersede_generation = 4;
+}
+
+message PrepareCertificateRenewalResponse {
+  CertificateRenewalStatus status = 1;
+}
+
+// SignedCertificateRenewalEntry is the signed certificate of one entry.
+message SignedCertificateRenewalEntry {
+  string entry_id = 1;
+  // As in CertificateRenewalEntry.
+  string entry_digest = 2;
+  // The complete X.509 certificate, without a chain. Its TBSCertificate is
+  // tbs_der, byte for byte.
+  bytes certificate_der = 3;
+}
+
+message CompleteCertificateRenewalRequest {
+  string operation_id = 1;
+  // As in CertificateRenewalOperation. A JSON string in ProtoJSON.
+  int64 generation = 2;
+  // Every entry of the operation exactly once, in any order.
+  repeated SignedCertificateRenewalEntry entries = 3;
+}
+
+// CompleteCertificateRenewalResponse has the state after staging, or a later one.
+// The install can still be running.
+message CompleteCertificateRenewalResponse {
+  CertificateRenewalStatus status = 1;
+}
+
+// RetryCertificateRenewalInstallRequest names what is staged. It has no field for
+// a certificate, and never gets one.
+message RetryCertificateRenewalInstallRequest {
+  string operation_id = 1;
+  // As in CertificateRenewalOperation. A JSON string in ProtoJSON.
+  int64 generation = 2;
+}
+
+// RetryCertificateRenewalInstallResponse has the state after the attempt started,
+// or a later one.
+message RetryCertificateRenewalInstallResponse {
+  CertificateRenewalStatus status = 1;
+}
+
+message GetCertificateRenewalStatusRequest {
+  string operation_id = 1;
+}
+
+message GetCertificateRenewalStatusResponse {
+  CertificateRenewalStatus status = 1;
+}
+
+// CertificateRenewalError is the body of a refusal.
+message CertificateRenewalError {
+  CertificateRenewalErrorCode code = 1;
+  // The entry that the refusal is about, if it is about one that the operation
+  // has.
+  string entry_id = 2;
+  // The issuer's highest generation. Set with OPERATION_IN_PROGRESS and
+  // SUPERSEDED only. A JSON string in ProtoJSON.
+  int64 current_generation = 3;
+}

@@ -272,7 +272,10 @@ type contractVectors struct {
 	Description string `json:"description"`
 	// Only in ceremonies.json.
 	SubjectDigests []subjectDigestExample `json:"subject_digests"`
-	Vectors        []contractVector       `json:"vectors"`
+	// Only in certificate_renewals.json.
+	EntryDigests []renewalDigestExample `json:"entry_digests"`
+	SigningKeys  []renewalSigningKey    `json:"signing_keys"`
+	Vectors      []contractVector       `json:"vectors"`
 }
 
 type contractVector struct {
@@ -459,6 +462,7 @@ var contractErrorTypes = []string{
 	"workfort.common.v1.Problem",
 	"workfort.flow.v1.CeremonyError",
 	"workfort.flow.v1.HoldConflict",
+	"workfort.issuer.v1.CertificateRenewalError",
 	"workfort.pylon.v1.AdminError",
 	"workfort.pylon.v1.CeremonyOriginError",
 }

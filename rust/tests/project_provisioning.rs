@@ -1,6 +1,6 @@
 //! The contract vectors (project_provisioning.json, delegated_holds.json,
-//! ceremonies.json and ceremony_origins.json in contract-tests), read as the
-//! types they name.
+//! ceremonies.json, ceremony_origins.json and certificate_renewals.json in
+//! contract-tests), read as the types they name.
 
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
@@ -34,6 +34,7 @@ fn check_named(name: &str, body: &Value) {
         common: Problem, ProvisioningError, ServiceManifest;
         flow: ActionSummary, CancelCeremonyRequest, CeremonyError, CeremonyRequest, CeremonyStatusChanged, ClaimCeremonyRequest, CreateCeremonyRequest, ListCeremoniesResponse, RecordCeremonyReceiptRequest, ConfirmProjectStepRequest, ConfirmProjectStepResponse, CreateHoldRequest, CreateDelegatedHoldRequest, ReleaseDelegatedHoldRequest, GetProjectProvisioningResponse, Hold, HoldConflict, PlanProjectRequest, PlanProjectResponse, ProjectProvisioningProgressEvent, ProvisionFlowProjectRequest, PublicationPolicy, RefreshProjectStepConfirmationRequest, RefreshProjectStepConfirmationResponse, ReleaseHoldRequest, RetryProjectStepRequest, RevokePublicationConsentRequest, StartProjectProvisioningRequest, StartProjectProvisioningResponse, WorkItemPublication;
         hive: ConditionalDeleteAgentRequest, ConditionalDeleteAgentResponse, ConditionalDeleteProjectRequest, ConditionalDeleteProjectResponse, GetAgentEnrollmentRequest, GetAgentEnrollmentResponse, PreviewProjectProvisioningRequest, PreviewProjectProvisioningResponse, ProjectLeadsResponse, ProvisionAgentRequest, ProvisionAgentResponse, ProvisionAgentRuntimeRequest, ProvisionProjectRequest, ProvisionProjectResponse, ProvisionTeamRequest, ProvisionTeamResponse, RenewAgentCertificateRequest, SetProjectLeadsRequest, SignAgentEnrollmentCsrRequest, SignAgentEnrollmentCsrResponse, TeamDirectory;
+        issuer: CertificateRenewalError, CompleteCertificateRenewalRequest, CompleteCertificateRenewalResponse, GetCertificateRenewalStatusResponse, PrepareCertificateRenewalRequest, PrepareCertificateRenewalResponse, RetryCertificateRenewalInstallRequest, RetryCertificateRenewalInstallResponse;
         nexus: ConditionalDeleteDriveRequest, EnrollDriveCredentialRequest;
         pylon: AdminError, CeremonyOriginError, CreateCeremonyOriginRequest, CreateCeremonyOriginResponse, DeleteCeremonyOriginRequest, DeleteCeremonyOriginResponse, DiscoveryResponse, GetCeremonyOriginResponse, ListCeremonyOriginsResponse, PatchSettingsRequest, ServiceList, ServiceSpec, Settings, UpdateCeremonyOriginRequest, UpdateCeremonyOriginResponse;
         sharkfin: ConditionalArchiveChannelRequest, ConditionalArchiveChannelResponse, PreviewChannelProvisioningRequest, PreviewChannelProvisioningResponse, ProvisionChannelRequest, ProvisionChannelResponse;
@@ -90,4 +91,10 @@ fn ceremony_vectors() {
 fn ceremony_origin_vectors() {
     let bodies = check_file("ceremony_origins.json");
     assert!(bodies > 80, "only {bodies} bodies");
+}
+
+#[test]
+fn certificate_renewal_vectors() {
+    let bodies = check_file("certificate_renewals.json");
+    assert!(bodies > 100, "only {bodies} bodies");
 }

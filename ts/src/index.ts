@@ -179,6 +179,7 @@ export * from "./gen/workfort/adjutant/v1/worker_trace_pb.js";
 export * from "./gen/workfort/adjutant/v1/control_pb.js";
 export * from "./gen/workfort/adjutant/v1/drain_pb.js";
 export * from "./gen/workfort/adjutant/v1/web_search_pb.js";
+export * from "./gen/workfort/issuer/v1/certificate_renewal_pb.js";
 export * from "./gen/workfort/scope/v1/sudo_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_job_pb.js";
