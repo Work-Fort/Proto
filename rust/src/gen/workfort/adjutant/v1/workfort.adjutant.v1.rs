@@ -146,14 +146,24 @@ pub struct DrainBackgroundTask {
 // harnesses, providers, statuses, states and reasons are open lowercase
 // strings so new values never require a schema change.
 //
-// `labels` on these events is an open map. Three keys attribute an event to
+// `labels` on these events is an open map. Five keys attribute an event to
 // Flow work; each is set only when known:
 //    - `work_item`: Flow work item ID.
 //    - `flow_instance`: Flow instance ID.
 //    - `flow_worker_run`: Flow's durable `worker_runs.id`, allocated before
 //      dispatch and passed to the worker as `FLOW_WORKER_RUN_ID`. Delivery
 //      retries of the same dispatch attempt reuse it; every new attempt gets a
-//      distinct one. Sessions that Flow did not start omit it.
+//      distinct one.
+//    - `flow_team_id`: immutable Flow team ID captured at dispatch and passed
+//      to the worker as `FLOW_TEAM_ID`.
+//    - `flow_project_id`: immutable Flow project ID captured at dispatch and
+//      passed to the worker as `FLOW_PROJECT_ID`.
+// All five are attribution only, never permission grants: consumers must not
+// authorize access from them. Sessions that Flow did not start omit them.
+// `flow_team_id` and `flow_project_id` are ownership snapshots: a later
+// ownership change does not alter them, and dimensions unknown for older runs
+// remain unset rather than backfilled from current ownership.
+//
 // One run can span several turns and emit many events, so `flow_worker_run`
 // identifies attribution, never deduplication. Deduplicate webhook deliveries
 // by event ID (the `webhook-id` header) and turns by turn or response ID
@@ -226,11 +236,14 @@ pub struct TurnFinished {
     pub usage: ::core::option::Option<::pbjson_types::Struct>,
     #[prost(message, optional, tag="15")]
     pub finished_at: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// Open attribution labels. For Flow workers these include `work_item`,
-    /// `flow_instance` and `flow_worker_run`, the ID of the dispatch attempt that
-    /// ran this turn. A run can span several turns: deduplicate by the
-    /// `webhook-id` header or `turn_id`, never by `flow_worker_run`. Non-Flow
-    /// sessions omit `flow_worker_run`.
+    /// Open attribution labels. For Flow workers these include, when known,
+    /// `work_item`, `flow_instance`, `flow_worker_run` (the ID of the dispatch
+    /// attempt that ran this turn), and `flow_team_id` and `flow_project_id` (the
+    /// immutable owning team and project IDs captured at dispatch). They are
+    /// attribution only, never permission grants. Non-Flow sessions omit them,
+    /// and dimensions unknown for older runs remain unset rather than backfilled
+    /// from current ownership. A run can span several turns: deduplicate by the
+    /// `webhook-id` header or `turn_id`, never by `flow_worker_run`.
     #[prost(map="string, string", tag="16")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Schemaless escape hatch.
@@ -294,11 +307,14 @@ pub struct AgentStateChanged {
     /// Redacted boot error; never carries secrets.
     #[prost(string, tag="16")]
     pub boot_error: ::prost::alloc::string::String,
-    /// Open attribution labels. For Flow workers these include `work_item`,
-    /// `flow_instance` and `flow_worker_run`, the ID of the dispatch attempt this
-    /// runner serves. A run can emit several state changes: deduplicate by the
-    /// `webhook-id` header, never by `flow_worker_run`. Non-Flow sessions omit
-    /// `flow_worker_run`.
+    /// Open attribution labels. For Flow workers these include, when known,
+    /// `work_item`, `flow_instance`, `flow_worker_run` (the ID of the dispatch
+    /// attempt this runner serves), and `flow_team_id` and `flow_project_id` (the
+    /// immutable owning team and project IDs captured at dispatch). They are
+    /// attribution only, never permission grants. Non-Flow sessions omit them,
+    /// and dimensions unknown for older runs remain unset rather than backfilled
+    /// from current ownership. A run can emit several state changes: deduplicate
+    /// by the `webhook-id` header, never by `flow_worker_run`.
     #[prost(map="string, string", tag="17")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Schemaless escape hatch.
