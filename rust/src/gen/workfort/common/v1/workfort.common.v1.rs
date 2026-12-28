@@ -377,6 +377,22 @@ impl ActingPrincipalKind {
         }
     }
 }
+/// Ed25519PublicJwk is a public Ed25519 key as a JSON Web Key (RFC 7517, RFC
+/// 8037). It has exactly the members that the key's RFC 7638 thumbprint covers.
+/// A JWK with the private member "d" is refused, not read as a public key: the
+/// wire helpers drop unknown fields, so check for it before decoding.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Ed25519PublicJwk {
+    /// Always "OKP".
+    #[prost(string, tag="1")]
+    pub kty: ::prost::alloc::string::String,
+    /// Always "Ed25519".
+    #[prost(string, tag="2")]
+    pub crv: ::prost::alloc::string::String,
+    /// The 32 bytes of the public key, base64url without padding.
+    #[prost(string, tag="3")]
+    pub x: ::prost::alloc::string::String,
+}
 /// MergePolicy says who may merge into the main branch of a repository.
 ///
 /// It is a ceiling, never a grant. Flow and Combine both enforce it, each by

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Ed25519PublicJwk is a public Ed25519 key as a JSON Web Key (RFC 7517, RFC
+// 8037). It has exactly the members that the key's RFC 7638 thumbprint covers.
+// A JWK with the private member "d" is refused, not read as a public key: the
+// wire helpers drop unknown fields, so check for it before decoding.
+message Ed25519PublicJwk {
+  // Always "OKP".
+  string kty = 1;
+  // Always "Ed25519".
+  string crv = 2;
+  // The 32 bytes of the public key, base64url without padding.
+  string x = 3;
+}

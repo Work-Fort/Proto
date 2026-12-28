@@ -12,6 +12,7 @@ export * from "./gen/workfort/common/v1/delegation_pb.js";
 export * from "./gen/workfort/common/v1/merge_policy_pb.js";
 export * from "./gen/workfort/common/v1/provisioning_pb.js";
 export * from "./gen/workfort/common/v1/usage_bucket_pb.js";
+export * from "./gen/workfort/common/v1/jwk_pb.js";
 export * from "./gen/workfort/policy/v1/policy_pb.js";
 export * from "./gen/workfort/flow/v1/schedule_pb.js";
 export * from "./gen/workfort/flow/v1/workflow_pb.js";
@@ -131,6 +132,7 @@ export * from "./gen/workfort/sharkfin/v1/attachment_share_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_stats_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_provisioning_pb.js";
 export * from "./gen/workfort/sharkfin/v1/usage_api_pb.js";
+export * from "./gen/workfort/sharkfin/v1/push_api_pb.js";
 export * from "./gen/workfort/pylon/v1/service_pb.js";
 export * from "./gen/workfort/pylon/v1/ceremony_origin_pb.js";
 export * from "./gen/workfort/pylon/v1/theme_pb.js";
@@ -195,6 +197,7 @@ export * from "./gen/workfort/armory/v1/catalog_pb.js";
 export * from "./gen/workfort/armory/v1/api_pb.js";
 export * from "./gen/workfort/factory/v1/registry_pb.js";
 export * from "./gen/workfort/starport/v1/starport_pb.js";
+export * from "./gen/workfort/pushrelay/v1/relay_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.

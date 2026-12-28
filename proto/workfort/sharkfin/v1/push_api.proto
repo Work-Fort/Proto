@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/jwk.proto";
+import "workfort/common/v1/notification.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Wake-only push for mobile devices. A push says only that there may be
+// something new. The device then reads it from its Fort with the user's own
+// session. The push relay's side is in workfort/pushrelay/v1/relay.proto.
+//
+// REST (Sharkfin), all with the user's authentication:
+//   GET    /api/v1/push/sender-info          -> GetPushSenderInfoResponse
+//   POST   /api/v1/me/push-registrations     RegisterPushEndpointRequest
+//                                            -> PushRegistrationMetadata
+//   GET    /api/v1/me/push-registrations     -> ListPushRegistrationsResponse
+//   DELETE /api/v1/me/push-registrations/{registration_id}
+//   GET    /api/v1/me/notifications?surface=mobile&since=<cursor>&limit=<n>
+//                                            -> GetNotificationsResponse
+//
+// Every caller sees and removes only their own registrations.
+//
+// No answer, log or UI ever shows a wake token, a UnifiedPush endpoint or the
+// private sender key. No provider token (FCM, APNs) and no device credential of
+// the relay is ever sent to a Fort.
+
+// GetPushSenderInfoResponse is the answer of GET /api/v1/push/sender-info: the
+// key that this Fort signs its wakes with. Scope binds it to the registration it
+// creates at the relay (CreateRegistrationRequest). A Fort that changes its key
+// needs new registrations.
+message GetPushSenderInfoResponse {
+  // Key of the RFC 9449 DPoP proofs. It is used for nothing else.
+  workfort.common.v1.Ed25519PublicJwk sender_public_key_jwk = 1;
+  // The key's RFC 7638 SHA-256 thumbprint, base64url without padding ("jkt").
+  string sender_key_id = 2;
+  // Origin of the official relay as configured on the Fort, for example
+  // "https://push.example.com". Absent when the relay is disabled. It is only
+  // information: Scope doesn't send a provider token to an origin because a Fort
+  // names it.
+  optional string relay_origin = 3;
+}
+
+// PushTransport is how a wake reaches the device.
+enum PushTransport {
+  PUSH_TRANSPORT_UNSPECIFIED = 0;
+  // Through the official push relay (FCM, APNs).
+  PUSH_TRANSPORT_RELAY = 1;
+  // Directly to the device's UnifiedPush endpoint.
+  PUSH_TRANSPORT_UNIFIEDPUSH = 2;
+}
+
+// RegisterPushEndpointRequest is the body of POST /api/v1/me/push-registrations.
+message RegisterPushEndpointRequest {
+  // Exactly one is required; without one the request is a 400.
+  oneof transport {
+    RelayPushRegistration relay = 1;
+    UnifiedPushRegistration unifiedpush = 2;
+  }
+}
+
+// RelayPushRegistration hands the Fort a grant to wake one device through the
+// relay, as CreateRegistrationResponse returned it. It has no relay URL: the
+// Fort always uses the one it is configured with.
+message RelayPushRegistration {
+  // Random, chosen by the relay. Also the route hint in a wake. Not a secret.
+  string registration_id = 1;
+  // Generation of the registration. Always 1 in v1: a new grant has a new
+  // registration_id. Sharkfin still compares both before it acts on the result
+  // of a wake.
+  uint32 generation = 2;
+  // Secret: allows only waking this registration, and only together with a proof
+  // of the Fort's sender key.
+  string wake_token = 3 [debug_redact = true];
+  // The Fort sends no wakes with the grant from then on.
+  google.protobuf.Timestamp expires_at = 4;
+  // Name that the user sees in the list, for example "Pixel 9".
+  optional string device_label = 5;
+}
+
+// UnifiedPushRegistration is a UnifiedPush endpoint. It is never sent to the
+// relay.
+message UnifiedPushRegistration {
+  // Secret: whoever has the URL can push to the device. Public HTTPS only.
+  // Sharkfin refuses private and loopback addresses, also after resolving the
+  // name, and follows no redirects.
+  string endpoint_url = 1 [debug_redact = true];
+  // As in RelayPushRegistration.
+  optional string device_label = 2;
+}
+
+// PushRegistrationMetadata is what Sharkfin shows of a registration. It never
+// has the wake token or the endpoint URL.
+message PushRegistrationMetadata {
+  // For UnifiedPush an ID that Sharkfin chose.
+  string registration_id = 1;
+  // Left out for UnifiedPush.
+  uint32 generation = 2;
+  PushTransport transport = 3;
+  // Absent when the device gave none.
+  optional string device_label = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // Unset when the registration doesn't expire (UnifiedPush).
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// ListPushRegistrationsResponse is the answer of
+// GET /api/v1/me/push-registrations.
+message ListPushRegistrationsResponse {
+  repeated PushRegistrationMetadata registrations = 1;
+}
+
+// GetNotificationsResponse is the answer of GET /api/v1/me/notifications: one
+// page, for a device that was woken and has only seconds. Sent with
+// Cache-Control: no-store.
+//
+// `since` is the same cursor as in /notifications/subscribe?since=<id>, and the
+// same mobile filter and policy apply, so a device keeps one cursor for both. It
+// stores next_cursor only after it has durably handled the whole page, and not
+// past a notification that it still has to deliver (Scope's ReplayCursorHold).
+// It never moves the cursor back, except for resync_required, and never because
+// of dismissals or dismissals_truncated.
+message GetNotificationsResponse {
+  // Oldest first, with an id of at most next_cursor. Every id is above `since`,
+  // except with resync_required: then the page starts where the Fort can
+  // continue, and its ids can be below `since`.
+  repeated workfort.common.v1.Notification notifications = 1;
+  // What the user has dismissed elsewhere: everything up to and including
+  // up_to_id in that channel. A cutoff, not an event: up_to_id says nothing
+  // about the cursor and can be below `since` or above next_cursor.
+  repeated workfort.common.v1.NotificationDismissed dismissals = 2;
+  // ID of the last message that was looked at, also if the filter dropped it: a
+  // page without notifications can still move the cursor. Never past a message
+  // that should be in the list and isn't. Equal to `since` when nothing is new.
+  int64 next_cursor = 3;
+  // There may be more after next_cursor: ask again. Also with an empty list.
+  bool has_more = 4;
+  // The Fort can't continue from `since`, for example after it was restored from
+  // a backup. Notifications may be missing, and IDs that the device knows may
+  // now belong to other messages. The device then starts a new replay epoch for
+  // this Fort and account:
+  //   - It does so only if account and session are still the active ones, and
+  //     epoch and cursor are still the ones it asked with. Otherwise it drops
+  //     the whole answer, so that a late reset can't undo newer progress.
+  //   - It ignores everything that still arrives from WebSockets and requests of
+  //     the old epoch.
+  //   - It forgets which IDs it has seen and the dismissal cutoffs of the old
+  //     epoch, so that they don't suppress reused IDs, and takes the cutoffs in
+  //     `dismissals`.
+  //   - It continues with next_cursor, which can be lower than `since`. It
+  //     stores the reset together with the durable handling of the page, under
+  //     the same rules as any next_cursor (ReplayCursorHold).
+  // It reads its state again when it is opened.
+  bool resync_required = 5;
+  // The list of dismissals is cut off. A channel that isn't in it is unknown;
+  // that it is left out never undoes an earlier dismissal, with or without this
+  // flag. The flag alone resets nothing: only resync_required does.
+  bool dismissals_truncated = 6;
+}

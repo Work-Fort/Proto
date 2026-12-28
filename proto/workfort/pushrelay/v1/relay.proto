@@ -1,0 +1,239 @@
+syntax = "proto3";
+
+package workfort.pushrelay.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/jwk.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pushrelay/v1;pushrelayv1";
+
+// The push relay holds the FCM and APNs credentials, so that a Fort can wake a
+// device without ever seeing its provider token. A wake has no content. The
+// relay does see the provider token, the network address and the time.
+//
+// REST, all bodies as JSON:
+//
+// From the device (Scope's native code), never through a Fort:
+//   POST /v1/enrollments                BeginEnrollmentRequest
+//                                       -> BeginEnrollmentResponse
+//   POST /v1/enrollments/complete       CompleteEnrollmentRequest
+//                                       -> CompleteEnrollmentResponse
+// and with `Authorization: Bearer <device_credential>`:
+//   POST /v1/token-rotations            BeginTokenRotationRequest
+//                                       -> BeginTokenRotationResponse
+//   POST /v1/token-rotations/complete   CompleteTokenRotationRequest
+//                                       -> CompleteTokenRotationResponse
+//   POST /v1/registrations              CreateRegistrationRequest
+//                                       -> CreateRegistrationResponse
+//   POST /v1/registrations/revoke       RevokeRegistrationRequest -> 204
+//   POST /v1/device/revoke              RevokeDeviceRequest -> 204
+//
+// From a Fort:
+//   POST /v1/wake                       WakeRequest -> 200 or 202, no body
+//
+// Headers of POST /v1/wake:
+//   Authorization: DPoP <wake_token>
+//   DPoP: <proof>
+//   Idempotency-Key: <opaque>
+//
+// The proof is an RFC 9449 DPoP proof JWT signed with the Fort's sender key:
+//   header   typ "dpop+jwt", alg "EdDSA", jwk (public Ed25519 key only)
+//   payload  htm "POST", htu (the relay's exact wake URL), iat, a new jti, and
+//            ath (base64url SHA-256 of the wake token)
+// The relay accepts it only if the signature is valid for jwk, jwk is the key
+// that the registration is bound to, htm, htu and ath match, iat is recent and
+// the jti wasn't used before (checked atomically). A Bearer token is never
+// accepted here, and a credential is never read from the URL or the body.
+// contract-tests/dpop_ed25519.json has proofs to test with.
+//
+// The registration, its generation and the destination come only from the grant
+// behind the wake token. The scope of an Idempotency-Key is that grant. A retry
+// has the same key and a new proof.
+//
+// Status codes of POST /v1/wake:
+//   200, 202  Accepted, also for a repeated Idempotency-Key. Both mean the same
+//             to the sender. Not a proof of delivery: push is best effort.
+//   400       Malformed request.
+//   401       Proof or token refused, with a WWW-Authenticate: DPoP header (RFC
+//             9449): error "invalid_dpop_proof" for the proof, "invalid_token"
+//             for an unknown, expired or revoked token or another sender key.
+//   410       Only if the provider said definitively that the device is gone
+//             (FCM UNREGISTERED, APNs 410 Unregistered) for the provider
+//             generation that is current. The sender deletes its registration
+//             only if registration ID and generation are still the ones it sent
+//             with.
+//   429       Rate limited, with Retry-After.
+//   5xx       Temporary, or the relay's own problem with the provider.
+// The sender never deletes a registration because of an answer other than 410.
+// After a 401 "invalid_token" it keeps the registration but suspends the grant:
+// it sends no wake with that wake token any more, neither a retry nor a later
+// one, until the registration is removed or expires. Another grant isn't
+// affected. "invalid_dpop_proof" says nothing about the grant and suspends
+// nothing; the sender backs off and tries again with a new proof.
+//
+// Status codes of the two complete calls, for a handle that doesn't work:
+//   401       Rotation only: the device credential is unknown or revoked.
+//   409       The handle is unknown, used, expired, superseded or meant for
+//             something else, or the challenge is wrong. The answer doesn't say
+//             which, and nothing changes. The device begins again if it still
+//             needs to.
+
+// PushProvider is the push service of the device's platform. The relay itself
+// fixes app, topic and environment.
+enum PushProvider {
+  PUSH_PROVIDER_UNSPECIFIED = 0;
+  PUSH_PROVIDER_FCM = 1;
+  PUSH_PROVIDER_APNS = 2;
+}
+
+// BeginEnrollmentRequest starts an enrollment. Knowing a provider token isn't
+// enough to enroll it: the relay pushes a challenge to it, which only the real
+// device gets.
+message BeginEnrollmentRequest {
+  PushProvider provider = 1;
+  string provider_token = 2 [debug_redact = true];
+}
+
+// BeginEnrollmentResponse doesn't say that a challenge was sent.
+message BeginEnrollmentResponse {
+  // Random and secret. Never part of the challenge push.
+  string pending_handle = 1 [debug_redact = true];
+  // The handle and its challenge are void from then on.
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// ChallengeEnvelope is the whole payload of the push that proves possession of a
+// provider token, for an enrollment and for a rotation. The device uses it only
+// for an enrollment or rotation that it began itself and that is still pending.
+// It ignores every other challenge: one that it didn't ask for, that is too late
+// or that it had before never leads to a credential.
+message ChallengeEnvelope {
+  // Always 1. A reader ignores a push with a version it doesn't know. FCM has
+  // only strings in its data, so there it is "1", which ProtoJSON reads as well.
+  uint32 v = 1;
+  // Random, can be used once. Not related to the pending handle, which is never
+  // in a push.
+  string challenge = 2 [debug_redact = true];
+}
+
+// CompleteEnrollmentRequest needs both halves: the handle from the answer and
+// the challenge from the push. Together they work once, checked and used up
+// atomically, and only for an enrollment: the handle of a rotation is refused.
+message CompleteEnrollmentRequest {
+  string pending_handle = 1 [debug_redact = true];
+  string challenge = 2 [debug_redact = true];
+}
+
+// CompleteEnrollmentResponse is an enrolled device.
+message CompleteEnrollmentResponse {
+  // Secret that manages the device and its registrations. It can't wake. Shown
+  // only here; the device keeps it in its secure storage and never gives it to a
+  // Fort or a WebView.
+  string device_credential = 1 [debug_redact = true];
+  string device_id = 2;
+  // Counts the provider tokens of the device. Starts at 1.
+  uint32 provider_generation = 3;
+}
+
+// BeginTokenRotationRequest starts the change to a new provider token, which has
+// to be proven like the first one. The provider stays the same.
+message BeginTokenRotationRequest {
+  string provider_token = 1 [debug_redact = true];
+}
+
+// BeginTokenRotationResponse: see BeginEnrollmentResponse.
+message BeginTokenRotationResponse {
+  string pending_handle = 1 [debug_redact = true];
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// CompleteTokenRotationRequest: see CompleteEnrollmentRequest. The relay binds
+// the handle to the device, to its provider_generation when the rotation began,
+// to the proposed token, to rotation as its purpose and to its expiry. In one
+// atomic step it checks all of that and that the device isn't revoked, uses up
+// the handle, puts the proposed token in use and raises provider_generation by
+// one.
+//
+// So of two rotations that began at the same generation only the first to
+// complete counts. The other is refused, however late it arrives, and can't
+// bring back its token. A rotation that is pending when the device is revoked
+// can't bring back the device.
+message CompleteTokenRotationRequest {
+  string pending_handle = 1 [debug_redact = true];
+  string challenge = 2 [debug_redact = true];
+}
+
+// CompleteTokenRotationResponse: the new token is in use and the old one is
+// void. Registrations, with their generations and wake tokens, stay as they
+// are, so Forts that are offline aren't affected.
+message CompleteTokenRotationResponse {
+  uint32 provider_generation = 1;
+}
+
+// CreateRegistrationRequest asks for a grant with which one Fort can wake the
+// device. Each Fort and account on the device gets its own.
+//
+// A grant can't be renewed, only replaced, before it expires or when the Fort
+// has a new sender key. The device
+//   1. creates a new registration and stores its route,
+//   2. registers it at the Fort,
+//   3. drops the old route, revokes the old registration here and removes it at
+//      the Fort. It repeats what fails, by the old registration_id.
+message CreateRegistrationRequest {
+  // The Fort's key, from Sharkfin's GetPushSenderInfoResponse. Only this key can
+  // use the grant.
+  workfort.common.v1.Ed25519PublicJwk sender_public_key_jwk = 1;
+  // Wanted lifetime. The relay picks one when absent, and caps it.
+  optional uint32 ttl_seconds = 2;
+}
+
+// CreateRegistrationResponse is what the device then registers at the Fort.
+message CreateRegistrationResponse {
+  // Random and new for every grant. Also the route in WakeEnvelope. Not a
+  // secret.
+  string registration_id = 1;
+  // Always 1 in v1, since a grant is replaced and never renewed in place. A
+  // token rotation changes neither this nor registration_id. Whoever handles a
+  // late result still compares both.
+  uint32 generation = 2;
+  // Secret, shown only here. Allows nothing but a wake of this registration.
+  string wake_token = 3 [debug_redact = true];
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+// RevokeRegistrationRequest ends one registration of the device. Repeating it is
+// not an error. Other registrations are not affected.
+message RevokeRegistrationRequest {
+  string registration_id = 1;
+}
+
+// RevokeDeviceRequest ends the device that the credential belongs to, with all
+// its registrations, its provider token and its pending rotations.
+message RevokeDeviceRequest {}
+
+// WakeUrgency is how soon the sender wants the wake delivered.
+enum WakeUrgency {
+  // Same as NORMAL.
+  WAKE_URGENCY_UNSPECIFIED = 0;
+  WAKE_URGENCY_NORMAL = 1;
+  WAKE_URGENCY_HIGH = 2;
+}
+
+// WakeRequest is the body of POST /v1/wake. It has no other field on purpose:
+// nothing about the Fort, user, channel, text, link, count or action may reach
+// the relay, and the registration isn't named here because the grant says it.
+message WakeRequest {
+  // A wish: the relay caps the priority.
+  optional WakeUrgency urgency = 1;
+}
+
+// WakeEnvelope is the whole payload that the device gets: {"v":1,"route":"..."}.
+// Only the relay writes it. The device looks up the route in its own list of
+// Forts and accounts, and drops one that it doesn't know. The route names no
+// service, so a Fort can use the same registration for all of them.
+message WakeEnvelope {
+  // As in ChallengeEnvelope.
+  uint32 v = 1;
+  // The registration_id.
+  string route = 2;
+}
