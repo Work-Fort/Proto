@@ -5468,8 +5468,9 @@ pub struct WorkerAttemptEnrollment {
     /// secrets_drive_id of the request.
     #[prost(string, tag="7")]
     pub drive_id: ::prost::alloc::string::String,
-    /// Exact subject common name and only DNS SAN of the certificate: those of the
-    /// registered agent, so the same for all its attempts.
+    /// Exact subject common name and only DNS SAN of the certificate. Both are the
+    /// full DNS name of the registered agent, so they are equal, and the same for all
+    /// its attempts.
     #[prost(string, tag="8")]
     pub common_name: ::prost::alloc::string::String,
     #[prost(string, tag="9")]
@@ -5478,6 +5479,8 @@ pub struct WorkerAttemptEnrollment {
     /// only after it checked the key, names, key usage and expiry of what the CA
     /// returned. Flow binds the attempt's authority to it. This and the next two
     /// fields are empty until there is a certificate, and stay after it was retired.
+    /// They are also set for one that Hive withheld, with RETIREMENT_PENDING or
+    /// RETIRED.
     #[prost(string, tag="10")]
     pub cert_sha256: ::prost::alloc::string::String,
     /// Lowercase hex.
@@ -5520,9 +5523,10 @@ pub struct BeginWorkerAttemptEnrollmentRequest {
     pub secrets_drive_id: ::prost::alloc::string::String,
 }
 /// BeginWorkerAttemptEnrollmentResponse is its answer, often still PENDING. A
-/// replay returns the state now, never a token, and starts nothing. That also
-/// works after the lease ended, so a caller that lost the first answer still gets
-/// the enrollment_id to retire.
+/// replay is the same key and the same fields from the same caller. It returns the
+/// state now, never a token, and starts nothing. That also works after the lease
+/// ended or the agent lost its eligibility, so a caller that lost the first answer
+/// still gets the enrollment_id to retire.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BeginWorkerAttemptEnrollmentResponse {
     #[prost(message, optional, tag="1")]
@@ -5540,8 +5544,10 @@ pub struct GetWorkerAttemptEnrollmentResponse {
     #[prost(message, optional, tag="1")]
     pub enrollment: ::core::option::Option<WorkerAttemptEnrollment>,
 }
-/// RetireWorkerAttemptEnrollmentRequest ends an enrollment in any state. It needs
-/// no active lease. All fields are required.
+/// RetireWorkerAttemptEnrollmentRequest ends an enrollment in any state, FAILED and
+/// UNKNOWN_OUTCOME included. It needs no active lease and no eligible agent. It can
+/// be repeated: one that is retired already answers with its state. All fields are
+/// required.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RetireWorkerAttemptEnrollmentRequest {
     #[prost(string, tag="1")]
@@ -5554,8 +5560,7 @@ pub struct RetireWorkerAttemptEnrollmentRequest {
     pub attempt_id: ::prost::alloc::string::String,
 }
 /// RetireWorkerAttemptEnrollmentResponse is its answer: RETIREMENT_PENDING or
-/// RETIRED, or FAILED if it had failed already. Admission is closed in all of them.
-/// Keep the drive until the status is final.
+/// RETIRED. Admission is closed in both. Keep the drive until it is RETIRED.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RetireWorkerAttemptEnrollmentResponse {
     #[prost(message, optional, tag="1")]
@@ -5614,12 +5619,21 @@ pub struct SetWorkerPoolEligibilityRequest {
 // Who may call. The caller acts for itself, so there is no delegation context.
 // The first three routes need an explicit right to enroll workers for the agent's
 // team. A wildcard, a bundle, an administrator role or the right to delegate
-// provisioning doesn't give it. The agent must exist, be enabled, be in the
-// worker pool (WorkerPoolEligibility), have no wake spec and hold no privileged
-// rights.
+// provisioning doesn't give it.
 //
-// Identity. The certificate names the registered agent, with exactly its common
-// name and its one DNS SAN, and has clientAuth as its only extended key usage.
+// Eligibility. To admit an enrollment and to sign for it, the agent must exist, be
+// enabled, be in the worker pool (WorkerPoolEligibility), have no wake spec and
+// hold no privileged rights.
+//
+// Cleaning up needs none of that, and no active lease. Status, an exact replay of
+// Begin and retiring keep working for the caller that began the enrollment, as
+// long as it has the right for the team recorded with it, also after the agent was
+// disabled, removed or taken out of the pool. So Hive keeps the enrollment when
+// the agent is removed. None of the three ever leads to a new signing then.
+//
+// Identity. The certificate names the registered agent and has clientAuth as its
+// only extended key usage. Its common name and its one DNS SAN are both the
+// agent's full DNS name (example-dev.agents.example.com, not example-dev).
 // Existing policies therefore apply as they are: there are no wildcard
 // principals and no policy entries for attempts.
 //
@@ -5629,12 +5643,21 @@ pub struct SetWorkerPoolEligibilityRequest {
 // in, its credentials, its teardown), compares it with the certificate of the
 // connection. The common name or an ID in a request is never enough.
 //
+// Flow's own checks. Hive's answer is about the moment it was made, so Flow
+// doesn't rely on it alone. Before it launches the worker, and for every use of a
+// connection, also one that is already open, Flow checks in its own record that
+// the lease is active and not past its end, that its generation is the one of the
+// enrollment, and that the fingerprint is the one it bound. It binds a
+// fingerprint only from an answer with the status ENROLLED.
+//
 // Lease. The request has no expiry, and none is ever taken from a caller. Hive
 // reads the lease from Flow before it admits the enrollment and again right before
 // it asks the CA. agent_id, attempt_id, lease_generation, node_id and the drive
 // must all match, and the lease must be active. The certificate ends at the
 // lease_expires_at that Hive read, or at Hive's own limit if that is earlier. A
-// lease that is extended later doesn't extend it.
+// lease that is extended later doesn't extend it. If the time left until then is
+// shorter than the shortest lifetime the CA issues, Hive refuses, both to admit
+// and to sign. It never rounds up.
 //
 // Signing. The node uses POST /v1/node-enrollment/sign, as for a persistent
 // agent. Hive finds the attempt by enrollment_id and also checks the attempt, the
@@ -5642,12 +5665,33 @@ pub struct SetWorkerPoolEligibilityRequest {
 // enrollment, node, agent, drive and CSR fingerprint get the certificate that was
 // already issued, but only while all of that still holds.
 //
+// Stopped while the CA signs. After the CA answered and before the certificate is
+// recorded as ENROLLED or handed out, Hive checks again: it reads the lease from
+// Flow, and checks the agent's eligibility and that the enrollment was not
+// retired. If any of it no longer holds, or Hive can't find out, the certificate is
+// never handed out, also not later. The node gets DELEGATION_DENIED, and Hive
+// retires the enrollment by itself and has the CA revoke the certificate.
+//
+// Unclear outcomes. Hive records its operation before it asks the CA. Once it may
+// have asked, that record stays until the outcome is known. A timeout or a lost
+// answer is UNKNOWN_OUTCOME, never FAILED and never "no certificate". If the
+// enrollment is being retired, it stays RETIREMENT_PENDING instead.
+//
 // No renewal. POST /v1/node-enrollment/renew is always refused for these
 // enrollments, with DELEGATION_DENIED, and the node then stops asking. Work that
 // needs longer needs a new attempt.
 //
+// A node asks by itself after two thirds of the lifetime, and may then report
+// DRIVE_CREDENTIAL_STATUS_FAILED for the drive. That is only about the renewal: the
+// certificate is still on the drive and still valid. It doesn't mean that the
+// enrollment is retired or the credential removed. The enrollment stays ENROLLED,
+// and the drive stays protected exactly as before, until the enrollment is
+// RETIRED.
+//
 // One at a time. An attempt has at most one open enrollment, which is any that
-// isn't FAILED or RETIRED. Other attempts of the same agent don't count.
+// isn't RETIRED. Other attempts of the same agent don't count. An attempt and
+// generation that had an enrollment never get another: a new idempotency_key
+// doesn't open a retired one again, even while the lease is active.
 //
 // Retiring. On a stop or cancel Flow first makes the lease inactive and stops
 // accepting cert_sha256, then retires. Hive closes admission in the transaction
@@ -5657,6 +5701,9 @@ pub struct SetWorkerPoolEligibilityRequest {
 // credential, and tries again until both are done. Certificates of other attempts
 // are never touched. Without a call, Hive retires the enrollment by itself once
 // the certificate expired, or once the lease ended before there was one.
+//
+// A start that failed is retired too. The node may have made a key before it
+// failed, so without a certificate there is still something to remove.
 //
 // A revoked certificate can still be accepted by a service that doesn't check
 // revocation, until cert_not_after, and a session it opened can outlive both. So
@@ -5668,14 +5715,23 @@ pub struct SetWorkerPoolEligibilityRequest {
 //                               0. There is no context here: the code is about the
 //                               fields of the request
 //    403 DELEGATION_DENIED      the caller, the agent or the lease fails a check
-//                               above, or the enrollment is unknown or another
+//                               above, the time left is too short for the CA, the
+//                               attempt and generation had an enrollment that is
+//                               RETIRED, or the enrollment is unknown or another
 //                               caller's. Doesn't say which
 //    409 IDEMPOTENCY_CONFLICT   the key was used for another request
 //    409 OPERATION_IN_PROGRESS  the attempt has another open enrollment, in
 //                               operation_id
 //    409 OUTCOME_UNKNOWN        the same, and it is UNKNOWN_OUTCOME
 //    503 UNAVAILABLE            Flow can't be asked for the lease, or the node or
-//                               the CA can't enroll now. Nothing was admitted
+//                               the CA can't enroll now. To Begin: nothing was
+//                               admitted. To a signing: the CA was not asked, the
+//                               token is still unused and the enrollment stays as
+//                               it was. Never the answer once the CA may have been
+//                               asked
+//
+// After any other error, or none at all, a caller of Begin doesn't know whether it
+// was admitted. It repeats the same request with the same key.
 
 /// WorkerAttemptEnrollmentStatus is the state of a worker attempt's enrollment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -5689,15 +5745,18 @@ pub enum WorkerAttemptEnrollmentStatus {
     /// The certificate was issued and verified. The only status in which the
     /// attempt may use it.
     Enrolled = 2,
-    /// A certificate may have been issued. No other is issued for the attempt. It
-    /// can still be retired.
+    /// The CA was asked, and a certificate may have been issued. No other is issued
+    /// for the attempt, and it never becomes FAILED. It can still be retired.
     UnknownOutcome = 3,
-    /// Final. No certificate was issued.
+    /// It is certain that no certificate was issued, and none will be. The node may
+    /// still have a key: retire the enrollment to have it removed.
     Failed = 4,
-    /// Admission is closed. The CA or the node has not confirmed yet.
+    /// Admission is closed. The CA or the node has not confirmed yet, or the CA was
+    /// still signing. Hive also sets it by itself when it withholds a certificate.
     RetirementPending = 5,
-    /// Final. The certificate is revoked at the CA or has expired, or there never was
-    /// one, and the node confirmed that the credential is gone.
+    /// Final. The certificate is revoked at the CA or has expired, or it is certain
+    /// that there is none that is still valid, and the node confirmed that the
+    /// credential is gone, including a key without a certificate.
     Retired = 6,
 }
 impl WorkerAttemptEnrollmentStatus {

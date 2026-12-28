@@ -4,7 +4,7 @@
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
 use workfort_proto::wire::{from_wire_json, to_wire_json};
-use workfort_proto::workfort::{common::v1 as common, flow::v1 as flow, hive::v1 as hive};
+use workfort_proto::workfort::{common::v1 as common, flow::v1 as flow, hive::v1 as hive, nexus::v1 as nexus};
 
 /// Reads a body and checks that it is written back unchanged, so that a field
 /// that is unknown here fails.
@@ -53,12 +53,13 @@ fn bodies() {
                     common: ProvisioningError;
                     flow: WorkerAttemptLease;
                     hive: BeginWorkerAttemptEnrollmentRequest, BeginWorkerAttemptEnrollmentResponse, GetWorkerAttemptEnrollmentRequest, GetWorkerAttemptEnrollmentResponse, RenewAgentCertificateRequest, RetireWorkerAttemptEnrollmentRequest, RetireWorkerAttemptEnrollmentResponse, SetWorkerPoolEligibilityRequest, WorkerPoolEligibility;
+                    nexus: GetDriveCredentialStatusResponse, RetireDriveCredentialRequest, RetireDriveCredentialResponse;
                 });
                 bodies += 1;
             }
         }
     }
-    assert!(bodies > 80, "only {bodies} bodies");
+    assert!(bodies > 150, "only {bodies} bodies");
 }
 
 #[test]

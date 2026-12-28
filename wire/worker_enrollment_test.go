@@ -34,6 +34,8 @@ func TestWorkerEnrollmentVectors(t *testing.T) {
 				leases: map[string]*flowv1.WorkerAttemptLease{},
 				leaves: map[string]string{},
 				closed: map[string]bool{},
+				begun:  map[string]*hivev1.BeginWorkerAttemptEnrollmentRequest{},
+				last:   map[string]*hivev1.WorkerAttemptEnrollment{},
 			}
 			for i, step := range v.Steps {
 				if step.Kind == "event" {
@@ -84,9 +86,11 @@ func TestWorkerEnrollmentVectors(t *testing.T) {
 
 // enrollmentState is what the steps of a vector have shown so far.
 type enrollmentState struct {
-	leases map[string]*flowv1.WorkerAttemptLease // by attempt
-	leaves map[string]string                     // fingerprint by enrollment
-	closed map[string]bool                       // enrollments that were retired
+	leases map[string]*flowv1.WorkerAttemptLease                  // by attempt
+	leaves map[string]string                                      // fingerprint by enrollment
+	closed map[string]bool                                        // enrollments that were retired
+	begun  map[string]*hivev1.BeginWorkerAttemptEnrollmentRequest // admitted, by key
+	last   map[string]*hivev1.WorkerAttemptEnrollment             // latest answer by enrollment
 }
 
 var (
@@ -107,12 +111,38 @@ func (s *enrollmentState) check(t *testing.T, i, status int, req, resp proto.Mes
 		if (r.LeaseGeneration == 0) != (status == 400) {
 			t.Errorf("step %d: generation %d answers %d", i, r.LeaseGeneration, status)
 		}
-		if l := s.leases[r.AttemptId]; l != nil && status == 200 && !leaseAllows(l, r) {
+		if status != 200 {
+			break
+		}
+		// An exact replay only reads, so it needs no lease.
+		if first := s.begun[r.IdempotencyKey]; first != nil {
+			if !proto.Equal(first, r) {
+				t.Errorf("step %d: the key %s is used for another request", i, r.IdempotencyKey)
+			}
+			break
+		}
+		s.begun[r.IdempotencyKey] = r
+		answer := resp.(*hivev1.BeginWorkerAttemptEnrollmentResponse).Enrollment
+		if answer.Status != hivev1.WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_PENDING {
+			break // A replay of a request from before the vector.
+		}
+		if l := s.leases[r.AttemptId]; l != nil && !leaseAllows(l, r) {
 			t.Errorf("step %d: admitted against the lease %v", i, l)
 		}
+		for id, e := range s.last {
+			if e.AttemptId == r.AttemptId && e.LeaseGeneration == r.LeaseGeneration {
+				t.Errorf("step %d: generation %d already had %s", i, r.LeaseGeneration, id)
+			}
+		}
 	case *hivev1.SignAgentEnrollmentCSRRequest:
-		if s.closed[r.EnrollmentId] && status == 200 {
+		if status != 200 {
+			break
+		}
+		if s.closed[r.EnrollmentId] {
 			t.Errorf("step %d: signed after %s was retired", i, r.EnrollmentId)
+		}
+		if e := s.last[r.EnrollmentId]; e != nil && s.leases[e.AttemptId] != nil && !s.leases[e.AttemptId].Active {
+			t.Errorf("step %d: signed for %s without an active lease", i, r.EnrollmentId)
 		}
 	case *hivev1.RenewAgentCertificateRequest:
 		if status != 403 {
@@ -160,6 +190,10 @@ func (s *enrollmentState) enrollment(t *testing.T, i int, e *hivev1.WorkerAttemp
 			t.Errorf("step %d: the enrollment has no %s", i, name)
 		}
 	}
+	if e.CommonName != e.DnsName {
+		t.Errorf("step %d: the common name %q isn't the DNS name %q", i, e.CommonName, e.DnsName)
+	}
+	s.progress(t, i, e)
 	issued := e.CertSha256 != ""
 	if (e.CertSerial != "") != issued || (e.CertNotAfter != nil) != issued {
 		t.Errorf("step %d: only a part of the certificate fields is set", i)
@@ -186,6 +220,35 @@ func (s *enrollmentState) enrollment(t *testing.T, i int, e *hivev1.WorkerAttemp
 	if l := s.leases[e.AttemptId]; l != nil && e.CertNotAfter.AsTime().After(l.LeaseExpiresAt.AsTime()) {
 		t.Errorf("step %d: the certificate outlives the lease", i)
 	}
+}
+
+// progress checks an answer against the one before it: a retirement is never
+// undone, and what may have been signed is never reported as failed.
+func (s *enrollmentState) progress(t *testing.T, i int, e *hivev1.WorkerAttemptEnrollment) {
+	t.Helper()
+	const (
+		unknown  = hivev1.WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME
+		failed   = hivev1.WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_FAILED
+		retiring = hivev1.WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING
+		retired  = hivev1.WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED
+	)
+	if e.Status == retiring || e.Status == retired {
+		s.closed[e.EnrollmentId] = true
+	} else if s.closed[e.EnrollmentId] {
+		t.Errorf("step %d: %s after it was retired", i, e.Status)
+	}
+	if last := s.last[e.EnrollmentId]; last != nil {
+		if e.Revision < last.Revision || (e.Status != last.Status && e.Revision == last.Revision) {
+			t.Errorf("step %d: %s has the revision %d after %s with %d", i, e.Status, e.Revision, last.Status, last.Revision)
+		}
+		if e.Status == failed && (last.Status == unknown || last.CertSha256 != "") {
+			t.Errorf("step %d: FAILED after %s", i, last.Status)
+		}
+		if last.Status == retired && e.Status != retired {
+			t.Errorf("step %d: %s after RETIRED", i, e.Status)
+		}
+	}
+	s.last[e.EnrollmentId] = e
 }
 
 // leaf checks that an enrollment keeps its one certificate and shares it with no
@@ -255,7 +318,7 @@ func workerEnrollmentSamples() map[string]proto.Message {
 			LeaseGeneration: 1,
 			NodeId:          "node-1",
 			DriveId:         "drv-1",
-			CommonName:      "example-dev",
+			CommonName:      "example-dev.agents.example.com",
 			DnsName:         "example-dev.agents.example.com",
 			CertSha256:      strings.Repeat("0a1b2c3d", 8),
 			CertSerial:      "5f3a9c",

@@ -34,15 +34,18 @@ const (
 	// The certificate was issued and verified. The only status in which the
 	// attempt may use it.
 	WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_ENROLLED WorkerAttemptEnrollmentStatus = 2
-	// A certificate may have been issued. No other is issued for the attempt. It
-	// can still be retired.
+	// The CA was asked, and a certificate may have been issued. No other is issued
+	// for the attempt, and it never becomes FAILED. It can still be retired.
 	WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME WorkerAttemptEnrollmentStatus = 3
-	// Final. No certificate was issued.
+	// It is certain that no certificate was issued, and none will be. The node may
+	// still have a key: retire the enrollment to have it removed.
 	WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_FAILED WorkerAttemptEnrollmentStatus = 4
-	// Admission is closed. The CA or the node has not confirmed yet.
+	// Admission is closed. The CA or the node has not confirmed yet, or the CA was
+	// still signing. Hive also sets it by itself when it withholds a certificate.
 	WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING WorkerAttemptEnrollmentStatus = 5
-	// Final. The certificate is revoked at the CA or has expired, or there never was
-	// one, and the node confirmed that the credential is gone.
+	// Final. The certificate is revoked at the CA or has expired, or it is certain
+	// that there is none that is still valid, and the node confirmed that the
+	// credential is gone, including a key without a certificate.
 	WorkerAttemptEnrollmentStatus_WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED WorkerAttemptEnrollmentStatus = 6
 )
 
@@ -109,14 +112,17 @@ type WorkerAttemptEnrollment struct {
 	NodeId          string `protobuf:"bytes,6,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	// secrets_drive_id of the request.
 	DriveId string `protobuf:"bytes,7,opt,name=drive_id,json=driveId,proto3" json:"drive_id,omitempty"`
-	// Exact subject common name and only DNS SAN of the certificate: those of the
-	// registered agent, so the same for all its attempts.
+	// Exact subject common name and only DNS SAN of the certificate. Both are the
+	// full DNS name of the registered agent, so they are equal, and the same for all
+	// its attempts.
 	CommonName string `protobuf:"bytes,8,opt,name=common_name,json=commonName,proto3" json:"common_name,omitempty"`
 	DnsName    string `protobuf:"bytes,9,opt,name=dns_name,json=dnsName,proto3" json:"dns_name,omitempty"`
 	// SHA-256 of the DER leaf certificate, 64 lowercase hex digits. Hive sets it
 	// only after it checked the key, names, key usage and expiry of what the CA
 	// returned. Flow binds the attempt's authority to it. This and the next two
 	// fields are empty until there is a certificate, and stay after it was retired.
+	// They are also set for one that Hive withheld, with RETIREMENT_PENDING or
+	// RETIRED.
 	CertSha256 string `protobuf:"bytes,10,opt,name=cert_sha256,json=certSha256,proto3" json:"cert_sha256,omitempty"`
 	// Lowercase hex.
 	CertSerial string `protobuf:"bytes,11,opt,name=cert_serial,json=certSerial,proto3" json:"cert_serial,omitempty"`
@@ -354,9 +360,10 @@ func (x *BeginWorkerAttemptEnrollmentRequest) GetSecretsDriveId() string {
 }
 
 // BeginWorkerAttemptEnrollmentResponse is its answer, often still PENDING. A
-// replay returns the state now, never a token, and starts nothing. That also
-// works after the lease ended, so a caller that lost the first answer still gets
-// the enrollment_id to retire.
+// replay is the same key and the same fields from the same caller. It returns the
+// state now, never a token, and starts nothing. That also works after the lease
+// ended or the agent lost its eligibility, so a caller that lost the first answer
+// still gets the enrollment_id to retire.
 type BeginWorkerAttemptEnrollmentResponse struct {
 	state         protoimpl.MessageState   `protogen:"open.v1"`
 	Enrollment    *WorkerAttemptEnrollment `protobuf:"bytes,1,opt,name=enrollment,proto3" json:"enrollment,omitempty"`
@@ -491,8 +498,10 @@ func (x *GetWorkerAttemptEnrollmentResponse) GetEnrollment() *WorkerAttemptEnrol
 	return nil
 }
 
-// RetireWorkerAttemptEnrollmentRequest ends an enrollment in any state. It needs
-// no active lease. All fields are required.
+// RetireWorkerAttemptEnrollmentRequest ends an enrollment in any state, FAILED and
+// UNKNOWN_OUTCOME included. It needs no active lease and no eligible agent. It can
+// be repeated: one that is retired already answers with its state. All fields are
+// required.
 type RetireWorkerAttemptEnrollmentRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	IdempotencyKey string                 `protobuf:"bytes,1,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
@@ -556,8 +565,7 @@ func (x *RetireWorkerAttemptEnrollmentRequest) GetAttemptId() string {
 }
 
 // RetireWorkerAttemptEnrollmentResponse is its answer: RETIREMENT_PENDING or
-// RETIRED, or FAILED if it had failed already. Admission is closed in all of them.
-// Keep the drive until the status is final.
+// RETIRED. Admission is closed in both. Keep the drive until it is RETIRED.
 type RetireWorkerAttemptEnrollmentResponse struct {
 	state         protoimpl.MessageState   `protogen:"open.v1"`
 	Enrollment    *WorkerAttemptEnrollment `protobuf:"bytes,1,opt,name=enrollment,proto3" json:"enrollment,omitempty"`

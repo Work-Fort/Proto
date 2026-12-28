@@ -40,7 +40,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "1"
               }
@@ -102,8 +102,8 @@
               }
             },
             "effects": [
-              "Hive reads the lease again right before it asks the CA.",
-              "The leaf has the common name and DNS SAN of example-dev and only clientAuth.",
+              "Hive reads the lease again right before it asks the CA, and once more after the CA answered.",
+              "The common name and the only DNS SAN of the leaf are both example-dev.agents.example.com, and it has only clientAuth.",
               "It ends with the lease, which is earlier than Hive's limit."
             ]
           }
@@ -128,7 +128,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -145,7 +145,8 @@
           "kind": "event",
           "description": "Flow stores cert_sha256 for att-a, generation 1.",
           "effects": [
-            "For what belongs to att-a, Flow accepts only connections with exactly this fingerprint."
+            "For what belongs to att-a, Flow accepts only connections with exactly this fingerprint.",
+            "Flow launches the worker only if the lease is still active, not past its end and still of generation 1."
           ]
         }
       ]
@@ -188,7 +189,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "1"
               }
@@ -270,7 +271,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -340,7 +341,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "1"
               }
@@ -425,7 +426,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-b",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "1"
               }
@@ -504,7 +505,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -538,7 +539,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "4",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -571,7 +572,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-b",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "cert_sha256": "88ec02a1103a579388699868fa67654f579747b71592a13dcb76311f7d8eb29e",
@@ -680,7 +681,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2"
               }
@@ -734,7 +735,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3"
               }
@@ -816,7 +817,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -909,6 +910,727 @@
             },
             "effects": [
               "Hive read the lease again before it asked the CA, so no retirement call is needed for this."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel-during-signing",
+      "title": "A retirement while the CA signs keeps the certificate back",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Hive reads it right before it asks the CA, and everything matches."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Hive records its operation and asks the CA. The CA has not answered yet.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2"
+              }
+            },
+            "effects": [
+              "Admission is closed at once.",
+              "It is not RETIRED: the CA may still issue a certificate."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The CA answers with a certificate.",
+          "effects": [
+            "Hive checks again before it hands it out, and finds the enrollment retired."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "This answers the request that came in before the retirement. It has no certificate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "3",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "The fingerprint is readable, but Flow never binds one that is not ENROLLED.",
+              "Hive has the CA revoke the certificate and the node remove its key."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "A retry never gets the certificate either."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "POST /v1/drives/drv-a/credential/retire",
+          "request_type": "workfort.nexus.v1.RetireDriveCredentialRequest",
+          "request": {
+            "idempotency_key": "retire-wen-a",
+            "drive_id": "drv-a",
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.nexus.v1.RetireDriveCredentialResponse",
+            "response": {
+              "credential": {
+                "drive_id": "drv-a",
+                "enrollment_id": "wen-a",
+                "node_id": "node-1",
+                "status": "DRIVE_CREDENTIAL_STATUS_RETIRED",
+                "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca"
+              }
+            },
+            "effects": [
+              "The node had a key but never got the certificate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "The CA has revoked the certificate and the node has removed the key."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lease-ends-during-signing",
+      "title": "A lease that ends while the CA signs keeps the certificate back",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Hive reads it right before it asks the CA."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The CA signs. Meanwhile att-a is cancelled, and Flow has not called Hive yet.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Hive reads it again after the CA answered."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Everything matched before the signing, but not after it."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z",
+                "detail": "The certificate was withheld: the attempt ended while it was signed."
+              }
+            },
+            "effects": [
+              "Hive retires the enrollment by itself and has the CA revoke the certificate."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eligibility-lost-during-signing",
+      "title": "An agent that leaves the pool while the CA signs gets no certificate",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "event",
+          "description": "Hive asks the CA. The CA has not answered yet.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "an administrator of Hive's policy",
+          "route": "PUT /v1/agents/example-dev/worker-pool-eligibility",
+          "request_type": "workfort.hive.v1.SetWorkerPoolEligibilityRequest",
+          "request": {
+            "agent_id": "example-dev"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.WorkerPoolEligibility",
+            "response": {
+              "agent_id": "example-dev"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The CA answers with a certificate.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "The lease alone is not enough."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "The agent is no longer in the pool."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "Hive has the CA revoke the certificate."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lease-unreadable-after-signing",
+      "title": "If the lease can't be read after the signing, the certificate is kept back",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Hive reads it right before it asks the CA."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The CA answers with a certificate. Then Flow can't be reached.",
+          "effects": [
+            "Hive doesn't use the answer from before the signing."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Not UNAVAILABLE: the CA was asked, and a retry must not get the certificate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "The enrollment is not FAILED: there is a certificate, and Hive has the CA revoke it."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lease-unreadable-before-signing",
+      "title": "If the lease can't be read before the signing, the CA is not asked",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "event",
+          "description": "Flow can't be reached when the node asks for the certificate.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 503,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_UNAVAILABLE"
+            },
+            "effects": [
+              "The CA was not asked and the token is still unused."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "1"
+              }
+            },
+            "effects": [
+              "The enrollment stays as it was."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Flow answers again."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.SignAgentEnrollmentCSRResponse",
+            "response": {
+              "enrollment_id": "wen-a",
+              "status": "AGENT_ENROLLMENT_STATUS_ENROLLED",
+              "certificate": {
+                "certificate_pem": "-----BEGIN CERTIFICATE-----\nexample\n-----END CERTIFICATE-----\n",
+                "ca_pem": "-----BEGIN CERTIFICATE-----\nexample\n-----END CERTIFICATE-----\n",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "not_before": "2026-12-28T18:00:00Z",
+                "not_after": "2026-12-28T19:00:00Z",
+                "issuer_operation_id": "op-a"
+              }
+            },
+            "effects": [
+              "The same request, with the same token."
             ]
           }
         }
@@ -1234,6 +1956,133 @@
       ]
     },
     {
+      "id": "lease-below-ca-minimum",
+      "title": "A lease that ends too soon for the CA is refused, not rounded up",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "The CA issues no certificate for less than 5 minutes."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T18:02:00Z"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-1",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "2 minutes are left. Hive never asks for a certificate that ends after the lease."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lease-below-ca-minimum-at-signing",
+      "title": "The time that is left counts again at the signing",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "The CA issues no certificate for less than 5 minutes.",
+        "wen-a is PENDING."
+      ],
+      "steps": [
+        {
+          "kind": "event",
+          "description": "It is 2026-12-28T18:56:00Z when the node asks for the certificate.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "4 minutes are left."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "The CA is not asked."
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "lease-attempt-unknown",
       "title": "An attempt Flow doesn't know is refused",
       "services": [
@@ -1329,13 +2178,14 @@
       "id": "renewal-refused",
       "title": "The certificate of an attempt is never renewed",
       "services": [
+        "flow",
         "hive",
         "nexus"
       ],
       "given": [
         "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
         "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
-        "att-a is ENROLLED as wen-a, on node-1 with drive drv-a."
+        "att-a is ENROLLED as wen-a, on node-1 with drive drv-a. Two thirds of its lifetime have passed."
       ],
       "steps": [
         {
@@ -1359,9 +2209,166 @@
               "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
             },
             "effects": [
-              "The node stops asking. The certificate stays valid until it ends.",
+              "The node asked by itself, and now stops asking. The certificate stays valid until it ends.",
               "It is the same with an active lease that was extended."
             ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/drives/drv-a/credential?enrollment_id=wen-a",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.nexus.v1.GetDriveCredentialStatusResponse",
+            "response": {
+              "credential": {
+                "drive_id": "drv-a",
+                "enrollment_id": "wen-a",
+                "node_id": "node-1",
+                "status": "DRIVE_CREDENTIAL_STATUS_FAILED",
+                "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "not_before": "2026-12-28T18:00:00Z",
+                "not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "FAILED is only about the renewal. The certificate and its key are still on the drive.",
+              "The node keeps protecting the drive as before."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_ENROLLED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "Hive changes nothing: the enrollment is neither FAILED nor retired.",
+              "Flow keeps the fingerprint bound, and the worker goes on until its lease ends."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "3",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "Only this ends it. The credential must still be removed although the node reports FAILED."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "POST /v1/drives/drv-a/credential/retire",
+          "request_type": "workfort.nexus.v1.RetireDriveCredentialRequest",
+          "request": {
+            "idempotency_key": "retire-wen-a",
+            "drive_id": "drv-a",
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.nexus.v1.RetireDriveCredentialResponse",
+            "response": {
+              "credential": {
+                "drive_id": "drv-a",
+                "enrollment_id": "wen-a",
+                "node_id": "node-1",
+                "status": "DRIVE_CREDENTIAL_STATUS_RETIRED",
+                "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "not_before": "2026-12-28T18:00:00Z",
+                "not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "Now the credential is gone from the drive."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
           }
         }
       ]
@@ -1445,7 +2452,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -1504,7 +2511,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -1542,7 +2549,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3",
                 "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
@@ -1552,6 +2559,603 @@
             },
             "effects": [
               "A replay doesn't open it again."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cleanup-without-eligibility",
+      "title": "Cleaning up works after the agent and the lease are gone",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-1",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "1"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+            "enrollment_token": "example-single-use"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.SignAgentEnrollmentCSRResponse",
+            "response": {
+              "enrollment_id": "wen-a",
+              "status": "AGENT_ENROLLMENT_STATUS_ENROLLED",
+              "certificate": {
+                "certificate_pem": "-----BEGIN CERTIFICATE-----\nexample\n-----END CERTIFICATE-----\n",
+                "ca_pem": "-----BEGIN CERTIFICATE-----\nexample\n-----END CERTIFICATE-----\n",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "not_before": "2026-12-28T18:00:00Z",
+                "not_after": "2026-12-28T19:00:00Z",
+                "issuer_operation_id": "op-a"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "an administrator of Hive's policy",
+          "route": "PUT /v1/agents/example-dev/worker-pool-eligibility",
+          "request_type": "workfort.hive.v1.SetWorkerPoolEligibilityRequest",
+          "request": {
+            "agent_id": "example-dev"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.WorkerPoolEligibility",
+            "response": {
+              "agent_id": "example-dev"
+            },
+            "effects": [
+              "The certificate stays until it is retired or expires."
+            ]
+          }
+        },
+        {
+          "kind": "event",
+          "description": "att-a is cancelled. Then example-dev is disabled and removed from Hive.",
+          "effects": [
+            "Hive keeps wen-a."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_ENROLLED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-1",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_ENROLLED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "An exact replay finds the enrollment. Hive checks neither the lease nor the agent for it, and starts nothing."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "another service with the right to enroll workers",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "It is not the enrollment of this caller."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "node-1 (its enrollment certificate)",
+          "route": "POST /v1/node-enrollment/sign",
+          "request_type": "workfort.hive.v1.SignAgentEnrollmentCSRRequest",
+          "request": {
+            "enrollment_id": "wen-a",
+            "node_id": "node-1",
+            "agent_id": "example-dev",
+            "drive_id": "drv-a",
+            "csr_pem": "-----BEGIN CERTIFICATE REQUEST-----\nexample\n-----END CERTIFICATE REQUEST-----\n",
+            "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Not even the recorded certificate is handed out again."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "3",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "Retiring needs neither the lease nor the agent."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "POST /v1/drives/drv-a/credential/retire",
+          "request_type": "workfort.nexus.v1.RetireDriveCredentialRequest",
+          "request": {
+            "idempotency_key": "retire-wen-a",
+            "drive_id": "drv-a",
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.nexus.v1.RetireDriveCredentialResponse",
+            "response": {
+              "credential": {
+                "drive_id": "drv-a",
+                "enrollment_id": "wen-a",
+                "node_id": "node-1",
+                "status": "DRIVE_CREDENTIAL_STATUS_RETIRED",
+                "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "not_before": "2026-12-28T18:00:00Z",
+                "not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "The same request again returns the state now."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-1",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": [
+              "A replay still works, and opens nothing."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "retired-not-reopened",
+      "title": "A new key doesn't open a retired generation again",
+      "services": [
+        "flow",
+        "hive",
+        "nexus"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "att-a is ENROLLED as wen-a, on node-1 with drive drv-a."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "3",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-again",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_OPERATION_IN_PROGRESS",
+              "operation_id": "wen-a"
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "1",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "The lease is still active."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-again",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 403,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+            },
+            "effects": [
+              "Generation 1 of att-a had its enrollment."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "GET /v1/worker-attempts/att-a/lease",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.WorkerAttemptLease",
+            "response": {
+              "agent_id": "example-dev",
+              "attempt_id": "att-a",
+              "lease_generation": "2",
+              "node_id": "node-1",
+              "drive_id": "drv-a",
+              "active": true,
+              "lease_expires_at": "2026-12-28T19:00:00Z"
+            },
+            "effects": [
+              "Flow granted the attempt another lease."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-2",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "2",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a2",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "2",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "1"
+              }
+            },
+            "effects": [
+              "Another generation is another enrollment."
             ]
           }
         }
@@ -1612,7 +3216,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-b",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "cert_sha256": "88ec02a1103a579388699868fa67654f579747b71592a13dcb76311f7d8eb29e",
@@ -1685,14 +3289,51 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
                 "detail": "The CA did not confirm whether it signed."
               }
             },
             "effects": [
-              "There is no fingerprint, so Flow binds nothing and the worker doesn't start."
+              "There is no fingerprint, so Flow binds nothing and the worker doesn't start.",
+              "The enrollment is kept and never becomes FAILED: there may be a certificate."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-1",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_UNKNOWN_OUTCOME",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "detail": "The CA did not confirm whether it signed."
+              }
+            },
+            "effects": [
+              "A replay returns the recorded enrollment. It is never UNAVAILABLE, which would mean that nothing was admitted."
             ]
           }
         },
@@ -1741,7 +3382,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "3"
               }
@@ -1755,15 +3396,16 @@
     },
     {
       "id": "enrollment-failed",
-      "title": "A failed enrollment has no certificate",
+      "title": "A failed enrollment has no certificate, but the node must still clean up",
       "services": [
         "flow",
-        "hive"
+        "hive",
+        "nexus"
       ],
       "given": [
         "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
         "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
-        "The node could not make a key for wen-a."
+        "The node made a key for wen-a, and the CA then refused to sign."
       ],
       "steps": [
         {
@@ -1786,13 +3428,127 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "2",
-                "detail": "The node could not write to the drive."
+                "detail": "The CA refused to sign."
+              }
+            },
+            "effects": [
+              "It is certain that there is no certificate. The key is still on the drive."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments",
+          "request_type": "workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "begin-att-a-again",
+            "agent_id": "example-dev",
+            "attempt_id": "att-a",
+            "lease_generation": "1",
+            "node_id": "node-1",
+            "secrets_drive_id": "drv-a"
+          },
+          "expect": {
+            "http_status": 409,
+            "response_type": "workfort.common.v1.ProvisioningError",
+            "response": {
+              "code": "PROVISIONING_ERROR_CODE_OPERATION_IN_PROGRESS",
+              "operation_id": "wen-a"
+            },
+            "effects": [
+              "A failed enrollment is open until it is retired."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/retire",
+          "request_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest",
+          "request": {
+            "idempotency_key": "retire-att-a",
+            "enrollment_id": "wen-a",
+            "attempt_id": "att-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIREMENT_PENDING",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "3"
+              }
+            },
+            "effects": [
+              "There is nothing to revoke, but Hive has the node remove the key."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "hive (its client certificate)",
+          "route": "POST /v1/drives/drv-a/credential/retire",
+          "request_type": "workfort.nexus.v1.RetireDriveCredentialRequest",
+          "request": {
+            "idempotency_key": "retire-wen-a",
+            "drive_id": "drv-a",
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.nexus.v1.RetireDriveCredentialResponse",
+            "response": {
+              "credential": {
+                "drive_id": "drv-a",
+                "enrollment_id": "wen-a",
+                "node_id": "node-1",
+                "status": "DRIVE_CREDENTIAL_STATUS_RETIRED",
+                "csr_fingerprint": "fc2a19a21d2b986fb4c140daf13cdcc26cd11f203116680d791f0c3455881fca"
               }
             },
             "effects": []
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_RETIRED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "4"
+              }
+            },
+            "effects": [
+              "Only now may the drive be deleted."
+            ]
           }
         }
       ]
@@ -1896,7 +3652,7 @@
                 "lease_generation": "1",
                 "node_id": "node-1",
                 "drive_id": "drv-a",
-                "common_name": "example-dev",
+                "common_name": "example-dev.agents.example.com",
                 "dns_name": "example-dev.agents.example.com",
                 "revision": "1"
               }
@@ -1993,6 +3749,74 @@
             },
             "effects": []
           }
+        }
+      ]
+    },
+    {
+      "id": "flow-checks-its-own-record",
+      "title": "Flow checks lease and fingerprint itself, at launch and on open connections",
+      "services": [
+        "flow",
+        "hive"
+      ],
+      "given": [
+        "It is 2026-12-28T18:00:00Z. Hive's own limit for these certificates is 4 hours.",
+        "example-dev is a registered, enabled agent in the worker pool, without a wake spec or privileged rights.",
+        "att-a is ENROLLED as wen-a, on node-1 with drive drv-a.",
+        "Flow bound the fingerprint of wen-a to att-a, generation 1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "flow (its client certificate)",
+          "route": "POST /v1/worker-enrollments/wen-a/status",
+          "request_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentRequest",
+          "request": {
+            "enrollment_id": "wen-a"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.hive.v1.GetWorkerAttemptEnrollmentResponse",
+            "response": {
+              "enrollment": {
+                "enrollment_id": "wen-a",
+                "status": "WORKER_ATTEMPT_ENROLLMENT_STATUS_ENROLLED",
+                "agent_id": "example-dev",
+                "attempt_id": "att-a",
+                "lease_generation": "1",
+                "node_id": "node-1",
+                "drive_id": "drv-a",
+                "common_name": "example-dev.agents.example.com",
+                "dns_name": "example-dev.agents.example.com",
+                "revision": "2",
+                "cert_sha256": "6d7d9e080c19f5bc98f9aa229eb2578ff0d3d007e0a4ee23aa6299ffa563869e",
+                "cert_serial": "c898b53a984d208cb517edd284d3d255",
+                "cert_not_after": "2026-12-28T19:00:00Z"
+              }
+            },
+            "effects": []
+          }
+        },
+        {
+          "kind": "event",
+          "description": "The lease ends, or att-a is cancelled, before the worker is launched.",
+          "effects": [
+            "Flow doesn't launch it, although Hive just answered ENROLLED."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "The lease ends, or att-a is cancelled, while the worker has an open connection.",
+          "effects": [
+            "Flow refuses the next call on that connection. It waits neither for Hive nor for the end of the certificate."
+          ]
+        },
+        {
+          "kind": "event",
+          "description": "Flow grants att-a another lease, with generation 2.",
+          "effects": [
+            "The fingerprint of generation 1 is refused, on open connections too, although the attempt and the common name are the same."
+          ]
         }
       ]
     }
