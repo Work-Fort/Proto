@@ -12,10 +12,11 @@ import (
 	"github.com/Work-Fort/Proto/wire"
 )
 
-// routeSamples are Pylon route bodies for six kinds of route: a plain HTTP
+// routeSamples are Pylon route bodies for seven kinds of route: a plain HTTP
 // service, a static site with a public certificate, a TCP service, a UDP
-// service, a TLS service whose certificate was denied and an HTTPS app that
-// signs its callers in itself. The service routes
+// service, a TLS service whose certificate was denied, an HTTPS app that
+// signs its callers in itself and a service whose own certificate Pylon checks
+// against its internal CA. The service routes
 // need no bundle, build, ticket or catalog, and name a registered endpoint
 // instead of an address.
 func routeSamples() map[string]proto.Message {
@@ -166,7 +167,49 @@ func routeSamples() map[string]proto.Message {
 	appAuthStored.CreatedAt = created
 	appAuthStored.UpdatedAt = created
 
+	internalTLS := &pylonv1.Route{
+		ProjectId:   "prj_ledger",
+		DisplayName: "Ledger",
+		Listener: &pylonv1.Listener{
+			Bind:        &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE},
+			Protocol:    pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
+			Match:       &pylonv1.ListenerMatch{Host: "ledger.hosted.example", PathPrefix: "/"},
+			TlsMode:     pylonv1.TlsMode_TLS_MODE_TERMINATE,
+			Certificate: &pylonv1.ListenerCertificate{Source: "internal"},
+		},
+		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
+			EndpointId: "ep_ledger", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
+			TlsServerName: "ledger-7f3a.upstream.example",
+			TlsCaSource:   pylonv1.UpstreamCASource_UPSTREAM_CA_SOURCE_INTERNAL,
+		}}},
+		Access: &pylonv1.Access{Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_AUTHENTICATED},
+	}
+	internalTLSStored := proto.Clone(internalTLS).(*pylonv1.Route)
+	internalTLSStored.Id = "rte_ledger"
+	internalTLSStored.Status = &pylonv1.RouteStatus{
+		State: pylonv1.RouteState_ROUTE_STATE_ACTIVE,
+		Certificate: &pylonv1.CertificateStatus{
+			NotAfter: timestamppb.New(firedAt.Add(30 * 24 * time.Hour)), Source: "internal",
+		},
+	}
+	internalTLSStored.Revision = 1
+	internalTLSStored.CreatedAt = created
+	internalTLSStored.UpdatedAt = created
+
 	return map[string]proto.Message{
+		"pylon/v1/create_route_request_internal_tls.json": &pylonv1.CreateRouteRequest{Route: internalTLS},
+		"pylon/v1/get_route_response_internal_tls.json":   &pylonv1.GetRouteResponse{Route: internalTLSStored},
+		"pylon/v1/route_error_tls_server_name_required.json": &pylonv1.RouteError{
+			Code: "invalid_route", Message: "The internal CA source needs a tls_server_name.",
+			Field: "route.upstream.service_endpoint.tls_server_name",
+		},
+		"pylon/v1/route_error_tls_server_name_plaintext.json": &pylonv1.RouteError{
+			Code: "invalid_route", Message: "Pylon speaks plain http to this service, so there is no TLS name to check.",
+			Field: "route.upstream.service_endpoint.tls_server_name",
+		},
+		"pylon/v1/route_error_tls_ca_source_forbidden.json": &pylonv1.RouteError{
+			Code: "forbidden", Message: "Only an operator may set the internal CA source.",
+		},
 		"pylon/v1/create_route_request_app_auth.json": &pylonv1.CreateRouteRequest{Route: appAuth},
 		"pylon/v1/get_route_response_app_auth.json":   &pylonv1.GetRouteResponse{Route: appAuthStored},
 		"pylon/v1/route_error_forward_authorization.json": &pylonv1.RouteError{
@@ -314,6 +357,81 @@ func TestRouteForwardingRoundTrip(t *testing.T) {
 		back := tc.msg.ProtoReflect().New().Interface()
 		if err := proto.Unmarshal(raw, back); err != nil || !proto.Equal(back, tc.msg) {
 			t.Errorf("%T: binary round trip = %v, %v", tc.msg, back, err)
+		}
+	}
+}
+
+// tls_server_name and tls_ca_source are left out of the JSON and the binary
+// form unless a route sets them, and a body without them reads as unset.
+func TestRouteUpstreamTLSDefaults(t *testing.T) {
+	for name, msg := range routeSamples() {
+		raw, err := wire.Marshal(msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := strings.HasSuffix(name, "_internal_tls.json")
+		for _, key := range []string{`"tls_server_name":`, `"tls_ca_source":`} {
+			if got := strings.Contains(string(raw), key); got != want {
+				t.Errorf("%s: has %s = %v, want %v", name, key, got, want)
+			}
+		}
+	}
+
+	unset := &pylonv1.ServiceEndpoint{TlsCaSource: pylonv1.UpstreamCASource_UPSTREAM_CA_SOURCE_UNSPECIFIED}
+	if raw, err := proto.Marshal(unset); err != nil || len(raw) != 0 {
+		t.Errorf("binary = %x, %v; want empty", raw, err)
+	}
+
+	var got pylonv1.ServiceEndpoint
+	if err := wire.Unmarshal([]byte(`{"endpoint_id":"ep_a","protocol":"ROUTE_PROTOCOL_HTTPS"}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.GetTlsServerName() != "" || got.GetTlsCaSource() != pylonv1.UpstreamCASource_UPSTREAM_CA_SOURCE_UNSPECIFIED {
+		t.Errorf("absent fields read as %v", &got)
+	}
+}
+
+// Both fields survive JSON and the binary form, each on its own, and keep the
+// field and enum numbers that readers of other versions rely on.
+func TestRouteUpstreamTLSRoundTrip(t *testing.T) {
+	samples := routeSamples()
+	asked := samples["pylon/v1/create_route_request_internal_tls.json"].(*pylonv1.CreateRouteRequest).GetRoute()
+	stored := samples["pylon/v1/get_route_response_internal_tls.json"].(*pylonv1.GetRouteResponse).GetRoute()
+	got := roundTrip(t, stored).(*pylonv1.Route)
+	if !proto.Equal(got.GetUpstream(), asked.GetUpstream()) {
+		t.Errorf("read back %v, want %v", got.GetUpstream(), asked.GetUpstream())
+	}
+
+	for _, tc := range []struct {
+		msg  *pylonv1.ServiceEndpoint
+		want string
+	}{
+		{&pylonv1.ServiceEndpoint{TlsServerName: "a.example"}, "\x22\x09a.example"},                               // field 4, 9 bytes
+		{&pylonv1.ServiceEndpoint{TlsCaSource: pylonv1.UpstreamCASource_UPSTREAM_CA_SOURCE_SYSTEM}, "\x28\x01"},   // field 5, varint 1
+		{&pylonv1.ServiceEndpoint{TlsCaSource: pylonv1.UpstreamCASource_UPSTREAM_CA_SOURCE_INTERNAL}, "\x28\x02"}, // field 5, varint 2
+	} {
+		raw, err := proto.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(raw) != tc.want {
+			t.Errorf("%v: binary = %x, want %x", tc.msg, raw, tc.want)
+		}
+		back := &pylonv1.ServiceEndpoint{}
+		if err := proto.Unmarshal(raw, back); err != nil || !proto.Equal(back, tc.msg) {
+			t.Errorf("%v: binary round trip = %v, %v", tc.msg, back, err)
+		}
+		roundTrip(t, tc.msg)
+	}
+}
+
+// The expected upstream identity belongs to the route: an endpoint's source,
+// which may change its address, must have no way to set it.
+func TestUpstreamTLSIdentityIsRouteOnly(t *testing.T) {
+	for _, m := range []proto.Message{&pylonv1.EndpointEntry{}, &pylonv1.EndpointAddress{}, &pylonv1.StaticBundle{}} {
+		fields := m.ProtoReflect().Descriptor().Fields()
+		if fields.ByName("tls_server_name") != nil || fields.ByName("tls_ca_source") != nil {
+			t.Errorf("%T carries the upstream TLS identity", m)
 		}
 	}
 }

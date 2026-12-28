@@ -1220,6 +1220,39 @@ pub struct ServiceEndpoint {
     /// know this field ignores it, so check that the stored route returns it.
     #[prost(bool, tag="3")]
     pub preserve_host: bool,
+    /// DNS name Pylon expects of the service when it opens TLS to it: Pylon sends
+    /// it as the SNI name and requires it as a DNS subject alternative name of the
+    /// service's certificate; the certificate's common name never counts. With
+    /// UPSTREAM_CA_SOURCE_INTERNAL the certificate must carry this exact name, not
+    /// a wildcard that matches it. Optional; empty, the default, changes nothing.
+    /// It never changes where Pylon connects (the endpoint's registered address)
+    /// or the Host header (see preserve_host).
+    ///
+    /// A full lowercase RFC 1123 host name of at most 253 characters: at least two
+    /// labels separated by ".", each of 1 to 63 letters, digits and "-", none
+    /// starting or ending with "-". No single label ("ledger"), IP address,
+    /// underscore (so not an endpoint ID such as "ep_4c1d"), wildcard, port or
+    /// trailing dot. Anything else gets invalid_route.
+    ///
+    /// Only for a route where protocol makes Pylon open TLS to the service. Only
+    /// an operator may set, change or clear it, or otherwise update or delete a
+    /// route that has it; see "Upstream TLS identity" at the top of this file. A
+    /// Pylon that doesn't know this field ignores it, so check that every Pylon
+    /// instance serving the route returns it.
+    #[prost(string, tag="4")]
+    pub tls_server_name: ::prost::alloc::string::String,
+    /// Which root CAs verify the service's certificate when Pylon opens TLS to it.
+    /// Unspecified, the default, means the system's.
+    ///
+    /// Any other value, UPSTREAM_CA_SOURCE_SYSTEM included, is only for a route
+    /// where protocol makes Pylon open TLS to the service.
+    /// UPSTREAM_CA_SOURCE_INTERNAL also needs a tls_server_name, and only an
+    /// operator may set, change or clear it, or otherwise update or delete a route
+    /// that has it; see "Upstream TLS identity" at the top of this file. A Pylon
+    /// that doesn't know this field ignores it, so check that every Pylon instance
+    /// serving the route returns it.
+    #[prost(enumeration="UpstreamCaSource", tag="5")]
+    pub tls_ca_source: i32,
 }
 /// Access says who may use a route. Required; see "Access" at the top of this
 /// file.
@@ -1357,7 +1390,10 @@ pub struct ListRoutesResponse {
     pub next_page_token: ::prost::alloc::string::String,
 }
 /// UpdateRouteRequest replaces a route's listener, upstream, access,
-/// display name or enabled state. project_id can't change.
+/// display name or enabled state. project_id can't change. When the stored
+/// or the new route has a tls_server_name or tls_ca_source internal, only an
+/// operator may update it, also to leave these fields out; see "Upstream TLS
+/// identity" at the top of this file.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateRouteRequest {
     /// Route ID (from the path). Required.
@@ -1380,7 +1416,9 @@ pub struct UpdateRouteResponse {
     #[prost(message, optional, tag="1")]
     pub route: ::core::option::Option<Route>,
 }
-/// DeleteRouteRequest removes a route.
+/// DeleteRouteRequest removes a route. Only an operator may delete one that has
+/// a tls_server_name or tls_ca_source internal; see "Upstream TLS identity" at
+/// the top of this file.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteRouteRequest {
     /// Route ID (from the path). Required.
@@ -1554,6 +1592,61 @@ pub struct RouteError {
 // back (GET /v1/routes/{id}) and check that it returns both fields as set
 // before sending it traffic.
 //
+// Upstream TLS identity
+// ---------------------
+// Where Pylon opens its own TLS connection to a service
+// (ServiceEndpoint.protocol https or tls), two fields say which certificate it
+// accepts there. Both are unset by default, which changes nothing for a route
+// that doesn't set them:
+//
+//    - ServiceEndpoint.tls_server_name is the DNS name the service's
+//      certificate must carry.
+//    - ServiceEndpoint.tls_ca_source is the set of root CAs that may have
+//      issued it.
+//
+// They belong to the route and are never part of the endpoint registry
+// (EndpointEntry, endpoint.proto): whoever may move an endpoint to another
+// address (PATCH /v1/endpoints/{id}) can't change or weaken the identity Pylon
+// expects there. Pylon still connects only to the endpoint's registered
+// address; the name never selects or resolves one.
+//
+// Rules for the values, checked on create and on update:
+//
+//    - A tls_server_name, or any tls_ca_source other than unspecified (system
+//      included), is only for a route where Pylon opens TLS to the service:
+//      protocol https behind an http or https listener, or protocol tls behind
+//      a tcp listener or a tls listener that terminates. A plain http, tcp or
+//      udp upstream (also when protocol is unspecified), TLS_MODE_PASSTHROUGH
+//      and a static bundle get invalid_route.
+//    - tls_ca_source internal needs a tls_server_name; without one it gets
+//      invalid_route.
+//    - An unknown tls_ca_source gets invalid_route.
+//
+// Who may change them: a route is protected while it has a tls_server_name or
+// tls_ca_source internal. Creating, updating or deleting a protected route
+// needs an operator; a caller who may see the route but isn't one gets
+// forbidden. For an update, Pylon checks both the stored route, at
+// base_revision, and the new one, and needs an operator when either is
+// protected. So nobody else can weaken the check by leaving a field out,
+// clearing or changing the name, switching the CA source to system or
+// unspecified, changing the endpoint, protocol or kind of upstream, or
+// deleting the route. Stronger rules still apply in the same way: what access
+// mode open or forward_authorization needs, a super admin included, is needed
+// when either the stored or the new route has it.
+//
+// Pylon never falls back: when the certificate doesn't verify against the
+// chosen name and CAs, or internal is chosen and Pylon has no internal CA
+// bundle, it sends the service no traffic. It tries neither other CAs nor
+// plaintext.
+//
+// A Pylon that doesn't know these fields ignores them and stores the route
+// without them, so it would verify less than the caller asked for. Before
+// sending the route traffic, read it back (GET /v1/routes/{id}) from every
+// Pylon instance that serves it and check that each returns tls_server_name
+// and tls_ca_source as set. One GET through a load balancer checks only the
+// instance that answered. Reading the route back shows what is configured, not
+// that a TLS handshake with the service succeeds.
+//
 // Unavailable endpoints
 // ---------------------
 // A route whose service endpoint is missing or stopped (or disabled or
@@ -1571,7 +1664,11 @@ pub struct RouteError {
 //                                 Pylon answers the same in both cases, so it
 //                                 never shows that a route exists
 //    forbidden              403   the caller may see the route but not change
-//                                 it
+//                                 it, or isn't an operator and creates,
+//                                 updates or deletes a route that has, or
+//                                 would get, a tls_server_name or
+//                                 tls_ca_source internal; see "Upstream TLS
+//                                 identity" above
 //    invalid_route          422   a field is missing or doesn't fit the
 //                                 listener's protocol. RouteError.field names
 //                                 it. Pylon returns it for at least:
@@ -1600,6 +1697,12 @@ pub struct RouteError {
 //                                 - forward_authorization or preserve_host on
 //                                   a route that can't take it; see those
 //                                   fields
+//                                 - an unknown tls_ca_source, a malformed
+//                                   tls_server_name, either field set
+//                                   (tls_ca_source system included) on a
+//                                   route that can't take it, or tls_ca_source
+//                                   internal without a tls_server_name; see
+//                                   "Upstream TLS identity" above
 //    listener_conflict      409   the listener overlaps another route's on the
 //                                 same transport; see "Listeners and
 //                                 conflicts" above. Also a second ticket
@@ -1747,6 +1850,48 @@ impl TlsMode {
             "TLS_MODE_UNSPECIFIED" => Some(Self::Unspecified),
             "TLS_MODE_PASSTHROUGH" => Some(Self::Passthrough),
             "TLS_MODE_TERMINATE" => Some(Self::Terminate),
+            _ => None,
+        }
+    }
+}
+/// UpstreamCASource says which root CAs may have issued the certificate of a
+/// service that Pylon opens TLS to. Pylon refuses a value it doesn't know with
+/// invalid_route. See "Upstream TLS identity" at the top of this file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum UpstreamCaSource {
+    /// The default: the system's root CAs only, as before this field existed.
+    Unspecified = 0,
+    /// The system's root CAs only, named explicitly. Like internal, only for a
+    /// route where Pylon opens TLS to the service.
+    System = 1,
+    /// Only the internal CA bundle the operator configured on Pylon
+    /// (--route-upstream-ca-cert). Never mixed with the system's root CAs, so a
+    /// public CA can't vouch for an internal service. The certificate must carry
+    /// the exact ServiceEndpoint.tls_server_name as a DNS subject alternative
+    /// name: a wildcard name that would match it is refused. Without a configured
+    /// bundle the route fails closed: Pylon falls back neither to the system's
+    /// root CAs nor to plaintext.
+    Internal = 2,
+}
+impl UpstreamCaSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "UPSTREAM_CA_SOURCE_UNSPECIFIED",
+            Self::System => "UPSTREAM_CA_SOURCE_SYSTEM",
+            Self::Internal => "UPSTREAM_CA_SOURCE_INTERNAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "UPSTREAM_CA_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "UPSTREAM_CA_SOURCE_SYSTEM" => Some(Self::System),
+            "UPSTREAM_CA_SOURCE_INTERNAL" => Some(Self::Internal),
             _ => None,
         }
     }

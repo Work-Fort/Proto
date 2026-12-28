@@ -228,6 +228,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/create_route_request_app_auth.json` | `workfort.pylon.v1.CreateRouteRequest` (open `https` app that signs its callers in itself: `forward_authorization` and `preserve_host`) |
 | `pylon/v1/get_route_response_app_auth.json` | `workfort.pylon.v1.GetRouteResponse` (the same route read back, both fields still `true`) |
 | `pylon/v1/route_error_forward_authorization.json` | `workfort.pylon.v1.RouteError` (`422`, `forward_authorization` on a route that can't take it) |
+| `pylon/v1/create_route_request_internal_tls.json` | `workfort.pylon.v1.CreateRouteRequest` (service reached over TLS, verified by `tls_server_name` against the internal CA bundle only) |
+| `pylon/v1/get_route_response_internal_tls.json` | `workfort.pylon.v1.GetRouteResponse` (the same route read back, `tls_server_name` and `tls_ca_source` as set) |
+| `pylon/v1/route_error_tls_server_name_required.json` | `workfort.pylon.v1.RouteError` (`422`, the internal CA source without a `tls_server_name`) |
+| `pylon/v1/route_error_tls_server_name_plaintext.json` | `workfort.pylon.v1.RouteError` (`422`, `tls_server_name` on a plaintext upstream) |
+| `pylon/v1/route_error_tls_ca_source_forbidden.json` | `workfort.pylon.v1.RouteError` (`403`, the internal CA source set by a caller who isn't an operator) |
 | `pylon/v1/list_routes_response.json` | `workfort.pylon.v1.ListRoutesResponse` (four routes, one more page) |
 | `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |
