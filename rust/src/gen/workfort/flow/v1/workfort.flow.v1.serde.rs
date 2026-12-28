@@ -14895,6 +14895,102 @@ impl<'de> serde::Deserialize<'de> for GetProjectProvisioningResponse {
         deserializer.deserialize_struct("workfort.flow.v1.GetProjectProvisioningResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for GetWorkerAttemptLeaseRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.attempt_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.GetWorkerAttemptLeaseRequest", len)?;
+        if !self.attempt_id.is_empty() {
+            struct_ser.serialize_field("attempt_id", &self.attempt_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetWorkerAttemptLeaseRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "attempt_id",
+            "attemptId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AttemptId,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "attemptId" | "attempt_id" => Ok(GeneratedField::AttemptId),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetWorkerAttemptLeaseRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.GetWorkerAttemptLeaseRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetWorkerAttemptLeaseRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut attempt_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AttemptId => {
+                            if attempt_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attemptId"));
+                            }
+                            attempt_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(GetWorkerAttemptLeaseRequest {
+                    attempt_id: attempt_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.GetWorkerAttemptLeaseRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Hold {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -43763,6 +43859,213 @@ impl<'de> serde::Deserialize<'de> for WorkerActionResponse {
             }
         }
         deserializer.deserialize_struct("workfort.flow.v1.WorkerActionResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorkerAttemptLease {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.attempt_id.is_empty() {
+            len += 1;
+        }
+        if !self.agent_id.is_empty() {
+            len += 1;
+        }
+        if self.lease_generation != 0 {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if self.active {
+            len += 1;
+        }
+        if self.lease_expires_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.flow.v1.WorkerAttemptLease", len)?;
+        if !self.attempt_id.is_empty() {
+            struct_ser.serialize_field("attempt_id", &self.attempt_id)?;
+        }
+        if !self.agent_id.is_empty() {
+            struct_ser.serialize_field("agent_id", &self.agent_id)?;
+        }
+        if self.lease_generation != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("lease_generation", ToString::to_string(&self.lease_generation).as_str())?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if self.active {
+            struct_ser.serialize_field("active", &self.active)?;
+        }
+        if let Some(v) = self.lease_expires_at.as_ref() {
+            struct_ser.serialize_field("lease_expires_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorkerAttemptLease {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "attempt_id",
+            "attemptId",
+            "agent_id",
+            "agentId",
+            "lease_generation",
+            "leaseGeneration",
+            "node_id",
+            "nodeId",
+            "drive_id",
+            "driveId",
+            "active",
+            "lease_expires_at",
+            "leaseExpiresAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AttemptId,
+            AgentId,
+            LeaseGeneration,
+            NodeId,
+            DriveId,
+            Active,
+            LeaseExpiresAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "attemptId" | "attempt_id" => Ok(GeneratedField::AttemptId),
+                            "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
+                            "leaseGeneration" | "lease_generation" => Ok(GeneratedField::LeaseGeneration),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "active" => Ok(GeneratedField::Active),
+                            "leaseExpiresAt" | "lease_expires_at" => Ok(GeneratedField::LeaseExpiresAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorkerAttemptLease;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.flow.v1.WorkerAttemptLease")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WorkerAttemptLease, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut attempt_id__ = None;
+                let mut agent_id__ = None;
+                let mut lease_generation__ = None;
+                let mut node_id__ = None;
+                let mut drive_id__ = None;
+                let mut active__ = None;
+                let mut lease_expires_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AttemptId => {
+                            if attempt_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attemptId"));
+                            }
+                            attempt_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AgentId => {
+                            if agent_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("agentId"));
+                            }
+                            agent_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LeaseGeneration => {
+                            if lease_generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leaseGeneration"));
+                            }
+                            lease_generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Active => {
+                            if active__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("active"));
+                            }
+                            active__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LeaseExpiresAt => {
+                            if lease_expires_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("leaseExpiresAt"));
+                            }
+                            lease_expires_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(WorkerAttemptLease {
+                    attempt_id: attempt_id__.unwrap_or_default(),
+                    agent_id: agent_id__.unwrap_or_default(),
+                    lease_generation: lease_generation__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    active: active__.unwrap_or_default(),
+                    lease_expires_at: lease_expires_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.flow.v1.WorkerAttemptLease", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WorkerJob {

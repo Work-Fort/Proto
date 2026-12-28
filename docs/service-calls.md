@@ -230,6 +230,9 @@ exists here and at least one side still uses a hand-written struct.
 | Starport → Nexus | credentials for the TLS server of an app on a drive, with an `issuer_profile` that the node must advertise in `CsrIssuerCapability.issuer_profiles` | `nexus/v1/drive_credential_api.proto` | Defined; new here |
 | Nexus → Starport | certificate signing and renewal for the TLS server of an app, with a node's own enrollment certificate (`/api/v1/internal/upstream-tls/enrollments/{enrollment_id}/...`) | `starport/v1/upstream_tls.proto` | Defined; new here |
 | Nexus → Hive | certificate signing and renewal, with a node's own enrollment certificate | `hive/v1/agent_enrollment.proto` | Defined; new here |
+| Flow → Hive | certificates of ephemeral workers: begin, status, retire (`/v1/worker-enrollments...`) | `hive/v1/worker_enrollment.proto` | Defined; new here |
+| Hive → Flow | lease of a worker attempt, before a certificate is signed (`GET /v1/worker-attempts/{attempt_id}/lease`) | `WorkerAttemptLease` (`flow/v1/worker_lease.proto`) | Defined; new here |
+| Clients → Hive | whether an agent is in the worker pool (`/v1/agents/{agent_id}/worker-pool-eligibility`) | `WorkerPoolEligibility` (`hive/v1/worker_enrollment.proto`) | Defined; new here |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
@@ -456,6 +459,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/webhooks/github` | None: GitHub's own format |
 | POST | `/v1/webhooks/nexus` | payloads of `workfort.nexus.v1`, such as JobFinished (Standard Webhooks) |
 | POST | `/v1/webhooks/sharkfin` | `WakeEvent` (Standard Webhook) |
+| GET | `/v1/worker-attempts/{attempt_id}/lease` | `WorkerAttemptLease` |
 | GET | `/v1/worker-resources` | bare array of `WorkerResource` |
 | PUT | `/v1/worker-resources` | `SetWorkerResourceRequest` → `WorkerResource` |
 | GET | `/v1/worker-resources/check` | `CheckWorkerResourcesResponse` |
@@ -710,6 +714,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/provisioning/enrollments/{enrollment_id}/revoke` | `RevokeAgentEnrollmentRequest` → `RevokeAgentEnrollmentResponse` |
 | POST | `/v1/node-enrollment/sign` | `SignAgentEnrollmentCSRRequest` → `SignAgentEnrollmentCSRResponse` |
 | POST | `/v1/node-enrollment/renew` | `RenewAgentCertificateRequest` → `RenewAgentCertificateResponse` |
+| POST | `/v1/worker-enrollments` | `BeginWorkerAttemptEnrollmentRequest` → `BeginWorkerAttemptEnrollmentResponse` |
+| POST | `/v1/worker-enrollments/{enrollment_id}/status` | `GetWorkerAttemptEnrollmentRequest` → `GetWorkerAttemptEnrollmentResponse` |
+| POST | `/v1/worker-enrollments/{enrollment_id}/retire` | `RetireWorkerAttemptEnrollmentRequest` → `RetireWorkerAttemptEnrollmentResponse` |
+| GET | `/v1/agents/{agent_id}/worker-pool-eligibility` | `WorkerPoolEligibility` |
+| PUT | `/v1/agents/{agent_id}/worker-pool-eligibility` | `SetWorkerPoolEligibilityRequest` → `WorkerPoolEligibility` |
 
 ### Nexus
 

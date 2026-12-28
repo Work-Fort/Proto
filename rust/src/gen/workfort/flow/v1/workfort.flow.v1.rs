@@ -6274,6 +6274,72 @@ pub struct ListWorkerJobsResponse {
     #[prost(message, repeated, tag="1")]
     pub jobs: ::prost::alloc::vec::Vec<WorkerJob>,
 }
+// The lease of a worker attempt, for a service that must know whether the
+// attempt still runs before it gives it something. Hive reads it before it admits
+// an enrollment, again before each signing, and once more after the CA signed and
+// before it hands out the certificate (workfort/hive/v1/worker_enrollment.proto).
+// So it never has to trust an attempt or an expiry that a caller names, and a stop
+// during the signing still counts.
+//
+// REST (Flow):
+//    GET /v1/worker-attempts/{attempt_id}/lease
+//           GetWorkerAttemptLeaseRequest -> WorkerAttemptLease
+//
+//    403  the caller doesn't have the explicit right to read leases. The right
+//         gives no access to work items
+//    404  Flow doesn't know the attempt
+//
+// The call changes nothing: it neither starts nor extends a lease. Flow answers
+// from its durable record of the attempt, never from a cache.
+//
+// Fail closed. A lease counts only if the answer is 200, active is true,
+// lease_expires_at is set and still ahead, and every ID and the generation are
+// exactly the expected ones. Anything else is a refusal: a 404 also from an older
+// Flow without this route, a field that is missing, and no answer at all. An
+// answer is about the moment it was made, so it is never kept for a later
+// decision. That holds for Flow too: at launch and on open connections it checks
+// its own record again (see "Flow's own checks" in worker_enrollment.proto).
+
+/// GetWorkerAttemptLeaseRequest names an attempt. The path has attempt_id; there
+/// is no body.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetWorkerAttemptLeaseRequest {
+    #[prost(string, tag="1")]
+    pub attempt_id: ::prost::alloc::string::String,
+}
+/// WorkerAttemptLease is the lease of one attempt, as Flow has it now.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkerAttemptLease {
+    /// Opaque ID of the spawn attempt: one per spawn, never reused. The same as
+    /// workfort.common.v1.WorkerAttempt.spawn_attempt_id.
+    #[prost(string, tag="1")]
+    pub attempt_id: ::prost::alloc::string::String,
+    /// Hive ID of the registered agent that the worker runs as. Several attempts can
+    /// have the same one at the same time.
+    #[prost(string, tag="2")]
+    pub agent_id: ::prost::alloc::string::String,
+    /// Fences the lease. At least 1, and higher each time Flow grants the attempt
+    /// another lease. Moving the expiry of the same lease doesn't change it. 0 is
+    /// never valid. A JSON string in ProtoJSON.
+    #[prost(uint64, tag="3")]
+    pub lease_generation: u64,
+    /// Nexus node the attempt is bound to.
+    #[prost(string, tag="4")]
+    pub node_id: ::prost::alloc::string::String,
+    /// Nexus drive on that node for the attempt's credential. No other attempt has
+    /// it.
+    #[prost(string, tag="5")]
+    pub drive_id: ::prost::alloc::string::String,
+    /// False from the moment the attempt is stopped, cancelled, finished or torn
+    /// down, before any cleanup starts, and never true again for this generation.
+    /// ProtoJSON omits false, so a missing value means false.
+    #[prost(bool, tag="6")]
+    pub active: bool,
+    /// When the lease ends unless Flow extends it. It says nothing when active is
+    /// false.
+    #[prost(message, optional, tag="7")]
+    pub lease_expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
 // Worker trace v1 transport, owned by Flow. The event types are in
 // workfort/adjutant/v1/worker_trace.proto.
 //
