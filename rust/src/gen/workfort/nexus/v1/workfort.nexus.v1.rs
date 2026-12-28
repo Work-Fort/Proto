@@ -1073,6 +1073,279 @@ pub struct JobOutputSink {
     #[prost(string, tag="5")]
     pub target: ::prost::alloc::string::String,
 }
+/// IsolationRequirement is the isolation without which a job must not run.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IsolationRequirement {
+    /// Required: a known profile other than UNSPECIFIED. A reader that ignores
+    /// unknown enum names sees UNSPECIFIED for a newer profile, so it refuses that
+    /// too.
+    #[prost(enumeration="IsolationProfile", tag="1")]
+    pub profile: i32,
+    /// VMM that must run the sandbox, for example "qemu", "firecracker",
+    /// "cloud-hypervisor" or "dragonball". The executor verifies that exactly this
+    /// VMM runs and fails the job on any other. Empty: any VMM with which the
+    /// executor can enforce the profile.
+    #[prost(string, tag="2")]
+    pub required_vmm: ::prost::alloc::string::String,
+    /// Name of one inference endpoint that the host's configuration and the
+    /// caller's grant allow. Never a URL, a host, a port or a credential. Required
+    /// for KATA_INFERENCE and refused for KATA_OFFLINE.
+    #[prost(string, tag="3")]
+    pub inference_endpoint: ::prost::alloc::string::String,
+}
+/// ObservedStringList is a list that was observed. The message is absent when
+/// nothing was observed; when it is present, empty `values` mean that the list
+/// was observed to be empty. In JSON, `{}` and `{"values":\[\]}` are both an
+/// observed empty list, and a missing key or null is no observation.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ObservedStringList {
+    #[prost(string, repeated, tag="1")]
+    pub values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// IsolationEvidence is what Nexus recorded about one sandbox. There is one record
+/// for each job, attempt, step and sandbox generation.
+///
+/// What was requested and configured is not proof: only the observed fields say
+/// what ran. An absent or empty observed field means "not observed".
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IsolationEvidence {
+    /// What the record is bound to.
+    #[prost(string, tag="1")]
+    pub job_id: ::prost::alloc::string::String,
+    /// Job.attempt.
+    #[prost(int32, tag="2")]
+    pub attempt: i32,
+    #[prost(string, tag="3")]
+    pub step: ::prost::alloc::string::String,
+    /// Opaque; new for every sandbox, also when a step's sandbox is made again.
+    #[prost(string, tag="4")]
+    pub sandbox_generation: ::prost::alloc::string::String,
+    /// Requested, from Job.spec.isolation. An empty requested_vmm: none was
+    /// required.
+    #[prost(enumeration="IsolationProfile", tag="5")]
+    pub requested_profile: i32,
+    #[prost(string, tag="6")]
+    pub requested_vmm: ::prost::alloc::string::String,
+    /// Configured: what Nexus meant to start.
+    #[prost(string, tag="7")]
+    pub configured_runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub configured_vmm: ::prost::alloc::string::String,
+    /// Observed on the sandbox that was verified to belong to this record.
+    #[prost(string, tag="9")]
+    pub actual_runtime: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub actual_vmm: ::prost::alloc::string::String,
+    /// The VMM holds an active KVM VM. An open /dev/kvm alone doesn't count.
+    /// Unset: not observed.
+    #[prost(bool, optional, tag="11")]
+    pub kvm_vm_active: ::core::option::Option<bool>,
+    /// That VM has an active KVM vCPU. Unset: not observed.
+    #[prost(bool, optional, tag="12")]
+    pub kvm_vcpu_active: ::core::option::Option<bool>,
+    /// Release or digest of the guest kernel.
+    #[prost(string, tag="13")]
+    pub kernel_identity: ::prost::alloc::string::String,
+    /// Network interfaces in the guest, for example only "lo".
+    #[prost(message, optional, tag="14")]
+    pub guest_interfaces: ::core::option::Option<ObservedStringList>,
+    /// Routes in the guest. Both profiles require an observed empty list.
+    #[prost(message, optional, tag="15")]
+    pub guest_routes: ::core::option::Option<ObservedStringList>,
+    /// What the host effectively exports to the guest, as mount targets in the
+    /// guest with their modes.
+    #[prost(message, optional, tag="16")]
+    pub effective_exports: ::core::option::Option<ObservedStringList>,
+    /// The channel that the host enforces, whatever the guest does.
+    #[prost(enumeration="IsolationChannelMode", tag="17")]
+    pub channel_mode: i32,
+    /// RFC 3339; empty until the sandbox was checked.
+    #[prost(string, tag="18")]
+    pub verified_at: ::prost::alloc::string::String,
+    #[prost(enumeration="IsolationVerificationResult", tag="19")]
+    pub verification_result: i32,
+    /// For people, sanitized; don't parse it.
+    #[prost(string, tag="20")]
+    pub verification_detail: ::prost::alloc::string::String,
+    /// Updated on its own, also after the job was cancelled or Nexus crashed.
+    #[prost(enumeration="IsolationCleanupStatus", tag="21")]
+    pub cleanup_status: i32,
+    /// RFC 3339; when cleanup_status became VERIFIED or FAILED.
+    #[prost(string, tag="22")]
+    pub cleanup_at: ::prost::alloc::string::String,
+    /// For people, sanitized; don't parse it.
+    #[prost(string, tag="23")]
+    pub cleanup_detail: ::prost::alloc::string::String,
+    /// Name of the endpoint that the channel leads to, as in
+    /// IsolationRequirement.inference_endpoint. Only with SINGLE_ENDPOINT.
+    #[prost(string, tag="24")]
+    pub enforced_inference_endpoint: ::prost::alloc::string::String,
+    /// More about the channel, for people, sanitized; don't parse it.
+    #[prost(string, tag="25")]
+    pub channel_detail: ::prost::alloc::string::String,
+}
+// Isolation that a job requires (SubmitJobRequest.isolation) and what Nexus
+// observed while it ran (Job.isolation_evidence).
+//
+// Mixed versions. A server that doesn't know these fields may drop them silently
+// and run the job without isolation. So for a job with `isolation`, whoever
+// submits, dispatches or retries it, or places a replacement, must first have a
+// positive statement from the scheduler or executor that receives it that it
+// enforces the profile. No statement means no: the job is refused or waits, and
+// never runs without isolation. Every copy of the job keeps `isolation`
+// unchanged.
+//
+// Public data. No field here ever holds a host process ID, a host file system
+// path, a URL, a host address or a credential. Nexus keeps those for operators.
+
+/// IsolationProfile is a fixed set of isolation rules.
+///
+/// Every profile requires a Kata VM with ephemeral state and no IP network in the
+/// guest (`network: none`), and forbids host steps, hardware passthrough, shared
+/// caches and host shares of the user. Nexus refuses a job that combines a
+/// profile with anything it forbids, or that it can't enforce; it never drops the
+/// conflicting part or weakens the profile.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IsolationProfile {
+    /// Not a profile. Refused when `isolation` is present, like any value that the
+    /// receiver doesn't know.
+    Unspecified = 0,
+    /// The guest has no external data channel.
+    KataOffline = 1,
+    /// The guest's only external data channel leads to one named inference
+    /// endpoint. It is no IP network.
+    KataInference = 2,
+}
+impl IsolationProfile {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISOLATION_PROFILE_UNSPECIFIED",
+            Self::KataOffline => "ISOLATION_PROFILE_KATA_OFFLINE",
+            Self::KataInference => "ISOLATION_PROFILE_KATA_INFERENCE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISOLATION_PROFILE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISOLATION_PROFILE_KATA_OFFLINE" => Some(Self::KataOffline),
+            "ISOLATION_PROFILE_KATA_INFERENCE" => Some(Self::KataInference),
+            _ => None,
+        }
+    }
+}
+/// IsolationVerificationResult is the outcome of checking a sandbox against the
+/// requirement.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IsolationVerificationResult {
+    /// No result yet, or unknown. Never counts as passed.
+    Unspecified = 0,
+    /// Every observation was made and meets the requirement. A missing observation
+    /// rules this out.
+    Passed = 1,
+    Failed = 2,
+}
+impl IsolationVerificationResult {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISOLATION_VERIFICATION_RESULT_UNSPECIFIED",
+            Self::Passed => "ISOLATION_VERIFICATION_RESULT_PASSED",
+            Self::Failed => "ISOLATION_VERIFICATION_RESULT_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISOLATION_VERIFICATION_RESULT_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISOLATION_VERIFICATION_RESULT_PASSED" => Some(Self::Passed),
+            "ISOLATION_VERIFICATION_RESULT_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
+/// IsolationCleanupStatus says whether the sandbox and its state are gone. It is
+/// independent of the verification and of the job's state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IsolationCleanupStatus {
+    /// Unknown. Never counts as cleaned up.
+    Unspecified = 0,
+    /// Not finished, or not checked yet, for example after a crash.
+    Pending = 1,
+    /// Nexus checked that nothing of the sandbox is left.
+    Verified = 2,
+    /// Something is left, or the check failed.
+    Failed = 3,
+}
+impl IsolationCleanupStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISOLATION_CLEANUP_STATUS_UNSPECIFIED",
+            Self::Pending => "ISOLATION_CLEANUP_STATUS_PENDING",
+            Self::Verified => "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            Self::Failed => "ISOLATION_CLEANUP_STATUS_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISOLATION_CLEANUP_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISOLATION_CLEANUP_STATUS_PENDING" => Some(Self::Pending),
+            "ISOLATION_CLEANUP_STATUS_VERIFIED" => Some(Self::Verified),
+            "ISOLATION_CLEANUP_STATUS_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
+/// IsolationChannelMode is the external data channel that the host lets a guest
+/// use. Kata's own control channel is not one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IsolationChannelMode {
+    /// Not observed. Never counts as NONE.
+    Unspecified = 0,
+    /// The host enforces that there is no channel.
+    None = 1,
+    /// The host enforces that the only channel leads to
+    /// IsolationEvidence.enforced_inference_endpoint.
+    SingleEndpoint = 2,
+}
+impl IsolationChannelMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISOLATION_CHANNEL_MODE_UNSPECIFIED",
+            Self::None => "ISOLATION_CHANNEL_MODE_NONE",
+            Self::SingleEndpoint => "ISOLATION_CHANNEL_MODE_SINGLE_ENDPOINT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISOLATION_CHANNEL_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISOLATION_CHANNEL_MODE_NONE" => Some(Self::None),
+            "ISOLATION_CHANNEL_MODE_SINGLE_ENDPOINT" => Some(Self::SingleEndpoint),
+            _ => None,
+        }
+    }
+}
 /// VmRef identifies a Nexus VM or worker and its current state.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VmRef {
@@ -2248,6 +2521,11 @@ pub struct SubmitJobRequest {
     /// `lease` is left out: only Nexus daemons use it between themselves.
     #[prost(message, repeated, tag="24")]
     pub remote_devices: ::prost::alloc::vec::Vec<RemoteDeviceSelector>,
+    /// Isolation that the job must have. Absent: the job runs as before, without
+    /// this guarantee. Send it only to a Nexus that says it enforces the profile:
+    /// see "Mixed versions" in job_isolation.proto.
+    #[prost(message, optional, tag="25")]
+    pub isolation: ::core::option::Option<IsolationRequirement>,
 }
 /// JobStep is one run of an allowed tool.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -2419,6 +2697,10 @@ pub struct Job {
     /// Only in state "done", after an upload to output_sink.
     #[prost(message, optional, tag="27")]
     pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
+    /// One record for each attempt, step and sandbox generation of a job with
+    /// spec.isolation. Empty: there is no evidence, so nothing was verified.
+    #[prost(message, repeated, tag="28")]
+    pub isolation_evidence: ::prost::alloc::vec::Vec<IsolationEvidence>,
 }
 /// JobDependency is one job of start_after.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

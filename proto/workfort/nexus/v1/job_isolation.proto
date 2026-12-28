@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Isolation that a job requires (SubmitJobRequest.isolation) and what Nexus
+// observed while it ran (Job.isolation_evidence).
+//
+// Mixed versions. A server that doesn't know these fields may drop them silently
+// and run the job without isolation. So for a job with `isolation`, whoever
+// submits, dispatches or retries it, or places a replacement, must first have a
+// positive statement from the scheduler or executor that receives it that it
+// enforces the profile. No statement means no: the job is refused or waits, and
+// never runs without isolation. Every copy of the job keeps `isolation`
+// unchanged.
+//
+// Public data. No field here ever holds a host process ID, a host file system
+// path, a URL, a host address or a credential. Nexus keeps those for operators.
+
+// IsolationProfile is a fixed set of isolation rules.
+//
+// Every profile requires a Kata VM with ephemeral state and no IP network in the
+// guest (`network: none`), and forbids host steps, hardware passthrough, shared
+// caches and host shares of the user. Nexus refuses a job that combines a
+// profile with anything it forbids, or that it can't enforce; it never drops the
+// conflicting part or weakens the profile.
+enum IsolationProfile {
+  // Not a profile. Refused when `isolation` is present, like any value that the
+  // receiver doesn't know.
+  ISOLATION_PROFILE_UNSPECIFIED = 0;
+  // The guest has no external data channel.
+  ISOLATION_PROFILE_KATA_OFFLINE = 1;
+  // The guest's only external data channel leads to one named inference
+  // endpoint. It is no IP network.
+  ISOLATION_PROFILE_KATA_INFERENCE = 2;
+}
+
+// IsolationRequirement is the isolation without which a job must not run.
+message IsolationRequirement {
+  // Required: a known profile other than UNSPECIFIED. A reader that ignores
+  // unknown enum names sees UNSPECIFIED for a newer profile, so it refuses that
+  // too.
+  IsolationProfile profile = 1;
+  // VMM that must run the sandbox, for example "qemu", "firecracker",
+  // "cloud-hypervisor" or "dragonball". The executor verifies that exactly this
+  // VMM runs and fails the job on any other. Empty: any VMM with which the
+  // executor can enforce the profile.
+  string required_vmm = 2;
+  // Name of one inference endpoint that the host's configuration and the
+  // caller's grant allow. Never a URL, a host, a port or a credential. Required
+  // for KATA_INFERENCE and refused for KATA_OFFLINE.
+  string inference_endpoint = 3;
+}
+
+// IsolationVerificationResult is the outcome of checking a sandbox against the
+// requirement.
+enum IsolationVerificationResult {
+  // No result yet, or unknown. Never counts as passed.
+  ISOLATION_VERIFICATION_RESULT_UNSPECIFIED = 0;
+  // Every observation was made and meets the requirement. A missing observation
+  // rules this out.
+  ISOLATION_VERIFICATION_RESULT_PASSED = 1;
+  ISOLATION_VERIFICATION_RESULT_FAILED = 2;
+}
+
+// IsolationCleanupStatus says whether the sandbox and its state are gone. It is
+// independent of the verification and of the job's state.
+enum IsolationCleanupStatus {
+  // Unknown. Never counts as cleaned up.
+  ISOLATION_CLEANUP_STATUS_UNSPECIFIED = 0;
+  // Not finished, or not checked yet, for example after a crash.
+  ISOLATION_CLEANUP_STATUS_PENDING = 1;
+  // Nexus checked that nothing of the sandbox is left.
+  ISOLATION_CLEANUP_STATUS_VERIFIED = 2;
+  // Something is left, or the check failed.
+  ISOLATION_CLEANUP_STATUS_FAILED = 3;
+}
+
+// IsolationChannelMode is the external data channel that the host lets a guest
+// use. Kata's own control channel is not one.
+enum IsolationChannelMode {
+  // Not observed. Never counts as NONE.
+  ISOLATION_CHANNEL_MODE_UNSPECIFIED = 0;
+  // The host enforces that there is no channel.
+  ISOLATION_CHANNEL_MODE_NONE = 1;
+  // The host enforces that the only channel leads to
+  // IsolationEvidence.enforced_inference_endpoint.
+  ISOLATION_CHANNEL_MODE_SINGLE_ENDPOINT = 2;
+}
+
+// ObservedStringList is a list that was observed. The message is absent when
+// nothing was observed; when it is present, empty `values` mean that the list
+// was observed to be empty. In JSON, `{}` and `{"values":[]}` are both an
+// observed empty list, and a missing key or null is no observation.
+message ObservedStringList {
+  repeated string values = 1;
+}
+
+// IsolationEvidence is what Nexus recorded about one sandbox. There is one record
+// for each job, attempt, step and sandbox generation.
+//
+// What was requested and configured is not proof: only the observed fields say
+// what ran. An absent or empty observed field means "not observed".
+message IsolationEvidence {
+  // What the record is bound to.
+  string job_id = 1;
+  // Job.attempt.
+  int32 attempt = 2;
+  string step = 3;
+  // Opaque; new for every sandbox, also when a step's sandbox is made again.
+  string sandbox_generation = 4;
+
+  // Requested, from Job.spec.isolation. An empty requested_vmm: none was
+  // required.
+  IsolationProfile requested_profile = 5;
+  string requested_vmm = 6;
+
+  // Configured: what Nexus meant to start.
+  string configured_runtime = 7;
+  string configured_vmm = 8;
+
+  // Observed on the sandbox that was verified to belong to this record.
+  string actual_runtime = 9;
+  string actual_vmm = 10;
+  // The VMM holds an active KVM VM. An open /dev/kvm alone doesn't count.
+  // Unset: not observed.
+  optional bool kvm_vm_active = 11;
+  // That VM has an active KVM vCPU. Unset: not observed.
+  optional bool kvm_vcpu_active = 12;
+  // Release or digest of the guest kernel.
+  string kernel_identity = 13;
+  // Network interfaces in the guest, for example only "lo".
+  ObservedStringList guest_interfaces = 14;
+  // Routes in the guest. Both profiles require an observed empty list.
+  ObservedStringList guest_routes = 15;
+  // What the host effectively exports to the guest, as mount targets in the
+  // guest with their modes.
+  ObservedStringList effective_exports = 16;
+  // The channel that the host enforces, whatever the guest does.
+  IsolationChannelMode channel_mode = 17;
+
+  // RFC 3339; empty until the sandbox was checked.
+  string verified_at = 18;
+  IsolationVerificationResult verification_result = 19;
+  // For people, sanitized; don't parse it.
+  string verification_detail = 20;
+
+  // Updated on its own, also after the job was cancelled or Nexus crashed.
+  IsolationCleanupStatus cleanup_status = 21;
+  // RFC 3339; when cleanup_status became VERIFIED or FAILED.
+  string cleanup_at = 22;
+  // For people, sanitized; don't parse it.
+  string cleanup_detail = 23;
+
+  // Name of the endpoint that the channel leads to, as in
+  // IsolationRequirement.inference_endpoint. Only with SINGLE_ENDPOINT.
+  string enforced_inference_endpoint = 24;
+  // More about the channel, for people, sanitized; don't parse it.
+  string channel_detail = 25;
+}
