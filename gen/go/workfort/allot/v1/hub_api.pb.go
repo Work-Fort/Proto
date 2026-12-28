@@ -101,6 +101,128 @@ func (x *IngestRequest) GetLimits() []*IngestLimit {
 	return nil
 }
 
+// UsageAttribution says which agent, runtime and Flow run one ingest record
+// belongs to. It is set per record, because one batch can mix runs.
+//
+// A missing or empty field means unknown. Never guess it, infer it from records
+// close in time, or backfill it from who owns the team or project now.
+//
+// These are the sender's claims, for reporting only. Never use them for
+// authentication, authorization or permission grants.
+//
+// They are not part of any deduplication key: IngestMessage is still keyed by
+// `provider`, `account` and `id`, and the key of IngestLimit is unchanged too.
+type UsageAttribution struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Stable Hive agent ID (ADJUTANT_AGENT_ID).
+	AgentId string `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// What fed the record, for example "adjutant-native" or "adjutant-acp".
+	Runtime string `protobuf:"bytes,2,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	// Immutable Flow team ID, captured at dispatch (FLOW_TEAM_ID).
+	FlowTeamId string `protobuf:"bytes,3,opt,name=flow_team_id,json=flowTeamId,proto3" json:"flow_team_id,omitempty"`
+	// Immutable Flow project ID, captured at dispatch (FLOW_PROJECT_ID).
+	FlowProjectId string `protobuf:"bytes,4,opt,name=flow_project_id,json=flowProjectId,proto3" json:"flow_project_id,omitempty"`
+	// Flow workflow instance ID (FLOW_INSTANCE_ID).
+	FlowInstanceId string `protobuf:"bytes,5,opt,name=flow_instance_id,json=flowInstanceId,proto3" json:"flow_instance_id,omitempty"`
+	// Flow work item ID (FLOW_WORK_ITEM_ID).
+	FlowWorkItemId string `protobuf:"bytes,6,opt,name=flow_work_item_id,json=flowWorkItemId,proto3" json:"flow_work_item_id,omitempty"`
+	// Durable ID of the Flow worker run, allocated before it starts
+	// (FLOW_WORKER_RUN_ID). It identifies attribution, not a duplicate: one run
+	// has many records.
+	FlowWorkerRunId string `protobuf:"bytes,7,opt,name=flow_worker_run_id,json=flowWorkerRunId,proto3" json:"flow_worker_run_id,omitempty"`
+	// Stable Adjutant turn ID. Set only when it is exactly the `turn_id` of the
+	// turn's `turn.finished` event.
+	TurnId        string `protobuf:"bytes,8,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsageAttribution) Reset() {
+	*x = UsageAttribution{}
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsageAttribution) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsageAttribution) ProtoMessage() {}
+
+func (x *UsageAttribution) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsageAttribution.ProtoReflect.Descriptor instead.
+func (*UsageAttribution) Descriptor() ([]byte, []int) {
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UsageAttribution) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetRuntime() string {
+	if x != nil {
+		return x.Runtime
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetFlowTeamId() string {
+	if x != nil {
+		return x.FlowTeamId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetFlowProjectId() string {
+	if x != nil {
+		return x.FlowProjectId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetFlowInstanceId() string {
+	if x != nil {
+		return x.FlowInstanceId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetFlowWorkItemId() string {
+	if x != nil {
+		return x.FlowWorkItemId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetFlowWorkerRunId() string {
+	if x != nil {
+		return x.FlowWorkerRunId
+	}
+	return ""
+}
+
+func (x *UsageAttribution) GetTurnId() string {
+	if x != nil {
+		return x.TurnId
+	}
+	return ""
+}
+
 // IngestMessage is the usage of one model response.
 type IngestMessage struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -122,14 +244,16 @@ type IngestMessage struct {
 	// One-hour cache writes.
 	Cw1H int64 `protobuf:"varint,12,opt,name=cw1h,proto3" json:"cw1h,omitempty"`
 	// Cache reads.
-	Cr            int64 `protobuf:"varint,13,opt,name=cr,proto3" json:"cr,omitempty"`
+	Cr int64 `protobuf:"varint,13,opt,name=cr,proto3" json:"cr,omitempty"`
+	// Which run used it; absent when unknown.
+	Attribution   *UsageAttribution `protobuf:"bytes,14,opt,name=attribution,proto3" json:"attribution,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *IngestMessage) Reset() {
 	*x = IngestMessage{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[1]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -141,7 +265,7 @@ func (x *IngestMessage) String() string {
 func (*IngestMessage) ProtoMessage() {}
 
 func (x *IngestMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[1]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -154,7 +278,7 @@ func (x *IngestMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestMessage.ProtoReflect.Descriptor instead.
 func (*IngestMessage) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{1}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *IngestMessage) GetProvider() string {
@@ -248,6 +372,13 @@ func (x *IngestMessage) GetCr() int64 {
 	return 0
 }
 
+func (x *IngestMessage) GetAttribution() *UsageAttribution {
+	if x != nil {
+		return x.Attribution
+	}
+	return nil
+}
+
 // IngestReading is a plan percentage the provider reported.
 type IngestReading struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -268,7 +399,7 @@ type IngestReading struct {
 
 func (x *IngestReading) Reset() {
 	*x = IngestReading{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[2]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -280,7 +411,7 @@ func (x *IngestReading) String() string {
 func (*IngestReading) ProtoMessage() {}
 
 func (x *IngestReading) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[2]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -293,7 +424,7 @@ func (x *IngestReading) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestReading.ProtoReflect.Descriptor instead.
 func (*IngestReading) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{2}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *IngestReading) GetProvider() string {
@@ -365,14 +496,16 @@ type IngestLimit struct {
 	Session  string `protobuf:"bytes,6,opt,name=session,proto3" json:"session,omitempty"`
 	Model    string `protobuf:"bytes,7,opt,name=model,proto3" json:"model,omitempty"`
 	// The provider's error code.
-	Code          string `protobuf:"bytes,8,opt,name=code,proto3" json:"code,omitempty"`
+	Code string `protobuf:"bytes,8,opt,name=code,proto3" json:"code,omitempty"`
+	// Which run was refused; absent when unknown.
+	Attribution   *UsageAttribution `protobuf:"bytes,9,opt,name=attribution,proto3" json:"attribution,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *IngestLimit) Reset() {
 	*x = IngestLimit{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[3]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +517,7 @@ func (x *IngestLimit) String() string {
 func (*IngestLimit) ProtoMessage() {}
 
 func (x *IngestLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[3]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +530,7 @@ func (x *IngestLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestLimit.ProtoReflect.Descriptor instead.
 func (*IngestLimit) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{3}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *IngestLimit) GetProvider() string {
@@ -456,6 +589,13 @@ func (x *IngestLimit) GetCode() string {
 	return ""
 }
 
+func (x *IngestLimit) GetAttribution() *UsageAttribution {
+	if x != nil {
+		return x.Attribution
+	}
+	return nil
+}
+
 // IngestResponse counts each item once: as new, duplicate or refused.
 type IngestResponse struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
@@ -472,7 +612,7 @@ type IngestResponse struct {
 
 func (x *IngestResponse) Reset() {
 	*x = IngestResponse{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[4]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -484,7 +624,7 @@ func (x *IngestResponse) String() string {
 func (*IngestResponse) ProtoMessage() {}
 
 func (x *IngestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[4]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -497,7 +637,7 @@ func (x *IngestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestResponse.ProtoReflect.Descriptor instead.
 func (*IngestResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{4}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *IngestResponse) GetOk() bool {
@@ -552,7 +692,7 @@ type HubHealthResponse struct {
 
 func (x *HubHealthResponse) Reset() {
 	*x = HubHealthResponse{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[5]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -564,7 +704,7 @@ func (x *HubHealthResponse) String() string {
 func (*HubHealthResponse) ProtoMessage() {}
 
 func (x *HubHealthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[5]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -577,7 +717,7 @@ func (x *HubHealthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HubHealthResponse.ProtoReflect.Descriptor instead.
 func (*HubHealthResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{5}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *HubHealthResponse) GetOk() bool {
@@ -612,7 +752,7 @@ type CheckBudgetResponse struct {
 
 func (x *CheckBudgetResponse) Reset() {
 	*x = CheckBudgetResponse{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[6]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -624,7 +764,7 @@ func (x *CheckBudgetResponse) String() string {
 func (*CheckBudgetResponse) ProtoMessage() {}
 
 func (x *CheckBudgetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[6]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -637,7 +777,7 @@ func (x *CheckBudgetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckBudgetResponse.ProtoReflect.Descriptor instead.
 func (*CheckBudgetResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{6}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CheckBudgetResponse) GetProvider() string {
@@ -737,7 +877,7 @@ type AccountReport struct {
 
 func (x *AccountReport) Reset() {
 	*x = AccountReport{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[7]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -749,7 +889,7 @@ func (x *AccountReport) String() string {
 func (*AccountReport) ProtoMessage() {}
 
 func (x *AccountReport) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[7]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -762,7 +902,7 @@ func (x *AccountReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountReport.ProtoReflect.Descriptor instead.
 func (*AccountReport) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AccountReport) GetProvider() string {
@@ -836,7 +976,7 @@ type ReportWindow struct {
 
 func (x *ReportWindow) Reset() {
 	*x = ReportWindow{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[8]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -848,7 +988,7 @@ func (x *ReportWindow) String() string {
 func (*ReportWindow) ProtoMessage() {}
 
 func (x *ReportWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[8]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,7 +1001,7 @@ func (x *ReportWindow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportWindow.ProtoReflect.Descriptor instead.
 func (*ReportWindow) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ReportWindow) GetId() string {
@@ -919,7 +1059,7 @@ type ReportAccount struct {
 
 func (x *ReportAccount) Reset() {
 	*x = ReportAccount{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[9]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -931,7 +1071,7 @@ func (x *ReportAccount) String() string {
 func (*ReportAccount) ProtoMessage() {}
 
 func (x *ReportAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[9]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -944,7 +1084,7 @@ func (x *ReportAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportAccount.ProtoReflect.Descriptor instead.
 func (*ReportAccount) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ReportAccount) GetId() string {
@@ -986,7 +1126,7 @@ type ReportMachine struct {
 
 func (x *ReportMachine) Reset() {
 	*x = ReportMachine{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[10]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -998,7 +1138,7 @@ func (x *ReportMachine) String() string {
 func (*ReportMachine) ProtoMessage() {}
 
 func (x *ReportMachine) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[10]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1011,7 +1151,7 @@ func (x *ReportMachine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportMachine.ProtoReflect.Descriptor instead.
 func (*ReportMachine) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ReportMachine) GetName() string {
@@ -1057,7 +1197,7 @@ type WindowReport struct {
 
 func (x *WindowReport) Reset() {
 	*x = WindowReport{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[11]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1069,7 +1209,7 @@ func (x *WindowReport) String() string {
 func (*WindowReport) ProtoMessage() {}
 
 func (x *WindowReport) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[11]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1082,7 +1222,7 @@ func (x *WindowReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WindowReport.ProtoReflect.Descriptor instead.
 func (*WindowReport) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *WindowReport) GetKnown() bool {
@@ -1189,7 +1329,7 @@ type WindowCalibration struct {
 
 func (x *WindowCalibration) Reset() {
 	*x = WindowCalibration{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[12]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1201,7 +1341,7 @@ func (x *WindowCalibration) String() string {
 func (*WindowCalibration) ProtoMessage() {}
 
 func (x *WindowCalibration) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[12]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1214,7 +1354,7 @@ func (x *WindowCalibration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WindowCalibration.ProtoReflect.Descriptor instead.
 func (*WindowCalibration) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *WindowCalibration) GetCalibrated() bool {
@@ -1273,7 +1413,7 @@ type ReportProject struct {
 
 func (x *ReportProject) Reset() {
 	*x = ReportProject{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[13]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1285,7 +1425,7 @@ func (x *ReportProject) String() string {
 func (*ReportProject) ProtoMessage() {}
 
 func (x *ReportProject) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[13]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1298,7 +1438,7 @@ func (x *ReportProject) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportProject.ProtoReflect.Descriptor instead.
 func (*ReportProject) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ReportProject) GetPath() string {
@@ -1395,7 +1535,7 @@ type ProjectWindowUsage struct {
 
 func (x *ProjectWindowUsage) Reset() {
 	*x = ProjectWindowUsage{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[14]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +1547,7 @@ func (x *ProjectWindowUsage) String() string {
 func (*ProjectWindowUsage) ProtoMessage() {}
 
 func (x *ProjectWindowUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[14]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +1560,7 @@ func (x *ProjectWindowUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectWindowUsage.ProtoReflect.Descriptor instead.
 func (*ProjectWindowUsage) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{14}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ProjectWindowUsage) GetPercent() float64 {
@@ -1501,7 +1641,7 @@ type TokenTotals struct {
 
 func (x *TokenTotals) Reset() {
 	*x = TokenTotals{}
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[15]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1513,7 +1653,7 @@ func (x *TokenTotals) String() string {
 func (*TokenTotals) ProtoMessage() {}
 
 func (x *TokenTotals) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[15]
+	mi := &file_workfort_allot_v1_hub_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1526,7 +1666,7 @@ func (x *TokenTotals) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenTotals.ProtoReflect.Descriptor instead.
 func (*TokenTotals) Descriptor() ([]byte, []int) {
-	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{15}
+	return file_workfort_allot_v1_hub_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *TokenTotals) GetInput() int64 {
@@ -1580,7 +1720,17 @@ const file_workfort_allot_v1_hub_api_proto_rawDesc = "" +
 	"\amachine\x18\x01 \x01(\tR\amachine\x12<\n" +
 	"\bmessages\x18\x02 \x03(\v2 .workfort.allot.v1.IngestMessageR\bmessages\x12<\n" +
 	"\breadings\x18\x03 \x03(\v2 .workfort.allot.v1.IngestReadingR\breadings\x126\n" +
-	"\x06limits\x18\x04 \x03(\v2\x1e.workfort.allot.v1.IngestLimitR\x06limits\"\xad\x02\n" +
+	"\x06limits\x18\x04 \x03(\v2\x1e.workfort.allot.v1.IngestLimitR\x06limits\"\xac\x02\n" +
+	"\x10UsageAttribution\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x18\n" +
+	"\aruntime\x18\x02 \x01(\tR\aruntime\x12 \n" +
+	"\fflow_team_id\x18\x03 \x01(\tR\n" +
+	"flowTeamId\x12&\n" +
+	"\x0fflow_project_id\x18\x04 \x01(\tR\rflowProjectId\x12(\n" +
+	"\x10flow_instance_id\x18\x05 \x01(\tR\x0eflowInstanceId\x12)\n" +
+	"\x11flow_work_item_id\x18\x06 \x01(\tR\x0eflowWorkItemId\x12+\n" +
+	"\x12flow_worker_run_id\x18\a \x01(\tR\x0fflowWorkerRunId\x12\x17\n" +
+	"\aturn_id\x18\b \x01(\tR\x06turnId\"\xf4\x02\n" +
 	"\rIngestMessage\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x0e\n" +
@@ -1595,7 +1745,8 @@ const file_workfort_allot_v1_hub_api_proto_rawDesc = "" +
 	" \x01(\x03R\x06output\x12\x12\n" +
 	"\x04cw5m\x18\v \x01(\x03R\x04cw5m\x12\x12\n" +
 	"\x04cw1h\x18\f \x01(\x03R\x04cw1h\x12\x0e\n" +
-	"\x02cr\x18\r \x01(\x03R\x02cr\"\xe7\x01\n" +
+	"\x02cr\x18\r \x01(\x03R\x02cr\x12E\n" +
+	"\vattribution\x18\x0e \x01(\v2#.workfort.allot.v1.UsageAttributionR\vattribution\"\xe7\x01\n" +
 	"\rIngestReading\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x0e\n" +
@@ -1606,7 +1757,7 @@ const file_workfort_allot_v1_hub_api_proto_rawDesc = "" +
 	"\tresets_at\x18\a \x01(\x03R\bresetsAt\x12\x18\n" +
 	"\asession\x18\b \x01(\tR\asessionB\n" +
 	"\n" +
-	"\b_percent\"\xcf\x01\n" +
+	"\b_percent\"\x96\x02\n" +
 	"\vIngestLimit\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x0e\n" +
@@ -1615,7 +1766,8 @@ const file_workfort_allot_v1_hub_api_proto_rawDesc = "" +
 	"\tresets_at\x18\x05 \x01(\x03R\bresetsAt\x12\x18\n" +
 	"\asession\x18\x06 \x01(\tR\asession\x12\x14\n" +
 	"\x05model\x18\a \x01(\tR\x05model\x12\x12\n" +
-	"\x04code\x18\b \x01(\tR\x04code\"\xaa\x01\n" +
+	"\x04code\x18\b \x01(\tR\x04code\x12E\n" +
+	"\vattribution\x18\t \x01(\v2#.workfort.allot.v1.UsageAttributionR\vattribution\"\xaa\x01\n" +
 	"\x0eIngestResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x1a\n" +
 	"\bmessages\x18\x02 \x01(\x05R\bmessages\x12\x1a\n" +
@@ -1761,52 +1913,55 @@ func file_workfort_allot_v1_hub_api_proto_rawDescGZIP() []byte {
 	return file_workfort_allot_v1_hub_api_proto_rawDescData
 }
 
-var file_workfort_allot_v1_hub_api_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_workfort_allot_v1_hub_api_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_workfort_allot_v1_hub_api_proto_goTypes = []any{
 	(*IngestRequest)(nil),       // 0: workfort.allot.v1.IngestRequest
-	(*IngestMessage)(nil),       // 1: workfort.allot.v1.IngestMessage
-	(*IngestReading)(nil),       // 2: workfort.allot.v1.IngestReading
-	(*IngestLimit)(nil),         // 3: workfort.allot.v1.IngestLimit
-	(*IngestResponse)(nil),      // 4: workfort.allot.v1.IngestResponse
-	(*HubHealthResponse)(nil),   // 5: workfort.allot.v1.HubHealthResponse
-	(*CheckBudgetResponse)(nil), // 6: workfort.allot.v1.CheckBudgetResponse
-	(*AccountReport)(nil),       // 7: workfort.allot.v1.AccountReport
-	(*ReportWindow)(nil),        // 8: workfort.allot.v1.ReportWindow
-	(*ReportAccount)(nil),       // 9: workfort.allot.v1.ReportAccount
-	(*ReportMachine)(nil),       // 10: workfort.allot.v1.ReportMachine
-	(*WindowReport)(nil),        // 11: workfort.allot.v1.WindowReport
-	(*WindowCalibration)(nil),   // 12: workfort.allot.v1.WindowCalibration
-	(*ReportProject)(nil),       // 13: workfort.allot.v1.ReportProject
-	(*ProjectWindowUsage)(nil),  // 14: workfort.allot.v1.ProjectWindowUsage
-	(*TokenTotals)(nil),         // 15: workfort.allot.v1.TokenTotals
-	nil,                         // 16: workfort.allot.v1.AccountReport.WindowReportsEntry
-	nil,                         // 17: workfort.allot.v1.ReportProject.ByModelEntry
-	nil,                         // 18: workfort.allot.v1.ReportProject.WindowUsageEntry
-	(*QuotaPool)(nil),           // 19: workfort.allot.v1.QuotaPool
+	(*UsageAttribution)(nil),    // 1: workfort.allot.v1.UsageAttribution
+	(*IngestMessage)(nil),       // 2: workfort.allot.v1.IngestMessage
+	(*IngestReading)(nil),       // 3: workfort.allot.v1.IngestReading
+	(*IngestLimit)(nil),         // 4: workfort.allot.v1.IngestLimit
+	(*IngestResponse)(nil),      // 5: workfort.allot.v1.IngestResponse
+	(*HubHealthResponse)(nil),   // 6: workfort.allot.v1.HubHealthResponse
+	(*CheckBudgetResponse)(nil), // 7: workfort.allot.v1.CheckBudgetResponse
+	(*AccountReport)(nil),       // 8: workfort.allot.v1.AccountReport
+	(*ReportWindow)(nil),        // 9: workfort.allot.v1.ReportWindow
+	(*ReportAccount)(nil),       // 10: workfort.allot.v1.ReportAccount
+	(*ReportMachine)(nil),       // 11: workfort.allot.v1.ReportMachine
+	(*WindowReport)(nil),        // 12: workfort.allot.v1.WindowReport
+	(*WindowCalibration)(nil),   // 13: workfort.allot.v1.WindowCalibration
+	(*ReportProject)(nil),       // 14: workfort.allot.v1.ReportProject
+	(*ProjectWindowUsage)(nil),  // 15: workfort.allot.v1.ProjectWindowUsage
+	(*TokenTotals)(nil),         // 16: workfort.allot.v1.TokenTotals
+	nil,                         // 17: workfort.allot.v1.AccountReport.WindowReportsEntry
+	nil,                         // 18: workfort.allot.v1.ReportProject.ByModelEntry
+	nil,                         // 19: workfort.allot.v1.ReportProject.WindowUsageEntry
+	(*QuotaPool)(nil),           // 20: workfort.allot.v1.QuotaPool
 }
 var file_workfort_allot_v1_hub_api_proto_depIdxs = []int32{
-	1,  // 0: workfort.allot.v1.IngestRequest.messages:type_name -> workfort.allot.v1.IngestMessage
-	2,  // 1: workfort.allot.v1.IngestRequest.readings:type_name -> workfort.allot.v1.IngestReading
-	3,  // 2: workfort.allot.v1.IngestRequest.limits:type_name -> workfort.allot.v1.IngestLimit
-	8,  // 3: workfort.allot.v1.AccountReport.windows:type_name -> workfort.allot.v1.ReportWindow
-	9,  // 4: workfort.allot.v1.AccountReport.account:type_name -> workfort.allot.v1.ReportAccount
-	13, // 5: workfort.allot.v1.AccountReport.projects:type_name -> workfort.allot.v1.ReportProject
-	10, // 6: workfort.allot.v1.AccountReport.machines:type_name -> workfort.allot.v1.ReportMachine
-	19, // 7: workfort.allot.v1.AccountReport.pool:type_name -> workfort.allot.v1.QuotaPool
-	16, // 8: workfort.allot.v1.AccountReport.window_reports:type_name -> workfort.allot.v1.AccountReport.WindowReportsEntry
-	12, // 9: workfort.allot.v1.WindowReport.calibration:type_name -> workfort.allot.v1.WindowCalibration
-	17, // 10: workfort.allot.v1.ReportProject.by_model:type_name -> workfort.allot.v1.ReportProject.ByModelEntry
-	15, // 11: workfort.allot.v1.ReportProject.all_time:type_name -> workfort.allot.v1.TokenTotals
-	18, // 12: workfort.allot.v1.ReportProject.window_usage:type_name -> workfort.allot.v1.ReportProject.WindowUsageEntry
-	15, // 13: workfort.allot.v1.ProjectWindowUsage.tokens:type_name -> workfort.allot.v1.TokenTotals
-	11, // 14: workfort.allot.v1.AccountReport.WindowReportsEntry.value:type_name -> workfort.allot.v1.WindowReport
-	15, // 15: workfort.allot.v1.ReportProject.ByModelEntry.value:type_name -> workfort.allot.v1.TokenTotals
-	14, // 16: workfort.allot.v1.ReportProject.WindowUsageEntry.value:type_name -> workfort.allot.v1.ProjectWindowUsage
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	2,  // 0: workfort.allot.v1.IngestRequest.messages:type_name -> workfort.allot.v1.IngestMessage
+	3,  // 1: workfort.allot.v1.IngestRequest.readings:type_name -> workfort.allot.v1.IngestReading
+	4,  // 2: workfort.allot.v1.IngestRequest.limits:type_name -> workfort.allot.v1.IngestLimit
+	1,  // 3: workfort.allot.v1.IngestMessage.attribution:type_name -> workfort.allot.v1.UsageAttribution
+	1,  // 4: workfort.allot.v1.IngestLimit.attribution:type_name -> workfort.allot.v1.UsageAttribution
+	9,  // 5: workfort.allot.v1.AccountReport.windows:type_name -> workfort.allot.v1.ReportWindow
+	10, // 6: workfort.allot.v1.AccountReport.account:type_name -> workfort.allot.v1.ReportAccount
+	14, // 7: workfort.allot.v1.AccountReport.projects:type_name -> workfort.allot.v1.ReportProject
+	11, // 8: workfort.allot.v1.AccountReport.machines:type_name -> workfort.allot.v1.ReportMachine
+	20, // 9: workfort.allot.v1.AccountReport.pool:type_name -> workfort.allot.v1.QuotaPool
+	17, // 10: workfort.allot.v1.AccountReport.window_reports:type_name -> workfort.allot.v1.AccountReport.WindowReportsEntry
+	13, // 11: workfort.allot.v1.WindowReport.calibration:type_name -> workfort.allot.v1.WindowCalibration
+	18, // 12: workfort.allot.v1.ReportProject.by_model:type_name -> workfort.allot.v1.ReportProject.ByModelEntry
+	16, // 13: workfort.allot.v1.ReportProject.all_time:type_name -> workfort.allot.v1.TokenTotals
+	19, // 14: workfort.allot.v1.ReportProject.window_usage:type_name -> workfort.allot.v1.ReportProject.WindowUsageEntry
+	16, // 15: workfort.allot.v1.ProjectWindowUsage.tokens:type_name -> workfort.allot.v1.TokenTotals
+	12, // 16: workfort.allot.v1.AccountReport.WindowReportsEntry.value:type_name -> workfort.allot.v1.WindowReport
+	16, // 17: workfort.allot.v1.ReportProject.ByModelEntry.value:type_name -> workfort.allot.v1.TokenTotals
+	15, // 18: workfort.allot.v1.ReportProject.WindowUsageEntry.value:type_name -> workfort.allot.v1.ProjectWindowUsage
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_allot_v1_hub_api_proto_init() }
@@ -1815,17 +1970,17 @@ func file_workfort_allot_v1_hub_api_proto_init() {
 		return
 	}
 	file_workfort_allot_v1_quota_proto_init()
-	file_workfort_allot_v1_hub_api_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workfort_allot_v1_hub_api_proto_msgTypes[6].OneofWrappers = []any{}
-	file_workfort_allot_v1_hub_api_proto_msgTypes[11].OneofWrappers = []any{}
-	file_workfort_allot_v1_hub_api_proto_msgTypes[14].OneofWrappers = []any{}
+	file_workfort_allot_v1_hub_api_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_allot_v1_hub_api_proto_msgTypes[7].OneofWrappers = []any{}
+	file_workfort_allot_v1_hub_api_proto_msgTypes[12].OneofWrappers = []any{}
+	file_workfort_allot_v1_hub_api_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_allot_v1_hub_api_proto_rawDesc), len(file_workfort_allot_v1_hub_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
