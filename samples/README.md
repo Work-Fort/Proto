@@ -223,6 +223,9 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/get_route_response_tcp_service.json` | `workfort.pylon.v1.GetRouteResponse` (TCP service on a private bind, network policy access, no bundle) |
 | `pylon/v1/get_route_response_udp_service.json` | `workfort.pylon.v1.GetRouteResponse` (UDP service, network policy access, pending) |
 | `pylon/v1/get_route_response_certificate_denied.json` | `workfort.pylon.v1.GetRouteResponse` (TLS service terminated by Pylon, `internal` certificate denied, failed) |
+| `pylon/v1/create_route_request_app_auth.json` | `workfort.pylon.v1.CreateRouteRequest` (open `https` app that signs its callers in itself: `forward_authorization` and `preserve_host`) |
+| `pylon/v1/get_route_response_app_auth.json` | `workfort.pylon.v1.GetRouteResponse` (the same route read back, both fields still `true`) |
+| `pylon/v1/route_error_forward_authorization.json` | `workfort.pylon.v1.RouteError` (`422`, `forward_authorization` on a route that can't take it) |
 | `pylon/v1/list_routes_response.json` | `workfort.pylon.v1.ListRoutesResponse` (four routes, one more page) |
 | `pylon/v1/update_route_request_disable.json` | `workfort.pylon.v1.UpdateRouteRequest` (turns the TCP route off) |
 | `pylon/v1/route_error_invalid_route.json` | `workfort.pylon.v1.RouteError` (`422`, browser access on a raw socket) |

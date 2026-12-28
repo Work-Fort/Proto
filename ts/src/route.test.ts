@@ -1,8 +1,9 @@
-import { fromJsonString, type DescMessage } from "@bufbuild/protobuf";
+import { create, fromBinary, fromJsonString, toBinary, toJson, type DescMessage } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  AccessSchema,
   BindScope,
   CreateRouteRequestSchema,
   GetRouteResponseSchema,
@@ -12,6 +13,7 @@ import {
   RouteProtocol,
   RouteSchema,
   RouteState,
+  ServiceEndpointSchema,
   TlsMode,
 } from "./index.js";
 
@@ -81,6 +83,37 @@ describe("pylon route contract (public entry)", () => {
       expect(route.access?.mode).toBe(RouteAccessMode.NETWORK_POLICY);
       expect(route.access?.policyRef).not.toBe("");
     }
+  });
+
+  it("reads a route that forwards Authorization and keeps its host", () => {
+    const req = read(CreateRouteRequestSchema, "pylon/v1/create_route_request_app_auth.json").route!;
+    const stored = read(GetRouteResponseSchema, "pylon/v1/get_route_response_app_auth.json").route!;
+    for (const route of [req, stored, fromBinary(RouteSchema, toBinary(RouteSchema, stored))]) {
+      expect(route.listener?.protocol).toBe(RouteProtocol.HTTPS);
+      expect(route.access?.mode).toBe(RouteAccessMode.OPEN);
+      expect(route.access?.forwardAuthorization).toBe(true);
+      expect(route.upstream?.kind).toMatchObject({ case: "serviceEndpoint", value: { preserveHost: true } });
+    }
+    expect(toJson(GetRouteResponseSchema, read(GetRouteResponseSchema, "pylon/v1/get_route_response_app_auth.json"), {
+      useProtoFieldName: true,
+    })).toEqual(JSON.parse(sample("pylon/v1/get_route_response_app_auth.json")));
+
+    const err = read(RouteErrorSchema, "pylon/v1/route_error_forward_authorization.json");
+    expect(err.code).toBe("invalid_route");
+    expect(err.field).toBe("route.access.forward_authorization");
+  });
+
+  it("forwards no Authorization and keeps no host by default", () => {
+    const route = read(CreateRouteRequestSchema, "pylon/v1/create_route_request_http_service.json").route!;
+    expect(route.access?.forwardAuthorization).toBe(false);
+    expect(route.upstream?.kind).toMatchObject({ case: "serviceEndpoint", value: { preserveHost: false } });
+
+    const access = create(AccessSchema, { forwardAuthorization: false });
+    const endpoint = create(ServiceEndpointSchema, { preserveHost: false });
+    expect(toJson(AccessSchema, access)).toEqual({});
+    expect(toJson(ServiceEndpointSchema, endpoint)).toEqual({});
+    expect(toBinary(AccessSchema, access)).toHaveLength(0);
+    expect(toBinary(ServiceEndpointSchema, endpoint)).toHaveLength(0);
   });
 
   it("lists all four routes", () => {

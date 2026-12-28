@@ -925,7 +925,22 @@ type ServiceEndpoint struct {
 	//
 	// Behind a tls listener with passthrough this field has no effect: the
 	// client's TLS stream goes through unchanged.
-	Protocol      RouteProtocol `protobuf:"varint,2,opt,name=protocol,proto3,enum=workfort.pylon.v1.RouteProtocol" json:"protocol,omitempty"`
+	Protocol RouteProtocol `protobuf:"varint,2,opt,name=protocol,proto3,enum=workfort.pylon.v1.RouteProtocol" json:"protocol,omitempty"`
+	// Sends the service the route's own host name as Host and X-Forwarded-Host,
+	// for a service that needs the address its users see. False, the default,
+	// sends the service's own address as Host. It never changes where Pylon
+	// connects.
+	//
+	// The value is ListenerMatch.host of the matched route, plus the listener's
+	// port unless that is the default one (80 for http, 443 for https). It is
+	// never copied from a header of the request. On https the SNI name and the
+	// Host header must both match the route's host; Pylon refuses any other
+	// request.
+	//
+	// Only behind http and https listeners; true behind tcp, tls or udp gets
+	// invalid_route. A static bundle has no such field. A Pylon that doesn't
+	// know this field ignores it, so check that the stored route returns it.
+	PreserveHost  bool `protobuf:"varint,3,opt,name=preserve_host,json=preserveHost,proto3" json:"preserve_host,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -974,6 +989,13 @@ func (x *ServiceEndpoint) GetProtocol() RouteProtocol {
 	return RouteProtocol_ROUTE_PROTOCOL_UNSPECIFIED
 }
 
+func (x *ServiceEndpoint) GetPreserveHost() bool {
+	if x != nil {
+		return x.PreserveHost
+	}
+	return false
+}
+
 // Access says who may use a route. Required; see "Access" at the top of this
 // file.
 type Access struct {
@@ -993,8 +1015,42 @@ type Access struct {
 	// it never falls back to project access alone. A Pylon that doesn't know
 	// this field ignores it, so check that the stored route returns it.
 	RequiredRoleId *string `protobuf:"bytes,3,opt,name=required_role_id,json=requiredRoleId,proto3,oneof" json:"required_role_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Forwards the request's Authorization header to the service, for an app
+	// that signs its callers in itself. False, the default, removes it.
+	//
+	// True is only for a route that has all of these; anything else gets
+	// invalid_route:
+	//
+	//   - mode open. On authenticated and ticket routes the header could carry
+	//     a credential meant for Pylon.
+	//   - an https listener, where Pylon terminates TLS. Never plain http.
+	//   - a service_endpoint upstream, not a static_bundle.
+	//   - a protected hop to the service: https with a verified certificate, or
+	//     a loopback address (127.0.0.1 or ::1) on Pylon's own host.
+	//
+	// Only a super admin may set it; others get open_access_denied. The route
+	// also needs a host of its own, approved for the app: no other route may
+	// use the same ListenerMatch.host, not even with another path prefix, and
+	// the host can't be one that Pylon, a registered service, sign-in, the app
+	// domain or a ceremony origin uses. A host that is taken gets
+	// listener_conflict, also when the other route comes later.
+	//
+	// Pylon checks these rules again whenever the route or its endpoint
+	// changes, and never forwards the header while one of them doesn't hold.
+	//
+	// Pylon forwards at most one Authorization header, unchanged. A request with
+	// more than one gets 400, and Authorization in a trailer is removed.
+	//
+	// Mode open doesn't show who issued a bearer token: to Pylon it is opaque,
+	// so Pylon can't tell a token of the app from one sent there by mistake.
+	// Pylon never adds or passes on a credential used to sign in to Pylon, and
+	// clients must never send a WorkFort credential to an app's host.
+	//
+	// A Pylon that doesn't know this field ignores it, so check that the stored
+	// route returns it.
+	ForwardAuthorization bool `protobuf:"varint,4,opt,name=forward_authorization,json=forwardAuthorization,proto3" json:"forward_authorization,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Access) Reset() {
@@ -1046,6 +1102,13 @@ func (x *Access) GetRequiredRoleId() string {
 		return *x.RequiredRoleId
 	}
 	return ""
+}
+
+func (x *Access) GetForwardAuthorization() bool {
+	if x != nil {
+		return x.ForwardAuthorization
+	}
+	return false
 }
 
 // RouteStatus is the serving state of a route. Output only.
@@ -1793,16 +1856,18 @@ const file_workfort_pylon_v1_route_proto_rawDesc = "" +
 	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12\x16\n" +
 	"\x06digest\x18\x02 \x01(\tR\x06digest\x12\x1d\n" +
 	"\n" +
-	"index_path\x18\x03 \x01(\tR\tindexPath\"p\n" +
+	"index_path\x18\x03 \x01(\tR\tindexPath\"\x95\x01\n" +
 	"\x0fServiceEndpoint\x12\x1f\n" +
 	"\vendpoint_id\x18\x01 \x01(\tR\n" +
 	"endpointId\x12<\n" +
-	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\"\xa3\x01\n" +
+	"\bprotocol\x18\x02 \x01(\x0e2 .workfort.pylon.v1.RouteProtocolR\bprotocol\x12#\n" +
+	"\rpreserve_host\x18\x03 \x01(\bR\fpreserveHost\"\xd8\x01\n" +
 	"\x06Access\x126\n" +
 	"\x04mode\x18\x01 \x01(\x0e2\".workfort.pylon.v1.RouteAccessModeR\x04mode\x12\x1d\n" +
 	"\n" +
 	"policy_ref\x18\x02 \x01(\tR\tpolicyRef\x12-\n" +
-	"\x10required_role_id\x18\x03 \x01(\tH\x00R\x0erequiredRoleId\x88\x01\x01B\x13\n" +
+	"\x10required_role_id\x18\x03 \x01(\tH\x00R\x0erequiredRoleId\x88\x01\x01\x123\n" +
+	"\x15forward_authorization\x18\x04 \x01(\bR\x14forwardAuthorizationB\x13\n" +
 	"\x11_required_role_id\"\xa4\x01\n" +
 	"\vRouteStatus\x123\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1d.workfort.pylon.v1.RouteStateR\x05state\x12\x18\n" +
