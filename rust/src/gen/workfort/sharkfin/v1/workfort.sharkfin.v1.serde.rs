@@ -20698,12 +20698,18 @@ impl serde::Serialize for NotificationModes {
         if !self.mobile_mode.is_empty() {
             len += 1;
         }
+        if !self.default_channel_notify_level.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.sharkfin.v1.NotificationModes", len)?;
         if !self.desktop_mode.is_empty() {
             struct_ser.serialize_field("desktop_mode", &self.desktop_mode)?;
         }
         if !self.mobile_mode.is_empty() {
             struct_ser.serialize_field("mobile_mode", &self.mobile_mode)?;
+        }
+        if !self.default_channel_notify_level.is_empty() {
+            struct_ser.serialize_field("default_channel_notify_level", &self.default_channel_notify_level)?;
         }
         struct_ser.end()
     }
@@ -20719,12 +20725,15 @@ impl<'de> serde::Deserialize<'de> for NotificationModes {
             "desktopMode",
             "mobile_mode",
             "mobileMode",
+            "default_channel_notify_level",
+            "defaultChannelNotifyLevel",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             DesktopMode,
             MobileMode,
+            DefaultChannelNotifyLevel,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -20749,6 +20758,7 @@ impl<'de> serde::Deserialize<'de> for NotificationModes {
                         match value {
                             "desktopMode" | "desktop_mode" => Ok(GeneratedField::DesktopMode),
                             "mobileMode" | "mobile_mode" => Ok(GeneratedField::MobileMode),
+                            "defaultChannelNotifyLevel" | "default_channel_notify_level" => Ok(GeneratedField::DefaultChannelNotifyLevel),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -20770,6 +20780,7 @@ impl<'de> serde::Deserialize<'de> for NotificationModes {
             {
                 let mut desktop_mode__ = None;
                 let mut mobile_mode__ = None;
+                let mut default_channel_notify_level__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::DesktopMode => {
@@ -20784,6 +20795,12 @@ impl<'de> serde::Deserialize<'de> for NotificationModes {
                             }
                             mobile_mode__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DefaultChannelNotifyLevel => {
+                            if default_channel_notify_level__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("defaultChannelNotifyLevel"));
+                            }
+                            default_channel_notify_level__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -20792,6 +20809,7 @@ impl<'de> serde::Deserialize<'de> for NotificationModes {
                 Ok(NotificationModes {
                     desktop_mode: desktop_mode__.unwrap_or_default(),
                     mobile_mode: mobile_mode__.unwrap_or_default(),
+                    default_channel_notify_level: default_channel_notify_level__.unwrap_or_default(),
                 })
             }
         }

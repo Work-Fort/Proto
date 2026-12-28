@@ -2600,15 +2600,20 @@ pub struct MyMetadataResponse {
     #[prost(message, optional, tag="2")]
     pub metadata: ::core::option::Option<PublishedMetadata>,
 }
-/// NotificationModes says which messages alert the caller. Each is "all",
-/// "starred_mentions", "mentions" or "none". In a PUT an empty one stays as it
-/// is.
+/// NotificationModes says which messages alert the caller. In a PUT an empty
+/// field stays as it is.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct NotificationModes {
+    /// "all", "starred_mentions", "mentions" or "none".
     #[prost(string, tag="1")]
     pub desktop_mode: ::prost::alloc::string::String,
+    /// As desktop_mode.
     #[prost(string, tag="2")]
     pub mobile_mode: ::prost::alloc::string::String,
+    /// The notify level a channel gets when the caller joins it: "all",
+    /// "mentions" or "none". A GET returns "mentions" when none is stored.
+    #[prost(string, tag="3")]
+    pub default_channel_notify_level: ::prost::alloc::string::String,
 }
 /// ReactionWakeModes says which reactions to the caller's messages wake them:
 /// "opted_in" (only on messages that ask for it), "all" or "none".

@@ -432,15 +432,19 @@ func (x *MyMetadataResponse) GetMetadata() *PublishedMetadata {
 	return nil
 }
 
-// NotificationModes says which messages alert the caller. Each is "all",
-// "starred_mentions", "mentions" or "none". In a PUT an empty one stays as it
-// is.
+// NotificationModes says which messages alert the caller. In a PUT an empty
+// field stays as it is.
 type NotificationModes struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	DesktopMode   string                 `protobuf:"bytes,1,opt,name=desktop_mode,json=desktopMode,proto3" json:"desktop_mode,omitempty"`
-	MobileMode    string                 `protobuf:"bytes,2,opt,name=mobile_mode,json=mobileMode,proto3" json:"mobile_mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "all", "starred_mentions", "mentions" or "none".
+	DesktopMode string `protobuf:"bytes,1,opt,name=desktop_mode,json=desktopMode,proto3" json:"desktop_mode,omitempty"`
+	// As desktop_mode.
+	MobileMode string `protobuf:"bytes,2,opt,name=mobile_mode,json=mobileMode,proto3" json:"mobile_mode,omitempty"`
+	// The notify level a channel gets when the caller joins it: "all",
+	// "mentions" or "none". A GET returns "mentions" when none is stored.
+	DefaultChannelNotifyLevel string `protobuf:"bytes,3,opt,name=default_channel_notify_level,json=defaultChannelNotifyLevel,proto3" json:"default_channel_notify_level,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *NotificationModes) Reset() {
@@ -483,6 +487,13 @@ func (x *NotificationModes) GetDesktopMode() string {
 func (x *NotificationModes) GetMobileMode() string {
 	if x != nil {
 		return x.MobileMode
+	}
+	return ""
+}
+
+func (x *NotificationModes) GetDefaultChannelNotifyLevel() string {
+	if x != nil {
+		return x.DefaultChannelNotifyLevel
 	}
 	return ""
 }
@@ -896,11 +907,12 @@ const file_workfort_sharkfin_v1_me_api_proto_rawDesc = "" +
 	"\x06_label\"u\n" +
 	"\x12MyMetadataResponse\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12C\n" +
-	"\bmetadata\x18\x02 \x01(\v2'.workfort.sharkfin.v1.PublishedMetadataR\bmetadata\"W\n" +
+	"\bmetadata\x18\x02 \x01(\v2'.workfort.sharkfin.v1.PublishedMetadataR\bmetadata\"\x98\x01\n" +
 	"\x11NotificationModes\x12!\n" +
 	"\fdesktop_mode\x18\x01 \x01(\tR\vdesktopMode\x12\x1f\n" +
 	"\vmobile_mode\x18\x02 \x01(\tR\n" +
-	"mobileMode\"\xb7\x01\n" +
+	"mobileMode\x12?\n" +
+	"\x1cdefault_channel_notify_level\x18\x03 \x01(\tR\x19defaultChannelNotifyLevel\"\xb7\x01\n" +
 	"\x11ReactionWakeModes\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12Q\n" +
 	"\bchannels\x18\x02 \x03(\v25.workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntryR\bchannels\x1a;\n" +
