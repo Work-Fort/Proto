@@ -227,6 +227,8 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive, Combine, Sharkfin | provisioning for a person: preview, create, conditional cleanup | `project_provisioning.proto`, `agent_enrollment.proto` (Hive), `repo_provisioning.proto` (Combine), `channel_provisioning.proto` (Sharkfin) | Defined; new here |
 | Flow → Combine | publish, open and update upstream pull requests, merge | `combine/v1/workflow_action.proto` | Defined; new here |
 | Hive → Nexus | drives and VMs with an idempotency key, credentials on a drive | `nexus/v1/keyed_create_api.proto`, `nexus/v1/drive_credential_api.proto` | Defined; new here |
+| Starport → Nexus | credentials for the TLS server of an app on a drive, with an `issuer_profile` that the node must advertise in `CsrIssuerCapability.issuer_profiles` | `nexus/v1/drive_credential_api.proto` | Defined; new here |
+| Nexus → Starport | certificate signing and renewal for the TLS server of an app, with a node's own enrollment certificate (`/api/v1/internal/upstream-tls/enrollments/{enrollment_id}/...`) | `starport/v1/upstream_tls.proto` | Defined; new here |
 | Nexus → Hive | certificate signing and renewal, with a node's own enrollment certificate | `hive/v1/agent_enrollment.proto` | Defined; new here |
 | Flow → Hive | certificates of ephemeral workers: begin, status, retire (`/v1/worker-enrollments...`) | `hive/v1/worker_enrollment.proto` | Defined; new here |
 | Hive → Flow | lease of a worker attempt, before a certificate is signed (`GET /v1/worker-attempts/{attempt_id}/lease`) | `WorkerAttemptLease` (`flow/v1/worker_lease.proto`) | Defined; new here |

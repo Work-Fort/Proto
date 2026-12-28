@@ -16123,6 +16123,9 @@ impl serde::Serialize for CsrIssuerCapability {
         if !self.unavailable_reason.is_empty() {
             len += 1;
         }
+        if !self.issuer_profiles.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CsrIssuerCapability", len)?;
         if self.available {
             struct_ser.serialize_field("available", &self.available)?;
@@ -16132,6 +16135,9 @@ impl serde::Serialize for CsrIssuerCapability {
         }
         if !self.unavailable_reason.is_empty() {
             struct_ser.serialize_field("unavailable_reason", &self.unavailable_reason)?;
+        }
+        if !self.issuer_profiles.is_empty() {
+            struct_ser.serialize_field("issuer_profiles", &self.issuer_profiles)?;
         }
         struct_ser.end()
     }
@@ -16148,6 +16154,8 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
             "nodeId",
             "unavailable_reason",
             "unavailableReason",
+            "issuer_profiles",
+            "issuerProfiles",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -16155,6 +16163,7 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
             Available,
             NodeId,
             UnavailableReason,
+            IssuerProfiles,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -16180,6 +16189,7 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
                             "available" => Ok(GeneratedField::Available),
                             "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
                             "unavailableReason" | "unavailable_reason" => Ok(GeneratedField::UnavailableReason),
+                            "issuerProfiles" | "issuer_profiles" => Ok(GeneratedField::IssuerProfiles),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -16202,6 +16212,7 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
                 let mut available__ = None;
                 let mut node_id__ = None;
                 let mut unavailable_reason__ = None;
+                let mut issuer_profiles__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Available => {
@@ -16222,6 +16233,12 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
                             }
                             unavailable_reason__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IssuerProfiles => {
+                            if issuer_profiles__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("issuerProfiles"));
+                            }
+                            issuer_profiles__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -16231,6 +16248,7 @@ impl<'de> serde::Deserialize<'de> for CsrIssuerCapability {
                     available: available__.unwrap_or_default(),
                     node_id: node_id__.unwrap_or_default(),
                     unavailable_reason: unavailable_reason__.unwrap_or_default(),
+                    issuer_profiles: issuer_profiles__.unwrap_or_default(),
                 })
             }
         }
@@ -18481,6 +18499,9 @@ impl serde::Serialize for DriveCredential {
         if self.last_renewed_at.is_some() {
             len += 1;
         }
+        if !self.issuer_profile.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.DriveCredential", len)?;
         if !self.drive_id.is_empty() {
             struct_ser.serialize_field("drive_id", &self.drive_id)?;
@@ -18514,6 +18535,9 @@ impl serde::Serialize for DriveCredential {
         if let Some(v) = self.last_renewed_at.as_ref() {
             struct_ser.serialize_field("last_renewed_at", v)?;
         }
+        if !self.issuer_profile.is_empty() {
+            struct_ser.serialize_field("issuer_profile", &self.issuer_profile)?;
+        }
         struct_ser.end()
     }
 }
@@ -18543,6 +18567,8 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
             "notAfter",
             "last_renewed_at",
             "lastRenewedAt",
+            "issuer_profile",
+            "issuerProfile",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -18557,6 +18583,7 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
             NotBefore,
             NotAfter,
             LastRenewedAt,
+            IssuerProfile,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -18589,6 +18616,7 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
                             "notBefore" | "not_before" => Ok(GeneratedField::NotBefore),
                             "notAfter" | "not_after" => Ok(GeneratedField::NotAfter),
                             "lastRenewedAt" | "last_renewed_at" => Ok(GeneratedField::LastRenewedAt),
+                            "issuerProfile" | "issuer_profile" => Ok(GeneratedField::IssuerProfile),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -18618,6 +18646,7 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
                 let mut not_before__ = None;
                 let mut not_after__ = None;
                 let mut last_renewed_at__ = None;
+                let mut issuer_profile__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::DriveId => {
@@ -18680,6 +18709,12 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
                             }
                             last_renewed_at__ = map_.next_value()?;
                         }
+                        GeneratedField::IssuerProfile => {
+                            if issuer_profile__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("issuerProfile"));
+                            }
+                            issuer_profile__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -18696,6 +18731,7 @@ impl<'de> serde::Deserialize<'de> for DriveCredential {
                     not_before: not_before__,
                     not_after: not_after__,
                     last_renewed_at: last_renewed_at__,
+                    issuer_profile: issuer_profile__.unwrap_or_default(),
                 })
             }
         }
@@ -21896,6 +21932,9 @@ impl serde::Serialize for EnrollDriveCredentialRequest {
         if !self.enrollment_token.is_empty() {
             len += 1;
         }
+        if !self.issuer_profile.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.EnrollDriveCredentialRequest", len)?;
         if !self.idempotency_key.is_empty() {
             struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
@@ -21923,6 +21962,9 @@ impl serde::Serialize for EnrollDriveCredentialRequest {
         }
         if !self.enrollment_token.is_empty() {
             struct_ser.serialize_field("enrollment_token", &self.enrollment_token)?;
+        }
+        if !self.issuer_profile.is_empty() {
+            struct_ser.serialize_field("issuer_profile", &self.issuer_profile)?;
         }
         struct_ser.end()
     }
@@ -21952,6 +21994,8 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
             "uriSans",
             "enrollment_token",
             "enrollmentToken",
+            "issuer_profile",
+            "issuerProfile",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -21965,6 +22009,7 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
             DnsSans,
             UriSans,
             EnrollmentToken,
+            IssuerProfile,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -21996,6 +22041,7 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
                             "dnsSans" | "dns_sans" => Ok(GeneratedField::DnsSans),
                             "uriSans" | "uri_sans" => Ok(GeneratedField::UriSans),
                             "enrollmentToken" | "enrollment_token" => Ok(GeneratedField::EnrollmentToken),
+                            "issuerProfile" | "issuer_profile" => Ok(GeneratedField::IssuerProfile),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -22024,6 +22070,7 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
                 let mut dns_sans__ = None;
                 let mut uri_sans__ = None;
                 let mut enrollment_token__ = None;
+                let mut issuer_profile__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::IdempotencyKey => {
@@ -22080,6 +22127,12 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
                             }
                             enrollment_token__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IssuerProfile => {
+                            if issuer_profile__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("issuerProfile"));
+                            }
+                            issuer_profile__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -22095,6 +22148,7 @@ impl<'de> serde::Deserialize<'de> for EnrollDriveCredentialRequest {
                     dns_sans: dns_sans__.unwrap_or_default(),
                     uri_sans: uri_sans__.unwrap_or_default(),
                     enrollment_token: enrollment_token__.unwrap_or_default(),
+                    issuer_profile: issuer_profile__.unwrap_or_default(),
                 })
             }
         }

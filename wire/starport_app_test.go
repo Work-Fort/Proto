@@ -133,6 +133,8 @@ type starportRoute struct {
 	Access               starportAccess   `json:"access"`
 	ForwardAuthorization bool             `json:"forward_authorization"`
 	PreserveHost         bool             `json:"preserve_host"`
+	TLSServerName        string           `json:"tls_server_name"`
+	TLSCASource          string           `json:"tls_ca_source"`
 }
 
 // starportEndpoint is Starport's own endpoint in Pylon.
@@ -936,6 +938,14 @@ func TestStarportIngressReadbacks(t *testing.T) {
 			}
 			if (b.RevisionId != "") != (state == starportv1.IngressBindingState_INGRESS_BINDING_STATE_BOUND) {
 				t.Errorf("traffic goes to %q in state %s", b.RevisionId, b.State)
+			}
+			// The route's trust is reported only while the route fits.
+			serverName, internalCA := "", false
+			if found.ok {
+				serverName, internalCA = v.Route.TLSServerName, v.Route.TLSCASource == "INTERNAL"
+			}
+			if b.UpstreamTlsServerName != serverName || b.UpstreamTlsInternalCaConfigured != internalCA {
+				t.Errorf("upstream TLS %q, internal CA %v, want %q, %v", b.UpstreamTlsServerName, b.UpstreamTlsInternalCaConfigured, serverName, internalCA)
 			}
 			// What is reported is the operator's route, never a substituted one.
 			if b.PylonRouteId != slot.RouteID || b.PylonEndpointId != slot.EndpointID || b.Host != slot.Host {
