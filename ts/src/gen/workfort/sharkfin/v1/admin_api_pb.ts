@@ -11,7 +11,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/admin_api.proto.
  */
 export const file_workfort_sharkfin_v1_admin_api: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9zaGFya2Zpbi92MS9hZG1pbl9hcGkucHJvdG8SFHdvcmtmb3J0LnNoYXJrZmluLnYxIosBCgxDaGF0SWRlbnRpdHkSCgoCaWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEgwKBHR5cGUYBCABKAkSDAoEcm9sZRgFIAEoCRITCgtkZWFjdGl2YXRlZBgGIAEoCBIWCg5kZWFjdGl2YXRlZF9hdBgHIAEoCSJUChpMaXN0Q2hhdElkZW50aXRpZXNSZXNwb25zZRI2CgppZGVudGl0aWVzGAEgAygLMiIud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhdElkZW50aXR5IioKGlNldENoYXRJZGVudGl0eVJvbGVSZXF1ZXN0EgwKBHJvbGUYASABKAkiPQobU2V0Q2hhdElkZW50aXR5Um9sZVJlc3BvbnNlEhAKCHVzZXJuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkiKgoaU2V0Q2hhdElkZW50aXR5VHlwZVJlcXVlc3QSDAoEdHlwZRgBIAEoCSI9ChtTZXRDaGF0SWRlbnRpdHlUeXBlUmVzcG9uc2USEAoIdXNlcm5hbWUYASABKAkSDAoEdHlwZRgCIAEoCSJXChZDaGF0SWRlbnRpdHlBY3RpdmF0aW9uEhAKCHVzZXJuYW1lGAEgASgJEhMKC2RlYWN0aXZhdGVkGAIgASgIEhYKDmRlYWN0aXZhdGVkX2F0GAMgASgJIj8KCENoYXRSb2xlEgwKBG5hbWUYASABKAkSEAoIYnVpbHRfaW4YAiABKAgSEwoLcGVybWlzc2lvbnMYAyADKAkiRgoVTGlzdENoYXRSb2xlc1Jlc3BvbnNlEi0KBXJvbGVzGAEgAygLMh4ud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhdFJvbGUiNgoYU2V0U2VydmVyU2V0dGluZ1Jlc3BvbnNlEgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCSK1AQoNTWVzc2FnZVNlcU1hcBIVCg1jdXRvZmZfbWF4X2lkGAEgASgDEkMKCGNoYW5uZWxzGAIgAygLMjEud29ya2ZvcnQuc2hhcmtmaW4udjEuTWVzc2FnZVNlcU1hcC5DaGFubmVsc0VudHJ5GkgKDUNoYW5uZWxzRW50cnkSCwoDa2V5GAEgASgJEiYKBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdDoCOAEiYwoZUmV3cml0ZU1lc3NhZ2VSZWZzUmVxdWVzdBIVCg1jdXRvZmZfbWF4X2lkGAEgASgDEhQKB2RyeV9ydW4YAiABKAhIAIgBARINCgVmb3JjZRgDIAEoCEIKCghfZHJ5X3J1biLuAQoaUmV3cml0ZU1lc3NhZ2VSZWZzUmVzcG9uc2USFQoNY3V0b2ZmX21heF9pZBgBIAEoAxIPCgdkcnlfcnVuGAIgASgIEg8KB2FwcGxpZWQYAyABKAgSDwoHc2Nhbm5lZBgEIAEoBRIYChBjaGFuZ2VkX21lc3NhZ2VzGAUgASgFEhQKDHJlcGxhY2VtZW50cxgGIAEoBRI9CgdzYW1wbGVzGAcgAygLMiwud29ya2ZvcnQuc2hhcmtmaW4udjEuUmV3cml0dGVuTWVzc2FnZVNhbXBsZRIXCg9wcmV2aW91c19jdXRvZmYYCCABKAkiQwoWUmV3cml0dGVuTWVzc2FnZVNhbXBsZRIKCgJpZBgBIAEoAxIOCgZiZWZvcmUYAiABKAkSDQoFYWZ0ZXIYAyABKAlCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct]);
+  fileDesc("CiR3b3JrZm9ydC9zaGFya2Zpbi92MS9hZG1pbl9hcGkucHJvdG8SFHdvcmtmb3J0LnNoYXJrZmluLnYxIosBCgxDaGF0SWRlbnRpdHkSCgoCaWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkSFAoMZGlzcGxheV9uYW1lGAMgASgJEgwKBHR5cGUYBCABKAkSDAoEcm9sZRgFIAEoCRITCgtkZWFjdGl2YXRlZBgGIAEoCBIWCg5kZWFjdGl2YXRlZF9hdBgHIAEoCSJUChpMaXN0Q2hhdElkZW50aXRpZXNSZXNwb25zZRI2CgppZGVudGl0aWVzGAEgAygLMiIud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhdElkZW50aXR5IioKGlNldENoYXRJZGVudGl0eVJvbGVSZXF1ZXN0EgwKBHJvbGUYASABKAkiPQobU2V0Q2hhdElkZW50aXR5Um9sZVJlc3BvbnNlEhAKCHVzZXJuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkiKgoaU2V0Q2hhdElkZW50aXR5VHlwZVJlcXVlc3QSDAoEdHlwZRgBIAEoCSI9ChtTZXRDaGF0SWRlbnRpdHlUeXBlUmVzcG9uc2USEAoIdXNlcm5hbWUYASABKAkSDAoEdHlwZRgCIAEoCSJXChZDaGF0SWRlbnRpdHlBY3RpdmF0aW9uEhAKCHVzZXJuYW1lGAEgASgJEhMKC2RlYWN0aXZhdGVkGAIgASgIEhYKDmRlYWN0aXZhdGVkX2F0GAMgASgJIkQKIURlYWN0aXZhdGVFeHRlcm5hbElkZW50aXR5UmVxdWVzdBIOCgZpc3N1ZXIYASABKAkSDwoHc3ViamVjdBgCIAEoCSI/CghDaGF0Um9sZRIMCgRuYW1lGAEgASgJEhAKCGJ1aWx0X2luGAIgASgIEhMKC3Blcm1pc3Npb25zGAMgAygJIkYKFUxpc3RDaGF0Um9sZXNSZXNwb25zZRItCgVyb2xlcxgBIAMoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYXRSb2xlIjYKGFNldFNlcnZlclNldHRpbmdSZXNwb25zZRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAkitQEKDU1lc3NhZ2VTZXFNYXASFQoNY3V0b2ZmX21heF9pZBgBIAEoAxJDCghjaGFubmVscxgCIAMoCzIxLndvcmtmb3J0LnNoYXJrZmluLnYxLk1lc3NhZ2VTZXFNYXAuQ2hhbm5lbHNFbnRyeRpICg1DaGFubmVsc0VudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3Q6AjgBImMKGVJld3JpdGVNZXNzYWdlUmVmc1JlcXVlc3QSFQoNY3V0b2ZmX21heF9pZBgBIAEoAxIUCgdkcnlfcnVuGAIgASgISACIAQESDQoFZm9yY2UYAyABKAhCCgoIX2RyeV9ydW4i7gEKGlJld3JpdGVNZXNzYWdlUmVmc1Jlc3BvbnNlEhUKDWN1dG9mZl9tYXhfaWQYASABKAMSDwoHZHJ5X3J1bhgCIAEoCBIPCgdhcHBsaWVkGAMgASgIEg8KB3NjYW5uZWQYBCABKAUSGAoQY2hhbmdlZF9tZXNzYWdlcxgFIAEoBRIUCgxyZXBsYWNlbWVudHMYBiABKAUSPQoHc2FtcGxlcxgHIAMoCzIsLndvcmtmb3J0LnNoYXJrZmluLnYxLlJld3JpdHRlbk1lc3NhZ2VTYW1wbGUSFwoPcHJldmlvdXNfY3V0b2ZmGAggASgJIkMKFlJld3JpdHRlbk1lc3NhZ2VTYW1wbGUSCgoCaWQYASABKAMSDgoGYmVmb3JlGAIgASgJEg0KBWFmdGVyGAMgASgJQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
 
 /**
  * ChatIdentity is a user, agent or service that Sharkfin knows.
@@ -212,6 +212,40 @@ export const ChatIdentityActivationSchema: GenMessage<ChatIdentityActivation> = 
   messageDesc(file_workfort_sharkfin_v1_admin_api, 6);
 
 /**
+ * DeactivateExternalIdentityRequest is the body of POST
+ * /api/v1/admin/external-identities/deactivate. It names an identity by its
+ * OIDC issuer and subject, never by username. Both fields are required and
+ * matched exactly: no trimming, case folding or Unicode normalization.
+ *
+ * @generated from message workfort.sharkfin.v1.DeactivateExternalIdentityRequest
+ */
+export type DeactivateExternalIdentityRequest = Message<"workfort.sharkfin.v1.DeactivateExternalIdentityRequest"> & {
+  /**
+   * URL of a configured additional OIDC issuer, exactly as configured,
+   * including any trailing slash. The primary issuer and unknown issuers are
+   * refused.
+   *
+   * @generated from field: string issuer = 1;
+   */
+  issuer: string;
+
+  /**
+   * The immutable subject (`sub`) that issuer gave the identity. Opaque: don't
+   * parse it, and don't fall back to a username when it is unknown.
+   *
+   * @generated from field: string subject = 2;
+   */
+  subject: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.DeactivateExternalIdentityRequest.
+ * Use `create(DeactivateExternalIdentityRequestSchema)` to create a new message.
+ */
+export const DeactivateExternalIdentityRequestSchema: GenMessage<DeactivateExternalIdentityRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 7);
+
+/**
  * ChatRole is a role and what it allows.
  *
  * @generated from message workfort.sharkfin.v1.ChatRole
@@ -240,7 +274,7 @@ export type ChatRole = Message<"workfort.sharkfin.v1.ChatRole"> & {
  * Use `create(ChatRoleSchema)` to create a new message.
  */
 export const ChatRoleSchema: GenMessage<ChatRole> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 7);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 8);
 
 /**
  * ListChatRolesResponse is the answer of GET /api/v1/admin/roles.
@@ -259,7 +293,7 @@ export type ListChatRolesResponse = Message<"workfort.sharkfin.v1.ListChatRolesR
  * Use `create(ListChatRolesResponseSchema)` to create a new message.
  */
 export const ListChatRolesResponseSchema: GenMessage<ListChatRolesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 8);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 9);
 
 /**
  * SetServerSettingResponse is the answer of PUT /api/v1/admin/settings.
@@ -285,7 +319,7 @@ export type SetServerSettingResponse = Message<"workfort.sharkfin.v1.SetServerSe
  * Use `create(SetServerSettingResponseSchema)` to create a new message.
  */
 export const SetServerSettingResponseSchema: GenMessage<SetServerSettingResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 9);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 10);
 
 /**
  * MessageSeqMap gives the seq of every message up to cutoff_max_id.
@@ -311,7 +345,7 @@ export type MessageSeqMap = Message<"workfort.sharkfin.v1.MessageSeqMap"> & {
  * Use `create(MessageSeqMapSchema)` to create a new message.
  */
 export const MessageSeqMapSchema: GenMessage<MessageSeqMap> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 10);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 11);
 
 /**
  * RewriteMessageRefsRequest is the body of POST /api/v1/admin/rewrite-refs. It
@@ -347,7 +381,7 @@ export type RewriteMessageRefsRequest = Message<"workfort.sharkfin.v1.RewriteMes
  * Use `create(RewriteMessageRefsRequestSchema)` to create a new message.
  */
 export const RewriteMessageRefsRequestSchema: GenMessage<RewriteMessageRefsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 11);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 12);
 
 /**
  * RewriteMessageRefsResponse is its answer.
@@ -409,7 +443,7 @@ export type RewriteMessageRefsResponse = Message<"workfort.sharkfin.v1.RewriteMe
  * Use `create(RewriteMessageRefsResponseSchema)` to create a new message.
  */
 export const RewriteMessageRefsResponseSchema: GenMessage<RewriteMessageRefsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 12);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 13);
 
 /**
  * RewrittenMessageSample is the text of a message before and after.
@@ -438,5 +472,5 @@ export type RewrittenMessageSample = Message<"workfort.sharkfin.v1.RewrittenMess
  * Use `create(RewrittenMessageSampleSchema)` to create a new message.
  */
 export const RewrittenMessageSampleSchema: GenMessage<RewrittenMessageSample> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_admin_api, 13);
+  messageDesc(file_workfort_sharkfin_v1_admin_api, 14);
 

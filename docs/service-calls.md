@@ -264,7 +264,7 @@ Every registered route, read from the source on 2026-12-24: combine b8279bf, flo
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
-Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media` and `.../reactions/custom/{custom_emoji_id}` routes,
+Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` routes, are newer: their types were added here first.
 
@@ -1184,6 +1184,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/admin/custom-media/audit` | `ListCustomMediaAuditResponse` (query `ListCustomMediaAuditRequest`) |
 | GET | `/api/v1/admin/custom-media/limits` | `CustomMediaLimits` |
 | PUT | `/api/v1/admin/custom-media/limits` | `CustomMediaLimits` → `CustomMediaLimits` |
+| POST | `/api/v1/admin/external-identities/deactivate` | `DeactivateExternalIdentityRequest` → `ChatIdentityActivation` |
 | GET | `/api/v1/admin/identities` | `ListChatIdentitiesResponse` |
 | POST | `/api/v1/admin/identities/{username}/deactivate` | `ChatIdentityActivation` |
 | POST | `/api/v1/admin/identities/{username}/reactivate` | `ChatIdentityActivation` |

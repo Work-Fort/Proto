@@ -426,6 +426,67 @@ func (x *ChatIdentityActivation) GetDeactivatedAt() string {
 	return ""
 }
 
+// DeactivateExternalIdentityRequest is the body of POST
+// /api/v1/admin/external-identities/deactivate. It names an identity by its
+// OIDC issuer and subject, never by username. Both fields are required and
+// matched exactly: no trimming, case folding or Unicode normalization.
+type DeactivateExternalIdentityRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// URL of a configured additional OIDC issuer, exactly as configured,
+	// including any trailing slash. The primary issuer and unknown issuers are
+	// refused.
+	Issuer string `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	// The immutable subject (`sub`) that issuer gave the identity. Opaque: don't
+	// parse it, and don't fall back to a username when it is unknown.
+	Subject       string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeactivateExternalIdentityRequest) Reset() {
+	*x = DeactivateExternalIdentityRequest{}
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeactivateExternalIdentityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeactivateExternalIdentityRequest) ProtoMessage() {}
+
+func (x *DeactivateExternalIdentityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeactivateExternalIdentityRequest.ProtoReflect.Descriptor instead.
+func (*DeactivateExternalIdentityRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DeactivateExternalIdentityRequest) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *DeactivateExternalIdentityRequest) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
 // ChatRole is a role and what it allows.
 type ChatRole struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
@@ -439,7 +500,7 @@ type ChatRole struct {
 
 func (x *ChatRole) Reset() {
 	*x = ChatRole{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -451,7 +512,7 @@ func (x *ChatRole) String() string {
 func (*ChatRole) ProtoMessage() {}
 
 func (x *ChatRole) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -464,7 +525,7 @@ func (x *ChatRole) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatRole.ProtoReflect.Descriptor instead.
 func (*ChatRole) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ChatRole) GetName() string {
@@ -498,7 +559,7 @@ type ListChatRolesResponse struct {
 
 func (x *ListChatRolesResponse) Reset() {
 	*x = ListChatRolesResponse{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -510,7 +571,7 @@ func (x *ListChatRolesResponse) String() string {
 func (*ListChatRolesResponse) ProtoMessage() {}
 
 func (x *ListChatRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -523,7 +584,7 @@ func (x *ListChatRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChatRolesResponse.ProtoReflect.Descriptor instead.
 func (*ListChatRolesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListChatRolesResponse) GetRoles() []*ChatRole {
@@ -545,7 +606,7 @@ type SetServerSettingResponse struct {
 
 func (x *SetServerSettingResponse) Reset() {
 	*x = SetServerSettingResponse{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -557,7 +618,7 @@ func (x *SetServerSettingResponse) String() string {
 func (*SetServerSettingResponse) ProtoMessage() {}
 
 func (x *SetServerSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -570,7 +631,7 @@ func (x *SetServerSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetServerSettingResponse.ProtoReflect.Descriptor instead.
 func (*SetServerSettingResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetServerSettingResponse) GetKey() string {
@@ -599,7 +660,7 @@ type MessageSeqMap struct {
 
 func (x *MessageSeqMap) Reset() {
 	*x = MessageSeqMap{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -611,7 +672,7 @@ func (x *MessageSeqMap) String() string {
 func (*MessageSeqMap) ProtoMessage() {}
 
 func (x *MessageSeqMap) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -624,7 +685,7 @@ func (x *MessageSeqMap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageSeqMap.ProtoReflect.Descriptor instead.
 func (*MessageSeqMap) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MessageSeqMap) GetCutoffMaxId() int64 {
@@ -657,7 +718,7 @@ type RewriteMessageRefsRequest struct {
 
 func (x *RewriteMessageRefsRequest) Reset() {
 	*x = RewriteMessageRefsRequest{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -669,7 +730,7 @@ func (x *RewriteMessageRefsRequest) String() string {
 func (*RewriteMessageRefsRequest) ProtoMessage() {}
 
 func (x *RewriteMessageRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +743,7 @@ func (x *RewriteMessageRefsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RewriteMessageRefsRequest.ProtoReflect.Descriptor instead.
 func (*RewriteMessageRefsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RewriteMessageRefsRequest) GetCutoffMaxId() int64 {
@@ -727,7 +788,7 @@ type RewriteMessageRefsResponse struct {
 
 func (x *RewriteMessageRefsResponse) Reset() {
 	*x = RewriteMessageRefsResponse{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -739,7 +800,7 @@ func (x *RewriteMessageRefsResponse) String() string {
 func (*RewriteMessageRefsResponse) ProtoMessage() {}
 
 func (x *RewriteMessageRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -752,7 +813,7 @@ func (x *RewriteMessageRefsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RewriteMessageRefsResponse.ProtoReflect.Descriptor instead.
 func (*RewriteMessageRefsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RewriteMessageRefsResponse) GetCutoffMaxId() int64 {
@@ -823,7 +884,7 @@ type RewrittenMessageSample struct {
 
 func (x *RewrittenMessageSample) Reset() {
 	*x = RewrittenMessageSample{}
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -835,7 +896,7 @@ func (x *RewrittenMessageSample) String() string {
 func (*RewrittenMessageSample) ProtoMessage() {}
 
 func (x *RewrittenMessageSample) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_admin_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -848,7 +909,7 @@ func (x *RewrittenMessageSample) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RewrittenMessageSample.ProtoReflect.Descriptor instead.
 func (*RewrittenMessageSample) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RewrittenMessageSample) GetId() int64 {
@@ -902,7 +963,10 @@ const file_workfort_sharkfin_v1_admin_api_proto_rawDesc = "" +
 	"\x16ChatIdentityActivation\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12 \n" +
 	"\vdeactivated\x18\x02 \x01(\bR\vdeactivated\x12%\n" +
-	"\x0edeactivated_at\x18\x03 \x01(\tR\rdeactivatedAt\"[\n" +
+	"\x0edeactivated_at\x18\x03 \x01(\tR\rdeactivatedAt\"U\n" +
+	"!DeactivateExternalIdentityRequest\x12\x16\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\"[\n" +
 	"\bChatRole\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
 	"\bbuilt_in\x18\x02 \x01(\bR\abuiltIn\x12 \n" +
@@ -950,31 +1014,32 @@ func file_workfort_sharkfin_v1_admin_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_admin_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_admin_api_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_workfort_sharkfin_v1_admin_api_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_workfort_sharkfin_v1_admin_api_proto_goTypes = []any{
-	(*ChatIdentity)(nil),                // 0: workfort.sharkfin.v1.ChatIdentity
-	(*ListChatIdentitiesResponse)(nil),  // 1: workfort.sharkfin.v1.ListChatIdentitiesResponse
-	(*SetChatIdentityRoleRequest)(nil),  // 2: workfort.sharkfin.v1.SetChatIdentityRoleRequest
-	(*SetChatIdentityRoleResponse)(nil), // 3: workfort.sharkfin.v1.SetChatIdentityRoleResponse
-	(*SetChatIdentityTypeRequest)(nil),  // 4: workfort.sharkfin.v1.SetChatIdentityTypeRequest
-	(*SetChatIdentityTypeResponse)(nil), // 5: workfort.sharkfin.v1.SetChatIdentityTypeResponse
-	(*ChatIdentityActivation)(nil),      // 6: workfort.sharkfin.v1.ChatIdentityActivation
-	(*ChatRole)(nil),                    // 7: workfort.sharkfin.v1.ChatRole
-	(*ListChatRolesResponse)(nil),       // 8: workfort.sharkfin.v1.ListChatRolesResponse
-	(*SetServerSettingResponse)(nil),    // 9: workfort.sharkfin.v1.SetServerSettingResponse
-	(*MessageSeqMap)(nil),               // 10: workfort.sharkfin.v1.MessageSeqMap
-	(*RewriteMessageRefsRequest)(nil),   // 11: workfort.sharkfin.v1.RewriteMessageRefsRequest
-	(*RewriteMessageRefsResponse)(nil),  // 12: workfort.sharkfin.v1.RewriteMessageRefsResponse
-	(*RewrittenMessageSample)(nil),      // 13: workfort.sharkfin.v1.RewrittenMessageSample
-	nil,                                 // 14: workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry
-	(*structpb.Struct)(nil),             // 15: google.protobuf.Struct
+	(*ChatIdentity)(nil),                      // 0: workfort.sharkfin.v1.ChatIdentity
+	(*ListChatIdentitiesResponse)(nil),        // 1: workfort.sharkfin.v1.ListChatIdentitiesResponse
+	(*SetChatIdentityRoleRequest)(nil),        // 2: workfort.sharkfin.v1.SetChatIdentityRoleRequest
+	(*SetChatIdentityRoleResponse)(nil),       // 3: workfort.sharkfin.v1.SetChatIdentityRoleResponse
+	(*SetChatIdentityTypeRequest)(nil),        // 4: workfort.sharkfin.v1.SetChatIdentityTypeRequest
+	(*SetChatIdentityTypeResponse)(nil),       // 5: workfort.sharkfin.v1.SetChatIdentityTypeResponse
+	(*ChatIdentityActivation)(nil),            // 6: workfort.sharkfin.v1.ChatIdentityActivation
+	(*DeactivateExternalIdentityRequest)(nil), // 7: workfort.sharkfin.v1.DeactivateExternalIdentityRequest
+	(*ChatRole)(nil),                          // 8: workfort.sharkfin.v1.ChatRole
+	(*ListChatRolesResponse)(nil),             // 9: workfort.sharkfin.v1.ListChatRolesResponse
+	(*SetServerSettingResponse)(nil),          // 10: workfort.sharkfin.v1.SetServerSettingResponse
+	(*MessageSeqMap)(nil),                     // 11: workfort.sharkfin.v1.MessageSeqMap
+	(*RewriteMessageRefsRequest)(nil),         // 12: workfort.sharkfin.v1.RewriteMessageRefsRequest
+	(*RewriteMessageRefsResponse)(nil),        // 13: workfort.sharkfin.v1.RewriteMessageRefsResponse
+	(*RewrittenMessageSample)(nil),            // 14: workfort.sharkfin.v1.RewrittenMessageSample
+	nil,                                       // 15: workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry
+	(*structpb.Struct)(nil),                   // 16: google.protobuf.Struct
 }
 var file_workfort_sharkfin_v1_admin_api_proto_depIdxs = []int32{
 	0,  // 0: workfort.sharkfin.v1.ListChatIdentitiesResponse.identities:type_name -> workfort.sharkfin.v1.ChatIdentity
-	7,  // 1: workfort.sharkfin.v1.ListChatRolesResponse.roles:type_name -> workfort.sharkfin.v1.ChatRole
-	14, // 2: workfort.sharkfin.v1.MessageSeqMap.channels:type_name -> workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry
-	13, // 3: workfort.sharkfin.v1.RewriteMessageRefsResponse.samples:type_name -> workfort.sharkfin.v1.RewrittenMessageSample
-	15, // 4: workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry.value:type_name -> google.protobuf.Struct
+	8,  // 1: workfort.sharkfin.v1.ListChatRolesResponse.roles:type_name -> workfort.sharkfin.v1.ChatRole
+	15, // 2: workfort.sharkfin.v1.MessageSeqMap.channels:type_name -> workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry
+	14, // 3: workfort.sharkfin.v1.RewriteMessageRefsResponse.samples:type_name -> workfort.sharkfin.v1.RewrittenMessageSample
+	16, // 4: workfort.sharkfin.v1.MessageSeqMap.ChannelsEntry.value:type_name -> google.protobuf.Struct
 	5,  // [5:5] is the sub-list for method output_type
 	5,  // [5:5] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
@@ -987,14 +1052,14 @@ func file_workfort_sharkfin_v1_admin_api_proto_init() {
 	if File_workfort_sharkfin_v1_admin_api_proto != nil {
 		return
 	}
-	file_workfort_sharkfin_v1_admin_api_proto_msgTypes[11].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_admin_api_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_admin_api_proto_rawDesc), len(file_workfort_sharkfin_v1_admin_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

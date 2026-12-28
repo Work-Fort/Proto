@@ -94,6 +94,7 @@ func TestSharkfinAdminBodies(t *testing.T) {
 		{`{"type":"agent"}`, &sharkfinv1.SetChatIdentityTypeRequest{}, ""},
 		{`{"username":"u","type":"agent"}`, &sharkfinv1.SetChatIdentityTypeResponse{}, ""},
 		{`{"username":"u","deactivated":true,"deactivated_at":` + at + `}`, &sharkfinv1.ChatIdentityActivation{}, ""},
+		{`{"issuer":"https://id.example.com/","subject":"s"}`, &sharkfinv1.DeactivateExternalIdentityRequest{}, ""},
 		{`{"roles":[{"name":"n","built_in":true,"permissions":["p"]}]}`, &sharkfinv1.ListChatRolesResponse{}, ""},
 		{`{"key":"k","value":"v"}`, &sharkfinv1.SetServerSettingResponse{}, ""},
 		{`{"cutoff_max_id":9,"channels":{"c":{"9":2,"8":1}}}`, &sharkfinv1.MessageSeqMap{}, ""},

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "description": "Contract vectors for DeactivateExternalIdentityRequest, the body of POST /api/v1/admin/external-identities/deactivate. See proto/workfort/sharkfin/v1/admin_api.proto. `issuer` and `subject` come back exactly as in `body`, from ProtoJSON and from the binary format. `binary_hex` is the message in the binary format.",
+  "requests": [
+    {
+      "id": "issuer-with-trailing-slash",
+      "title": "The trailing slash of the issuer is kept",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "248289761001"
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f120c323438323839373631303031"
+    },
+    {
+      "id": "issuer-without-trailing-slash",
+      "title": "No slash is added: this is another issuer than the one above",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "248289761001"
+      },
+      "binary_hex": "0a1668747470733a2f2f69642e6578616d706c652e636f6d120c323438323839373631303031"
+    },
+    {
+      "id": "issuer-with-path",
+      "title": "A path and its trailing slash are kept",
+      "body": {
+        "issuer": "https://id.example.com/realms/Partners/",
+        "subject": "f3b1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      },
+      "binary_hex": "0a2768747470733a2f2f69642e6578616d706c652e636f6d2f7265616c6d732f506172746e6572732f122466336231633264342d356536662d346137622d386339642d306531663261336234633564"
+    },
+    {
+      "id": "subject-with-punctuation",
+      "title": "Separators, escapes and markup in the subject are not decoded",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "auth0|a/b%2Fc+d==?x=1&y=<z>\"\\/"
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f121e61757468307c612f62253246632b643d3d3f783d3126793d3c7a3e225c2f"
+    },
+    {
+      "id": "subject-keeps-case-and-spaces",
+      "title": "Case and surrounding spaces of the subject are kept",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "  AbC def "
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f120a20204162432064656620"
+    },
+    {
+      "id": "subject-not-normalized",
+      "title": "A decomposed letter (e and U+0301) is not composed, and other characters are kept",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "e\u0301-\u00e9-\ud83d\udd11"
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f120b65cc812dc3a92df09f9491"
+    },
+    {
+      "id": "subject-like-a-username",
+      "title": "A subject that looks like a username is still a subject",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "alice"
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f1205616c696365"
+    }
+  ]
+}
