@@ -6968,6 +6968,451 @@ pub struct OciArtifactFile {
     #[prost(string, tag="4")]
     pub data_base64: ::prost::alloc::string::String,
 }
+// Placement of a job with isolation on another node of the cluster. The head
+// owns the job and decides where it runs; the member runs it. These are calls
+// between nodes, not for clients:
+//
+//    POST /v1/cluster/placements/v2/isolated
+//         AdmitIsolatedPlacementRequest -> AdmitIsolatedPlacementResponse
+//    POST /v1/cluster/placements/v2/isolated/resolve-or-fence
+//         ResolveOrFenceIsolatedAttemptRequest
+//         -> ResolveOrFenceIsolatedAttemptResponse
+//    POST /v1/cluster/placements/v2/isolated/cancel
+//         CancelIsolatedPlacementRequest -> CancelIsolatedPlacementResponse
+//
+// Decoding
+// --------
+// Both sides decode these messages in JSON and refuse unknown fields and unknown
+// enum names at every level (Go: DiscardUnknown: false), unlike most WorkFort
+// APIs. The `wire` helpers of this repo ignore unknown fields, so don't decode
+// with them here. The generated Rust types always ignore them: a Rust reader has
+// to check the field names itself. The member parses raw_job just as strictly.
+// A field added later, also to a message used here, therefore needs a receiver
+// that is known to have it, or a new route.
+//
+// Single authority
+// ----------------
+// One head decides for a job. It stores its intent, the whole binding, by
+// compare-and-set before it sends anything, also before a cancellation or a
+// requeue. At most one attempt of a job is unresolved, and there is no new
+// attempt and no new generation until it is resolved. The records of two members
+// can't stop two heads from placing the same job, so this contract covers a
+// fixed head only: nodes refuse isolated placement where the head can change by
+// itself.
+//
+// The member serializes admission, resolve-or-fence and cancellation with each
+// other, and commits what it decided before it answers. It checks that
+// binding.head is the authenticated peer and binding.member is itself, and
+// computes job_digest from raw_job again. A request that fails such a check, or
+// is malformed, gets a workfort.common.v1.Problem, and nothing is stored.
+//
+// Fences
+// ------
+// A fence is the stored record that an attempt was never admitted and never will
+// be. A missing record is no fence, because a delayed request can still arrive.
+// A request for a fenced attempt is refused, also after a restart. A member never
+// removes a fence, by garbage collection or otherwise, while a request for that
+// attempt could still arrive.
+//
+// Uncertainty
+// -----------
+// From the moment the head sends an attempt, its outcome is uncertain. Only a
+// response of this contract that decodes strictly, has a known outcome, and whose
+// attempt.binding equals the stored intent in every field resolves it. These
+// never do: a timeout, a transport error, a Problem, any answer of a node that
+// doesn't know these routes (404 included), an unknown field or enum value,
+// UNSPECIFIED, a list of placed jobs with or without the job, or a cancellation
+// by an operator. The head then asks again with resolve-or-fence and starts no
+// replacement.
+//
+// Replacement
+// -----------
+// The head may place a replacement by itself only if the response resolves the
+// attempt as above and says one of:
+//    - the attempt is fenced (attempt.status is FENCED_NEVER_ADMITTED);
+//    - it was admitted and ended as failed or cancelled, cleanup_status is
+//      VERIFIED, and either failed_pre_execution is true or the job was declared
+//      replay_safe. Cleanup alone doesn't prove that there were no side effects.
+//
+// `other_attempts` overrides this. A fence or refusal of attempt N says nothing
+// about N-1. Every record there must allow a replacement by the same rules, or
+// there is none, whatever the outcome for N. A completed job is never run again:
+// the head adopts the result, but only if the record matches an intent that the
+// head itself stored, and has the receipts.
+//
+// Mismatch
+// --------
+// If a stored record differs from the request in any field of the binding, the
+// member changes nothing: it doesn't admit, fence or cancel. A job is never
+// cancelled by its ID alone. The head doesn't replace the job either; the
+// conflict is for an operator.
+
+/// IsolatedCapability says that a node can enforce a profile now. A node lists it
+/// with what it reports about itself, only after it verified all of it on the
+/// running host. No entry means no. It is no promise: the member checks again
+/// before it admits a job and before it starts one.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IsolatedCapability {
+    /// A known profile other than UNSPECIFIED; anything else is no capability.
+    #[prost(enumeration="IsolationProfile", tag="1")]
+    pub profile: i32,
+    /// The versioned name of the capability: "isolation.v1.kata_offline" or
+    /// "isolation.v1.kata_inference". Readers compare it exactly, and ignore an
+    /// entry whose token doesn't belong to `profile`.
+    #[prost(string, tag="2")]
+    pub capability_token: ::prost::alloc::string::String,
+    /// The VMM that was verified to be active, for example "qemu" or "firecracker";
+    /// compare with IsolationRequirement.required_vmm. One entry for each VMM.
+    #[prost(string, tag="3")]
+    pub hypervisor: ::prost::alloc::string::String,
+    /// The kernel was verified to keep the AF_VSOCK of a child network namespace
+    /// apart: mode `local`, and g2h_fallback=0 in it. The check changed nothing in
+    /// the host's root namespace. False: not verified, so don't place a job here.
+    #[prost(bool, tag="4")]
+    pub vsock_netns_verified: bool,
+    /// For KATA_INFERENCE, the names of the endpoints that the host's bootstrap
+    /// configuration allows, as in IsolationRequirement.inference_endpoint. Never a
+    /// URL, a host, a port or a credential. Empty for KATA_OFFLINE.
+    #[prost(string, repeated, tag="5")]
+    pub inference_endpoints: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// IsolatedPlacementBinding identifies one attempt to place one job. All of it is
+/// required and never changes. Two bindings are the same only if every field is
+/// equal.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct IsolatedPlacementBinding {
+    /// Identity of the head. Must be that of the authenticated peer.
+    #[prost(string, tag="1")]
+    pub head: ::prost::alloc::string::String,
+    /// ID of the job on the head.
+    #[prost(string, tag="2")]
+    pub head_job: ::prost::alloc::string::String,
+    /// At least 1; higher each time the head requeues the job. A JSON string.
+    #[prost(uint64, tag="3")]
+    pub head_generation: u64,
+    /// Identity of the machine that is to run the job.
+    #[prost(string, tag="4")]
+    pub member: ::prost::alloc::string::String,
+    /// ID of the job on the member: at most 48 characters, and scoped to the head,
+    /// so that two heads can't choose the same one.
+    #[prost(string, tag="5")]
+    pub member_job_id: ::prost::alloc::string::String,
+    /// At least 1; higher for each placement in a generation.
+    #[prost(uint32, tag="6")]
+    pub attempt: u32,
+    /// "sha256:" and the lowercase hex SHA-256 of the bytes of raw_job, exactly as
+    /// sent, with their "isolation". In JSON, raw_job is base64; the digest is of
+    /// the decoded bytes.
+    #[prost(string, tag="7")]
+    pub job_digest: ::prost::alloc::string::String,
+    /// Must equal the "isolation" that the member parsed from raw_job, in every
+    /// field.
+    #[prost(message, optional, tag="8")]
+    pub isolation: ::core::option::Option<IsolationRequirement>,
+}
+/// StoredIsolatedAttempt is a member's own record of an attempt. Everything in it
+/// comes from storage and nothing is copied from the request. Apart from
+/// `binding` and `status`, the fields are only for ADMITTED.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StoredIsolatedAttempt {
+    #[prost(message, optional, tag="1")]
+    pub binding: ::core::option::Option<IsolatedPlacementBinding>,
+    #[prost(enumeration="IsolatedAttemptStatus", tag="2")]
+    pub status: i32,
+    /// As Job.state.
+    #[prost(string, tag="3")]
+    pub job_state: ::prost::alloc::string::String,
+    /// Open lowercase code of the failure; empty if there is none.
+    #[prost(string, tag="4")]
+    pub error_code: ::prost::alloc::string::String,
+    /// True only if it is proven that the job failed before a container or VM was
+    /// launched, for example when the check right before the start refused it: so it
+    /// had no side effects. False or absent: it may have run.
+    #[prost(bool, tag="5")]
+    pub failed_pre_execution: bool,
+    /// Cleanup of everything the attempt started. Says nothing about side effects.
+    #[prost(enumeration="IsolationCleanupStatus", tag="6")]
+    pub cleanup_status: i32,
+    /// As Job.isolation_evidence. The records are bound to member_job_id.
+    #[prost(message, repeated, tag="7")]
+    pub isolation_evidence: ::prost::alloc::vec::Vec<IsolationEvidence>,
+    /// As Job.sink_receipt. Absent: there is none.
+    #[prost(message, optional, tag="8")]
+    pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
+    /// The VMM that was observed to run the job, never the one that was asked for.
+    /// Empty: not observed.
+    #[prost(string, tag="9")]
+    pub verified_hypervisor: ::prost::alloc::string::String,
+}
+/// AdmitIsolatedPlacementRequest is the body of POST
+/// /v1/cluster/placements/v2/isolated. Sending it again is safe.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AdmitIsolatedPlacementRequest {
+    #[prost(message, optional, tag="1")]
+    pub binding: ::core::option::Option<IsolatedPlacementBinding>,
+    /// The job in JSON, with its "isolation". The member keeps these bytes as they
+    /// are. Base64 in JSON.
+    #[prost(bytes="vec", tag="2")]
+    pub raw_job: ::prost::alloc::vec::Vec<u8>,
+    /// The job has waited long enough to go ahead of others.
+    #[prost(bool, tag="3")]
+    pub aged: bool,
+    /// Whoever submitted the job declared that it may run again after it ran in
+    /// part. False or absent: not declared. Never inferred, and not part of the
+    /// binding.
+    #[prost(bool, tag="4")]
+    pub replay_safe: bool,
+}
+/// AdmitIsolatedPlacementResponse is the answer to an admission.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AdmitIsolatedPlacementResponse {
+    #[prost(enumeration="AdmitIsolatedOutcome", tag="1")]
+    pub outcome: i32,
+    /// The stored record of the requested attempt. Absent for
+    /// CONFLICT_PRIOR_ATTEMPT. For CONFLICT_MISMATCH, the record that differs, or
+    /// absent if that belongs to another head.
+    #[prost(message, optional, tag="2")]
+    pub attempt: ::core::option::Option<StoredIsolatedAttempt>,
+    /// All other records with the same head, head_job and head_generation. They
+    /// override a fence or refusal in `outcome`; see "Replacement" at the top of
+    /// this file.
+    #[prost(message, repeated, tag="3")]
+    pub other_attempts: ::prost::alloc::vec::Vec<StoredIsolatedAttempt>,
+    /// For people, sanitized; don't parse it.
+    #[prost(string, tag="4")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// ResolveOrFenceIsolatedAttemptRequest is the body of POST
+/// /v1/cluster/placements/v2/isolated/resolve-or-fence. In one step, the member
+/// returns the stored attempt or, if there is none, fences it. Sending it again
+/// is safe.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolveOrFenceIsolatedAttemptRequest {
+    #[prost(message, optional, tag="1")]
+    pub binding: ::core::option::Option<IsolatedPlacementBinding>,
+}
+/// ResolveOrFenceIsolatedAttemptResponse is the answer to a resolve-or-fence.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResolveOrFenceIsolatedAttemptResponse {
+    #[prost(enumeration="ResolveIsolatedOutcome", tag="1")]
+    pub outcome: i32,
+    /// The stored record of the requested attempt. For MISMATCH, the record that
+    /// differs, or absent if that belongs to another head.
+    #[prost(message, optional, tag="2")]
+    pub attempt: ::core::option::Option<StoredIsolatedAttempt>,
+    /// As AdmitIsolatedPlacementResponse.other_attempts.
+    #[prost(message, repeated, tag="3")]
+    pub other_attempts: ::prost::alloc::vec::Vec<StoredIsolatedAttempt>,
+    /// For people, sanitized; don't parse it.
+    #[prost(string, tag="4")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// CancelIsolatedPlacementRequest is the body of POST
+/// /v1/cluster/placements/v2/isolated/cancel. It cancels only the attempt with
+/// exactly this binding. Sending it again is safe.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelIsolatedPlacementRequest {
+    #[prost(message, optional, tag="1")]
+    pub binding: ::core::option::Option<IsolatedPlacementBinding>,
+}
+/// CancelIsolatedPlacementResponse is the answer to a cancellation.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelIsolatedPlacementResponse {
+    #[prost(enumeration="CancelIsolatedOutcome", tag="1")]
+    pub outcome: i32,
+    /// The stored record of the requested attempt. For MISMATCH, the record that
+    /// differs, or absent if that belongs to another head.
+    #[prost(message, optional, tag="2")]
+    pub attempt: ::core::option::Option<StoredIsolatedAttempt>,
+    /// As AdmitIsolatedPlacementResponse.other_attempts.
+    #[prost(message, repeated, tag="3")]
+    pub other_attempts: ::prost::alloc::vec::Vec<StoredIsolatedAttempt>,
+    /// For people, sanitized; don't parse it.
+    #[prost(string, tag="4")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// IsolatedAttemptStatus is what a member stored about an attempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IsolatedAttemptStatus {
+    /// Unknown. Resolves nothing.
+    Unspecified = 0,
+    /// The job was accepted; see job_state.
+    Admitted = 1,
+    /// A fence: never admitted, and never will be.
+    FencedNeverAdmitted = 2,
+}
+impl IsolatedAttemptStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISOLATED_ATTEMPT_STATUS_UNSPECIFIED",
+            Self::Admitted => "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+            Self::FencedNeverAdmitted => "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISOLATED_ATTEMPT_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISOLATED_ATTEMPT_STATUS_ADMITTED" => Some(Self::Admitted),
+            "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED" => Some(Self::FencedNeverAdmitted),
+            _ => None,
+        }
+    }
+}
+/// AdmitIsolatedOutcome is the member's decision about an admission.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AdmitIsolatedOutcome {
+    /// Unknown. The attempt stays uncertain.
+    Unspecified = 0,
+    /// Admitted by this request.
+    Admitted = 1,
+    /// Admitted before with the same binding. Nothing was started again.
+    AlreadyAdmitted = 2,
+    /// No room. The attempt was fenced before this answer.
+    RefusedCapacity = 3,
+    /// The member can't enforce the isolation now. The attempt was fenced before
+    /// this answer.
+    RefusedCapability = 4,
+    /// The attempt had been fenced before this request.
+    Fenced = 5,
+    /// Another attempt of this generation is active or completed; see
+    /// other_attempts. This one was neither admitted nor fenced, so it stays
+    /// uncertain.
+    ConflictPriorAttempt = 6,
+    /// The attempt or the member_job_id is stored with another binding. See
+    /// "Mismatch" at the top of this file.
+    ConflictMismatch = 7,
+}
+impl AdmitIsolatedOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ADMIT_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::Admitted => "ADMIT_ISOLATED_OUTCOME_ADMITTED",
+            Self::AlreadyAdmitted => "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED",
+            Self::RefusedCapacity => "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
+            Self::RefusedCapability => "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY",
+            Self::Fenced => "ADMIT_ISOLATED_OUTCOME_FENCED",
+            Self::ConflictPriorAttempt => "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT",
+            Self::ConflictMismatch => "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ADMIT_ISOLATED_OUTCOME_UNSPECIFIED" => Some(Self::Unspecified),
+            "ADMIT_ISOLATED_OUTCOME_ADMITTED" => Some(Self::Admitted),
+            "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED" => Some(Self::AlreadyAdmitted),
+            "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY" => Some(Self::RefusedCapacity),
+            "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY" => Some(Self::RefusedCapability),
+            "ADMIT_ISOLATED_OUTCOME_FENCED" => Some(Self::Fenced),
+            "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT" => Some(Self::ConflictPriorAttempt),
+            "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH" => Some(Self::ConflictMismatch),
+            _ => None,
+        }
+    }
+}
+/// ResolveIsolatedOutcome is what became of an attempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ResolveIsolatedOutcome {
+    /// Unknown. The attempt stays uncertain.
+    Unspecified = 0,
+    /// Fenced, by this request or before.
+    FencedNeverAdmitted = 1,
+    /// Admitted and not ended.
+    AdmittedActive = 2,
+    /// Admitted and done. Keep the result; never run the job again.
+    AdmittedCompleted = 3,
+    /// Admitted, and ended as failed or cancelled. Alone no reason to replace it.
+    AdmittedTerminal = 4,
+    /// The attempt or the member_job_id is stored with another binding. Nothing was
+    /// fenced.
+    Mismatch = 5,
+}
+impl ResolveIsolatedOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::FencedNeverAdmitted => "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            Self::AdmittedActive => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE",
+            Self::AdmittedCompleted => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED",
+            Self::AdmittedTerminal => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+            Self::Mismatch => "RESOLVE_ISOLATED_OUTCOME_MISMATCH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED" => Some(Self::Unspecified),
+            "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED" => Some(Self::FencedNeverAdmitted),
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE" => Some(Self::AdmittedActive),
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED" => Some(Self::AdmittedCompleted),
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL" => Some(Self::AdmittedTerminal),
+            "RESOLVE_ISOLATED_OUTCOME_MISMATCH" => Some(Self::Mismatch),
+            _ => None,
+        }
+    }
+}
+/// CancelIsolatedOutcome is what a cancellation did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CancelIsolatedOutcome {
+    /// Unknown. The attempt stays uncertain.
+    Unspecified = 0,
+    /// The job was told to stop. It may still run, and may still complete.
+    CancelRequested = 1,
+    /// It had ended as failed or cancelled.
+    AlreadyTerminal = 2,
+    /// It was done. The result is kept.
+    AlreadyCompleted = 3,
+    /// It was never admitted, and is fenced by this request or before.
+    FencedNeverAdmitted = 4,
+    /// The attempt or the member_job_id is stored with another binding. Nothing was
+    /// cancelled or fenced.
+    Mismatch = 5,
+}
+impl CancelIsolatedOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CANCEL_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::CancelRequested => "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED",
+            Self::AlreadyTerminal => "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL",
+            Self::AlreadyCompleted => "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED",
+            Self::FencedNeverAdmitted => "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            Self::Mismatch => "CANCEL_ISOLATED_OUTCOME_MISMATCH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CANCEL_ISOLATED_OUTCOME_UNSPECIFIED" => Some(Self::Unspecified),
+            "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED" => Some(Self::CancelRequested),
+            "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL" => Some(Self::AlreadyTerminal),
+            "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED" => Some(Self::AlreadyCompleted),
+            "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED" => Some(Self::FencedNeverAdmitted),
+            "CANCEL_ISOLATED_OUTCOME_MISMATCH" => Some(Self::Mismatch),
+            _ => None,
+        }
+    }
+}
 // Creating drives and VMs so that a repeated call can't create a second one, and
 // removing them again if they were never used. For any caller. The rules for
 // idempotency keys and conditional cleanup are in

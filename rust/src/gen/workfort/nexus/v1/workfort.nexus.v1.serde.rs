@@ -1,4 +1,394 @@
 // @generated
+impl serde::Serialize for AdmitIsolatedOutcome {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "ADMIT_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::Admitted => "ADMIT_ISOLATED_OUTCOME_ADMITTED",
+            Self::AlreadyAdmitted => "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED",
+            Self::RefusedCapacity => "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
+            Self::RefusedCapability => "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY",
+            Self::Fenced => "ADMIT_ISOLATED_OUTCOME_FENCED",
+            Self::ConflictPriorAttempt => "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT",
+            Self::ConflictMismatch => "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for AdmitIsolatedOutcome {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ADMIT_ISOLATED_OUTCOME_UNSPECIFIED",
+            "ADMIT_ISOLATED_OUTCOME_ADMITTED",
+            "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED",
+            "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY",
+            "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY",
+            "ADMIT_ISOLATED_OUTCOME_FENCED",
+            "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT",
+            "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AdmitIsolatedOutcome;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "ADMIT_ISOLATED_OUTCOME_UNSPECIFIED" => Ok(AdmitIsolatedOutcome::Unspecified),
+                    "ADMIT_ISOLATED_OUTCOME_ADMITTED" => Ok(AdmitIsolatedOutcome::Admitted),
+                    "ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED" => Ok(AdmitIsolatedOutcome::AlreadyAdmitted),
+                    "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY" => Ok(AdmitIsolatedOutcome::RefusedCapacity),
+                    "ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY" => Ok(AdmitIsolatedOutcome::RefusedCapability),
+                    "ADMIT_ISOLATED_OUTCOME_FENCED" => Ok(AdmitIsolatedOutcome::Fenced),
+                    "ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT" => Ok(AdmitIsolatedOutcome::ConflictPriorAttempt),
+                    "ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH" => Ok(AdmitIsolatedOutcome::ConflictMismatch),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for AdmitIsolatedPlacementRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.binding.is_some() {
+            len += 1;
+        }
+        if !self.raw_job.is_empty() {
+            len += 1;
+        }
+        if self.aged {
+            len += 1;
+        }
+        if self.replay_safe {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.AdmitIsolatedPlacementRequest", len)?;
+        if let Some(v) = self.binding.as_ref() {
+            struct_ser.serialize_field("binding", v)?;
+        }
+        if !self.raw_job.is_empty() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("raw_job", pbjson::private::base64::encode(&self.raw_job).as_str())?;
+        }
+        if self.aged {
+            struct_ser.serialize_field("aged", &self.aged)?;
+        }
+        if self.replay_safe {
+            struct_ser.serialize_field("replay_safe", &self.replay_safe)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "binding",
+            "raw_job",
+            "rawJob",
+            "aged",
+            "replay_safe",
+            "replaySafe",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Binding,
+            RawJob,
+            Aged,
+            ReplaySafe,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "binding" => Ok(GeneratedField::Binding),
+                            "rawJob" | "raw_job" => Ok(GeneratedField::RawJob),
+                            "aged" => Ok(GeneratedField::Aged),
+                            "replaySafe" | "replay_safe" => Ok(GeneratedField::ReplaySafe),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AdmitIsolatedPlacementRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.AdmitIsolatedPlacementRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AdmitIsolatedPlacementRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut binding__ = None;
+                let mut raw_job__ = None;
+                let mut aged__ = None;
+                let mut replay_safe__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Binding => {
+                            if binding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("binding"));
+                            }
+                            binding__ = map_.next_value()?;
+                        }
+                        GeneratedField::RawJob => {
+                            if raw_job__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rawJob"));
+                            }
+                            raw_job__ = 
+                                Some(map_.next_value::<::pbjson::private::BytesDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Aged => {
+                            if aged__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("aged"));
+                            }
+                            aged__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ReplaySafe => {
+                            if replay_safe__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("replaySafe"));
+                            }
+                            replay_safe__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AdmitIsolatedPlacementRequest {
+                    binding: binding__,
+                    raw_job: raw_job__.unwrap_or_default(),
+                    aged: aged__.unwrap_or_default(),
+                    replay_safe: replay_safe__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.AdmitIsolatedPlacementRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for AdmitIsolatedPlacementResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if self.attempt.is_some() {
+            len += 1;
+        }
+        if !self.other_attempts.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.AdmitIsolatedPlacementResponse", len)?;
+        if self.outcome != 0 {
+            let v = AdmitIsolatedOutcome::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if let Some(v) = self.attempt.as_ref() {
+            struct_ser.serialize_field("attempt", v)?;
+        }
+        if !self.other_attempts.is_empty() {
+            struct_ser.serialize_field("other_attempts", &self.other_attempts)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for AdmitIsolatedPlacementResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "outcome",
+            "attempt",
+            "other_attempts",
+            "otherAttempts",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Outcome,
+            Attempt,
+            OtherAttempts,
+            Reason,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "otherAttempts" | "other_attempts" => Ok(GeneratedField::OtherAttempts),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = AdmitIsolatedPlacementResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.AdmitIsolatedPlacementResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<AdmitIsolatedPlacementResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut outcome__ = None;
+                let mut attempt__ = None;
+                let mut other_attempts__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<AdmitIsolatedOutcome>()? as i32);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = map_.next_value()?;
+                        }
+                        GeneratedField::OtherAttempts => {
+                            if other_attempts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("otherAttempts"));
+                            }
+                            other_attempts__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(AdmitIsolatedPlacementResponse {
+                    outcome: outcome__.unwrap_or_default(),
+                    attempt: attempt__,
+                    other_attempts: other_attempts__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.AdmitIsolatedPlacementResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ApplyServerStateResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -3221,6 +3611,333 @@ impl<'de> serde::Deserialize<'de> for BuildsConfig {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.BuildsConfig", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CancelIsolatedOutcome {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "CANCEL_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::CancelRequested => "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED",
+            Self::AlreadyTerminal => "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL",
+            Self::AlreadyCompleted => "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED",
+            Self::FencedNeverAdmitted => "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            Self::Mismatch => "CANCEL_ISOLATED_OUTCOME_MISMATCH",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for CancelIsolatedOutcome {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "CANCEL_ISOLATED_OUTCOME_UNSPECIFIED",
+            "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED",
+            "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL",
+            "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED",
+            "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            "CANCEL_ISOLATED_OUTCOME_MISMATCH",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CancelIsolatedOutcome;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "CANCEL_ISOLATED_OUTCOME_UNSPECIFIED" => Ok(CancelIsolatedOutcome::Unspecified),
+                    "CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED" => Ok(CancelIsolatedOutcome::CancelRequested),
+                    "CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL" => Ok(CancelIsolatedOutcome::AlreadyTerminal),
+                    "CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED" => Ok(CancelIsolatedOutcome::AlreadyCompleted),
+                    "CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED" => Ok(CancelIsolatedOutcome::FencedNeverAdmitted),
+                    "CANCEL_ISOLATED_OUTCOME_MISMATCH" => Ok(CancelIsolatedOutcome::Mismatch),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CancelIsolatedPlacementRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.binding.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CancelIsolatedPlacementRequest", len)?;
+        if let Some(v) = self.binding.as_ref() {
+            struct_ser.serialize_field("binding", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CancelIsolatedPlacementRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "binding",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Binding,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "binding" => Ok(GeneratedField::Binding),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CancelIsolatedPlacementRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.CancelIsolatedPlacementRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CancelIsolatedPlacementRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut binding__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Binding => {
+                            if binding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("binding"));
+                            }
+                            binding__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CancelIsolatedPlacementRequest {
+                    binding: binding__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.CancelIsolatedPlacementRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for CancelIsolatedPlacementResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if self.attempt.is_some() {
+            len += 1;
+        }
+        if !self.other_attempts.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.CancelIsolatedPlacementResponse", len)?;
+        if self.outcome != 0 {
+            let v = CancelIsolatedOutcome::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if let Some(v) = self.attempt.as_ref() {
+            struct_ser.serialize_field("attempt", v)?;
+        }
+        if !self.other_attempts.is_empty() {
+            struct_ser.serialize_field("other_attempts", &self.other_attempts)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CancelIsolatedPlacementResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "outcome",
+            "attempt",
+            "other_attempts",
+            "otherAttempts",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Outcome,
+            Attempt,
+            OtherAttempts,
+            Reason,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "otherAttempts" | "other_attempts" => Ok(GeneratedField::OtherAttempts),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CancelIsolatedPlacementResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.CancelIsolatedPlacementResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CancelIsolatedPlacementResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut outcome__ = None;
+                let mut attempt__ = None;
+                let mut other_attempts__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<CancelIsolatedOutcome>()? as i32);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = map_.next_value()?;
+                        }
+                        GeneratedField::OtherAttempts => {
+                            if other_attempts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("otherAttempts"));
+                            }
+                            other_attempts__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(CancelIsolatedPlacementResponse {
+                    outcome: outcome__.unwrap_or_default(),
+                    attempt: attempt__,
+                    other_attempts: other_attempts__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.CancelIsolatedPlacementResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ClaimRemoteDeviceOwnershipRequest {
@@ -24941,6 +25658,472 @@ impl<'de> serde::Deserialize<'de> for ImportedServerState {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.ImportedServerState", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for IsolatedAttemptStatus {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "ISOLATED_ATTEMPT_STATUS_UNSPECIFIED",
+            Self::Admitted => "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+            Self::FencedNeverAdmitted => "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for IsolatedAttemptStatus {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ISOLATED_ATTEMPT_STATUS_UNSPECIFIED",
+            "ISOLATED_ATTEMPT_STATUS_ADMITTED",
+            "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = IsolatedAttemptStatus;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "ISOLATED_ATTEMPT_STATUS_UNSPECIFIED" => Ok(IsolatedAttemptStatus::Unspecified),
+                    "ISOLATED_ATTEMPT_STATUS_ADMITTED" => Ok(IsolatedAttemptStatus::Admitted),
+                    "ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED" => Ok(IsolatedAttemptStatus::FencedNeverAdmitted),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for IsolatedCapability {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.profile != 0 {
+            len += 1;
+        }
+        if !self.capability_token.is_empty() {
+            len += 1;
+        }
+        if !self.hypervisor.is_empty() {
+            len += 1;
+        }
+        if self.vsock_netns_verified {
+            len += 1;
+        }
+        if !self.inference_endpoints.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.IsolatedCapability", len)?;
+        if self.profile != 0 {
+            let v = IsolationProfile::try_from(self.profile)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.profile)))?;
+            struct_ser.serialize_field("profile", &v)?;
+        }
+        if !self.capability_token.is_empty() {
+            struct_ser.serialize_field("capability_token", &self.capability_token)?;
+        }
+        if !self.hypervisor.is_empty() {
+            struct_ser.serialize_field("hypervisor", &self.hypervisor)?;
+        }
+        if self.vsock_netns_verified {
+            struct_ser.serialize_field("vsock_netns_verified", &self.vsock_netns_verified)?;
+        }
+        if !self.inference_endpoints.is_empty() {
+            struct_ser.serialize_field("inference_endpoints", &self.inference_endpoints)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for IsolatedCapability {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "profile",
+            "capability_token",
+            "capabilityToken",
+            "hypervisor",
+            "vsock_netns_verified",
+            "vsockNetnsVerified",
+            "inference_endpoints",
+            "inferenceEndpoints",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Profile,
+            CapabilityToken,
+            Hypervisor,
+            VsockNetnsVerified,
+            InferenceEndpoints,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "profile" => Ok(GeneratedField::Profile),
+                            "capabilityToken" | "capability_token" => Ok(GeneratedField::CapabilityToken),
+                            "hypervisor" => Ok(GeneratedField::Hypervisor),
+                            "vsockNetnsVerified" | "vsock_netns_verified" => Ok(GeneratedField::VsockNetnsVerified),
+                            "inferenceEndpoints" | "inference_endpoints" => Ok(GeneratedField::InferenceEndpoints),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = IsolatedCapability;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.IsolatedCapability")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<IsolatedCapability, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut profile__ = None;
+                let mut capability_token__ = None;
+                let mut hypervisor__ = None;
+                let mut vsock_netns_verified__ = None;
+                let mut inference_endpoints__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Profile => {
+                            if profile__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("profile"));
+                            }
+                            profile__ = Some(map_.next_value::<IsolationProfile>()? as i32);
+                        }
+                        GeneratedField::CapabilityToken => {
+                            if capability_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("capabilityToken"));
+                            }
+                            capability_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Hypervisor => {
+                            if hypervisor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hypervisor"));
+                            }
+                            hypervisor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VsockNetnsVerified => {
+                            if vsock_netns_verified__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vsockNetnsVerified"));
+                            }
+                            vsock_netns_verified__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::InferenceEndpoints => {
+                            if inference_endpoints__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("inferenceEndpoints"));
+                            }
+                            inference_endpoints__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(IsolatedCapability {
+                    profile: profile__.unwrap_or_default(),
+                    capability_token: capability_token__.unwrap_or_default(),
+                    hypervisor: hypervisor__.unwrap_or_default(),
+                    vsock_netns_verified: vsock_netns_verified__.unwrap_or_default(),
+                    inference_endpoints: inference_endpoints__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.IsolatedCapability", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for IsolatedPlacementBinding {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.head.is_empty() {
+            len += 1;
+        }
+        if !self.head_job.is_empty() {
+            len += 1;
+        }
+        if self.head_generation != 0 {
+            len += 1;
+        }
+        if !self.member.is_empty() {
+            len += 1;
+        }
+        if !self.member_job_id.is_empty() {
+            len += 1;
+        }
+        if self.attempt != 0 {
+            len += 1;
+        }
+        if !self.job_digest.is_empty() {
+            len += 1;
+        }
+        if self.isolation.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.IsolatedPlacementBinding", len)?;
+        if !self.head.is_empty() {
+            struct_ser.serialize_field("head", &self.head)?;
+        }
+        if !self.head_job.is_empty() {
+            struct_ser.serialize_field("head_job", &self.head_job)?;
+        }
+        if self.head_generation != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("head_generation", ToString::to_string(&self.head_generation).as_str())?;
+        }
+        if !self.member.is_empty() {
+            struct_ser.serialize_field("member", &self.member)?;
+        }
+        if !self.member_job_id.is_empty() {
+            struct_ser.serialize_field("member_job_id", &self.member_job_id)?;
+        }
+        if self.attempt != 0 {
+            struct_ser.serialize_field("attempt", &self.attempt)?;
+        }
+        if !self.job_digest.is_empty() {
+            struct_ser.serialize_field("job_digest", &self.job_digest)?;
+        }
+        if let Some(v) = self.isolation.as_ref() {
+            struct_ser.serialize_field("isolation", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for IsolatedPlacementBinding {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "head",
+            "head_job",
+            "headJob",
+            "head_generation",
+            "headGeneration",
+            "member",
+            "member_job_id",
+            "memberJobId",
+            "attempt",
+            "job_digest",
+            "jobDigest",
+            "isolation",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Head,
+            HeadJob,
+            HeadGeneration,
+            Member,
+            MemberJobId,
+            Attempt,
+            JobDigest,
+            Isolation,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "head" => Ok(GeneratedField::Head),
+                            "headJob" | "head_job" => Ok(GeneratedField::HeadJob),
+                            "headGeneration" | "head_generation" => Ok(GeneratedField::HeadGeneration),
+                            "member" => Ok(GeneratedField::Member),
+                            "memberJobId" | "member_job_id" => Ok(GeneratedField::MemberJobId),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "jobDigest" | "job_digest" => Ok(GeneratedField::JobDigest),
+                            "isolation" => Ok(GeneratedField::Isolation),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = IsolatedPlacementBinding;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.IsolatedPlacementBinding")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<IsolatedPlacementBinding, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut head__ = None;
+                let mut head_job__ = None;
+                let mut head_generation__ = None;
+                let mut member__ = None;
+                let mut member_job_id__ = None;
+                let mut attempt__ = None;
+                let mut job_digest__ = None;
+                let mut isolation__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Head => {
+                            if head__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("head"));
+                            }
+                            head__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::HeadJob => {
+                            if head_job__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("headJob"));
+                            }
+                            head_job__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::HeadGeneration => {
+                            if head_generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("headGeneration"));
+                            }
+                            head_generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Member => {
+                            if member__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("member"));
+                            }
+                            member__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MemberJobId => {
+                            if member_job_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("memberJobId"));
+                            }
+                            member_job_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::JobDigest => {
+                            if job_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("jobDigest"));
+                            }
+                            job_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Isolation => {
+                            if isolation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("isolation"));
+                            }
+                            isolation__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(IsolatedPlacementBinding {
+                    head: head__.unwrap_or_default(),
+                    head_job: head_job__.unwrap_or_default(),
+                    head_generation: head_generation__.unwrap_or_default(),
+                    member: member__.unwrap_or_default(),
+                    member_job_id: member_job_id__.unwrap_or_default(),
+                    attempt: attempt__.unwrap_or_default(),
+                    job_digest: job_digest__.unwrap_or_default(),
+                    isolation: isolation__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.IsolatedPlacementBinding", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for IsolationChannelMode {
@@ -65291,6 +66474,333 @@ impl<'de> serde::Deserialize<'de> for ResolveEngineStateResponse {
         deserializer.deserialize_struct("workfort.nexus.v1.ResolveEngineStateResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ResolveIsolatedOutcome {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED",
+            Self::FencedNeverAdmitted => "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            Self::AdmittedActive => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE",
+            Self::AdmittedCompleted => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED",
+            Self::AdmittedTerminal => "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+            Self::Mismatch => "RESOLVE_ISOLATED_OUTCOME_MISMATCH",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolveIsolatedOutcome {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED",
+            "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED",
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE",
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED",
+            "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL",
+            "RESOLVE_ISOLATED_OUTCOME_MISMATCH",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolveIsolatedOutcome;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED" => Ok(ResolveIsolatedOutcome::Unspecified),
+                    "RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED" => Ok(ResolveIsolatedOutcome::FencedNeverAdmitted),
+                    "RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE" => Ok(ResolveIsolatedOutcome::AdmittedActive),
+                    "RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED" => Ok(ResolveIsolatedOutcome::AdmittedCompleted),
+                    "RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL" => Ok(ResolveIsolatedOutcome::AdmittedTerminal),
+                    "RESOLVE_ISOLATED_OUTCOME_MISMATCH" => Ok(ResolveIsolatedOutcome::Mismatch),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ResolveOrFenceIsolatedAttemptRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.binding.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest", len)?;
+        if let Some(v) = self.binding.as_ref() {
+            struct_ser.serialize_field("binding", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolveOrFenceIsolatedAttemptRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "binding",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Binding,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "binding" => Ok(GeneratedField::Binding),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolveOrFenceIsolatedAttemptRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ResolveOrFenceIsolatedAttemptRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut binding__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Binding => {
+                            if binding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("binding"));
+                            }
+                            binding__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ResolveOrFenceIsolatedAttemptRequest {
+                    binding: binding__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ResolveOrFenceIsolatedAttemptRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ResolveOrFenceIsolatedAttemptResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if self.attempt.is_some() {
+            len += 1;
+        }
+        if !self.other_attempts.is_empty() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse", len)?;
+        if self.outcome != 0 {
+            let v = ResolveIsolatedOutcome::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if let Some(v) = self.attempt.as_ref() {
+            struct_ser.serialize_field("attempt", v)?;
+        }
+        if !self.other_attempts.is_empty() {
+            struct_ser.serialize_field("other_attempts", &self.other_attempts)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolveOrFenceIsolatedAttemptResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "outcome",
+            "attempt",
+            "other_attempts",
+            "otherAttempts",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Outcome,
+            Attempt,
+            OtherAttempts,
+            Reason,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "otherAttempts" | "other_attempts" => Ok(GeneratedField::OtherAttempts),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolveOrFenceIsolatedAttemptResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ResolveOrFenceIsolatedAttemptResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut outcome__ = None;
+                let mut attempt__ = None;
+                let mut other_attempts__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<ResolveIsolatedOutcome>()? as i32);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = map_.next_value()?;
+                        }
+                        GeneratedField::OtherAttempts => {
+                            if other_attempts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("otherAttempts"));
+                            }
+                            other_attempts__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ResolveOrFenceIsolatedAttemptResponse {
+                    outcome: outcome__.unwrap_or_default(),
+                    attempt: attempt__,
+                    other_attempts: other_attempts__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.ResolveOrFenceIsolatedAttemptResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ResolveRemoteDevicePeerVmRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -70647,6 +72157,248 @@ impl<'de> serde::Deserialize<'de> for StopVmRequest {
             }
         }
         deserializer.deserialize_struct("workfort.nexus.v1.StopVmRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for StoredIsolatedAttempt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.binding.is_some() {
+            len += 1;
+        }
+        if self.status != 0 {
+            len += 1;
+        }
+        if !self.job_state.is_empty() {
+            len += 1;
+        }
+        if !self.error_code.is_empty() {
+            len += 1;
+        }
+        if self.failed_pre_execution {
+            len += 1;
+        }
+        if self.cleanup_status != 0 {
+            len += 1;
+        }
+        if !self.isolation_evidence.is_empty() {
+            len += 1;
+        }
+        if self.sink_receipt.is_some() {
+            len += 1;
+        }
+        if !self.verified_hypervisor.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.StoredIsolatedAttempt", len)?;
+        if let Some(v) = self.binding.as_ref() {
+            struct_ser.serialize_field("binding", v)?;
+        }
+        if self.status != 0 {
+            let v = IsolatedAttemptStatus::try_from(self.status)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.status)))?;
+            struct_ser.serialize_field("status", &v)?;
+        }
+        if !self.job_state.is_empty() {
+            struct_ser.serialize_field("job_state", &self.job_state)?;
+        }
+        if !self.error_code.is_empty() {
+            struct_ser.serialize_field("error_code", &self.error_code)?;
+        }
+        if self.failed_pre_execution {
+            struct_ser.serialize_field("failed_pre_execution", &self.failed_pre_execution)?;
+        }
+        if self.cleanup_status != 0 {
+            let v = IsolationCleanupStatus::try_from(self.cleanup_status)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.cleanup_status)))?;
+            struct_ser.serialize_field("cleanup_status", &v)?;
+        }
+        if !self.isolation_evidence.is_empty() {
+            struct_ser.serialize_field("isolation_evidence", &self.isolation_evidence)?;
+        }
+        if let Some(v) = self.sink_receipt.as_ref() {
+            struct_ser.serialize_field("sink_receipt", v)?;
+        }
+        if !self.verified_hypervisor.is_empty() {
+            struct_ser.serialize_field("verified_hypervisor", &self.verified_hypervisor)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for StoredIsolatedAttempt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "binding",
+            "status",
+            "job_state",
+            "jobState",
+            "error_code",
+            "errorCode",
+            "failed_pre_execution",
+            "failedPreExecution",
+            "cleanup_status",
+            "cleanupStatus",
+            "isolation_evidence",
+            "isolationEvidence",
+            "sink_receipt",
+            "sinkReceipt",
+            "verified_hypervisor",
+            "verifiedHypervisor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Binding,
+            Status,
+            JobState,
+            ErrorCode,
+            FailedPreExecution,
+            CleanupStatus,
+            IsolationEvidence,
+            SinkReceipt,
+            VerifiedHypervisor,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "binding" => Ok(GeneratedField::Binding),
+                            "status" => Ok(GeneratedField::Status),
+                            "jobState" | "job_state" => Ok(GeneratedField::JobState),
+                            "errorCode" | "error_code" => Ok(GeneratedField::ErrorCode),
+                            "failedPreExecution" | "failed_pre_execution" => Ok(GeneratedField::FailedPreExecution),
+                            "cleanupStatus" | "cleanup_status" => Ok(GeneratedField::CleanupStatus),
+                            "isolationEvidence" | "isolation_evidence" => Ok(GeneratedField::IsolationEvidence),
+                            "sinkReceipt" | "sink_receipt" => Ok(GeneratedField::SinkReceipt),
+                            "verifiedHypervisor" | "verified_hypervisor" => Ok(GeneratedField::VerifiedHypervisor),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = StoredIsolatedAttempt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.StoredIsolatedAttempt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<StoredIsolatedAttempt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut binding__ = None;
+                let mut status__ = None;
+                let mut job_state__ = None;
+                let mut error_code__ = None;
+                let mut failed_pre_execution__ = None;
+                let mut cleanup_status__ = None;
+                let mut isolation_evidence__ = None;
+                let mut sink_receipt__ = None;
+                let mut verified_hypervisor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Binding => {
+                            if binding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("binding"));
+                            }
+                            binding__ = map_.next_value()?;
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value::<IsolatedAttemptStatus>()? as i32);
+                        }
+                        GeneratedField::JobState => {
+                            if job_state__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("jobState"));
+                            }
+                            job_state__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ErrorCode => {
+                            if error_code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("errorCode"));
+                            }
+                            error_code__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FailedPreExecution => {
+                            if failed_pre_execution__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("failedPreExecution"));
+                            }
+                            failed_pre_execution__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CleanupStatus => {
+                            if cleanup_status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cleanupStatus"));
+                            }
+                            cleanup_status__ = Some(map_.next_value::<IsolationCleanupStatus>()? as i32);
+                        }
+                        GeneratedField::IsolationEvidence => {
+                            if isolation_evidence__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("isolationEvidence"));
+                            }
+                            isolation_evidence__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SinkReceipt => {
+                            if sink_receipt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sinkReceipt"));
+                            }
+                            sink_receipt__ = map_.next_value()?;
+                        }
+                        GeneratedField::VerifiedHypervisor => {
+                            if verified_hypervisor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("verifiedHypervisor"));
+                            }
+                            verified_hypervisor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(StoredIsolatedAttempt {
+                    binding: binding__,
+                    status: status__.unwrap_or_default(),
+                    job_state: job_state__.unwrap_or_default(),
+                    error_code: error_code__.unwrap_or_default(),
+                    failed_pre_execution: failed_pre_execution__.unwrap_or_default(),
+                    cleanup_status: cleanup_status__.unwrap_or_default(),
+                    isolation_evidence: isolation_evidence__.unwrap_or_default(),
+                    sink_receipt: sink_receipt__,
+                    verified_hypervisor: verified_hypervisor__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.StoredIsolatedAttempt", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SubmitJobRequest {
