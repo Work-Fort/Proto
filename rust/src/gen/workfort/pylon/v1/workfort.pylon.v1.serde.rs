@@ -16,6 +16,9 @@ impl serde::Serialize for Access {
         if self.required_role_id.is_some() {
             len += 1;
         }
+        if self.forward_authorization {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.Access", len)?;
         if self.mode != 0 {
             let v = RouteAccessMode::try_from(self.mode)
@@ -27,6 +30,9 @@ impl serde::Serialize for Access {
         }
         if let Some(v) = self.required_role_id.as_ref() {
             struct_ser.serialize_field("required_role_id", v)?;
+        }
+        if self.forward_authorization {
+            struct_ser.serialize_field("forward_authorization", &self.forward_authorization)?;
         }
         struct_ser.end()
     }
@@ -43,6 +49,8 @@ impl<'de> serde::Deserialize<'de> for Access {
             "policyRef",
             "required_role_id",
             "requiredRoleId",
+            "forward_authorization",
+            "forwardAuthorization",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -50,6 +58,7 @@ impl<'de> serde::Deserialize<'de> for Access {
             Mode,
             PolicyRef,
             RequiredRoleId,
+            ForwardAuthorization,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -75,6 +84,7 @@ impl<'de> serde::Deserialize<'de> for Access {
                             "mode" => Ok(GeneratedField::Mode),
                             "policyRef" | "policy_ref" => Ok(GeneratedField::PolicyRef),
                             "requiredRoleId" | "required_role_id" => Ok(GeneratedField::RequiredRoleId),
+                            "forwardAuthorization" | "forward_authorization" => Ok(GeneratedField::ForwardAuthorization),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -97,6 +107,7 @@ impl<'de> serde::Deserialize<'de> for Access {
                 let mut mode__ = None;
                 let mut policy_ref__ = None;
                 let mut required_role_id__ = None;
+                let mut forward_authorization__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mode => {
@@ -117,6 +128,12 @@ impl<'de> serde::Deserialize<'de> for Access {
                             }
                             required_role_id__ = map_.next_value()?;
                         }
+                        GeneratedField::ForwardAuthorization => {
+                            if forward_authorization__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("forwardAuthorization"));
+                            }
+                            forward_authorization__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -126,6 +143,7 @@ impl<'de> serde::Deserialize<'de> for Access {
                     mode: mode__.unwrap_or_default(),
                     policy_ref: policy_ref__.unwrap_or_default(),
                     required_role_id: required_role_id__,
+                    forward_authorization: forward_authorization__.unwrap_or_default(),
                 })
             }
         }
@@ -13738,6 +13756,9 @@ impl serde::Serialize for ServiceEndpoint {
         if self.protocol != 0 {
             len += 1;
         }
+        if self.preserve_host {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.pylon.v1.ServiceEndpoint", len)?;
         if !self.endpoint_id.is_empty() {
             struct_ser.serialize_field("endpoint_id", &self.endpoint_id)?;
@@ -13746,6 +13767,9 @@ impl serde::Serialize for ServiceEndpoint {
             let v = RouteProtocol::try_from(self.protocol)
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.protocol)))?;
             struct_ser.serialize_field("protocol", &v)?;
+        }
+        if self.preserve_host {
+            struct_ser.serialize_field("preserve_host", &self.preserve_host)?;
         }
         struct_ser.end()
     }
@@ -13760,12 +13784,15 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
             "endpoint_id",
             "endpointId",
             "protocol",
+            "preserve_host",
+            "preserveHost",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             EndpointId,
             Protocol,
+            PreserveHost,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -13790,6 +13817,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                         match value {
                             "endpointId" | "endpoint_id" => Ok(GeneratedField::EndpointId),
                             "protocol" => Ok(GeneratedField::Protocol),
+                            "preserveHost" | "preserve_host" => Ok(GeneratedField::PreserveHost),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -13811,6 +13839,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
             {
                 let mut endpoint_id__ = None;
                 let mut protocol__ = None;
+                let mut preserve_host__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::EndpointId => {
@@ -13825,6 +13854,12 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                             }
                             protocol__ = Some(map_.next_value::<RouteProtocol>()? as i32);
                         }
+                        GeneratedField::PreserveHost => {
+                            if preserve_host__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("preserveHost"));
+                            }
+                            preserve_host__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -13833,6 +13868,7 @@ impl<'de> serde::Deserialize<'de> for ServiceEndpoint {
                 Ok(ServiceEndpoint {
                     endpoint_id: endpoint_id__.unwrap_or_default(),
                     protocol: protocol__.unwrap_or_default(),
+                    preserve_host: preserve_host__.unwrap_or_default(),
                 })
             }
         }

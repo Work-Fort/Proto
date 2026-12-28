@@ -1,6 +1,7 @@
 package wire_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -8,11 +9,13 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
+	"github.com/Work-Fort/Proto/wire"
 )
 
-// routeSamples are Pylon route bodies for five kinds of route: a plain HTTP
+// routeSamples are Pylon route bodies for six kinds of route: a plain HTTP
 // service, a static site with a public certificate, a TCP service, a UDP
-// service and a TLS service whose certificate was denied. The service routes
+// service, a TLS service whose certificate was denied and an HTTPS app that
+// signs its callers in itself. The service routes
 // need no bundle, build, ticket or catalog, and name a registered endpoint
 // instead of an address.
 func routeSamples() map[string]proto.Message {
@@ -133,7 +136,43 @@ func routeSamples() map[string]proto.Message {
 	httpStored.CreatedAt = created
 	httpStored.UpdatedAt = created
 
+	appAuth := &pylonv1.Route{
+		ProjectId:   "prj_notes",
+		DisplayName: "Notes",
+		Listener: &pylonv1.Listener{
+			Bind:        &pylonv1.ListenerBind{Scope: pylonv1.BindScope_BIND_SCOPE_PRIVATE},
+			Protocol:    pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS,
+			Match:       &pylonv1.ListenerMatch{Host: "notes.hosted.example", PathPrefix: "/"},
+			TlsMode:     pylonv1.TlsMode_TLS_MODE_TERMINATE,
+			Certificate: &pylonv1.ListenerCertificate{Source: "internal"},
+		},
+		Upstream: &pylonv1.Upstream{Kind: &pylonv1.Upstream_ServiceEndpoint{ServiceEndpoint: &pylonv1.ServiceEndpoint{
+			EndpointId: "ep_notes", Protocol: pylonv1.RouteProtocol_ROUTE_PROTOCOL_HTTPS, PreserveHost: true,
+		}}},
+		Access: &pylonv1.Access{
+			Mode: pylonv1.RouteAccessMode_ROUTE_ACCESS_MODE_OPEN, PolicyRef: "pol_notes_app_sign_in",
+			ForwardAuthorization: true,
+		},
+	}
+	appAuthStored := proto.Clone(appAuth).(*pylonv1.Route)
+	appAuthStored.Id = "rte_notes"
+	appAuthStored.Status = &pylonv1.RouteStatus{
+		State: pylonv1.RouteState_ROUTE_STATE_ACTIVE,
+		Certificate: &pylonv1.CertificateStatus{
+			NotAfter: timestamppb.New(firedAt.Add(30 * 24 * time.Hour)), Source: "internal",
+		},
+	}
+	appAuthStored.Revision = 1
+	appAuthStored.CreatedAt = created
+	appAuthStored.UpdatedAt = created
+
 	return map[string]proto.Message{
+		"pylon/v1/create_route_request_app_auth.json": &pylonv1.CreateRouteRequest{Route: appAuth},
+		"pylon/v1/get_route_response_app_auth.json":   &pylonv1.GetRouteResponse{Route: appAuthStored},
+		"pylon/v1/route_error_forward_authorization.json": &pylonv1.RouteError{
+			Code: "invalid_route", Message: "Only an open https route to a service endpoint can forward Authorization.",
+			Field: "route.access.forward_authorization",
+		},
 		"pylon/v1/create_route_request_http_service.json":     &pylonv1.CreateRouteRequest{Route: httpService},
 		"pylon/v1/create_route_response_http_service.json":    &pylonv1.CreateRouteResponse{Route: httpStored},
 		"pylon/v1/get_route_response_static_site.json":        &pylonv1.GetRouteResponse{Route: staticSite},
@@ -211,5 +250,70 @@ func TestRouteCertificates(t *testing.T) {
 	other := roundTrip(t, &pylonv1.ListenerCertificate{Source: "partner"}).(*pylonv1.ListenerCertificate)
 	if other.GetSource() != "partner" {
 		t.Errorf("source = %q", other.GetSource())
+	}
+}
+
+// forward_authorization and preserve_host are off unless a route sets them:
+// false is left out of the JSON and the binary form, and a body without them
+// reads as false.
+func TestRouteForwardingDefaultsOff(t *testing.T) {
+	for name, msg := range routeSamples() {
+		raw, err := wire.Marshal(msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := strings.HasSuffix(name, "_app_auth.json")
+		for _, key := range []string{`"forward_authorization":true`, `"preserve_host":true`} {
+			if got := strings.Contains(string(raw), key); got != want {
+				t.Errorf("%s: has %s = %v, want %v", name, key, got, want)
+			}
+		}
+		if strings.Contains(string(raw), `"forward_authorization":false`) || strings.Contains(string(raw), `"preserve_host":false`) {
+			t.Errorf("%s: writes a false field: %s", name, raw)
+		}
+	}
+
+	for _, m := range []proto.Message{&pylonv1.Access{ForwardAuthorization: false}, &pylonv1.ServiceEndpoint{PreserveHost: false}} {
+		if raw, err := proto.Marshal(m); err != nil || len(raw) != 0 {
+			t.Errorf("%T: binary = %x, %v; want empty", m, raw, err)
+		}
+	}
+
+	var access pylonv1.Access
+	if err := wire.Unmarshal([]byte(`{"mode":"ROUTE_ACCESS_MODE_OPEN","policy_ref":"pol_a","forward_authorization":false}`), &access); err != nil {
+		t.Fatal(err)
+	}
+	if access.GetForwardAuthorization() {
+		t.Error("explicit false reads as true")
+	}
+}
+
+// Both fields survive JSON and the binary form, each on its own, and keep the
+// field numbers that readers of other versions rely on.
+func TestRouteForwardingRoundTrip(t *testing.T) {
+	route := routeSamples()["pylon/v1/get_route_response_app_auth.json"].(*pylonv1.GetRouteResponse).GetRoute()
+	got := roundTrip(t, route).(*pylonv1.Route)
+	if !got.GetAccess().GetForwardAuthorization() || !got.GetUpstream().GetServiceEndpoint().GetPreserveHost() {
+		t.Errorf("JSON round trip lost a field: %v", got)
+	}
+
+	for _, tc := range []struct {
+		msg  proto.Message
+		want string
+	}{
+		{&pylonv1.Access{ForwardAuthorization: true}, "\x20\x01"},  // field 4, varint 1
+		{&pylonv1.ServiceEndpoint{PreserveHost: true}, "\x18\x01"}, // field 3, varint 1
+	} {
+		raw, err := proto.Marshal(tc.msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(raw) != tc.want {
+			t.Errorf("%T: binary = %x, want %x", tc.msg, raw, tc.want)
+		}
+		back := tc.msg.ProtoReflect().New().Interface()
+		if err := proto.Unmarshal(raw, back); err != nil || !proto.Equal(back, tc.msg) {
+			t.Errorf("%T: binary round trip = %v, %v", tc.msg, back, err)
+		}
 	}
 }

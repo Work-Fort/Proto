@@ -1204,6 +1204,22 @@ pub struct ServiceEndpoint {
     /// client's TLS stream goes through unchanged.
     #[prost(enumeration="RouteProtocol", tag="2")]
     pub protocol: i32,
+    /// Sends the service the route's own host name as Host and X-Forwarded-Host,
+    /// for a service that needs the address its users see. False, the default,
+    /// sends the service's own address as Host. It never changes where Pylon
+    /// connects.
+    ///
+    /// The value is ListenerMatch.host of the matched route, plus the listener's
+    /// port unless that is the default one (80 for http, 443 for https). It is
+    /// never copied from a header of the request. On https the SNI name and the
+    /// Host header must both match the route's host; Pylon refuses any other
+    /// request.
+    ///
+    /// Only behind http and https listeners; true behind tcp, tls or udp gets
+    /// invalid_route. A static bundle has no such field. A Pylon that doesn't
+    /// know this field ignores it, so check that the stored route returns it.
+    #[prost(bool, tag="3")]
+    pub preserve_host: bool,
 }
 /// Access says who may use a route. Required; see "Access" at the top of this
 /// file.
@@ -1227,6 +1243,41 @@ pub struct Access {
     /// this field ignores it, so check that the stored route returns it.
     #[prost(string, optional, tag="3")]
     pub required_role_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Forwards the request's Authorization header to the service, for an app
+    /// that signs its callers in itself. False, the default, removes it.
+    ///
+    /// True is only for a route that has all of these; anything else gets
+    /// invalid_route:
+    ///
+    ///    - mode open. On authenticated and ticket routes the header could carry
+    ///      a credential meant for Pylon.
+    ///    - an https listener, where Pylon terminates TLS. Never plain http.
+    ///    - a service_endpoint upstream, not a static_bundle.
+    ///    - a protected hop to the service: https with a verified certificate, or
+    ///      a loopback address (127.0.0.1 or ::1) on Pylon's own host.
+    ///
+    /// Only a super admin may set it; others get open_access_denied. The route
+    /// also needs a host of its own, approved for the app: no other route may
+    /// use the same ListenerMatch.host, not even with another path prefix, and
+    /// the host can't be one that Pylon, a registered service, sign-in, the app
+    /// domain or a ceremony origin uses. A host that is taken gets
+    /// listener_conflict, also when the other route comes later.
+    ///
+    /// Pylon checks these rules again whenever the route or its endpoint
+    /// changes, and never forwards the header while one of them doesn't hold.
+    ///
+    /// Pylon forwards at most one Authorization header, unchanged. A request with
+    /// more than one gets 400, and Authorization in a trailer is removed.
+    ///
+    /// Mode open doesn't show who issued a bearer token: to Pylon it is opaque,
+    /// so Pylon can't tell a token of the app from one sent there by mistake.
+    /// Pylon never adds or passes on a credential used to sign in to Pylon, and
+    /// clients must never send a WorkFort credential to an app's host.
+    ///
+    /// A Pylon that doesn't know this field ignores it, so check that the stored
+    /// route returns it.
+    #[prost(bool, tag="4")]
+    pub forward_authorization: bool,
 }
 /// RouteStatus is the serving state of a route. Output only.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1479,6 +1530,30 @@ pub struct RouteError {
 // something else can reach that port, or on a route with another access mode,
 // they prove nothing.
 //
+// Authorization and Host
+// ----------------------
+// By default Pylon removes the Authorization header from every request it
+// forwards, and sends the service its own address as Host. Two fields change
+// that, one route at a time. Both are false by default, and neither changes a
+// route that doesn't set it:
+//
+//    - Access.forward_authorization forwards the app's own Authorization
+//      header, for a service that checks its callers itself.
+//    - ServiceEndpoint.preserve_host sends the service the route's host name.
+//
+// Whatever these fields say, on every http and https route Pylon removes
+// Proxy-Authorization, Proxy-Authenticate, X-Real-IP, Forwarded, and every
+// X-WorkFort-* and X-Forwarded-* header the client sent. It then sets
+// X-Forwarded-For itself, from the address of the peer that connected, never
+// from a header an untrusted client sent. Accept, the app's own Cookie and
+// every Set-Cookie header (each kept separate) pass through; Pylon's own
+// session cookie never does.
+//
+// A Pylon that doesn't know these fields ignores them and stores the route
+// without them. While Pylons of different versions may answer, read the route
+// back (GET /v1/routes/{id}) and check that it returns both fields as set
+// before sending it traffic.
+//
 // Unavailable endpoints
 // ---------------------
 // A route whose service endpoint is missing or stopped (or disabled or
@@ -1522,13 +1597,18 @@ pub struct RouteError {
 //                                   policy_ref)
 //                                 - required_role_id with an access mode
 //                                   other than authenticated, or set but empty
+//                                 - forward_authorization or preserve_host on
+//                                   a route that can't take it; see those
+//                                   fields
 //    listener_conflict      409   the listener overlaps another route's on the
 //                                 same transport; see "Listeners and
 //                                 conflicts" above. Also a second ticket
 //                                 route to the same app: at most one per
 //                                 (project_id, app_id), see
 //                                 ROUTE_ACCESS_MODE_TICKET. Also a host
-//                                 name that another project's route uses
+//                                 name that another project's route uses, and
+//                                 a host that a forward_authorization route
+//                                 would share; see that field
 //    name_not_allowed       403   the host name isn't under a suffix granted to
 //                                 the project, or the project may not use the
 //                                 certificate source for it; see "Host names"
@@ -1542,7 +1622,8 @@ pub struct RouteError {
 //    upstream_not_allowed   403   the endpoint or app isn't registered or isn't
 //                                 authorized for the route's project
 //    open_access_denied     403   access mode open needs an explicit policy
-//                                 grant the caller doesn't have
+//                                 grant the caller doesn't have, or
+//                                 forward_authorization a super admin
 //    stale_revision         409   UpdateRouteRequest.base_revision isn't the
 //                                 route's current revision
 //    upstream_unreachable   502   Pylon couldn't reach a service it needs; the
