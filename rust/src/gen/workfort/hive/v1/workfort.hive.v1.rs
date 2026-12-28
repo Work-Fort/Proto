@@ -467,6 +467,65 @@ pub struct AgentProvisioningChanged {
 // Hive's agent, role and document bodies use PascalCase keys ("TeamID"). Their
 // fields carry that key as json_name, so readers accept both it and
 // the snake_case name. The wire helpers always write snake_case.
+//
+// Handoff notes. An agent leaves one note for its next session, which may run
+// on another host. Hive makes sure that a note written with permissions the
+// agent has since lost reaches no later session:
+//
+//    GET    /v1/agents/{me,id}/handoff   -> AgentHandoff; 404: no note
+//    PUT    /v1/agents/{me,id}/handoff   PutHandoffRequest -> AgentHandoff
+//    DELETE /v1/agents/{me,id}/handoff   If-Match: "<note_version>" -> 204
+//
+// Two opaque values, never used for each other:
+//
+//    - The writer proof, ProvisioningResponse.handoff_context_ref, says which
+//      session writes. Hive binds it to the agent, the source session and the
+//      agent's authorization generation before the session's history is built.
+//      It goes back only in PutHandoffRequest.context_ref. No note, stored or
+//      returned, holds it.
+//    - The note version, AgentHandoff.note_version, says which committed write a
+//      note is. The next session reads and deletes a note with it, without the
+//      proof of the session that wrote it.
+//
+// PUT. Hive checks the proof and saves the note in one step, serialized with
+// permission changes:
+//
+//    - A stale proof is refused with 409 Conflict or 412 Precondition Failed, and
+//      nothing is saved. Both are final: discard the text. Never send it again
+//      with a newer proof, because it comes from history built with the old
+//      permissions.
+//    - A write without a proof never replaces a verified note, which is one
+//      written with a valid proof. Once Hive requires the proof, every write
+//      without one is refused in the same way.
+//
+// DELETE. If-Match holds the exact note_version the caller read, as one strong
+// entity tag. The version never goes in the query string, and the writer proof
+// is not accepted in its place. Hive checks the version and the caller's current
+// permissions in one step with the delete:
+//
+//    - 412 Precondition Failed: the note is another one by now, also when the same
+//      session wrote both. Nothing is deleted.
+//    - Without If-Match a verified note is never deleted. `*`, a weak tag or a list
+//      is not an exact version and deletes nothing either.
+//    - A caller that doesn't know the version leaves the note alone. It doesn't
+//      read a newer version just to delete that: Hive itself invalidates the notes
+//      of revoked permissions.
+//
+// Rollout, with old and new versions side by side:
+//
+//    - The first Hive that knows these fields already withholds every unverified
+//      note, from GET and from provisioning. Notes from before are never marked
+//      as verified with today's permissions.
+//    - Hive refuses writes of older clients or keeps them apart from verified
+//      notes. While servers are mixed, older readers and writers are kept off the
+//      protected notes before the first verified write is accepted, so an older
+//      Hive can't serve a withheld note.
+//    - Until its client is updated, an agent can therefore start without its last
+//      note. This temporary loss is expected.
+//    - Once all writers send the proof, a runtime setting in Hive's database makes
+//      it required. It is never a command-line flag.
+//
+// Cases: contract-tests/hive_handoff_context.json.
 
 /// AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
 /// POST /v1/agents/claim, and an entry of GET /v1/agents.
@@ -649,14 +708,24 @@ pub struct AppliedProfileStatus {
     #[prost(bool, tag="8")]
     pub in_sync: bool,
 }
-/// PutHandoffRequest is the body of PUT /v1/agents/me/handoff.
+/// PutHandoffRequest is the body of PUT /v1/agents/{me,id}/handoff. See "Handoff
+/// notes" at the top. 409 or 412: the proof is refused; discard the content and
+/// don't retry.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PutHandoffRequest {
     /// Markdown, at most 32768 bytes, not empty.
     #[prost(string, tag="1")]
     pub content: ::prost::alloc::string::String,
+    /// SECRET: the ProvisioningResponse.handoff_context_ref the session booted with,
+    /// unchanged. Every writer of the session sends that same value, also after it
+    /// read provisioning again. Never put it in a URL, a command-line argument or a
+    /// log. Empty or missing: a client from before this field.
+    #[prost(string, tag="2")]
+    pub context_ref: ::prost::alloc::string::String,
 }
-/// AgentHandoff is the note an agent keeps across a restart.
+/// AgentHandoff is the note an agent keeps across a restart: the answer of GET
+/// and PUT /v1/agents/{me,id}/handoff, and ProvisioningResponse.handoff. It never
+/// holds the writer proof.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AgentHandoff {
     #[prost(string, tag="1")]
@@ -665,6 +734,13 @@ pub struct AgentHandoff {
     pub content: ::prost::alloc::string::String,
     #[prost(message, optional, tag="3")]
     pub updated_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Opaque and new for every committed write, also when one session writes the
+    /// same content twice. Compare it only for equality. Printable ASCII without
+    /// spaces, `"` and `\`, so that DELETE can send it as If-Match:
+    /// "<note_version>". Missing: an older Hive sent the note, so it is unverified;
+    /// don't use it, and don't delete it.
+    #[prost(string, tag="4")]
+    pub note_version: ::prost::alloc::string::String,
 }
 /// PrincipalDirectory is the answer of GET /v1/directory/principals.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -4497,7 +4573,8 @@ pub struct ListToolBindingsResponse {
 }
 /// ProvisioningResponse is the answer of GET /v1/agents/me/provisioning, which
 /// an agent's runner reads at boot. Its profile may carry base_url and
-/// credential_ref: never put them in a prompt or a chat message.
+/// credential_ref: never put them in a prompt or a chat message. The same goes for
+/// handoff_context_ref.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ProvisioningResponse {
     #[prost(message, optional, tag="1")]
@@ -4542,6 +4619,8 @@ pub struct ProvisioningResponse {
     /// Absent when no profile applies; the runner then uses its environment.
     #[prost(message, optional, tag="16")]
     pub profile: ::core::option::Option<ProfileRef>,
+    /// The note the last session left, with its note_version. Hive leaves out a note
+    /// it can't verify. See "Handoff notes" in agent_api.proto.
     #[prost(message, optional, tag="17")]
     pub handoff: ::core::option::Option<AgentHandoff>,
     #[prost(string, tag="18")]
@@ -4556,6 +4635,15 @@ pub struct ProvisioningResponse {
     /// "backend_unconfigured" or "spec_not_wakeable".
     #[prost(string, tag="21")]
     pub wake_blocker: ::prost::alloc::string::String,
+    /// SECRET: opaque proof for the handoff note this session will write. Hive binds
+    /// it to the agent, the source session and the agent's authorization generation
+    /// before the session's history is built. Keep the value from boot: one read
+    /// later in the session doesn't cover the history the session already has. Send
+    /// it only as PutHandoffRequest.context_ref; a CLI gets it through its own
+    /// environment (HIVE_HANDOFF_CONTEXT_REF). Never put it in a URL, a
+    /// command-line argument, a log or a note. Missing from an older Hive.
+    #[prost(string, tag="22")]
+    pub handoff_context_ref: ::prost::alloc::string::String,
 }
 /// ProvisionedAgent is the agent the response is for.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

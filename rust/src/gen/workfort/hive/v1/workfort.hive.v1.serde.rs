@@ -2925,6 +2925,9 @@ impl serde::Serialize for AgentHandoff {
         if self.updated_at.is_some() {
             len += 1;
         }
+        if !self.note_version.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.AgentHandoff", len)?;
         if !self.agent_id.is_empty() {
             struct_ser.serialize_field("agent_id", &self.agent_id)?;
@@ -2934,6 +2937,9 @@ impl serde::Serialize for AgentHandoff {
         }
         if let Some(v) = self.updated_at.as_ref() {
             struct_ser.serialize_field("updated_at", v)?;
+        }
+        if !self.note_version.is_empty() {
+            struct_ser.serialize_field("note_version", &self.note_version)?;
         }
         struct_ser.end()
     }
@@ -2950,6 +2956,8 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
             "content",
             "updated_at",
             "updatedAt",
+            "note_version",
+            "noteVersion",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2957,6 +2965,7 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
             AgentId,
             Content,
             UpdatedAt,
+            NoteVersion,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2982,6 +2991,7 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
                             "agentId" | "agent_id" => Ok(GeneratedField::AgentId),
                             "content" => Ok(GeneratedField::Content),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "noteVersion" | "note_version" => Ok(GeneratedField::NoteVersion),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -3004,6 +3014,7 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
                 let mut agent_id__ = None;
                 let mut content__ = None;
                 let mut updated_at__ = None;
+                let mut note_version__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AgentId => {
@@ -3024,6 +3035,12 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
                             }
                             updated_at__ = map_.next_value()?;
                         }
+                        GeneratedField::NoteVersion => {
+                            if note_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("noteVersion"));
+                            }
+                            note_version__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -3033,6 +3050,7 @@ impl<'de> serde::Deserialize<'de> for AgentHandoff {
                     agent_id: agent_id__.unwrap_or_default(),
                     content: content__.unwrap_or_default(),
                     updated_at: updated_at__,
+                    note_version: note_version__.unwrap_or_default(),
                 })
             }
         }
@@ -29636,6 +29654,9 @@ impl serde::Serialize for ProvisioningResponse {
         if !self.wake_blocker.is_empty() {
             len += 1;
         }
+        if !self.handoff_context_ref.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.ProvisioningResponse", len)?;
         if let Some(v) = self.agent.as_ref() {
             struct_ser.serialize_field("agent", v)?;
@@ -29706,6 +29727,9 @@ impl serde::Serialize for ProvisioningResponse {
         if !self.wake_blocker.is_empty() {
             struct_ser.serialize_field("wake_blocker", &self.wake_blocker)?;
         }
+        if !self.handoff_context_ref.is_empty() {
+            struct_ser.serialize_field("handoff_context_ref", &self.handoff_context_ref)?;
+        }
         struct_ser.end()
     }
 }
@@ -29750,6 +29774,8 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
             "wakeable",
             "wake_blocker",
             "wakeBlocker",
+            "handoff_context_ref",
+            "handoffContextRef",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -29775,6 +29801,7 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
             ToolBindings,
             Wakeable,
             WakeBlocker,
+            HandoffContextRef,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -29818,6 +29845,7 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
                             "toolBindings" | "tool_bindings" => Ok(GeneratedField::ToolBindings),
                             "wakeable" => Ok(GeneratedField::Wakeable),
                             "wakeBlocker" | "wake_blocker" => Ok(GeneratedField::WakeBlocker),
+                            "handoffContextRef" | "handoff_context_ref" => Ok(GeneratedField::HandoffContextRef),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -29858,6 +29886,7 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
                 let mut tool_bindings__ = None;
                 let mut wakeable__ = None;
                 let mut wake_blocker__ = None;
+                let mut handoff_context_ref__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Agent => {
@@ -29992,6 +30021,12 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
                             }
                             wake_blocker__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::HandoffContextRef => {
+                            if handoff_context_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("handoffContextRef"));
+                            }
+                            handoff_context_ref__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -30019,6 +30054,7 @@ impl<'de> serde::Deserialize<'de> for ProvisioningResponse {
                     tool_bindings: tool_bindings__.unwrap_or_default(),
                     wakeable: wakeable__,
                     wake_blocker: wake_blocker__.unwrap_or_default(),
+                    handoff_context_ref: handoff_context_ref__.unwrap_or_default(),
                 })
             }
         }
@@ -30790,9 +30826,15 @@ impl serde::Serialize for PutHandoffRequest {
         if !self.content.is_empty() {
             len += 1;
         }
+        if !self.context_ref.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.hive.v1.PutHandoffRequest", len)?;
         if !self.content.is_empty() {
             struct_ser.serialize_field("content", &self.content)?;
+        }
+        if !self.context_ref.is_empty() {
+            struct_ser.serialize_field("context_ref", &self.context_ref)?;
         }
         struct_ser.end()
     }
@@ -30805,11 +30847,14 @@ impl<'de> serde::Deserialize<'de> for PutHandoffRequest {
     {
         const FIELDS: &[&str] = &[
             "content",
+            "context_ref",
+            "contextRef",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Content,
+            ContextRef,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -30833,6 +30878,7 @@ impl<'de> serde::Deserialize<'de> for PutHandoffRequest {
                     {
                         match value {
                             "content" => Ok(GeneratedField::Content),
+                            "contextRef" | "context_ref" => Ok(GeneratedField::ContextRef),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -30853,6 +30899,7 @@ impl<'de> serde::Deserialize<'de> for PutHandoffRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut content__ = None;
+                let mut context_ref__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Content => {
@@ -30861,6 +30908,12 @@ impl<'de> serde::Deserialize<'de> for PutHandoffRequest {
                             }
                             content__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ContextRef => {
+                            if context_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contextRef"));
+                            }
+                            context_ref__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -30868,6 +30921,7 @@ impl<'de> serde::Deserialize<'de> for PutHandoffRequest {
                 }
                 Ok(PutHandoffRequest {
                     content: content__.unwrap_or_default(),
+                    context_ref: context_ref__.unwrap_or_default(),
                 })
             }
         }

@@ -168,6 +168,14 @@ Some hand-written readers would misread the generated form without an error:
 - **Remote device tunnel.** Scope refuses a `registered` frame without `devices`, which
   Nexus sends as `[]` when no device is left. The wire helpers leave the empty list
   out, so Scope must accept a missing `devices` before Nexus switches.
+- **Handoff notes.** Hive adopts `context_ref` and `note_version` first, then
+  Adjutant and the `hive` CLI. From its first version with the fields, Hive withholds
+  every note it can't verify, so agents with an older client can start without their
+  last note. A write without `context_ref` never replaces a verified note, and a
+  `DELETE` without `If-Match` never removes one. Keep older Hive servers and clients
+  off the protected notes before the first verified write. After all writers send
+  `context_ref`, a runtime setting in Hive's database makes it required. The rules are in
+  [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Handoff notes".
 
 ## Inventory
 
@@ -506,7 +514,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/v1/agents/me/applied-profile` | `ReportAppliedProfileRequest` → `AppliedProfileStatus` |
 | GET | `/v1/agents/me/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/me/handoff` | `PutHandoffRequest` → `AgentHandoff` |
-| DELETE | `/v1/agents/me/handoff` | None: no JSON body |
+| DELETE | `/v1/agents/me/handoff` | None: no JSON body; `If-Match` with the `note_version` |
 | GET | `/v1/agents/me/provisioning` | `ProvisioningResponse` |
 | GET | `/v1/agents/me/tool-bindings` | `ListToolBindingsResponse` |
 | GET | `/v1/agents/{id}` | `AgentRecord` |
@@ -514,7 +522,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/v1/agents/{id}` | None: no JSON body |
 | GET | `/v1/agents/{id}/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/{id}/handoff` | `PutHandoffRequest` → `AgentHandoff` |
-| DELETE | `/v1/agents/{id}/handoff` | None: no JSON body |
+| DELETE | `/v1/agents/{id}/handoff` | None: no JSON body; `If-Match` with the `note_version` |
 | GET | `/v1/agents/{id}/loaded-documents` | `AgentLoadedDocuments` |
 | GET | `/v1/agents/{id}/memory` | bare array of `DocumentRecord` |
 | POST | `/v1/agents/{id}/memory` | `WriteDocumentRequest` → `DocumentRecord` |
