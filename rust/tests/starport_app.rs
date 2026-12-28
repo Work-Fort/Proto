@@ -32,7 +32,11 @@ fn normalize(v: &mut Value) {
         Value::Object(o) => {
             for (key, value) in o {
                 match value {
-                    Value::String(s) if key.ends_with("_at") || key == "keep_until" => {
+                    Value::String(s)
+                        if key.ends_with("_at")
+                            || ["keep_until", "not_before", "not_after"]
+                                .contains(&key.as_str()) =>
+                    {
                         *s = s.replace("+00:00", "Z")
                     }
                     _ => normalize(value),
@@ -85,6 +89,10 @@ fn check_type(name: &Value, body: &Value) {
         StartInstallationRequest,
         StopInstallationRequest,
         UninstallInstallationRequest,
+        SignUpstreamTlsEnrollmentCsrRequest,
+        SignUpstreamTlsEnrollmentCsrResponse,
+        RenewUpstreamTlsCertificateRequest,
+        RenewUpstreamTlsCertificateResponse,
     );
 }
 
@@ -92,6 +100,18 @@ fn check_type(name: &Value, body: &Value) {
 fn messages_and_requests() {
     for v in vectors("messages").iter().chain(&vectors("requests")) {
         check_type(&v["type"], &v["body"]);
+    }
+}
+
+/// prost renames TLS and CSR to Tls and Csr.
+#[test]
+fn upstream_tls() {
+    for v in vectors("upstream_tls") {
+        let name = v["type"].as_str().unwrap();
+        check_type(
+            &name.replace("TLS", "Tls").replace("CSR", "Csr").into(),
+            &v["body"],
+        );
     }
 }
 

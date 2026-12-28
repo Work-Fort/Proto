@@ -101,6 +101,9 @@ type DriveCredential struct {
 	NotAfter   *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=not_after,json=notAfter,proto3" json:"not_after,omitempty"`
 	// Unset: never renewed.
 	LastRenewedAt *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=last_renewed_at,json=lastRenewedAt,proto3" json:"last_renewed_at,omitempty"`
+	// Issuer profile that signs and renews it, as in EnrollDriveCredentialRequest.
+	// Empty: the node's default agent issuer.
+	IssuerProfile string `protobuf:"bytes,11,opt,name=issuer_profile,json=issuerProfile,proto3" json:"issuer_profile,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -205,6 +208,13 @@ func (x *DriveCredential) GetLastRenewedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *DriveCredential) GetIssuerProfile() string {
+	if x != nil {
+		return x.IssuerProfile
+	}
+	return ""
+}
+
 // EnrollDriveCredentialRequest makes a key on a drive and has its certificate
 // signed.
 type EnrollDriveCredentialRequest struct {
@@ -215,9 +225,9 @@ type EnrollDriveCredentialRequest struct {
 	EnrollmentId string `protobuf:"bytes,3,opt,name=enrollment_id,json=enrollmentId,proto3" json:"enrollment_id,omitempty"`
 	// Node that must do this. Refused by any other.
 	NodeId string `protobuf:"bytes,4,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
-	// Principal the certificate is for: an opaque ID of the issuer. Nexus only sends
-	// it back, as agent_id in SignAgentEnrollmentCSRRequest and
-	// RenewAgentCertificateRequest when the issuer is Hive.
+	// Principal the certificate is for: an opaque ID of the issuer, whichever that
+	// is. Nexus never interprets it and only sends it back when it asks for a
+	// signing or renewal: to Hive as agent_id, to Starport as principal_id.
 	PrincipalId string `protobuf:"bytes,5,opt,name=principal_id,json=principalId,proto3" json:"principal_id,omitempty"`
 	// Exact subject common name and SANs of the signing request.
 	SubjectCommonName string   `protobuf:"bytes,6,opt,name=subject_common_name,json=subjectCommonName,proto3" json:"subject_common_name,omitempty"`
@@ -226,8 +236,14 @@ type EnrollDriveCredentialRequest struct {
 	// SECRET: single-use token for the issuer, bound to the fields above. Kept in
 	// memory only; never log, store or return it. Not part of the stored request.
 	EnrollmentToken string `protobuf:"bytes,9,opt,name=enrollment_token,json=enrollmentToken,proto3" json:"enrollment_token,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Name of an issuer profile that an operator set up on the node: opaque, never a
+	// URL. Part of the stored request, so the same idempotency_key with another one
+	// is a conflict. A name the node doesn't have is refused. Empty means the node's
+	// default agent issuer and is refused if there is none; a request for an app
+	// must always name a profile. See "Issuer profiles" at the top of this file.
+	IssuerProfile string `protobuf:"bytes,10,opt,name=issuer_profile,json=issuerProfile,proto3" json:"issuer_profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnrollDriveCredentialRequest) Reset() {
@@ -319,6 +335,13 @@ func (x *EnrollDriveCredentialRequest) GetUriSans() []string {
 func (x *EnrollDriveCredentialRequest) GetEnrollmentToken() string {
 	if x != nil {
 		return x.EnrollmentToken
+	}
+	return ""
+}
+
+func (x *EnrollDriveCredentialRequest) GetIssuerProfile() string {
+	if x != nil {
+		return x.IssuerProfile
 	}
 	return ""
 }
@@ -584,8 +607,13 @@ type CsrIssuerCapability struct {
 	// Open code when not available (for example "no_issuer",
 	// "no_enrollment_certificate", "shared_certificate", "node_mismatch").
 	UnavailableReason string `protobuf:"bytes,3,opt,name=unavailable_reason,json=unavailableReason,proto3" json:"unavailable_reason,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Names of the issuer profiles the node can use now, for
+	// EnrollDriveCredentialRequest.issuer_profile. Doesn't say whether there is a
+	// default agent issuer. Empty from a node that doesn't know profiles: then none
+	// may be asked for.
+	IssuerProfiles []string `protobuf:"bytes,4,rep,name=issuer_profiles,json=issuerProfiles,proto3" json:"issuer_profiles,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CsrIssuerCapability) Reset() {
@@ -639,11 +667,18 @@ func (x *CsrIssuerCapability) GetUnavailableReason() string {
 	return ""
 }
 
+func (x *CsrIssuerCapability) GetIssuerProfiles() []string {
+	if x != nil {
+		return x.IssuerProfiles
+	}
+	return nil
+}
+
 var File_workfort_nexus_v1_drive_credential_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_drive_credential_api_proto_rawDesc = "" +
 	"\n" +
-	",workfort/nexus/v1/drive_credential_api.proto\x12\x11workfort.nexus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x03\n" +
+	",workfort/nexus/v1/drive_credential_api.proto\x12\x11workfort.nexus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x03\n" +
 	"\x0fDriveCredential\x12\x19\n" +
 	"\bdrive_id\x18\x01 \x01(\tR\adriveId\x12#\n" +
 	"\renrollment_id\x18\x02 \x01(\tR\fenrollmentId\x12\x17\n" +
@@ -658,7 +693,8 @@ const file_workfort_nexus_v1_drive_credential_api_proto_rawDesc = "" +
 	"not_before\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tnotBefore\x127\n" +
 	"\tnot_after\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\bnotAfter\x12B\n" +
 	"\x0flast_renewed_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\rlastRenewedAt\"\xd9\x02\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\rlastRenewedAt\x12%\n" +
+	"\x0eissuer_profile\x18\v \x01(\tR\rissuerProfile\"\x80\x03\n" +
 	"\x1cEnrollDriveCredentialRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x19\n" +
 	"\bdrive_id\x18\x02 \x01(\tR\adriveId\x12#\n" +
@@ -668,7 +704,9 @@ const file_workfort_nexus_v1_drive_credential_api_proto_rawDesc = "" +
 	"\x13subject_common_name\x18\x06 \x01(\tR\x11subjectCommonName\x12\x19\n" +
 	"\bdns_sans\x18\a \x03(\tR\adnsSans\x12\x19\n" +
 	"\buri_sans\x18\b \x03(\tR\auriSans\x12.\n" +
-	"\x10enrollment_token\x18\t \x01(\tB\x03\x80\x01\x01R\x0fenrollmentToken\"c\n" +
+	"\x10enrollment_token\x18\t \x01(\tB\x03\x80\x01\x01R\x0fenrollmentToken\x12%\n" +
+	"\x0eissuer_profile\x18\n" +
+	" \x01(\tR\rissuerProfile\"c\n" +
 	"\x1dEnrollDriveCredentialResponse\x12B\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2\".workfort.nexus.v1.DriveCredentialR\n" +
@@ -687,11 +725,12 @@ const file_workfort_nexus_v1_drive_credential_api_proto_rawDesc = "" +
 	"\x1dRetireDriveCredentialResponse\x12B\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2\".workfort.nexus.v1.DriveCredentialR\n" +
-	"credential\"{\n" +
+	"credential\"\xa4\x01\n" +
 	"\x13CsrIssuerCapability\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\x12-\n" +
-	"\x12unavailable_reason\x18\x03 \x01(\tR\x11unavailableReason*\x81\x02\n" +
+	"\x12unavailable_reason\x18\x03 \x01(\tR\x11unavailableReason\x12'\n" +
+	"\x0fissuer_profiles\x18\x04 \x03(\tR\x0eissuerProfiles*\x81\x02\n" +
 	"\x15DriveCredentialStatus\x12'\n" +
 	"#DRIVE_CREDENTIAL_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fDRIVE_CREDENTIAL_STATUS_PENDING\x10\x01\x12$\n" +

@@ -2546,6 +2546,12 @@ impl serde::Serialize for IngressBinding {
         if self.access_policy_verified {
             len += 1;
         }
+        if !self.upstream_tls_server_name.is_empty() {
+            len += 1;
+        }
+        if self.upstream_tls_internal_ca_configured {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.IngressBinding", len)?;
         if !self.ingress_slot.is_empty() {
             struct_ser.serialize_field("ingress_slot", &self.ingress_slot)?;
@@ -2606,6 +2612,12 @@ impl serde::Serialize for IngressBinding {
         if self.access_policy_verified {
             struct_ser.serialize_field("access_policy_verified", &self.access_policy_verified)?;
         }
+        if !self.upstream_tls_server_name.is_empty() {
+            struct_ser.serialize_field("upstream_tls_server_name", &self.upstream_tls_server_name)?;
+        }
+        if self.upstream_tls_internal_ca_configured {
+            struct_ser.serialize_field("upstream_tls_internal_ca_configured", &self.upstream_tls_internal_ca_configured)?;
+        }
         struct_ser.end()
     }
 }
@@ -2647,6 +2659,10 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
             "privateListenerVerified",
             "access_policy_verified",
             "accessPolicyVerified",
+            "upstream_tls_server_name",
+            "upstreamTlsServerName",
+            "upstream_tls_internal_ca_configured",
+            "upstreamTlsInternalCaConfigured",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2668,6 +2684,8 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
             PylonEndpointRevision,
             PrivateListenerVerified,
             AccessPolicyVerified,
+            UpstreamTlsServerName,
+            UpstreamTlsInternalCaConfigured,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -2707,6 +2725,8 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                             "pylonEndpointRevision" | "pylon_endpoint_revision" => Ok(GeneratedField::PylonEndpointRevision),
                             "privateListenerVerified" | "private_listener_verified" => Ok(GeneratedField::PrivateListenerVerified),
                             "accessPolicyVerified" | "access_policy_verified" => Ok(GeneratedField::AccessPolicyVerified),
+                            "upstreamTlsServerName" | "upstream_tls_server_name" => Ok(GeneratedField::UpstreamTlsServerName),
+                            "upstreamTlsInternalCaConfigured" | "upstream_tls_internal_ca_configured" => Ok(GeneratedField::UpstreamTlsInternalCaConfigured),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -2743,6 +2763,8 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                 let mut pylon_endpoint_revision__ = None;
                 let mut private_listener_verified__ = None;
                 let mut access_policy_verified__ = None;
+                let mut upstream_tls_server_name__ = None;
+                let mut upstream_tls_internal_ca_configured__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::IngressSlot => {
@@ -2851,6 +2873,18 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                             }
                             access_policy_verified__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::UpstreamTlsServerName => {
+                            if upstream_tls_server_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("upstreamTlsServerName"));
+                            }
+                            upstream_tls_server_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::UpstreamTlsInternalCaConfigured => {
+                            if upstream_tls_internal_ca_configured__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("upstreamTlsInternalCaConfigured"));
+                            }
+                            upstream_tls_internal_ca_configured__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -2874,6 +2908,8 @@ impl<'de> serde::Deserialize<'de> for IngressBinding {
                     pylon_endpoint_revision: pylon_endpoint_revision__.unwrap_or_default(),
                     private_listener_verified: private_listener_verified__.unwrap_or_default(),
                     access_policy_verified: access_policy_verified__.unwrap_or_default(),
+                    upstream_tls_server_name: upstream_tls_server_name__.unwrap_or_default(),
+                    upstream_tls_internal_ca_configured: upstream_tls_internal_ca_configured__.unwrap_or_default(),
                 })
             }
         }
@@ -4070,6 +4106,228 @@ impl<'de> serde::Deserialize<'de> for InstallationStatus {
             }
         }
         deserializer.deserialize_struct("workfort.starport.v1.InstallationStatus", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for IssuedUpstreamCertificate {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.certificate_pem.is_empty() {
+            len += 1;
+        }
+        if !self.ca_pem.is_empty() {
+            len += 1;
+        }
+        if !self.cert_serial.is_empty() {
+            len += 1;
+        }
+        if !self.cert_sha256.is_empty() {
+            len += 1;
+        }
+        if self.not_before.is_some() {
+            len += 1;
+        }
+        if self.not_after.is_some() {
+            len += 1;
+        }
+        if !self.issuer_operation_id.is_empty() {
+            len += 1;
+        }
+        if !self.dns_server_name.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.IssuedUpstreamCertificate", len)?;
+        if !self.certificate_pem.is_empty() {
+            struct_ser.serialize_field("certificate_pem", &self.certificate_pem)?;
+        }
+        if !self.ca_pem.is_empty() {
+            struct_ser.serialize_field("ca_pem", &self.ca_pem)?;
+        }
+        if !self.cert_serial.is_empty() {
+            struct_ser.serialize_field("cert_serial", &self.cert_serial)?;
+        }
+        if !self.cert_sha256.is_empty() {
+            struct_ser.serialize_field("cert_sha256", &self.cert_sha256)?;
+        }
+        if let Some(v) = self.not_before.as_ref() {
+            struct_ser.serialize_field("not_before", v)?;
+        }
+        if let Some(v) = self.not_after.as_ref() {
+            struct_ser.serialize_field("not_after", v)?;
+        }
+        if !self.issuer_operation_id.is_empty() {
+            struct_ser.serialize_field("issuer_operation_id", &self.issuer_operation_id)?;
+        }
+        if !self.dns_server_name.is_empty() {
+            struct_ser.serialize_field("dns_server_name", &self.dns_server_name)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for IssuedUpstreamCertificate {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "certificate_pem",
+            "certificatePem",
+            "ca_pem",
+            "caPem",
+            "cert_serial",
+            "certSerial",
+            "cert_sha256",
+            "certSha256",
+            "not_before",
+            "notBefore",
+            "not_after",
+            "notAfter",
+            "issuer_operation_id",
+            "issuerOperationId",
+            "dns_server_name",
+            "dnsServerName",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            CertificatePem,
+            CaPem,
+            CertSerial,
+            CertSha256,
+            NotBefore,
+            NotAfter,
+            IssuerOperationId,
+            DnsServerName,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "certificatePem" | "certificate_pem" => Ok(GeneratedField::CertificatePem),
+                            "caPem" | "ca_pem" => Ok(GeneratedField::CaPem),
+                            "certSerial" | "cert_serial" => Ok(GeneratedField::CertSerial),
+                            "certSha256" | "cert_sha256" => Ok(GeneratedField::CertSha256),
+                            "notBefore" | "not_before" => Ok(GeneratedField::NotBefore),
+                            "notAfter" | "not_after" => Ok(GeneratedField::NotAfter),
+                            "issuerOperationId" | "issuer_operation_id" => Ok(GeneratedField::IssuerOperationId),
+                            "dnsServerName" | "dns_server_name" => Ok(GeneratedField::DnsServerName),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = IssuedUpstreamCertificate;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.starport.v1.IssuedUpstreamCertificate")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<IssuedUpstreamCertificate, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut certificate_pem__ = None;
+                let mut ca_pem__ = None;
+                let mut cert_serial__ = None;
+                let mut cert_sha256__ = None;
+                let mut not_before__ = None;
+                let mut not_after__ = None;
+                let mut issuer_operation_id__ = None;
+                let mut dns_server_name__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::CertificatePem => {
+                            if certificate_pem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificatePem"));
+                            }
+                            certificate_pem__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CaPem => {
+                            if ca_pem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("caPem"));
+                            }
+                            ca_pem__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CertSerial => {
+                            if cert_serial__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certSerial"));
+                            }
+                            cert_serial__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CertSha256 => {
+                            if cert_sha256__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certSha256"));
+                            }
+                            cert_sha256__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NotBefore => {
+                            if not_before__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notBefore"));
+                            }
+                            not_before__ = map_.next_value()?;
+                        }
+                        GeneratedField::NotAfter => {
+                            if not_after__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("notAfter"));
+                            }
+                            not_after__ = map_.next_value()?;
+                        }
+                        GeneratedField::IssuerOperationId => {
+                            if issuer_operation_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("issuerOperationId"));
+                            }
+                            issuer_operation_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DnsServerName => {
+                            if dns_server_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("dnsServerName"));
+                            }
+                            dns_server_name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(IssuedUpstreamCertificate {
+                    certificate_pem: certificate_pem__.unwrap_or_default(),
+                    ca_pem: ca_pem__.unwrap_or_default(),
+                    cert_serial: cert_serial__.unwrap_or_default(),
+                    cert_sha256: cert_sha256__.unwrap_or_default(),
+                    not_before: not_before__,
+                    not_after: not_after__,
+                    issuer_operation_id: issuer_operation_id__.unwrap_or_default(),
+                    dns_server_name: dns_server_name__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.starport.v1.IssuedUpstreamCertificate", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListDatabaseBackupsResponse {
@@ -7443,6 +7701,342 @@ impl<'de> serde::Deserialize<'de> for ReleaseSpec {
         deserializer.deserialize_struct("workfort.starport.v1.ReleaseSpec", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RenewUpstreamTlsCertificateRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.principal_id.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.csr_pem.is_empty() {
+            len += 1;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            len += 1;
+        }
+        if !self.current_cert_serial.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.RenewUpstreamTLSCertificateRequest", len)?;
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.principal_id.is_empty() {
+            struct_ser.serialize_field("principal_id", &self.principal_id)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.csr_pem.is_empty() {
+            struct_ser.serialize_field("csr_pem", &self.csr_pem)?;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            struct_ser.serialize_field("csr_fingerprint", &self.csr_fingerprint)?;
+        }
+        if !self.current_cert_serial.is_empty() {
+            struct_ser.serialize_field("current_cert_serial", &self.current_cert_serial)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RenewUpstreamTlsCertificateRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enrollment_id",
+            "enrollmentId",
+            "node_id",
+            "nodeId",
+            "principal_id",
+            "principalId",
+            "drive_id",
+            "driveId",
+            "csr_pem",
+            "csrPem",
+            "csr_fingerprint",
+            "csrFingerprint",
+            "current_cert_serial",
+            "currentCertSerial",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            EnrollmentId,
+            NodeId,
+            PrincipalId,
+            DriveId,
+            CsrPem,
+            CsrFingerprint,
+            CurrentCertSerial,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "principalId" | "principal_id" => Ok(GeneratedField::PrincipalId),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "csrPem" | "csr_pem" => Ok(GeneratedField::CsrPem),
+                            "csrFingerprint" | "csr_fingerprint" => Ok(GeneratedField::CsrFingerprint),
+                            "currentCertSerial" | "current_cert_serial" => Ok(GeneratedField::CurrentCertSerial),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RenewUpstreamTlsCertificateRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.starport.v1.RenewUpstreamTLSCertificateRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RenewUpstreamTlsCertificateRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enrollment_id__ = None;
+                let mut node_id__ = None;
+                let mut principal_id__ = None;
+                let mut drive_id__ = None;
+                let mut csr_pem__ = None;
+                let mut csr_fingerprint__ = None;
+                let mut current_cert_serial__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PrincipalId => {
+                            if principal_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("principalId"));
+                            }
+                            principal_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CsrPem => {
+                            if csr_pem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrPem"));
+                            }
+                            csr_pem__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CsrFingerprint => {
+                            if csr_fingerprint__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrFingerprint"));
+                            }
+                            csr_fingerprint__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CurrentCertSerial => {
+                            if current_cert_serial__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("currentCertSerial"));
+                            }
+                            current_cert_serial__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RenewUpstreamTlsCertificateRequest {
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    principal_id: principal_id__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    csr_pem: csr_pem__.unwrap_or_default(),
+                    csr_fingerprint: csr_fingerprint__.unwrap_or_default(),
+                    current_cert_serial: current_cert_serial__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.starport.v1.RenewUpstreamTLSCertificateRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for RenewUpstreamTlsCertificateResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if self.status != 0 {
+            len += 1;
+        }
+        if self.certificate.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.RenewUpstreamTLSCertificateResponse", len)?;
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if self.status != 0 {
+            let v = UpstreamTlsEnrollmentStatus::try_from(self.status)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.status)))?;
+            struct_ser.serialize_field("status", &v)?;
+        }
+        if let Some(v) = self.certificate.as_ref() {
+            struct_ser.serialize_field("certificate", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RenewUpstreamTlsCertificateResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enrollment_id",
+            "enrollmentId",
+            "status",
+            "certificate",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            EnrollmentId,
+            Status,
+            Certificate,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "status" => Ok(GeneratedField::Status),
+                            "certificate" => Ok(GeneratedField::Certificate),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RenewUpstreamTlsCertificateResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.starport.v1.RenewUpstreamTLSCertificateResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RenewUpstreamTlsCertificateResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enrollment_id__ = None;
+                let mut status__ = None;
+                let mut certificate__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value::<UpstreamTlsEnrollmentStatus>()? as i32);
+                        }
+                        GeneratedField::Certificate => {
+                            if certificate__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificate"));
+                            }
+                            certificate__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(RenewUpstreamTlsCertificateResponse {
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    status: status__.unwrap_or_default(),
+                    certificate: certificate__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.starport.v1.RenewUpstreamTLSCertificateResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ResourceLimits {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -8482,6 +9076,342 @@ impl<'de> serde::Deserialize<'de> for SecretFileRef {
         deserializer.deserialize_struct("workfort.starport.v1.SecretFileRef", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SignUpstreamTlsEnrollmentCsrRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.enrollment_token.is_empty() {
+            len += 1;
+        }
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if !self.node_id.is_empty() {
+            len += 1;
+        }
+        if !self.principal_id.is_empty() {
+            len += 1;
+        }
+        if !self.drive_id.is_empty() {
+            len += 1;
+        }
+        if !self.csr_pem.is_empty() {
+            len += 1;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.SignUpstreamTLSEnrollmentCSRRequest", len)?;
+        if !self.enrollment_token.is_empty() {
+            struct_ser.serialize_field("enrollment_token", &self.enrollment_token)?;
+        }
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if !self.node_id.is_empty() {
+            struct_ser.serialize_field("node_id", &self.node_id)?;
+        }
+        if !self.principal_id.is_empty() {
+            struct_ser.serialize_field("principal_id", &self.principal_id)?;
+        }
+        if !self.drive_id.is_empty() {
+            struct_ser.serialize_field("drive_id", &self.drive_id)?;
+        }
+        if !self.csr_pem.is_empty() {
+            struct_ser.serialize_field("csr_pem", &self.csr_pem)?;
+        }
+        if !self.csr_fingerprint.is_empty() {
+            struct_ser.serialize_field("csr_fingerprint", &self.csr_fingerprint)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SignUpstreamTlsEnrollmentCsrRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enrollment_token",
+            "enrollmentToken",
+            "enrollment_id",
+            "enrollmentId",
+            "node_id",
+            "nodeId",
+            "principal_id",
+            "principalId",
+            "drive_id",
+            "driveId",
+            "csr_pem",
+            "csrPem",
+            "csr_fingerprint",
+            "csrFingerprint",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            EnrollmentToken,
+            EnrollmentId,
+            NodeId,
+            PrincipalId,
+            DriveId,
+            CsrPem,
+            CsrFingerprint,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enrollmentToken" | "enrollment_token" => Ok(GeneratedField::EnrollmentToken),
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "nodeId" | "node_id" => Ok(GeneratedField::NodeId),
+                            "principalId" | "principal_id" => Ok(GeneratedField::PrincipalId),
+                            "driveId" | "drive_id" => Ok(GeneratedField::DriveId),
+                            "csrPem" | "csr_pem" => Ok(GeneratedField::CsrPem),
+                            "csrFingerprint" | "csr_fingerprint" => Ok(GeneratedField::CsrFingerprint),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SignUpstreamTlsEnrollmentCsrRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.starport.v1.SignUpstreamTLSEnrollmentCSRRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SignUpstreamTlsEnrollmentCsrRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enrollment_token__ = None;
+                let mut enrollment_id__ = None;
+                let mut node_id__ = None;
+                let mut principal_id__ = None;
+                let mut drive_id__ = None;
+                let mut csr_pem__ = None;
+                let mut csr_fingerprint__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::EnrollmentToken => {
+                            if enrollment_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentToken"));
+                            }
+                            enrollment_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NodeId => {
+                            if node_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nodeId"));
+                            }
+                            node_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PrincipalId => {
+                            if principal_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("principalId"));
+                            }
+                            principal_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DriveId => {
+                            if drive_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("driveId"));
+                            }
+                            drive_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CsrPem => {
+                            if csr_pem__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrPem"));
+                            }
+                            csr_pem__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CsrFingerprint => {
+                            if csr_fingerprint__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("csrFingerprint"));
+                            }
+                            csr_fingerprint__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SignUpstreamTlsEnrollmentCsrRequest {
+                    enrollment_token: enrollment_token__.unwrap_or_default(),
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    node_id: node_id__.unwrap_or_default(),
+                    principal_id: principal_id__.unwrap_or_default(),
+                    drive_id: drive_id__.unwrap_or_default(),
+                    csr_pem: csr_pem__.unwrap_or_default(),
+                    csr_fingerprint: csr_fingerprint__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.starport.v1.SignUpstreamTLSEnrollmentCSRRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SignUpstreamTlsEnrollmentCsrResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.enrollment_id.is_empty() {
+            len += 1;
+        }
+        if self.status != 0 {
+            len += 1;
+        }
+        if self.certificate.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.starport.v1.SignUpstreamTLSEnrollmentCSRResponse", len)?;
+        if !self.enrollment_id.is_empty() {
+            struct_ser.serialize_field("enrollment_id", &self.enrollment_id)?;
+        }
+        if self.status != 0 {
+            let v = UpstreamTlsEnrollmentStatus::try_from(self.status)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.status)))?;
+            struct_ser.serialize_field("status", &v)?;
+        }
+        if let Some(v) = self.certificate.as_ref() {
+            struct_ser.serialize_field("certificate", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SignUpstreamTlsEnrollmentCsrResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "enrollment_id",
+            "enrollmentId",
+            "status",
+            "certificate",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            EnrollmentId,
+            Status,
+            Certificate,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "enrollmentId" | "enrollment_id" => Ok(GeneratedField::EnrollmentId),
+                            "status" => Ok(GeneratedField::Status),
+                            "certificate" => Ok(GeneratedField::Certificate),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SignUpstreamTlsEnrollmentCsrResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.starport.v1.SignUpstreamTLSEnrollmentCSRResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SignUpstreamTlsEnrollmentCsrResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut enrollment_id__ = None;
+                let mut status__ = None;
+                let mut certificate__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::EnrollmentId => {
+                            if enrollment_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("enrollmentId"));
+                            }
+                            enrollment_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Status => {
+                            if status__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("status"));
+                            }
+                            status__ = Some(map_.next_value::<UpstreamTlsEnrollmentStatus>()? as i32);
+                        }
+                        GeneratedField::Certificate => {
+                            if certificate__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("certificate"));
+                            }
+                            certificate__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(SignUpstreamTlsEnrollmentCsrResponse {
+                    enrollment_id: enrollment_id__.unwrap_or_default(),
+                    status: status__.unwrap_or_default(),
+                    certificate: certificate__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.starport.v1.SignUpstreamTLSEnrollmentCSRResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for StarportError {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -9133,5 +10063,85 @@ impl<'de> serde::Deserialize<'de> for UninstallInstallationRequest {
             }
         }
         deserializer.deserialize_struct("workfort.starport.v1.UninstallInstallationRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for UpstreamTlsEnrollmentStatus {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED",
+            Self::Pending => "UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING",
+            Self::Issued => "UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED",
+            Self::Retired => "UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED",
+            Self::UnknownOutcome => "UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for UpstreamTlsEnrollmentStatus {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED",
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING",
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED",
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED",
+            "UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = UpstreamTlsEnrollmentStatus;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "UPSTREAM_TLS_ENROLLMENT_STATUS_UNSPECIFIED" => Ok(UpstreamTlsEnrollmentStatus::Unspecified),
+                    "UPSTREAM_TLS_ENROLLMENT_STATUS_PENDING" => Ok(UpstreamTlsEnrollmentStatus::Pending),
+                    "UPSTREAM_TLS_ENROLLMENT_STATUS_ISSUED" => Ok(UpstreamTlsEnrollmentStatus::Issued),
+                    "UPSTREAM_TLS_ENROLLMENT_STATUS_RETIRED" => Ok(UpstreamTlsEnrollmentStatus::Retired),
+                    "UPSTREAM_TLS_ENROLLMENT_STATUS_UNKNOWN_OUTCOME" => Ok(UpstreamTlsEnrollmentStatus::UnknownOutcome),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }

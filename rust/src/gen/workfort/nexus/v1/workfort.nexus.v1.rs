@@ -6331,6 +6331,10 @@ pub struct DriveCredential {
     /// Unset: never renewed.
     #[prost(message, optional, tag="10")]
     pub last_renewed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Issuer profile that signs and renews it, as in EnrollDriveCredentialRequest.
+    /// Empty: the node's default agent issuer.
+    #[prost(string, tag="11")]
+    pub issuer_profile: ::prost::alloc::string::String,
 }
 /// EnrollDriveCredentialRequest makes a key on a drive and has its certificate
 /// signed.
@@ -6346,9 +6350,9 @@ pub struct EnrollDriveCredentialRequest {
     /// Node that must do this. Refused by any other.
     #[prost(string, tag="4")]
     pub node_id: ::prost::alloc::string::String,
-    /// Principal the certificate is for: an opaque ID of the issuer. Nexus only sends
-    /// it back, as agent_id in SignAgentEnrollmentCSRRequest and
-    /// RenewAgentCertificateRequest when the issuer is Hive.
+    /// Principal the certificate is for: an opaque ID of the issuer, whichever that
+    /// is. Nexus never interprets it and only sends it back when it asks for a
+    /// signing or renewal: to Hive as agent_id, to Starport as principal_id.
     #[prost(string, tag="5")]
     pub principal_id: ::prost::alloc::string::String,
     /// Exact subject common name and SANs of the signing request.
@@ -6362,6 +6366,13 @@ pub struct EnrollDriveCredentialRequest {
     /// memory only; never log, store or return it. Not part of the stored request.
     #[prost(string, tag="9")]
     pub enrollment_token: ::prost::alloc::string::String,
+    /// Name of an issuer profile that an operator set up on the node: opaque, never a
+    /// URL. Part of the stored request, so the same idempotency_key with another one
+    /// is a conflict. A name the node doesn't have is refused. Empty means the node's
+    /// default agent issuer and is refused if there is none; a request for an app
+    /// must always name a profile. See "Issuer profiles" at the top of this file.
+    #[prost(string, tag="10")]
+    pub issuer_profile: ::prost::alloc::string::String,
 }
 /// EnrollDriveCredentialResponse is its answer. It may still be PENDING.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -6414,11 +6425,18 @@ pub struct CsrIssuerCapability {
     /// "no_enrollment_certificate", "shared_certificate", "node_mismatch").
     #[prost(string, tag="3")]
     pub unavailable_reason: ::prost::alloc::string::String,
+    /// Names of the issuer profiles the node can use now, for
+    /// EnrollDriveCredentialRequest.issuer_profile. Doesn't say whether there is a
+    /// default agent issuer. Empty from a node that doesn't know profiles: then none
+    /// may be asked for.
+    #[prost(string, repeated, tag="4")]
+    pub issuer_profiles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 // Client credentials that a node makes and keeps on a drive. The private key is
 // made on the node and never leaves it: it is in no answer, log or replicated
-// state. The node sends only a signing request, to the issuer in its own
-// configuration; a caller can't name one.
+// state. The node sends only a signing request, to an issuer in its own
+// configuration. A caller can pick one of the issuer profiles an operator set up
+// there by name, but never give an address.
 //
 // REST (Nexus). Refused calls answer workfort.common.v1.ProvisioningError:
 //    POST /v1/drives/{drive_id}/credential
@@ -6437,6 +6455,16 @@ pub struct CsrIssuerCapability {
 // the same key and request, and never makes a second one. When the issuer can't
 // say whether it signed, the status is UNKNOWN_OUTCOME and the node stops. The
 // node renews the certificate by itself, and stops when the issuer refuses.
+//
+// Issuer profiles. The node stores issuer_profile with the credential and uses the
+// same one for a replay, after a restart and for every renewal, also if its
+// default changes. A profile the node doesn't have, now or later, fails: the node
+// never uses another issuer, and never Hive, in its place.
+//
+// An older node ignores issuer_profile and would send the request to its default
+// issuer. So before a caller sends an enrollment_token with an issuer_profile, it
+// must see that name in CsrIssuerCapability.issuer_profiles of the selected node.
+// If it isn't there, or the list is missing, the caller must not send the request.
 
 /// DriveCredentialStatus is the state of a credential on a drive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]

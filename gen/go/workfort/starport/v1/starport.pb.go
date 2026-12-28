@@ -3158,8 +3158,20 @@ type IngressBinding struct {
 	// The route has exactly the slot's access mode, policy and required role, and
 	// the mode fits app_native_auth.
 	AccessPolicyVerified bool `protobuf:"varint,17,opt,name=access_policy_verified,json=accessPolicyVerified,proto3" json:"access_policy_verified,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The next two are the trust that Pylon's route is configured with for the hop
+	// to the app, as last read back. They don't say that a TLS connection worked or
+	// which certificate the app shows: that takes a real handshake, checked
+	// separately before traffic moves. Both are cleared, never kept from an earlier
+	// read, when the route no longer fits or can't be read (MISMATCH, UNAVAILABLE).
+	//
+	// The tls_server_name of the route: the name Pylon expects in the certificate
+	// of the app. Empty if it has none.
+	UpstreamTlsServerName string `protobuf:"bytes,18,opt,name=upstream_tls_server_name,json=upstreamTlsServerName,proto3" json:"upstream_tls_server_name,omitempty"`
+	// The tls_ca_source of the route is INTERNAL: Pylon trusts the internal CA for
+	// this hop.
+	UpstreamTlsInternalCaConfigured bool `protobuf:"varint,19,opt,name=upstream_tls_internal_ca_configured,json=upstreamTlsInternalCaConfigured,proto3" json:"upstream_tls_internal_ca_configured,omitempty"`
+	unknownFields                   protoimpl.UnknownFields
+	sizeCache                       protoimpl.SizeCache
 }
 
 func (x *IngressBinding) Reset() {
@@ -3307,6 +3319,20 @@ func (x *IngressBinding) GetPrivateListenerVerified() bool {
 func (x *IngressBinding) GetAccessPolicyVerified() bool {
 	if x != nil {
 		return x.AccessPolicyVerified
+	}
+	return false
+}
+
+func (x *IngressBinding) GetUpstreamTlsServerName() string {
+	if x != nil {
+		return x.UpstreamTlsServerName
+	}
+	return ""
+}
+
+func (x *IngressBinding) GetUpstreamTlsInternalCaConfigured() bool {
+	if x != nil {
+		return x.UpstreamTlsInternalCaConfigured
 	}
 	return false
 }
@@ -5090,7 +5116,7 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"\fcompleted_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\"\x85\x01\n" +
 	"\x1bListDatabaseBackupsResponse\x12>\n" +
 	"\abackups\x18\x01 \x03(\v2$.workfort.starport.v1.DatabaseBackupR\abackups\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd8\x06\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdf\a\n" +
 	"\x0eIngressBinding\x12!\n" +
 	"\fingress_slot\x18\x01 \x01(\tR\vingressSlot\x12'\n" +
 	"\x0ffront_component\x18\x02 \x01(\tR\x0efrontComponent\x12\x1d\n" +
@@ -5114,7 +5140,9 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"revisionId\x126\n" +
 	"\x17pylon_endpoint_revision\x18\x0f \x01(\x03R\x15pylonEndpointRevision\x12:\n" +
 	"\x19private_listener_verified\x18\x10 \x01(\bR\x17privateListenerVerified\x124\n" +
-	"\x16access_policy_verified\x18\x11 \x01(\bR\x14accessPolicyVerified\"\x93\x01\n" +
+	"\x16access_policy_verified\x18\x11 \x01(\bR\x14accessPolicyVerified\x127\n" +
+	"\x18upstream_tls_server_name\x18\x12 \x01(\tR\x15upstreamTlsServerName\x12L\n" +
+	"#upstream_tls_internal_ca_configured\x18\x13 \x01(\bR\x1fupstreamTlsInternalCaConfigured\"\x93\x01\n" +
 	"\x10MigrationBinding\x120\n" +
 	"\x14rollout_operation_id\x18\x01 \x01(\tR\x12rolloutOperationId\x12,\n" +
 	"\x12target_revision_id\x18\x02 \x01(\tR\x10targetRevisionId\x12\x1f\n" +
