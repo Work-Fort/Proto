@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// The lease of a worker attempt, for a service that must know whether the
+// attempt still runs before it gives it something. Hive reads it before it admits
+// an enrollment and again before each signing
+// (workfort/hive/v1/worker_enrollment.proto), so it never has to trust an attempt
+// or an expiry that a caller names.
+//
+// REST (Flow):
+//   GET /v1/worker-attempts/{attempt_id}/lease
+//          GetWorkerAttemptLeaseRequest -> WorkerAttemptLease
+//
+//   403  the caller doesn't have the explicit right to read leases. The right
+//        gives no access to work items
+//   404  Flow doesn't know the attempt
+//
+// The call changes nothing: it neither starts nor extends a lease. Flow answers
+// from its durable record of the attempt, never from a cache.
+//
+// Fail closed. A lease counts only if the answer is 200, active is true,
+// lease_expires_at is set and still ahead, and every ID and the generation are
+// exactly the expected ones. Anything else is a refusal: a 404 also from an older
+// Flow without this route, a field that is missing, and no answer at all. An
+// answer is about the moment it was made, so it is never kept for a later
+// decision.
+
+// GetWorkerAttemptLeaseRequest names an attempt. The path has attempt_id; there
+// is no body.
+message GetWorkerAttemptLeaseRequest {
+  string attempt_id = 1;
+}
+
+// WorkerAttemptLease is the lease of one attempt, as Flow has it now.
+message WorkerAttemptLease {
+  // Opaque ID of the spawn attempt: one per spawn, never reused. The same as
+  // workfort.common.v1.WorkerAttempt.spawn_attempt_id.
+  string attempt_id = 1;
+  // Hive ID of the registered agent that the worker runs as. Several attempts can
+  // have the same one at the same time.
+  string agent_id = 2;
+  // Fences the lease. At least 1, and higher each time Flow grants the attempt
+  // another lease. Moving the expiry of the same lease doesn't change it. 0 is
+  // never valid. A JSON string in ProtoJSON.
+  uint64 lease_generation = 3;
+  // Nexus node the attempt is bound to.
+  string node_id = 4;
+  // Nexus drive on that node for the attempt's credential. No other attempt has
+  // it.
+  string drive_id = 5;
+  // False from the moment the attempt is stopped, cancelled, finished or torn
+  // down, before any cleanup starts, and never true again for this generation.
+  // ProtoJSON omits false, so a missing value means false.
+  bool active = 6;
+  // When the lease ends unless Flow extends it. It says nothing when active is
+  // false.
+  google.protobuf.Timestamp lease_expires_at = 7;
+}

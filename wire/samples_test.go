@@ -83,6 +83,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 		},
 		"common/v1/resolve_refs_response_empty.json": &commonv1.ResolveRefsResponse{},
 	}
+	for name, msg := range workerEnrollmentSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range commandSamples() {
 		samples[name] = msg
 	}

@@ -194,6 +194,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/run_worker_job_request_minimal.json` | `workfort.flow.v1.RunWorkerJobRequest` (the item's branch and the first profile) |
 | `flow/v1/worker_job.json` | `workfort.flow.v1.WorkerJob` (`GET /v1/items/{id}/jobs/{job_id}`: succeeded, with an artifact) |
 | `flow/v1/list_worker_jobs_response.json` | `workfort.flow.v1.ListWorkerJobsResponse` (`GET /v1/items/{id}/jobs`: a finished job, one that Nexus refused and one being submitted) |
+| `flow/v1/worker_attempt_lease.json` | `workfort.flow.v1.WorkerAttemptLease` (`GET /v1/worker-attempts/{attempt_id}/lease`: active) |
+| `flow/v1/worker_attempt_lease_inactive.json` | `workfort.flow.v1.WorkerAttemptLease` (stopped: `active` is left out) |
 | `flow/v1/runtime_agent_started.json` | `workfort.flow.v1.RuntimeAgentResponse` (`POST /v1/runtime/agents/{id}/start`: no `was_running`) |
 | `flow/v1/runtime_agent_stopped.json` | `workfort.flow.v1.RuntimeAgentResponse` (`POST /v1/runtime/agents/{id}/stop`: the container was running) |
 | `flow/v1/runtime_agent_stopped_not_running.json` | `workfort.flow.v1.RuntimeAgentResponse` (stop of a container that wasn't running: `false` is sent) |
@@ -307,6 +309,11 @@ that have no generated bindings (Scope's Android parser tests,
 | `hive/v1/resolve_runtime_image_request_tool_set.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (query of `GET /v1/runtime-images/resolve`, by tool set) |
 | `hive/v1/resolve_runtime_image_request_current_image.json` | `workfort.hive.v1.ResolveRuntimeImageRequest` (same, by the image in use) |
 | `hive/v1/runtime_image.json` | `workfort.hive.v1.RuntimeImage` (the answer) |
+| `hive/v1/begin_worker_attempt_enrollment_request.json` | `workfort.hive.v1.BeginWorkerAttemptEnrollmentRequest` (`POST /v1/worker-enrollments`) |
+| `hive/v1/get_worker_attempt_enrollment_response.json` | `workfort.hive.v1.GetWorkerAttemptEnrollmentResponse` (`ENROLLED`, with the fingerprint) |
+| `hive/v1/retire_worker_attempt_enrollment_request.json` | `workfort.hive.v1.RetireWorkerAttemptEnrollmentRequest` (`POST /v1/worker-enrollments/{enrollment_id}/retire`) |
+| `hive/v1/retire_worker_attempt_enrollment_response.json` | `workfort.hive.v1.RetireWorkerAttemptEnrollmentResponse` (`RETIREMENT_PENDING`) |
+| `hive/v1/worker_pool_eligibility.json` | `workfort.hive.v1.WorkerPoolEligibility` (`GET` and `PUT /v1/agents/{agent_id}/worker-pool-eligibility`) |
 | `hive/v1/runtime_image_not_found.json` | `workfort.hive.v1.RuntimeImageNotFound` (`404`: no image for this runtime and tool set) |
 | `hive/v1/create_tool_account_request.json` | `workfort.hive.v1.ToolAccount` (`POST /v1/tool-accounts`: no ID or timestamps) |
 | `hive/v1/tool_account.json` | `workfort.hive.v1.ToolAccount` (`GET /v1/tool-accounts/{id}`) |
