@@ -1,0 +1,981 @@
+{
+  "version": 1,
+  "description": "Contract vectors for Factory's control API. See proto/workfort/factory/v1/registry.proto. `messages` are answers. `requests` are bodies with the route, the permission it needs and the status if nothing else is wrong; `error` is the FactoryErrorCode of a refusal. `errors` has each FactoryErrorCode with its HTTP status. `pin_sequences` are calls in order on a new repository with these manifests and no tags; `revision` is that of the answered pin and `kept` lists the manifests after a sweep. `gc` is a graph of the whole Factory with what a mark phase finds unreferenced.",
+  "messages": [
+    {
+      "id": "namespace",
+      "title": "Namespace of a project",
+      "type": "workfort.factory.v1.Namespace",
+      "body": {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_02",
+        "slug": "workfort",
+        "project_id": "prj_1",
+        "created_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "namespace-explicit-grants",
+      "title": "No project_id: explicit grants only, never public",
+      "type": "workfort.factory.v1.Namespace",
+      "body": {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_01",
+        "slug": "library",
+        "created_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "image-repository",
+      "title": "Independent of any Git repository",
+      "type": "workfort.factory.v1.ImageRepository",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "namespace_id": "ns_01",
+        "name": "valkey",
+        "full_name": "library/valkey",
+        "created_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "image-index",
+      "title": "Multi-platform image with a protected tag, a pin and untrusted client metadata",
+      "type": "workfort.factory.v1.ImageManifest",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "namespace_id": "ns_01",
+        "full_name": "library/valkey",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "size_bytes": "5368709120",
+        "pushed_at": "2026-12-28T01:00:00Z",
+        "pushed_by": "user:u-1",
+        "pull_ref": "registry.example.com/library/valkey@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tags": [
+          {
+            "name": "v8.1.0",
+            "pull_ref": "registry.example.com/library/valkey:v8.1.0",
+            "protected": true,
+            "updated_at": "2026-12-28T01:00:00Z",
+            "pushed_by": "user:u-1"
+          },
+          {
+            "name": "latest",
+            "pull_ref": "registry.example.com/library/valkey:latest",
+            "updated_at": "2026-12-28T02:00:00Z",
+            "pushed_by": "agent:importer"
+          }
+        ],
+        "platforms": [
+          {
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "os": "linux",
+            "architecture": "arm64",
+            "variant": "v8",
+            "size_bytes": "2684354560",
+            "media_type": "application/vnd.oci.image.manifest.v1+json"
+          },
+          {
+            "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "os": "linux",
+            "architecture": "amd64",
+            "size_bytes": "2684354560",
+            "media_type": "application/vnd.oci.image.manifest.v1+json"
+          }
+        ],
+        "pins": [
+          {
+            "factory_id": "fac_01",
+            "namespace_id": "ns_01",
+            "image_repo_id": "repo_01",
+            "pin_name": "production",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "IMAGE_PIN_KIND_DEPLOYED",
+            "revision": "7",
+            "created_at": "2026-12-28T01:00:00Z",
+            "updated_at": "2026-12-28T01:00:00Z",
+            "updated_by": "agent:deployer",
+            "note": "Rolled out by hand"
+          }
+        ],
+        "client_metadata": {
+          "annotations": {
+            "org.opencontainers.image.revision": "claimed-by-the-client"
+          },
+          "import_source_ref": "docker.io/valkey/valkey:8",
+          "import_source_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "image-untagged",
+      "title": "Single image without tags, pins or client metadata",
+      "type": "workfort.factory.v1.ImageManifest",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "namespace_id": "ns_01",
+        "full_name": "library/valkey",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "size_bytes": "1024",
+        "pushed_at": "2026-12-28T01:00:00Z",
+        "pushed_by": "user:u-1",
+        "pull_ref": "registry.example.com/library/valkey@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "platforms": [
+          {
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "os": "linux",
+            "architecture": "amd64",
+            "size_bytes": "1024",
+            "media_type": "application/vnd.oci.image.manifest.v1+json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "images-page",
+      "title": "A page that isn't the last",
+      "type": "workfort.factory.v1.ListImagesResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "images": [
+          {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "namespace_id": "ns_01",
+            "full_name": "library/valkey",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "size_bytes": "5368709120",
+            "pushed_at": "2026-12-28T01:00:00Z",
+            "pushed_by": "user:u-1",
+            "pull_ref": "registry.example.com/library/valkey@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "tags": [
+              {
+                "name": "v8.1.0",
+                "pull_ref": "registry.example.com/library/valkey:v8.1.0",
+                "protected": true,
+                "updated_at": "2026-12-28T01:00:00Z",
+                "pushed_by": "user:u-1"
+              },
+              {
+                "name": "latest",
+                "pull_ref": "registry.example.com/library/valkey:latest",
+                "updated_at": "2026-12-28T02:00:00Z",
+                "pushed_by": "agent:importer"
+              }
+            ],
+            "platforms": [
+              {
+                "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "os": "linux",
+                "architecture": "arm64",
+                "variant": "v8",
+                "size_bytes": "2684354560",
+                "media_type": "application/vnd.oci.image.manifest.v1+json"
+              },
+              {
+                "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "os": "linux",
+                "architecture": "amd64",
+                "size_bytes": "2684354560",
+                "media_type": "application/vnd.oci.image.manifest.v1+json"
+              }
+            ],
+            "pins": [
+              {
+                "factory_id": "fac_01",
+                "namespace_id": "ns_01",
+                "image_repo_id": "repo_01",
+                "pin_name": "production",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "kind": "IMAGE_PIN_KIND_DEPLOYED",
+                "revision": "7",
+                "created_at": "2026-12-28T01:00:00Z",
+                "updated_at": "2026-12-28T01:00:00Z",
+                "updated_by": "agent:deployer",
+                "note": "Rolled out by hand"
+              }
+            ],
+            "client_metadata": {
+              "annotations": {
+                "org.opencontainers.image.revision": "claimed-by-the-client"
+              },
+              "import_source_ref": "docker.io/valkey/valkey:8",
+              "import_source_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "namespace_id": "ns_01",
+            "full_name": "library/valkey",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1024",
+            "pushed_at": "2026-12-28T01:00:00Z",
+            "pushed_by": "user:u-1",
+            "pull_ref": "registry.example.com/library/valkey@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "platforms": [
+              {
+                "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "os": "linux",
+                "architecture": "amd64",
+                "size_bytes": "1024",
+                "media_type": "application/vnd.oci.image.manifest.v1+json"
+              }
+            ]
+          }
+        ],
+        "registry_origin": "registry.example.com",
+        "next_page_token": "p2"
+      }
+    },
+    {
+      "id": "images-empty",
+      "title": "An empty repository",
+      "type": "workfort.factory.v1.ListImagesResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "registry_origin": "registry.example.com"
+      }
+    },
+    {
+      "id": "pins",
+      "title": "Every kind of pin",
+      "type": "workfort.factory.v1.ListPinsResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "pins": [
+          {
+            "factory_id": "fac_01",
+            "namespace_id": "ns_01",
+            "image_repo_id": "repo_01",
+            "pin_name": "production",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "IMAGE_PIN_KIND_DEPLOYED",
+            "revision": "7",
+            "created_at": "2026-12-28T01:00:00Z",
+            "updated_at": "2026-12-28T01:00:00Z",
+            "updated_by": "agent:deployer"
+          },
+          {
+            "factory_id": "fac_01",
+            "namespace_id": "ns_01",
+            "image_repo_id": "repo_01",
+            "pin_name": "release-8.1",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "IMAGE_PIN_KIND_RELEASE",
+            "revision": "1",
+            "created_at": "2026-12-28T01:00:00Z",
+            "updated_at": "2026-12-28T01:00:00Z",
+            "updated_by": "agent:deployer"
+          },
+          {
+            "factory_id": "fac_01",
+            "namespace_id": "ns_01",
+            "image_repo_id": "repo_01",
+            "pin_name": "rollback",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "kind": "IMAGE_PIN_KIND_ROLLBACK",
+            "revision": "3",
+            "created_at": "2026-12-28T01:00:00Z",
+            "updated_at": "2026-12-28T01:00:00Z",
+            "updated_by": "agent:deployer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pin-deleted",
+      "title": "Answer of a deletion",
+      "type": "workfort.factory.v1.DeletePinResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "pin_name": "production",
+        "deleted_revision": "7"
+      }
+    },
+    {
+      "id": "revision-above-2-53",
+      "title": "int64 stays exact",
+      "type": "workfort.factory.v1.ImagePin",
+      "body": {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_01",
+        "image_repo_id": "repo_01",
+        "pin_name": "production",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "IMAGE_PIN_KIND_DEPLOYED",
+        "revision": "9007199254740993",
+        "created_at": "2026-12-28T01:00:00Z",
+        "updated_at": "2026-12-28T01:00:00Z",
+        "updated_by": "agent:deployer"
+      }
+    },
+    {
+      "id": "tag-policy-default",
+      "title": "Never set: revision 1 and no patterns",
+      "type": "workfort.factory.v1.TagPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_01",
+        "image_repo_id": "repo_01",
+        "revision": "1"
+      }
+    },
+    {
+      "id": "tag-policy",
+      "title": "Release tags are immutable",
+      "type": "workfort.factory.v1.TagPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_01",
+        "image_repo_id": "repo_01",
+        "immutable_patterns": [
+          "v*",
+          "release-*"
+        ],
+        "revision": "2",
+        "updated_at": "2026-12-28T02:00:00Z"
+      }
+    },
+    {
+      "id": "gc-dry-run",
+      "title": "A dry run deletes nothing",
+      "type": "workfort.factory.v1.RunGCResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "mode": "GC_MODE_DRY_RUN",
+        "unreferenced_manifests": "2",
+        "unreferenced_manifest_bytes": "2048",
+        "unreferenced_blobs": "3",
+        "unreferenced_blob_bytes": "7516192768",
+        "pinned_digests": "2",
+        "protected_tags": "1",
+        "writes_paused_ms": "12"
+      }
+    },
+    {
+      "id": "gc-sweep",
+      "title": "A sweep deletes what is unreferenced",
+      "type": "workfort.factory.v1.RunGCResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "mode": "GC_MODE_SWEEP",
+        "unreferenced_manifests": "2",
+        "unreferenced_manifest_bytes": "2048",
+        "unreferenced_blobs": "3",
+        "unreferenced_blob_bytes": "7516192768",
+        "deleted_manifests": "2",
+        "deleted_manifest_bytes": "2048",
+        "deleted_blobs": "3",
+        "deleted_blob_bytes": "7516192768",
+        "pinned_digests": "2",
+        "protected_tags": "1",
+        "writes_paused_ms": "840"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "id": "namespace-create",
+      "title": "Shared namespace",
+      "route": "POST /api/v1/namespaces",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreateNamespaceRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "library"
+      },
+      "status": 201
+    },
+    {
+      "id": "namespace-no-key",
+      "title": "No idempotency_key",
+      "route": "POST /api/v1/namespaces",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreateNamespaceRequest",
+      "body": {
+        "slug": "library"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "namespace-empty-project",
+      "title": "An empty project_id isn't a missing one",
+      "route": "POST /api/v1/namespaces",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreateNamespaceRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "library",
+        "project_id": ""
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "repository-create",
+      "title": "New image repository",
+      "route": "POST /api/v1/namespaces/{namespace_id}/repositories",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreateImageRepositoryRequest",
+      "body": {
+        "idempotency_key": "k2",
+        "name": "valkey"
+      },
+      "status": 201
+    },
+    {
+      "id": "repository-no-name",
+      "title": "No name",
+      "route": "POST /api/v1/namespaces/{namespace_id}/repositories",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreateImageRepositoryRequest",
+      "body": {
+        "idempotency_key": "k2"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "pin-create",
+      "title": "New pin",
+      "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreatePinRequest",
+      "body": {
+        "idempotency_key": "k3",
+        "pin_name": "rollback",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "kind": "IMAGE_PIN_KIND_ROLLBACK"
+      },
+      "status": 201
+    },
+    {
+      "id": "pin-create-tag",
+      "title": "A tag is no digest",
+      "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreatePinRequest",
+      "body": {
+        "idempotency_key": "k3",
+        "pin_name": "rollback",
+        "digest": "latest",
+        "kind": "IMAGE_PIN_KIND_ROLLBACK"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "pin-create-no-kind",
+      "title": "No kind",
+      "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.CreatePinRequest",
+      "body": {
+        "idempotency_key": "k3",
+        "pin_name": "rollback",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "pin-update",
+      "title": "Move a pin",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/pins/{pin_name}",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdatePinRequest",
+      "body": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "IMAGE_PIN_KIND_DEPLOYED",
+        "expected_revision": "7"
+      },
+      "status": 200
+    },
+    {
+      "id": "pin-update-no-revision",
+      "title": "An update without expected_revision is never an upsert",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/pins/{pin_name}",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdatePinRequest",
+      "body": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "IMAGE_PIN_KIND_DEPLOYED"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "pin-update-negative-revision",
+      "title": "Revisions are above 0",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/pins/{pin_name}",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdatePinRequest",
+      "body": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "IMAGE_PIN_KIND_DEPLOYED",
+        "expected_revision": "-1"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "pin-delete",
+      "title": "Delete a pin",
+      "route": "POST /api/v1/repositories/{image_repo_id}/pins/{pin_name}/delete",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.DeletePinRequest",
+      "body": {
+        "expected_revision": "7"
+      },
+      "status": 200
+    },
+    {
+      "id": "pin-delete-no-revision",
+      "title": "A deletion without expected_revision",
+      "route": "POST /api/v1/repositories/{image_repo_id}/pins/{pin_name}/delete",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.DeletePinRequest",
+      "body": {},
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "tag-policy-update",
+      "title": "Set patterns",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/tag-policy",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdateTagPolicyRequest",
+      "body": {
+        "immutable_patterns": [
+          "v*"
+        ],
+        "expected_revision": "1"
+      },
+      "status": 200
+    },
+    {
+      "id": "tag-policy-clear",
+      "title": "No patterns: every tag is mutable",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/tag-policy",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdateTagPolicyRequest",
+      "body": {
+        "expected_revision": "2"
+      },
+      "status": 200
+    },
+    {
+      "id": "tag-policy-no-revision",
+      "title": "No expected_revision",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/tag-policy",
+      "permission": "registry:admin",
+      "type": "workfort.factory.v1.UpdateTagPolicyRequest",
+      "body": {
+        "immutable_patterns": [
+          "v*"
+        ]
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT"
+    },
+    {
+      "id": "gc-dry-run",
+      "title": "Only count",
+      "route": "POST /api/v1/gc",
+      "permission": "registry:gc",
+      "type": "workfort.factory.v1.RunGCRequest",
+      "body": {
+        "mode": "GC_MODE_DRY_RUN"
+      },
+      "status": 200
+    },
+    {
+      "id": "gc-sweep",
+      "title": "Delete",
+      "route": "POST /api/v1/gc",
+      "permission": "registry:gc",
+      "type": "workfort.factory.v1.RunGCRequest",
+      "body": {
+        "mode": "GC_MODE_SWEEP"
+      },
+      "status": 200
+    },
+    {
+      "id": "gc-no-mode",
+      "title": "No mode is neither a dry run nor a sweep",
+      "route": "POST /api/v1/gc",
+      "permission": "registry:gc",
+      "type": "workfort.factory.v1.RunGCRequest",
+      "body": {},
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_GC_MODE"
+    }
+  ],
+  "errors": [
+    {
+      "status": 400,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+        "message": "Refused: invalid argument.",
+        "field": "expected_revision"
+      }
+    },
+    {
+      "status": 400,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_INVALID_GC_MODE",
+        "message": "Refused: invalid gc mode.",
+        "field": "mode"
+      }
+    },
+    {
+      "status": 401,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_UNAUTHENTICATED",
+        "message": "Refused: unauthenticated."
+      }
+    },
+    {
+      "status": 403,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_PERMISSION_DENIED",
+        "message": "Refused: permission denied."
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND",
+        "message": "Refused: namespace not found."
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND",
+        "message": "Refused: repository not found."
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND",
+        "message": "Refused: manifest not found."
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_PIN_NOT_FOUND",
+        "message": "Refused: pin not found."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_ALREADY_EXISTS",
+        "message": "Refused: already exists."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "Refused: idempotency conflict."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+        "message": "Refused: stale revision.",
+        "current_revision": "8"
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_MANIFEST_INCOMPLETE",
+        "message": "Refused: manifest incomplete."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_GC_IN_PROGRESS",
+        "message": "Refused: gc in progress."
+      }
+    },
+    {
+      "status": 500,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_INTERNAL",
+        "message": "Refused: internal."
+      }
+    },
+    {
+      "status": 503,
+      "body": {
+        "code": "FACTORY_ERROR_CODE_UNAVAILABLE",
+        "message": "Refused: unavailable."
+      }
+    }
+  ],
+  "pin_sequences": [
+    {
+      "id": "recreated-pin",
+      "title": "A request from before a deletion never matches the new pin",
+      "manifests": [
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "steps": [
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "revision": "1"
+        },
+        {
+          "op": "update",
+          "status": 200,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_revision": "1",
+          "revision": "2"
+        },
+        {
+          "op": "delete",
+          "status": 200,
+          "pin_name": "production",
+          "expected_revision": "2"
+        },
+        {
+          "op": "update",
+          "status": 404,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "expected_revision": "2",
+          "error": "FACTORY_ERROR_CODE_PIN_NOT_FOUND"
+        },
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": "3"
+        },
+        {
+          "op": "update",
+          "status": 409,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "expected_revision": "2",
+          "error": "FACTORY_ERROR_CODE_STALE_REVISION"
+        },
+        {
+          "op": "delete",
+          "status": 409,
+          "pin_name": "production",
+          "expected_revision": "1",
+          "error": "FACTORY_ERROR_CODE_STALE_REVISION"
+        }
+      ]
+    },
+    {
+      "id": "create-only",
+      "title": "Create never changes a pin, also with the same digest",
+      "manifests": [
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "steps": [
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": "1"
+        },
+        {
+          "op": "create",
+          "status": 409,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "error": "FACTORY_ERROR_CODE_ALREADY_EXISTS"
+        },
+        {
+          "op": "create",
+          "status": 409,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "error": "FACTORY_ERROR_CODE_ALREADY_EXISTS"
+        },
+        {
+          "op": "create",
+          "status": 404,
+          "pin_name": "other",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "error": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND"
+        }
+      ]
+    },
+    {
+      "id": "rollback-before-deployed",
+      "title": "The ROLLBACK pin first: a sweep between any two steps keeps the old image",
+      "manifests": [
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "steps": [
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "revision": "1"
+        },
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "rollback",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "revision": "1"
+        },
+        {
+          "op": "update",
+          "status": 200,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_revision": "1",
+          "revision": "2"
+        },
+        {
+          "op": "sweep",
+          "status": 200,
+          "kept": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deployed-first",
+      "title": "The wrong order: the old image is gone and can't be pinned any more",
+      "manifests": [
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "steps": [
+        {
+          "op": "create",
+          "status": 201,
+          "pin_name": "production",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "revision": "1"
+        },
+        {
+          "op": "update",
+          "status": 200,
+          "pin_name": "production",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_revision": "1",
+          "revision": "2"
+        },
+        {
+          "op": "sweep",
+          "status": 200,
+          "kept": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        },
+        {
+          "op": "create",
+          "status": 404,
+          "pin_name": "rollback",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "error": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND"
+        }
+      ]
+    }
+  ],
+  "gc": {
+    "title": "Everything reachable from a pin or tag stays, also blobs that repositories share",
+    "repositories": [
+      {
+        "image_repo_id": "repo_01",
+        "pinned": [
+          "index"
+        ],
+        "tagged": [],
+        "manifests": [
+          "index",
+          "arm64",
+          "amd64",
+          "old"
+        ]
+      },
+      {
+        "image_repo_id": "repo_02",
+        "pinned": [],
+        "tagged": [
+          "app"
+        ],
+        "manifests": [
+          "app"
+        ]
+      }
+    ],
+    "references": {
+      "index": [
+        "arm64",
+        "amd64"
+      ],
+      "arm64": [
+        "config-arm64",
+        "layer-base"
+      ],
+      "amd64": [
+        "config-amd64",
+        "layer-amd64"
+      ],
+      "old": [
+        "config-old",
+        "layer-old",
+        "layer-shared"
+      ],
+      "app": [
+        "config-app",
+        "layer-shared"
+      ]
+    },
+    "blobs": [
+      "config-arm64",
+      "layer-base",
+      "config-amd64",
+      "layer-amd64",
+      "config-old",
+      "layer-old",
+      "config-app",
+      "layer-shared"
+    ],
+    "unreferenced_manifests": [
+      "old"
+    ],
+    "unreferenced_blobs": [
+      "config-old",
+      "layer-old"
+    ]
+  }
+}

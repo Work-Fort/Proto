@@ -42,6 +42,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.common.v1)
         }
     }
+    pub mod factory {
+        // @@protoc_insertion_point(attribute:workfort.factory.v1)
+        pub mod v1 {
+            include!("workfort/factory/v1/workfort.factory.v1.rs");
+            // @@protoc_insertion_point(workfort.factory.v1)
+        }
+    }
     pub mod flow {
         // @@protoc_insertion_point(attribute:workfort.flow.v1)
         pub mod v1 {
