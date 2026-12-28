@@ -108,7 +108,8 @@ func (UsageGroupBy) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_allot_v1_usage_report_proto_rawDescGZIP(), []int{0}
 }
 
-// UsageFreshness says whether the usage data is up to date.
+// UsageFreshness says whether the usage data that the caller may read is up to
+// date as a whole. It does not say that a selected account or filter is.
 type UsageFreshness int32
 
 const (
@@ -340,14 +341,17 @@ type UsageReportResponse struct {
 	// There is no row for a value or bucket without any record.
 	Rows []*UsageReportRow `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
 	// Everything in the window that matches the filters and that the caller may
-	// read, on all pages. It is computed from the records, not from the rows, so
-	// a metric that one row omits is also absent here. Always sent.
+	// read, on all pages. Always sent. It is computed from the records by the
+	// rules of UsageMetrics, not from the rows. A metric that is incomplete in one
+	// row is absent here. One that a row omits because it has no such records is
+	// not: a row with only responses has no `turn_count`, and one with only a
+	// failed turn without tokens has no tokens, but both can be here from others.
 	Totals *UsageMetrics `protobuf:"bytes,2,opt,name=totals,proto3" json:"totals,omitempty"`
 	// Empty on the last page.
 	NextPageToken string                 `protobuf:"bytes,3,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	GeneratedAt   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=generated_at,json=generatedAt,proto3" json:"generated_at,omitempty"`
-	// When the hub last stored usage that the caller may read, whatever the
-	// window and filters. Absent when it never did or when that is not known.
+	// When the hub last stored any usage that the caller may read, whatever the
+	// window and filters. The selected usage can be older. Absent when it never did or when that is not known.
 	LastSuccessfulIngestAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_successful_ingest_at,json=lastSuccessfulIngestAt,proto3,oneof" json:"last_successful_ingest_at,omitempty"`
 	// Judged from the same records as `last_successful_ingest_at`; UNKNOWN when
 	// that is absent.
@@ -808,14 +812,18 @@ func (x *UsageAccountKey) GetAccount() string {
 //
 // An absent metric is not known; 0 was measured. Never show an absent one as 0.
 //
-// A metric is sent only when it is complete. When one response of the set lacks
-// it, it is absent, never the sum of the others. Each metric is judged on its
-// own: `total` and the counts can be known without a breakdown.
+// Token metrics are sums over the authoritative usage of the set (see
+// "Authoritative usage" above): responses, and turns of webhook-authoritative
+// feeds. A metric is sent only when it is complete. When one of these records
+// lacks it, it is absent, never the sum of the others. Each metric is judged on
+// its own: `total` and the counts can be known without a breakdown.
 //
-// A turn that failed without any tokens (for example at a limit) does not make
-// the tokens of the other records incomplete. A turn that succeeded but whose
-// usage was not measured does. Without any measured response, all token metrics
-// are absent.
+// A turn without any tokens affects the token metrics only on a
+// webhook-authoritative feed, where its usage is unknown and makes them
+// incomplete. The exception is a turn with status "error" (for example at a
+// limit): without tokens it never makes them incomplete. The counts stay in
+// every case. Without any measured authoritative usage, all token metrics are
+// absent.
 type UsageMetrics struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Input tokens that were not read from or written to a cache.
@@ -833,16 +841,19 @@ type UsageMetrics struct {
 	// All tokens, as measured. It may be known when parts of it are not, so it can
 	// differ from the sum of the fields that are here.
 	Total *int64 `protobuf:"varint,7,opt,name=total,proto3,oneof" json:"total,omitempty"`
-	// Distinct measured responses; absent when the set has none.
+	// Distinct measured responses; absent when the set has none. Tokens can be
+	// known without it, from turns of webhook-authoritative feeds.
 	ResponseCount *int64 `protobuf:"varint,8,opt,name=response_count,json=responseCount,proto3,oneof" json:"response_count,omitempty"`
-	// Distinct finished turns; absent when the set has none.
+	// Distinct `turn.finished` events; absent when the set has none.
 	TurnCount *int64 `protobuf:"varint,9,opt,name=turn_count,json=turnCount,proto3,oneof" json:"turn_count,omitempty"`
 	// The turns of `turn_count` with status "error". Present, also as 0, when
 	// `turn_count` is.
 	ErrorTurnCount *int64 `protobuf:"varint,10,opt,name=error_turn_count,json=errorTurnCount,proto3,oneof" json:"error_turn_count,omitempty"`
 	// One entry per currency, sorted by it; empty when the cost is not known.
-	// Amounts in different currencies are never added or converted. When one
-	// response has no known cost, the list is empty.
+	// Amounts in different currencies are never added or converted. It covers all
+	// authoritative usage, also of webhook-authoritative feeds: when one of these
+	// records has no known cost, the list is empty. A turn with status "error" and
+	// neither tokens nor cost does not count for this.
 	Costs         []*UsageCost `protobuf:"bytes,11,rep,name=costs,proto3" json:"costs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

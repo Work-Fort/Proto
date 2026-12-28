@@ -17,9 +17,12 @@ import (
 
 // usageRecords is what the hub of a vector ingested and who may read it.
 type usageRecords struct {
-	Callers   map[string]usageAccess `json:"callers"`
-	Responses []usageRecord          `json:"responses"`
-	Turns     []usageRecord          `json:"turns"`
+	Callers map[string]usageAccess `json:"callers"`
+	// Feeds says for each feed of a turn whose tokens and costs count:
+	// "scanner" (the responses) or "webhook" (the turns).
+	Feeds     map[string]string `json:"feeds"`
+	Responses []usageRecord     `json:"responses"`
+	Turns     []usageRecord     `json:"turns"`
 }
 
 // usageAccess is what a caller may read. All false or empty: no reports.
@@ -31,8 +34,13 @@ type usageAccess struct {
 
 // usageRecord is a model response or a finished turn.
 type usageRecord struct {
-	ID          string            `json:"id"`
-	At          time.Time         `json:"at"`
+	// Only responses.
+	ID string    `json:"id"`
+	At time.Time `json:"at"`
+	// Only turns. Source is the authenticated sender, EventID the webhook-id.
+	Feed        string            `json:"feed"`
+	Source      string            `json:"source"`
+	EventID     string            `json:"event_id"`
 	FinishedAt  time.Time         `json:"finished_at"`
 	Status      string            `json:"status"`
 	Provider    string            `json:"provider"`
@@ -96,16 +104,32 @@ func selectUsage(records []usageRecord, access usageAccess, req *allotv1.UsageRe
 }
 
 // usageMetrics sums records by the rules of UsageMetrics.
-func usageMetrics(responses, turns []usageRecord) *allotv1.UsageMetrics {
+func usageMetrics(feeds map[string]string, responses, turns []usageRecord) *allotv1.UsageMetrics {
+	// The authoritative records for tokens and for costs.
+	measured, priced := slices.Clone(responses), slices.Clone(responses)
+	for _, r := range turns {
+		if feeds[r.Feed] != "webhook" {
+			continue
+		}
+		failed := r.Status == "error" && len(r.Tokens) == 0
+		if !failed {
+			measured = append(measured, r)
+		}
+		if !failed || r.Cost != nil {
+			priced = append(priced, r)
+		}
+	}
 	m := &allotv1.UsageMetrics{}
 	set := func(name string, n int64) {
 		m.ProtoReflect().Set(m.ProtoReflect().Descriptor().Fields().ByName(protoreflect.Name(name)), protoreflect.ValueOfInt64(n))
 	}
 	if len(responses) > 0 {
 		set("response_count", int64(len(responses)))
+	}
+	if len(measured) > 0 {
 		for _, name := range []string{"input", "cached_input", "cache_write_5m", "cache_write_1h", "output", "reasoning", "total"} {
 			sum, complete := int64(0), true
-			for _, r := range responses {
+			for _, r := range measured {
 				n, ok := r.Tokens[name]
 				sum, complete = sum+n, complete && ok
 			}
@@ -113,8 +137,10 @@ func usageMetrics(responses, turns []usageRecord) *allotv1.UsageMetrics {
 				set(name, sum)
 			}
 		}
+	}
+	if len(priced) > 0 {
 		costs, complete := map[string]int64{}, true
-		for _, r := range responses {
+		for _, r := range priced {
 			if r.Cost == nil {
 				complete = false
 				break
@@ -167,14 +193,17 @@ func usageReport(t *testing.T, records *usageRecords, access usageAccess, req *a
 	responses := selectUsage(records.Responses, access, req, used, func(r usageRecord) string {
 		return canonicalProvider(r.Provider) + "\x00" + r.Account + "\x00" + r.ID
 	})
-	turns := selectUsage(records.Turns, access, req, finished, func(r usageRecord) string { return r.ID })
-	// The records have no successful turn without a measured response, which
-	// would make the tokens incomplete.
-	for _, r := range turns {
-		if r.Status != "error" && r.Status != "ok" {
-			t.Fatalf("turn %s has status %q", r.ID, r.Status)
+	for _, r := range records.Turns {
+		if a := records.Feeds[r.Feed]; a != "scanner" && a != "webhook" {
+			t.Fatalf("turn %s: feed %q has authority %q", r.EventID, r.Feed, a)
+		}
+		if r.Source == "" || r.EventID == "" || r.Status == "" {
+			t.Fatalf("turn %+v: source, event_id and status are required", r)
 		}
 	}
+	turns := selectUsage(records.Turns, access, req, finished, func(r usageRecord) string {
+		return r.Source + "\x00" + r.EventID
+	})
 	keys := map[string]*allotv1.UsageReportKey{}
 	groups := map[string]*[2][]usageRecord{}
 	for i, set := range [][]usageRecord{responses, turns} {
@@ -189,9 +218,9 @@ func usageReport(t *testing.T, records *usageRecords, access usageAccess, req *a
 	}
 	rows := map[string]*allotv1.UsageReportRow{}
 	for id, g := range groups {
-		rows[id] = &allotv1.UsageReportRow{Key: keys[id], Metrics: usageMetrics(g[0], g[1])}
+		rows[id] = &allotv1.UsageReportRow{Key: keys[id], Metrics: usageMetrics(records.Feeds, g[0], g[1])}
 	}
-	return rows, usageMetrics(responses, turns)
+	return rows, usageMetrics(records.Feeds, responses, turns)
 }
 
 func keyText(t *testing.T, k *allotv1.UsageReportKey) string {
@@ -301,6 +330,7 @@ func TestUsageReportVectors(t *testing.T) {
 	for _, id := range []string{
 		"native-paired", "limit-first", "error-with-scanner", "account-collision", "moved-board", "two-teams",
 		"missing-and-zero", "mixed-coverage", "currencies", "replay", "pages", "freshness", "invalid",
+		"webhook-only", "scanner-overlap", "unmeasured-turn", "turn-events",
 	} {
 		if !seen[id] {
 			t.Errorf("vector %s is missing", id)

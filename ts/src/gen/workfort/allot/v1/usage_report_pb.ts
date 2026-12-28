@@ -139,8 +139,11 @@ export type UsageReportResponse = Message<"workfort.allot.v1.UsageReportResponse
 
   /**
    * Everything in the window that matches the filters and that the caller may
-   * read, on all pages. It is computed from the records, not from the rows, so
-   * a metric that one row omits is also absent here. Always sent.
+   * read, on all pages. Always sent. It is computed from the records by the
+   * rules of UsageMetrics, not from the rows. A metric that is incomplete in one
+   * row is absent here. One that a row omits because it has no such records is
+   * not: a row with only responses has no `turn_count`, and one with only a
+   * failed turn without tokens has no tokens, but both can be here from others.
    *
    * @generated from field: workfort.allot.v1.UsageMetrics totals = 2;
    */
@@ -159,8 +162,8 @@ export type UsageReportResponse = Message<"workfort.allot.v1.UsageReportResponse
   generatedAt?: Timestamp | undefined;
 
   /**
-   * When the hub last stored usage that the caller may read, whatever the
-   * window and filters. Absent when it never did or when that is not known.
+   * When the hub last stored any usage that the caller may read, whatever the
+   * window and filters. The selected usage can be older. Absent when it never did or when that is not known.
    *
    * @generated from field: optional google.protobuf.Timestamp last_successful_ingest_at = 5;
    */
@@ -348,14 +351,18 @@ export const UsageAccountKeySchema: GenMessage<UsageAccountKey> = /*@__PURE__*/
  *
  * An absent metric is not known; 0 was measured. Never show an absent one as 0.
  *
- * A metric is sent only when it is complete. When one response of the set lacks
- * it, it is absent, never the sum of the others. Each metric is judged on its
- * own: `total` and the counts can be known without a breakdown.
+ * Token metrics are sums over the authoritative usage of the set (see
+ * "Authoritative usage" above): responses, and turns of webhook-authoritative
+ * feeds. A metric is sent only when it is complete. When one of these records
+ * lacks it, it is absent, never the sum of the others. Each metric is judged on
+ * its own: `total` and the counts can be known without a breakdown.
  *
- * A turn that failed without any tokens (for example at a limit) does not make
- * the tokens of the other records incomplete. A turn that succeeded but whose
- * usage was not measured does. Without any measured response, all token metrics
- * are absent.
+ * A turn without any tokens affects the token metrics only on a
+ * webhook-authoritative feed, where its usage is unknown and makes them
+ * incomplete. The exception is a turn with status "error" (for example at a
+ * limit): without tokens it never makes them incomplete. The counts stay in
+ * every case. Without any measured authoritative usage, all token metrics are
+ * absent.
  *
  * @generated from message workfort.allot.v1.UsageMetrics
  */
@@ -411,14 +418,15 @@ export type UsageMetrics = Message<"workfort.allot.v1.UsageMetrics"> & {
   total?: bigint | undefined;
 
   /**
-   * Distinct measured responses; absent when the set has none.
+   * Distinct measured responses; absent when the set has none. Tokens can be
+   * known without it, from turns of webhook-authoritative feeds.
    *
    * @generated from field: optional int64 response_count = 8;
    */
   responseCount?: bigint | undefined;
 
   /**
-   * Distinct finished turns; absent when the set has none.
+   * Distinct `turn.finished` events; absent when the set has none.
    *
    * @generated from field: optional int64 turn_count = 9;
    */
@@ -434,8 +442,10 @@ export type UsageMetrics = Message<"workfort.allot.v1.UsageMetrics"> & {
 
   /**
    * One entry per currency, sorted by it; empty when the cost is not known.
-   * Amounts in different currencies are never added or converted. When one
-   * response has no known cost, the list is empty.
+   * Amounts in different currencies are never added or converted. It covers all
+   * authoritative usage, also of webhook-authoritative feeds: when one of these
+   * records has no known cost, the list is empty. A turn with status "error" and
+   * neither tokens nor cost does not count for this.
    *
    * @generated from field: repeated workfort.allot.v1.UsageCost costs = 11;
    */
@@ -568,7 +578,8 @@ export const UsageGroupBySchema: GenEnum<UsageGroupBy> = /*@__PURE__*/
   enumDesc(file_workfort_allot_v1_usage_report, 0);
 
 /**
- * UsageFreshness says whether the usage data is up to date.
+ * UsageFreshness says whether the usage data that the caller may read is up to
+ * date as a whole. It does not say that a selected account or filter is.
  *
  * @generated from enum workfort.allot.v1.UsageFreshness
  */

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for detailed usage reports. See proto/workfort/allot/v1/usage_report.proto. `records` is what the hub ingested, in order, and what each caller may read; it is not a wire format.",
+  "description": "Contract vectors for detailed usage reports. See proto/workfort/allot/v1/usage_report.proto. `records` is what the hub ingested, in order, and what each caller may read; it is not a wire format. `feeds` names the authoritative records of each turn's feed: `scanner` (responses) or `webhook` (turns). A turn's `source` is its authenticated sender and `event_id` its `webhook-id`.",
   "vectors": [
     {
       "id": "native-paired",
@@ -17,6 +17,9 @@
           "ada (reads all usage)": {
             "all": true
           }
+        },
+        "feeds": {
+          "scanned": "scanner"
         },
         "responses": [
           {
@@ -68,7 +71,10 @@
         ],
         "turns": [
           {
-            "id": "trn_1",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_trn_1",
+            "turn_id": "trn_1",
             "finished_at": "2026-12-27T11:00:05Z",
             "status": "ok",
             "provider": "openai-chatgpt",
@@ -391,10 +397,16 @@
             "all": true
           }
         },
+        "feeds": {
+          "scanned": "scanner"
+        },
         "responses": [],
         "turns": [
           {
-            "id": "trn_2",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_trn_2",
+            "turn_id": "trn_2",
             "finished_at": "2026-12-27T09:00:00Z",
             "status": "error",
             "provider": "claude",
@@ -465,6 +477,9 @@
             "all": true
           }
         },
+        "feeds": {
+          "scanned": "scanner"
+        },
         "responses": [
           {
             "id": "msg_1",
@@ -511,7 +526,10 @@
         ],
         "turns": [
           {
-            "id": "trn_3",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_trn_3",
+            "turn_id": "trn_3",
             "finished_at": "2026-12-27T09:05:00Z",
             "status": "error",
             "provider": "claude",
@@ -595,6 +613,9 @@
             "all": true
           }
         },
+        "feeds": {
+          "scanned": "scanner"
+        },
         "responses": [
           {
             "id": "r_1",
@@ -635,7 +656,10 @@
         ],
         "turns": [
           {
-            "id": "t_1",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_t_1",
+            "turn_id": "t_1",
             "finished_at": "2026-12-27T08:02:00Z",
             "status": "ok",
             "provider": "anthropic",
@@ -1752,6 +1776,9 @@
             "all": true
           }
         },
+        "feeds": {
+          "scanned": "scanner"
+        },
         "responses": [
           {
             "id": "c_1",
@@ -1801,7 +1828,10 @@
         ],
         "turns": [
           {
-            "id": "t_7",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_t_7",
+            "turn_id": "t_7",
             "finished_at": "2026-12-27T04:01:30Z",
             "status": "ok",
             "provider": "agy",
@@ -2080,6 +2110,9 @@
             "all": true
           }
         },
+        "feeds": {
+          "scanned": "scanner"
+        },
         "responses": [
           {
             "id": "msg_1",
@@ -2168,7 +2201,10 @@
         ],
         "turns": [
           {
-            "id": "trn_3",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_trn_3",
+            "turn_id": "trn_3",
             "finished_at": "2026-12-27T09:05:00Z",
             "status": "error",
             "provider": "claude",
@@ -2182,7 +2218,10 @@
             }
           },
           {
-            "id": "trn_3",
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_trn_3",
+            "turn_id": "trn_3",
             "finished_at": "2026-12-27T09:05:00Z",
             "status": "error",
             "provider": "claude",
@@ -2611,6 +2650,1031 @@
             "response": {
               "error": "page_size must not be negative"
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "webhook-only",
+      "title": "A measured turn of a feed without a scanner adds its tokens and cost, but no response",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "No scanner covers google-api.",
+        "The cost of evt_3 is not known."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "feeds": {
+          "hooked": "webhook"
+        },
+        "responses": [
+          {
+            "id": "w_1",
+            "at": "2026-12-27T08:30:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-c",
+            "attribution": {
+              "runtime": "adjutant-acp"
+            },
+            "tokens": {
+              "input": 10,
+              "output": 5,
+              "total": 15
+            },
+            "cost": {
+              "micros": 100,
+              "currency": "USD"
+            }
+          }
+        ],
+        "turns": [
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_1",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T08:59:59Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 50,
+              "output": 30,
+              "reasoning": 10,
+              "total": 180
+            },
+            "cost": {
+              "micros": 2000,
+              "currency": "USD"
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_2",
+            "turn_id": "t_2",
+            "finished_at": "2026-12-27T09:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 200,
+              "cached_input": 0,
+              "output": 20,
+              "reasoning": 0,
+              "total": 220
+            },
+            "cost": {
+              "micros": 3000,
+              "currency": "USD"
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_3",
+            "turn_id": "t_3",
+            "finished_at": "2026-12-27T10:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-b",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 1,
+              "output": 1,
+              "total": 2
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-27T10:00:00Z",
+            "group_by": "USAGE_GROUP_BY_HOUR"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T08:00:00Z"
+                  },
+                  "metrics": {
+                    "input": "110",
+                    "output": "35",
+                    "total": "195",
+                    "response_count": "1",
+                    "turn_count": "1",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "2100",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T09:00:00Z"
+                  },
+                  "metrics": {
+                    "input": "200",
+                    "cached_input": "0",
+                    "output": "20",
+                    "reasoning": "0",
+                    "total": "220",
+                    "turn_count": "1",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "3000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "totals": {
+                "input": "310",
+                "output": "55",
+                "total": "415",
+                "response_count": "1",
+                "turn_count": "2",
+                "error_turn_count": "0",
+                "costs": [
+                  {
+                    "micros": "5100",
+                    "currency": "USD"
+                  }
+                ]
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The tokens of a turn are in the hour of its finished_at.",
+              "The hour with only a turn has tokens and no response_count."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-27T10:00:00Z",
+            "group_by": "USAGE_GROUP_BY_PROVIDER"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "provider": "claude"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "5",
+                    "total": "15",
+                    "response_count": "1",
+                    "costs": [
+                      {
+                        "micros": "100",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "provider": "google-api"
+                  },
+                  "metrics": {
+                    "input": "300",
+                    "cached_input": "50",
+                    "output": "50",
+                    "reasoning": "10",
+                    "total": "400",
+                    "turn_count": "2",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "5000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "totals": {
+                "input": "310",
+                "output": "55",
+                "total": "415",
+                "response_count": "1",
+                "turn_count": "2",
+                "error_turn_count": "0",
+                "costs": [
+                  {
+                    "micros": "5100",
+                    "currency": "USD"
+                  }
+                ]
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "turn_count and response_count are each omitted by one row and are both in the totals.",
+              "costs covers the turns and the response."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_MODEL"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "model": "model-a"
+                  },
+                  "metrics": {
+                    "input": "300",
+                    "cached_input": "50",
+                    "output": "50",
+                    "reasoning": "10",
+                    "total": "400",
+                    "turn_count": "2",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "5000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "model": "model-b"
+                  },
+                  "metrics": {
+                    "input": "1",
+                    "output": "1",
+                    "total": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "model": "model-c"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "5",
+                    "total": "15",
+                    "response_count": "1",
+                    "costs": [
+                      {
+                        "micros": "100",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "totals": {
+                "input": "311",
+                "output": "56",
+                "total": "417",
+                "response_count": "1",
+                "turn_count": "3",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The totals have no costs, because the cost of one turn is not known."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "scanner-overlap",
+      "title": "Where a scanner is authoritative, a turn adds only counts, with or without tokens",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "The native turn has the tokens and cost of its two responses.",
+        "The ACP turn succeeded and has no tokens, as always on that runtime."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "feeds": {
+          "scanned": "scanner"
+        },
+        "responses": [
+          {
+            "id": "rsp_1",
+            "at": "2026-12-27T10:58:00Z",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "turn_id": "t_native",
+            "tokens": {
+              "input": 600,
+              "cached_input": 800,
+              "output": 100,
+              "total": 1500
+            },
+            "cost": {
+              "micros": 1000,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "rsp_2",
+            "at": "2026-12-27T10:59:30Z",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "turn_id": "t_native",
+            "tokens": {
+              "input": 300,
+              "cached_input": 1000,
+              "output": 250,
+              "total": 1550
+            },
+            "cost": {
+              "micros": 2000,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "msg_1",
+            "at": "2026-12-27T09:10:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-c",
+            "attribution": {
+              "runtime": "adjutant-acp"
+            },
+            "tokens": {
+              "input": 100,
+              "cached_input": 400,
+              "cache_write_5m": 20,
+              "cache_write_1h": 0,
+              "output": 80,
+              "total": 600
+            },
+            "cost": {
+              "micros": 500,
+              "currency": "USD"
+            }
+          }
+        ],
+        "turns": [
+          {
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_native",
+            "turn_id": "t_native",
+            "finished_at": "2026-12-27T11:00:05Z",
+            "status": "ok",
+            "provider": "openai-chatgpt",
+            "account": "chatgpt-sub-a",
+            "model": "example-model",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 900,
+              "cached_input": 1800,
+              "output": 350,
+              "total": 3050
+            },
+            "cost": {
+              "micros": 3000,
+              "currency": "USD"
+            }
+          },
+          {
+            "feed": "scanned",
+            "source": "adjutant-a",
+            "event_id": "evt_acp",
+            "finished_at": "2026-12-27T09:11:00Z",
+            "status": "ok",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-c",
+            "attribution": {
+              "runtime": "adjutant-acp"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_RUNTIME"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "runtime": "adjutant-acp"
+                  },
+                  "metrics": {
+                    "input": "100",
+                    "cached_input": "400",
+                    "cache_write_5m": "20",
+                    "cache_write_1h": "0",
+                    "output": "80",
+                    "total": "600",
+                    "response_count": "1",
+                    "turn_count": "1",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "500",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "runtime": "adjutant-native"
+                  },
+                  "metrics": {
+                    "input": "900",
+                    "cached_input": "1800",
+                    "output": "350",
+                    "total": "3050",
+                    "response_count": "2",
+                    "turn_count": "1",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "3000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "totals": {
+                "input": "1000",
+                "cached_input": "2200",
+                "output": "430",
+                "total": "3650",
+                "response_count": "3",
+                "turn_count": "2",
+                "error_turn_count": "0",
+                "costs": [
+                  {
+                    "micros": "3500",
+                    "currency": "USD"
+                  }
+                ]
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The native total is 3,050, not 6,100, and its cost is 3,000 micros, not 6,000.",
+              "The ACP turn does not remove any token metric or cost."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T11:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_HOUR"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "hour_start": "2026-12-27T11:00:00Z"
+                  },
+                  "metrics": {
+                    "turn_count": "1",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "turn_count": "1",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The tokens in the turn are not used, even when none of its responses are in the window."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unmeasured-turn",
+      "title": "A successful turn without tokens makes the tokens unknown where turns are authoritative, a failed one does not",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "No scanner covers google-api."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "feeds": {
+          "hooked": "webhook"
+        },
+        "responses": [
+          {
+            "id": "u_1",
+            "at": "2026-12-27T07:00:00Z",
+            "provider": "claude",
+            "account": "claude-sub-a",
+            "model": "model-c",
+            "attribution": {
+              "runtime": "adjutant-acp"
+            },
+            "tokens": {
+              "input": 10,
+              "output": 5,
+              "total": 15
+            },
+            "cost": {
+              "micros": 100,
+              "currency": "USD"
+            }
+          }
+        ],
+        "turns": [
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_1",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T07:01:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 100,
+              "output": 30,
+              "total": 130
+            },
+            "cost": {
+              "micros": 2000,
+              "currency": "USD"
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_2",
+            "finished_at": "2026-12-27T07:02:00Z",
+            "status": "error",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-limited",
+            "attribution": {
+              "runtime": "adjutant-native"
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_3",
+            "turn_id": "t_3",
+            "finished_at": "2026-12-27T08:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-b",
+            "attribution": {
+              "runtime": "adjutant-native"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-27T08:00:00Z",
+            "group_by": "USAGE_GROUP_BY_MODEL"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "model": "model-a"
+                  },
+                  "metrics": {
+                    "input": "100",
+                    "output": "30",
+                    "total": "130",
+                    "turn_count": "1",
+                    "error_turn_count": "0",
+                    "costs": [
+                      {
+                        "micros": "2000",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "model": "model-c"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "5",
+                    "total": "15",
+                    "response_count": "1",
+                    "costs": [
+                      {
+                        "micros": "100",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "model": "model-limited"
+                  },
+                  "metrics": {
+                    "turn_count": "1",
+                    "error_turn_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "110",
+                "output": "35",
+                "total": "145",
+                "response_count": "1",
+                "turn_count": "2",
+                "error_turn_count": "1",
+                "costs": [
+                  {
+                    "micros": "2100",
+                    "currency": "USD"
+                  }
+                ]
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "The row of the failed turn has no tokens, and the totals keep those of the others."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_PROVIDER"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "provider": "claude"
+                  },
+                  "metrics": {
+                    "input": "10",
+                    "output": "5",
+                    "total": "15",
+                    "response_count": "1",
+                    "costs": [
+                      {
+                        "micros": "100",
+                        "currency": "USD"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": {
+                    "provider": "google-api"
+                  },
+                  "metrics": {
+                    "turn_count": "3",
+                    "error_turn_count": "1"
+                  }
+                }
+              ],
+              "totals": {
+                "response_count": "1",
+                "turn_count": "3",
+                "error_turn_count": "1"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "total is absent, not 130 or 145: the usage of evt_3 is not known.",
+              "The counts stay."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "turn-events",
+      "title": "Turns are told apart by source and event ID, not by turn_id",
+      "services": [
+        "allot"
+      ],
+      "given": [
+        "adjutant-a sent evt_1 again, since it did not get the answer.",
+        "adjutant-b has an event with the same ID."
+      ],
+      "records": {
+        "callers": {
+          "ada (reads all usage)": {
+            "all": true
+          }
+        },
+        "feeds": {
+          "hooked": "webhook"
+        },
+        "responses": [],
+        "turns": [
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_1",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T06:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_1",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T06:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_2",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T06:01:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_3",
+            "finished_at": "2026-12-27T06:02:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-a",
+            "event_id": "evt_4",
+            "finished_at": "2026-12-27T06:03:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          },
+          {
+            "feed": "hooked",
+            "source": "adjutant-b",
+            "event_id": "evt_1",
+            "turn_id": "t_1",
+            "finished_at": "2026-12-27T06:00:00Z",
+            "status": "ok",
+            "provider": "google-api",
+            "account": "google-a",
+            "model": "model-a",
+            "attribution": {
+              "runtime": "adjutant-native"
+            },
+            "tokens": {
+              "input": 8,
+              "output": 2,
+              "total": 10
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "ada (reads all usage)",
+          "route": "GET /v1/reports/usage",
+          "request_type": "workfort.allot.v1.UsageReportRequest",
+          "request": {
+            "start": "2026-12-27T00:00:00Z",
+            "end": "2026-12-28T00:00:00Z",
+            "group_by": "USAGE_GROUP_BY_ACCOUNT"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.allot.v1.UsageReportResponse",
+            "response": {
+              "rows": [
+                {
+                  "key": {
+                    "account": {
+                      "provider": "google-api",
+                      "account": "google-a"
+                    }
+                  },
+                  "metrics": {
+                    "input": "40",
+                    "output": "10",
+                    "total": "50",
+                    "turn_count": "5",
+                    "error_turn_count": "0"
+                  }
+                }
+              ],
+              "totals": {
+                "input": "40",
+                "output": "10",
+                "total": "50",
+                "turn_count": "5",
+                "error_turn_count": "0"
+              },
+              "generated_at": "2026-12-27T12:00:00Z",
+              "last_successful_ingest_at": "2026-12-27T11:59:30Z",
+              "freshness": "USAGE_FRESHNESS_FRESH"
+            },
+            "effects": [
+              "evt_1 of adjutant-a counts once.",
+              "evt_2 has the same turn_id and counts too.",
+              "evt_3 and evt_4 have no turn_id and both count.",
+              "evt_1 of adjutant-b is another event."
+            ]
           }
         }
       ]
