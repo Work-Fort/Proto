@@ -71,6 +71,9 @@ pub struct A2uiResponded {
 //                                     -> ChatIdentityActivation
 //    POST   /api/v1/admin/identities/{username}/reactivate
 //                                     -> ChatIdentityActivation
+//    POST   /api/v1/admin/external-identities/deactivate
+//                                     DeactivateExternalIdentityRequest
+//                                     -> ChatIdentityActivation
 //    DELETE /api/v1/admin/identities/{username}/sessions  no bodies
 //    GET    /api/v1/admin/roles       -> ListChatRolesResponse
 //    GET    /api/v1/admin/settings    -> GetServerSettingsResponse (socket.proto)
@@ -153,6 +156,22 @@ pub struct ChatIdentityActivation {
     /// RFC 3339 text, UTC. Empty when active.
     #[prost(string, tag="3")]
     pub deactivated_at: ::prost::alloc::string::String,
+}
+/// DeactivateExternalIdentityRequest is the body of POST
+/// /api/v1/admin/external-identities/deactivate. It names an identity by its
+/// OIDC issuer and subject, never by username. Both fields are required and
+/// matched exactly: no trimming, case folding or Unicode normalization.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeactivateExternalIdentityRequest {
+    /// URL of a configured additional OIDC issuer, exactly as configured,
+    /// including any trailing slash. The primary issuer and unknown issuers are
+    /// refused.
+    #[prost(string, tag="1")]
+    pub issuer: ::prost::alloc::string::String,
+    /// The immutable subject (`sub`) that issuer gave the identity. Opaque: don't
+    /// parse it, and don't fall back to a username when it is unknown.
+    #[prost(string, tag="2")]
+    pub subject: ::prost::alloc::string::String,
 }
 /// ChatRole is a role and what it allows.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

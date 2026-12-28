@@ -23,6 +23,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //                                    -> ChatIdentityActivation
 //   POST   /api/v1/admin/identities/{username}/reactivate
 //                                    -> ChatIdentityActivation
+//   POST   /api/v1/admin/external-identities/deactivate
+//                                    DeactivateExternalIdentityRequest
+//                                    -> ChatIdentityActivation
 //   DELETE /api/v1/admin/identities/{username}/sessions  no bodies
 //   GET    /api/v1/admin/roles       -> ListChatRolesResponse
 //   GET    /api/v1/admin/settings    -> GetServerSettingsResponse (socket.proto)
@@ -87,6 +90,20 @@ message ChatIdentityActivation {
   bool deactivated = 2;
   // RFC 3339 text, UTC. Empty when active.
   string deactivated_at = 3;
+}
+
+// DeactivateExternalIdentityRequest is the body of POST
+// /api/v1/admin/external-identities/deactivate. It names an identity by its
+// OIDC issuer and subject, never by username. Both fields are required and
+// matched exactly: no trimming, case folding or Unicode normalization.
+message DeactivateExternalIdentityRequest {
+  // URL of a configured additional OIDC issuer, exactly as configured,
+  // including any trailing slash. The primary issuer and unknown issuers are
+  // refused.
+  string issuer = 1;
+  // The immutable subject (`sub`) that issuer gave the identity. Opaque: don't
+  // parse it, and don't fall back to a username when it is unknown.
+  string subject = 2;
 }
 
 // ChatRole is a role and what it allows.
