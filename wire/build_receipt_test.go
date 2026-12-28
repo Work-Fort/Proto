@@ -33,6 +33,7 @@ func (o *orUnavailable[T]) UnmarshalJSON(b []byte) error {
 
 type buildDispatch struct {
 	RepoID           string  `json:"repo_id"`
+	NexusAuthority   string  `json:"nexus_authority"`
 	BuildJobID       string  `json:"build_job_id"`
 	Attempts         []int32 `json:"attempts"`
 	OutputKey        string  `json:"output_key"`
@@ -58,6 +59,7 @@ type buildReceiptCall struct {
 	PageToken                string                  `json:"page_token"`
 	Request                  json.RawMessage         `json:"request"`
 	Now                      string                  `json:"now"`
+	NexusAuthorities         map[string]string       `json:"nexus_authorities"`
 	NexusJob                 orUnavailable[string]   `json:"nexus_job"`
 	FactoryImages            orUnavailable[[]string] `json:"factory_images"`
 	DeletedImageRepositories []string                `json:"deleted_image_repositories"`
@@ -88,10 +90,11 @@ type buildReceiptVectors struct {
 		Body   json.RawMessage `json:"body"`
 	} `json:"errors"`
 	World struct {
-		Repositories map[string]string          `json:"repositories"`
-		Dispatches   []buildDispatch            `json:"dispatches"`
-		Jobs         map[string]json.RawMessage `json:"jobs"`
-		Images       map[string]json.RawMessage `json:"images"`
+		Repositories     map[string]string          `json:"repositories"`
+		NexusAuthorities map[string]string          `json:"nexus_authorities"`
+		Dispatches       []buildDispatch            `json:"dispatches"`
+		Jobs             map[string]json.RawMessage `json:"jobs"`
+		Images           map[string]json.RawMessage `json:"images"`
 	} `json:"world"`
 	Sequences  []buildReceiptSequence `json:"sequences"`
 	SameAnswer [][2]string            `json:"same_answer"`
@@ -238,16 +241,19 @@ type receiptModel struct {
 	jobs       map[string]*nexusv1.Job
 	images     map[string]*factoryv1.ImageManifest
 	names      map[string]string
+	nexuses    map[string]string
 	receipts   []*combinev1.BuildReceipt
 	replays    map[string]receiptReplay
 	pages      map[string]receiptPosition
 }
 
-// mayRead says what Factory answers about the caller's own registry:read.
-func (c buildReceiptCall) mayRead(namespaceID, imageRepoID string) bool {
+// mayRead says what the Factory with that ID answers about the caller's own
+// registry:read. The other IDs are only unique within it.
+func (c buildReceiptCall) mayRead(factoryID, namespaceID, imageRepoID string) bool {
 	grants := c.FactoryGrants.value
-	return slices.Contains(grants, "namespace:"+namespaceID) ||
-		slices.Contains(grants, "repository:"+imageRepoID) && !slices.Contains(c.DeletedImageRepositories, imageRepoID)
+	repository := factoryID + "/" + imageRepoID
+	return slices.Contains(grants, "namespace:"+factoryID+"/"+namespaceID) ||
+		slices.Contains(grants, "repository:"+repository) && !slices.Contains(c.DeletedImageRepositories, repository)
 }
 
 // evidence checks the job and the image against the dispatch record.
@@ -264,6 +270,15 @@ func (m *receiptModel) evidence(c buildReceiptCall, d buildDispatch, attempt int
 	if !slices.Contains(d.Attempts, attempt) {
 		return refuse(combinev1.BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH)
 	}
+	// Only the Nexus of the record is asked, never another one that is configured.
+	nexuses := m.nexuses
+	if c.NexusAuthorities != nil {
+		nexuses = c.NexusAuthorities
+	}
+	proven, configured := nexuses[d.NexusAuthority]
+	if d.NexusAuthority == "" || !configured {
+		return missing("nexus_authority")
+	}
 	if c.NexusJob.unavailable {
 		return refuse(combinev1.BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE)
 	}
@@ -271,8 +286,12 @@ func (m *receiptModel) evidence(c buildReceiptCall, d buildDispatch, attempt int
 	sink := job.GetSinkReceipt()
 	image := sink.GetOciImage()
 	switch {
-	case job == nil || job.Id != d.BuildJobID:
+	case proven != d.NexusAuthority:
+		return mismatch("nexus_authority")
+	case job == nil:
 		return missing("job")
+	case job.Id != d.BuildJobID:
+		return mismatch("job.id")
 	case job.Attempt != attempt:
 		return refuse(combinev1.BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH)
 	case job.State != "done":
@@ -344,7 +363,7 @@ func (m *receiptModel) answer(t *testing.T, c buildReceiptCall, newID, nextToken
 		return refuse(combinev1.BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND, "")
 	}
 	visible := slices.DeleteFunc(slices.Clone(m.receipts), func(r *combinev1.BuildReceipt) bool {
-		return r.RepoId != repoID || !c.mayRead(r.NamespaceId, r.ImageRepoId)
+		return r.RepoId != repoID || !c.mayRead(r.FactoryId, r.NamespaceId, r.ImageRepoId)
 	})
 	switch c.Route {
 	case "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}":
@@ -410,7 +429,7 @@ func (m *receiptModel) answer(t *testing.T, c buildReceiptCall, newID, nextToken
 	at := slices.IndexFunc(m.dispatches, func(d buildDispatch) bool {
 		return d.RepoID == repoID && d.BuildJobID == req.BuildJobId && d.OutputKey == req.OutputKey
 	})
-	if at < 0 || !c.mayRead(m.dispatches[at].NamespaceID, m.dispatches[at].ImageRepoID) {
+	if at < 0 || !c.mayRead(m.dispatches[at].FactoryID, m.dispatches[at].NamespaceID, m.dispatches[at].ImageRepoID) {
 		return refuse(combinev1.BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND, "")
 	}
 	d := m.dispatches[at]
@@ -462,10 +481,18 @@ func TestBuildReceiptSequences(t *testing.T) {
 	for key, raw := range v.World.Images {
 		images[key] = decodeStrict(t, "workfort.factory.v1.ImageManifest", raw).(*factoryv1.ImageManifest)
 	}
+	records := map[[3]string]bool{}
+	for _, d := range v.World.Dispatches {
+		key := [3]string{d.RepoID, d.BuildJobID, d.OutputKey}
+		if records[key] {
+			t.Errorf("two dispatch records for %v", key)
+		}
+		records[key] = true
+	}
 	for _, seq := range v.Sequences {
 		t.Run(seq.ID, func(t *testing.T) {
 			m := &receiptModel{
-				dispatches: v.World.Dispatches, jobs: jobs, images: images, names: v.World.Repositories,
+				dispatches: v.World.Dispatches, jobs: jobs, images: images, names: v.World.Repositories, nexuses: v.World.NexusAuthorities,
 				replays: map[string]receiptReplay{}, pages: map[string]receiptPosition{},
 			}
 			for i, c := range seq.Calls {

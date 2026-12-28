@@ -229,8 +229,8 @@ export type BuildReceiptError = Message<"workfort.combine.v1.BuildReceiptError">
   /**
    * With INVALID_ARGUMENT: the request field or query parameter, such as
    * "attempt". With EVIDENCE_MISSING and EVIDENCE_MISMATCH: the part of the
-   * evidence, such as "resolved_source_commit" or "sink_receipt.oci_image"; an
-   * open string, and never its value.
+   * evidence, such as "nexus_authority", "job.id", "resolved_source_commit" or
+   * "sink_receipt.oci_image"; an open string, and never its value.
    *
    * @generated from field: string field = 3;
    */
@@ -333,15 +333,16 @@ export enum BuildReceiptErrorCode {
   BUILD_NOT_DONE = 10,
 
   /**
-   * 422: Nexus doesn't have the job, or a part of the evidence; `field` names it.
+   * 422: Nexus doesn't have the job or a part of the evidence, or the Nexus that
+   * the build was given to is no longer configured; `field` names it.
    *
    * @generated from enum value: BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING = 11;
    */
   EVIDENCE_MISSING = 11,
 
   /**
-   * 422: a part of the evidence is malformed, or differs from the dispatch record
-   * or from another part; `field` names it.
+   * 422: a part of the evidence is malformed, differs from the dispatch record or
+   * from another part, or is from another Nexus or job; `field` names it.
    *
    * @generated from enum value: BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH = 12;
    */

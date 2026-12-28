@@ -54,10 +54,11 @@ const (
 	// 409: the job's state isn't "done". Trying again only helps while it still
 	// runs or waits.
 	BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE BuildReceiptErrorCode = 10
-	// 422: Nexus doesn't have the job, or a part of the evidence; `field` names it.
+	// 422: Nexus doesn't have the job or a part of the evidence, or the Nexus that
+	// the build was given to is no longer configured; `field` names it.
 	BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING BuildReceiptErrorCode = 11
-	// 422: a part of the evidence is malformed, or differs from the dispatch record
-	// or from another part; `field` names it.
+	// 422: a part of the evidence is malformed, differs from the dispatch record or
+	// from another part, or is from another Nexus or job; `field` names it.
 	BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH BuildReceiptErrorCode = 12
 	// 422: Factory doesn't have this digest in that image repository, or no longer.
 	BuildReceiptErrorCode_BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND BuildReceiptErrorCode = 13
@@ -456,8 +457,8 @@ type BuildReceiptError struct {
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	// With INVALID_ARGUMENT: the request field or query parameter, such as
 	// "attempt". With EVIDENCE_MISSING and EVIDENCE_MISMATCH: the part of the
-	// evidence, such as "resolved_source_commit" or "sink_receipt.oci_image"; an
-	// open string, and never its value.
+	// evidence, such as "nexus_authority", "job.id", "resolved_source_commit" or
+	// "sink_receipt.oci_image"; an open string, and never its value.
 	Field         string `protobuf:"bytes,3,opt,name=field,proto3" json:"field,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

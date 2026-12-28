@@ -15,10 +15,18 @@ interface Call {
   combine_grants: string[];
   factory_grants: string[] | "unavailable";
   deleted_image_repositories?: string[];
+  nexus_authorities?: Record<string, string>;
+  nexus_job?: string;
   request?: JsonValue;
   status: number;
   type: string;
   body: JsonValue;
+}
+
+interface World {
+  nexus_authorities: Record<string, string>;
+  dispatches: { repo_id: string; nexus_authority: string; build_job_id: string; output_key: string }[];
+  jobs: Record<string, { id: string }>;
 }
 
 interface Sequence {
@@ -26,12 +34,13 @@ interface Sequence {
   calls: Call[];
 }
 
-const { messages, requests, errors, sequences, same_answer } = JSON.parse(
+const { messages, requests, errors, world, sequences, same_answer } = JSON.parse(
   readFileSync(new URL("../../contract-tests/build_receipts.json", import.meta.url), "utf8"),
 ) as {
   messages: Vector[];
   requests: Vector[];
   errors: { status: number; body: JsonValue }[];
+  world: World;
   sequences: Sequence[];
   same_answer: [string, string][];
 };
@@ -72,10 +81,12 @@ describe("build receipt vectors", () => {
       for (const r of receipts(call)) {
         expect(call.combine_grants).toContain(`repo:read:${r.repoId}`);
         if (call.request) expect(call.combine_grants).toContain(`build_receipt:verify:${r.repoId}`);
-        const deleted = call.deleted_image_repositories?.includes(r.imageRepoId);
+        // The other IDs are only unique within one Factory.
+        const repository = `${r.factoryId}/${r.imageRepoId}`;
+        const deleted = call.deleted_image_repositories?.includes(repository);
         expect(
-          call.factory_grants.includes(`namespace:${r.namespaceId}`) ||
-            (!deleted && call.factory_grants.includes(`repository:${r.imageRepoId}`)),
+          call.factory_grants.includes(`namespace:${r.factoryId}/${r.namespaceId}`) ||
+            (!deleted && call.factory_grants.includes(`repository:${repository}`)),
         ).toBe(true);
       }
     }
@@ -87,6 +98,22 @@ describe("build receipt vectors", () => {
       const output = JSON.stringify([r.repoId, r.buildJobId, r.attempt, r.outputKey]);
       expect(r).toEqual(seen.get(output) ?? r);
       seen.set(output, r);
+    }
+  });
+
+  it.each(sequences)("sequence $id has new receipts only from the Nexus and job of the dispatch", ({ calls }) => {
+    const seen = new Set<string>();
+    for (const call of calls) {
+      for (const r of receipts(call)) {
+        if (seen.has(r.receiptId)) continue;
+        seen.add(r.receiptId);
+        const record = world.dispatches.find(
+          (d) => d.repo_id === r.repoId && d.build_job_id === r.buildJobId && d.output_key === r.outputKey,
+        )!;
+        const configured = call.nexus_authorities ?? world.nexus_authorities;
+        expect(configured[record.nexus_authority]).toBe(record.nexus_authority);
+        expect(world.jobs[call.nexus_job!].id).toBe(r.buildJobId);
+      }
     }
   });
 

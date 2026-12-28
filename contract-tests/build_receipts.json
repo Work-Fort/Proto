@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Combine's verified build receipts. See proto/workfort/combine/v1/build_receipt.proto. `messages` are answers. `requests` are bodies of verify; `field` is the field that a 400 names. `errors` has each BuildReceiptErrorCode with its HTTP status. `world` is what the sequences are about: `repositories` maps the name of each repository to its repo_id, `dispatches` are Combine's own records (not a wire format; `attempts` are the ones a record authorizes), `jobs` are workfort.nexus.v1.Job and `images` are workfort.factory.v1.ImageManifest. `sequences` are calls in order, on a Combine without any receipt. Each call has the state at that moment: `caller` (empty: none), its `combine_grants` (<permission>:<repo_id>), its registry:read grants in Factory as `factory_grants` (\"unavailable\": they can't be checked), `nexus_job` (key of the answer of GET /v1/jobs/{build_job_id}; missing: 404), `factory_images` (what Factory has; empty or missing: nothing), `deleted_image_repositories`, and `repositories` if the names have changed. `now` becomes verified_at of a new receipt, and a `page_token` is the `next_page_token` of an earlier call. `same_answer` are pairs of sequences whose last answers must be equal, so that a caller can't tell hidden from missing.",
+  "description": "Contract vectors for Combine's verified build receipts. See proto/workfort/combine/v1/build_receipt.proto. `messages` are answers. `requests` are bodies of verify; `field` is the field that a 400 names. `errors` has each BuildReceiptErrorCode with its HTTP status. `world` is what the sequences are about: `repositories` maps the name of each repository to its repo_id, `dispatches` are Combine's own records (not a wire format; `nexus_authority` is the Nexus the build was given to, `attempts` are the ones a record authorizes), `nexus_authorities` are the trusted ones in Combine's configuration, each with the identity that the Nexus found there proves, `jobs` are workfort.nexus.v1.Job and `images` are workfort.factory.v1.ImageManifest. `sequences` are calls in order, on a Combine without any receipt. Each call has the state at that moment: `caller` (empty: none), its `combine_grants` (<permission>:<repo_id>), its registry:read grants in each Factory as `factory_grants` (namespace:<factory_id>/<namespace_id> or repository:<factory_id>/<image_repo_id>; \"unavailable\": they can't be checked), `nexus_job` (key of the answer of GET /v1/jobs/{build_job_id}, whichever Nexus is asked; missing: 404), `factory_images` (what the Factory of the dispatch record has; empty or missing: nothing), `deleted_image_repositories` (<factory_id>/<image_repo_id>), and `repositories` or `nexus_authorities` if those have changed. `now` becomes verified_at of a new receipt, and a `page_token` is the `next_page_token` of an earlier call. `same_answer` are pairs of sequences whose last answers must be equal, so that a caller can't tell hidden from missing.",
   "messages": [
     {
       "id": "receipt",
@@ -311,9 +311,13 @@
       "team/app": "42",
       "team/site": "43"
     },
+    "nexus_authorities": {
+      "nx_01": "nx_01"
+    },
     "dispatches": [
       {
         "repo_id": "42",
+        "nexus_authority": "nx_01",
         "build_job_id": "job_51",
         "attempts": [
           1,
@@ -330,6 +334,23 @@
       },
       {
         "repo_id": "42",
+        "nexus_authority": "nx_01",
+        "build_job_id": "job_80",
+        "attempts": [
+          1
+        ],
+        "output_key": "image",
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "workflow_ref": ".combine/workflows/image.yaml",
+        "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+        "builder_identity": "service:builder",
+        "factory_id": "fac_02",
+        "namespace_id": "ns_7",
+        "image_repo_id": "imgrepo_12"
+      },
+      {
+        "repo_id": "42",
+        "nexus_authority": "nx_01",
         "build_job_id": "job_60",
         "attempts": [
           1
@@ -345,6 +366,7 @@
       },
       {
         "repo_id": "42",
+        "nexus_authority": "nx_01",
         "build_job_id": "job_61",
         "attempts": [
           1
@@ -360,6 +382,7 @@
       },
       {
         "repo_id": "43",
+        "nexus_authority": "nx_01",
         "build_job_id": "job_70",
         "attempts": [
           1
@@ -852,6 +875,46 @@
             "manifest_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
           }
         }
+      },
+      "job-80": {
+        "id": "job_80",
+        "owner": "flow",
+        "attempt": 1,
+        "state": "done",
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567",
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_job_80",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "oci_image": {
+            "registry_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "other-id": {
+        "id": "job_99",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567",
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_job_51",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "oci_image": {
+            "registry_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
       }
     },
     "images": {
@@ -998,8 +1061,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1040,8 +1103,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -1072,8 +1135,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -1108,8 +1171,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -1131,8 +1194,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1180,8 +1243,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1229,8 +1292,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1272,8 +1335,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1314,8 +1377,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -1373,8 +1436,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1422,8 +1485,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1465,8 +1528,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1508,8 +1571,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1548,8 +1611,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -1590,8 +1653,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1633,8 +1696,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1676,8 +1739,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1718,8 +1781,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -1760,8 +1823,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1803,8 +1866,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1846,8 +1909,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1895,8 +1958,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1938,8 +2001,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1968,8 +2031,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -1997,8 +2060,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2039,8 +2102,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2082,8 +2145,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2112,8 +2175,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -2144,8 +2207,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2186,8 +2249,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2229,8 +2292,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2258,8 +2321,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -2297,8 +2360,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2326,8 +2389,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2348,8 +2411,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2377,8 +2440,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2399,8 +2462,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2428,8 +2491,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2450,8 +2513,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2479,8 +2542,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2501,8 +2564,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2530,8 +2593,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2552,8 +2615,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2581,8 +2644,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2603,8 +2666,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2632,8 +2695,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2654,8 +2717,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2683,14 +2746,386 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
           "status": 200,
           "type": "workfort.combine.v1.ListBuildReceiptsResponse",
           "body": {}
+        }
+      ]
+    },
+    {
+      "id": "other-job-id",
+      "title": "Nexus answers with another job",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "other-id",
+          "factory_images": [
+            "good"
+          ],
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            "message": "The evidence doesn't match the build.",
+            "field": "job.id"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        }
+      ]
+    },
+    {
+      "id": "nexus-not-configured",
+      "title": "The Nexus of the dispatch record was replaced; the new one has a job with the same ID and complete evidence",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            "message": "The build has no complete evidence.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        }
+      ]
+    },
+    {
+      "id": "nexus-none-configured",
+      "title": "No Nexus is configured any more",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {},
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            "message": "The build has no complete evidence.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        }
+      ]
+    },
+    {
+      "id": "nexus-other-identity",
+      "title": "Another Nexus answers in the place of the one of the dispatch record",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_01": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            "message": "The evidence doesn't match the build.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        }
+      ]
+    },
+    {
+      "id": "nexus-back-again",
+      "title": "Neither refusal leaves a receipt or uses up the key; a second Nexus beside the right one changes nothing",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            "message": "The build has no complete evidence.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_01": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            "message": "The evidence doesn't match the build.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02",
+            "nx_01": "nx_01"
+          },
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus-hidden-without-factory-read",
+      "title": "Nothing about the Nexus is said to a caller without access",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
         }
       ]
     },
@@ -2705,8 +3140,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2735,8 +3170,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2757,8 +3192,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2787,8 +3222,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2809,8 +3244,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2839,8 +3274,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2861,8 +3296,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2891,8 +3326,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2913,8 +3348,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2943,8 +3378,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -2965,8 +3400,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -2995,8 +3430,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3017,8 +3452,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3047,8 +3482,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3069,8 +3504,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3099,8 +3534,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3121,8 +3556,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3151,8 +3586,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3173,8 +3608,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3203,8 +3638,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3225,8 +3660,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3255,8 +3690,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3277,8 +3712,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3307,8 +3742,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3329,8 +3764,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3359,8 +3794,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3381,8 +3816,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3411,8 +3846,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3433,8 +3868,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3460,8 +3895,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3482,8 +3917,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3511,8 +3946,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3533,8 +3968,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3563,8 +3998,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3585,8 +4020,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3615,8 +4050,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3637,8 +4072,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3667,8 +4102,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3689,8 +4124,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3717,8 +4152,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3739,8 +4174,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3768,8 +4203,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3790,8 +4225,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3817,8 +4252,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -3839,8 +4274,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3869,8 +4304,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3947,8 +4382,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -3983,8 +4418,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/none",
@@ -4038,8 +4473,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -4063,8 +4498,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/none",
@@ -4107,8 +4542,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -4131,8 +4566,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/none",
@@ -4155,8 +4590,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4277,8 +4712,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -4293,8 +4728,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4342,8 +4777,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "repository:imgrepo_13",
-            "namespace:ns_8"
+            "repository:fac_01/imgrepo_13",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4378,8 +4813,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4454,8 +4889,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4491,8 +4926,8 @@
             "build_receipt:verify:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4527,8 +4962,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4597,8 +5032,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4646,8 +5081,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4688,8 +5123,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4789,8 +5224,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4865,8 +5300,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4930,8 +5365,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -4972,8 +5407,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -4998,8 +5433,8 @@
             "build_receipt:verify:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/site",
@@ -5040,8 +5475,8 @@
             "repo:read:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/site",
@@ -5073,8 +5508,8 @@
             "repo:read:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5089,8 +5524,8 @@
             "repo:read:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -5115,8 +5550,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5180,8 +5615,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5245,8 +5680,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5330,8 +5765,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5373,8 +5808,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5416,8 +5851,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5458,8 +5893,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5512,8 +5947,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5556,8 +5991,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5599,8 +6034,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5642,8 +6077,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5684,8 +6119,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5737,8 +6172,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5780,8 +6215,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5823,8 +6258,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5866,8 +6301,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -5908,7 +6343,7 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "repository:imgrepo_12"
+            "repository:fac_01/imgrepo_12"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -5961,8 +6396,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6004,8 +6439,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6047,8 +6482,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6089,8 +6524,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_8",
-            "repository:imgrepo_12"
+            "namespace:fac_01/ns_8",
+            "repository:fac_01/imgrepo_12"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6126,8 +6561,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_8",
-            "repository:imgrepo_12"
+            "namespace:fac_01/ns_8",
+            "repository:fac_01/imgrepo_12"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6170,8 +6605,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6213,8 +6648,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6256,8 +6691,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6298,8 +6733,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6335,7 +6770,7 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "repository:imgrepo_12"
+            "repository:fac_01/imgrepo_12"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6392,8 +6827,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6435,8 +6870,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6478,8 +6913,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6520,8 +6955,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6555,8 +6990,8 @@
           "caller": "user:u-1",
           "combine_grants": [],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6582,8 +7017,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6625,8 +7060,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6668,8 +7103,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6710,8 +7145,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6771,8 +7206,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6814,8 +7249,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6857,8 +7292,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -6899,8 +7334,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6936,8 +7371,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6957,8 +7392,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -6979,8 +7414,8 @@
             "repo:read:43"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/site",
@@ -7006,8 +7441,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -7032,8 +7467,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -7059,8 +7494,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7101,8 +7536,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7134,8 +7569,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -7171,8 +7606,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7212,8 +7647,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7239,8 +7674,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7279,8 +7714,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7321,8 +7756,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7331,7 +7766,7 @@
             "recreated"
           ],
           "deleted_image_repositories": [
-            "imgrepo_12"
+            "fac_01/imgrepo_12"
           ],
           "status": 200,
           "type": "workfort.combine.v1.BuildReceipt",
@@ -7360,8 +7795,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7377,7 +7812,7 @@
             "recreated"
           ],
           "deleted_image_repositories": [
-            "imgrepo_12"
+            "fac_01/imgrepo_12"
           ],
           "status": 201,
           "type": "workfort.combine.v1.BuildReceipt",
@@ -7406,8 +7841,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7423,7 +7858,7 @@
             "recreated"
           ],
           "deleted_image_repositories": [
-            "imgrepo_12"
+            "fac_01/imgrepo_12"
           ],
           "status": 422,
           "type": "workfort.combine.v1.BuildReceiptError",
@@ -7445,8 +7880,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7487,7 +7922,7 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "repository:imgrepo_12"
+            "repository:fac_01/imgrepo_12"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7518,8 +7953,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "repository:imgrepo_12",
-            "repository:imgrepo_99"
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_01/imgrepo_99"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7528,7 +7963,7 @@
             "recreated"
           ],
           "deleted_image_repositories": [
-            "imgrepo_12"
+            "fac_01/imgrepo_12"
           ],
           "status": 404,
           "type": "workfort.combine.v1.BuildReceiptError",
@@ -7550,8 +7985,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7592,8 +8027,8 @@
             "repo:read:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/renamed",
@@ -7634,8 +8069,8 @@
             "build_receipt:verify:42"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
           "repo": "team/app",
@@ -7676,8 +8111,8 @@
             "repo:read:44"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts",
           "repo": "team/app",
@@ -7694,8 +8129,8 @@
             "repo:read:44"
           ],
           "factory_grants": [
-            "namespace:ns_7",
-            "namespace:ns_8"
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
           ],
           "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
           "repo": "team/app",
@@ -7708,6 +8143,2172 @@
           "body": {
             "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
             "message": "No such receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-verify",
+      "title": "A grant counts only in its own Factory, also where another has the same namespace_id and image_repo_id",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              },
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-replay",
+      "title": "The key of an earlier answer needs a grant in the Factory of that answer",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-list",
+      "title": "The list has only the receipts of the Factory with the grant",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "page_size": 1,
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              },
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        }
+      ]
+    },
+    {
+      "id": "two-factories-get",
+      "title": "A receipt of one Factory is hidden from a grant in the other",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-revoked-in-one",
+      "title": "Revoked in one Factory: the receipt of the other stays visible, also between pages",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "page_size": 1,
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              }
+            ],
+            "next_page_token": "pt-1"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "page_size": 1,
+          "page_token": "pt-1",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "page_size": 1,
+          "page_token": "pt-1",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {}
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-deleted-in-fac-01",
+      "title": "imgrepo_12 was deleted in fac_01 only: the grant on the one in fac_02 still counts",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_02",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_80",
+                "attempt": 1,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_02",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:02:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "deleted_image_repositories": [
+            "fac_01/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-factories-deleted-in-fac-02",
+      "title": "imgrepo_12 was deleted in fac_02 only: the grant on the one in fac_01 still counts",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-2",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:03:00Z",
+          "nexus_job": "job-80",
+          "factory_images": [
+            "other-factory"
+          ],
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "message": "No such build output."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts",
+          "repo": "team/app",
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.ListBuildReceiptsResponse",
+          "body": {
+            "receipts": [
+              {
+                "receipt_id": "rcpt_01",
+                "repo_id": "42",
+                "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+                "build_job_id": "job_51",
+                "attempt": 2,
+                "output_key": "image",
+                "workflow_ref": ".combine/workflows/image.yaml",
+                "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+                "builder_identity": "service:builder",
+                "factory_id": "fac_01",
+                "namespace_id": "ns_7",
+                "image_repo_id": "imgrepo_12",
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/vnd.oci.image.index.v1+json",
+                "verified_at": "2026-12-28T02:01:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_02/ns_7"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_02",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_80",
+            "attempt": 1,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_02",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:02:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "repository:fac_01/imgrepo_12",
+            "repository:fac_02/imgrepo_12"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_02",
+          "deleted_image_repositories": [
+            "fac_02/imgrepo_12"
+          ],
+          "status": 404,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "message": "No such receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "history-nexus-replaced",
+      "title": "The Nexus was replaced: the receipt and its replay stay, and nothing is verified again",
+      "calls": [
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:01:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-1",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 201,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-3",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            "message": "The build has no complete evidence.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42",
+            "build_receipt:verify:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "POST /api/v1/repos/{repo}/build-receipts/verify",
+          "repo": "team/app",
+          "request": {
+            "idempotency_key": "k-3",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image"
+          },
+          "now": "2026-12-28T02:02:00Z",
+          "nexus_job": "good",
+          "factory_images": [
+            "good"
+          ],
+          "nexus_authorities": {
+            "nx_01": "nx_02"
+          },
+          "status": 422,
+          "type": "workfort.combine.v1.BuildReceiptError",
+          "body": {
+            "code": "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            "message": "The evidence doesn't match the build.",
+            "field": "nexus_authority"
+          }
+        },
+        {
+          "caller": "user:u-1",
+          "combine_grants": [
+            "repo:read:42"
+          ],
+          "factory_grants": [
+            "namespace:fac_01/ns_7",
+            "namespace:fac_01/ns_8"
+          ],
+          "route": "GET /api/v1/repos/{repo}/build-receipts/{receipt_id}",
+          "repo": "team/app",
+          "receipt_id": "rcpt_01",
+          "nexus_authorities": {
+            "nx_02": "nx_02"
+          },
+          "status": 200,
+          "type": "workfort.combine.v1.BuildReceipt",
+          "body": {
+            "receipt_id": "rcpt_01",
+            "repo_id": "42",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "build_job_id": "job_51",
+            "attempt": 2,
+            "output_key": "image",
+            "workflow_ref": ".combine/workflows/image.yaml",
+            "workflow_revision": "0123456789abcdef0123456789abcdef01234567",
+            "builder_identity": "service:builder",
+            "factory_id": "fac_01",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "verified_at": "2026-12-28T02:01:00Z"
           }
         }
       ]
@@ -7765,6 +10366,34 @@
     [
       "list-without-repo-read",
       "list-missing-repository"
+    ],
+    [
+      "two-factories-verify",
+      "verify-unknown-build"
+    ],
+    [
+      "two-factories-replay",
+      "verify-unknown-build"
+    ],
+    [
+      "nexus-hidden-without-factory-read",
+      "verify-unknown-build"
+    ],
+    [
+      "two-factories-get",
+      "get-missing"
+    ],
+    [
+      "two-factories-revoked-in-one",
+      "get-missing"
+    ],
+    [
+      "two-factories-deleted-in-fac-01",
+      "get-missing"
+    ],
+    [
+      "two-factories-deleted-in-fac-02",
+      "get-missing"
     ]
   ]
 }

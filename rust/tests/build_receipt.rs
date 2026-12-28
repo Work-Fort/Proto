@@ -1,7 +1,7 @@
 //! The vectors of Combine's build receipts (contract-tests/build_receipts.json),
 //! read as the types they name.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use prost::Message;
 use serde::{de::DeserializeOwned, Serialize};
@@ -114,11 +114,14 @@ fn sequences() {
                         ),
                     "{id}"
                 );
-                let deleted = has("deleted_image_repositories", r.image_repo_id.clone());
+                // The other IDs are only unique within one Factory.
+                let repository = format!("{}/{}", r.factory_id, r.image_repo_id);
+                let namespace = format!("{}/{}", r.factory_id, r.namespace_id);
+                let deleted = has("deleted_image_repositories", repository.clone());
                 assert!(
-                    has("factory_grants", format!("namespace:{}", r.namespace_id))
+                    has("factory_grants", format!("namespace:{namespace}"))
                         || !deleted
-                            && has("factory_grants", format!("repository:{}", r.image_repo_id)),
+                            && has("factory_grants", format!("repository:{repository}")),
                     "{id}"
                 );
                 let output = (
@@ -131,6 +134,40 @@ fn sequences() {
             }
             if call["factory_grants"] == "unavailable" {
                 assert_eq!(call["status"], 503, "{id}");
+            }
+        }
+    }
+}
+
+/// A new receipt needs the Nexus of the dispatch record, which proves that it is
+/// that one, and the job that was asked for. Another Nexus never counts.
+#[test]
+fn new_receipts_are_from_the_dispatched_nexus() {
+    let doc = document();
+    let world = &doc["world"];
+    for sequence in list(&doc["sequences"]) {
+        let id = &sequence["id"];
+        let mut seen = HashSet::new();
+        for call in list(&sequence["calls"]) {
+            for r in receipts(call) {
+                if !seen.insert(r.receipt_id.clone()) {
+                    continue;
+                }
+                let record = list(&world["dispatches"])
+                    .iter()
+                    .find(|d| {
+                        d["repo_id"] == r.repo_id
+                            && d["build_job_id"] == r.build_job_id
+                            && d["output_key"] == r.output_key
+                    })
+                    .unwrap();
+                let configured = call
+                    .get("nexus_authorities")
+                    .unwrap_or(&world["nexus_authorities"]);
+                let authority = record["nexus_authority"].as_str().unwrap();
+                assert_eq!(configured[authority], authority, "{id}");
+                let job = &world["jobs"][call["nexus_job"].as_str().unwrap()];
+                assert_eq!(job["id"], r.build_job_id, "{id}");
             }
         }
     }

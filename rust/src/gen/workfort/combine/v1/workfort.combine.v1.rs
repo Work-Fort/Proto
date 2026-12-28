@@ -907,13 +907,21 @@ pub struct FileLine {
 //    - repo:read in Combine, on the repository. Without it the answer is 404
 //      REPOSITORY_NOT_FOUND, as for one that doesn't exist.
 //    - registry:read in Factory, on the image repository of the build or receipt.
-//      Factory decides that for the caller's own identity. That Combine itself may
-//      read the image never counts.
+//      The Factory with the factory_id of the build or receipt decides that for the
+//      caller's own identity. That Combine itself may read the image never counts.
 // Verify also needs build_receipt:verify on the repository, or it is 403. That
 // permission includes neither of the others, and repo:read doesn't include it.
 //
+// namespace_id and image_repo_id are only unique within one Factory, and another
+// Factory may use the same ones. So every check in Factory is about (factory_id,
+// namespace_id, image_repo_id), on every route and for replays. A grant, a
+// revocation or a deletion in one Factory says nothing about another: a grant in
+// Factory A never shows a receipt of Factory B. A factory_id that isn't in Combine's
+// configuration, or no longer, confirms nothing, and no other Factory is asked
+// instead.
+//
 // Both grants are checked for every answer with a receipt: when one is created,
-// found or listed, and when an earlier answer is given again. What Factory
+// found or listed, and when an earlier answer is given again. What that Factory
 // doesn't confirm is no access:
 //    - Verify answers 404 BUILD_NOT_FOUND, as for a build that doesn't exist. It
 //      does so before it looks at any evidence, and records nothing.
@@ -921,22 +929,37 @@ pub struct FileLine {
 //      exist or is another repository's.
 //    - The list leaves the receipt out. A caller who may see none gets 200 with an
 //      empty list.
-// If the check itself can't be made, the answer is 503 AUTHORIZATION_UNAVAILABLE
-// and has no receipt: never an earlier decision, and never a list with a part
-// missing. It is the same whether or not the build or receipt exists or there is
-// anything to list, so that a failure gives nothing away either.
+// If the check itself can't be made, because a configured Factory can't be asked,
+// the answer is 503 AUTHORIZATION_UNAVAILABLE and has no receipt: never an earlier
+// decision, and never a list with a part missing. It is the same whether or not the
+// build or receipt exists or there is anything to list, so that a failure gives
+// nothing away either.
 //
 // Verifying. The request says only where to look. Commit, image, digest, builder
 // and the addresses of Nexus and Factory are never taken from a caller. A receipt
 // is written only if all of this holds:
 //    1. Combine has a dispatch record of this repo_id for build_job_id and
 //       output_key. Combine wrote it when it started the build and never changes
-//       what it says: the commit, the workflow and its revision, the authorized
-//       builder, and the intended factory_id, namespace_id and image_repo_id. The
-//       requested attempt is one that this record authorizes. A retry with a job ID
-//       of its own needs its own record.
-//    2. The Nexus in Combine's configuration, over an authenticated connection
-//       (GET /v1/jobs/{build_job_id}), says about that job:
+//       what it says: the Nexus authority that the build was given to, the commit,
+//       the workflow and its revision, the authorized builder, and the intended
+//       factory_id, namespace_id and image_repo_id. The requested attempt is one
+//       that this record authorizes. A retry with a job ID of its own needs its own
+//       record.
+//       The Nexus authority is the stable identity of one trusted Nexus in
+//       Combine's configuration, which that Nexus proves on each connection. It is
+//       neither an address nor "the default", is never given to another Nexus, and
+//       no caller can choose or see it. Job IDs are only unique within one. There
+//       is one record for (repo_id, build_job_id, output_key): if another Nexus
+//       gives a job an ID that is already taken here, the first record stays, and
+//       the other build gets neither a record nor a receipt.
+//    2. The Nexus of that record, and no other, says about the job (GET
+//       /v1/jobs/{build_job_id}). If its authority is missing in the record or no
+//       longer in the configuration, that is EVIDENCE_MISSING, and Combine asks no
+//       other Nexus. If the one that answers proves another identity, that is
+//       EVIDENCE_MISMATCH, and nothing it says is read. Both have the `field`
+//       "nexus_authority". A new default Nexus with the same job ID didn't run this
+//       build.
+//         - id is build_job_id. Another is EVIDENCE_MISMATCH with "job.id".
 //         - attempt is the requested one. Nexus describes only the current attempt,
 //           and its evidence never counts for another.
 //         - state is "done".
@@ -974,14 +997,15 @@ pub struct FileLine {
 // doesn't say that the image is reproducible or safe, or that it is still there.
 // It doesn't pin the image, keep it from garbage collection or let anybody pull
 // it, and Factory never asks Combine about one. Whether the image is available
-// now, only Factory says: read it there by image_repo_id and digest, with an
-// access of your own.
+// now, only the Factory with that factory_id says: read it there by image_repo_id
+// and digest, with an access of your own.
 //
 // A receipt outlives its image. Its IDs are never looked up by name and never
 // moved to a new image repository that got an old name. Access stays bound to the
-// IDs as well: once the image repository is deleted, so are the grants on it, and
-// only a caller whose registry:read on the namespace or the whole Factory is
-// confirmed still sees the receipt.
+// IDs as well: once the image repository is deleted in its Factory, so are the
+// grants on it, and only a caller whose registry:read on the namespace or the whole
+// of that Factory is confirmed still sees the receipt. It also outlives a change of
+// Combine's Nexus: it stays readable, and nothing is verified again elsewhere.
 //
 // Errors. A refused or failed call has a BuildReceiptError as its body.
 // BuildReceiptErrorCode has the HTTP status of each code. Combine checks in the
@@ -1089,8 +1113,8 @@ pub struct BuildReceiptError {
     pub message: ::prost::alloc::string::String,
     /// With INVALID_ARGUMENT: the request field or query parameter, such as
     /// "attempt". With EVIDENCE_MISSING and EVIDENCE_MISMATCH: the part of the
-    /// evidence, such as "resolved_source_commit" or "sink_receipt.oci_image"; an
-    /// open string, and never its value.
+    /// evidence, such as "nexus_authority", "job.id", "resolved_source_commit" or
+    /// "sink_receipt.oci_image"; an open string, and never its value.
     #[prost(string, tag="3")]
     pub field: ::prost::alloc::string::String,
 }
@@ -1126,10 +1150,11 @@ pub enum BuildReceiptErrorCode {
     /// 409: the job's state isn't "done". Trying again only helps while it still
     /// runs or waits.
     BuildNotDone = 10,
-    /// 422: Nexus doesn't have the job, or a part of the evidence; `field` names it.
+    /// 422: Nexus doesn't have the job or a part of the evidence, or the Nexus that
+    /// the build was given to is no longer configured; `field` names it.
     EvidenceMissing = 11,
-    /// 422: a part of the evidence is malformed, or differs from the dispatch record
-    /// or from another part; `field` names it.
+    /// 422: a part of the evidence is malformed, differs from the dispatch record or
+    /// from another part, or is from another Nexus or job; `field` names it.
     EvidenceMismatch = 12,
     /// 422: Factory doesn't have this digest in that image repository, or no longer.
     ImageNotFound = 13,
