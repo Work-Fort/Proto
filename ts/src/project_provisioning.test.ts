@@ -56,6 +56,10 @@ describe("ceremony origin vectors", () => {
   it.each(load("ceremony_origins.json"))("$id", checkSteps);
 });
 
+describe("certificate renewal vectors", () => {
+  it.each(load("certificate_renewals.json"))("$id", checkSteps);
+});
+
 describe("project provisioning vectors", () => {
   it.each(load("project_provisioning.json"))("$id", checkSteps);
 
