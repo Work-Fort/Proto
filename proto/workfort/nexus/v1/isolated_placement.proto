@@ -1,0 +1,352 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/job.proto";
+import "workfort/nexus/v1/job_isolation.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// Placement of a job with isolation on another node of the cluster. The head
+// owns the job and decides where it runs; the member runs it. These are calls
+// between nodes, not for clients, and all of them need the authentication of a
+// peer:
+//
+//   GET  /v1/cluster/placements/v2/isolated/capabilities
+//        -> ListIsolatedCapabilitiesResponse
+//   POST /v1/cluster/placements/v2/isolated
+//        AdmitIsolatedPlacementRequest -> AdmitIsolatedPlacementResponse
+//   POST /v1/cluster/placements/v2/isolated/resolve-or-fence
+//        ResolveOrFenceIsolatedAttemptRequest
+//        -> ResolveOrFenceIsolatedAttemptResponse
+//   POST /v1/cluster/placements/v2/isolated/cancel
+//        CancelIsolatedPlacementRequest -> CancelIsolatedPlacementResponse
+//
+// Decoding
+// --------
+// Both sides decode these messages in JSON and refuse unknown fields and unknown
+// enum names at every level (Go: DiscardUnknown: false), unlike most WorkFort
+// APIs. The `wire` helpers of this repo ignore unknown fields, so don't decode
+// with them here. The generated Rust types always ignore them: a Rust reader has
+// to check the field names itself. The member parses raw_job just as strictly.
+// A field or enum value added later, also to a message used here, therefore needs
+// a receiver that is known to have it, or a new route.
+//
+// Strict decoding is not enough for enums: JSON may hold an enum as a number, and
+// Go and TypeScript then keep a number that they don't know. So after decoding,
+// both sides also check every enum at every level, and refuse the whole message
+// if one has a value that isn't defined.
+//
+// Discovery
+// ---------
+// The head asks a member for its capabilities before it places a job there. It
+// places the job only if the answer decodes strictly, `machine` is the member
+// that it asked and authenticated, and one entry meets the whole requirement of
+// the job. A 404, any other error, an empty list or no such entry means no
+// placement.
+//
+// Single authority
+// ----------------
+// One head decides for a job. It stores its intent, the whole binding, by
+// compare-and-set before it sends anything, also before a cancellation or a
+// requeue. At most one attempt of a job is unresolved, and there is no new
+// attempt and no new generation until it is resolved. The records of two members
+// can't stop two heads from placing the same job, so this contract covers a
+// fixed head only: nodes refuse isolated placement where the head can change by
+// itself.
+//
+// The member serializes admission, resolve-or-fence and cancellation with each
+// other, and commits what it decided before it answers. It checks that
+// binding.head is the authenticated peer and binding.member is itself. For an
+// admission it also computes job_digest from raw_job again, and checks that the
+// "id" in raw_job is there and equals binding.member_job_id, and that the
+// "isolation" in it equals binding.isolation. A request that fails such a check,
+// or is malformed, gets a workfort.common.v1.Problem, and nothing is stored.
+//
+// Fences
+// ------
+// A fence is the stored record that an attempt was never admitted and never will
+// be. A missing record is no fence, because a delayed request can still arrive.
+// A request for a fenced attempt is refused, also after a restart. A member never
+// removes a fence, by garbage collection or otherwise, while a request for that
+// attempt could still arrive.
+//
+// Uncertainty
+// -----------
+// From the moment the head sends an attempt, its outcome is uncertain. Only a
+// response of this contract that decodes strictly, has a known outcome, and whose
+// attempt.binding equals the stored intent in every field resolves it. These
+// never do: a timeout, a transport error, a Problem, any answer of a node that
+// doesn't know these routes (404 included), an unknown field or enum value,
+// UNSPECIFIED, a list of placed jobs with or without the job, or a cancellation
+// by an operator. The head then asks again with resolve-or-fence and starts no
+// replacement.
+//
+// Replacement
+// -----------
+// Two questions, and the head needs a yes to both before it places the job again
+// by itself. The member's answer decides only the first.
+//
+// 1. Is the attempt safe to replace? Only if the response resolves it as above
+// and says one of:
+//   - the attempt is fenced (attempt.status is FENCED_NEVER_ADMITTED);
+//   - it was admitted and ended as failed or cancelled, cleanup_status is
+//     VERIFIED, and either failed_pre_execution is true or the job is replay
+//     safe. Cleanup alone doesn't prove that there were no side effects.
+//
+// `other_attempts` overrides this. A fence or refusal of attempt N says nothing
+// about N-1. Every record there must be safe to replace by the same rules, and
+// its binding must equal, in every field, another intent that the head stored for
+// this generation. A record without a binding, with one that the head never
+// stored, or that is there twice, blocks a replacement whatever the outcome for
+// N.
+//
+// A record that contradicts itself or the outcome is safe for nothing: a fence
+// with any field that is only for ADMITTED; failed_pre_execution for a job that
+// is active or done, or together with a sink receipt or an observed VMM; an
+// outcome that doesn't go with attempt.status or job_state.
+//
+// 2. Is the head authorized to dispatch again? It decides that from its own
+// stored state, in the same compare-and-set that stores the next intent:
+//   - no operator cancelled the job. After a cancellation nothing is dispatched,
+//     also if the attempt is fenced;
+//   - if any attempt was admitted and ended, that is a retry: each such attempt
+//     must have failed (not been cancelled) with an error_code that the head
+//     retries, and the job must have retries left. A fenced attempt never ran and
+//     is no retry.
+//
+// Whether a job is replay safe comes only from the immutable intent that the head
+// stored when the job was submitted. It is never a flag of a request or a
+// response, and never inferred. A job can't declare it today, so it is false for
+// every job.
+//
+// A completed job is never run again: the head adopts the result, but only if the
+// record matches an intent that the head itself stored, and has the receipts.
+//
+// Mismatch
+// --------
+// If a stored record differs from the request in any field of the binding, the
+// member changes nothing: it doesn't admit, fence or cancel. A job is never
+// cancelled by its ID alone. The head doesn't replace the job either; the
+// conflict is for an operator.
+
+// IsolatedCapability says that a node can enforce a profile now. A node lists it
+// in ListIsolatedCapabilitiesResponse, only after it verified all of it on the
+// running host. No entry means no. It is no promise: the member checks again
+// before it admits a job and before it starts one.
+message IsolatedCapability {
+  // A known profile other than UNSPECIFIED; anything else is no capability.
+  IsolationProfile profile = 1;
+  // The versioned name of the capability: "isolation.v1.kata_offline" or
+  // "isolation.v1.kata_inference". Readers compare it exactly, and ignore an
+  // entry whose token doesn't belong to `profile`.
+  string capability_token = 2;
+  // The VMM that was verified to be active, for example "qemu" or "firecracker";
+  // compare with IsolationRequirement.required_vmm. One entry for each VMM.
+  string hypervisor = 3;
+  // The kernel was verified to keep the AF_VSOCK of a child network namespace
+  // apart: mode `local`, and g2h_fallback=0 in it. The check changed nothing in
+  // the host's root namespace. False: not verified, so don't place a job here.
+  bool vsock_netns_verified = 4;
+  // For KATA_INFERENCE, the names of the endpoints that the host's bootstrap
+  // configuration allows, as in IsolationRequirement.inference_endpoint. Never a
+  // URL, a host, a port or a credential. Empty for KATA_OFFLINE.
+  repeated string inference_endpoints = 5;
+}
+
+// ListIsolatedCapabilitiesResponse is the answer to GET
+// /v1/cluster/placements/v2/isolated/capabilities. See "Discovery" at the top of
+// this file.
+message ListIsolatedCapabilitiesResponse {
+  // Identity of the machine that answers, as IsolatedPlacementBinding.member. The
+  // head refuses the answer if it isn't the member that it asked.
+  string machine = 1;
+  // What the machine can enforce now. Empty: nothing.
+  repeated IsolatedCapability capabilities = 2;
+}
+
+// IsolatedPlacementBinding identifies one attempt to place one job. All of it is
+// required and never changes. Two bindings are the same only if every field is
+// equal.
+message IsolatedPlacementBinding {
+  // Identity of the head. Must be that of the authenticated peer.
+  string head = 1;
+  // ID of the job on the head.
+  string head_job = 2;
+  // At least 1; higher each time the head requeues the job. A JSON string.
+  uint64 head_generation = 3;
+  // Identity of the machine that is to run the job.
+  string member = 4;
+  // ID of the job on the member: at most 48 characters, and scoped to the head,
+  // so that two heads can't choose the same one. raw_job must have the same "id".
+  string member_job_id = 5;
+  // At least 1; higher for each placement in a generation.
+  uint32 attempt = 6;
+  // "sha256:" and the lowercase hex SHA-256 of the bytes of raw_job, exactly as
+  // sent, with their "isolation". In JSON, raw_job is base64; the digest is of
+  // the decoded bytes. Every attempt has its own, because raw_job has the ID.
+  string job_digest = 7;
+  // Must equal the "isolation" that the member parsed from raw_job, in every
+  // field.
+  IsolationRequirement isolation = 8;
+}
+
+// IsolatedAttemptStatus is what a member stored about an attempt.
+enum IsolatedAttemptStatus {
+  // Unknown. Resolves nothing.
+  ISOLATED_ATTEMPT_STATUS_UNSPECIFIED = 0;
+  // The job was accepted; see job_state.
+  ISOLATED_ATTEMPT_STATUS_ADMITTED = 1;
+  // A fence: never admitted, and never will be.
+  ISOLATED_ATTEMPT_STATUS_FENCED_NEVER_ADMITTED = 2;
+}
+
+// StoredIsolatedAttempt is a member's own record of an attempt. Everything in it
+// comes from storage and nothing is copied from the request. Apart from
+// `binding` and `status`, the fields are only for ADMITTED.
+message StoredIsolatedAttempt {
+  IsolatedPlacementBinding binding = 1;
+  IsolatedAttemptStatus status = 2;
+  // As Job.state.
+  string job_state = 3;
+  // Open lowercase code of the failure; empty if there is none.
+  string error_code = 4;
+  // True only if it is proven that the job failed before a container or VM was
+  // launched, for example when the check right before the start refused it: so it
+  // had no side effects. False or absent: it may have run.
+  bool failed_pre_execution = 5;
+  // Cleanup of everything the attempt started. Says nothing about side effects.
+  IsolationCleanupStatus cleanup_status = 6;
+  // As Job.isolation_evidence. The records are bound to member_job_id.
+  repeated IsolationEvidence isolation_evidence = 7;
+  // As Job.sink_receipt. Absent: there is none.
+  optional OutputSinkReceipt sink_receipt = 8;
+  // The VMM that was observed to run the job, never the one that was asked for.
+  // Empty: not observed.
+  string verified_hypervisor = 9;
+}
+
+// AdmitIsolatedPlacementRequest is the body of POST
+// /v1/cluster/placements/v2/isolated. Sending it again is safe.
+message AdmitIsolatedPlacementRequest {
+  IsolatedPlacementBinding binding = 1;
+  // The job in JSON (SubmitJobRequest), with its "isolation" and an "id" that
+  // equals binding.member_job_id. The ID is required here; the member never
+  // assigns one. It keeps these bytes as they are. Base64 in JSON.
+  bytes raw_job = 2;
+  // The job has waited long enough to go ahead of others.
+  bool aged = 3;
+}
+
+// AdmitIsolatedOutcome is the member's decision about an admission.
+enum AdmitIsolatedOutcome {
+  // Unknown. The attempt stays uncertain.
+  ADMIT_ISOLATED_OUTCOME_UNSPECIFIED = 0;
+  // Admitted by this request.
+  ADMIT_ISOLATED_OUTCOME_ADMITTED = 1;
+  // Admitted before with the same binding. Nothing was started again.
+  ADMIT_ISOLATED_OUTCOME_ALREADY_ADMITTED = 2;
+  // No room. The attempt was fenced before this answer.
+  ADMIT_ISOLATED_OUTCOME_REFUSED_CAPACITY = 3;
+  // The member can't enforce the isolation now. The attempt was fenced before
+  // this answer.
+  ADMIT_ISOLATED_OUTCOME_REFUSED_CAPABILITY = 4;
+  // The attempt had been fenced before this request.
+  ADMIT_ISOLATED_OUTCOME_FENCED = 5;
+  // Another attempt of this generation is active or completed; see
+  // other_attempts. This one was neither admitted nor fenced, so it stays
+  // uncertain.
+  ADMIT_ISOLATED_OUTCOME_CONFLICT_PRIOR_ATTEMPT = 6;
+  // The attempt or the member_job_id is stored with another binding. See
+  // "Mismatch" at the top of this file.
+  ADMIT_ISOLATED_OUTCOME_CONFLICT_MISMATCH = 7;
+}
+
+// AdmitIsolatedPlacementResponse is the answer to an admission.
+message AdmitIsolatedPlacementResponse {
+  AdmitIsolatedOutcome outcome = 1;
+  // The stored record of the requested attempt. Absent for
+  // CONFLICT_PRIOR_ATTEMPT. For CONFLICT_MISMATCH, the record that differs, or
+  // absent if that belongs to another head.
+  StoredIsolatedAttempt attempt = 2;
+  // All other records with the same head, head_job and head_generation. They
+  // override a fence or refusal in `outcome`; see "Replacement" at the top of
+  // this file.
+  repeated StoredIsolatedAttempt other_attempts = 3;
+  // For people, sanitized; don't parse it.
+  string reason = 4;
+}
+
+// ResolveOrFenceIsolatedAttemptRequest is the body of POST
+// /v1/cluster/placements/v2/isolated/resolve-or-fence. In one step, the member
+// returns the stored attempt or, if there is none, fences it. Sending it again
+// is safe.
+message ResolveOrFenceIsolatedAttemptRequest {
+  IsolatedPlacementBinding binding = 1;
+}
+
+// ResolveIsolatedOutcome is what became of an attempt.
+enum ResolveIsolatedOutcome {
+  // Unknown. The attempt stays uncertain.
+  RESOLVE_ISOLATED_OUTCOME_UNSPECIFIED = 0;
+  // Fenced, by this request or before.
+  RESOLVE_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED = 1;
+  // Admitted and not ended.
+  RESOLVE_ISOLATED_OUTCOME_ADMITTED_ACTIVE = 2;
+  // Admitted and done. Keep the result; never run the job again.
+  RESOLVE_ISOLATED_OUTCOME_ADMITTED_COMPLETED = 3;
+  // Admitted, and ended as failed or cancelled. Alone no reason to replace it.
+  RESOLVE_ISOLATED_OUTCOME_ADMITTED_TERMINAL = 4;
+  // The attempt or the member_job_id is stored with another binding. Nothing was
+  // fenced.
+  RESOLVE_ISOLATED_OUTCOME_MISMATCH = 5;
+}
+
+// ResolveOrFenceIsolatedAttemptResponse is the answer to a resolve-or-fence.
+message ResolveOrFenceIsolatedAttemptResponse {
+  ResolveIsolatedOutcome outcome = 1;
+  // The stored record of the requested attempt. For MISMATCH, the record that
+  // differs, or absent if that belongs to another head.
+  StoredIsolatedAttempt attempt = 2;
+  // As AdmitIsolatedPlacementResponse.other_attempts.
+  repeated StoredIsolatedAttempt other_attempts = 3;
+  // For people, sanitized; don't parse it.
+  string reason = 4;
+}
+
+// CancelIsolatedPlacementRequest is the body of POST
+// /v1/cluster/placements/v2/isolated/cancel. It cancels only the attempt with
+// exactly this binding. Sending it again is safe.
+message CancelIsolatedPlacementRequest {
+  IsolatedPlacementBinding binding = 1;
+}
+
+// CancelIsolatedOutcome is what a cancellation did.
+enum CancelIsolatedOutcome {
+  // Unknown. The attempt stays uncertain.
+  CANCEL_ISOLATED_OUTCOME_UNSPECIFIED = 0;
+  // The job was told to stop. It may still run, and may still complete.
+  CANCEL_ISOLATED_OUTCOME_CANCEL_REQUESTED = 1;
+  // It had ended as failed or cancelled.
+  CANCEL_ISOLATED_OUTCOME_ALREADY_TERMINAL = 2;
+  // It was done. The result is kept.
+  CANCEL_ISOLATED_OUTCOME_ALREADY_COMPLETED = 3;
+  // It was never admitted, and is fenced by this request or before. If an
+  // operator cancelled the job, the head still dispatches nothing.
+  CANCEL_ISOLATED_OUTCOME_FENCED_NEVER_ADMITTED = 4;
+  // The attempt or the member_job_id is stored with another binding. Nothing was
+  // cancelled or fenced.
+  CANCEL_ISOLATED_OUTCOME_MISMATCH = 5;
+}
+
+// CancelIsolatedPlacementResponse is the answer to a cancellation.
+message CancelIsolatedPlacementResponse {
+  CancelIsolatedOutcome outcome = 1;
+  // The stored record of the requested attempt. For MISMATCH, the record that
+  // differs, or absent if that belongs to another head.
+  StoredIsolatedAttempt attempt = 2;
+  // As AdmitIsolatedPlacementResponse.other_attempts.
+  repeated StoredIsolatedAttempt other_attempts = 3;
+  // For people, sanitized; don't parse it.
+  string reason = 4;
+}
