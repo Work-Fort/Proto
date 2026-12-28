@@ -2752,6 +2752,601 @@ impl<'de> serde::Deserialize<'de> for BeginWebBundleUploadResponse {
         deserializer.deserialize_struct("workfort.combine.v1.BeginWebBundleUploadResponse", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BuildReceipt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.receipt_id.is_empty() {
+            len += 1;
+        }
+        if !self.repo_id.is_empty() {
+            len += 1;
+        }
+        if !self.commit_sha.is_empty() {
+            len += 1;
+        }
+        if !self.build_job_id.is_empty() {
+            len += 1;
+        }
+        if self.attempt != 0 {
+            len += 1;
+        }
+        if !self.output_key.is_empty() {
+            len += 1;
+        }
+        if !self.workflow_ref.is_empty() {
+            len += 1;
+        }
+        if !self.workflow_revision.is_empty() {
+            len += 1;
+        }
+        if !self.builder_identity.is_empty() {
+            len += 1;
+        }
+        if !self.factory_id.is_empty() {
+            len += 1;
+        }
+        if !self.namespace_id.is_empty() {
+            len += 1;
+        }
+        if !self.image_repo_id.is_empty() {
+            len += 1;
+        }
+        if !self.digest.is_empty() {
+            len += 1;
+        }
+        if !self.media_type.is_empty() {
+            len += 1;
+        }
+        if self.verified_at.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.BuildReceipt", len)?;
+        if !self.receipt_id.is_empty() {
+            struct_ser.serialize_field("receipt_id", &self.receipt_id)?;
+        }
+        if !self.repo_id.is_empty() {
+            struct_ser.serialize_field("repo_id", &self.repo_id)?;
+        }
+        if !self.commit_sha.is_empty() {
+            struct_ser.serialize_field("commit_sha", &self.commit_sha)?;
+        }
+        if !self.build_job_id.is_empty() {
+            struct_ser.serialize_field("build_job_id", &self.build_job_id)?;
+        }
+        if self.attempt != 0 {
+            struct_ser.serialize_field("attempt", &self.attempt)?;
+        }
+        if !self.output_key.is_empty() {
+            struct_ser.serialize_field("output_key", &self.output_key)?;
+        }
+        if !self.workflow_ref.is_empty() {
+            struct_ser.serialize_field("workflow_ref", &self.workflow_ref)?;
+        }
+        if !self.workflow_revision.is_empty() {
+            struct_ser.serialize_field("workflow_revision", &self.workflow_revision)?;
+        }
+        if !self.builder_identity.is_empty() {
+            struct_ser.serialize_field("builder_identity", &self.builder_identity)?;
+        }
+        if !self.factory_id.is_empty() {
+            struct_ser.serialize_field("factory_id", &self.factory_id)?;
+        }
+        if !self.namespace_id.is_empty() {
+            struct_ser.serialize_field("namespace_id", &self.namespace_id)?;
+        }
+        if !self.image_repo_id.is_empty() {
+            struct_ser.serialize_field("image_repo_id", &self.image_repo_id)?;
+        }
+        if !self.digest.is_empty() {
+            struct_ser.serialize_field("digest", &self.digest)?;
+        }
+        if !self.media_type.is_empty() {
+            struct_ser.serialize_field("media_type", &self.media_type)?;
+        }
+        if let Some(v) = self.verified_at.as_ref() {
+            struct_ser.serialize_field("verified_at", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BuildReceipt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "receipt_id",
+            "receiptId",
+            "repo_id",
+            "repoId",
+            "commit_sha",
+            "commitSha",
+            "build_job_id",
+            "buildJobId",
+            "attempt",
+            "output_key",
+            "outputKey",
+            "workflow_ref",
+            "workflowRef",
+            "workflow_revision",
+            "workflowRevision",
+            "builder_identity",
+            "builderIdentity",
+            "factory_id",
+            "factoryId",
+            "namespace_id",
+            "namespaceId",
+            "image_repo_id",
+            "imageRepoId",
+            "digest",
+            "media_type",
+            "mediaType",
+            "verified_at",
+            "verifiedAt",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ReceiptId,
+            RepoId,
+            CommitSha,
+            BuildJobId,
+            Attempt,
+            OutputKey,
+            WorkflowRef,
+            WorkflowRevision,
+            BuilderIdentity,
+            FactoryId,
+            NamespaceId,
+            ImageRepoId,
+            Digest,
+            MediaType,
+            VerifiedAt,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "receiptId" | "receipt_id" => Ok(GeneratedField::ReceiptId),
+                            "repoId" | "repo_id" => Ok(GeneratedField::RepoId),
+                            "commitSha" | "commit_sha" => Ok(GeneratedField::CommitSha),
+                            "buildJobId" | "build_job_id" => Ok(GeneratedField::BuildJobId),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "outputKey" | "output_key" => Ok(GeneratedField::OutputKey),
+                            "workflowRef" | "workflow_ref" => Ok(GeneratedField::WorkflowRef),
+                            "workflowRevision" | "workflow_revision" => Ok(GeneratedField::WorkflowRevision),
+                            "builderIdentity" | "builder_identity" => Ok(GeneratedField::BuilderIdentity),
+                            "factoryId" | "factory_id" => Ok(GeneratedField::FactoryId),
+                            "namespaceId" | "namespace_id" => Ok(GeneratedField::NamespaceId),
+                            "imageRepoId" | "image_repo_id" => Ok(GeneratedField::ImageRepoId),
+                            "digest" => Ok(GeneratedField::Digest),
+                            "mediaType" | "media_type" => Ok(GeneratedField::MediaType),
+                            "verifiedAt" | "verified_at" => Ok(GeneratedField::VerifiedAt),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BuildReceipt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.BuildReceipt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BuildReceipt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut receipt_id__ = None;
+                let mut repo_id__ = None;
+                let mut commit_sha__ = None;
+                let mut build_job_id__ = None;
+                let mut attempt__ = None;
+                let mut output_key__ = None;
+                let mut workflow_ref__ = None;
+                let mut workflow_revision__ = None;
+                let mut builder_identity__ = None;
+                let mut factory_id__ = None;
+                let mut namespace_id__ = None;
+                let mut image_repo_id__ = None;
+                let mut digest__ = None;
+                let mut media_type__ = None;
+                let mut verified_at__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ReceiptId => {
+                            if receipt_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("receiptId"));
+                            }
+                            receipt_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RepoId => {
+                            if repo_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("repoId"));
+                            }
+                            repo_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CommitSha => {
+                            if commit_sha__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commitSha"));
+                            }
+                            commit_sha__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BuildJobId => {
+                            if build_job_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("buildJobId"));
+                            }
+                            build_job_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::OutputKey => {
+                            if output_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outputKey"));
+                            }
+                            output_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WorkflowRef => {
+                            if workflow_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("workflowRef"));
+                            }
+                            workflow_ref__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WorkflowRevision => {
+                            if workflow_revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("workflowRevision"));
+                            }
+                            workflow_revision__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BuilderIdentity => {
+                            if builder_identity__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("builderIdentity"));
+                            }
+                            builder_identity__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FactoryId => {
+                            if factory_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("factoryId"));
+                            }
+                            factory_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NamespaceId => {
+                            if namespace_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("namespaceId"));
+                            }
+                            namespace_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ImageRepoId => {
+                            if image_repo_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("imageRepoId"));
+                            }
+                            image_repo_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Digest => {
+                            if digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("digest"));
+                            }
+                            digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MediaType => {
+                            if media_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mediaType"));
+                            }
+                            media_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VerifiedAt => {
+                            if verified_at__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("verifiedAt"));
+                            }
+                            verified_at__ = map_.next_value()?;
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(BuildReceipt {
+                    receipt_id: receipt_id__.unwrap_or_default(),
+                    repo_id: repo_id__.unwrap_or_default(),
+                    commit_sha: commit_sha__.unwrap_or_default(),
+                    build_job_id: build_job_id__.unwrap_or_default(),
+                    attempt: attempt__.unwrap_or_default(),
+                    output_key: output_key__.unwrap_or_default(),
+                    workflow_ref: workflow_ref__.unwrap_or_default(),
+                    workflow_revision: workflow_revision__.unwrap_or_default(),
+                    builder_identity: builder_identity__.unwrap_or_default(),
+                    factory_id: factory_id__.unwrap_or_default(),
+                    namespace_id: namespace_id__.unwrap_or_default(),
+                    image_repo_id: image_repo_id__.unwrap_or_default(),
+                    digest: digest__.unwrap_or_default(),
+                    media_type: media_type__.unwrap_or_default(),
+                    verified_at: verified_at__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.BuildReceipt", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for BuildReceiptError {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.code != 0 {
+            len += 1;
+        }
+        if !self.message.is_empty() {
+            len += 1;
+        }
+        if !self.field.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.BuildReceiptError", len)?;
+        if self.code != 0 {
+            let v = BuildReceiptErrorCode::try_from(self.code)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.code)))?;
+            struct_ser.serialize_field("code", &v)?;
+        }
+        if !self.message.is_empty() {
+            struct_ser.serialize_field("message", &self.message)?;
+        }
+        if !self.field.is_empty() {
+            struct_ser.serialize_field("field", &self.field)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BuildReceiptError {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "code",
+            "message",
+            "field",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Code,
+            Message,
+            Field,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "code" => Ok(GeneratedField::Code),
+                            "message" => Ok(GeneratedField::Message),
+                            "field" => Ok(GeneratedField::Field),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BuildReceiptError;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.BuildReceiptError")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BuildReceiptError, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut code__ = None;
+                let mut message__ = None;
+                let mut field__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Code => {
+                            if code__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("code"));
+                            }
+                            code__ = Some(map_.next_value::<BuildReceiptErrorCode>()? as i32);
+                        }
+                        GeneratedField::Message => {
+                            if message__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("message"));
+                            }
+                            message__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Field => {
+                            if field__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("field"));
+                            }
+                            field__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(BuildReceiptError {
+                    code: code__.unwrap_or_default(),
+                    message: message__.unwrap_or_default(),
+                    field: field__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.BuildReceiptError", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for BuildReceiptErrorCode {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "BUILD_RECEIPT_ERROR_CODE_UNSPECIFIED",
+            Self::InvalidArgument => "BUILD_RECEIPT_ERROR_CODE_INVALID_ARGUMENT",
+            Self::Unauthenticated => "BUILD_RECEIPT_ERROR_CODE_UNAUTHENTICATED",
+            Self::PermissionDenied => "BUILD_RECEIPT_ERROR_CODE_PERMISSION_DENIED",
+            Self::RepositoryNotFound => "BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND",
+            Self::BuildNotFound => "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            Self::ReceiptNotFound => "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            Self::IdempotencyConflict => "BUILD_RECEIPT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+            Self::OutputConflict => "BUILD_RECEIPT_ERROR_CODE_OUTPUT_CONFLICT",
+            Self::AttemptMismatch => "BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH",
+            Self::BuildNotDone => "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE",
+            Self::EvidenceMissing => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            Self::EvidenceMismatch => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            Self::ImageNotFound => "BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND",
+            Self::Internal => "BUILD_RECEIPT_ERROR_CODE_INTERNAL",
+            Self::AuthorizationUnavailable => "BUILD_RECEIPT_ERROR_CODE_AUTHORIZATION_UNAVAILABLE",
+            Self::EvidenceUnavailable => "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for BuildReceiptErrorCode {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "BUILD_RECEIPT_ERROR_CODE_UNSPECIFIED",
+            "BUILD_RECEIPT_ERROR_CODE_INVALID_ARGUMENT",
+            "BUILD_RECEIPT_ERROR_CODE_UNAUTHENTICATED",
+            "BUILD_RECEIPT_ERROR_CODE_PERMISSION_DENIED",
+            "BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND",
+            "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND",
+            "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND",
+            "BUILD_RECEIPT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+            "BUILD_RECEIPT_ERROR_CODE_OUTPUT_CONFLICT",
+            "BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH",
+            "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE",
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING",
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH",
+            "BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND",
+            "BUILD_RECEIPT_ERROR_CODE_INTERNAL",
+            "BUILD_RECEIPT_ERROR_CODE_AUTHORIZATION_UNAVAILABLE",
+            "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BuildReceiptErrorCode;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "BUILD_RECEIPT_ERROR_CODE_UNSPECIFIED" => Ok(BuildReceiptErrorCode::Unspecified),
+                    "BUILD_RECEIPT_ERROR_CODE_INVALID_ARGUMENT" => Ok(BuildReceiptErrorCode::InvalidArgument),
+                    "BUILD_RECEIPT_ERROR_CODE_UNAUTHENTICATED" => Ok(BuildReceiptErrorCode::Unauthenticated),
+                    "BUILD_RECEIPT_ERROR_CODE_PERMISSION_DENIED" => Ok(BuildReceiptErrorCode::PermissionDenied),
+                    "BUILD_RECEIPT_ERROR_CODE_REPOSITORY_NOT_FOUND" => Ok(BuildReceiptErrorCode::RepositoryNotFound),
+                    "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_FOUND" => Ok(BuildReceiptErrorCode::BuildNotFound),
+                    "BUILD_RECEIPT_ERROR_CODE_RECEIPT_NOT_FOUND" => Ok(BuildReceiptErrorCode::ReceiptNotFound),
+                    "BUILD_RECEIPT_ERROR_CODE_IDEMPOTENCY_CONFLICT" => Ok(BuildReceiptErrorCode::IdempotencyConflict),
+                    "BUILD_RECEIPT_ERROR_CODE_OUTPUT_CONFLICT" => Ok(BuildReceiptErrorCode::OutputConflict),
+                    "BUILD_RECEIPT_ERROR_CODE_ATTEMPT_MISMATCH" => Ok(BuildReceiptErrorCode::AttemptMismatch),
+                    "BUILD_RECEIPT_ERROR_CODE_BUILD_NOT_DONE" => Ok(BuildReceiptErrorCode::BuildNotDone),
+                    "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISSING" => Ok(BuildReceiptErrorCode::EvidenceMissing),
+                    "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_MISMATCH" => Ok(BuildReceiptErrorCode::EvidenceMismatch),
+                    "BUILD_RECEIPT_ERROR_CODE_IMAGE_NOT_FOUND" => Ok(BuildReceiptErrorCode::ImageNotFound),
+                    "BUILD_RECEIPT_ERROR_CODE_INTERNAL" => Ok(BuildReceiptErrorCode::Internal),
+                    "BUILD_RECEIPT_ERROR_CODE_AUTHORIZATION_UNAVAILABLE" => Ok(BuildReceiptErrorCode::AuthorizationUnavailable),
+                    "BUILD_RECEIPT_ERROR_CODE_EVIDENCE_UNAVAILABLE" => Ok(BuildReceiptErrorCode::EvidenceUnavailable),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CancelCiRunResponse {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -21054,6 +21649,119 @@ impl<'de> serde::Deserialize<'de> for ListAppStateSnapshotsResponse {
             }
         }
         deserializer.deserialize_struct("workfort.combine.v1.ListAppStateSnapshotsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListBuildReceiptsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.receipts.is_empty() {
+            len += 1;
+        }
+        if !self.next_page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.ListBuildReceiptsResponse", len)?;
+        if !self.receipts.is_empty() {
+            struct_ser.serialize_field("receipts", &self.receipts)?;
+        }
+        if !self.next_page_token.is_empty() {
+            struct_ser.serialize_field("next_page_token", &self.next_page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListBuildReceiptsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "receipts",
+            "next_page_token",
+            "nextPageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Receipts,
+            NextPageToken,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "receipts" => Ok(GeneratedField::Receipts),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListBuildReceiptsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.ListBuildReceiptsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListBuildReceiptsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut receipts__ = None;
+                let mut next_page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Receipts => {
+                            if receipts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("receipts"));
+                            }
+                            receipts__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ListBuildReceiptsResponse {
+                    receipts: receipts__.unwrap_or_default(),
+                    next_page_token: next_page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.ListBuildReceiptsResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListCiChecksResponse {
@@ -43088,6 +43796,157 @@ impl<'de> serde::Deserialize<'de> for UserToken {
             }
         }
         deserializer.deserialize_struct("workfort.combine.v1.UserToken", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for VerifyBuildReceiptRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.idempotency_key.is_empty() {
+            len += 1;
+        }
+        if !self.build_job_id.is_empty() {
+            len += 1;
+        }
+        if self.attempt != 0 {
+            len += 1;
+        }
+        if !self.output_key.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.combine.v1.VerifyBuildReceiptRequest", len)?;
+        if !self.idempotency_key.is_empty() {
+            struct_ser.serialize_field("idempotency_key", &self.idempotency_key)?;
+        }
+        if !self.build_job_id.is_empty() {
+            struct_ser.serialize_field("build_job_id", &self.build_job_id)?;
+        }
+        if self.attempt != 0 {
+            struct_ser.serialize_field("attempt", &self.attempt)?;
+        }
+        if !self.output_key.is_empty() {
+            struct_ser.serialize_field("output_key", &self.output_key)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for VerifyBuildReceiptRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "idempotency_key",
+            "idempotencyKey",
+            "build_job_id",
+            "buildJobId",
+            "attempt",
+            "output_key",
+            "outputKey",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            IdempotencyKey,
+            BuildJobId,
+            Attempt,
+            OutputKey,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "idempotencyKey" | "idempotency_key" => Ok(GeneratedField::IdempotencyKey),
+                            "buildJobId" | "build_job_id" => Ok(GeneratedField::BuildJobId),
+                            "attempt" => Ok(GeneratedField::Attempt),
+                            "outputKey" | "output_key" => Ok(GeneratedField::OutputKey),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = VerifyBuildReceiptRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.combine.v1.VerifyBuildReceiptRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<VerifyBuildReceiptRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut idempotency_key__ = None;
+                let mut build_job_id__ = None;
+                let mut attempt__ = None;
+                let mut output_key__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::IdempotencyKey => {
+                            if idempotency_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("idempotencyKey"));
+                            }
+                            idempotency_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BuildJobId => {
+                            if build_job_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("buildJobId"));
+                            }
+                            build_job_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Attempt => {
+                            if attempt__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("attempt"));
+                            }
+                            attempt__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::OutputKey => {
+                            if output_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outputKey"));
+                            }
+                            output_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(VerifyBuildReceiptRequest {
+                    idempotency_key: idempotency_key__.unwrap_or_default(),
+                    build_job_id: build_job_id__.unwrap_or_default(),
+                    attempt: attempt__.unwrap_or_default(),
+                    output_key: output_key__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.combine.v1.VerifyBuildReceiptRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WebBundleBuild {

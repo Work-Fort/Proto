@@ -235,6 +235,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto` | Defined; new here |
+| Clients → Combine | verified build receipts of a repository: verify, list, get (`/api/v1/repos/{repo}/build-receipts...`) | `combine/v1/build_receipt.proto` | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
