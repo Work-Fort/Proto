@@ -194,6 +194,7 @@ export * from "./gen/workfort/scope/v1/remote_job_pb.js";
 export * from "./gen/workfort/armory/v1/catalog_pb.js";
 export * from "./gen/workfort/armory/v1/api_pb.js";
 export * from "./gen/workfort/factory/v1/registry_pb.js";
+export * from "./gen/workfort/starport/v1/starport_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.

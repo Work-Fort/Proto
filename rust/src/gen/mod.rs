@@ -105,4 +105,11 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.sharkfin.v1)
         }
     }
+    pub mod starport {
+        // @@protoc_insertion_point(attribute:workfort.starport.v1)
+        pub mod v1 {
+            include!("workfort/starport/v1/workfort.starport.v1.rs");
+            // @@protoc_insertion_point(workfort.starport.v1)
+        }
+    }
 }
