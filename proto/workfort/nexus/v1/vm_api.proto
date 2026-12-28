@@ -98,8 +98,8 @@ message VmSecretInfo {
   uint32 gid = 4;
 }
 
-// VmHealthCheck restarts a VM that keeps failing. Set http or command. Absent
-// numbers use Nexus's defaults.
+// VmHealthCheck restarts a VM that keeps failing, unless observe_only is set.
+// Set http or command. Absent numbers use Nexus's defaults.
 message VmHealthCheck {
   VmHttpHealthCheck http = 1;
   repeated string command = 2;
@@ -110,7 +110,25 @@ message VmHealthCheck {
   int32 start_period_sec = 6;
   int32 failure_threshold = 7;
   int32 timeout_threshold_sec = 8;
+  // Must be absent or 0 with observe_only.
   int32 max_restarts = 9;
+  // Probe and report only: never restart the VM because of its health.
+  //
+  // False (default): a VM that keeps failing is restarted, up to max_restarts.
+  //
+  // True: Nexus runs the probes, updates VmHealth.state and emits the "healthy",
+  // "unhealthy" and "health_error" events as usual. It never schedules, resumes
+  // or counts a health restart, also not after the daemon restarts, and never
+  // emits "gave_up" for health; VmHealth.restarts doesn't grow and
+  // VmHealth.gave_up isn't set. A nonzero max_restarts MUST be rejected, and
+  // checked before defaults are applied. Restarts after a crash or exit are
+  // separate and still follow restart_policy.
+  //
+  // A Nexus without this field may ignore it and restart the VM. A caller that
+  // requires observe_only MUST create the VM without starting it, read it back
+  // from its node, and start it only if health_check.observe_only is true there.
+  // Success of the create call proves nothing; missing or false means no support.
+  bool observe_only = 10;
 }
 
 // VmHttpHealthCheck is an HTTP GET to the VM; a 2xx status is healthy.
